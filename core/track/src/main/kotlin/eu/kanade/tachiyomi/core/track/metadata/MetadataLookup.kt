@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.core.track.metadata
 
 /**
- * The answer of [TrackMetadataSync.lookup]. [metadata] is what the trackers say together, [offers] what each says by its
- * id. [names] are the trackers' names by id, and [failures] the names of those that could not be asked.
+ * The answer of [TrackMetadataSync.lookup]. [metadata] is what the trackers say together, [offers] what each says by
+ * its id. [names] are the trackers' names by id, and [failures] the names of those that could not be asked.
  */
 data class MetadataLookup(
     val metadata: TrackWorkMetadata?,

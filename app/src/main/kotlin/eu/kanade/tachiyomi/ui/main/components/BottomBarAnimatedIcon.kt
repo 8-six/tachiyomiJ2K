@@ -64,13 +64,13 @@ internal fun BottomBarAnimatedIcon(
         update = { view ->
             view.imageTintList = ColorStateList.valueOf(tint.toArgb())
 
-            val shown = view.tag as? Boolean
+            val isShownSelected = view.tag as? Boolean
 
-            if (shown != isSelected) {
+            if (isShownSelected != isSelected) {
                 val animated = if (isSelected) icons.toFilled else icons.toOutline
                 val still = if (isSelected) icons.filled else icons.outline
 
-                view.setImageResource(animated?.takeIf { shown != null && !isReduced } ?: still)
+                view.setImageResource(animated?.takeIf { isShownSelected != null && !isReduced } ?: still)
                 (view.drawable as? Animatable)?.start()
                 view.tag = isSelected
             }

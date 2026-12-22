@@ -31,11 +31,13 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
+import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -183,6 +185,42 @@ class EntryContentTest {
         composeRule.onNodeWithText("Refresh tracking").performClick()
 
         assertEquals(listOf<EntryWorkEvent>(EntryTrackingEvent.Refreshed), work)
+    }
+
+    @Test
+    fun theTrackingSubmenuSendsEachAction() {
+        val work = mutableListOf<EntryWorkEvent>()
+        var opened = 0
+
+        show(
+            loaded,
+            actions = EntryActions(onWorkEvent = { work += it }, tracking = EntryTracking(onClick = { opened++ })),
+        )
+        listOf("Edit all services", "Preferred service for details", "Sync details from trackers").forEach { label ->
+            composeRule.onNodeWithContentDescription("More options").performClick()
+            composeRule.onAllNodesWithText("Tracking").onLast().performClick()
+            composeRule.onNodeWithText(label).performClick()
+        }
+
+        assertEquals(1, opened)
+        assertEquals(
+            listOf<EntryWorkEvent>(
+                EntryTrackingEvent.PreferredServiceRequested,
+                EntryTrackingEvent.DetailsSyncRequested,
+            ),
+            work,
+        )
+    }
+
+    @Test
+    fun thePreferredServiceIsPickedFromItsDialog() {
+        val work = mutableListOf<EntryWorkEvent>()
+        val pick = EntryServicePick(services = listOf(EntryDetailsService(id = 2, name = "AniList")), selected = 0)
+
+        show(loaded.copy(servicePick = pick), actions = EntryActions(onWorkEvent = { work += it }))
+        composeRule.onNodeWithText("AniList").performClick()
+
+        assertEquals(listOf<EntryWorkEvent>(EntryTrackingEvent.PreferredServicePicked(2)), work)
     }
 
     @Test

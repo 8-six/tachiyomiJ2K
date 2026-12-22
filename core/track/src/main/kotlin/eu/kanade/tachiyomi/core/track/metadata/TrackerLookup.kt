@@ -11,7 +11,7 @@ import kotlinx.coroutines.coroutineScope
 /** Asks trackers for a work's details and covers at the same time, for the editor's offers. */
 internal object TrackerLookup {
     /** What [service] said; [isFailed] when either call failed, and what the other one gave stays. */
-    class Answer(
+    data class Answer(
         val service: TrackService,
         val details: TrackWorkMetadata?,
         val covers: List<CoverCandidate>,

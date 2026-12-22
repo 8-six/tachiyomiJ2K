@@ -172,7 +172,7 @@ private fun DescriptionText(
         val folded = remember(description) { AnnotatedString(description.collapsed.take(COLLAPSED_CHARS)) }
 
         // As in J2K, the expanded description can be selected and copied with a long press.
-        val text: @Composable () -> Unit = {
+        val text: @Composable (Modifier) -> Unit = { textModifier ->
             Text(
                 text = if (isExpanded) linked(description) else folded,
                 style = MaterialTheme.typography.bodyMedium,
@@ -181,14 +181,14 @@ private fun DescriptionText(
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { layout -> if (!isExpanded) onCut(layout.hasVisualOverflow) },
                 modifier =
-                    modifier
+                    textModifier
                         .fillMaxWidth()
                         .clickable(enabled = onToggle != null, onClick = { onToggle?.invoke() })
                         .testTag(ENTRY_DESCRIPTION_TAG),
             )
         }
 
-        if (isExpanded) SelectionContainer { text() } else text()
+        if (isExpanded) SelectionContainer(modifier = modifier) { text(Modifier) } else text(modifier)
     }
 }
 

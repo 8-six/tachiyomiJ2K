@@ -40,14 +40,14 @@ internal fun entryRoute(
     key: WorkKey,
     entry: LibraryEntry?,
 ): EntryRoute {
-    val cover = entry?.details?.cover
+    val cover = entry?.run { details.cover }
 
     return EntryRoute(
         sourceId = key.sourceId,
         path = key.path,
-        title = entry?.work?.title,
+        title = entry?.run { work.title },
         coverUrl = cover?.thumbnailUrl,
-        customCoverRevision = cover?.customCoverRevision?.takeIf { cover.hasCustomCover },
+        customCoverRevision = cover?.run { customCoverRevision.takeIf { hasCustomCover } },
         isFavorite = entry != null,
     )
 }
@@ -60,7 +60,7 @@ internal fun entryRoute(
     EntryRoute(
         sourceId = key.sourceId,
         path = key.path,
-        title = found?.item?.title,
-        coverUrl = found?.item?.thumbnailUrl,
+        title = found?.run { item.title },
+        coverUrl = found?.run { item.thumbnailUrl },
         isFavorite = found?.isInLibrary == true,
     )

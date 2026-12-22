@@ -3149,7 +3149,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Paste on the details' cover and Replace in the full cover save the picture at once.
 - **Tachi**: both open the editor with the picture in it; Save keeps it and Cancel drops it.
 - **Why**: one path saves edits, and a wrong paste is not lost work.
-- **Evidence**: `EntryContentTest`, `EntryViewModelLookupTest`. Not run on a device.
+- **Evidence**: `EntryContentTest`, `EditWorkSheetTest`, `EntryViewModelLookupTest`. Not run on a
+  device.
 - **Risk**: one more tap.
 
 ### D-281 The editor asks before it drops changes
@@ -3164,10 +3165,12 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: Save waits until the picked cover has loaded.
 - **Tachi**: Save keeps the fields and closes at once; the cover follows when its service answers,
-  and a message says so when it does not.
+  and a message says so when it does not. Leaving the page meanwhile keeps both; only the end of the
+  app's process loses the cover.
 - **Why**: a slow or offline service must not hold the edits.
 - **Evidence**: `EntryViewModelLookupTest`.
-- **Risk**: the old cover shows for a moment after Save.
+- **Risk**: the old cover shows for a moment after Save, and a cover that fails after the page was
+  left goes unreported.
 
 ### D-283 Search and download stay in the details bar while there are no chapters
 

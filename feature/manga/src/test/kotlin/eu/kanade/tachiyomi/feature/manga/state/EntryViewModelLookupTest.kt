@@ -266,6 +266,43 @@ class EntryViewModelLookupTest {
             assertEquals(EntryMessage.TrackingRefreshFailed, viewModel.state.value.message)
         }
 
+    @Test
+    fun `the preferred service is offered, saved and marked the next time`() =
+        runEditor {
+            metadata.services = listOf(EntryDetailsService(id = 2, name = "AniList"))
+            val viewModel = viewModel()
+
+            viewModel.onWorkEvent(EntryTrackingEvent.PreferredServiceRequested)
+            settle()
+
+            assertEquals(EntryServicePick(metadata.services, selected = 0), viewModel.state.value.servicePick)
+
+            viewModel.onWorkEvent(EntryTrackingEvent.PreferredServicePicked(2))
+            settle()
+
+            assertNull(viewModel.state.value.servicePick)
+
+            viewModel.onWorkEvent(EntryTrackingEvent.PreferredServiceRequested)
+            settle()
+
+            assertEquals(
+                2,
+                viewModel.state.value.servicePick
+                    ?.selected,
+            )
+        }
+
+    @Test
+    fun `syncing the details says how it went`() =
+        runEditor {
+            val viewModel = viewModel()
+
+            viewModel.onWorkEvent(EntryTrackingEvent.DetailsSyncRequested)
+            settle()
+
+            assertEquals(EntryMessage.DetailsSynced(EntrySyncResult.SYNCED), viewModel.state.value.message)
+        }
+
     private fun edit(viewModel: EntryViewModel): WorkEditState = checkNotNull(viewModel.state.value.edit)
 
     private fun runEditor(block: suspend EditorScope.() -> Unit) =

@@ -28,8 +28,3 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.sqldelight.sqlite.driver)
 }
-
-// Roborazzi captures of one test class come out blank after another class ran in the same JVM.
-tasks.withType<Test>().configureEach {
-    forkEvery = 1
-}

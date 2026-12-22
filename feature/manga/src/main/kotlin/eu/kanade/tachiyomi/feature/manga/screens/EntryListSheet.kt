@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -220,7 +221,7 @@ private fun SortRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
                 .semantics { if (isSelected) stateDescription = direction }
                 .padding(horizontal = SheetEdge),
@@ -256,7 +257,7 @@ private fun CheckRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = isChecked, onValueChange = onChange, role = Role.Checkbox)
                 .padding(horizontal = SheetEdge),
         verticalAlignment = Alignment.CenterVertically,
@@ -280,7 +281,7 @@ private fun SwitchRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = isChecked, onValueChange = onChange, role = Role.Switch)
                 .padding(horizontal = SheetEdge)
                 .testTag(ENTRY_SUGGESTIONS_SWITCH_TAG),
@@ -320,7 +321,7 @@ private fun TriStateRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .triStateToggleable(state = toggle, onClick = { onChange(next) }, role = Role.Checkbox)
                 .padding(horizontal = SheetEdge),
         verticalAlignment = Alignment.CenterVertically,

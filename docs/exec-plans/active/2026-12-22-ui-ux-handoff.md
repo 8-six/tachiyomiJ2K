@@ -48,7 +48,10 @@ O owner aceitou as sugestões abaixo e a ordem de trabalho.
   intervalo entre os últimos capítulos das obras em andamento, marcada como "previsto".
 - Edição com capas por volume (MangaBaka) e preenchimento automático: aprovado.
 - Cada lote verificado pode ir para a `next`, que publica o nightly.
-- No máximo 3 agentes em paralelo.
+- No máximo 3 agentes em paralelo. Cada frente roda em uma VM própria, em uma branch temporária
+  `work/<frente>` criada da `next`; a sessão que coordena revisa, faz o merge e apaga a branch
+  (pedido do owner em 2026-12-22).
+- Densidade: tudo compacto, nas proporções do J2K, sem exagero (D-262).
 
 ## Next step
 

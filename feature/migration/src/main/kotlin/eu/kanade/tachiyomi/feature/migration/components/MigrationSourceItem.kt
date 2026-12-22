@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.migration.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +15,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
@@ -35,7 +35,7 @@ internal fun MigrationSourceItem(
     val locale = LocalConfiguration.current.locales[0]
     val allDescription = stringResource(R.string.migration_source_all_description, group.displayName)
 
-    ListItem(
+    TachiListItem(
         leadingContent = { MigrationSourceIcon(name = group.displayName, url = iconUrl) },
         supportingContent =
             when {

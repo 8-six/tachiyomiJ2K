@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
@@ -37,7 +38,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 
 private const val READ_ALPHA = 0.6f
-private val RowMinHeight = 52.dp
 
 /**
  * One chapter row, J2K's card: the title over the date and scanlator, and a round download button. While
@@ -84,7 +84,7 @@ internal fun ChapterItem(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = RowMinHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .background(container)
                 .semantics { if (isSelecting) selected = isSelected }
                 .combinedClickable(onClick = onClick, onLongClick = select, onLongClickLabel = selectLabel)

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
@@ -99,7 +99,7 @@ private fun PickItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    ListItem(
+    TachiListItem(
         modifier = Modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
         leadingContent = { RadioButton(selected = selected, onClick = null) },
     ) {
@@ -112,7 +112,7 @@ private fun SkipItem(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    ListItem(
+    TachiListItem(
         modifier = Modifier.toggleable(value = checked, onValueChange = onChange, role = Role.Switch),
         supportingContent = { Text(stringResource(R.string.migration_skip_next_time_supporting)) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },

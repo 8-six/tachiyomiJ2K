@@ -76,7 +76,7 @@ private val SearchCardHeight = 48.dp
 private val SearchCardShape = RoundedCornerShape(24.dp)
 private val SubtitleSize = 12.sp
 
-private val ToolbarRowHeight = 56.dp
+private val ToolbarRowHeight = 48.dp
 
 // J2K lifts the search card with a 4dp shadow once it floats alone over the list.
 private val FloatingCardElevation = 4.dp

@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -28,7 +29,6 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
 import java.util.Locale
 
-private val RowHeight = 64.dp
 private val RowSpacing = 16.dp
 
 /**
@@ -52,7 +52,7 @@ internal fun SourceListItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = RowHeight)
+                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
                 .combinedClickable(onLongClick = onLongClick, onClick = onClick)
                 .padding(start = TachiTokens.ListHorizontalMargin, end = TachiTokens.Spacing),
         horizontalArrangement = Arrangement.spacedBy(RowSpacing),

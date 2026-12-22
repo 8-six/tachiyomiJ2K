@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
@@ -53,8 +54,6 @@ import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesViewModel
 import kotlinx.coroutines.flow.mapNotNull
 
 const val MERGED_SOURCES_TAG = "merged_sources"
-
-private val MinTouchTarget = 48.dp
 
 /** J2K's merged sources sheet over a merged work's details; [onRestore] opens the work an unmerge put back. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -205,7 +204,7 @@ private fun MemberOptions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = MinTouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .selectable(
                         selected = row.isInfo,
                         role = Role.RadioButton,
@@ -221,7 +220,7 @@ private fun MemberOptions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = MinTouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .toggleable(
                         value = row.hasChapterUpdates,
                         role = Role.Switch,

@@ -17,6 +17,12 @@ private val RowHeightFloor = 24.dp
 private val RowHeightSpan = 32.dp
 private val BaseItemVertical = 10.dp
 
+// A row with a second line, and the space a control takes in a layout. A smaller control still answers a touch in
+// 48 dp: Compose widens the touch area of anything clickable.
+private val TwoLineExtra = 8.dp
+private val ControlFloor = 24.dp
+private val ControlSpan = 24.dp
+
 @Immutable
 data class TachiSpacing(
     val extraSmall: Dp,
@@ -27,6 +33,8 @@ data class TachiSpacing(
     val gridGap: Dp,
     val rowHeight: Dp,
     val itemVertical: Dp,
+    val twoLineRowHeight: Dp,
+    val control: Dp,
 ) {
     companion object {
         fun forDensity(density: ThemeDensity): TachiSpacing {
@@ -41,9 +49,11 @@ data class TachiSpacing(
                 gridGap = BaseGridGap * scale,
                 rowHeight = RowHeightFloor + RowHeightSpan * scale,
                 itemVertical = BaseItemVertical * scale,
+                twoLineRowHeight = RowHeightFloor + RowHeightSpan * scale + TwoLineExtra,
+                control = ControlFloor + ControlSpan * scale,
             )
         }
     }
 }
 
-val LocalTachiSpacing = staticCompositionLocalOf { TachiSpacing.forDensity(ThemeDensity.SPACIOUS) }
+val LocalTachiSpacing = staticCompositionLocalOf { TachiSpacing.forDensity(ThemeDensity.COMFORTABLE) }

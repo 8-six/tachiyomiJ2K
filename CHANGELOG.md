@@ -24,6 +24,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the cover and title show in the first frame when opened from the library or a source.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
+- Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
+  search fields, page titles and bottom bar. Controls still answer a touch in 48 dp.
 
 ### Added
 

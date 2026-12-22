@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
@@ -137,7 +137,7 @@ private fun CompareOption(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
                 .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

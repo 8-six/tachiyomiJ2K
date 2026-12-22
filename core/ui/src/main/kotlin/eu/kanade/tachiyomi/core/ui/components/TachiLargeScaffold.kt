@@ -11,6 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+// Material's 152 dp leaves a hole between the toolbar and the title.
+private val ExpandedHeight = 112.dp
 
 /** A page under J2K's big title, which folds into the toolbar as the page scrolls. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,6 +34,7 @@ fun TachiLargeScaffold(
             LargeTopAppBar(
                 title = { Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = navigationIcon,
+                expandedHeight = ExpandedHeight,
                 scrollBehavior = scrollBehavior,
             )
         },

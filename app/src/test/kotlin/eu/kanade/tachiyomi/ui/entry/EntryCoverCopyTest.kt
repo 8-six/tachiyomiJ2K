@@ -54,7 +54,6 @@ class EntryCoverCopyTest {
         bitmap.copyPixelsToBuffer(ByteBuffer.allocate(bitmap.byteCount))
         picture.outputStream().use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
 
-
         val cover = EntryCover(key = WorkKey(sourceId = 1L, path = "/blue"), url = "file://${picture.path}")
 
         composeRule.setContent {

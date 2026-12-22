@@ -14,8 +14,8 @@ set -uo pipefail
 
 ROOT="${1:-.}"
 
-if [ ! -e "$ROOT/settings.gradle.kts" ] && [ ! -e "$ROOT/settings.gradle" ] \
-   && [ ! -e "$ROOT/build.gradle.kts" ] && [ ! -e "$ROOT/build.gradle" ]; then
+if [ ! -e "$ROOT/settings.gradle.kts" ] && [ ! -e "$ROOT/settings.gradle" ] &&
+    [ ! -e "$ROOT/build.gradle.kts" ] && [ ! -e "$ROOT/build.gradle" ]; then
     echo "error: $ROOT does not look like a Gradle project root" >&2
     exit 1
 fi
@@ -30,14 +30,14 @@ scan() {
     local includes=()
     for glob in "$@"; do includes+=(--include="$glob"); done
     local hits
-    hits=$(grep -RInE "${EXCLUDES[@]}" "${includes[@]}" -e "$pattern" "$ROOT" 2>/dev/null \
-           | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//)' || true)
+    hits=$(grep -RInE "${EXCLUDES[@]}" "${includes[@]}" -e "$pattern" "$ROOT" 2>/dev/null |
+        grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//)' || true)
     [ -z "$hits" ] && return 0
     while IFS= read -r hit; do
         FINDINGS=$((FINDINGS + 1))
         printf '[%s] %s\n        %s\n        -> %s\n' \
             "$severity" "${hit%%:*}:$(echo "$hit" | cut -d: -f2)" "$message" "$reference"
-    done <<< "$hits"
+    done <<<"$hits"
 }
 
 # require_property <message> <reference> <key> <value>
@@ -45,8 +45,8 @@ scan() {
 require_property() {
     local message="$1" reference="$2" key="$3" value="$4"
     if ! grep -RInE "${EXCLUDES[@]}" --include='gradle.properties' \
-            -e "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*${value}[[:space:]]*$" \
-            "$ROOT" >/dev/null 2>&1; then
+        -e "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*${value}[[:space:]]*$" \
+        "$ROOT" >/dev/null 2>&1; then
         FINDINGS=$((FINDINGS + 1))
         printf '[%s] %s\n        %s\n        -> %s\n' \
             "MEDIUM" "gradle.properties" "$message" "$reference"

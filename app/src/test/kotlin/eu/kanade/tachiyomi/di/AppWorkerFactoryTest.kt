@@ -141,6 +141,8 @@ class AppWorkerFactoryTest {
 
                     override fun onFinished(state: DownloadQueueState) = Unit
 
+                    override fun warnMassDownload() = Unit
+
                     override fun dismissProgress() = Unit
                 },
         )

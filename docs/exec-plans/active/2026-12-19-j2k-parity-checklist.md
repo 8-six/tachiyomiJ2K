@@ -262,11 +262,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       the queue model) is absent
 - [x] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number
       in the queue model) is absent
-- [ ] **Separate error / size-warning notifications** (parcial): No mass-download size warning;
+- [x] **Separate error / size-warning notifications** (done) (parcial): No mass-download size warning;
       single error notification only; separate warning/error IDs absent
 - [x] **Remove when marked as read** (parcial): Setting works on the entry screen, not on
       Recents/Updates read toggles
-- [ ] **Per-page automatic retry with backoff** (falta): No automatic retry/backoff per page; failed
+- [x] **Per-page automatic retry with backoff** (done: 3 retries, 2, 4 and 8 seconds) (falta): No automatic retry/backoff per page; failed
       task waits for explicit Retry
 - [ ] **Scanlator/series-sort filters on offered Recents/History chapters** (parcial): Per-series
       chapter sort and scanlator filters are not applied to the next-unread chapter offered in

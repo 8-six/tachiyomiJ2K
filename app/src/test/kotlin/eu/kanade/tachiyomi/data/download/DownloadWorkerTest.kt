@@ -208,6 +208,8 @@ class DownloadWorkerTest {
             finishedStates += state
         }
 
+        override fun warnMassDownload() = Unit
+
         override fun dismissProgress() {
             isDismissed = true
         }

@@ -7,6 +7,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadManager
 import eu.kanade.tachiyomi.core.download.DownloadPath
+import eu.kanade.tachiyomi.core.download.DownloadStatus
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadTask
 import eu.kanade.tachiyomi.core.download.DownloadWork
@@ -62,7 +63,11 @@ class DownloadCoordinator(
 
     suspend fun enqueue(targets: List<DownloadTarget>): List<DownloadTask> =
         manager.enqueue(targets).also { enqueued ->
-            if (enqueued.isNotEmpty()) scheduleIfPending()
+            if (enqueued.isNotEmpty()) {
+                scheduleIfPending()
+
+                if (isMassDownload()) notifier.warnMassDownload()
+            }
         }
 
     suspend fun pause() {
@@ -138,6 +143,16 @@ class DownloadCoordinator(
         }
     }
 
+    private fun isMassDownload(): Boolean {
+        val waiting =
+            manager.state.value.tasks
+                .filter { task -> task.status == DownloadStatus.QUEUED }
+
+        val perSource = waiting.groupingBy { task -> task.target.work.source.id }.eachCount()
+
+        return waiting.size > QUEUE_WARNING_SIZE || perSource.values.any { count -> count > SOURCE_WARNING_SIZE }
+    }
+
     private fun networkAllowed(): Boolean = networkStatus.isAllowed(preferences.downloadOnlyOverWifi().get())
 
     private fun scheduleIfPending() {
@@ -152,5 +167,7 @@ class DownloadCoordinator(
 
     private companion object {
         const val TAG = "TachiDownload"
+        const val QUEUE_WARNING_SIZE = 30
+        const val SOURCE_WARNING_SIZE = 15
     }
 }

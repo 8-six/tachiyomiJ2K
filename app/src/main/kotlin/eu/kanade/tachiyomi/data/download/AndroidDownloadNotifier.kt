@@ -148,6 +148,29 @@ class AndroidDownloadNotifier(
         }
     }
 
+    override fun warnMassDownload() {
+        val manager = NotificationManagerCompat.from(context)
+
+        if (!isAllowed(manager)) return
+
+        createDownloadChannel(context)
+
+        val text = context.getString(R.string.download_queue_size_warning)
+        val notification =
+            NotificationCompat
+                .Builder(context, DOWNLOAD_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_tachi_monochrome_launcher)
+                .setContentTitle(context.getString(R.string.download_warning_title))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(openAppIntent())
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .build()
+
+        notify(manager = manager, id = WARNING_NOTIFICATION_ID, notification = notification)
+    }
+
     override fun dismissProgress() {
         NotificationManagerCompat.from(context).cancel(PROGRESS_NOTIFICATION_ID)
     }
@@ -186,6 +209,7 @@ class AndroidDownloadNotifier(
         const val DOWNLOAD_CHANNEL_ID = "downloads"
         const val PROGRESS_NOTIFICATION_ID = 4100
         const val ERROR_NOTIFICATION_ID = 4101
+        const val WARNING_NOTIFICATION_ID = 4102
 
         fun createDownloadChannel(context: Context) {
             val channel =

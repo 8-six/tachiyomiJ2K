@@ -4,6 +4,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -207,7 +208,7 @@ class ChapterWriter(
             if (index >= total) return
 
             val file = files[index]
-            val bytes = load(file.url)
+            val bytes = loadWithRetry { load(file.url) }
 
             currentCoroutineContext().ensureActive()
             val filePath = tempDir.child(file.fileName)
@@ -377,3 +378,19 @@ class ChapterWriter(
         val archive: DownloadPath,
     )
 }
+
+// J2K retries a page three times, waiting 2, 4 and 8 seconds between attempts.
+private suspend fun loadWithRetry(load: suspend () -> ByteArray): ByteArray {
+    repeat(PAGE_RETRIES) { attempt ->
+        try {
+            return load()
+        } catch (_: IOException) {
+            delay(FIRST_RETRY_MILLIS shl attempt)
+        }
+    }
+
+    return load()
+}
+
+private const val PAGE_RETRIES = 3
+private const val FIRST_RETRY_MILLIS = 2_000L

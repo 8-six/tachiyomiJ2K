@@ -87,6 +87,14 @@ private fun messageText(message: EntryMessage): String =
             stringResource(R.string.entry_tracking_refreshed)
         }
 
+        EntryMessage.TrackingRefreshFailed -> {
+            stringResource(R.string.entry_tracking_refresh_failed)
+        }
+
+        EntryMessage.CoverNotSaved -> {
+            stringResource(R.string.entry_cover_not_saved)
+        }
+
         is EntryMessage.DetailsSynced -> {
             syncText(message.result)
         }

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryActions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
@@ -32,7 +33,7 @@ const val ENTRY_HEADER_TAG = "entry_header"
 internal fun EntryHeaderItem(
     state: EntryUiState,
     actions: EntryActions,
-    onCoverClick: () -> Unit,
+    cover: EntryCoverActions,
     modifier: Modifier = Modifier,
     isBodyShown: Boolean = true,
     topInset: Dp = 0.dp,
@@ -53,8 +54,8 @@ internal fun EntryHeaderItem(
             EntryHeaderTop(
                 title = state.title,
                 header = header,
-                onCoverClick = onCoverClick,
-                onAccent = onAccent,
+                isLoading = state.isLoading,
+                cover = cover.copy(onAccent = onAccent),
                 onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
                 topInset = topInset,
             )
@@ -70,15 +71,26 @@ internal fun EntryHeaderItem(
 
         // The opening frame draws only the cover, title and actions; the text below follows a frame later.
         if (isBodyShown) {
-            EntryDescriptionBlock(
-                header = header,
-                isExpanded = state.isDescriptionExpanded,
-                onToggle = { onWorkEvent(EntryWorkEvent.DescriptionToggled) },
-                onGenreSearch = actions.onGenreSearch,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            ChapterCountRow(state = state, onFilter = onFilter)
+            HeaderBody(state = state, actions = actions, onFilter = onFilter)
         }
+    }
+}
+
+@Composable
+private fun HeaderBody(
+    state: EntryUiState,
+    actions: EntryActions,
+    onFilter: () -> Unit,
+) {
+    Column(modifier = Modifier.tachiFadeIn(Unit)) {
+        EntryDescriptionBlock(
+            header = state.header,
+            isExpanded = state.isDescriptionExpanded,
+            onToggle = { actions.onWorkEvent(EntryWorkEvent.DescriptionToggled) },
+            onGenreSearch = actions.onGenreSearch,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        ChapterCountRow(state = state, onFilter = onFilter)
     }
 }
 
@@ -89,12 +101,12 @@ private fun ChapterCountRow(
     onFilter: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = chapterCountText(state),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = onFilter) {

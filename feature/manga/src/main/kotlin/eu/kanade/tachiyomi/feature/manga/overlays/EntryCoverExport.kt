@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
@@ -67,15 +68,7 @@ internal object EntryCoverExport {
         model: Any,
         title: String,
     ): Boolean {
-        val bytes = bytes(context, model) ?: return false
-        val file =
-            withContext(Dispatchers.IO) {
-                val folder = File(context.cacheDir, SHARE_FOLDER).apply { mkdirs() }
-
-                File(folder, "${fileName(title)}.jpg").apply { writeBytes(bytes) }
-            }
-
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.$PROVIDER_SUFFIX", file)
+        val uri = cached(context = context, model = model, title = title) ?: return false
         val send =
             Intent(Intent.ACTION_SEND).apply {
                 type = "image/jpeg"
@@ -86,6 +79,29 @@ internal object EntryCoverExport {
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
         return true
+    }
+
+    /** The cover as a file other apps can read, for the share sheet and the clipboard; null when it can't be read. */
+    suspend fun cached(
+        context: Context,
+        model: Any,
+        title: String,
+    ): Uri? {
+        val bytes = bytes(context, model) ?: return null
+        val file =
+            withContext(Dispatchers.IO) {
+                try {
+                    val folder = File(context.cacheDir, SHARE_FOLDER).apply { mkdirs() }
+
+                    File(folder, "${fileName(title)}.jpg").apply { writeBytes(bytes) }
+                } catch (_: IOException) {
+                    null
+                }
+            }
+
+        return file?.let { written ->
+            FileProvider.getUriForFile(context, "${context.packageName}.$PROVIDER_SUFFIX", written)
+        }
     }
 
     private suspend fun bytes(

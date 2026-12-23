@@ -13,8 +13,15 @@ All notable changes to Tachi are recorded here. The format follows
 - Extensions: a downloaded APK was refused as "not signed" on Android versions that read its signers
   only when the older signature flag is asked for too.
 
+- Details: search and download no longer leave the top bar while chapters load or are missing.
+- Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
+  the editor names it and offers another try.
+
 ### Changed
 
+- Details: more compact chapter rows, header buttons and editor, closer to J2K. The active sort
+  order carries an arrow that a tap turns, and every menu item has an icon.
+- Details: the cover and title show in the first frame when opened from the library or a source.
 - Recents: the view chips change only the list, which cross-fades; the title, search, chips and
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
@@ -31,6 +38,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Details: copy and paste the cover with a long press, replace it from the full cover, compare each
+  detail with the trackers' in the editor, and add a source from the merged sources sheet.
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
   the days their last chapters came out, with a list by day.

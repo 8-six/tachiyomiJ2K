@@ -84,6 +84,42 @@ class TrackMetadataSyncTest {
         }
 
     @Test
+    fun `a lookup offers what each tracker says and saves nothing`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(aniList, mangaBaka)
+                settings = settings.copy(isUsingAnonymousTrackers = false, fields = setOf(Field.TITLE))
+                mangaBaka.details = TrackWorkMetadata(title = "Baka", coverUrl = "https://example.org/baka.jpg")
+                aniList.details = TrackWorkMetadata(title = "AniList", artists = "Yamaguchi")
+
+                val found = sync.lookup(key)
+
+                assertEquals("Baka", found.metadata?.title)
+                assertEquals("Yamaguchi", found.metadata?.artists)
+                assertEquals(listOf(TrackerIds.MANGABAKA, TrackerIds.ANILIST), found.offers.map { it.first })
+                assertEquals(listOf("https://example.org/baka.jpg"), found.covers.map { it.url })
+                assertEquals(emptyList<String>(), found.failures)
+                assertNull(edits())
+            }
+        }
+
+    @Test
+    fun `a tracker that breaks is named by a lookup and the others still answer`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(aniList, mangaBaka)
+                settings = settings.copy(isUsingAnonymousTrackers = false)
+                mangaBaka.failure = IllegalStateException("broken answer")
+                aniList.details = TrackWorkMetadata(title = "AniList")
+
+                val found = sync.lookup(key)
+
+                assertEquals("AniList", found.metadata?.title)
+                assertEquals(listOf(mangaBaka.name), found.failures)
+            }
+        }
+
+    @Test
     fun `without filling gaps only the first tracker is asked, unless covers are compared`() =
         runTest {
             withMetadataFixture(this) {

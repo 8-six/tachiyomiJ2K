@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryCategoryPick
@@ -59,7 +59,7 @@ internal fun EntryCategoryDialog(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = TachiTokens.TouchTarget)
+                                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                                 .toggleable(
                                     value = isChecked,
                                     onValueChange = { isOn ->

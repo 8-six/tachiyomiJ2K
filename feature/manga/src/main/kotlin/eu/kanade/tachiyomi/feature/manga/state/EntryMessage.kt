@@ -18,6 +18,11 @@ sealed interface EntryMessage {
 
     data object TrackingRefreshed : EntryMessage
 
+    data object TrackingRefreshFailed : EntryMessage
+
+    /** The edits were saved, but the service did not give the chosen cover. */
+    data object CoverNotSaved : EntryMessage
+
     data class DetailsSynced(
         val result: EntrySyncResult,
     ) : EntryMessage

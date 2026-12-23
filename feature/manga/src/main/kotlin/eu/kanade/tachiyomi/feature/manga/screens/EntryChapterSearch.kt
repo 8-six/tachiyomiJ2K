@@ -51,6 +51,7 @@ internal fun EntryChapterSearchBar(
     LaunchedEffect(focus) { focus.requestFocus() }
 
     TopAppBar(
+        expandedHeight = EntryBarHeight,
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,

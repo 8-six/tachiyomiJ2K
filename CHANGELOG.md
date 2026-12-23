@@ -17,12 +17,15 @@ All notable changes to Tachi are recorded here. The format follows
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension
   uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
+- Icon buttons ignored the alignment their screen gave them, as the full cover's close button did.
+- Source search: the clear button was drawn over the typed words, the bar had two X at once, and a
+  tag search raised the keyboard over its results.
+- Novel reader: theme swatches that looked alike now have their names under them.
+- Manga reader: the "Reading long strip" notice covered the bottom bar; it now sits above it.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
-- Novel reader: theme swatches that looked alike now have their names under them.
-- Manga reader: the "Reading long strip" notice covered the bottom bar; it now sits above it.
 - Extensions: the repositories help text named Tachiyomi instead of Tachi.
 - Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say
   there are none while the repositories are still being read.

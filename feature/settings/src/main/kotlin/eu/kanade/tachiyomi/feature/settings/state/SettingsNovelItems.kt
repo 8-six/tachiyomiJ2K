@@ -21,9 +21,24 @@ object SettingsNovelItems {
 
     val keepScreenOn = mode("novel_keep_screen_on", R.string.keep_screen_on)
 
-    val theme = item(key = "novel_theme", titleRes = R.string.novel_theme, categoryRes = R.string.novel_theme)
+    val theme = theme("novel_theme", R.string.novel_theme)
+
+    val customBackground = theme("novel_custom_background", R.string.background_color)
+
+    val customText = theme("novel_custom_text", R.string.novel_text_color)
 
     val font = text("novel_font", R.string.novel_font)
+
+    // Actions, not preferences: importing picks a file, and the list deletes one.
+    val importFont =
+        item(
+            key = "novel_import_font",
+            titleRes = R.string.novel_import_font,
+            categoryRes = R.string.novel_text,
+            summaryRes = R.string.novel_font_summary,
+        )
+
+    val importedFonts = text("novel_imported_fonts", R.string.novel_imported_fonts)
 
     val textSize = text("novel_text_size_sp", R.string.novel_text_size)
 
@@ -74,7 +89,11 @@ object SettingsNovelItems {
             pageAnimation,
             keepScreenOn,
             theme,
+            customBackground,
+            customText,
             font,
+            importFont,
+            importedFonts,
             textSize,
             lineHeight,
             letterSpacing,
@@ -90,6 +109,9 @@ object SettingsNovelItems {
             invertVolumeKeys,
         )
 
+    /** Rows that run an action instead of holding a value. */
+    val actionKeys: Set<String> = setOf(importFont.key, importedFonts.key)
+
     /** The keys of this tab, so a search hit on one opens the page on the Novel tab. */
     val keys: Set<String> = all.mapTo(mutableSetOf()) { item -> item.key }
 
@@ -97,6 +119,11 @@ object SettingsNovelItems {
         key: String,
         @StringRes titleRes: Int,
     ) = item(key = key, titleRes = titleRes, categoryRes = R.string.reader_mode_and_screen)
+
+    private fun theme(
+        key: String,
+        @StringRes titleRes: Int,
+    ) = item(key = key, titleRes = titleRes, categoryRes = R.string.novel_theme)
 
     private fun text(
         key: String,

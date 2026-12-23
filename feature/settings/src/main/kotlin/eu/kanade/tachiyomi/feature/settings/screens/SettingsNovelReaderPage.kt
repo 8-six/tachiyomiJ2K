@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsReaderOptions
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelChoice
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelColor
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelToggle
 import eu.kanade.tachiyomi.feature.settings.state.isOn
@@ -25,38 +26,36 @@ import eu.kanade.tachiyomi.feature.settings.state.value
 // novel_reading_mode's paged value, the only mode that turns pages.
 private const val READING_MODE_PAGED = 2
 
+// NovelReaderTheme.CUSTOM, the only theme that reads the custom colors.
+private const val THEME_CUSTOM = 5
+
+private val COLOR_KEYS = SettingsNovelColor.entries.map { color -> color.item.key }
+
 private const val TENTHS = 10f
 private const val HUNDREDTHS = 100f
 
 private val READING_MODES =
     indexed(R.string.novel_mode_continuous, R.string.novel_mode_chapter, R.string.novel_mode_paged)
 
-// The theme is stored as NovelReaderTheme's position.
+// In the order of the novel reader's NovelReaderTheme, which stores its position.
 private val THEMES =
     indexed(
+        R.string.app_theme,
         R.string.novel_theme_light,
         R.string.novel_theme_sepia,
         R.string.novel_theme_dark,
         R.string.black,
         R.string.novel_theme_custom,
-    )
-
-// In the order of NOVEL_FONT_NAMES.
-private val FONTS =
-    indexed(
-        R.string.novel_font_system,
-        R.string.novel_font_serif,
-        R.string.novel_font_monospace,
-        R.string.novel_font_nunito,
+        R.string.e_ink,
     )
 
 private val ALIGNMENTS = indexed(R.string.left, R.string.center, R.string.right, R.string.novel_justify)
 
 // The reader sheet's slider ranges, so a value set there is always in the list.
-private val TEXT_SIZES = 12..32
+private val TEXT_SIZES = 12..36
 private val LINE_HEIGHTS = 10..25
 private val LETTER_SPACINGS = -5..20
-private val PARAGRAPH_SPACINGS = 0..30
+private val PARAGRAPH_SPACINGS = 0..20
 private val INDENTS = 0..40
 private val MARGINS = 0..64
 private val AUTO_SCROLL_SPEEDS = 1..10
@@ -71,14 +70,7 @@ internal fun SettingsNovelReaderPage(
 ) {
     TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
         NovelModeSection(novel = novel, onEvent = onEvent, marks = marks)
-        SettingsCategory(titleRes = R.string.novel_theme)
-        NovelChoiceRow(
-            choice = SettingsNovelChoice.THEME,
-            options = labeledOptions(THEMES),
-            novel = novel,
-            onEvent = onEvent,
-            marks = marks,
-        )
+        NovelThemeSection(novel = novel, onEvent = onEvent, marks = marks)
         NovelTextSection(novel = novel, onEvent = onEvent, marks = marks)
         NovelLayoutSection(novel = novel, onEvent = onEvent, marks = marks)
         SettingsCategory(titleRes = R.string.auto_scroll)
@@ -131,19 +123,34 @@ private fun NovelModeSection(
 }
 
 @Composable
+private fun NovelThemeSection(
+    novel: SettingsNovelState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.novel_theme)
+    NovelChoiceRow(
+        choice = SettingsNovelChoice.THEME,
+        options = labeledOptions(THEMES),
+        novel = novel,
+        onEvent = onEvent,
+        marks = marks,
+    )
+
+    // As in J2K, the colors only mean something to the custom theme; a search hit still shows its row.
+    if (novel.value(SettingsNovelChoice.THEME) == THEME_CUSTOM || marks.highlightKey in COLOR_KEYS) {
+        SettingsNovelColorRows(novel = novel, onEvent = onEvent, marks = marks)
+    }
+}
+
+@Composable
 private fun NovelTextSection(
     novel: SettingsNovelState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
     SettingsCategory(titleRes = R.string.novel_text)
-    NovelChoiceRow(
-        choice = SettingsNovelChoice.FONT,
-        options = labeledOptions(FONTS),
-        novel = novel,
-        onEvent = onEvent,
-        marks = marks,
-    )
+    SettingsNovelFontRows(novel = novel, onEvent = onEvent, marks = marks)
     NovelChoiceRow(
         choice = SettingsNovelChoice.TEXT_SIZE,
         options = scaledOptions(values = TEXT_SIZES, formatRes = R.string.sp_value, divisor = null),

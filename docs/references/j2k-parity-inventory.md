@@ -3,7 +3,7 @@ id: j2k-parity-inventory
 type: reference
 status: active
 scope: repo
-updated: 2026-12-19
+updated: 2026-12-23
 ---
 
 # Inventário de paridade com o J2K
@@ -1027,30 +1027,30 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 
 ### Reader — Novel tab
 
-| Item                           | J2K evidence (file:line)              | Tachi evidence (file)                                 | Status  | Missing part |
-| ------------------------------ | ------------------------------------- | ----------------------------------------------------- | ------- | ------------ |
-| Reading mode                   | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE    | —            |
-| Page animation (paged only)    | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE    | —            |
-| Keep screen on                 | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE    | —            |
-| Theme                          | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE    | —            |
-| Custom background color picker | `SettingsReaderController.kt:668-699` | prefs only (`novel_custom_background`)                | MISSING | no row       |
-| Custom text color picker       | `SettingsReaderController.kt:668-699` | prefs only (`novel_custom_text`)                      | MISSING | no row       |
-| Font selection (built-ins)     | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE    | —            |
-| Import font                    | `SettingsReaderController.kt:722-735` | `SettingsNovelReaderPage.kt`                          | MISSING | no row       |
-| Imported font list/delete      | `SettingsReaderController.kt:722-735` | `SettingsNovelReaderPage.kt`                          | MISSING | no UI        |
-| Text size                      | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Line height                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Letter spacing                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Text alignment                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Hyphenation                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Bionic reading                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Paragraph spacing              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Paragraph indent               | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Horizontal margin              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Vertical margin                | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Auto scroll speed              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Volume keys                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Invert volume keys             | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
+| Item                           | J2K evidence (file:line)              | Tachi evidence (file)                                 | Status | Missing part |
+| ------------------------------ | ------------------------------------- | ----------------------------------------------------- | ------ | ------------ |
+| Reading mode                   | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE   | —            |
+| Page animation (paged only)    | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE   | —            |
+| Keep screen on                 | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE   | —            |
+| Theme                          | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE   | —            |
+| Custom background color picker | `SettingsReaderController.kt:668-699` | `SettingsNovelColorRows.kt`, `NovelColorDialog.kt`    | DONE   | —            |
+| Custom text color picker       | `SettingsReaderController.kt:668-699` | `SettingsNovelColorRows.kt`, `NovelColorDialog.kt`    | DONE   | —            |
+| Font selection (built-ins)     | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE   | —            |
+| Import font                    | `SettingsReaderController.kt:722-735` | `SettingsNovelFontRows.kt`                            | DONE   | —            |
+| Imported font list/delete      | `SettingsReaderController.kt:722-735` | `SettingsNovelFontRows.kt`                            | DONE   | —            |
+| Text size                      | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Line height                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Letter spacing                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Text alignment                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Hyphenation                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Bionic reading                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Paragraph spacing              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Paragraph indent               | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Horizontal margin              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Vertical margin                | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Auto scroll speed              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Volume keys                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Invert volume keys             | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
 
 ### Downloads
 
@@ -1314,9 +1314,8 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 7. **Library webhook rows missing despite prefs** — `webhook_enabled` and private `webhook_url`
    exist but have no UI rows. Effort S. Needs existing general-preferences contract only; no DB
    schema change.
-8. **Novel reader custom background/text pickers and font import missing** — Prefs exist but
-   rows/imported-font list are absent. Effort M. Needs novel reader font/theme settings contract and
-   font file storage; no DB schema change.
+8. **Novel reader custom background/text pickers and font import** — Done, in Settings and in the
+   reader sheet (D-320, D-321).
 9. **Backup notifications lack actions and restore dialogs differ (D-206)** — No share backup, stop
    restore, open error log, hide-content or duration/error summary; MIUI warning missing. Effort
    S-M. Needs app notification receiver + backup job contract; no DB schema change.

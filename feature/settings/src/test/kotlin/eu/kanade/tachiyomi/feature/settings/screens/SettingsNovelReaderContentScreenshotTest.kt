@@ -9,6 +9,9 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelChoice
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelColor
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFont
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFontStatus
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
@@ -51,7 +54,14 @@ class SettingsNovelReaderContentScreenshotTest {
                         (SettingsNovelToggle.BIONIC_READING to true),
                 choices =
                     SettingsNovelChoice.entries.associateWith { it.default } +
-                        (SettingsNovelChoice.READING_MODE to 2),
+                        (SettingsNovelChoice.READING_MODE to 2) + (SettingsNovelChoice.THEME to THEME_CUSTOM),
+                importedFonts = listOf(SettingsNovelFont(name = "Book_Face.ttf", label = "Book Face")),
+                fontStatus = SettingsNovelFontStatus.TOO_LARGE,
+                colors =
+                    mapOf(
+                        SettingsNovelColor.BACKGROUND to SettingsNovelColor.BACKGROUND.default,
+                        SettingsNovelColor.TEXT to LOW_CONTRAST_TEXT,
+                    ),
             )
         val state =
             SettingsUiState(
@@ -59,7 +69,8 @@ class SettingsNovelReaderContentScreenshotTest {
                 darkTheme = Themes.TOKYO_NIGHT,
                 novel = novel,
                 modifiedKeys =
-                    setOf(SettingsNovelToggle.BIONIC_READING.item.key, SettingsNovelChoice.READING_MODE.item.key),
+                    setOf(SettingsNovelToggle.BIONIC_READING.item.key, SettingsNovelChoice.READING_MODE.item.key) +
+                        SettingsNovelColor.TEXT.item.key,
             )
 
         composeRule.setContent {
@@ -82,4 +93,6 @@ class SettingsNovelReaderContentScreenshotTest {
     }
 }
 
+private const val THEME_CUSTOM = 5
+private const val LOW_CONTRAST_TEXT = 0xFFB8D8B0.toInt()
 private const val NOVEL_PAGE = "w452dp-h2400dp-mdpi"

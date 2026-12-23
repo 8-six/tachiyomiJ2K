@@ -8,10 +8,12 @@ import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.DownloadUsageScanner
+import eu.kanade.tachiyomi.data.settings.AppSettingsNovelFonts
 import eu.kanade.tachiyomi.data.settings.RepositorySettingsCategories
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.TrustedExtensionStore
 import eu.kanade.tachiyomi.feature.extensions.state.ReposCatalog
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontFiles
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutImport
 import eu.kanade.tachiyomi.feature.settings.state.ExtensionTrustRevoker
@@ -21,6 +23,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadUsage
 import eu.kanade.tachiyomi.feature.settings.state.SettingsExtensionStores
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLutImporter
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFonts
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
@@ -83,4 +86,11 @@ object SettingsBindings {
         SettingsLutImporter { uri ->
             withContext(ioDispatcher) { (files.import(uri) as? ReaderLutImport.Imported)?.name }
         }
+
+    // The same folder as the reader sheet's, so a font imported on either shows in both.
+    @Provides
+    fun provideNovelFonts(
+        files: NovelFontFiles,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): SettingsNovelFonts = AppSettingsNovelFonts(files = files, ioDispatcher = ioDispatcher)
 }

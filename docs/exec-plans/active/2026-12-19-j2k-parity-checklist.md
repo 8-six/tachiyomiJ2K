@@ -3,7 +3,7 @@ id: 2026-12-19-j2k-parity-checklist
 type: plan
 status: active
 scope: repo
-updated: 2026-12-19
+updated: 2026-12-23
 ---
 
 # Checklist de paridade com o J2K
@@ -295,10 +295,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Webhook URL** (falta): no settings row
 - [x] **Bottom reader buttons info text** (falta): info preference
 - [x] **Reading: always show chapter transition** (falta): no screen row, not searchable
-- [ ] **Custom background color picker** (falta): no row
-- [ ] **Custom text color picker** (falta): no row
-- [ ] **Import font** (falta): no row
-- [ ] **Imported font list/delete** (falta): no UI
+- [x] **Custom background color picker** (falta): no row
+- [x] **Custom text color picker** (falta): no row
+- [x] **Import font** (falta): no row
+- [x] **Imported font list/delete** (falta): no UI
 - [ ] **Global search: source categories manager** (falta): SourceCategoriesDialog manager
 - [ ] **Global search: source category picker** (falta): no picker row
 - [x] **Suggestions: show manga suggestions** (falta): no row

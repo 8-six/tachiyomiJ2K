@@ -28,11 +28,13 @@ class SettingsViewModel(
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
     private val downloadUsage: SettingsDownloadUsage = SettingsDownloadUsage { 0L },
     private val lutImporter: SettingsLutImporter = SettingsLutImporter { null },
+    novelFonts: SettingsNovelFonts = SettingsNovelFonts.None,
     private val catalogueSources: SettingsCatalogueSources = SettingsCatalogueSources { emptyList() },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
     private val mutableState = MutableStateFlow(bindings.load())
+    private val novelFontActions = SettingsNovelFontActions(novelFonts, viewModelScope, ::change)
     private var authentication: Job? = null
     private val logger = Logger.getLogger(SettingsViewModel::class.java.name)
 
@@ -63,6 +65,8 @@ class SettingsViewModel(
             loadCategories()
         } else if (applied == SettingsEvent.DownloadUsageRequested) {
             loadDownloadUsage()
+        } else if (applied is SettingsEvent.NovelFontFile) {
+            novelFontActions.run(applied)
         } else if (applied is SettingsEvent.ReaderLutFileChosen) {
             change(applied)
             importLut(applied.uri)
@@ -176,6 +180,11 @@ class SettingsViewModel(
                 isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,
                 appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
                 dateSampleMillis = current.dateSampleMillis,
+                novel =
+                    loaded.novel.copy(
+                        importedFonts = current.novel.importedFonts,
+                        fontStatus = current.novel.fontStatus,
+                    ),
                 reader = loaded.reader.copy(lutStatus = current.reader.lutStatus),
                 browse = loaded.browse.copy(migrationSourcesUndo = current.browse.migrationSourcesUndo),
                 extensionStoreCount = current.extensionStoreCount,

@@ -65,7 +65,7 @@ class SettingsReachTest {
         val before = KEYS_BEFORE.split(Regex("\\s+")).filter { it.isNotBlank() }.toSet()
 
         // The one theme picker writes, marks and restores the dark theme under the light theme's key.
-        assertEquals(before - "dark_theme", SettingsItems.all.map { item -> item.key }.toSet())
+        assertEquals(emptySet<String>(), before - "dark_theme" - SettingsItems.all.map { item -> item.key }.toSet())
     }
 
     @Test

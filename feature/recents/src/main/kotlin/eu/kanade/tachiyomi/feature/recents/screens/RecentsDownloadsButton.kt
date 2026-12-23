@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,14 +21,4 @@ internal fun RecentsDownloadsButton(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.testTag(RECENTS_DOWNLOADS_TAG),
     )
-}
-
-/** The Recents tab's top bar buttons: the download queue, then the display options. */
-@Composable
-internal fun RowScope.RecentsTopBarButtons(
-    onDownloads: (() -> Unit)?,
-    onOptions: (() -> Unit)?,
-) {
-    onDownloads?.let { onClick -> RecentsDownloadsButton(onClick = onClick) }
-    onOptions?.let { onClick -> RecentsOptionsButton(onClick = onClick) }
 }

@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.ui.navigation.LibraryRoute
 import eu.kanade.tachiyomi.ui.navigation.RecentsMode
 import eu.kanade.tachiyomi.ui.navigation.RecentsRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
+import eu.kanade.tachiyomi.ui.navigation.UpcomingRoute
 import eu.kanade.tachiyomi.ui.navigation.UpdatesRoute
 
 private const val SIDE_NAV_MIN_WIDTH_DP = 720
@@ -39,6 +40,10 @@ fun destinationOf(route: NavKey?): MainDestination? =
             MainDestination.UPDATES
         }
 
+        UpcomingRoute -> {
+            MainDestination.UPCOMING
+        }
+
         BrowseRoute -> {
             MainDestination.BROWSE
         }
@@ -60,6 +65,7 @@ fun routeFor(destination: MainDestination): NavKey =
         MainDestination.RECENTS_ALL -> RecentsRoute(mode = RecentsMode.ALL)
         MainDestination.HISTORY -> HistoryRoute
         MainDestination.UPDATES -> UpdatesRoute
+        MainDestination.UPCOMING -> UpcomingRoute
         MainDestination.BROWSE -> BrowseRoute
         MainDestination.SETTINGS -> SettingsRoute()
     }

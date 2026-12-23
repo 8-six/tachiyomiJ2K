@@ -20,6 +20,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Recents: the view chips change only the list, which cross-fades; the title, search, chips and
+  buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 - Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
@@ -34,6 +36,9 @@ All notable changes to Tachi are recorded here. The format follows
   sources with checkboxes and a menu to select all, none, the enabled or the pinned ones, and takes an
   extra search parameter. A work can be left out with "Don't migrate", and the source list links to the
   migration guide.
+- Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
+- Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
+  the days their last chapters came out, with a list by day.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

@@ -183,4 +183,9 @@
         <item quantity="other">%d atualizações puladas</item>
     </plurals>
     <string name="library_update_large_warning">Atualizações grandes podem deixar as fontes mais lentas ou bloquear o aplicativo.</string>
+    <string name="s_pen_next_page">Próxima página</string>
+    <string name="s_pen_previous_page">Página anterior</string>
+    <string name="s_pen_back">Voltar</string>
+    <string name="s_pen_next_chapter">Próximo capítulo</string>
+    <string name="s_pen_previous_chapter">Capítulo anterior</string>
 </resources>

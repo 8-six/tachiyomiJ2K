@@ -102,35 +102,7 @@ fun EditWorkSheet(
         } else {
             Column(modifier = Modifier.testTag(EDIT_WORK_SHEET_TAG)) {
                 EditTopBar(onCancel = close, onSave = { onEvent(EntryEditEvent.Saved(edited)) })
-                Column(
-                    modifier =
-                        Modifier
-                            .verticalScroll(rememberScrollState())
-                            .imePadding()
-                            .navigationBarsPadding()
-                            .padding(top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    EditWorkHeader(state = state, form = form, onPickCover = onPickCover, onEvent = onEvent)
-                    state.coverProblem?.let { problem -> CoverProblemText(problem) }
-                    ServiceActions(lookup = state.lookup, form = form)
-                    AnimatedVisibility(
-                        visible = !state.lookup?.covers.isNullOrEmpty(),
-                        enter =
-                            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-                    ) {
-                        OfferedCovers(state = state, picker = picker, onEvent = onEvent)
-                    }
-
-                    LookupProblem(lookup = state.lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
-                    TachiCardGroups {
-                        StatusAndTypeRow(state = state, form = form)
-                        DescriptionRow(state = form.description, source = state.source.description)
-                        TachiGroupBreak()
-                        TagsRow(form = form, source = state.source)
-                    }
-                }
+                EditFields(state = state, form = form, picker = picker, onPickCover = onPickCover, onEvent = onEvent)
             }
         }
     }
@@ -142,6 +114,45 @@ fun EditWorkSheet(
             onDiscard = { onEvent(EntryEditEvent.Dismissed) },
             onKeep = { isDiscardAsked = false },
         )
+    }
+}
+
+@Composable
+private fun EditFields(
+    state: WorkEditState,
+    form: WorkEditForm,
+    picker: CoverPickerState,
+    onPickCover: () -> Unit,
+    onEvent: (EntryEditEvent) -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        EditWorkHeader(state = state, form = form, onPickCover = onPickCover, onEvent = onEvent)
+        state.coverProblem?.let { problem -> CoverProblemText(problem) }
+        ServiceActions(lookup = state.lookup, form = form)
+        AnimatedVisibility(
+            visible = !state.lookup?.covers.isNullOrEmpty(),
+            enter =
+                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        ) {
+            OfferedCovers(state = state, picker = picker, onEvent = onEvent)
+        }
+
+        LookupProblem(lookup = state.lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
+        TachiCardGroups {
+            StatusAndTypeRow(state = state, form = form)
+            DescriptionRow(state = form.description, source = state.source.description)
+            TachiGroupBreak()
+            TagsRow(form = form, source = state.source)
+        }
     }
 }
 

@@ -19,6 +19,11 @@ internal class LibraryRemoval(
     /** Takes the removal to restore, so what follows the Undo finds nothing to delete. */
     fun taken(): MembershipSnapshot? = pending?.second.also { pending = null }
 
+    /** A work added again keeps its files: nothing is left to undo or delete for it. */
+    fun forget(key: WorkKey) {
+        if (pending?.first == key) pending = null
+    }
+
     fun settle() {
         pending?.let { (key, _) -> library.deleteRemovedDownloads(key) }
         pending = null

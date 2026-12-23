@@ -28,13 +28,25 @@ class TrackerDetailsViewModel(
 
         when (event) {
             is TrackerDetailsEvent.Toggled -> preferences.setEnabled(event.option, event.isEnabled)
+
             is TrackerDetailsEvent.FieldsPicked -> preferences.setFields(event.keys)
+
+            is TrackerDetailsEvent.TrackerFieldsPicked -> preferences.setTrackerFields(event.syncId, event.keys)
+
             is TrackerDetailsEvent.CoverSelectionPicked -> preferences.setCoverSelection(event.value)
+
             is TrackerDetailsEvent.TagsModePicked -> preferences.setTagsMode(event.value)
+
             is TrackerDetailsEvent.MinTagRankPicked -> preferences.setMinTagRank(event.value)
+
             is TrackerDetailsEvent.OrderSaved -> preferences.setOrder(event.order, event.items)
+
             is TrackerDetailsEvent.MangaBakaPicked -> preferences.setMangaBaka(event.details)
-            is TrackerDetailsEvent.DialogOpened, TrackerDetailsEvent.DialogDismissed -> Unit
+
+            is TrackerDetailsEvent.DialogOpened,
+            is TrackerDetailsEvent.TrackerFieldsOpened,
+            TrackerDetailsEvent.DialogDismissed,
+            -> Unit
         }
 
         _state.update { it.copy(settings = preferences.read()) }

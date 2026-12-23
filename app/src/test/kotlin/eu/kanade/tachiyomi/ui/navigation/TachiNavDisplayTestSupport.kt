@@ -581,5 +581,6 @@ private fun noTrackingSheet(
                 tracking = TrackingRepository(database = database, ioDispatcher = dispatcher),
                 listener = { _, _ -> },
             ),
+        refresher = OfflineTrackRefresher,
         ioDispatcher = dispatcher,
     )

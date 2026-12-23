@@ -309,12 +309,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Migration: skip pre-migration** (parcial): key only on migration screen, no settings row
 - [x] **Migration: match pinned sources** (falta): pref + row absent
 - [x] **Migration: match enabled sources** (falta): pref + row absent
-- [ ] **Per-tracker metadata fields (`tracker_metadata_fields_<id>`)** (falta): no UI (tech-debt #8)
-- [ ] **Refresh trackers on sheet open** (falta): no refresh on open
-- [ ] **Refresh after returning from browser** (falta): no refresh trigger
-- [ ] **Manual tracker sync from tracking dialog** (falta): not wired (tech-debt #7)
-- [ ] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (falta):
-      single-tracker sheet only
+- [x] **Per-tracker metadata fields (`tracker_metadata_fields_<id>`)** (done: "Details by tracker")
+- [x] **Refresh trackers on sheet open** (done)
+- [x] **Refresh after returning from browser** (done)
+- [x] **Manual tracker sync from tracking dialog** (done: refresh button of the sheet)
+- [x] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (done: D-291)
 - [ ] **Force download cache refresh** (falta): row absent
 - [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse
       covers together)
@@ -322,12 +321,12 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
 - [x] **Clear cookies** (done)
 - [x] **Refresh tracking metadata** (done)
-- [ ] **Notification actions (share backup, stop restore, open error log), hide content, restore
-      duration/error summary** (parcial): no actions, hide-content check, or result summary
-- [ ] **Restore follow-up jobs (extension update, library update, backup reschedule)** (falta): no
-      follow-up scheduling after restore
-- [ ] **MIUI optimization-disabled warning on create/restore** (falta): warning toast absent
-- [ ] **Backup file schema row and schema page with copy** (falta): row + page absent
+- [x] **Notification actions (share backup, stop restore, open error log), hide content, restore
+      duration/error summary** (done: D-292)
+- [x] **Restore follow-up jobs (extension update, library update, backup reschedule)** (done)
+- [x] **MIUI optimization-disabled warning on create/restore** (done: D-293)
+- [x] **Backup file schema row and schema page with copy** (parcial): Debug info opens the page,
+      which copies the schema
 - [x] **OneUI version row** (falta): row absent
 - [x] **MIUI version row** (falta): row absent
 - [x] **Version row tap copies debug info** (falta): copy + snackbar absent

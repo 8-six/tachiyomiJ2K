@@ -57,7 +57,12 @@ class DebugInfoScreenScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides providedDensity) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    DebugInfoScreen(state = DebugInfoUiState(info = DEBUG_INFO), onWorkerInfo = {}, onBack = {})
+                    DebugInfoScreen(
+                        state = DebugInfoUiState(info = DEBUG_INFO),
+                        onWorkerInfo = {},
+                        onBackupSchema = {},
+                        onBack = {},
+                    )
                 }
             }
         }

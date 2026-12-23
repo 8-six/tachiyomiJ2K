@@ -9,8 +9,15 @@ import kotlinx.coroutines.CoroutineDispatcher
 class TrackingSheetViewModelFactory(
     private val catalog: TrackerCatalog,
     private val tracking: WorkTracking,
+    private val refresher: TrackRefresher,
     @param:TrackingIoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
     fun create(key: WorkKey): TrackingSheetViewModel =
-        TrackingSheetViewModel(key = key, catalog = catalog, tracking = tracking, ioDispatcher = ioDispatcher)
+        TrackingSheetViewModel(
+            key = key,
+            catalog = catalog,
+            tracking = tracking,
+            refresher = refresher,
+            ioDispatcher = ioDispatcher,
+        )
 }

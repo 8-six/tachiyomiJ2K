@@ -117,6 +117,36 @@ class TrackerDetailsViewModelTest {
     }
 
     @Test
+    fun `a tracker's details keep their J2K key and go back to the list`() {
+        val key = TrackPreferenceKeys.metadataTrackerFields(TrackerIds.KITSU)
+        val viewModel = viewModel()
+
+        viewModel.onEvent(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.TRACKER_FIELDS))
+        viewModel.onEvent(TrackerDetailsEvent.TrackerFieldsOpened(TrackerIds.KITSU))
+        assertEquals(TrackerIds.KITSU, viewModel.state.value.fieldsTracker)
+        viewModel.onEvent(TrackerDetailsEvent.TrackerFieldsPicked(TrackerIds.KITSU, setOf("title")))
+
+        assertEquals("tracker_metadata_fields_3", key)
+        assertEquals(setOf("title"), store.raw()[key])
+        assertNull(viewModel.state.value.fieldsTracker)
+        assertEquals(TrackerDetailsDialog.TRACKER_FIELDS, viewModel.state.value.dialog)
+        assertEquals(
+            setOf(TrackWorkMetadata.Field.TITLE),
+            viewModel.state.value.settings
+                .metadataSettings()
+                .fieldsOf(TrackerIds.KITSU),
+        )
+
+        val all = TrackWorkMetadata.Field.entries.map { it.key }
+
+        viewModel.onEvent(TrackerDetailsEvent.TrackerFieldsPicked(TrackerIds.KITSU, all.toSet()))
+        assertEquals(emptySet<String>(), store.raw()[key])
+
+        viewModel.onEvent(TrackerDetailsEvent.DialogDismissed)
+        assertNull(viewModel.state.value.dialog)
+    }
+
+    @Test
     fun `pickers write the cover choice, tags mode and a bounded tag relevance`() {
         val viewModel = viewModel()
 

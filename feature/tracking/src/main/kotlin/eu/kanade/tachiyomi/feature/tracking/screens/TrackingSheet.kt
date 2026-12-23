@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.tracking.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -25,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -32,7 +37,9 @@ import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.TrackSearchPanel
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerCard
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerCardStatus
+import eu.kanade.tachiyomi.feature.tracking.components.TrackerEditorRow
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
+import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetHeader
 import eu.kanade.tachiyomi.feature.tracking.components.errorText
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackingSheetDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
@@ -75,6 +82,8 @@ fun TrackingSheetContent(
     val resources = LocalResources.current
     val search = state.search
 
+    BackHandler(enabled = state.isEditing) { actions.onEvent(TrackingSheetEvent.EditorToggled(isOpen = false)) }
+
     BackHandler(enabled = search != null) { actions.onEvent(TrackingSheetEvent.SearchClosed) }
 
     LaunchedEffect(state.message, actions) {
@@ -83,6 +92,7 @@ fun TrackingSheetContent(
                 when (message) {
                     is TrackingMessage.Failed -> resources.errorText(message.error, message.serviceName)
                     TrackingMessage.NoMatch -> resources.getString(R.string.tracking_no_match)
+                    TrackingMessage.Offline -> resources.getString(R.string.tracking_offline)
                 }
 
             actions.onEvent(TrackingSheetEvent.MessageShown)
@@ -117,7 +127,15 @@ fun TrackingSheetContent(
             }
 
             else -> {
-                TrackerList(state = state, actions = actions)
+                Column {
+                    TrackingSheetHeader(state = state, onEvent = actions.onEvent)
+
+                    if (state.isEditing) {
+                        EditorList(state = state, onEvent = actions.onEvent)
+                    } else {
+                        TrackerList(state = state, actions = actions)
+                    }
+                }
             }
         }
 
@@ -130,6 +148,17 @@ private fun TrackerList(
     state: TrackingSheetUiState,
     actions: TrackingSheetActions,
 ) {
+    // J2K reads a tracker again after its entry was opened in the browser, where the user may have changed it.
+    var openedInBrowser by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    LifecycleResumeEffect(actions) {
+        openedInBrowser?.let { syncId -> actions.onEvent(TrackingSheetEvent.BrowserReturned(syncId)) }
+        openedInBrowser = null
+        onPauseOrDispose {
+            // Nothing to stop: the refresh is one event.
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -140,7 +169,32 @@ private fun TrackerList(
                 item = item,
                 status = TrackerCardStatus(isBusy = item.syncId in state.busy, isFailed = item.syncId in state.failed),
                 actions = actions,
+                onOpenBrowser = { openedInBrowser = item.syncId },
             )
+        }
+    }
+}
+
+@Composable
+private fun EditorList(
+    state: TrackingSheetUiState,
+    onEvent: (TrackingSheetEvent) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(state.items.filter { it.isLogged && it.entry != null }, key = { item -> item.syncId }) { item ->
+            item.entry?.let { entry ->
+                TrackerEditorRow(
+                    item = item,
+                    entry = entry,
+                    status =
+                        TrackerCardStatus(isBusy = item.syncId in state.busy, isFailed = item.syncId in state.failed),
+                    onEvent = onEvent,
+                )
+            }
         }
     }
 }

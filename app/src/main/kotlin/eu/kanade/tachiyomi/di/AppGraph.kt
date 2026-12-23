@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLockSync
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.data.backup.AppBackupRunner
 import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
@@ -63,6 +64,8 @@ interface AppGraph {
     val libraryUpdateScheduler: LibraryUpdateScheduler
 
     val backupScheduler: BackupScheduler
+
+    val backupRunner: AppBackupRunner
 
     val appUpdateScheduler: AppUpdateScheduler
 

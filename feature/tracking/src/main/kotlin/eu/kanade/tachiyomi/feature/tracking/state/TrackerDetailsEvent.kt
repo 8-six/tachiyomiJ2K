@@ -17,6 +17,17 @@ sealed interface TrackerDetailsEvent {
         val keys: Set<String>,
     ) : TrackerDetailsEvent
 
+    /** A tracker of the "Details by tracker" list, to pick what may be taken from it. */
+    data class TrackerFieldsOpened(
+        val syncId: Int,
+    ) : TrackerDetailsEvent
+
+    /** The field keys [syncId] may provide; every field and no field are both stored as none, which is all. */
+    data class TrackerFieldsPicked(
+        val syncId: Int,
+        val keys: Set<String>,
+    ) : TrackerDetailsEvent
+
     data class CoverSelectionPicked(
         val value: String,
     ) : TrackerDetailsEvent

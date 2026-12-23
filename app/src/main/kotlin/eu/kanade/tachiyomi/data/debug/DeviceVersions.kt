@@ -14,6 +14,7 @@ internal object DeviceVersions {
     private const val VERSION_MINOR_DIVISOR = 100
     private const val ONE_UI_FALLBACK = "1.0"
     private const val MIUI_VERSION_PROPERTY = "ro.miui.ui.version.name"
+    private const val MIUI_OPTIMIZATION_PROPERTY = "persist.sys.miui_optimization"
 
     @get:SuppressLint("PrivateApi") // J2K reads Samsung's OneUI version from this hidden system field.
     val oneUiVersion: String?
@@ -44,6 +45,28 @@ internal object DeviceVersions {
                 ?.toString()
         }
     }
+
+    /** J2K's check: the system property, else MIUI's own "extreme optimization off" mode. False off MIUI. */
+    @SuppressLint("PrivateApi") // J2K reads the mode from a class only MIUI has.
+    fun isMiuiOptimizationDisabled(): Boolean {
+        if (systemProperty(MIUI_VERSION_PROPERTY).isNullOrEmpty()) return false
+
+        val property = systemProperty(MIUI_OPTIMIZATION_PROPERTY)
+
+        return property == "0" || property == "false" || isMiuiXOptMode()
+    }
+
+    @SuppressLint("PrivateApi") // As above.
+    private fun isMiuiXOptMode(): Boolean =
+        try {
+            val method = Class.forName("android.miui.AppOpsUtils").getDeclaredMethod("isXOptMode")
+
+            method.invoke(null) == true
+        } catch (_: ReflectiveOperationException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
 
     @SuppressLint("PrivateApi") // J2K reads the MIUI version name from hidden SystemProperties.
     private fun systemProperty(key: String): String? =

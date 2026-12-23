@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Portuguese: a library entry is always "série"; it was also "obra", "entrada" and "item".
+  "Mangá" and "novel" stay where the kind matters.
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension
   uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".

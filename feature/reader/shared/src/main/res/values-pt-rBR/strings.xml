@@ -2,10 +2,10 @@
 <resources>
     <string name="reader_previous_chapter">Capítulo anterior</string>
     <string name="reader_next_chapter">Próximo capítulo</string>
-    <string name="reader_error_entry_missing">Esta obra não está mais na biblioteca.</string>
-    <string name="reader_error_chapter_missing">Este capítulo não está nesta obra.</string>
+    <string name="reader_error_entry_missing">Esta série não está mais na biblioteca.</string>
+    <string name="reader_error_chapter_missing">Este capítulo não está nesta série.</string>
     <string name="reader_error_session_failed">Este capítulo não pode ser aberto neste leitor.</string>
-    <string name="reader_error_source_missing">A fonte desta obra não está instalada. Instale a extensão e tente de novo.</string>
+    <string name="reader_error_source_missing">A fonte desta série não está instalada. Instale a extensão e tente de novo.</string>
     <string name="reader_error_unsupported_source">Esta fonte não abre capítulos neste leitor.</string>
     <string name="reader_error_content_file_missing">Arquivo do capítulo não encontrado. Este leitor abre pastas locais e arquivos ZIP, CBZ e EPUB.</string>
     <string name="reader_error_content_page_missing">A fonte não retornou esta página. Recarregue o capítulo e tente de novo.</string>

@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.components.sideNavItemTag
 import eu.kanade.tachiyomi.ui.main.reduce
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -290,6 +291,9 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
 
+        // Nothing takes back, so the system shows its back to home preview.
+        composeRule.runOnIdle { assertFalse(composeRule.activity.onBackPressedDispatcher.hasEnabledCallbacks()) }
+
         composeRule.runOnIdle {
             composeRule.activity.onBackPressedDispatcher.onBackPressed()
         }
@@ -324,6 +328,9 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
         composeRule.waitForIdle()
+
+        // Nothing takes back, so the system shows its back to home preview.
+        composeRule.runOnIdle { assertFalse(composeRule.activity.onBackPressedDispatcher.hasEnabledCallbacks()) }
 
         composeRule.runOnIdle {
             composeRule.activity.onBackPressedDispatcher.onBackPressed()

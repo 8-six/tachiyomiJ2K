@@ -1057,6 +1057,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Settings: opening a page read every setting once for each setting; it now reads them once.
 - Recents: the lists are no longer read again for each page saved while the reader covers them.
 - Downloads: the queue is prepared off the main thread as its progress moves.
+- Starting the app does less before the first screen: the background jobs are scheduled and the
+  launcher shortcuts are published off the main thread.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.
 - Details: a work opened from a source could show "0 chapters" for a long while. The chapters are

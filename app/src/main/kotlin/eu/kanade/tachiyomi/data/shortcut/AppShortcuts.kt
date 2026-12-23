@@ -11,8 +11,11 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.di.DefaultDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.ui.main.toShortcutIntent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 /** Publishes J2K's dynamic shortcuts: works read lately, with their covers, and sources used lately. */
 @Inject
@@ -23,8 +26,14 @@ class AppShortcuts(
     private val preferences: Preferences,
     private val sources: SourceRegistry,
     private val covers: ShortcutCovers,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) {
+    // The launcher is asked over binder and covers become icons, which is not work for the frames of a starting app.
     suspend fun update() {
+        withContext(defaultDispatcher) { publish() }
+    }
+
+    private suspend fun publish() {
         val manager = application.getSystemService(ShortcutManager::class.java) ?: return
         val options =
             ShortcutOptions(

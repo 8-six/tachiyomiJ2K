@@ -325,4 +325,5 @@
         <item quantity="one">%1$d downloaded chapter is no longer in the source: %2$s. Delete the download?</item>
         <item quantity="other">%1$d downloaded chapters are no longer in the source: %2$s. Delete the downloads?</item>
     </plurals>
+    <string name="entry_cover_zoom_level">Zoom %d%%</string>
 </resources>

@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -28,6 +30,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -54,7 +57,17 @@ internal fun MangaReaderTopBar(
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         TopAppBar(
             title = {
-                Column {
+                // As in J2K, the title opens the work's details.
+                val label = stringResource(R.string.manga_reader_open_entry)
+                val open =
+                    Modifier.clickable(onClickLabel = label, role = Role.Button) {
+                        onEvent(MangaReaderEvent.EntryClicked)
+                    }
+
+                Column(
+                    modifier = open.heightIn(min = TachiTokens.TouchTarget),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Text(
                         text = state.title,
                         style = MaterialTheme.typography.titleMedium,

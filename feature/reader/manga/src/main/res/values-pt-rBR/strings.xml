@@ -167,4 +167,5 @@
     <string name="manga_reader_cutout_ignore">Ignorar as áreas de corte da tela</string>
     <string name="manga_reader_downloaded">Baixado</string>
     <string name="manga_reader_not_downloaded">Não baixado</string>
+    <string name="manga_reader_open_entry">Abrir detalhes</string>
 </resources>

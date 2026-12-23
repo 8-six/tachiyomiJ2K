@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -19,6 +22,7 @@ import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.novel.text.NovelTextSearch
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSearchBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSelectionBar
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSearchState
@@ -67,6 +71,28 @@ class NovelTextToolsPanelsTest {
             listOf(NovelReaderToolEvent.HighlightOpened(1L), NovelReaderToolEvent.HighlightTapped(1L)),
             events,
         )
+    }
+
+    @Test
+    fun theHighlightEditorCopiesItsPassage() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                NovelHighlightEditor(
+                    draft = NovelHighlightDraft(passage = "A long road."),
+                    onSave = { _, _ -> },
+                    onDelete = null,
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Copy").performClick()
+        composeRule.waitForIdle()
+
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+
+        assertEquals("A long road.", clip?.getItemAt(0)?.text?.toString())
     }
 
     @Test

@@ -1,16 +1,23 @@
-package eu.kanade.tachiyomi.feature.reader.novel.state
+package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.toSize
 
 /**
- * How far an illustration shown on its own is zoomed: its [scale] around the viewport's centre and its [offset] from
+ * How far a picture shown on its own is zoomed: its [scale] around the viewport's centre and its [offset] from
  * there, in pixels. The image never moves so far that an edge leaves a gap inside the viewport.
  */
 @Immutable
-data class NovelImageZoom(
+data class ImageZoom(
     val scale: Float = 1f,
     val offset: Offset = Offset.Zero,
 )
@@ -20,29 +27,29 @@ private const val MAX_SCALE = 5f
 private const val DOUBLE_TAP_SCALE = 2.5f
 
 /** After a pinch by [zoom] around [centroid] and a move by [pan], in a viewport of [size]. */
-fun NovelImageZoom.transformed(
+fun ImageZoom.transformed(
     centroid: Offset,
     pan: Offset,
     zoom: Float,
     size: Size,
-): NovelImageZoom {
+): ImageZoom {
     val scaled = (scale * zoom).coerceIn(minimumValue = MIN_SCALE, maximumValue = MAX_SCALE)
     val fromCentre = centroid - size.center
     // The point under the fingers stays under them while the scale changes.
     val moved = fromCentre - (fromCentre - offset) * (scaled / scale) + pan
 
-    return NovelImageZoom(scale = scaled, offset = moved.inside(scale = scaled, size = size))
+    return ImageZoom(scale = scaled, offset = moved.inside(scale = scaled, size = size))
 }
 
 /** A double tap at [at] zooms in on that point, or back out when already zoomed. */
-fun NovelImageZoom.toggled(
+fun ImageZoom.toggled(
     at: Offset,
     size: Size,
-): NovelImageZoom =
+): ImageZoom =
     if (scale > MIN_SCALE) {
-        NovelImageZoom()
+        ImageZoom()
     } else {
-        NovelImageZoom(
+        ImageZoom(
             scale = DOUBLE_TAP_SCALE,
             offset = ((at - size.center) * (1f - DOUBLE_TAP_SCALE)).inside(scale = DOUBLE_TAP_SCALE, size = size),
         )
@@ -61,3 +68,25 @@ private fun Offset.inside(
         y = y.coerceIn(minimumValue = -maxY, maximumValue = maxY) + 0f,
     )
 }
+
+/** Pinch or double tap to zoom, drag to move while zoomed; [onTap] hears a single tap, when the caller wants it. */
+fun Modifier.zoomable(
+    zoom: MutableState<ImageZoom>,
+    onTap: (() -> Unit)? = null,
+): Modifier =
+    pointerInput(zoom, onTap) {
+        detectTapGestures(
+            onDoubleTap = { at -> zoom.value = zoom.value.toggled(at = at, size = size.toSize()) },
+            onTap = onTap?.let { tap -> { _ -> tap() } },
+        )
+    }.pointerInput(zoom) {
+        detectTransformGestures { centroid, pan, change, _ ->
+            zoom.value =
+                zoom.value.transformed(centroid = centroid, pan = pan, zoom = change, size = size.toSize())
+        }
+    }.graphicsLayer {
+        scaleX = zoom.value.scale
+        scaleY = zoom.value.scale
+        translationX = zoom.value.offset.x
+        translationY = zoom.value.offset.y
+    }

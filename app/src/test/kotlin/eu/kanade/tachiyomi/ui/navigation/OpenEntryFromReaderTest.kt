@@ -39,4 +39,14 @@ class OpenEntryFromReaderTest {
 
         assertEquals(listOf<NavKey>(other, reader, entry), stack.toList())
     }
+
+    @Test
+    fun `the manga reader goes back to its details instead of stacking them again`() {
+        val manga = MangaReaderRoute(sourceId = 1L, path = "/book", chapterPath = "/c1")
+        val stack = NavBackStack<NavKey>(entry, manga)
+
+        stack.openEntryFromReader(key)
+
+        assertEquals(listOf<NavKey>(entry), stack.toList())
+    }
 }

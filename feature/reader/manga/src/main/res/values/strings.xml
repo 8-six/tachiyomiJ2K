@@ -176,4 +176,5 @@
     <string name="manga_reader_cutout_ignore">Ignore cutout areas</string>
     <string name="manga_reader_downloaded">Downloaded</string>
     <string name="manga_reader_not_downloaded">Not downloaded</string>
+    <string name="manga_reader_open_entry">Open details</string>
 </resources>

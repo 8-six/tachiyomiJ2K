@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,14 +15,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -32,16 +26,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.ImageZoom
+import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.reader.novel.R
-import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImageZoom
-import eu.kanade.tachiyomi.feature.reader.novel.state.toggled
-import eu.kanade.tachiyomi.feature.reader.novel.state.transformed
 
 const val NOVEL_IMAGE_VIEWER_TAG = "novel_image_viewer"
 
@@ -79,20 +71,8 @@ internal fun NovelImageViewerContent(
     onExport: (isShare: Boolean) -> Unit = {},
 ) {
     val request = rememberDetailRequest(source)
-    var zoom by remember(source) { mutableStateOf(NovelImageZoom()) }
-    val zoomLabel = stringResource(R.string.novel_reader_zoom_level, (zoom.scale * PERCENT).toInt())
-
-    val doubleTapping =
-        Modifier.pointerInput(Unit) {
-            detectTapGestures(onDoubleTap = { at -> zoom = zoom.toggled(at = at, size = size.toSize()) })
-        }
-
-    val zooming =
-        doubleTapping.pointerInput(Unit) {
-            detectTransformGestures { centroid, pan, change, _ ->
-                zoom = zoom.transformed(centroid = centroid, pan = pan, zoom = change, size = size.toSize())
-            }
-        }
+    val zoom = remember(source) { mutableStateOf(ImageZoom()) }
+    val zoomLabel = stringResource(R.string.novel_reader_zoom_level, (zoom.value.scale * PERCENT).toInt())
 
     Box(
         modifier =
@@ -109,13 +89,7 @@ internal fun NovelImageViewerContent(
                 Modifier
                     .fillMaxSize()
                     .semantics { stateDescription = zoomLabel }
-                    .then(zooming)
-                    .graphicsLayer {
-                        scaleX = zoom.scale
-                        scaleY = zoom.scale
-                        translationX = zoom.offset.x
-                        translationY = zoom.offset.y
-                    },
+                    .zoomable(zoom),
         )
         ExportButtons(
             onExport = onExport,

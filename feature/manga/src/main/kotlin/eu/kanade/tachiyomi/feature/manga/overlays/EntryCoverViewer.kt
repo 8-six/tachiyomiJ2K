@@ -19,6 +19,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -29,17 +30,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.manga.R
 import kotlinx.coroutines.launch
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
 
 private const val SCRIM_ALPHA = 0.92f
+
+private const val PERCENT = 100
 
 /** J2K's tap on the cover: the whole cover over a dark scrim; a tap anywhere, back or the close button leaves. */
 @Composable
@@ -50,6 +57,10 @@ internal fun EntryCoverViewer(
     /** Picks another picture for the cover; null for a work outside the library. */
     onReplace: (() -> Unit)? = null,
 ) {
+    // As J2K's full cover, it zooms; a single tap on it still closes.
+    val zoom = remember(model) { mutableStateOf(ImageZoom()) }
+    val zoomLabel = stringResource(R.string.entry_cover_zoom_level, (zoom.value.scale * PERCENT).toInt())
+
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             modifier =
@@ -67,7 +78,13 @@ internal fun EntryCoverViewer(
                 model = model,
                 contentDescription = stringResource(R.string.entry_cover_of, title),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .safeDrawingPadding()
+                        .padding(16.dp)
+                        .semantics { stateDescription = zoomLabel }
+                        .zoomable(zoom = zoom, onTap = onDismiss),
             )
 
             CoverActions(

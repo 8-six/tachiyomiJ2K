@@ -327,4 +327,5 @@
         <item quantity="many">%1$d capítulos baixados não estão mais na fonte: %2$s. Excluir os downloads?</item>
         <item quantity="other">%1$d capítulos baixados não estão mais na fonte: %2$s. Excluir os downloads?</item>
     </plurals>
+    <string name="entry_cover_zoom_level">Zoom de %d%%</string>
 </resources>

@@ -4,6 +4,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import eu.kanade.tachiyomi.core.novel.document.ResourceKey
 import eu.kanade.tachiyomi.core.novel.text.NovelChapterParser
+import eu.kanade.tachiyomi.core.ui.components.ImageZoom
+import eu.kanade.tachiyomi.core.ui.components.toggled
+import eu.kanade.tachiyomi.core.ui.components.transformed
 import eu.kanade.tachiyomi.feature.reader.novel.components.shownHeight
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -136,7 +139,7 @@ class NovelImageTest {
     fun `zooming keeps the point under the fingers and the image edges on screen`() {
         val size = Size(width = 100f, height = 200f)
         val zoomed =
-            NovelImageZoom()
+            ImageZoom()
                 .transformed(centroid = Offset(x = 75f, y = 100f), pan = Offset.Zero, zoom = 2f, size = size)
 
         assertEquals(2f, zoomed.scale)
@@ -147,7 +150,7 @@ class NovelImageTest {
 
         assertEquals(Offset(x = 50f, y = -100f), panned.offset)
         assertEquals(
-            NovelImageZoom(),
+            ImageZoom(),
             zoomed.transformed(centroid = centre, pan = Offset.Zero, zoom = 0.1f, size = size),
         )
         assertEquals(5f, zoomed.transformed(centroid = centre, pan = Offset.Zero, zoom = 10f, size = size).scale)
@@ -156,10 +159,10 @@ class NovelImageTest {
     @Test
     fun `a double tap zooms in on its point and the next one zooms back out`() {
         val size = Size(width = 100f, height = 200f)
-        val zoomed = NovelImageZoom().toggled(at = Offset(x = 50f, y = 150f), size = size)
+        val zoomed = ImageZoom().toggled(at = Offset(x = 50f, y = 150f), size = size)
 
         assertEquals(2.5f, zoomed.scale)
         assertEquals(Offset(x = 0f, y = -75f), zoomed.offset)
-        assertEquals(NovelImageZoom(), zoomed.toggled(at = Offset(x = 10f, y = 10f), size = size))
+        assertEquals(ImageZoom(), zoomed.toggled(at = Offset(x = 10f, y = 10f), size = size))
     }
 }

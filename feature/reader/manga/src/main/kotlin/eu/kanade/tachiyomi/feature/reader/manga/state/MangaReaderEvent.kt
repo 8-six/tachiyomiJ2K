@@ -92,6 +92,9 @@ sealed interface MangaReaderEvent {
 
     data object PauseRequested : MangaReaderEvent
 
+    /** A tap on the toolbar's title; the app opens the work's details. */
+    data object EntryClicked : MangaReaderEvent
+
     /** A finger on the pages hides the tap zones J2K shows over them. */
     data object TapZonesDismissed : MangaReaderEvent
 

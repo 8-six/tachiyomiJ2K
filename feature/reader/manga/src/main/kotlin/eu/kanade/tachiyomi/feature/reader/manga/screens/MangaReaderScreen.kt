@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.PageActionsHost
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
+import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
@@ -200,6 +201,8 @@ fun MangaReaderContent(
 
         ReaderFlashOverlay(flash = state.flash)
 
+        ReaderTapZones(state = state)
+
         ReaderChrome(
             state = state,
             isVisible = isChromeVisible,
@@ -252,7 +255,8 @@ private fun ReaderPages(
                 .fillMaxSize()
                 .readerColorOverlay(state.settings)
                 .pageRenderEffect(renderEffect)
-                .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent),
+                .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent)
+                .dismissTapZonesOnTouch(isShown = state.isTapZonesShown, onEvent = onEvent),
     ) {
         CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
             MangaReaderBody(
@@ -437,6 +441,22 @@ private fun MangaReaderBody(
         }
     }
 }
+
+// J2K hides the zones at the first touch, which still reaches the page.
+private fun Modifier.dismissTapZonesOnTouch(
+    isShown: Boolean,
+    onEvent: (MangaReaderEvent) -> Unit,
+): Modifier =
+    if (isShown) {
+        pointerInput(onEvent) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onEvent(MangaReaderEvent.TapZonesDismissed)
+            }
+        }
+    } else {
+        this
+    }
 
 // J2K stops hands-free reading as soon as a finger touches the page, before the touch scrolls or taps.
 private fun Modifier.stopAutomationOnTouch(

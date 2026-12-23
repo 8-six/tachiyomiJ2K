@@ -25,6 +25,10 @@ data class MangaReaderUiState(
     val error: ReaderError? = null,
     val settings: MangaReaderSettings = MangaReaderSettings(),
     val viewerFlags: Int = 0,
+    /** J2K's tap zones drawn over the pages: on first use and for every new viewer of the session. */
+    val isTapZonesShown: Boolean = false,
+    /** The reading mode the tap zones were last prepared for; null until the first chapter is shown. */
+    val tapZonesMode: ReadingMode? = null,
     val isMenuVisible: Boolean = false,
     val isSettingsSheetVisible: Boolean = false,
     val move: ReaderMove? = null,
@@ -133,7 +137,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
                 nextTransition = event.nextTransition,
                 move = null,
                 widePages = emptySet(),
-            )
+            ).withTapZones()
         }
 
         is MangaReaderEvent.SettingsLoaded -> {
@@ -169,7 +173,13 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         }
 
         is MangaReaderViewerEvent -> {
-            reduceViewer(event)
+            val reduced = reduceViewer(event)
+
+            if (event is MangaReaderEvent.ReadingModeSelected) reduced.withTapZones() else reduced
+        }
+
+        MangaReaderEvent.TapZonesDismissed -> {
+            copy(isTapZonesShown = false)
         }
 
         is MangaReaderLutEvent, is MangaReaderPageEvent -> {
@@ -197,6 +207,32 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             this
         }
     }
+
+// J2K shows the zones when a viewer of a kind is first ever built, and again for each viewer that replaces another.
+private fun MangaReaderUiState.withTapZones(): MangaReaderUiState {
+    val mode = readingMode
+
+    if (mode == tapZonesMode || pages.isEmpty()) return this
+
+    val isPaged = mode.isPaged
+    val isPending = if (isPaged) settings.isPagerZonesIntroPending else settings.isStripZonesIntroPending
+    val navigation =
+        TapNavigation.forMode(
+            navigationMode = if (isPaged) settings.pagerNavigation else settings.webtoonNavigation,
+            readingMode = mode,
+        )
+
+    return copy(
+        tapZonesMode = mode,
+        isTapZonesShown = navigation.zones.isNotEmpty() && (isPending || tapZonesMode != null),
+        settings =
+            if (isPaged) {
+                settings.copy(isPagerZonesIntroPending = false)
+            } else {
+                settings.copy(isStripZonesIntroPending = false)
+            },
+    )
+}
 
 private fun MangaReaderUiState.loading(): MangaReaderUiState =
     copy(

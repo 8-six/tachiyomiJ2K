@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: the tap zones show over the pages on first use and when the reading mode changes,
+  and hide at the first touch, as in J2K.
+- Manga reader: with "Skip filtered chapters" off, moving between chapters could open a hidden
+  chapter, a hidden scanlator's or a smart merge duplicate.
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only
   in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and
   keep that choice, turning it off forgets the tracker, the filters in use come first, and the open

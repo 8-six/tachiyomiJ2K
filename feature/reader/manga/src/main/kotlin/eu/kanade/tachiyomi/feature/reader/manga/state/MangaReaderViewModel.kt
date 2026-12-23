@@ -111,6 +111,7 @@ class MangaReaderViewModel(
 
         _state.update { it.reduce(event) }
         luts.handle(event)
+        saveZonesIntro(before)
 
         when (event) {
             is MangaReaderViewerEvent -> {
@@ -194,7 +195,22 @@ class MangaReaderViewModel(
             is MangaReaderLutEvent,
             MangaReaderEvent.AutomationToggled,
             MangaReaderEvent.AutomationStopped,
+            MangaReaderEvent.TapZonesDismissed,
             -> {}
+        }
+    }
+
+    // Each kind of viewer introduces its tap zones once.
+    private fun saveZonesIntro(before: MangaReaderUiState) {
+        val now = _state.value.settings
+        val isPagerDone = before.settings.isPagerZonesIntroPending && !now.isPagerZonesIntroPending
+        val isStripDone = before.settings.isStripZonesIntroPending && !now.isStripZonesIntroPending
+
+        if (!isPagerDone && !isStripDone) return
+
+        viewModelScope.launch(services.ioDispatcher) {
+            if (isPagerDone) services.preferences.showNavigationOverlayNewUser().set(false)
+            if (isStripDone) services.preferences.showNavigationOverlayNewUserWebtoon().set(false)
         }
     }
 
@@ -314,12 +330,8 @@ class MangaReaderViewModel(
 
             val all = entry?.chapters.orEmpty()
             val chapters =
-                if (settings.isFilteredSkipped) {
-                    all.shownOnly(metadata, services.preferences, startChapterPath) { chapter ->
-                        content.isChapterDownloaded(key = key, chapterPath = chapter.path)
-                    }
-                } else {
-                    all
+                all.shownOnly(metadata, services.preferences, startChapterPath, settings.isFilteredSkipped) { chapter ->
+                    content.isChapterDownloaded(key = key, chapterPath = chapter.path)
                 }
 
             val opened =

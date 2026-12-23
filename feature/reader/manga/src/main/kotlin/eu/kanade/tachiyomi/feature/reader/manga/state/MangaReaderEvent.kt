@@ -92,6 +92,9 @@ sealed interface MangaReaderEvent {
 
     data object PauseRequested : MangaReaderEvent
 
+    /** A finger on the pages hides the tap zones J2K shows over them. */
+    data object TapZonesDismissed : MangaReaderEvent
+
     /** A paged image setting changed in the reader sheet. */
     data class ImageSettingChanged(
         val change: ImageSettingChange,

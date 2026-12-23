@@ -86,6 +86,24 @@ class ReaderChapterFilterTest {
             assertEquals(setOf("/1"), shown.paths())
         }
 
+    @Test
+    fun `without skip filtered the list filters are ignored but a hidden group stays out`() =
+        runTest {
+            val hidden = chapter(path = "/4", order = 3L).copy(scanlator = "Bad group")
+
+            val shown =
+                chaptersShownInList(
+                    chapters = listOf(hidden, unread, read, current),
+                    metadata = WorkMetadata(filteredScanlators = "Bad group"),
+                    defaults = ChapterListSettings(unread = ChapterTriState.INCLUDE),
+                    isSmartMergeGlobal = false,
+                    isDownloaded = { false },
+                    isFilterSkipped = false,
+                )
+
+            assertEquals(setOf("/1", "/2", "/3"), shown.paths())
+        }
+
     private fun List<Chapter>.paths(): Set<String> = mapTo(mutableSetOf()) { chapter -> chapter.path }
 
     private fun chapter(

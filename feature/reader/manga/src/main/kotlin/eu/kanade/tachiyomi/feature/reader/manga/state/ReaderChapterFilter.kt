@@ -12,8 +12,8 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
 
 /**
- * J2K's `skip_filtered`: the chapters the entry's own list shows (its read, download and bookmark filters and its
- * hidden scanlators), so the next and previous chapter never land on one the list hides.
+ * The chapters the reader moves between, as J2K picks them: never a hidden chapter, a hidden scanlator's or a smart
+ * merge duplicate, and with `skip_filtered` also none the entry's read, download and bookmark filters hide.
  */
 internal suspend fun chaptersShownInList(
     chapters: List<Chapter>,
@@ -21,8 +21,15 @@ internal suspend fun chaptersShownInList(
     defaults: ChapterListSettings,
     isSmartMergeGlobal: Boolean,
     isDownloaded: suspend (Chapter) -> Boolean,
+    isFilterSkipped: Boolean = true,
 ): List<Chapter> {
-    val settings = ChapterFlags.settings(flags = metadata?.chapterFlags ?: 0, defaults = defaults)
+    // Without `skip_filtered` only the list's three filters are ignored: J2K never opens a hidden chapter or group.
+    val settings =
+        if (isFilterSkipped) {
+            ChapterFlags.settings(flags = metadata?.chapterFlags ?: 0, defaults = defaults)
+        } else {
+            ChapterListSettings()
+        }
     // Only a download filter needs to know which chapters are saved.
     val saved =
         if (settings.downloaded == ChapterTriState.ANY) {
@@ -68,6 +75,7 @@ internal suspend fun List<Chapter>.shownOnly(
     metadata: WorkMetadata?,
     preferences: Preferences,
     keep: String,
+    isFilterSkipped: Boolean,
     isDownloaded: suspend (Chapter) -> Boolean,
 ): List<Chapter> {
     val shown =
@@ -77,6 +85,7 @@ internal suspend fun List<Chapter>.shownOnly(
             defaults = preferences.chapterDefaults(),
             isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
             isDownloaded = isDownloaded,
+            isFilterSkipped = isFilterSkipped,
         ).mapTo(mutableSetOf()) { chapter -> chapter.path }
 
     return filter { chapter -> chapter.path in shown || chapter.path == keep }

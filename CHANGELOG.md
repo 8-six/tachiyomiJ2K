@@ -1040,6 +1040,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
+  as in J2K there is no dimming.
 - Readers: a right to left system language turned pages the opposite way, mirrored the tap zones'
   names and swapped the two pages of a spread. Only the reading mode decides now, as in J2K.
 - The category dialogs of the library selection and of the details page have J2K's "New category",

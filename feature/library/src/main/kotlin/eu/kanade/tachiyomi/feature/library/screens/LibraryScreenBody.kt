@@ -1,23 +1,16 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
@@ -72,10 +65,6 @@ internal fun LibraryScreenBody(
                 modifier = Modifier.align(Alignment.TopCenter),
             )
 
-            DrawerScrim(isVisible = drawer == LibraryDrawerStage.EXPANDED || drawer == LibraryDrawerStage.OPTIONS) {
-                callbacks.onStageChange(LibraryDrawerStage.PEEK)
-            }
-
             if (isFilterTipShown) {
                 LibraryFilterTip(
                     onDismiss = onFilterTipDismiss,
@@ -100,28 +89,3 @@ internal fun LibraryScreenBody(
         }
     }
 }
-
-// The expanded drawer dims the list a little, and a tap outside folds it back to the chips.
-@Composable
-private fun DrawerScrim(
-    isVisible: Boolean,
-    onDismiss: () -> Unit,
-) {
-    val alpha by animateFloatAsState(
-        targetValue = if (isVisible) SCRIM_ALPHA else 0f,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "drawer scrim",
-    )
-
-    if (alpha > 0f) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = alpha))
-                    .pointerInput(Unit) { detectTapGestures { onDismiss() } },
-        )
-    }
-}
-
-private const val SCRIM_ALPHA = 0.32f

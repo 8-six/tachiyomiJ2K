@@ -321,4 +321,19 @@
     <string name="library_search_color_purple">Roxo</string>
     <string name="library_search_color_pink">Rosa</string>
     <string name="library_edit_novel_categories">Editar categorias de novels</string>
+    <plurals name="library_mark_read_title">
+        <item quantity="one">Marcar %d série como lida?</item>
+        <item quantity="many">Marcar %d séries como lidas?</item>
+        <item quantity="other">Marcar %d séries como lidas?</item>
+    </plurals>
+    <plurals name="library_mark_unread_title">
+        <item quantity="one">Marcar %d série como não lida?</item>
+        <item quantity="many">Marcar %d séries como não lidas?</item>
+        <item quantity="other">Marcar %d séries como não lidas?</item>
+    </plurals>
+    <plurals name="library_remove_title">
+        <item quantity="one">Remover %d série?</item>
+        <item quantity="many">Remover %d séries?</item>
+        <item quantity="other">Remover %d séries?</item>
+    </plurals>
 </resources>

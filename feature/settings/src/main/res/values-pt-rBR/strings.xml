@@ -487,7 +487,7 @@
         <item quantity="many">%1$d itens fora da biblioteca no banco de dados</item>
         <item quantity="other">%1$d itens fora da biblioteca no banco de dados</item>
     </plurals>
-    <string name="clear_database_confirmation">Você tem certeza? Os capítulos lidos e o progresso de itens que não estão em sua biblioteca serão perdidos</string>
+    <string name="clear_database_confirmation">Os capítulos lidos e o progresso de itens que não estão em sua biblioteca serão perdidos.</string>
     <string name="clear_db_exclude_read">Manter os itens com capítulos lidos</string>
     <string name="clear_database_completed">Entradas excluídas</string>
     <string name="database_clean">Banco de dados limpo</string>
@@ -687,4 +687,11 @@
     <string name="source_categories">Categorias de fontes</string>
     <string name="source_categories_summary">Agrupe fontes para limitar Navegar ou a pesquisa global a um grupo.</string>
     <string name="global_search_source_category">Categoria da pesquisa global</string>
+    <string name="worker_run_title">Executar a tarefa agora?</string>
+    <string name="worker_cancel_title">Cancelar a tarefa?</string>
+    <plurals name="clear_database_title">
+        <item quantity="one">Limpar os dados de %d fonte?</item>
+        <item quantity="many">Limpar os dados de %d fontes?</item>
+        <item quantity="other">Limpar os dados de %d fontes?</item>
+    </plurals>
 </resources>

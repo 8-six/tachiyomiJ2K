@@ -7,7 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Picking chapters shows the same rounded selection bar as picking series in the library.
 - Empty screens look alike: an icon, a title and what to do, centred.
+- Confirmation dialogs name the action and, where there is one, the count; clearing the database is
+  confirmed with "Clear" instead of "OK".
 
 ### Fixed
 

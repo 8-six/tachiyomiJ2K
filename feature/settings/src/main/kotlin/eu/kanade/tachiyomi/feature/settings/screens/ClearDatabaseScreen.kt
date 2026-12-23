@@ -34,16 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseConfirmDialog
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseMenu
@@ -102,7 +105,11 @@ fun ClearDatabaseScreen(
     }
 
     if (state.isConfirmVisible) {
-        ClearDatabaseConfirmDialog(isKeepingRead = state.isKeepingRead, onEvent = onEvent)
+        ClearDatabaseConfirmDialog(
+            sourceCount = state.selected.size,
+            isKeepingRead = state.isKeepingRead,
+            onEvent = onEvent,
+        )
     }
 }
 
@@ -200,26 +207,13 @@ private fun ClearDatabaseBody(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ClearDatabaseEmpty(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(24.dp).testTag(CLEAR_DATABASE_EMPTY_TAG),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_library_outline_24dp),
-            contentDescription = null,
-            modifier = Modifier.size(96.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.database_clean),
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+    // The column centres the state in the screen; EmptyState itself only takes the width.
+    Column(modifier = modifier.testTag(CLEAR_DATABASE_EMPTY_TAG), verticalArrangement = Arrangement.Center) {
+        EmptyState(
+            title = stringResource(R.string.database_clean),
+            icon = ImageVector.vectorResource(R.drawable.ic_library_outline_24dp),
         )
     }
 }

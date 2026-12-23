@@ -312,4 +312,16 @@
     <string name="library_search_color_purple">Purple</string>
     <string name="library_search_color_pink">Pink</string>
     <string name="library_edit_novel_categories">Edit novel categories</string>
+    <plurals name="library_mark_read_title">
+        <item quantity="one">Mark %d series as read?</item>
+        <item quantity="other">Mark %d series as read?</item>
+    </plurals>
+    <plurals name="library_mark_unread_title">
+        <item quantity="one">Mark %d series as unread?</item>
+        <item quantity="other">Mark %d series as unread?</item>
+    </plurals>
+    <plurals name="library_remove_title">
+        <item quantity="one">Remove %d series?</item>
+        <item quantity="other">Remove %d series?</item>
+    </plurals>
 </resources>

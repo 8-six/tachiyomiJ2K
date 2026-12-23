@@ -24,14 +24,20 @@ internal fun WorkerActionDialog(
     onEvent: (WorkerInfoEvent) -> Unit,
 ) {
     val name = stringResource(action.worker.kind.labelRes)
-    val (messageRes, confirmRes) =
+    val (titleRes, messageRes, confirmRes) =
         when (action.type) {
-            WorkerActionType.RUN -> R.string.worker_run_confirm to R.string.worker_run
-            WorkerActionType.CANCEL -> R.string.worker_cancel_confirm to R.string.worker_cancel
+            WorkerActionType.RUN -> {
+                Triple(R.string.worker_run_title, R.string.worker_run_confirm, R.string.worker_run)
+            }
+
+            WorkerActionType.CANCEL -> {
+                Triple(R.string.worker_cancel_title, R.string.worker_cancel_confirm, R.string.worker_cancel)
+            }
         }
 
     AlertDialog(
         onDismissRequest = { onEvent(WorkerInfoEvent.ActionDismissed) },
+        title = { Text(text = stringResource(titleRes)) },
         text = { Text(text = stringResource(messageRes, name)) },
         confirmButton = {
             TextButton(

@@ -3,9 +3,12 @@ package eu.kanade.tachiyomi.feature.library.screens
 import androidx.compose.runtime.Composable
 import eu.kanade.tachiyomi.feature.library.components.LibraryDisplaySheet
 import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingSheet
+import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBuilderSheet
 import eu.kanade.tachiyomi.feature.library.components.displaySheetState
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.library.state.LibrarySearchInsert
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import eu.kanade.tachiyomi.feature.library.state.searchBuilderState
 
 @Composable
 internal fun LibrarySheetHost(
@@ -13,6 +16,7 @@ internal fun LibrarySheetHost(
     state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
     onSheetChange: (LibrarySheet) -> Unit,
+    onSearchInsert: (LibrarySearchInsert) -> Unit = {},
 ) {
     when (sheet) {
         LibrarySheet.NONE -> {
@@ -36,6 +40,17 @@ internal fun LibrarySheetHost(
             )
         }
 
+        LibrarySheet.SEARCH_BUILDER -> {
+            LibrarySearchBuilderSheet(
+                state = state.searchBuilderState(),
+                onInsert = { insert ->
+                    onSheetChange(LibrarySheet.NONE)
+                    onSearchInsert(insert)
+                },
+                onDismiss = { onSheetChange(LibrarySheet.NONE) },
+            )
+        }
+
         LibrarySheet.GROUPING -> {
             LibraryGroupingSheet(
                 grouping = state.grouping,
@@ -48,4 +63,4 @@ internal fun LibrarySheetHost(
 }
 
 /** The library sheet on screen; J2K shows one at a time. */
-internal enum class LibrarySheet { NONE, GROUPING, DISPLAY }
+internal enum class LibrarySheet { NONE, GROUPING, DISPLAY, SEARCH_BUILDER }

@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,8 +47,14 @@ class StatsDetailsViewModelTest {
                         count = 2,
                         chaptersRead = 1,
                         totalChapters = 3,
+                        scope = LibraryScope(seriesTypes = setOf(SeriesType.MANGA)),
                     ),
-                    StatsDetailsRow(label = StatsLabel.Series(SeriesType.WEBTOON), count = 1, readDuration = 90_000L),
+                    StatsDetailsRow(
+                        label = StatsLabel.Series(SeriesType.WEBTOON),
+                        count = 1,
+                        readDuration = 90_000L,
+                        scope = LibraryScope(seriesTypes = setOf(SeriesType.WEBTOON)),
+                    ),
                 ),
                 state.rows,
             )
@@ -239,6 +246,22 @@ class StatsDetailsViewModelTest {
 
                 assertFalse(viewModel.state.value.isLoadFailed)
                 assertTrue(viewModel.state.value.isEmpty)
+            }
+        }
+
+    @Test
+    fun `coming back reads the library again`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                seed(driver)
+                val viewModel = viewModel(TachiDatabase(driver))
+
+                advanceUntilIdle()
+                driver.execute(identifier = null, sql = "UPDATE work SET favorite = 0", parameters = 0)
+                viewModel.onEvent(StatsDetailsEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(emptyList<StatsDetailsRow>(), viewModel.state.value.rows)
             }
         }
 

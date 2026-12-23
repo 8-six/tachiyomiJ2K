@@ -13,7 +13,7 @@ internal fun migrationRouteFor(keys: List<WorkKey>): NavKey? =
 
 /**
  * A finished migration returns to the list it was started from: the migration sources, on their own screen or in the
- * Browse sheet, or else the library.
+ * Browse sheet, or else the library, filtered or not.
  */
 internal fun isMigrationOrigin(route: NavKey): Boolean =
-    route is LibraryRoute || route == BrowseRoute || route == MigrationSourcesRoute
+    route is LibraryRoute || route is FilteredLibraryRoute || route == BrowseRoute || route == MigrationSourcesRoute

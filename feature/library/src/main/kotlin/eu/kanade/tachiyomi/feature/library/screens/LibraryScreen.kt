@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -60,6 +59,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
+import eu.kanade.tachiyomi.feature.library.components.LibrarySearchTermEraser
 import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
@@ -81,10 +81,10 @@ import kotlinx.coroutines.flow.emptyFlow
 // The system picker does not know the .tachibk type, so every file is offered.
 private val BACKUP_MIME_TYPES = arrayOf("*/*")
 
-private val GridEdge = 4.dp
+internal val GridEdge = 4.dp
 
 // Room below the last row so the hopper never covers it: the toolbar plus its margin.
-private val HopperClearance = 96.dp
+internal val HopperClearance = 96.dp
 
 @Suppress("LongParameterList") // The view model and the screens the library opens.
 @Composable
@@ -117,20 +117,14 @@ fun LibraryScreen(
 
     LibraryContent(
         state = state,
-        onEvent = { event ->
-            if (event == LibraryEvent.EditCategoriesClicked) {
-                onEditCategories(state.selectedKind)
-            } else if (event == LibraryEvent.LibrarySettingsClicked) {
-                onLibrarySettings()
-            } else if (event is LibraryEvent.StartReadingClicked) {
-                onStartReading(event.key)
-            } else if (event is LibraryEvent.MigrateClicked) {
-                viewModel.onEvent(LibraryEvent.SelectionCleared)
-                onMigrate(event.keys)
-            } else {
-                viewModel.onEvent(event)
-            }
-        },
+        onEvent =
+            libraryNavigation(
+                viewModel = viewModel,
+                onEditCategories = { onEditCategories(state.selectedKind) },
+                onLibrarySettings = onLibrarySettings,
+                onMigrate = onMigrate,
+                onStartReading = onStartReading,
+            ),
         onEntryClick = onEntryClick,
         onImportClick = { picker.launch(BACKUP_MIME_TYPES) },
         onBrowseClick = onBrowseClick,
@@ -213,6 +207,7 @@ fun LibraryContent(
     val sections = hopperState.sections
     val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
     var searchRequest by remember { mutableIntStateOf(0) }
+    val searchEraser = remember { LibrarySearchTermEraser() }
     val sortSheet = rememberLibrarySortSheetTarget()
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
     val pullState = rememberPullToRefreshState()
@@ -259,6 +254,8 @@ fun LibraryContent(
                 searchField = searchField,
                 subtitle = sections?.takeIf { state.display.isCurrentCategoryShown }?.run { titles.getOrNull(current) },
                 searchFocusRequest = searchRequest,
+                searchEraser = searchEraser,
+                onSearchBuilderClick = { shownSheet = LibrarySheet.SEARCH_BUILDER },
                 scrollBehavior = topBarScroll,
                 isLargeToolbar = isLargeToolbar,
                 onEvent = onEvent,
@@ -275,11 +272,7 @@ fun LibraryContent(
             SnackbarHost(moves.host, modifier = Modifier.padding(bottom = drawerHeightDp))
         },
         floatingActionButtonPosition =
-            when (state.display.hopperGravity) {
-                0 -> FabPosition.Start
-                1 -> FabPosition.Center
-                else -> FabPosition.End
-            },
+            state.display.hopperPosition(),
         floatingActionButton = {
             LibraryHopperFab(
                 hopper = hopper,
@@ -334,6 +327,10 @@ fun LibraryContent(
         state = state,
         onEvent = onEvent,
         onSheetChange = { sheet -> shownSheet = sheet },
+        onSearchInsert = { insert ->
+            searchEraser.insert(field = searchField, insert = insert)
+            searchRequest++
+        },
     )
     LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)
@@ -355,6 +352,8 @@ private fun LibraryScreenTopBar(
     onFilterClick: () -> Unit,
     isFilterActive: Boolean,
     searchFocusRequest: Int,
+    searchEraser: LibrarySearchTermEraser,
+    onSearchBuilderClick: () -> Unit,
 ) {
     val resetFilter = { onEvent(LibraryEvent.FilterReset) }
 
@@ -369,6 +368,8 @@ private fun LibraryScreenTopBar(
                 history = state.searchHistory,
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
                 focusRequest = searchFocusRequest,
+                onBuilderClick = onSearchBuilderClick,
+                eraser = searchEraser,
             ),
         scrollBehavior = scrollBehavior,
         isLargeToolbar = isLargeToolbar,
@@ -405,6 +406,39 @@ private fun rememberLibrarySearchField(
 
     return field
 }
+
+// The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.
+internal fun libraryNavigation(
+    viewModel: LibraryViewModel,
+    onEditCategories: () -> Unit,
+    onLibrarySettings: () -> Unit,
+    onMigrate: (List<WorkKey>) -> Unit,
+    onStartReading: (WorkKey) -> Unit,
+): (LibraryEvent) -> Unit =
+    { event ->
+        if (event is LibraryEvent.NavigationEvent) {
+            when (event) {
+                LibraryEvent.EditCategoriesClicked -> {
+                    onEditCategories()
+                }
+
+                LibraryEvent.LibrarySettingsClicked -> {
+                    onLibrarySettings()
+                }
+
+                is LibraryEvent.StartReadingClicked -> {
+                    onStartReading(event.key)
+                }
+
+                is LibraryEvent.MigrateClicked -> {
+                    viewModel.onEvent(LibraryEvent.SelectionCleared)
+                    onMigrate(event.keys)
+                }
+            }
+        } else {
+            viewModel.onEvent(event)
+        }
+    }
 
 private fun MediaKind.libraryTitle(): Int =
     when (this) {
@@ -511,7 +545,11 @@ private fun LibraryEmptyBody(
     onGlobalSearch: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    if (state.isFilterActive) {
+    if (state.scope != null) {
+        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyState(title = stringResource(R.string.library_filtered_empty), icon = Icons.Default.Search)
+        }
+    } else if (state.isFilterActive) {
         Column(
             modifier = modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,

@@ -221,12 +221,3 @@ private fun statusPickLabel(pick: LibraryBulkPick<Int>): String =
             stringResource(publicationStatusName(status))
         }
     }
-
-private fun seriesTypeLabel(type: SeriesType): Int =
-    when (type) {
-        SeriesType.MANGA -> R.string.library_series_manga
-        SeriesType.MANHWA -> R.string.library_series_manhwa
-        SeriesType.MANHUA -> R.string.library_series_manhua
-        SeriesType.COMIC -> R.string.library_series_comic
-        SeriesType.WEBTOON -> R.string.library_series_webtoon
-    }

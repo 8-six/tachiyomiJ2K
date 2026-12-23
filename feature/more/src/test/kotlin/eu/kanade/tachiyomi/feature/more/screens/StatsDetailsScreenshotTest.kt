@@ -53,7 +53,13 @@ class StatsDetailsScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    StatsDetailsContent(state = state, onEvent = {}, onBack = {}, onOpenWork = {})
+                    StatsDetailsContent(
+                        state = state,
+                        onEvent = {},
+                        onBack = {},
+                        onOpenWork = {},
+                        onOpenLibrary = { _, _ -> },
+                    )
                 }
             }
         }

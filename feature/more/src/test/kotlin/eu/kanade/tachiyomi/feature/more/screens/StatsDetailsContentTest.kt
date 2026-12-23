@@ -17,9 +17,12 @@ import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
+import eu.kanade.tachiyomi.feature.more.state.StatsDetailsRow
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
 import eu.kanade.tachiyomi.feature.more.state.StatsFilterKind
+import eu.kanade.tachiyomi.feature.more.state.StatsLabel
 import eu.kanade.tachiyomi.feature.more.state.StatsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -36,6 +39,7 @@ class StatsDetailsContentTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<StatsDetailsEvent>()
+    private val libraries = mutableListOf<Pair<String, LibraryScope>>()
 
     @Test
     fun `the stat chip lists every stat and picks one`() {
@@ -205,6 +209,7 @@ class StatsDetailsContentTest {
                     onEvent = {},
                     onBack = {},
                     onOpenWork = { key -> opened = key },
+                    onOpenLibrary = { _, _ -> },
                 )
             }
         }
@@ -214,6 +219,37 @@ class StatsDetailsContentTest {
         assertEquals(WorkKey(sourceId = 6L, path = "/frieren"), opened)
     }
 
+    @Test
+    fun `a score opens its works under the score and its star`() {
+        val scope = LibraryScope(score = 8)
+
+        show(group(stat = StatsStat.SCORE, label = "8", scope = scope))
+        composeRule.onNodeWithContentDescription("8★", substring = true).performClick()
+
+        assertEquals(listOf("8★" to scope), libraries)
+    }
+
+    @Test
+    fun `a length opens its works under the number of chapters`() {
+        val scope = LibraryScope(chapters = 11..25)
+
+        show(group(stat = StatsStat.LENGTH, label = "11–25", scope = scope))
+        composeRule.onNodeWithContentDescription("11–25", substring = true).performClick()
+
+        assertEquals(listOf("11–25 chapters" to scope), libraries)
+    }
+
+    private fun group(
+        stat: StatsStat,
+        label: String,
+        scope: LibraryScope,
+    ): StatsDetailsUiState =
+        StatsDetailsUiState(
+            isLoading = false,
+            stat = stat,
+            rows = listOf(StatsDetailsRow(label = StatsLabel.Named(label), count = 2, scope = scope)),
+        )
+
     private fun show(state: StatsDetailsUiState) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -222,6 +258,7 @@ class StatsDetailsContentTest {
                     onEvent = { event -> events += event },
                     onBack = {},
                     onOpenWork = {},
+                    onOpenLibrary = { title, scope -> libraries += title to scope },
                 )
             }
         }

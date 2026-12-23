@@ -32,7 +32,9 @@
     <string name="downloads_status_failed">Falha no download</string>
     <string name="downloads_status_completed">Baixado</string>
     <string name="downloads_chapter_actions">Ações de %1$s</string>
-    <string name="downloads_work_actions">Ações de %1$s</string>
+    <string name="downloads_drag_handle">Arraste para reordenar</string>
+    <string name="downloads_move_up">Mover para cima</string>
+    <string name="downloads_move_down">Mover para baixo</string>
     <string name="downloads_move_to_top">Mover para o início</string>
     <string name="downloads_move_to_bottom">Mover para o fim</string>
     <string name="downloads_move_series_to_top">Mover série para o início</string>

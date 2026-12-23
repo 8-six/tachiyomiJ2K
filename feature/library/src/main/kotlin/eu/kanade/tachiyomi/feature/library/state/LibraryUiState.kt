@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 
@@ -17,6 +18,10 @@ data class LibraryUiState(
     val isLoading: Boolean = true,
     val importStatus: LibraryImportStatus = LibraryImportStatus.Idle,
     val selectedKind: MediaKind = MediaKind.MANGA,
+    /** Set on J2K's filtered library: it takes the place of [filter], and nothing about the view is saved. */
+    val scope: LibraryScope? = null,
+    /** How many works of each kind the [scope] shows, for the switch between them. */
+    val scopeCounts: Map<MediaKind, Int> = emptyMap(),
     val mangaCategories: List<LibraryCategoryTab> = emptyList(),
     val novelCategories: List<LibraryCategoryTab> = emptyList(),
     val selectedMangaCategoryId: Long? = null,
@@ -68,7 +73,7 @@ data class LibraryUiState(
             }
 
     val isFilterActive: Boolean
-        get() = filter.isActive || searchQuery.isNotBlank()
+        get() = scope != null || filter.isActive || searchQuery.isNotBlank()
 
     /** A folded section still counts: its entries are only hidden, not gone. */
     val hasEntries: Boolean
@@ -207,10 +212,10 @@ private fun LibraryUiState.applySnapshot(
         filterOrder = snapshot.filterOrder,
         isFilterTutorialShown = snapshot.isFilterTutorialShown,
         sorting = snapshot.sorting,
-        grouping = snapshot.grouping,
+        grouping = if (scope != null && content != null) grouping else snapshot.grouping,
         badgeSettings = snapshot.badgeSettings,
-        collapsedCategoryIds = snapshot.collapsedCategoryIds,
-        collapsedDynamicGroups = snapshot.collapsedDynamicGroups,
+        collapsedCategoryIds = if (scope == null) snapshot.collapsedCategoryIds else emptySet(),
+        collapsedDynamicGroups = if (scope == null) snapshot.collapsedDynamicGroups else emptySet(),
         coverRatios = snapshot.coverRatios,
         coverColors = snapshot.coverColors,
         searchSuggestion = snapshot.searchSuggestion,
@@ -221,6 +226,19 @@ private fun LibraryUiState.applySnapshot(
 
 private fun LibraryUiState.reduceSelection(event: LibraryEvent.SelectionEvent): LibraryUiState =
     when (event) {
+        is LibraryEvent.ScopeOpened -> {
+            if (scope == event.scope) {
+                this
+            } else {
+                copy(
+                    scope = event.scope,
+                    searchQuery = event.query,
+                    collapsedCategoryIds = emptySet(),
+                    collapsedDynamicGroups = emptySet(),
+                ).withDerived()
+            }
+        }
+
         is LibraryEvent.KindSelected -> {
             copy(selectedKind = event.kind).withDerived()
         }

@@ -31,6 +31,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names
+  its series. The series actions moved into the chapter menu, and "Move to top" and "Move to bottom"
+  act inside the source.
 - Details: more compact chapter rows, header buttons and editor, closer to J2K. The active sort
   order carries an arrow that a tap turns, and every menu item has an icon.
 - Details: the cover and title show in the first frame when opened from the library or a source.
@@ -51,6 +54,12 @@ All notable changes to Tachi are recorded here. The format follows
 ### Added
 
 - Debug info: a page with the schema of the backup file, which can be copied.
+- Library: a button in the open search builds J2K's search terms: include, exclude or optional, with
+  menus for series type and bookmark color, comparisons, a score and a calendar for the date added.
+- Library: a row of the detailed statistics opens the works it counts in a filtered library, with
+  group and display options, as J2K does.
+- Downloads: queued chapters can be dragged into a new order inside their source, and sources past
+  each other; screen readers get "Move up" and "Move down".
 - Local source: an edit of a local title, and a new cover, are also written to its folder, as J2K
   does.
 - Browse and global search: sources can be grouped into categories, and each list limited to one, as

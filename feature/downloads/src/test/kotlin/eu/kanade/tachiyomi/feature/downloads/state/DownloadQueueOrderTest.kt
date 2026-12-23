@@ -28,6 +28,34 @@ class DownloadQueueOrderTest {
     }
 
     @Test
+    fun `a chapter moves to the top or bottom of its source only`() {
+        assertEquals(
+            listOf(three, one, ten, two, eleven).keys(),
+            DownloadQueueOrder.moveToTopOfSource(queue, three.key),
+        )
+        assertEquals(
+            listOf(two, three, ten, one, eleven).keys(),
+            DownloadQueueOrder.moveToBottomOfSource(queue, one.key),
+        )
+    }
+
+    @Test
+    fun `rearranged chapters trade places and the others stay`() {
+        assertEquals(
+            listOf(two, one, ten, three, eleven).keys(),
+            DownloadQueueOrder.rearrange(queue, listOf(two, one, three).keys()),
+        )
+    }
+
+    @Test
+    fun `a rearranged chapter that left the queue is skipped`() {
+        assertEquals(
+            listOf(two, one).keys(),
+            DownloadQueueOrder.rearrange(listOf(one, two), listOf(two, three, one).keys()),
+        )
+    }
+
+    @Test
     fun `oldest first sorts each work by descending source order and keeps works in queue order`() {
         val shuffled = listOf(three, ten, one, eleven, two)
 

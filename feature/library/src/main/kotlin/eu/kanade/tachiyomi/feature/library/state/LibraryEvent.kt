@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 
@@ -191,6 +192,12 @@ sealed interface LibraryEvent {
         val selectedMangaCategoryId: Long?,
         val selectedNovelCategoryId: Long?,
     ) : PreferencesEvent
+
+    /** Opens J2K's filtered library on [scope], with [query] in the search. */
+    data class ScopeOpened(
+        val scope: LibraryScope,
+        val query: String,
+    ) : SelectionEvent
 
     data class KindSelected(
         val kind: MediaKind,

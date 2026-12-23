@@ -104,6 +104,9 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-291 | feature:tracking     | The editor of all trackers opens from the tracking sheet                                     | feature     |
 | D-292 | app                  | A stopped restore keeps nothing                                                              | safety      |
 | D-293 | app                  | The MIUI warning shows when the file is picked                                               | feature     |
+| D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
+| D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
+| D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 
 ## core:extension
 
@@ -3045,9 +3048,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: sorts every stat, lists the chart's rows by label colors fixed per stat, and opens the
   filtered library from a row.
-- **Tachi**: Read duration lists one work per row with no sort. A row of a series type, status or
-  other group does not open the library, because the app has no filtered library route yet.
-  Percentages count the rows shown, so a search changes them.
+- **Tachi**: Read duration lists one work per row with no sort. A row of any other group opens the
+  filtered library (D-311). Percentages count the rows shown, so a search changes them.
 - **Risk**: None.
 
 ### D-242 Open source licenses
@@ -3393,3 +3395,42 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the check sits in the backup runner, which the settings screen does not need to know.
 - **Evidence**: `MiuiBackupWarningTest`, with fake system properties. Not run on a MIUI device.
 - **Risk**: none.
+
+### D-310 The queue groups by source inside its status sections
+
+- **J2K**: `DownloadBottomPresenter.getItems` makes one header per source, with every chapter of the
+  source under it whatever its state. Each row and each header has a drag handle.
+- **Tachi**: the sections Downloading, Queued, Failed and Recently completed stay, and each one has
+  J2K's source headers. Only the queued chapters and sources have a handle; a source has one when
+  there is another to trade places with. Screen readers get "Move up" and "Move down" instead.
+- **Why**: the queue keeps failed and completed chapters (D-50), which have no order to change.
+- **Evidence**: `DownloadsContentTest`, `DownloadQueueOrderTest`, `DownloadsViewModelTest`. Not run
+  on a device.
+- **Risk**: a source shows up once in each section it has chapters in.
+
+### D-311 The filtered library splits manga and novels and shows works without a value
+
+- **J2K**: `FilteredLibraryController` lists every match in one library. "Unknown" language and "Not
+  started" pass an empty filter and a year of -1, so `matchesCustomFilters` skips them and the page
+  shows the whole library.
+- **Tachi**: a switch between manga and novels, each with its count, shows when both match, because
+  their categories are separate. A row without a value lists the works that lack it. Lengths count
+  hidden chapters too, so the page holds as many works as its row says.
+- **Why**: mixing the kinds would offer manga categories for novels; the empty filters are defects.
+- **Evidence**: `LibraryScopeTest`, `LibraryScopeStateTest`, `LibraryViewModelScopeTest`,
+  `FilteredLibraryContentTest`, `StatsScopeTest`, `FilteredLibraryRouteTest`. Not run on a device.
+- **Risk**: a work in two categories shows in both sections, as in the library, and counts once in
+  the switch.
+
+### D-312 The search builder is a bottom sheet with a labeled Optional chip
+
+- **J2K**: `LibrarySearchFilterSheet` opens in a dialog anchored to a button beside the open search.
+  "Optional" is an icon with a tooltip, and each field has an icon.
+- **Tachi**: the same button opens a bottom sheet; "Optional" is a chip with its name, and the
+  fields show names only. The fields, menus, day pickers, joins and the backspace that drops a new
+  term are J2K's. As there, the filter button and the overflow menu give way while the search is
+  open.
+- **Why**: the other library menus are bottom sheets, and an icon alone does not say "or".
+- **Evidence**: `LibrarySearchInsertTest`, `LibrarySearchBuilderTest`, `LibraryContentTest`. The
+  keyboard coming back after the sheet closes was not checked on a device.
+- **Risk**: the filter drawer opens only after the search closes.

@@ -294,6 +294,10 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
         )
     }
 
+    entry<FilteredLibraryRoute> { route ->
+        FilteredLibraryPage(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
+    }
+
     entry<CategoriesRoute> { route ->
         CategoriesScreen(
             viewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },

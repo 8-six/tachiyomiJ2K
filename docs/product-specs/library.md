@@ -34,6 +34,11 @@ Referência: `master:ui/library/*` e `feat/novel-support:ui/library/*`.
   sintaxe de busca do J2K; filtros `downloaded`, `unread`, `completed`, `tracked`, `manga_type`,
   gênero/tag, fonte e idioma quando suportados; `show_empty_categories_filtering` controla
   categorias vazias; filtros e ordenação são por tipo (manga/novel) como no J2K.
+- **Construtor da busca (`Show entries that…`):** com a busca aberta, um botão abre a folha do J2K:
+  incluir ou excluir, opcional ("ou", só quando já há texto) e os campos. Texto entra entre aspas
+  com o cursor dentro; tipo de série e cor do marcador têm menu; números têm mais que, exatamente e
+  menos que; data de inclusão tem depois, exatamente, antes e entre, com calendário da primeira obra
+  adicionada até hoje. A nota só aparece com um rastreador conectado (D-312).
 - **Ordenação:** drag-and-drop, título, última leitura, data de adição, não lidos, total de
   capítulos, último capítulo, autor, artista, fonte e ordem de leitura; sentidos
   ascendente/descendente; ordenação própria por categoria (`manga_sort`).
@@ -42,6 +47,11 @@ Referência: `master:ui/library/*` e `feat/novel-support:ui/library/*`.
   as flags de agrupamento de categoria do J2K; mangá e novel são abas separadas e não há agrupamento
   por tipo. O cálculo vem do domínio (`LibraryGrouper`/`LibraryFiltering`), não da UI. A categoria
   dinâmica não é editável como lista manual e mostra o critério no cabeçalho/seletor.
+- **Biblioteca filtrada:** uma linha das estatísticas detalhadas abre uma página só com as obras
+  daquele grupo (estado, rastreamento, tipo, fontes, idiomas, tags, nota, ano de início, número de
+  capítulos, categorias), como `FilteredLibraryController`. A barra tem voltar, título, agrupar e
+  opções de exibição; não há gaveta de filtros, busca nem atualização, e agrupar vale só para a
+  visita. Mangá e novel ficam separados (D-311).
 - **Seleção em massa:** selecionar tudo/intervalo, adicionar/remover categorias, marcar lido/não
   lido, baixar/remover download, migrar (quando há obra não local), favoritar/remover com snackbar e
   desfazer; remover obra apaga capítulos e downloads conforme o J2K, com possibilidade de desfazer

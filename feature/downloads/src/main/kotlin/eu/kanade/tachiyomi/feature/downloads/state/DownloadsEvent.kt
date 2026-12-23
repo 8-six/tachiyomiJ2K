@@ -54,6 +54,11 @@ sealed interface DownloadsEvent {
         val group: DownloadGroupKey,
     ) : OrderChange
 
+    /** A drag, or its accessible move, put [keys] in this order; the rest of the queue keeps its places. */
+    data class Rearranged(
+        val keys: List<DownloadItemKey>,
+    ) : OrderChange
+
     data object SwipeTutorialDismissed : DownloadsEvent
 
     data object ActionFailureShown : DownloadsEvent

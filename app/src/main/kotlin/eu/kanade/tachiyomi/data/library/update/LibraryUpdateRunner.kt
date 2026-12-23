@@ -52,9 +52,15 @@ class LibraryUpdateRunner(
             preferences.libraryUpdateLastTimestamp().set(System.currentTimeMillis())
         }
 
+        var isWarned = false
         val report =
             try {
                 engine.run(request = request, settings = preferences.libraryUpdateSettings()) { progress ->
+                    if (!isWarned && progress.largestMeteredQueue > SOURCE_QUEUE_WARNING) {
+                        isWarned = true
+                        notifier.warnLargeUpdate()
+                    }
+
                     notifier.showProgress(progress)
                 }
             } finally {
@@ -101,5 +107,8 @@ class LibraryUpdateRunner(
 
     private companion object {
         const val TAG = "LibraryUpdate"
+
+        // J2K's threshold of works from one source.
+        const val SOURCE_QUEUE_WARNING = 60
     }
 }

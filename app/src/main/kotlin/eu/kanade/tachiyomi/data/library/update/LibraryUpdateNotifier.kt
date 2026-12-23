@@ -14,6 +14,9 @@ interface LibraryUpdateNotifier {
 
     fun dismissProgress()
 
+    /** J2K's warning that a large update may slow or block a source. */
+    fun warnLargeUpdate()
+
     fun showNewChapters(updates: List<LibraryUpdateNewChapters>)
 
     fun showFailures(failures: List<LibraryUpdateFailure>)

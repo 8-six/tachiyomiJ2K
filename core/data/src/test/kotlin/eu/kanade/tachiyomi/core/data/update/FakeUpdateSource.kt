@@ -24,6 +24,10 @@ internal class FakeUpdateSource(
     var maxActivePerSource = 0
         private set
 
+    var isUnmetered = false
+
+    override fun isMetered(sourceId: Long): Boolean = !isUnmetered
+
     override fun isAvailable(sourceId: Long): Boolean = sourceId !in missingSources
 
     override fun sourceName(sourceId: Long): String? = if (isAvailable(sourceId)) "Source $sourceId" else null

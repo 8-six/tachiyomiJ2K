@@ -17,6 +17,9 @@ import java.io.File
 import java.io.IOException
 
 private const val SKIPPED_HELP_URL = "https://mihon.app/docs/faq/library#why-is-my-global-update-skipping-entries"
+private const val WARNING_HELP_URL =
+    "https://mihon.app/docs/faq/library#why-am-i-warned-about-large-bulk-updates-and-downloads"
+private const val WARNING_TIMEOUT_MILLIS = 30_000L
 private const val TAG = "LibraryUpdate"
 
 /**
@@ -112,4 +115,26 @@ internal fun Context.skippedNotification(
     builder.addAction(0, getString(R.string.library_update_learn_why), help)
 
     return builder.build()
+}
+
+/** J2K's large update warning: gone after half a minute, and a tap explains it. */
+internal fun Context.largeUpdateNotification(): Notification {
+    val text = getString(R.string.library_update_large_warning)
+    val help =
+        PendingIntent.getActivity(
+            this,
+            0,
+            Intent(Intent.ACTION_VIEW, WARNING_HELP_URL.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    return NotificationCompat
+        .Builder(this, LIBRARY_PROGRESS_CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_tachi_monochrome_launcher)
+        .setContentTitle(getString(R.string.download_warning_title))
+        .setContentText(text)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        .setContentIntent(help)
+        .setTimeoutAfter(WARNING_TIMEOUT_MILLIS)
+        .build()
 }

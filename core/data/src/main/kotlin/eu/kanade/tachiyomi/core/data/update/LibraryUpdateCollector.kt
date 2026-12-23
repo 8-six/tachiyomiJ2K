@@ -25,18 +25,21 @@ internal class LibraryUpdateCollector(
     private var skipped = 0
     private var skippedWorks = emptyList<LibraryUpdateSkip>()
     private var total = 0
+    private var largestMeteredQueue = 0
     private var done = 0
 
     /** [total] counts only the works the run fetches, not those it fails up front. */
     fun begin(
         plan: LibraryUpdatePlan,
         total: Int,
+        largestMeteredQueue: Int = 0,
     ) {
         synchronized(lock) {
             rank = plan.works.withIndex().associate { (index, work) -> work.key to index }
             skipped = plan.skipped
             skippedWorks = plan.skippedWorks
             this.total = total
+            this.largestMeteredQueue = largestMeteredQueue
         }
     }
 
@@ -86,5 +89,10 @@ internal class LibraryUpdateCollector(
         }
 
     private fun progress(): LibraryUpdateProgress =
-        LibraryUpdateProgress(done = done, total = total, current = running.toList())
+        LibraryUpdateProgress(
+            done = done,
+            total = total,
+            current = running.toList(),
+            largestMeteredQueue = largestMeteredQueue,
+        )
 }

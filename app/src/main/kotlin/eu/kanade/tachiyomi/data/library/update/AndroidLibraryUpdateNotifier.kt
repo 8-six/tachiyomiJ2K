@@ -123,6 +123,15 @@ class AndroidLibraryUpdateNotifier(
         manager.notifySafely(id = ERROR_NOTIFICATION_ID, notification = builder.build())
     }
 
+    override fun warnLargeUpdate() {
+        val manager = NotificationManagerCompat.from(context)
+
+        if (!context.canPostNotifications(manager)) return
+
+        createLibraryUpdateChannels(context)
+        manager.notifySafely(id = SIZE_WARNING_NOTIFICATION_ID, notification = context.largeUpdateNotification())
+    }
+
     override fun showSkipped(skips: List<LibraryUpdateSkip>) {
         val manager = NotificationManagerCompat.from(context)
 
@@ -225,6 +234,7 @@ class AndroidLibraryUpdateNotifier(
         const val PROGRESS_NOTIFICATION_ID = 4200
         const val ERROR_NOTIFICATION_ID = 4201
         const val SKIPPED_NOTIFICATION_ID = 4203
+        const val SIZE_WARNING_NOTIFICATION_ID = 4204
         const val PROGRESS_INTERVAL_MS = 500L
     }
 }

@@ -175,4 +175,5 @@
         <item quantity="one">%d update skipped</item>
         <item quantity="other">%d updates skipped</item>
     </plurals>
+    <string name="library_update_large_warning">Large updates may lead to sources becoming slower or blocking the app.</string>
 </resources>

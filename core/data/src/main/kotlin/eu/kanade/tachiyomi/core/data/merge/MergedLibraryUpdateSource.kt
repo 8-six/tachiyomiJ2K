@@ -16,6 +16,8 @@ class MergedLibraryUpdateSource(
 ) : LibraryUpdateSource {
     override fun isAvailable(sourceId: Long): Boolean = sourceId == MERGED_SOURCE_ID || sources.isAvailable(sourceId)
 
+    override fun isMetered(sourceId: Long): Boolean = sourceId != MERGED_SOURCE_ID && sources.isMetered(sourceId)
+
     override fun sourceName(sourceId: Long): String? =
         if (sourceId == MERGED_SOURCE_ID) mergedName else sources.sourceName(sourceId)
 

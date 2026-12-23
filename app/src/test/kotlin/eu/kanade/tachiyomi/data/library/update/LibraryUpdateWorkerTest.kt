@@ -88,6 +88,20 @@ class LibraryUpdateWorkerTest {
         }
 
     @Test
+    fun `more than sixty works of one source warn once`() =
+        runTest {
+            val progress =
+                listOf(
+                    LibraryUpdateProgress(done = 0, total = 61, largestMeteredQueue = 61),
+                    LibraryUpdateProgress(done = 1, total = 61, largestMeteredQueue = 61),
+                )
+
+            worker(FakeLibraryUpdateEngine(progress = progress), LibraryUpdateRequest().toInputData()).doWork()
+
+            assertEquals(1, notifier.largeWarnings)
+        }
+
+    @Test
     fun `details run leaves the last chapter update time alone`() =
         runTest {
             val request = LibraryUpdateRequest(target = LibraryUpdateTarget.DETAILS)

@@ -11,6 +11,8 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSkip
 internal class FakeLibraryUpdateNotifier(
     private val context: Context,
 ) : LibraryUpdateNotifier {
+    var largeWarnings = 0
+
     val progress = mutableListOf<LibraryUpdateProgress>()
     val newChapters = mutableListOf<List<LibraryUpdateNewChapters>>()
     val failures = mutableListOf<List<LibraryUpdateFailure>>()
@@ -33,6 +35,10 @@ internal class FakeLibraryUpdateNotifier(
 
     override fun showFailures(failures: List<LibraryUpdateFailure>) {
         this.failures.add(failures)
+    }
+
+    override fun warnLargeUpdate() {
+        largeWarnings++
     }
 
     override fun showSkipped(skips: List<LibraryUpdateSkip>) = Unit

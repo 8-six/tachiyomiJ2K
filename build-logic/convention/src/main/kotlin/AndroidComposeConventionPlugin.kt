@@ -54,14 +54,19 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
                 outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
             }
 
-            tasks.register<ComposeStabilityCheckTask>("checkComposeStability") {
-                group = "verification"
-                description = "Fails when a *Screen or *Content composable has an unstable parameter."
-                // Every Kotlin compilation writes into the same reports folder, so wait for all of them.
-                dependsOn(tasks.withType<KotlinCompile>())
-                enabledByProperty.set(reportsEnabled)
-                reportDirectory.set(reports)
-                result.set(layout.buildDirectory.file("reports/compose-stability.txt"))
+            val stabilityCheck =
+                tasks.register<ComposeStabilityCheckTask>("checkComposeStability") {
+                    group = "verification"
+                    description = "Fails when a *Screen or *Content composable has an unstable parameter."
+                    dependsOn(tasks.withType<KotlinCompile>().matching { compile -> "Test" !in compile.name })
+                    enabledByProperty.set(reportsEnabled)
+                    reportDirectory.set(reports)
+                    result.set(layout.buildDirectory.file("reports/compose-stability.txt"))
+                }
+
+            // The compilation of the tests writes its report over the one of the screens, so it waits for the check.
+            tasks.withType<KotlinCompile>().matching { compile -> "Test" in compile.name }.configureEach {
+                mustRunAfter(stabilityCheck)
             }
 
             dependencies {

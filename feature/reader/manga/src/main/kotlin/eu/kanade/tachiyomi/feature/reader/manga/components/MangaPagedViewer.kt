@@ -28,9 +28,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import eu.kanade.tachiyomi.core.ui.components.LocalFoldSides
 import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.reader.manga.R
@@ -96,7 +98,7 @@ internal fun MangaPagedViewer(
 
     val swipeThrough = rememberSwipeThrough(shownTransition = state.shownTransition, onEvent = onEvent)
     // Measured on the pager, which stays put while its pages slide.
-    val fold = rememberFold()
+    val fold = rememberFold(direction = LayoutDirection.Ltr)
     val pageModifier =
         Modifier
             .fillMaxSize()
@@ -105,17 +107,52 @@ internal fun MangaPagedViewer(
             .testTag(MANGA_READER_PAGER_TAG)
 
     CompositionLocalProvider(LocalFoldSides provides fold.sides) {
+        PagerPages(
+            state = state,
+            pagerState = pagerState,
+            pageColorFilter = pageColorFilter,
+            onEvent = onEvent,
+            modifier = modifier.then(pageModifier),
+        )
+    }
+}
+
+// J2K's ViewPager never mirrors: the reading mode alone decides which way the pages turn. Only the words of a
+// transition follow the system's direction.
+@Composable
+private fun PagerPages(
+    state: MangaReaderUiState,
+    pagerState: PagerState,
+    pageColorFilter: ColorFilter?,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val systemDirection = LocalLayoutDirection.current
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (state.readingMode == ReadingMode.VERTICAL) {
-            VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
-                PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+            VerticalPager(state = pagerState, modifier = modifier) { item ->
+                PagerItem(
+                    state = state,
+                    item = item,
+                    pageColorFilter = pageColorFilter,
+                    onEvent = onEvent,
+                    textDirection = systemDirection,
+                )
             }
         } else {
             HorizontalPager(
                 state = pagerState,
-                modifier = modifier.then(pageModifier),
+                modifier = modifier,
                 reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
             ) { item ->
-                PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+                PagerItem(
+                    state = state,
+                    item = item,
+                    pageColorFilter = pageColorFilter,
+                    onEvent = onEvent,
+                    textDirection = systemDirection,
+                )
             }
         }
     }
@@ -131,28 +168,32 @@ private fun PagerItem(
     item: Int,
     pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
+    textDirection: LayoutDirection,
 ) {
     Box(
-        modifier = modifier.fillMaxSize().background(rememberSmartBackground(state = state, item = item)),
+        modifier = Modifier.fillMaxSize().background(rememberSmartBackground(state = state, item = item)),
         contentAlignment = Alignment.Center,
     ) {
         when (item) {
             0 -> {
                 state.previousTransition?.let { transition ->
-                    ChapterTransitionPage(
-                        transition = transition,
-                        onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                        ChapterTransitionPage(
+                            transition = transition,
+                            onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                        )
+                    }
                 }
             }
 
             state.lastItem -> {
                 state.nextTransition?.let { transition ->
-                    ChapterTransitionPage(
-                        transition = transition,
-                        onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                        ChapterTransitionPage(
+                            transition = transition,
+                            onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
+                        )
+                    }
                 }
             }
 

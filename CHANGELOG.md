@@ -1040,10 +1040,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
+  as in J2K there is no dimming.
+- Readers: a right to left system language turned pages the opposite way, mirrored the tap zones'
+  names and swapped the two pages of a spread. Only the reading mode decides now, as in J2K.
 - The category dialogs of the library selection and of the details page have J2K's "New category",
   so moving to categories is no longer a dead end without any.
 - Extensions: an extension installed on the system can be uninstalled again; the button did nothing.
-- Edit details: "Fill in" and "Compare" leave when no service has details to offer.
+- Edit details: when no service has details to offer, a line says so in place of "Fill in" and
+  "Compare".
 - Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger
   memory limit for very tall pages.
 - Library filters: the filter buttons are J2K's 32 dp high with less side padding, so more fit in a

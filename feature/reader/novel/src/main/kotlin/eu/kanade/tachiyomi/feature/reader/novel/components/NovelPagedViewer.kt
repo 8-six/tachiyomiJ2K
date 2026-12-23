@@ -10,6 +10,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelLayoutCache
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelLayoutKey
@@ -239,45 +242,52 @@ private fun NovelPager(
 
     NovelPagerMotion(pagerState = pagerState, state = state, onEvent = onEvent)
 
-    HorizontalPager(
-        state = pagerState,
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .testTag(NOVEL_READER_PAGER_TAG)
-                .pointerInput(pages) {
-                    detectTapGestures { position ->
-                        val offset = currentLayout.offsetOnPage(pages.getOrNull(pagerState.currentPage), position)
-                        val tap = tapEvent(state = currentState, chapter = currentChapter, offset = offset)
+    // J2K's pager never mirrors: a swipe to the left turns forward. The page's words keep the system's direction.
+    val textDirection = LocalLayoutDirection.current
 
-                        pagerState.onTap(
-                            x = position.x / size.width,
-                            toolTap = tap.takeUnless { event -> event == NovelReaderEvent.MenuToggled },
-                            state = currentState,
-                            scope = scope,
-                            onEvent = currentOnEvent,
-                        )
-                    }
-                },
-        key = { index -> "${pages[index].start}:${pages[index].top.toBits()}" },
-    ) { index ->
-        val page = pages[index]
-        val pageMarks = remember(marks, page) { marks.onPage(page) }
-
-        PageText(
-            paged = paged,
-            page = page,
-            marks = pageMarks,
-            appearance = appearance,
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        HorizontalPager(
+            state = pagerState,
             modifier =
-                Modifier.selectingOnPage(
-                    chapterPath = chapter.path,
+                Modifier
+                    .fillMaxSize()
+                    .testTag(NOVEL_READER_PAGER_TAG)
+                    .pointerInput(pages) {
+                        detectTapGestures { position ->
+                            val offset = currentLayout.offsetOnPage(pages.getOrNull(pagerState.currentPage), position)
+                            val tap = tapEvent(state = currentState, chapter = currentChapter, offset = offset)
+
+                            pagerState.onTap(
+                                x = position.x / size.width,
+                                toolTap = tap.takeUnless { event -> event == NovelReaderEvent.MenuToggled },
+                                state = currentState,
+                                scope = scope,
+                                onEvent = currentOnEvent,
+                            )
+                        }
+                    },
+            key = { index -> "${pages[index].start}:${pages[index].top.toBits()}" },
+        ) { index ->
+            val page = pages[index]
+            val pageMarks = remember(marks, page) { marks.onPage(page) }
+
+            CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                PageText(
+                    paged = paged,
                     page = page,
-                    layout = { currentLayout },
-                    isInTable = { offset -> document.hasTableAt(offset) },
-                    onEvent = { event -> currentOnEvent(event) },
-                ),
-        )
+                    marks = pageMarks,
+                    appearance = appearance,
+                    modifier =
+                        Modifier.selectingOnPage(
+                            chapterPath = chapter.path,
+                            page = page,
+                            layout = { currentLayout },
+                            isInTable = { offset -> document.hasTableAt(offset) },
+                            onEvent = { event -> currentOnEvent(event) },
+                        ),
+                )
+            }
+        }
     }
 }
 

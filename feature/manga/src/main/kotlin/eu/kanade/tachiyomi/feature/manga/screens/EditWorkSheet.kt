@@ -3,13 +3,13 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
@@ -192,40 +193,26 @@ private fun CoverProblemText(problem: CoverProblem) {
 }
 
 // J2K's auto fill and compare; both wait for the services, which answer after the editor is up. When none has anything
-// to offer, as for a work with no tracker, the buttons leave.
+// to offer, as for a work with no tracker, a line in the same room says so and the form under it stays where it was.
 @Composable
 private fun ServiceActions(
     lookup: EntryLookup?,
     form: WorkEditForm,
 ) {
     var isComparing by rememberSaveable { mutableStateOf(false) }
-    val isFillable = lookup != null && lookup.fields != EntryLookupFields()
-    val isComparable = lookup != null && lookup.offers.isNotEmpty()
 
-    AnimatedVisibility(
-        visible = lookup == null || isFillable || isComparable,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+    Box(
+        modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(horizontal = 16.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ServiceButton(
-                text = R.string.entry_edit_auto_fill,
-                icon = R.drawable.ic_auto_fix_24dp,
-                isEnabled = isFillable,
-                isLoading = lookup == null,
-                onClick = { lookup?.let { found -> form.fill(form.fields.filledFrom(found.fields)) } },
-                modifier = Modifier.weight(1f),
+        if (lookup == EntryLookup()) {
+            Text(
+                text = stringResource(R.string.entry_sync_no_sources),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ServiceButton(
-                text = R.string.entry_edit_compare,
-                icon = R.drawable.ic_compare_arrows_24dp,
-                isEnabled = isComparable,
-                onClick = { isComparing = true },
-                modifier = Modifier.weight(1f),
-            )
+        } else {
+            ServiceButtons(lookup = lookup, form = form, onCompare = { isComparing = true })
         }
     }
 
@@ -238,6 +225,31 @@ private fun ServiceActions(
                 form.fill(chosen)
             },
             onDismiss = { isComparing = false },
+        )
+    }
+}
+
+@Composable
+private fun ServiceButtons(
+    lookup: EntryLookup?,
+    form: WorkEditForm,
+    onCompare: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ServiceButton(
+            text = R.string.entry_edit_auto_fill,
+            icon = R.drawable.ic_auto_fix_24dp,
+            isEnabled = lookup != null && lookup.fields != EntryLookupFields(),
+            isLoading = lookup == null,
+            onClick = { lookup?.let { found -> form.fill(form.fields.filledFrom(found.fields)) } },
+            modifier = Modifier.weight(1f),
+        )
+        ServiceButton(
+            text = R.string.entry_edit_compare,
+            icon = R.drawable.ic_compare_arrows_24dp,
+            isEnabled = lookup != null && lookup.offers.isNotEmpty(),
+            onClick = onCompare,
+            modifier = Modifier.weight(1f),
         )
     }
 }

@@ -6,6 +6,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -185,12 +188,27 @@ class EditWorkSheetTest {
     }
 
     @Test
-    fun `the service buttons leave when no service has anything to offer`() {
-        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup())))
+    fun `when no service has anything to offer a line says so and the form stays in place`() {
+        var state by mutableStateOf(edit)
 
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) { EditWorkSheet(state = state, onPickCover = {}, onEvent = {}) }
+        }
+
+        val before = composeRule.onNodeWithText("Description").fetchSemanticsNode().positionInRoot
+
+        state = edit.copy(lookup = EntryLookup())
+
+        composeRule.onNodeWithText("No tracker has details for this entry").assertExists()
         composeRule.onNodeWithText("Fill in").assertDoesNotExist()
         composeRule.onNodeWithText("Compare").assertDoesNotExist()
-        composeRule.onNodeWithText("Save").assertExists()
+        assertEquals(before, composeRule.onNodeWithText("Description").fetchSemanticsNode().positionInRoot)
+    }
+
+    @Test
+    fun editWorkSheetNoServices() {
+        showDialog(darkTheme = false, lookup = EntryLookup())
+        composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test

@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.novel.screens
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.LayoutDirection
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -154,6 +158,24 @@ class NovelPagedTextToolsTest {
         val shown = events.filterIsInstance<NovelReaderEvent.OffsetShown>()
 
         assertTrue(shown.isNotEmpty() && shown.all { event -> event.offset == 0L })
+    }
+
+    // J2K's pager never mirrors: a swipe to the left turns forward whatever the system's direction.
+    @Test
+    fun aSwipeToTheLeftTurnsForwardUnderARightToLeftLayout() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    NovelReaderContent(state = paged, onEvent = { events += it }, onBack = {})
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertTrue(events.filterIsInstance<NovelReaderEvent.OffsetShown>().last().offset > 0L)
     }
 
     @Test

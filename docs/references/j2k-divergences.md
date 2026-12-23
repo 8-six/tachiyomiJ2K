@@ -116,8 +116,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
 | D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
-| D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
 | D-346 | core:ui              | "New category" in the category dialogs asks only for a name                                  | ui          |
+| D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
@@ -3588,6 +3588,15 @@ the notified set are wired.
 - **Why**: the dialog is shared by the library and the details page, which can't reach each other.
 - **Risk**: a second visit to set the other options.
 
+### D-350 A spread's two pages keep clear of a fold
+
+- **J2K**: only the details screen reads the hinge; the pager draws two pages meeting at the middle.
+- **Tachi**: at a vertical separating hinge or half-opened fold, the first page ends where it starts
+  and the second begins after it (ADR 0018).
+- **Why**: a hinge would hide the inner edge of both pages.
+- **Evidence**: `MangaReaderContentTest`, with a fold the test provides. Not run on a device.
+- **Risk**: single pages, long strips and a horizontal fold are drawn as before.
+
 ### D-362 Every empty state shows an icon, and every confirmation dialog a title and a verb
 
 - **J2K**: empty views take a different drawable per screen. Mark as read, trust, clear database and
@@ -3618,12 +3627,3 @@ the notified set are wired.
 - **Why**: QA-13: single-page sheets opened on a section label that read as their title.
 - **Evidence**: the recorded sheet screenshots.
 - **Risk**: one more row in each of those sheets.
-
-### D-350 A spread's two pages keep clear of a fold
-
-- **J2K**: only the details screen reads the hinge; the pager draws two pages meeting at the middle.
-- **Tachi**: at a vertical separating hinge or half-opened fold, the first page ends where it starts
-  and the second begins after it (ADR 0018).
-- **Why**: a hinge would hide the inner edge of both pages.
-- **Evidence**: `MangaReaderContentTest`, with a fold the test provides. Not run on a device.
-- **Risk**: single pages, long strips and a horizontal fold are drawn as before.

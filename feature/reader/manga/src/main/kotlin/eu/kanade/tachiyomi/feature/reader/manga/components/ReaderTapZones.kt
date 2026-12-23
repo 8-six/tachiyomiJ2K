@@ -6,12 +6,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,9 +52,11 @@ internal fun ReaderTapZones(state: MangaReaderUiState) {
 
                 ZoneLabel(
                     region = shown.region.directional(isRightToLeft),
+                    // A tap is read by where it lands on the screen, so no layout direction mirrors the zones.
                     modifier =
                         Modifier
-                            .offset(x = maxWidth * shown.left, y = maxHeight * shown.top)
+                            .align(AbsoluteAlignment.TopLeft)
+                            .absoluteOffset(x = maxWidth * shown.left, y = maxHeight * shown.top)
                             .size(
                                 width = maxWidth * (shown.right - shown.left),
                                 height = maxHeight * (shown.bottom - shown.top),

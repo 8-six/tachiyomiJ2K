@@ -45,7 +45,7 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
         }
 
         is EntryEvent.DownloadsChanged -> {
-            copy(downloads = event.downloads).rebuilt()
+            withDownloads(event.downloads)
         }
 
         EntryEvent.Missing -> {
@@ -149,6 +149,25 @@ val EntryUiState.missingChapters: Int
 /** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
 val EntryUiState.themeAccent: Int?
     get() = coverAccent.takeIf { header.isCoverThemed }
+
+// A download's progress arrives many times a second, and building the list again for each one stalls the main thread
+// on a long work. The list can only change when what is downloaded does; otherwise the rows that moved are replaced.
+private fun EntryUiState.withDownloads(next: Map<String, EntryChapterDownload>): EntryUiState =
+    if (next.downloaded() != downloads.downloaded()) {
+        copy(downloads = next).rebuilt()
+    } else {
+        copy(downloads = next, chapters = chapters.withDownloads(next))
+    }
+
+private fun Map<String, EntryChapterDownload>.downloaded(): Set<String> =
+    filterValues { download -> download.status == EntryDownloadStatus.DOWNLOADED }.keys
+
+private fun List<EntryChapterRow>.withDownloads(next: Map<String, EntryChapterDownload>): List<EntryChapterRow> =
+    if (all { row -> row.download == next[row.path] }) {
+        this
+    } else {
+        map { row -> if (row.download == next[row.path]) row else row.copy(download = next[row.path]) }
+    }
 
 private fun EntryUiState.rebuilt(): EntryUiState {
     val source = source ?: return this

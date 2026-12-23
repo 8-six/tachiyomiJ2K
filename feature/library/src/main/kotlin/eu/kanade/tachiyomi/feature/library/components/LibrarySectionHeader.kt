@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -133,6 +134,7 @@ internal fun LibrarySectionHeader(
             title = title,
             itemCount = section.itemCount.takeIf { isItemCountShown },
             modifier = Modifier.weight(1f),
+            onClick = onSelectClick,
         )
 
         if (onSelectClick != null) {
@@ -259,9 +261,18 @@ private fun SectionTitle(
     title: String,
     itemCount: Int?,
     modifier: Modifier = Modifier,
+    /** While picking, J2K's title picks the section and the rest of the row still folds it. */
+    onClick: (() -> Unit)? = null,
 ) {
+    val picks =
+        if (onClick == null) {
+            Modifier
+        } else {
+            Modifier.heightIn(min = TachiTokens.TouchTarget).clickable(onClick = onClick).wrapContentHeight()
+        }
+
     Row(
-        modifier = modifier,
+        modifier = modifier.then(picks),
         horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {

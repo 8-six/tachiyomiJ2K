@@ -18,6 +18,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: a right to left system language swapped the two pages of a spread.
 - Extensions: an extension installed on the system can be uninstalled again; the button did nothing.
 - Edit details: "Fill in" and "Compare" leave when no service has details to offer.
 - Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger

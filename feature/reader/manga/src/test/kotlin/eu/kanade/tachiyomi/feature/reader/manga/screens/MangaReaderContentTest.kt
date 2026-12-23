@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -476,6 +478,16 @@ class MangaReaderContentTest {
 
     @Test
     fun aHingeKeepsTheTwoPagesOfASpreadApart() {
+        assertSpreadAroundHinge()
+    }
+
+    // A spread's sides are the book's, so a right to left system language does not swap them.
+    @Test
+    fun aRightToLeftLayoutKeepsTheSpreadsPagesInPlace() {
+        assertSpreadAroundHinge(direction = LayoutDirection.Rtl)
+    }
+
+    private fun assertSpreadAroundHinge(direction: LayoutDirection = LayoutDirection.Ltr) {
         val spread =
             loaded.copy(
                 pages = listOf("1", "2"),
@@ -483,25 +495,28 @@ class MangaReaderContentTest {
                 currentPage = 0,
                 isDoublePageShifted = true,
                 isMenuVisible = false,
+                viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue,
                 settings = loaded.settings.copy(pageLayout = PageLayout.DOUBLE_PAGES),
             )
 
         // The window is 452 dp wide at 450 dpi: the hinge takes 600 to 660 px of it.
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                CompositionLocalProvider(LocalFoldArea provides FoldArea(left = 600, right = 660)) {
+                CompositionLocalProvider(
+                    LocalFoldArea provides FoldArea(left = 600, right = 660),
+                    LocalLayoutDirection provides direction,
+                ) {
                     MangaReaderContent(state = spread, onEvent = {}, onBack = {})
                 }
             }
         }
 
-        val bounds =
+        val (first, second) =
             listOf("Page 1 of 2", "Page 2 of 2")
                 .map { name -> composeRule.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot }
-                .sortedBy { it.left }
 
-        assertEquals(600f, bounds[0].right, 1f)
-        assertEquals(660f, bounds[1].left, 1f)
+        assertEquals(600f, first.right, 1f)
+        assertEquals(660f, second.left, 1f)
     }
 
     @Test

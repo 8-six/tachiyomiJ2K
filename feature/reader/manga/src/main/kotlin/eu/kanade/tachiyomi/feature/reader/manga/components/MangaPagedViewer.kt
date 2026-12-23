@@ -28,9 +28,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import eu.kanade.tachiyomi.core.ui.components.LocalFoldSides
 import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.reader.manga.R
@@ -96,7 +98,7 @@ internal fun MangaPagedViewer(
 
     val swipeThrough = rememberSwipeThrough(shownTransition = state.shownTransition, onEvent = onEvent)
     // Measured on the pager, which stays put while its pages slide.
-    val fold = rememberFold()
+    val fold = rememberFold(direction = LayoutDirection.Ltr)
     val pageModifier =
         Modifier
             .fillMaxSize()
@@ -268,20 +270,23 @@ private fun PageBody(
             // The two pages meet at the spine, J2K's look for a spread; a fold there is the spine.
             val fold = LocalFoldSides.current
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                ReaderPage(
-                    state = state,
-                    page = page.left,
-                    drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
-                    modifier = (fold?.let { Modifier.width(it.first) } ?: Modifier.weight(1f)).fillMaxHeight(),
-                )
-                fold?.let { Spacer(modifier = Modifier.width(it.gap)) }
-                ReaderPage(
-                    state = state,
-                    page = page.right,
-                    drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
+            // Left and right are the book's sides, so a right to left system language must not mirror them.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    ReaderPage(
+                        state = state,
+                        page = page.left,
+                        drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
+                        modifier = (fold?.let { Modifier.width(it.first) } ?: Modifier.weight(1f)).fillMaxHeight(),
+                    )
+                    fold?.let { Spacer(modifier = Modifier.width(it.gap)) }
+                    ReaderPage(
+                        state = state,
+                        page = page.right,
+                        drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
             }
         }
     }

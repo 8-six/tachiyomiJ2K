@@ -118,6 +118,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
+| D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 
 ## core:extension
 
@@ -3145,13 +3146,17 @@ the notified set are wired.
 - **Why**: the rows match J2K and no action is lost.
 - **Risk**: the menu takes a long press to reach.
 
-### D-286 The editor shows every tracker cover in one row
+### D-286 The editor is laid out as the details page
 
-- **J2K**: a cover row with "See all" opens a grid per tracker, with crop.
-- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page or size of the
-  current cover yet.
-- **Why**: the row covers the common pick; the rest is left for later.
-- **Risk**: a series with many volumes is a long scroll.
+- **J2K**: `EditMangaSheet` stacks a cover card, a card of outlined fields and a tags card, with the
+  actions as icons and each cover captioned with its language, size and service.
+- **Tachi**: the cover sits beside the title, author and artist. A tap on it offers a picture, the
+  clipboard or the source's cover. Fill in and Compare are named buttons. The services' covers are a
+  strip of small pictures; "See all" opens J2K's grid with the captions and the order. The fields
+  are rows of a card, without borders.
+- **Why**: the owner asked for a shorter and calmer sheet in the app's own design. Nothing J2K edits
+  is gone.
+- **Risk**: pasting and resetting the cover take one more tap.
 
 ### D-280 A replaced or pasted cover goes through the editor
 
@@ -3552,3 +3557,12 @@ the notified set are wired.
 - **Tachi**: they are in the card at every scroll position, on Library as on Browse and Recents.
 - **Why**: one compact header on the three tabs (QA-05).
 - **Risk**: less room for the search hint.
+
+### D-371 A tag chip in Edit details is one target; Remove is in its menu
+
+- **J2K**: a tag chip opens a menu with the moves and Remove, and its cross removes the tag at once.
+- **Tachi**: no cross; the chip is one target that opens the same menu.
+- **Why**: in Compose the cross's 48 dp touch area covered the middle of a short chip, so a tap
+  meant to open the menu removed the tag.
+- **Evidence**: `EditWorkSheetTest`. Not run on a device.
+- **Risk**: removing a tag takes two taps.

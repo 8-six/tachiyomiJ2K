@@ -18,8 +18,14 @@ All notable changes to Tachi are recorded here. The format follows
   slides until it is dragged once, and the first fold of a category tells about the long press.
 - Library: a subcategory's header reads "Parent › Child" and Edit categories indents the tree, as in
   J2K. Deleting a parent moves its subcategories to the top level.
+- Extensions: an extension still to install has J2K's WebView button for its website, and the
+  untrusted dialog offers to uninstall.
+- Extensions: opening the app checks for extension updates when the last check is six hours old, as
+  in J2K, so the Browse badge does not wait for the periodic check.
 - Extensions: the first "Update all" says some may still prompt, as in J2K, and the notification's
   "Update all" waits for the repositories instead of finding nothing after a cold start.
+- Edit details: J2K's series type is back, which swaps the type tag and resets the reading mode, and
+  a tap on a tag moves it earlier, later or to the start.
 - Edit details: the trackers' covers have J2K's "See all" grid again, sort by your cover languages
   and by volume as J2K does, and show the size of covers a tracker doesn't describe.
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at
@@ -135,6 +141,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Edit details is a shorter sheet in the app's own design: the cover sits beside the title, author
+  and artist, the services' covers are a strip of small pictures, and the other fields and the tags
+  are grouped rows without borders.
 - The narrow side rail has one Recents item, as in J2K, so Browse and Settings show without
   scrolling on a phone in landscape. The expanded rail still lists every view.
 - Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names

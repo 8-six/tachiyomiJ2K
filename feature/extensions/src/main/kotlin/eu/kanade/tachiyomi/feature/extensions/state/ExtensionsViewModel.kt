@@ -83,6 +83,8 @@ class ExtensionsViewModel(
                 if (!isNoticeDue) updates().forEach { update -> install(id = update.id, name = update.name) }
             }
 
+            is ExtensionsEvent.WebsiteClicked -> {}
+
             ExtensionsEvent.UpdateAllDismissed -> {
                 _state.update { state -> state.copy(isAskingUpdateAll = false) }
             }

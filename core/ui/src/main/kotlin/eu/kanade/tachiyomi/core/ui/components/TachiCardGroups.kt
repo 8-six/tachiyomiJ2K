@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 
@@ -27,15 +28,17 @@ private val InnerCorner = 4.dp
 /**
  * M3 Expressive grouped rows: every run of rows between two group breaks reads as one card, with large
  * outer corners, small inner ones and a thin gap between rows. Rows draw [tachiCardColor] themselves and
- * this layout only clips them, so a row that hides does not have to tell its neighbours.
+ * this layout only clips them, so a row that hides does not have to tell its neighbours. [margin] is the
+ * space at the sides and below; a group placed beside something else has none.
  */
 @Composable
 fun TachiCardGroups(
     modifier: Modifier = Modifier,
+    margin: Dp = CardEdge,
     content: @Composable () -> Unit,
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
-        val edge = CardEdge.roundToPx()
+        val edge = margin.roundToPx()
         val width = constraints.maxWidth
         val inner = (width - edge * 2).coerceAtLeast(0)
         val childConstraints = constraints.copy(minWidth = inner, maxWidth = inner, minHeight = 0)

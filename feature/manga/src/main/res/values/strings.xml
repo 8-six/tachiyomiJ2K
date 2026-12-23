@@ -14,8 +14,8 @@
     <string name="entry_edit_artist">Artist</string>
     <string name="entry_edit_description">Description</string>
     <string name="entry_edit_status">Status</string>
+    <string name="entry_edit_change_cover">Change cover</string>
     <string name="entry_edit_reset_cover">Reset cover</string>
-    <string name="entry_edit_cover">Cover</string>
     <string name="entry_edit_cover_too_large">This picture is over 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">This file isn\'t a picture that can be read.</string>
     <string name="entry_edit_save">Save</string>
@@ -259,26 +259,23 @@
     <string name="entry_preferred_default">Order from settings</string>
     <string name="entry_menu_back">Back to the menu</string>
     <string name="entry_edit_sheet_title">Edit details</string>
-    <string name="entry_edit_details">Details</string>
-    <string name="entry_edit_auto_fill">Fill in from trackers</string>
+    <string name="entry_edit_auto_fill">Fill in</string>
     <string name="entry_edit_original">Original: %1$s</string>
     <string name="entry_edit_reset_field">Reset %1$s</string>
-    <string name="entry_edit_current_cover">Current</string>
     <string name="entry_edit_cover_from_gallery">Choose a picture</string>
     <string name="entry_edit_cover_sort">Sort covers</string>
     <string name="entry_edit_cover_sort_volume">Volume</string>
     <string name="entry_edit_cover_sort_language">Language</string>
     <string name="entry_edit_cover_sort_source">Source</string>
-    <string name="entry_edit_covers_loading">Searching covers</string>
     <string name="entry_edit_cover_volume">Volume %1$s</string>
+    <string name="entry_edit_cover_volume_short">Vol. %1$s</string>
+    <string name="entry_edit_looking_up">Looking for details and covers</string>
     <string name="entry_edit_cover_season">Season %1$s</string>
     <string name="entry_edit_cover_other">Cover</string>
     <string name="entry_edit_add_tag">Add tag</string>
     <string name="entry_edit_tags">Tags</string>
-    <string name="entry_edit_tags_hint">Separate several tags with commas</string>
-    <string name="entry_edit_unused_tags">Unused source tags</string>
     <string name="entry_edit_use_tag">Add %1$s</string>
-    <string name="entry_edit_compare">Compare with a service</string>
+    <string name="entry_edit_compare">Compare</string>
     <string name="entry_edit_compare_title">Compare details</string>
     <string name="entry_edit_compare_current">Keep current</string>
     <string name="entry_edit_compare_all">All from %1$s</string>
@@ -333,4 +330,14 @@
         <item quantity="one">%d cover</item>
         <item quantity="other">%d covers</item>
     </plurals>
+    <string name="entry_edit_series_type">Series type</string>
+    <string name="entry_edit_series_type_resets">Saving resets the reading mode</string>
+    <string name="entry_edit_type_manga">Manga</string>
+    <string name="entry_edit_type_manhwa">Manhwa</string>
+    <string name="entry_edit_type_manhua">Manhua</string>
+    <string name="entry_edit_type_comic">Comic</string>
+    <string name="entry_edit_type_webtoon">Webtoon</string>
+    <string name="entry_edit_tag_first">Move to start</string>
+    <string name="entry_edit_tag_earlier">Move earlier</string>
+    <string name="entry_edit_tag_later">Move later</string>
 </resources>

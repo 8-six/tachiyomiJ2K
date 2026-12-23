@@ -26,6 +26,12 @@ sealed interface ExtensionsEvent {
 
     data object UpdateAll : ExtensionsEvent
 
+    /** An available row's WebView button; the screen opens the page itself. */
+    data class WebsiteClicked(
+        val url: String,
+        val title: String,
+    ) : ExtensionsEvent
+
     /** OK on J2K's notice before the first "Update all", which is then not shown again. */
     data object UpdateAllConfirmed : ExtensionsEvent
 

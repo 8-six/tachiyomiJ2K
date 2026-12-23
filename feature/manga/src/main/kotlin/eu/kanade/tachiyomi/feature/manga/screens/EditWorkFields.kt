@@ -1,99 +1,151 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 
-/** Keeps the compare dialog's picks across rotation. */
-internal val WorkEditFieldsSaver =
-    listSaver<WorkEditFields, String>(save = { fields -> fields.toSaved() }, restore = ::workEditFieldsOf)
-
-/** These fields as one list a Bundle can hold; the genres follow the five text fields. */
-internal fun WorkEditFields.toSaved(): List<String> =
-    listOf(title, author, artist, description, status.toString()) + genres
-
-/** The fields [toSaved] wrote. */
-internal fun workEditFieldsOf(saved: List<String>): WorkEditFields =
-    WorkEditFields(
-        title = saved[0],
-        author = saved[1],
-        artist = saved[2],
-        description = saved[3],
-        status = saved[4].toInt(),
-        genres = saved.drop(SAVED_TEXT_FIELDS),
-    )
-
-private const val SAVED_TEXT_FIELDS = 5
-private const val DESCRIPTION_MIN_LINES = 3
 private const val DESCRIPTION_MAX_LINES = 8
-private const val ORIGINAL_MAX_LINES = 2
+private const val NOTE_MAX_LINES = 3
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** A text as a row of a card: its name over what is typed. One that differs from the source can go back to it. */
 @Composable
-internal fun StatusField(
-    status: Int,
-    source: Int,
-    onSelect: (Int) -> Unit,
+internal fun EditTextRow(
+    state: TextFieldState,
+    source: String,
+    label: Int,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val name = stringResource(R.string.entry_edit_status)
-    val shown = stringResource(statusOf(status).label)
-    val field = remember(shown) { TextFieldState(shown) }
+    val name = stringResource(label)
+    val isEdited = !state.text.contentEquals(source)
 
-    ExposedDropdownMenuBox(expanded = isExpanded, onExpandedChange = { isExpanded = it }) {
-        CompactTextField(
-            state = field,
-            isReadOnly = true,
-            label = name,
-            trailingIcon = {
-                Row {
-                    if (status != source) ResetButton(name = name, onClick = { onSelect(source) })
-                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded, modifier = Modifier.padding(12.dp))
-                }
+    EditRow(
+        note =
+            source.takeIf { isEdited && it.isNotBlank() }?.let { stringResource(R.string.entry_edit_original, it) },
+        modifier = modifier,
+        trailing =
+            if (isEdited) {
+                { ResetButton(name = name, onClick = { state.setTextAndPlaceCursorAtEnd(source) }) }
+            } else {
+                null
             },
-            supportingText = originalText(stringResource(statusOf(source).label).takeIf { status != source }),
-            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        ExposedDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            PublicationStatus.entries.forEach { option ->
+    ) {
+        LabeledTextField(state = state, label = name, maxLines = maxLines)
+    }
+}
+
+/** The description keeps a few lines in sight and scrolls after them. */
+@Composable
+internal fun DescriptionRow(
+    state: TextFieldState,
+    source: String,
+) = EditTextRow(
+    state = state,
+    source = source,
+    label = R.string.entry_edit_description,
+    maxLines = DESCRIPTION_MAX_LINES,
+)
+
+/** What a [ChoiceRow] offers: [source] is the source's choice, when it has one, and [note] a line under the row. */
+@Immutable
+internal data class RowChoice(
+    val labels: List<String>,
+    val selected: Int,
+    val source: Int? = null,
+    val note: String? = null,
+)
+
+/** A row that opens a menu with one choice marked. */
+@Composable
+internal fun ChoiceRow(
+    name: String,
+    choice: RowChoice,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val original = choice.source?.takeIf { it != choice.selected }
+
+    EditRow(
+        note = original?.let { stringResource(R.string.entry_edit_original, choice.labels[it]) } ?: choice.note,
+        modifier = modifier.clickable(role = Role.DropdownList) { isOpen = true },
+        trailing = {
+            if (original == null) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowDropDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 12.dp),
+                )
+            } else {
+                ResetButton(name = name, onClick = { onSelect(original) })
+            }
+        },
+    ) {
+        Column {
+            FieldLabel(text = name, isActive = isOpen)
+            Text(text = choice.labels[choice.selected], style = MaterialTheme.typography.bodyLarge)
+        }
+
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            choice.labels.forEachIndexed { index, label ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(option.label)) },
+                    text = { Text(label) },
                     onClick = {
-                        onSelect(option.ordinal)
-                        isExpanded = false
+                        isOpen = false
+                        onSelect(index)
                     },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    trailingIcon =
+                        if (index == choice.selected) {
+                            { Icon(Icons.Filled.Check, contentDescription = null) }
+                        } else {
+                            null
+                        },
                 )
             }
         }
@@ -101,76 +153,104 @@ internal fun StatusField(
 }
 
 @Composable
-internal fun EditTextFields(
-    form: WorkEditForm,
-    source: WorkEditFields,
-) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    EditField(state = form.title, source = source.title, label = R.string.entry_edit_title)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EditField(
-            state = form.author,
-            source = source.author,
-            label = R.string.entry_edit_author,
-            modifier = Modifier.weight(1f),
-        )
-        EditField(
-            state = form.artist,
-            source = source.artist,
-            label = R.string.entry_edit_artist,
-            modifier = Modifier.weight(1f),
-        )
-    }
-
-    EditField(
-        state = form.description,
-        source = source.description,
-        label = R.string.entry_edit_description,
-        lineLimits =
-            TextFieldLineLimits.MultiLine(
-                minHeightInLines = DESCRIPTION_MIN_LINES,
-                maxHeightInLines = DESCRIPTION_MAX_LINES,
-            ),
-    )
-}
-
-// A field that differs from the source says what the source has and offers to go back to it.
-@Composable
-private fun EditField(
-    state: TextFieldState,
-    source: String,
-    label: Int,
+private fun EditRow(
+    note: String?,
     modifier: Modifier = Modifier,
-    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
 ) {
-    val name = stringResource(label)
-    val isEdited = !state.text.contentEquals(source)
+    Row(
+        modifier =
+            Modifier
+                .tachiCard()
+                .then(modifier)
+                .fillMaxWidth()
+                .heightIn(min = TachiTokens.TouchTarget)
+                .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Box { content() }
 
-    CompactTextField(
+            note?.let { text ->
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = NOTE_MAX_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        trailing?.invoke()
+    }
+}
+
+/** A field without a border, for a card. Empty and at rest, its name stands where the text goes. */
+@Composable
+internal fun LabeledTextField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+    onDone: KeyboardActionHandler? = null,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val isFocused by interactions.collectIsFocusedAsState()
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.bodyLarge
+
+    BasicTextField(
         state = state,
-        label = name,
-        lineLimits = lineLimits,
-        trailingIcon =
-            if (isEdited) {
-                { ResetButton(name = name, onClick = { state.setTextAndPlaceCursorAtEnd(source) }) }
+        modifier = modifier.fillMaxWidth(),
+        textStyle = style.copy(color = colors.onSurface),
+        keyboardOptions =
+            KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = if (onDone == null) ImeAction.Default else ImeAction.Done,
+            ),
+        onKeyboardAction = onDone,
+        lineLimits =
+            if (maxLines == 1) {
+                TextFieldLineLimits.SingleLine
             } else {
-                null
+                TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines)
             },
-        supportingText = originalText(source.takeIf { isEdited && source.isNotBlank() }),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        modifier = modifier,
+        interactionSource = interactions,
+        cursorBrush = SolidColor(colors.primary),
+        decorator = { field ->
+            val isResting = state.text.isEmpty() && !isFocused
+
+            // The field itself stays in place, or it would lose the focus it is about to get.
+            Column {
+                if (!isResting) FieldLabel(text = label, isActive = isFocused)
+                Box {
+                    field()
+
+                    if (isResting) Text(text = label, style = style, color = colors.onSurfaceVariant)
+                }
+            }
+        },
     )
 }
 
-private fun originalText(source: String?): (@Composable () -> Unit)? =
-    source?.let { original ->
-        {
-            Text(
-                text = stringResource(R.string.entry_edit_original, original),
-                maxLines = ORIGINAL_MAX_LINES,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+@Composable
+private fun FieldLabel(
+    text: String,
+    isActive: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = if (isActive) colors.primary else colors.onSurfaceVariant,
+    )
+}
 
 @Composable
 internal fun ResetButton(
@@ -181,6 +261,7 @@ internal fun ResetButton(
         Icon(
             painter = painterResource(R.drawable.ic_history_24dp),
             contentDescription = stringResource(R.string.entry_edit_reset_field, name),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp),
         )
     }

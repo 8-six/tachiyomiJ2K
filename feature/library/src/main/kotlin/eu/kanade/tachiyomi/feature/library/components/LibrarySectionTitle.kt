@@ -49,7 +49,7 @@ internal fun librarySectionTitle(
         }
     }
 
-/** J2K's header shows a subcategory with its parent; its menus and lists keep the plain name. */
+/** A subcategory with its parent, as J2K's header names it; the selector and the menus use it too. */
 @Composable
 internal fun librarySectionHeaderTitle(
     key: LibraryGroupKey,

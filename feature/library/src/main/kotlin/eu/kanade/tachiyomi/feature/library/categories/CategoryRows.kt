@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.library.categoryTree
 
 /** The categories of one kind in their saved order. */
 @Immutable
@@ -24,18 +25,9 @@ internal fun CategoryRows.keyOf(
 
 private const val MAX_DEPTH = 4
 
-/** Each row with its depth in the tree of parents, counted like J2K: at most four, and a cycle stops the count. */
-internal fun CategoryRows.withDepths(): CategoryRows {
-    val parents = items.associate { row -> row.name to row.details.parentName }
-
-    fun depthOf(name: String): Int {
-        val seen = mutableSetOf<String>()
-        var parent = parents[name]
-
-        while (parent != null && parent in parents && seen.add(parent)) parent = parents[parent]
-
-        return seen.size.coerceAtMost(MAX_DEPTH)
-    }
-
-    return CategoryRows(items.map { row -> row.copy(depth = depthOf(row.name)) })
-}
+/** The rows as a tree, each with its depth counted like J2K: at most four. */
+internal fun CategoryRows.withDepths(): CategoryRows =
+    CategoryRows(
+        categoryTree(items = items, name = { row -> row.name }, parentName = { row -> row.details.parentName })
+            .map { node -> node.item.copy(depth = node.depth.coerceAtMost(MAX_DEPTH)) },
+    )

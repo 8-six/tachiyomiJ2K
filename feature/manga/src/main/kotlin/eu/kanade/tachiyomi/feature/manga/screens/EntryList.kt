@@ -72,7 +72,7 @@ internal fun ChapterList(
             modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
             contentPadding = contentPadding,
         ) {
-            headerRows(header = header, isLoading = isAwaiting)
+            headerRows(header = header, isLoading = state.isLoading)
 
             if (shownSuggestions != null) {
                 suggestionRows(state = state, suggestions = shownSuggestions, actions = actions)
@@ -80,7 +80,7 @@ internal fun ChapterList(
 
             countRow(state = state, isShown = stage >= REVEAL_ROWS && !isAwaiting, onFilter = onFilter)
 
-            if (emptyItems > 0) item(key = "empty", contentType = "empty") { NoChapters() }
+            standInRows(isFirstFetch = isAwaiting && !state.isLoading, isEmpty = emptyItems > 0)
 
             chapterRows(state = state, actions = actions, chapters = chapters)
         }
@@ -95,6 +95,16 @@ private fun LazyListScope.headerRows(
     if (header != null) item(key = "header", contentType = "header") { header() }
 
     if (isLoading) item(key = "loading", contentType = "loading") { DelayedLoadingState() }
+}
+
+// What stands where there are no chapter rows: their place held while a first fetch runs, or that there are none.
+private fun LazyListScope.standInRows(
+    isFirstFetch: Boolean,
+    isEmpty: Boolean,
+) {
+    if (isFirstFetch) item(key = "skeleton", contentType = "skeleton") { ChapterSkeleton() }
+
+    if (isEmpty) item(key = "empty", contentType = "empty") { NoChapters() }
 }
 
 // As J2K, the count and its filter sit right above the chapters they are about.

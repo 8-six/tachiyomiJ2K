@@ -36,11 +36,13 @@ internal class LibraryEntryReader(
 ) {
     /** [includeSubcategories] also lists each work in every ancestor of its categories, as J2K's option does. */
     fun entries(includeSubcategories: Boolean = false): List<LibraryEntry> {
-        val rows =
+        val (rows, orders) =
             queries.transactionWithResult {
                 val read = readRows()
+                val categories = queries.categories().executeAsList()
+                val listed = if (includeSubcategories) read.withAncestors(categories) else read
 
-                if (includeSubcategories) read.withAncestors(queries.categories().executeAsList()) else read
+                listed to categories.treeOrders()
             }
 
         return rows.workRows.flatMap { sourceRow ->
@@ -57,7 +59,15 @@ internal class LibraryEntryReader(
                         genres = if (isGenresEdited) rows.customGenresByWork[row.id].orEmpty() else sourceGenres,
                         history = rows.historyByWork[row.id].orEmpty(),
                         tracking = rows.trackingByWork[row.id].orEmpty(),
-                        categories = rows.categoriesByWork[row.id].orEmpty(),
+                        // Sections and tabs sort by this, so it is the place in the tree, not the saved number.
+                        categories =
+                            rows.categoriesByWork[row.id]
+                                .orEmpty()
+                                .map { category ->
+                                    category.copy(
+                                        sort_order = orders[category.id]?.toLong() ?: category.sort_order,
+                                    )
+                                },
                     ),
             )
         }

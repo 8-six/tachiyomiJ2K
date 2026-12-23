@@ -6,6 +6,10 @@ import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.preferences.LibraryPreferences
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.categoryTree
+
+private const val MAX_DEPTH = 4
 
 /** J2K's favorite button (`addOrRemoveToFavorites`): the default category setting decides where an added work goes. */
 internal class EntryFavorites(
@@ -47,13 +51,19 @@ internal class EntryFavorites(
      * categories there is nothing to pick, so a work not yet added is added as the button's tap would.
      */
     suspend fun editPick(work: Work): EntryEvent? {
-        val available = categories.getLibraryCategories(work.kind).map { category -> category.name }
+        val listed = categories.getLibraryCategories(work.kind)
+        val available = listed.map { category -> category.name }
         val held = if (work.isFavorite) categories.getWorkCategoryNames(work.key).toSet() else emptySet()
 
         return when {
             available.isNotEmpty() -> {
                 EntryEvent.CategoryPickOpened(
-                    EntryCategoryPick(names = available, selected = held, isEdit = work.isFavorite),
+                    EntryCategoryPick(
+                        names = available,
+                        selected = held,
+                        isEdit = work.isFavorite,
+                        depths = depthsOf(listed),
+                    ),
                 )
             }
 
@@ -84,6 +94,14 @@ internal class EntryFavorites(
         return null
     }
 
+    private fun depthsOf(listed: List<LibraryCategory>): Map<String, Int> =
+        categoryTree(
+            items = listed,
+            name = { category -> category.name },
+            parentName = { category -> category.parentName },
+        ).filter { node -> node.depth > 0 }
+            .associate { node -> node.item.name to node.depth.coerceAtMost(MAX_DEPTH) }
+
     private fun Set<String>.toCategoryKeys(work: Work): Set<CategoryKey> =
         mapTo(mutableSetOf()) { name -> CategoryKey(kind = work.kind, name = name) }
 
@@ -106,7 +124,12 @@ internal class EntryFavorites(
             }
 
             else -> {
-                EntryEvent.CategoryPickOpened(EntryCategoryPick(names = available.map { category -> category.name }))
+                EntryEvent.CategoryPickOpened(
+                    EntryCategoryPick(
+                        names = available.map { category -> category.name },
+                        depths = depthsOf(available),
+                    ),
+                )
             }
         }
     }

@@ -301,4 +301,25 @@ class LibraryCategoryOperationsTest {
                 assertEquals("Shounen", parentOf())
             }
         }
+
+    @Test
+    fun `subcategories are listed right after their parent, with the saved numbers in that order`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val editor = LibraryEditingRepository(database, dispatcher)
+                val categories = CategoryRepository(database, dispatcher)
+                val kind = MediaKind.MANGA
+
+                listOf("Reading", "Later", "Weekly").forEach { name -> editor.createCategory(name, kind) }
+                editor.setCategoryDetails(CategoryKey(kind, "Weekly"), CategoryDetails(parentName = "Reading"))
+                val listed = categories.getLibraryCategories(kind)
+                val records = categories.getCategories(kind).map { record -> record.name }
+
+                assertEquals(listOf("Reading" to 0, "Weekly" to 1, "Later" to 2), listed.map { it.name to it.order })
+                assertEquals(listOf("Reading", "Weekly", "Later"), records)
+            }
+        }
 }

@@ -3,7 +3,7 @@ id: performance
 type: reference
 status: active
 scope: repo
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Performance record
@@ -184,9 +184,17 @@ Android version.
 
 ## Baseline profile
 
-`app/src/main/generated/baselineProfiles/baseline-prof.txt` and `startup-prof.txt` are empty until
-the first run of `./gradlew :app:generateBaselineProfile` on a real device. Commit the generated
-files.
+`app/src/main/generated/baselineProfiles/` holds `baseline-prof.txt` and `startup-prof.txt`. Both
+were empty until 2026-12-23. The rules are per method, so they are generated on an x86_64 emulator
+(`benchmark/generate-profile.sh`, workflow `qa-baseline.yml`); no timing from an emulator says
+anything about a phone.
+
+The first profile is partial: the manga and novel reader, details and library filter journeys failed
+in the run that produced it, so those screens have few rules.
+
+| Date       | Rules (baseline / startup) | arm64-v8a release before | after     |
+| ---------- | -------------------------- | ------------------------ | --------- |
+| 2026-12-23 | 37651 / 29622              | 26310 KiB                | 26965 KiB |
 
 ## Cold start on a device
 

@@ -20,6 +20,8 @@ data class EntryUiState(
     val listSettings: EntryListSettings = EntryListSettings(),
     val scanlators: EntryScanlators = EntryScanlators(),
     val isRefreshing: Boolean = false,
+    /** A first fetch nobody asked for: the chapters' placeholders say it runs, so no indicator covers the header. */
+    val isRefreshQuiet: Boolean = false,
     val categoryPick: EntryCategoryPick? = null,
     val servicePick: EntryServicePick? = null,
     val link: EntryLink? = null,
@@ -60,8 +62,8 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
             this
         }
 
-        EntryEvent.RefreshStarted -> {
-            copy(isRefreshing = true)
+        is EntryEvent.RefreshStarted -> {
+            copy(isRefreshing = true, isRefreshQuiet = !event.isAsked && !hasStoredChapters)
         }
 
         is EntryEvent.RefreshFinished -> {
@@ -110,7 +112,7 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
     }
 
 private fun EntryUiState.refreshFinished(event: EntryEvent.RefreshFinished): EntryUiState =
-    copy(isRefreshing = false, message = event.message ?: message)
+    copy(isRefreshing = false, isRefreshQuiet = false, message = event.message ?: message)
 
 private fun EntryUiState.reduceHeader(event: EntryHeaderEvent): EntryUiState =
     when (event) {
@@ -198,15 +200,20 @@ private fun EntryUiState.listed(list: EntryChapterList?): EntryUiState {
     )
 }
 
+private val EntryUiState.hasStoredChapters: Boolean
+    get() = source?.run { entry.chapters.isNotEmpty() } ?: false
+
+/** Whether the pull indicator shows: always for a refresh the user asked for or one over chapters already shown. */
+val EntryUiState.isRefreshIndicatorShown: Boolean
+    get() = isRefreshing && !isRefreshQuiet
+
 /**
  * The page has no chapters to show yet and they are on their way: it shows that it is loading, never that there are
  * none, and nothing else asks the source before they come.
  */
 val EntryUiState.isAwaitingChapters: Boolean
     get() {
-        val hasStored = source?.run { entry.chapters.isNotEmpty() } ?: false
-
-        val isFetchingFirst = isRefreshing && !hasStored
+        val isFetchingFirst = isRefreshing && !hasStoredChapters
 
         return isLoading || isFetchingFirst
     }

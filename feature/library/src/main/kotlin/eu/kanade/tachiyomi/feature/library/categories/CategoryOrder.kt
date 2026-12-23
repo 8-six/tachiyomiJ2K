@@ -13,7 +13,7 @@ internal class CategoryOrder(
     var rows by mutableStateOf(saved.items)
         private set
 
-    /** Puts the row [from] where the row [to] is, during a drag. */
+    /** Puts the category [from], with its subcategories, where its sibling [to] is, during a drag. */
     fun trade(
         from: Long,
         to: Long,
@@ -43,11 +43,62 @@ internal class CategoryOrder(
     }
 }
 
+/**
+ * The row at [from] moved, with its subcategories, to the place of the sibling that holds the row at [to]. A place
+ * outside its siblings changes nothing: a category's parent is chosen in Manage category.
+ */
 internal fun List<CategoryRow>.moving(
     from: Int,
     to: Int,
 ): List<CategoryRow> {
     if (from !in indices || to !in indices || from == to) return this
 
-    return toMutableList().apply { add(to, removeAt(from)) }
+    val moved = this[from]
+    var target: CategoryRow? = this[to]
+
+    while (target != null && parentOf(target) != parentOf(moved)) {
+        val parent = parentOf(target)
+
+        target = firstOrNull { row -> row.name == parent }
+    }
+
+    return if (target == null || target.id == moved.id) {
+        this
+    } else {
+        val block = subtree(moved)
+        val rest = this - block.toSet()
+        val at = if (to > from) rest.indexOf(subtree(target).last()) + 1 else rest.indexOf(target)
+
+        rest.toMutableList().apply { addAll(at, block) }
+    }
+}
+
+/** The index of the sibling before (-1) or after (1) the row at [index], or null when there is none. */
+internal fun List<CategoryRow>.siblingIndex(
+    index: Int,
+    step: Int,
+): Int? {
+    val parent = parentOf(this[index])
+    val siblings = indices.filter { other -> parentOf(this[other]) == parent }
+
+    return siblings.getOrNull(siblings.indexOf(index) + step)
+}
+
+// The parent's name when it is listed here; a missing one counts as none.
+private fun List<CategoryRow>.parentOf(row: CategoryRow): String? =
+    row.details.parentName?.takeIf { parent -> parent != row.name && any { other -> other.name == parent } }
+
+// The row and everything under it, in list order.
+private fun List<CategoryRow>.subtree(root: CategoryRow): List<CategoryRow> {
+    val names = mutableSetOf(root.name)
+    val found = mutableListOf(root)
+
+    for (row in drop(indexOf(root) + 1)) {
+        if (parentOf(row) !in names) break
+
+        names += row.name
+        found += row
+    }
+
+    return found
 }

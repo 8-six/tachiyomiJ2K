@@ -75,6 +75,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.isRefreshIndicatorShown
 import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
 import kotlinx.coroutines.launch
@@ -483,11 +484,11 @@ private fun EntryBody(
                 indicator = {
                     PullToRefreshDefaults.Indicator(
                         state = refresh,
-                        isRefreshing = state.isRefreshing,
+                        isRefreshing = state.isRefreshIndicatorShown,
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = barHeight),
                     )
                 },
-                isRefreshing = state.isRefreshing,
+                isRefreshing = state.isRefreshIndicatorShown,
                 onRefresh = { actions.onWorkEvent(EntryWorkEvent.Refreshed) },
                 modifier = modifier.fillMaxSize(),
             ) {

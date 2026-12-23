@@ -197,9 +197,12 @@ class CategoriesContentTest {
                 CategoryRow(id = 9L, name = "c", details = CategoryDetails(parentName = "gone")),
             )
 
-        val depths = CategoryRows(chain + cycle).withDepths().items.map { row -> row.depth }
+        val depths = CategoryRows(chain + cycle).withDepths().items.map { row -> row.name to row.depth }
 
-        assertEquals(listOf(0, 1, 2, 3, 4, 4, 2, 2, 0), depths)
+        assertEquals(
+            listOf("1" to 0, "2" to 1, "3" to 2, "4" to 3, "5" to 4, "6" to 4, "c" to 0, "a" to 0, "b" to 1),
+            depths,
+        )
     }
 
     @Test

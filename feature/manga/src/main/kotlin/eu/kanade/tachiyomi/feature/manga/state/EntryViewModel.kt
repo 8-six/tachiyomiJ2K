@@ -284,7 +284,7 @@ class EntryViewModel(
             watchDownloads(entry.chapters.mapTo(mutableSetOf()) { chapter -> chapter.path })
 
             // J2K fetches a work it has never fetched when its page opens.
-            if (isOpening && (!metadata.isInitialized || entry.chapters.isEmpty())) refresh()
+            if (isOpening && (!metadata.isInitialized || entry.chapters.isEmpty())) refresh(isAsked = false)
         }
     }
 
@@ -383,10 +383,14 @@ class EntryViewModel(
         }
     }
 
-    private fun refresh() {
-        if (_state.value.isRefreshing) return
+    private fun refresh(isAsked: Boolean = true) {
+        if (_state.value.isRefreshing) {
+            // Pulling while the page's own fetch runs brings its indicator up.
+            if (isAsked) onEvent(EntryEvent.RefreshStarted())
+            return
+        }
 
-        onEvent(EntryEvent.RefreshStarted)
+        onEvent(EntryEvent.RefreshStarted(isAsked))
         viewModelScope.launch {
             val shown = _state.value
             var removed = emptyList<String>()

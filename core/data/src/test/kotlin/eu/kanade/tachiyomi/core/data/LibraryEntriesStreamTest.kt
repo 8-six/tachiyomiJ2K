@@ -157,7 +157,7 @@ class LibraryEntriesStreamTest {
                     measureStreamQueries(scope = this, works = works, chapters = chapters)
                 }
 
-            assertTrue(measurements.all { (initial, mutation) -> initial == 8 && mutation == 8 })
+            assertTrue(measurements.all { (initial, mutation) -> initial == 9 && mutation == 9 })
         }
 
     private fun seedStreamLibrary(database: TachiDatabase): SeededStream {

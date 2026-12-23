@@ -1,8 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
 import eu.kanade.tachiyomi.core.data.CategoryRecord
-import java.util.Collections
-import java.util.IdentityHashMap
+import eu.kanade.tachiyomi.domain.library.categoryTree
 
 /**
  * Sorts categories once, as J2K does. Subcategories stay right after their parent, sorted among
@@ -14,30 +13,12 @@ object CategorySorter {
         mode: CategorySortMode,
     ): List<CategoryRecord> {
         val comparator = mode.withDateFallback(categories).comparator()
-        val names = categories.map { record -> record.name }.toSet()
-        val isChild = { record: CategoryRecord ->
-            val parent = record.parentName
 
-            parent != null && parent != record.name && parent in names
-        }
-
-        val children = categories.filter(isChild).groupBy { record -> record.parentName.orEmpty() }
-
-        val result = ArrayList<CategoryRecord>(categories.size)
-        val added: MutableSet<CategoryRecord> = Collections.newSetFromMap(IdentityHashMap())
-
-        fun add(record: CategoryRecord) {
-            if (!added.add(record)) return
-
-            result += record
-            children[record.name].orEmpty().sortedWith(comparator).forEach(::add)
-        }
-
-        categories.filterNot(isChild).sortedWith(comparator).forEach(::add)
-        // A parent cycle can never be reached from the top level; keep its records after the others.
-        categories.filterNot(added::contains).sortedWith(comparator).forEach(::add)
-
-        return result
+        return categoryTree(
+            items = categories.sortedWith(comparator),
+            name = { record -> record.name },
+            parentName = { record -> record.parentName },
+        ).map { node -> node.item }
     }
 
     private fun CategorySortMode.withDateFallback(categories: List<CategoryRecord>): CategorySortMode {

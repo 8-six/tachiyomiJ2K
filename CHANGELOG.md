@@ -41,6 +41,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the full cover can be zoomed again, by pinch or double tap, as in J2K.
 - Details: a long press on the full cover offers copy and paste again.
 - Novel reader: a highlight's editor copies its passage again, as in J2K.
+- Novel reader: the search has J2K's list of every match, and the contents show each chapter's date,
+  scanlator, read state and bookmark.
 - Novel reader: the highlights list shows each chapter's name once, over its highlights, as in J2K.
 - Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
   again, and the menu has "Reload chapter".

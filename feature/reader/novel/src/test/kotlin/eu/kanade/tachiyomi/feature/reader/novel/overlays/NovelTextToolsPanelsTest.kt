@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -22,6 +23,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.novel.text.NovelTextSearch
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSearchBar
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSearchResults
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSelectionBar
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
@@ -106,6 +108,53 @@ class NovelTextToolsPanelsTest {
     }
 
     @Test
+    fun theSearchListsEveryMatchAndPicksOne() {
+        val text = "The gate opened. Beyond the gate, another gate."
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                NovelSearchResults(
+                    search = NovelSearchState(query = "gate", matches = NovelTextSearch(text).find("gate"), index = 0),
+                    text = text,
+                    onPick = { events += NovelReaderToolEvent.SearchResultPicked(it) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("3 matches").assertExists()
+        composeRule.onAllNodesWithText(text)[1].performClick()
+
+        assertEquals(listOf<NovelReaderEvent>(NovelReaderToolEvent.SearchResultPicked(1)), events)
+    }
+
+    @Test
+    fun aContentsRowShowsItsScanlatorAndBookmark() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                NovelContentsPanel(
+                    tools =
+                        NovelTextToolsState(
+                            contents =
+                                listOf(
+                                    NovelTocEntry(
+                                        chapterPath = "/c1",
+                                        title = "Chapter 1: The Gate",
+                                        scanlator = "Night Owl",
+                                        isBookmarked = true,
+                                    ),
+                                ),
+                        ),
+                    currentChapterPath = "/c1",
+                    onEvent = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Night Owl", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("Bookmarked", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun exportIsOffWithoutHighlights() {
         showHighlights(NovelTextToolsState())
         composeRule.onNodeWithText("Export as Markdown").assertIsNotEnabled()
@@ -122,7 +171,7 @@ class NovelTextToolsPanelsTest {
 
     @Test
     fun searchButtonsMoveBetweenMatches() {
-        show { NovelSearchBar(search = search(), onEvent = { events += it }) }
+        show { NovelSearchBar(search = search(), text = "", onEvent = { events += it }) }
         composeRule.onNodeWithText("2/3").assertExists()
         composeRule.onNodeWithContentDescription("Next match").performClick()
         composeRule.onNodeWithContentDescription("Previous match").performClick()
@@ -209,7 +258,7 @@ class NovelTextToolsPanelsTest {
     private fun showBars(darkTheme: Boolean = false) {
         show(darkTheme) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                NovelSearchBar(search = search(), onEvent = {})
+                NovelSearchBar(search = search(), text = "", onEvent = {})
                 SelectionBar(onHighlight = {})
             }
         }

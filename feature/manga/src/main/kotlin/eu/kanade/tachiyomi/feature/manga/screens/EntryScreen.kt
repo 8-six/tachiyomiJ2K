@@ -387,6 +387,7 @@ private fun SelectionModeBar(
                 {
                     ChapterMenu(
                         chapter = row,
+                        isTitleHidden = state.listSettings.shown.isTitleHidden,
                         onEvent = { event ->
                             actions.onChapterEvent(event)
                             actions.onSelectionEvent(EntrySelectionEvent.Cleared)

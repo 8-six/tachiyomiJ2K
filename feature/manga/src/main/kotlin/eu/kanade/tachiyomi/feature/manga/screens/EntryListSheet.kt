@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
@@ -96,6 +97,8 @@ internal fun EntryListSheetContent(
                 .padding(bottom = SheetEdge)
                 .testTag(ENTRY_LIST_SHEET_TAG),
     ) {
+        TachiSheetHeader(title = stringResource(R.string.entry_filter_and_sort))
+
         SheetHeading(text = stringResource(R.string.entry_sort))
 
         ChapterSortOrder.entries.forEach { sort ->

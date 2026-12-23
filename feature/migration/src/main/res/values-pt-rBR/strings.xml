@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="migration_title">Migrar</string>
-    <string name="migration_missing">Esta obra não está mais na biblioteca.</string>
+    <string name="migration_missing">Esta série não está mais na biblioteca.</string>
     <string name="migration_source_heading">Origem</string>
     <string name="migration_destination_heading">Destino</string>
-    <string name="migration_no_candidates">Nenhuma obra parecida na biblioteca.</string>
+    <string name="migration_no_candidates">Nenhuma série parecida na biblioteca.</string>
     <string name="migration_online_heading">Online</string>
     <string name="migration_online_searching">Pesquisando nas fontes instaladas…</string>
     <string name="migration_online_failed">Não foi possível pesquisar nas fontes instaladas.</string>
     <string name="migration_online_retry">Tentar novamente</string>
-    <string name="migration_online_no_candidates">Nenhuma obra correspondente nas fontes instaladas.</string>
+    <string name="migration_online_no_candidates">Nenhuma série correspondente nas fontes instaladas.</string>
     <string name="migration_select_destination">Escolha um destino para ver o plano de mesclagem.</string>
     <string name="migration_mode_heading">Modo</string>
     <string name="migration_mode_move">Mover</string>
@@ -24,7 +24,7 @@
     <string name="migration_confirm_move">Mover para o destino</string>
     <string name="migration_confirm_copy">Copiar para o destino</string>
     <string name="migration_error_format_mismatch">Origem e destino têm formatos diferentes.</string>
-    <string name="migration_error_same_work">Origem e destino são a mesma obra.</string>
+    <string name="migration_error_same_work">Origem e destino são a mesma série.</string>
     <string name="migration_error_entry_missing">A origem ou o destino não está mais na biblioteca.</string>
     <string name="migration_error_destination_fetch_failed">Não foi possível carregar o destino da fonte online. Verifique a conexão e tente de novo.</string>
     <string name="migration_error_apply_failed">Não foi possível aplicar a migração. A biblioteca não foi alterada. Tente de novo.</string>
@@ -73,17 +73,17 @@
     <string name="migration_migrate_all">Migrar todas</string>
     <string name="migration_copy_all">Copiar todas</string>
     <string name="migration_stop_title">Parar de migrar?</string>
-    <string name="migration_stop_text">As obras já migradas continuam migradas.</string>
+    <string name="migration_stop_text">As séries já migradas continuam migradas.</string>
     <string name="migration_stop">Parar</string>
     <string name="migration_batch_applying">Migrando %1$d de %2$d…</string>
     <string name="migration_report_title">Migração concluída</string>
     <string name="migration_outcome_migrated">Migrada para %1$s</string>
     <string name="migration_outcome_copied">Copiada para %1$s</string>
     <string name="migration_outcome_skipped">Pulada</string>
-    <string name="migration_outcome_failed">Não foi possível migrar. A biblioteca não foi alterada para esta obra.</string>
+    <string name="migration_outcome_failed">Não foi possível migrar. A biblioteca não foi alterada para esta série.</string>
     <string name="migration_manual_title">Pesquisar %1$s</string>
     <string name="migration_manual_preparing">Carregando capítulos…</string>
-    <string name="migration_manual_no_chapters">Nenhum capítulo encontrado, esta obra não pode ser usada para migração</string>
+    <string name="migration_manual_no_chapters">Nenhum capítulo encontrado, esta série não pode ser usada para migração</string>
     <plurals name="migration_conflict_destination_number">
         <item quantity="one">O capítulo número %1$s está repetido no destino (%2$d capítulo correspondente).</item>
         <item quantity="many">O capítulo número %1$s está repetido no destino (%2$d capítulos correspondentes).</item>
@@ -175,45 +175,45 @@
         <item quantity="other">e mais %1$d</item>
     </plurals>
     <plurals name="migration_batch_confirm_move">
-        <item quantity="one">Migrar %1$d obra?</item>
-        <item quantity="many">Migrar %1$d obras?</item>
-        <item quantity="other">Migrar %1$d obras?</item>
+        <item quantity="one">Migrar %1$d série?</item>
+        <item quantity="many">Migrar %1$d séries?</item>
+        <item quantity="other">Migrar %1$d séries?</item>
     </plurals>
     <plurals name="migration_batch_confirm_copy">
-        <item quantity="one">Copiar %1$d obra?</item>
-        <item quantity="many">Copiar %1$d obras?</item>
-        <item quantity="other">Copiar %1$d obras?</item>
+        <item quantity="one">Copiar %1$d série?</item>
+        <item quantity="many">Copiar %1$d séries?</item>
+        <item quantity="other">Copiar %1$d séries?</item>
     </plurals>
     <plurals name="migration_batch_confirm_skipping">
-        <item quantity="one">%1$d obra sem destino será pulada.</item>
-        <item quantity="many">%1$d obras sem destino serão puladas.</item>
-        <item quantity="other">%1$d obras sem destino serão puladas.</item>
+        <item quantity="one">%1$d série sem destino será pulada.</item>
+        <item quantity="many">%1$d séries sem destino serão puladas.</item>
+        <item quantity="other">%1$d séries sem destino serão puladas.</item>
     </plurals>
     <plurals name="migration_report_migrated">
-        <item quantity="one">%1$d obra migrada</item>
-        <item quantity="many">%1$d obras migradas</item>
-        <item quantity="other">%1$d obras migradas</item>
+        <item quantity="one">%1$d série migrada</item>
+        <item quantity="many">%1$d séries migradas</item>
+        <item quantity="other">%1$d séries migradas</item>
     </plurals>
     <plurals name="migration_report_skipped">
-        <item quantity="one">%1$d obra pulada</item>
-        <item quantity="many">%1$d obras puladas</item>
-        <item quantity="other">%1$d obras puladas</item>
+        <item quantity="one">%1$d série pulada</item>
+        <item quantity="many">%1$d séries puladas</item>
+        <item quantity="other">%1$d séries puladas</item>
     </plurals>
     <plurals name="migration_report_failed">
-        <item quantity="one">%1$d obra falhou</item>
-        <item quantity="many">%1$d obras falharam</item>
-        <item quantity="other">%1$d obras falharam</item>
+        <item quantity="one">%1$d série falhou</item>
+        <item quantity="many">%1$d séries falharam</item>
+        <item quantity="other">%1$d séries falharam</item>
     </plurals>
     <string name="migration_sources_title">Migração</string>
     <string name="migration_source_count">%1$s (%2$d)</string>
     <string name="migration_source_not_installed">Fonte não instalada</string>
     <string name="migration_source_orphaned">Órfão</string>
     <string name="migration_source_all">Todas</string>
-    <string name="migration_source_all_description">Migrar todas as obras de %1$s</string>
-    <string name="migration_sources_empty">Nenhuma obra da biblioteca para migrar.</string>
+    <string name="migration_source_all_description">Migrar todas as séries de %1$s</string>
+    <string name="migration_sources_empty">Nenhuma série da biblioteca para migrar.</string>
     <string name="migration_sources_sort">Ordenar por</string>
     <string name="migration_sort_alphabetically">Alfabeticamente</string>
-    <string name="migration_sort_most_entries">Mais entradas</string>
+    <string name="migration_sort_most_entries">Mais séries</string>
     <string name="migration_sort_obsolete">Obsoletas</string>
     <string name="migration_choose_sources">Fontes</string>
     <string name="migration_pick_sources">Escolher fontes</string>
@@ -221,7 +221,7 @@
     <string name="migration_match_all">Selecionar todas</string>
     <string name="migration_match_enabled">Usar as fontes ativadas</string>
     <string name="migration_match_pinned">Usar as fontes fixadas</string>
-    <string name="migration_sources_none">Nenhuma fonte instalada para este tipo de obra.</string>
+    <string name="migration_sources_none">Nenhuma fonte instalada para este tipo de série.</string>
     <string name="migration_extra_search">Parâmetro de busca extra</string>
     <string name="migration_extra_search_example">ex.: language:english</string>
     <string name="migration_guide">Guia de migração de fontes</string>

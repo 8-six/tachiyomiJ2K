@@ -5,13 +5,12 @@ All notable changes to Tachi are recorded here. The format follows
 
 ## Unreleased
 
-### Added
+### Changed
 
 - Foldables: the two-pane details and the double page reader keep clear of a separating hinge or a
   half-opened fold.
-
-### Changed
-
+- Bottom sheets open with a small title in one style: display options, chapter filter and sort,
+  source filter, sort, group and the reader lists.
 - Picking chapters shows the same rounded selection bar as picking series in the library.
 - Empty screens look alike: an icon, a title and what to do, centred.
 - Confirmation dialogs name the action and, where there is one, the count; clearing the database is
@@ -23,6 +22,10 @@ All notable changes to Tachi are recorded here. The format follows
 - Edit details: "Fill in" and "Compare" leave when no service has details to offer.
 - Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger
   memory limit for very tall pages.
+- Library filters: the filter buttons are J2K's 32 dp high with less side padding, so more fit in a
+  row. They still take a 48 dp touch.
+- Portuguese: a library entry is always "série"; it was also "obra", "entrada" and "item". "Mangá"
+  and "novel" stay where the kind matters.
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension
   uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
@@ -31,12 +34,13 @@ All notable changes to Tachi are recorded here. The format follows
   tag search raised the keyboard over its results.
 - Novel reader: the font, "Import font" and "Save theme" buttons are as compact as the other chips.
 - Novel reader: theme swatches that looked alike now have their names under them.
-- Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it
-  now sits clear of both.
+- Details: chapter rows no longer flash the swipe colour while they fade in.
 - Details: "In library" no longer wraps under the other actions on a narrow screen with large text.
 - Details: the chapters no longer jump up when the suggestions search fails.
 - Details: the chapter count and its filter sit right above the chapters again, below the related
   works and suggestions, as in J2K.
+- Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it
+  now sits clear of both.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.

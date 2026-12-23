@@ -8,7 +8,7 @@
     <string name="settings_advanced">Avançado</string>
     <string name="settings_advanced_summary">Depuração, rede, dados, importação legada</string>
     <string name="settings_import_legacy">Importar do TachiyomiJ2K</string>
-    <string name="settings_import_legacy_summary">Importar obras, capítulos e categorias do tachiyomi.db</string>
+    <string name="settings_import_legacy_summary">Importar séries, capítulos e categorias do tachiyomi.db</string>
     <string name="back">Voltar</string>
     <string name="starting_screen">Tela inicial</string>
     <string name="last_used_library_recents">Último usado (Biblioteca ou Recentes)</string>
@@ -81,18 +81,18 @@
     <string name="setting_modified_">%1$s, alterado</string>
     <string name="settings_library_summary">Categorias, atualizações globais, página de detalhes</string>
     <string name="sort_by_ignoring_articles">Ordenar ignorando artigos</string>
-    <string name="when_sorting_ignore_articles">Ao ordenar em ordem alfabética, ignore artigos (a, an, the) no início dos títulos das obras</string>
+    <string name="when_sorting_ignore_articles">Ao ordenar em ordem alfabética, ignore artigos (a, an, the) no início dos títulos das séries</string>
     <string name="chapter_names">Nomes dos capítulos</string>
     <string name="chapter_names_source">Como a fonte os nomeia</string>
     <string name="chapter_names_number_and_title">Número e título (Capítulo 3: Título)</string>
     <string name="chapter_names_consistent">Número e título, ou só o número se alguns capítulos não tiverem título</string>
     <string name="auto_reread">Releitura automática</string>
-    <string name="auto_reread_summary">Ao recomeçar um mangá concluído, marca seus capítulos como não lidos</string>
+    <string name="auto_reread_summary">Ao recomeçar uma série concluída, marca seus capítulos como não lidos</string>
     <string name="disabled">Desativado</string>
     <string name="always_ask">Sempre perguntar</string>
     <string name="reset_automatically">Redefinir automaticamente</string>
     <string name="smart_scanlator_merge">Mesclagem inteligente de scanlators</string>
-    <string name="smart_scanlator_merge_summary">Mostra um lançamento por número de capítulo, priorizando a ordem de scanlators de cada mangá</string>
+    <string name="smart_scanlator_merge_summary">Mostra um lançamento por número de capítulo, priorizando a ordem de scanlators de cada série</string>
     <string name="search_suggestions">Sugestões de pesquisa</string>
     <string name="search_tips_show_periodically">Dicas de pesquisa aparecerão periodicamente. Pressione e segure a sugestão para pesquisá-la.</string>
     <string name="pref_mark_duplicate_read_chapter_read">Marcar capítulo lido duplicado como lido</string>
@@ -341,7 +341,7 @@
     <string name="download_new_chapters">Baixar novos capítulos</string>
     <string name="download_ahead">Baixar adiante</string>
     <string name="auto_download_while_reading">Download automático durante a leitura</string>
-    <string name="download_ahead_info">Funciona somente em itens na biblioteca e se o capítulo atual e o próximo já estão baixados</string>
+    <string name="download_ahead_info">Funciona somente em séries na biblioteca e se o capítulo atual e o próximo já estão baixados</string>
     <string name="automatic_removal">Remoção automática</string>
     <string name="delete_removed_chapters">Excluir capítulos removidos</string>
     <string name="delete_downloaded_if_removed_online">Excluir os capítulos baixados se a fonte removê-los</string>
@@ -355,7 +355,7 @@
     </plurals>
     <string name="hide_in_library_items">Ocultar títulos que já estão na biblioteca</string>
     <string name="show_duplicate_in_library_items">Mostrar selo \"Duplicado\"</string>
-    <string name="show_duplicate_in_library_items_summary">Mostra um selo \"Duplicado\" em entradas já presentes na biblioteca por outra extensão. Observação: algumas duplicatas podem não ser detectadas por diferenças em nomes ou URLs.</string>
+    <string name="show_duplicate_in_library_items_summary">Mostra um selo \"Duplicado\" em séries já presentes na biblioteca por outra extensão. Observação: algumas duplicatas podem não ser detectadas por diferenças em nomes ou URLs.</string>
     <string name="check_for_extension_updates">Verificar atualizações de extensões</string>
     <string name="auto_update_extensions">Atualizar extensões automaticamente</string>
     <string name="over_any_network">Com qualquer tipo de conexão</string>
@@ -388,7 +388,7 @@
     <string name="secure_screen_summary">Oculta o conteúdo do aplicativo ao alternar entre apps e bloqueia capturas de tela</string>
     <string name="secure_screen_incognito">Modo anônimo</string>
     <string name="hide_notification_content">Esconder o conteúdo das notificações</string>
-    <string name="hide_notification_content_summary">Esconde os nomes das obras e capítulos nas notificações de atualização e download</string>
+    <string name="hide_notification_content_summary">Esconde os nomes das séries e capítulos nas notificações de atualização e download</string>
     <!-- Backup e restauração -->
     <string name="settings_backup_summary">Backups, pasta de downloads, caches</string>
     <string name="create_backup">Criar backup</string>
@@ -404,7 +404,7 @@
     <string name="backup_info">Backups automáticos são altamente recomendados. Guarde cópias em outros lugares também. Backups podem conter dados sensíveis, incluindo senhas salvas; tenha cuidado ao compartilhar.</string>
     <string name="what_should_backup">O que você quer incluir no backup?</string>
     <string name="what_should_restore">O que você quer restaurar?</string>
-    <string name="library_entries">Itens da biblioteca</string>
+    <string name="library_entries">Séries da biblioteca</string>
     <string name="chapters">Capítulos</string>
     <string name="tracking">Rastreamento</string>
     <string name="history">Histórico</string>
@@ -427,12 +427,12 @@
     <string name="restore_missing_trackers">Serviços de rastreamento sem login:</string>
     <string name="restore_missing_item">- %1$s</string>
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
-    <string name="backup_has_no_manga">O backup não contém nenhuma obra.</string>
+    <string name="backup_has_no_manga">O backup não contém nenhuma série.</string>
     <string name="restore_completed">Restauração concluída</string>
     <plurals name="restore_completed_message">
-        <item quantity="one">%1$d item restaurado, %2$d itens ignorados</item>
-        <item quantity="many">%1$d itens restaurados, %2$d itens ignorados</item>
-        <item quantity="other">%1$d itens restaurados, %2$d itens ignorados</item>
+        <item quantity="one">%1$d série restaurada, %2$d itens ignorados</item>
+        <item quantity="many">%1$d séries restauradas, %2$d itens ignorados</item>
+        <item quantity="other">%1$d séries restauradas, %2$d itens ignorados</item>
     </plurals>
     <string name="restore_skipped">Ignorados</string>
     <string name="restore_skipped_item">%1$s: %2$s</string>
@@ -477,25 +477,25 @@
     </plurals>
     <string name="cache_delete_error">Ocorreu um erro ao limpar</string>
     <string name="refresh_library_covers">Atualizar capas da biblioteca</string>
-    <string name="refresh_library_covers_summary">Atualiza as capas dos itens da sua biblioteca a partir das fontes</string>
+    <string name="refresh_library_covers_summary">Atualiza as capas das séries da sua biblioteca a partir das fontes</string>
     <string name="refresh_library_metadata">Atualizar metadados da biblioteca</string>
-    <string name="updates_covers_genres_desc">Atualiza capas, gêneros, descrições e informações do estado dos ítens</string>
-    <string name="clear_database">Limpar histórico de itens fora da biblioteca</string>
-    <string name="clear_database_summary">Exclua o histórico de itens que não estão salvos em sua biblioteca</string>
+    <string name="updates_covers_genres_desc">Atualiza capas, gêneros, descrições e informações do estado das séries</string>
+    <string name="clear_database">Limpar histórico de séries fora da biblioteca</string>
+    <string name="clear_database_summary">Exclua o histórico de séries que não estão salvas em sua biblioteca</string>
     <plurals name="clear_database_source_item_count">
-        <item quantity="one">%1$d item fora da biblioteca no banco de dados</item>
-        <item quantity="many">%1$d itens fora da biblioteca no banco de dados</item>
-        <item quantity="other">%1$d itens fora da biblioteca no banco de dados</item>
+        <item quantity="one">%1$d série fora da biblioteca no banco de dados</item>
+        <item quantity="many">%1$d séries fora da biblioteca no banco de dados</item>
+        <item quantity="other">%1$d séries fora da biblioteca no banco de dados</item>
     </plurals>
-    <string name="clear_database_confirmation">Os capítulos lidos e o progresso de itens que não estão em sua biblioteca serão perdidos.</string>
-    <string name="clear_db_exclude_read">Manter os itens com capítulos lidos</string>
-    <string name="clear_database_completed">Entradas excluídas</string>
+    <string name="clear_database_confirmation">Os capítulos lidos e o progresso de séries que não estão em sua biblioteca serão perdidos.</string>
+    <string name="clear_db_exclude_read">Manter as séries com capítulos lidos</string>
+    <string name="clear_database_completed">Séries excluídas</string>
     <string name="database_clean">Banco de dados limpo</string>
     <string name="clear_database_select_all">Selecionar tudo</string>
     <string name="clear_database_select_inverse">Inverter a seleção</string>
     <string name="select_uninstalled_sources">Selecionar fontes desinstaladas</string>
     <string name="clear_database_sort_alphabetically">Alfabeticamente</string>
-    <string name="clear_database_sort_most_entries">Mais entradas</string>
+    <string name="clear_database_sort_most_entries">Mais séries</string>
     <string name="clear_database_more_options">Mais opções</string>
     <string name="clear_database_uninstalled">Não instalada</string>
     <string name="data_management">Gerenciamento de dados</string>
@@ -578,7 +578,7 @@
     <string name="vertical_seekbar_height">Altura da barra vertical</string>
     <string name="vertical_seekbar_dock_left">Posição da barra vertical</string>
     <string name="save_pages_separately">Salvar as páginas em pastas diferentes</string>
-    <string name="create_folders_by_manga_title">Cria pastas de acordo com o título do mangá</string>
+    <string name="create_folders_by_manga_title">Cria pastas de acordo com o título da série</string>
     <string name="clear_cookies">Excluir cookies</string>
     <string name="cookies_cleared">Cookies limpos</string>
     <string name="refresh_tracking_metadata">Atualizar metadados do rastreamento</string>
@@ -595,16 +595,16 @@
     <string name="only_enable_enabled_for_migration">Ative apenas suas fontes ativadas atualmente para migração</string>
     <string name="use_last_saved_migration_preferences">Usar as últimas preferências de pré-migração salvas e fontes para migrar em massa</string>
     <string name="migration_sources_changed">Fontes de migração alteradas</string>
-    <string name="you_can_migrate_in_library">Você também pode migrar selecionando os itens em sua biblioteca</string>
+    <string name="you_can_migrate_in_library">Você também pode migrar selecionando as séries em sua biblioteca</string>
     <string name="undo">Desfazer</string>
     <string name="suggestions">Sugestões</string>
-    <string name="show_manga_suggestions">Mostrar sugestões na página do mangá</string>
-    <string name="manga_suggestions_info">As sugestões pesquisam palavras do título na própria fonte do mangá, o que envia algumas requisições extras a essa fonte (algumas limitam a taxa), ou mostram o que AniList, MangaUpdates, MyAnimeList, ComicK e MangaBaka recomendam, sem precisar de conta; tocar numa delas pesquisa em todas as fontes. Elas ficam guardadas por 3 dias.</string>
+    <string name="show_manga_suggestions">Mostrar sugestões na página da série</string>
+    <string name="manga_suggestions_info">As sugestões pesquisam palavras do título na própria fonte da série, o que envia algumas requisições extras a essa fonte (algumas limitam a taxa), ou mostram o que AniList, MangaUpdates, MyAnimeList, ComicK e MangaBaka recomendam, sem precisar de conta; tocar numa delas pesquisa em todas as fontes. Elas ficam guardadas por 3 dias.</string>
     <string name="manga_suggestions_source">Encontrar sugestões com</string>
-    <string name="manga_suggestions_from_source">A fonte do mangá</string>
+    <string name="manga_suggestions_from_source">A fonte da série</string>
     <string name="manga_suggestions_from_trackers">Recomendações dos rastreadores</string>
     <string name="precache_cover_choices">Pré-carregar capas dos rastreadores para Editar detalhes</string>
-    <string name="show_related_manga">Mostrar mangás relacionados</string>
+    <string name="show_related_manga">Mostrar séries relacionadas</string>
     <string name="show_related_manga_summary">Sequências, prequels e histórias paralelas listadas pelo AniList e MangaBaka, acima das sugestões</string>
     <string name="webhook">Webhook</string>
     <string name="webhook_summary">Envia os novos capítulos encontrados nas atualizações da biblioteca para um webhook (webhooks do Discord são suportados)</string>
@@ -622,7 +622,7 @@
     <string name="delete_unused_chapters">Exclui pastas de capítulos inexistentes, incompletos ou já lidos</string>
     <string name="clean_orphaned_downloads">Limpar capítulos órfãos</string>
     <string name="clean_read_downloads">Limpar capítulos lidos</string>
-    <string name="clean_read_manga_not_in_library">Limpar ítens que não estão na biblioteca</string>
+    <string name="clean_read_manga_not_in_library">Limpar séries que não estão na biblioteca</string>
     <string name="no_folders_to_cleanup">Nenhuma pasta para limpar</string>
     <plurals name="cleanup_done">
         <item quantity="one">Limpeza realizada. %d pasta removida</item>

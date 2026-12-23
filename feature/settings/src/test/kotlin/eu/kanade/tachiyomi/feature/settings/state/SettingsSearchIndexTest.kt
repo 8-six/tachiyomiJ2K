@@ -98,7 +98,7 @@ class SettingsSearchIndexTest {
             "mostrar sugestoes na pagina" to SettingsBrowseItems.showMangaSuggestions,
             "encontrar sugestoes com" to SettingsBrowseItems.mangaSuggestionsSource,
             "pre-carregar capas" to SettingsBrowseItems.precacheCoverChoices,
-            "mostrar mangas relacionados" to SettingsBrowseItems.showRelatedManga,
+            "mostrar series relacionadas" to SettingsBrowseItems.showRelatedManga,
         ).forEach { (query, item) ->
             val hit = index.search(query).first()
 

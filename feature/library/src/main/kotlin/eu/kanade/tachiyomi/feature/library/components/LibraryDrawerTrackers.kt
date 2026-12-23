@@ -16,7 +16,10 @@ import eu.kanade.tachiyomi.domain.library.LibraryFilter
 private val TrackerGap = 8.dp
 private val TrackerEdge = 16.dp
 
-/** J2K's tracker filter: one logged-in tracker at a time that must track the work; picked again to clear it. */
+/**
+ * J2K's tracker filter: while Tracked or Not tracked is on and more than one tracker is logged in, one of them at a
+ * time narrows it; picked again to clear it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DrawerTrackers(
@@ -24,7 +27,7 @@ internal fun DrawerTrackers(
     onFilterChange: (LibraryFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (state.trackers.isEmpty()) return
+    if (state.trackers.size <= 1 || state.filter.tracked == FilterState.IGNORE) return
 
     FlowRow(
         modifier = modifier.fillMaxWidth().padding(horizontal = TrackerEdge).padding(bottom = TrackerGap),
@@ -32,19 +35,11 @@ internal fun DrawerTrackers(
     ) {
         state.trackers.forEach { tracker ->
             val filter = state.filter
-            val isPicked = filter.trackerId == tracker.id && filter.tracked == FilterState.INCLUDE
+            val isPicked = filter.trackerId == tracker.id
 
             FilterChip(
                 selected = isPicked,
-                onClick = {
-                    onFilterChange(
-                        if (isPicked) {
-                            filter.copy(trackerId = null, tracked = FilterState.IGNORE)
-                        } else {
-                            filter.copy(trackerId = tracker.id, tracked = FilterState.INCLUDE)
-                        },
-                    )
-                },
+                onClick = { onFilterChange(filter.copy(trackerId = tracker.id.takeUnless { isPicked })) },
                 label = { Text(tracker.name) },
             )
         }

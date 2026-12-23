@@ -112,6 +112,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
+| D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 
 ## core:extension
 
@@ -3499,3 +3500,13 @@ WorkManager, notifications and the notified set are wired.
   needs `androidx.window`, which is not a declared dependency.
 - **Evidence**: `EntryPanesTest`. Not run on a device.
 - **Risk**: on a device whose hinge hides part of the screen, the hinge can cover content.
+
+### D-340 The open filter drawer shows every filter; there is no second filter sheet
+
+- **J2K**: the filter button at the start of the drawer's row opens `ExpandedFilterSheet`, a second
+  sheet with every filter under its own heading, the trackers and the filter order editor.
+- **Tachi**: the same button opens the drawer, whose chips then wrap so every filter is on screen.
+  `Reorder filters` and the tracker chips are in the drawer itself.
+- **Why**: one surface holds the filters and the actions, with nothing stacked over the drawer.
+- **Evidence**: `LibraryFilterDrawerTest`. Not run on a device.
+- **Risk**: chips carry no group heading, so a reader relies on their labels.

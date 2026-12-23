@@ -46,11 +46,17 @@ enum class LibraryFilterGroup {
 
         return when (this) {
             UNREAD_PROGRESS -> filter.copy(unread = UnreadProgressChoices.getOrElse(choice) { UnreadFilter.IGNORE })
+
             UNREAD -> filter.copy(unread = UnreadChoices.getOrElse(choice) { UnreadFilter.IGNORE })
+
             DOWNLOADED -> filter.copy(downloaded = state)
+
             COMPLETED -> filter.copy(completed = state)
+
             BOOKMARKED -> filter.copy(bookmarked = state)
-            TRACKED -> filter.copy(tracked = state)
+
+            // J2K forgets the tracker picked with the filter once the filter goes off.
+            TRACKED -> filter.copy(tracked = state, trackerId = filter.trackerId.takeIf { state != FilterState.IGNORE })
         }
     }
 }

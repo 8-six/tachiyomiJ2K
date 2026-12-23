@@ -166,6 +166,13 @@ internal fun LibraryFilterDrawer(
             animationSpec = tachiSheetSlideSpec(isEntering = !isHidden, isReduced = isReduced),
             label = "drawer slide",
         )
+    // J2K moves the filters in use to the front while the drawer is away, never under a finger.
+    val opening = remember { mutableIntStateOf(0) }
+    val order =
+        remember(opening.intValue, state.filterOrder) {
+            state.filterOrder.sortedByDescending { item -> state.isFiltering(item) }
+        }
+
     // The content keeps the last stage shown while the drawer leaves.
     var shown by remember { mutableStateOf(LibraryDrawerStage.PEEK) }
 
@@ -176,6 +183,7 @@ internal fun LibraryFilterDrawer(
         if (isHidden) {
             snapshotFlow { hiddenState.value }.first { fraction -> fraction >= 1f }
             shown = LibraryDrawerStage.PEEK
+            opening.intValue++
         }
     }
 
@@ -194,7 +202,7 @@ internal fun LibraryFilterDrawer(
         ) {
             DrawerContent(
                 stage = shown,
-                state = state,
+                state = state.copy(filterOrder = order),
                 onFilterChange = onFilterChange,
                 actions = actions,
                 onStageChange = onStageChange,
@@ -285,6 +293,8 @@ private fun DrawerContent(
         FilterRow(
             state = state,
             isExpanded = stage != LibraryDrawerStage.PEEK,
+            // Open, every filter shows at once, as J2K's full filter sheet does.
+            isWrapped = stage == LibraryDrawerStage.EXPANDED,
             onFilterChange = onFilterChange,
             onToggle = { onStageChange(stage.toggledFilterRow()) },
         )
@@ -333,8 +343,47 @@ private fun DrawerHandle(onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilterRow(
+    state: LibraryFilterSheetState,
+    isExpanded: Boolean,
+    isWrapped: Boolean,
+    onFilterChange: (LibraryFilter) -> Unit,
+    onToggle: () -> Unit,
+) {
+    val padding = Modifier.fillMaxWidth().padding(horizontal = DrawerEdge, vertical = ChipGap)
+    val chips = @Composable {
+        FilterToggle(state = state, isExpanded = isExpanded, onFilterChange = onFilterChange, onToggle = onToggle)
+        FilterChips(state = state, onFilterChange = onFilterChange)
+    }
+
+    if (isWrapped) {
+        FlowRow(
+            modifier = padding,
+            horizontalArrangement = Arrangement.spacedBy(ChipGap),
+            verticalArrangement = Arrangement.spacedBy(ChipGap),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            chips()
+        }
+    } else {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .then(padding),
+            horizontalArrangement = Arrangement.spacedBy(ChipGap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            chips()
+        }
+    }
+}
+
+@Composable
+private fun FilterToggle(
     state: LibraryFilterSheetState,
     isExpanded: Boolean,
     onFilterChange: (LibraryFilter) -> Unit,
@@ -346,53 +395,45 @@ private fun FilterRow(
     val clearFilter = { onFilterChange(LibraryFilter()) }
     val buttonColor = if (isExpanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
 
-    Row(
+    Box(
         modifier =
             Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = DrawerEdge, vertical = ChipGap),
-        horizontalArrangement = Arrangement.spacedBy(ChipGap),
-        verticalAlignment = Alignment.CenterVertically,
+                .size(TachiTokens.TouchTarget)
+                .clip(CircleShape)
+                .background(color = buttonColor, shape = CircleShape)
+                .combinedClickable(
+                    onClick = onToggle,
+                    onLongClick = clearFilter.takeIf { isActive },
+                    onLongClickLabel = clearLabel.takeIf { isActive },
+                    role = Role.Button,
+                    onClickLabel = label,
+                ),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(TachiTokens.TouchTarget)
-                    .clip(CircleShape)
-                    .background(color = buttonColor, shape = CircleShape)
-                    .combinedClickable(
-                        onClick = onToggle,
-                        onLongClick = clearFilter.takeIf { isActive },
-                        onLongClickLabel = clearLabel.takeIf { isActive },
-                        role = Role.Button,
-                        onClickLabel = label,
-                    ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_filter_list_24dp),
-                contentDescription = label,
-                modifier = Modifier.size(TachiTokens.Icon),
+        Icon(
+            painter = painterResource(R.drawable.ic_filter_list_24dp),
+            contentDescription = label,
+            modifier = Modifier.size(TachiTokens.Icon),
+        )
+    }
+}
+
+@Composable
+private fun FilterChips(
+    state: LibraryFilterSheetState,
+    onFilterChange: (LibraryFilter) -> Unit,
+) {
+    state.shownItems.forEach { item ->
+        val group = item.group
+
+        if (group == null) {
+            DrawerSeriesTypes(seriesTypes = state.seriesTypes, filter = state.filter, onFilterChange = onFilterChange)
+        } else {
+            LibraryFilterChoice(
+                labels = group.labels(),
+                choice = group.choiceIn(state.filter),
+                onChoice = { choice -> onFilterChange(group.pick(state.filter, choice)) },
             )
-        }
-
-        state.filterOrder.forEach { item ->
-            val group = item.group
-
-            if (group == null) {
-                DrawerSeriesTypes(
-                    seriesTypes = state.seriesTypes,
-                    filter = state.filter,
-                    onFilterChange = onFilterChange,
-                )
-            } else {
-                LibraryFilterChoice(
-                    labels = group.labels(),
-                    choice = group.choiceIn(state.filter),
-                    onChoice = { choice -> onFilterChange(group.pick(state.filter, choice)) },
-                )
-            }
         }
     }
 }

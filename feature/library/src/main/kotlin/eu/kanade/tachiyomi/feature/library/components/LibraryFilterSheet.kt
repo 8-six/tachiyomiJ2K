@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryTracker
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import eu.kanade.tachiyomi.feature.library.state.NO_FILTER_CHOICE
 
 const val LIBRARY_FILTER_SHEET_TAG = "library_filter_sheet"
 
@@ -64,6 +65,39 @@ internal data class LibraryFilterSheetState(
     val seriesTypes: List<SeriesType> = listOf(SeriesType.MANGA),
     val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
 )
+
+/**
+ * The groups on offer, in the saved order. As J2K does, Tracked needs a logged-in tracker and the series type needs a
+ * library with more than manga; a group that is filtering stays, so it can be turned off.
+ */
+internal val LibraryFilterSheetState.shownItems: List<LibraryFilterItem>
+    get() =
+        filterOrder.filter { item ->
+            when (item) {
+                LibraryFilterItem.TRACKED -> {
+                    trackers.isNotEmpty() || isFiltering(item)
+                }
+
+                LibraryFilterItem.SERIES_TYPE -> {
+                    seriesTypes.size > 1 || isFiltering(item)
+                }
+
+                LibraryFilterItem.UNREAD_PROGRESS,
+                LibraryFilterItem.UNREAD,
+                LibraryFilterItem.DOWNLOADED,
+                LibraryFilterItem.COMPLETED,
+                LibraryFilterItem.BOOKMARKED,
+                -> {
+                    true
+                }
+            }
+        }
+
+internal fun LibraryFilterSheetState.isFiltering(item: LibraryFilterItem): Boolean {
+    val group = item.group
+
+    return if (group == null) filter.seriesType != null else group.choiceIn(filter) != NO_FILTER_CHOICE
+}
 
 /** The J2K library filter sheet, opened from the filter button beside the search card. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,7 +138,7 @@ internal fun LibraryFilterSheetContent(
             horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
             verticalArrangement = Arrangement.spacedBy(ChoiceGap),
         ) {
-            state.filterOrder.forEach { item ->
+            state.shownItems.forEach { item ->
                 val group = item.group
 
                 if (group == null) {

@@ -6,7 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,6 +26,7 @@ import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryTracker
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +38,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LibraryFilterDrawerTest {
+    private val twoTrackers =
+        listOf(LibraryTracker(id = 1L, name = "MyAnimeList"), LibraryTracker(id = 2L, name = "AniList"))
+
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -105,7 +111,7 @@ class LibraryFilterDrawerTest {
             seriesTypes = listOf(SeriesType.MANGA, SeriesType.MANHWA),
         )
 
-        composeRule.onNodeWithText("Manhwa").performScrollTo().performClick()
+        composeRule.onNodeWithText("Manhwa").performClick()
         assertEquals(SeriesType.MANHWA, filter.seriesType)
     }
 
@@ -124,19 +130,70 @@ class LibraryFilterDrawerTest {
     }
 
     @Test
-    fun `the expanded drawer filters by a logged in tracker`() {
-        var filter = LibraryFilter()
+    fun `a tracker narrows the tracked filter and keeps what it asks for`() {
+        var filter = LibraryFilter(tracked = FilterState.EXCLUDE)
 
         show(
-            LibraryDrawerStage.EXPANDED,
+            stage = LibraryDrawerStage.EXPANDED,
+            filter = filter,
             onFilterChange = { filter = it },
-            trackers = listOf(LibraryTracker(id = 2L, name = "AniList")),
+            trackers = twoTrackers,
         )
 
         composeRule.onNodeWithText("AniList").performClick()
 
         assertEquals(2L, filter.trackerId)
-        assertEquals(FilterState.INCLUDE, filter.tracked)
+        assertEquals(FilterState.EXCLUDE, filter.tracked)
+    }
+
+    @Test
+    fun `no tracker is offered while the tracked filter is off or only one is logged in`() {
+        show(LibraryDrawerStage.EXPANDED, trackers = twoTrackers)
+
+        composeRule.onNodeWithText("AniList").assertDoesNotExist()
+        composeRule.onNodeWithText("Tracked").assertExists()
+    }
+
+    @Test
+    fun `tracked needs a logged in tracker and the series type a library with more than manga`() {
+        show(LibraryDrawerStage.EXPANDED, seriesTypes = listOf(SeriesType.MANGA))
+
+        composeRule.onNodeWithText("Tracked").assertDoesNotExist()
+        composeRule.onNodeWithText("Manga").assertDoesNotExist()
+    }
+
+    @Test
+    fun `turning the tracked filter off forgets its tracker`() {
+        var filter = LibraryFilter(tracked = FilterState.INCLUDE, trackerId = 2L)
+
+        show(
+            stage = LibraryDrawerStage.EXPANDED,
+            filter = filter,
+            onFilterChange = { filter = it },
+            trackers = twoTrackers,
+        )
+
+        composeRule.onNodeWithText("Tracked").performClick()
+
+        assertEquals(LibraryFilter(), filter)
+    }
+
+    @Test
+    fun `the filters in use come first`() {
+        show(LibraryDrawerStage.PEEK, filter = LibraryFilter(downloaded = FilterState.INCLUDE))
+
+        val active = composeRule.onNodeWithText("Downloaded").getUnclippedBoundsInRoot()
+        val first = composeRule.onNodeWithText("Not started").getUnclippedBoundsInRoot()
+
+        assertTrue("$active is not before $first", active.left < first.left)
+    }
+
+    @Test
+    fun `the open drawer shows every filter without scrolling sideways`() {
+        show(LibraryDrawerStage.EXPANDED, trackers = twoTrackers)
+
+        composeRule.onNodeWithText("Tracked").assertIsDisplayed()
+        composeRule.onNodeWithText("Bookmarked").assertIsDisplayed()
     }
 
     @Test
@@ -212,6 +269,13 @@ class LibraryFilterDrawerTest {
     @Test
     fun libraryDrawerExpandedDark() {
         show(LibraryDrawerStage.EXPANDED, isDark = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h720dp-xhdpi", fontScale = 1.3f)
+    fun libraryDrawerExpandedTrackersPtBrFontScale() {
+        show(LibraryDrawerStage.EXPANDED, filter = LibraryFilter(tracked = FilterState.INCLUDE), trackers = twoTrackers)
         composeRule.onRoot().captureRoboImage()
     }
 

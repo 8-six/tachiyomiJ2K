@@ -31,7 +31,8 @@ All notable changes to Tachi are recorded here. The format follows
   on, chapter transition, vertical seekbar, page animation, pan, double page zoom and cutout rows
   again; they could only be changed in the app's settings. The sheet has J2K's General, viewer and
   Filter tabs.
-- Details: the chapter menu names the chapter, its date and its scanlator at the top, as J2K's does.
+- Details: the chapter menu names the chapter, its date, its scanlator and when it was last read at
+  the top, as J2K's does.
 - Manga reader: the page between chapters marks a chapter ahead as downloaded or not when that
   differs from the one being left, as in J2K.
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on

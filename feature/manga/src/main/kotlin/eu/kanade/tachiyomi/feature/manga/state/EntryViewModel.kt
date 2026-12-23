@@ -234,6 +234,7 @@ class EntryViewModel(
                 val source =
                     EntrySource(
                         entry = entry,
+                        readTimes = library.readTimes(key),
                         title = custom?.title,
                         chapterFlags = metadata.chapterFlags,
                         scanlators =

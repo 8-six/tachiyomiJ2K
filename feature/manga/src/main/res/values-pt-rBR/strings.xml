@@ -346,4 +346,5 @@
     <string name="entry_edit_tag_first">Mover para o início</string>
     <string name="entry_edit_tag_earlier">Mover para antes</string>
     <string name="entry_edit_tag_later">Mover para depois</string>
+    <string name="entry_chapter_last_read">Lido %1$s</string>
 </resources>

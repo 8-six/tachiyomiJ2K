@@ -42,7 +42,7 @@ internal fun buildChapterList(
         visible.map { chapter ->
             chapter
                 .toRow(download = downloads[chapter.path], numbers = numbers, dates = dates, naming = naming)
-                .copy(isHidden = chapter.path in hidden)
+                .copy(isHidden = chapter.path in hidden, readAt = source.readTimes[chapter.path] ?: 0L)
         }
 
     return EntryChapterList(

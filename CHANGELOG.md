@@ -27,6 +27,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: search and download no longer leave the top bar while chapters load or are missing.
 - Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
   the editor names it and offers another try.
+- Details: a cover that arrived late no longer replaces the one a later save chose.
 
 ### Changed
 
@@ -67,6 +68,8 @@ All notable changes to Tachi are recorded here. The format follows
   list links to the migration guide.
 - Details: copy and paste the cover with a long press, replace it from the full cover, compare each
   detail with the trackers' in the editor, and add a source from the merged sources sheet.
+- Details: a picked or pasted cover can be moved and zoomed in a cover-shaped frame, by gesture or
+  with buttons, or used as it is. Photos up to 32 MiB are accepted and stored in 4 MiB or less.
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
   the days their last chapters came out, with a list by day.

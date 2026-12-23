@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.overlays.CoverFrameDialog
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookupFields
@@ -98,6 +99,8 @@ fun EditWorkSheet(
             }
         }
     }
+
+    state.framing?.let { picked -> CoverFrameDialog(file = picked, onEvent = onEvent) }
 
     if (isDiscardAsked) {
         DiscardDialog(

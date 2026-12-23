@@ -308,7 +308,7 @@ class EditWorkSheetTest {
     fun `a cover over the limit shows why it was refused`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(coverProblem = CoverProblem.TOO_LARGE)))
 
-        composeRule.onNodeWithText("This picture is over 4 MiB.").assertIsDisplayed()
+        composeRule.onNodeWithText("This picture is over 32 MiB.").assertIsDisplayed()
     }
 
     @Test

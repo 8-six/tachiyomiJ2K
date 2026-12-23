@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -10,9 +11,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
-/** The editor's covers that a service still has to answer with. The last choice drops the one before. */
+/** The editor's cover: picked and framed, reset, or still on its way from a service. The last choice wins. */
 internal class EntryEditorCovers(
-    private val metadata: EntryMetadata,
+    private val stores: EntryEditStores,
     private val scope: CoroutineScope,
     private val updateEdit: ((WorkEditState) -> WorkEditState) -> Unit,
 ) {
@@ -21,6 +22,9 @@ internal class EntryEditorCovers(
     private val loads = CoroutineScope(scope.coroutineContext.minusKey(Job) + SupervisorJob())
 
     private var load: Deferred<CoverChange>? = null
+
+    // The cover of an earlier save that has not arrived yet.
+    private var saving: Deferred<CoverChange>? = null
 
     // Shows the loaded cover in the sheet.
     private var shown: Job? = null
@@ -33,7 +37,7 @@ internal class EntryEditorCovers(
         cancel()
         updateEdit { it.copy(isCoverLoading = true, loadingCoverUrl = url, coverProblem = null) }
 
-        val started = loads.async { metadata.cover(url) }
+        val started = loads.async { stores.metadata.cover(url) }
 
         load = started
         shown =
@@ -52,6 +56,34 @@ internal class EntryEditorCovers(
             }
     }
 
+    /** Reads the picture at [uri], which the user then frames. */
+    suspend fun pick(uri: String) {
+        cancel()
+
+        val file = stores.coverReader.read(uri)
+
+        updateEdit { edit ->
+            when (file) {
+                is CoverFile.Read -> edit.copy(framing = file, coverProblem = null)
+                CoverFile.TooLarge -> edit.copy(coverProblem = CoverProblem.TOO_LARGE)
+                CoverFile.Unreadable -> edit.copy(coverProblem = CoverProblem.UNREADABLE)
+            }
+        }
+    }
+
+    fun useFramed(bytes: ByteArray) {
+        updateEdit { edit -> edit.withPicked(bytes) }
+    }
+
+    fun useWhole() {
+        updateEdit { edit -> edit.framing?.let { file -> edit.withPicked(file.bytes) } ?: edit }
+    }
+
+    fun reset() {
+        cancel()
+        updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
+    }
+
     fun cancel() {
         shown?.cancel()
         load?.cancel()
@@ -59,13 +91,31 @@ internal class EntryEditorCovers(
         updateEdit { it.copy(isCoverLoading = false, loadingCoverUrl = null) }
     }
 
-    /** Leaves the cover still loading to a save, so editing again meanwhile does not cancel it. */
-    fun handOver(): Deferred<CoverChange>? {
+    /**
+     * Leaves the cover still loading to a save, so editing again meanwhile does not cancel it. A save that brings its
+     * own cover, now or once it loads, drops the one an earlier save waits for; a save of the fields alone keeps it.
+     */
+    fun handOver(isCoverChanged: Boolean): Deferred<CoverChange>? {
         val pending = load?.takeIf { it.isActive }
 
         shown?.cancel()
         load = null
 
+        if (isCoverChanged || pending != null) {
+            saving?.cancel()
+            saving = pending
+        }
+
         return pending
     }
+
+    /** True until a later save replaces [cover]. */
+    fun isAwaited(cover: Deferred<CoverChange>): Boolean = saving === cover
 }
+
+private fun WorkEditState.withPicked(bytes: ByteArray): WorkEditState =
+    if (bytes.size > WorkCustomCover.MAX_BYTES) {
+        copy(framing = null, coverProblem = CoverProblem.TOO_LARGE)
+    } else {
+        copy(cover = CoverChange.Replace(bytes), framing = null, coverProblem = null, pickedCoverUrl = null)
+    }

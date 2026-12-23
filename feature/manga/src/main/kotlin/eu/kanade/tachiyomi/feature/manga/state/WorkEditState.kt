@@ -19,6 +19,8 @@ data class WorkEditState(
     val coverRevision: Long = 0L,
     val cover: CoverChange = CoverChange.Keep,
     val coverProblem: CoverProblem? = null,
+    /** The picked picture while the user frames it; it is no cover yet. */
+    val framing: CoverFile.Read? = null,
     /** Null until the trackers answered. */
     val lookup: EntryLookup? = null,
     /** The offered cover that was picked, outlined in the row. */

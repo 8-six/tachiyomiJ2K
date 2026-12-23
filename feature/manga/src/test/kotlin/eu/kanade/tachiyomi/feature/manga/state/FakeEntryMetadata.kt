@@ -17,6 +17,9 @@ class FakeEntryMetadata : EntryMetadata {
     var lookupGate: CompletableDeferred<Unit>? = null
     var coverGate: CompletableDeferred<Unit>? = null
 
+    /** Covers by address that answer on their own time, instead of [coverBytes]. */
+    val slowCovers = mutableMapOf<String, CompletableDeferred<CoverChange>>()
+
     override suspend fun lookup(key: WorkKey): EntryLookup {
         lookups++
         lookupGate?.await()
@@ -25,6 +28,8 @@ class FakeEntryMetadata : EntryMetadata {
     }
 
     override suspend fun cover(url: String): CoverChange {
+        slowCovers[url]?.let { slow -> return slow.await() }
+
         coverGate?.await()
         coversAnswered++
 

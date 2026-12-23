@@ -28,6 +28,9 @@ data class SettingsAdvancedUiState(
     val isCleaningDownloads: Boolean = false,
     /** The folders removed by the last cleanup, shown once; null nothing to show. */
     val cleanedDownloadFolders: Int? = null,
+    val isFindingDownloads: Boolean = false,
+    /** The downloaded chapters the last refresh found, shown once; null nothing to show. */
+    val foundDownloads: Int? = null,
 )
 
 const val SETTINGS_DOH_DISABLED = -1

@@ -34,6 +34,8 @@ class SettingsAdvancedViewModelTest {
     private val cleanupCalls = mutableListOf<Pair<Boolean, Boolean>>()
     private var cleanupGate: CompletableDeferred<Int>? = null
     private var cleanupResult = 0
+    private var indexRefreshes = 0
+    private val foundDownloads = CompletableDeferred<Int?>()
     private val viewModel =
         SettingsAdvancedViewModel(
             preferences = preferences,
@@ -63,6 +65,11 @@ class SettingsAdvancedViewModelTest {
                 DownloadedChaptersCleaner { removeRead, removeNonFavorite ->
                     cleanupCalls += removeRead to removeNonFavorite
                     cleanupGate?.await() ?: cleanupResult
+                },
+            downloadIndex =
+                DownloadIndexRefresher {
+                    indexRefreshes += 1
+                    foundDownloads.await()
                 },
         )
 
@@ -270,6 +277,37 @@ class SettingsAdvancedViewModelTest {
         viewModel.onEvent(SettingsAdvancedEvent.DownloadCleanupResultShown)
 
         assertNull(viewModel.state.value.cleanedDownloadFolders)
+    }
+
+    @Test
+    fun `refreshing the downloads runs once and reports what it found once`() {
+        viewModel.onEvent(SettingsAdvancedEvent.RefreshDownloadsRequested)
+        viewModel.onEvent(SettingsAdvancedEvent.RefreshDownloadsRequested)
+
+        assertTrue(viewModel.state.value.isFindingDownloads)
+        assertEquals(SettingsAdvancedNotice.FINDING_DOWNLOADS, viewModel.state.value.notice)
+
+        foundDownloads.complete(12)
+        idle()
+
+        assertEquals(1, indexRefreshes)
+        assertEquals(12, viewModel.state.value.foundDownloads)
+        assertFalse(viewModel.state.value.isFindingDownloads)
+
+        viewModel.onEvent(SettingsAdvancedEvent.DownloadsFoundShown)
+
+        assertNull(viewModel.state.value.foundDownloads)
+    }
+
+    @Test
+    fun `a download folder that cannot be read says so`() {
+        viewModel.onEvent(SettingsAdvancedEvent.RefreshDownloadsRequested)
+        viewModel.onEvent(SettingsAdvancedEvent.NoticeShown)
+        foundDownloads.complete(null)
+        idle()
+
+        assertEquals(SettingsAdvancedNotice.DOWNLOADS_UNREADABLE, viewModel.state.value.notice)
+        assertNull(viewModel.state.value.foundDownloads)
     }
 
     @Test

@@ -910,19 +910,19 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 
 ### General
 
-| Item                                     | J2K evidence (file:line)               | Tachi evidence (file)                                      | Status  | Missing part                            |
-| ---------------------------------------- | -------------------------------------- | ---------------------------------------------------------- | ------- | --------------------------------------- |
-| Starting tab                             | `SettingsGeneralController.kt:36-54`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:11`         | DONE    | —                                       |
-| Back to start                            | `SettingsGeneralController.kt:79-83`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:13-19`      | DONE    | —                                       |
-| Manage notifications                     | `SettingsGeneralController.kt:86-95`   | `SettingsSecurityContent.kt`, `SettingsItems.kt:21`        | DONE    | —                                       |
-| App shortcuts: show recent series        | `SettingsGeneralController.kt:100-104` | `SettingsNavigationRows.kt`, `SettingsItems.kt:23-29`      | DONE    | —                                       |
-| App shortcuts: show recent sources       | `SettingsGeneralController.kt:107-110` | `SettingsNavigationRows.kt`, `SettingsItems.kt:31-36`      | DONE    | —                                       |
-| App shortcuts: series opens new chapters | `SettingsGeneralController.kt:113-117` | `SettingsNavigationRows.kt`, `SettingsItems.kt:38-44`      | PARTIAL | next-chapter shortcut not wired (D-221) |
-| Auto update app (any network/WiFi/never) | `SettingsGeneralController.kt:127-132` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE    | —                                       |
-| Update to nightly                        | `SettingsGeneralController.kt:135-144` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE    | —                                       |
-| Check for beta releases (with warning)   | `SettingsGeneralController.kt:146-160` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE    | —                                       |
-| Date format                              | `SettingsGeneralController.kt:176-189` | `SettingsLanguageRows.kt`, `DateFormatSamples.kt`          | DONE    | —                                       |
-| App language                             | `SettingsGeneralController.kt:191-199` | `SettingsLanguageRows.kt`, `SettingsItems.kt:48`           | DONE    | —                                       |
+| Item                                     | J2K evidence (file:line)               | Tachi evidence (file)                                      | Status | Missing part |
+| ---------------------------------------- | -------------------------------------- | ---------------------------------------------------------- | ------ | ------------ |
+| Starting tab                             | `SettingsGeneralController.kt:36-54`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:11`         | DONE   | —            |
+| Back to start                            | `SettingsGeneralController.kt:79-83`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:13-19`      | DONE   | —            |
+| Manage notifications                     | `SettingsGeneralController.kt:86-95`   | `SettingsSecurityContent.kt`, `SettingsItems.kt:21`        | DONE   | —            |
+| App shortcuts: show recent series        | `SettingsGeneralController.kt:100-104` | `SettingsNavigationRows.kt`, `SettingsItems.kt:23-29`      | DONE   | —            |
+| App shortcuts: show recent sources       | `SettingsGeneralController.kt:107-110` | `SettingsNavigationRows.kt`, `SettingsItems.kt:31-36`      | DONE   | —            |
+| App shortcuts: series opens new chapters | `SettingsGeneralController.kt:113-117` | `DeepLinkRequests.kt`, `ShortcutChapter.kt` (app)          | DONE   | —            |
+| Auto update app (any network/WiFi/never) | `SettingsGeneralController.kt:127-132` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE   | —            |
+| Update to nightly                        | `SettingsGeneralController.kt:135-144` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE   | —            |
+| Check for beta releases (with warning)   | `SettingsGeneralController.kt:146-160` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE   | —            |
+| Date format                              | `SettingsGeneralController.kt:176-189` | `SettingsLanguageRows.kt`, `DateFormatSamples.kt`          | DONE   | —            |
+| App language                             | `SettingsGeneralController.kt:191-199` | `SettingsLanguageRows.kt`, `SettingsItems.kt:48`           | DONE   | —            |
 
 ### Appearance
 
@@ -957,7 +957,7 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 | Smart scanlator merge                       | `SettingsLibraryController.kt:69-72`   | `SettingsLibraryContent.kt:116-120`                                  | DONE             | —                                             |
 | Library search suggestions                  | `SettingsLibraryController.kt:76-93`   | `SettingsLibraryContent.kt:122-126`                                  | DONE             | —                                             |
 | Display options row                         | `SettingsLibraryController.kt:94-99`   | `LibraryFilterSheet.kt:125`, `LibraryFilterDrawer.kt:401`            | DIVERGENCE D-244 | moved to library filter/display sheet (D-250) |
-| Mark duplicate read chapters (existing/new) | `SettingsLibraryController.kt:105-115` | `SettingsLibraryRows.kt:71-88`                                       | PARTIAL          | new-chapter option absent (tech-debt #24)     |
+| Mark duplicate read chapters (existing/new) | `SettingsLibraryController.kt:105-115` | `SettingsLibraryChoices.kt`, `ChapterListWriter.kt`                  | DONE             | —                                             |
 | Find duplicates                             | `SettingsLibraryController.kt:117-131` | `SettingsLibraryContent.kt:130-135`                                  | DONE             | —                                             |
 | Edit categories                             | `SettingsLibraryController.kt:138-147` | `SettingsLibraryContent.kt:145-153`                                  | DONE             | —                                             |
 | Include subcategory manga                   | `SettingsLibraryController.kt:152-155` | `SettingsLibraryContent.kt:154-160`                                  | DONE             | —                                             |
@@ -1202,7 +1202,7 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 | Disable battery optimization                                  | `SettingsAdvancedController.kt:110-130` | `SettingsAdvancedBattery.kt`, `SettingsAdvancedItems.kt:17-23`          | DIVERGENCE D-227 | opens system list instead of direct request |
 | Don't kill my app                                             | `SettingsAdvancedController.kt:131-139` | `SettingsAdvancedBattery.kt:156-158`                                    | DONE             | —                                           |
 | Clear chapter cache                                           | `SettingsAdvancedController.kt:144-150` | `SettingsAdvancedItems.kt:33`, `SettingsAdvancedDataRows.kt`            | DONE             | size summary + count snackbar               |
-| Force download cache refresh                                  | `SettingsAdvancedController.kt:152-158` | no row                                                                  | MISSING          | row absent                                  |
+| Force download cache refresh                                  | `SettingsAdvancedController.kt:152-158` | `SettingsStorageSection.kt`, `DownloadManager.kt`                       | DONE             | D-323                                       |
 | Clean up cached covers                                        | `SettingsAdvancedController.kt:161-175` | no row                                                                  | MISSING          | row absent                                  |
 | Clear cached covers not in library                            | `SettingsAdvancedController.kt:177-191` | no row                                                                  | MISSING          | row absent                                  |
 | Clean up downloaded chapters (read/non-favorite multi-choice) | `SettingsAdvancedController.kt:193-221` | no row                                                                  | MISSING          | row + dialog absent                         |
@@ -1296,10 +1296,8 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 3. **No grouped cards on any settings screen (13 screens)** — J2K groups every settings screen in
    cards; Tachi shows flat category headers. Effort L. Needs shared design-system grouped-card
    component contract and golden updates (tech-debt #24); no DB schema change.
-4. **Advanced data-management rows and refresh tracking metadata missing** — Force download cache
-   refresh, clean cached covers, clear non-library covers, clean downloaded chapters, clear cookies,
-   refresh tracking metadata absent. Effort M. Needs module contracts for download/cache/cover
-   stores and a `TRACKING` library-refresh target; no new DB schema (existing DB queries).
+4. **Data-management rows and refresh tracking metadata** — Done; the download cache refresh is
+   D-323.
 5. **Tracking sheet lacks refresh on open/after browser, manual sync, Unified tracker sheet,
    per-tracker fields UI** — Stale tracker values until manual edit; per-tracker metadata fields
    have no UI (tech-debt #7, #8). Effort M. Needs tracking sync/refresh contract and core/track

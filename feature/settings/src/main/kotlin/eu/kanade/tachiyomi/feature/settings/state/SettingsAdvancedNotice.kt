@@ -14,4 +14,10 @@ enum class SettingsAdvancedNotice {
     COOKIES_CLEARED,
 
     COVERS_CLEARED,
+
+    /** The download folder is being read again. */
+    FINDING_DOWNLOADS,
+
+    /** The download folder is gone or cannot be read; the known downloads stay listed. */
+    DOWNLOADS_UNREADABLE,
 }

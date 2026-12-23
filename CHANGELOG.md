@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Downloads: reading the download folder again counted a half written archive as a finished chapter.
 - Reading settings, Novel: the theme list was one place off, so "Light" stored the app theme and
   "Custom" stored Black. It now has every reading theme, and the text size goes up to 36 sp as in
   the reader.
@@ -50,6 +51,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
+  new chapter whose number you already read arrives read and is not announced or downloaded.
+- Backup and storage: "Refresh the download cache" finds the downloads again after files changed
+  outside the app, and says how many it found.
 - Settings search looks through what each row shows now, such as a folder, a category or a font, and
   through the Tracking and Tracker details rows, with each tracker and whether it is logged in.
 - Novel reader: any background and text color as a hex code, from the reader sheet and from

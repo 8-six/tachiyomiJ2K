@@ -103,6 +103,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
 | D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
 | D-322 | feature:settings     | Settings search leaves out the webhook address and the download size                         | security    |
+| D-323 | core:download        | Refreshing the download cache reports a result and keeps an unreachable index                | correctness |
 
 ## core:extension
 
@@ -2914,8 +2915,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: work shortcuts use the database id, show covers and source icons, refresh after updates,
   and can open the next chapter.
-- **Tachi**: keyed by source and path, app icons, refreshed when the app opens; the next-chapter
-  option is not wired.
+- **Tachi**: keyed by source and path, refreshed when the app opens. A series shortcut opens the
+  next unread chapter, as in J2K.
 - **Risk**: shortcuts can be stale until the app opens.
 
 ### D-222 Overflow and build time
@@ -3371,3 +3372,15 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `SettingsLiveValuesTest`, `TrackingSearchEntriesTest`, `AppAboutPageTest`. Not run
   on a device.
 - **Risk**: on a small screen the row of a tracking hit can be below the fold.
+
+### D-323 Refreshing the download cache reports a result and keeps an unreachable index
+
+- **J2K**: `DownloadCache.forceRenewCache` runs in the background, and the row only shows "Finding
+  downloads". The row is in Advanced.
+- **Tachi**: the row is in Backup and storage, beside the other download rows. It also says how many
+  chapters it found. When the folder is gone or cannot be read, it says so and the known downloads
+  stay listed. An archive still being written is not counted.
+- **Why**: a revoked folder permission would otherwise look like a library without downloads.
+- **Evidence**: `DownloadManagerRefreshTest`, `AppDownloadIndexRefresherTest`,
+  `SettingsAdvancedViewModelTest`, `SettingsStorageSectionTest`. Not run on a device.
+- **Risk**: library badges follow at the next library change or opening.

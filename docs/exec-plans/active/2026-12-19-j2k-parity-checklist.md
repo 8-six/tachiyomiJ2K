@@ -288,9 +288,9 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
 - [x] **Labeled settings search field** (done: search pill)
 - [x] **Rows grouped into cards on all settings screens** (done: D-251)
-- [ ] **App shortcuts: series opens new chapters** (parcial): next-chapter shortcut not wired
-      (D-221)
-- [ ] **Mark duplicate read chapters (existing/new)** (parcial): new-chapter option absent
+- [x] **App shortcuts: series opens new chapters** (done: `DeepLinkRequestsTest`) (parcial):
+      next-chapter shortcut not wired (D-221)
+- [x] **Mark duplicate read chapters (existing/new)** (parcial): new-chapter option absent
       (tech-debt #24)
 - [x] **Webhook enable** (falta): no settings row
 - [x] **Webhook URL** (falta): no settings row
@@ -316,7 +316,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Manual tracker sync from tracking dialog** (falta): not wired (tech-debt #7)
 - [ ] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (falta):
       single-tracker sheet only
-- [ ] **Force download cache refresh** (falta): row absent
+- [x] **Force download cache refresh** (falta): row absent
 - [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse
       covers together)
 - [x] **Clear cached covers not in library** (done: same "Clear cover cache" row)

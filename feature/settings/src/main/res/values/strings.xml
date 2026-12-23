@@ -606,6 +606,14 @@
     <string name="webhook">Webhook</string>
     <string name="webhook_summary">Send new chapters found by library updates to a webhook (Discord webhooks are supported)</string>
     <string name="webhook_url">Webhook URL</string>
+    <string name="force_download_cache_refresh">Refresh the download cache</string>
+    <string name="force_download_cache_refresh_summary">Finds downloads that changed outside the app</string>
+    <string name="finding_downloads">Finding downloads…</string>
+    <string name="downloads_unreadable">Could not read the download folder</string>
+    <plurals name="downloads_found">
+        <item quantity="one">%1$d downloaded chapter found</item>
+        <item quantity="other">%1$d downloaded chapters found</item>
+    </plurals>
     <string name="clean_up_downloaded_chapters">Clean up downloaded chapters</string>
     <string name="delete_unused_chapters">Delete non-existent, partially downloaded, and read chapter folders</string>
     <string name="clean_orphaned_downloads">Clean orphaned</string>

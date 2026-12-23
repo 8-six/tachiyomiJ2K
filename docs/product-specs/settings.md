@@ -87,8 +87,8 @@ As seções são as do owner, agrupadas pelo que o usuário procura junto, e nã
   de restauração, progresso, relatório de itens ignorados/erros), backup automático (frequência,
   número de slots, pasta SAF), aviso de dados sensíveis, lembrete de cópia externa; usa backend A4.
   O grupo Armazenamento tem a pasta de downloads (`download_directory` via SAF), o uso por fonte, a
-  limpeza de capítulos baixados (`clean_downloaded_chapters`) e a dos caches de capítulos e de
-  capas.
+  atualização do cache de downloads (`force_download_cache_refresh`, D-323), a limpeza de capítulos
+  baixados (`clean_downloaded_chapters`) e a dos caches de capítulos e de capas.
 - **Segurança:** `use_biometrics` + `lock_after` (BiometricPrompt com `BIOMETRIC_WEAK` ou
   `DEVICE_CREDENTIAL`), `secure_screen_v2` (`Values.SecureScreenMode`: ALWAYS/INCOGNITO/NEVER) e o
   grupo Notificações: `pref_manage_notifications` (abre as configurações do sistema) e

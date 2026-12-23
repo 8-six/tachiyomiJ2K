@@ -605,6 +605,15 @@
     <string name="webhook">Webhook</string>
     <string name="webhook_summary">Envia os novos capítulos encontrados nas atualizações da biblioteca para um webhook (webhooks do Discord são suportados)</string>
     <string name="webhook_url">URL do webhook</string>
+    <string name="force_download_cache_refresh">Atualizar o cache de downloads</string>
+    <string name="force_download_cache_refresh_summary">Encontra downloads alterados fora do aplicativo</string>
+    <string name="finding_downloads">Procurando downloads…</string>
+    <string name="downloads_unreadable">Não foi possível ler a pasta de downloads</string>
+    <plurals name="downloads_found">
+        <item quantity="one">%1$d capítulo baixado encontrado</item>
+        <item quantity="many">%1$d de capítulos baixados encontrados</item>
+        <item quantity="other">%1$d capítulos baixados encontrados</item>
+    </plurals>
     <string name="clean_up_downloaded_chapters">Limpar capítulos baixados</string>
     <string name="delete_unused_chapters">Exclui pastas de capítulos inexistentes, incompletos ou já lidos</string>
     <string name="clean_orphaned_downloads">Limpar capítulos órfãos</string>

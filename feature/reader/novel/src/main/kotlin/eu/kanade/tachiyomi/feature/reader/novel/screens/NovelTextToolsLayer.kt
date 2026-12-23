@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +57,7 @@ internal fun BoxScope.NovelTextToolsLayer(
 ) {
     val tools = state.tools
     val spacing = LocalTachiSpacing.current
-    var isNoteOpen by remember { mutableStateOf(false) }
+    var isNoteOpen by rememberSaveable { mutableStateOf(false) }
     val copy = rememberCopy()
 
     SearchLayer(state = state, onEvent = onEvent)
@@ -207,20 +209,14 @@ internal fun rememberCopy(): (String) -> Unit {
 private fun rememberMarkdownExport(markdown: () -> String): (String) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var pending by remember { mutableStateOf<String?>(null) }
+    // Written from what is stored when the picker answers: the activity may have been recreated under it.
+    val current by rememberUpdatedState(markdown)
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MARKDOWN_MIME)) { uri ->
-            val text = pending
-
-            pending = null
-
-            if (uri != null && text != null) scope.launch { writeExport(context = context, uri = uri, text = text) }
+            if (uri != null) scope.launch { writeExport(context = context, uri = uri, text = current()) }
         }
 
-    return { name ->
-        pending = markdown()
-        launcher.launch(name)
-    }
+    return { name -> launcher.launch(name) }
 }
 
 // A one-off write to the file the user picked; the reader's injected dispatcher is not reachable from here.

@@ -216,7 +216,7 @@ class CategoriesViewModel(
 
         _state.update { state ->
             state.copy(
-                categories = CategoryRows(rows),
+                categories = CategoryRows(rows).withDepths(),
                 isLoading = false,
                 rules = rules.read(),
                 notice = notice,

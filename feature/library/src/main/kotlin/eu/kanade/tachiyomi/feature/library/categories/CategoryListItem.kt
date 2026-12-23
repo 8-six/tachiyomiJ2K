@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -17,9 +18,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.library.R
+
+private val DepthIndent = 20.dp
 
 /** J2K's first row, "Create new category". */
 @Composable
@@ -85,6 +89,11 @@ internal fun CategoryListItem(
             }
         },
     ) {
-        Text(text = row.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = row.name,
+            modifier = Modifier.padding(start = DepthIndent * row.depth),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

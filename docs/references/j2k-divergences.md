@@ -114,6 +114,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-341 | feature:library      | The two first-use tips of the library are not shown                                          | ui          |
+| D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
@@ -3556,3 +3557,11 @@ the notified set are wired.
 - **Tachi**: the selector starts at its saved side and no tooltip shows. Both gestures work.
 - **Why**: one-time hints; the gestures matter more than the hint.
 - **Risk**: a new reader may not find the drag or the long press.
+
+### D-342 Deleting a parent category clears its subcategories' parent
+
+- **J2K**: the subcategory keeps the id of the deleted parent. It is listed at the top level, but a
+  smart category with such a parent is never filled again.
+- **Tachi**: the subcategory moves to the top level; Undo puts it back under the parent.
+- **Why**: the parent is stored by name, so a later category with the same name would adopt it.
+- **Risk**: none found.

@@ -104,9 +104,18 @@ internal class CategoryEditor(
                         .executeAsList()
                         .map { CategoryMember(workId = it.work_id, position = it.position) }
 
+                val children =
+                    queries
+                        .categories()
+                        .executeAsList()
+                        .filter { row -> row.kind == existing.kind && row.parent_name == existing.name }
+                        .map { row -> row.id }
+
                 queries.deleteCategoryMemberships(category_id = existing.id)
                 queries.deleteCategory(id = existing.id)
-                RemovedCategory(row = existing, members = members)
+                // Its subcategories move to the top level, so a later category of the same name doesn't adopt them.
+                queries.renameCategoryParent(new_name = null, kind = existing.kind, old_name = existing.name)
+                RemovedCategory(row = existing, members = members, childIds = children)
             }
         }
 
@@ -154,6 +163,13 @@ internal class CategoryEditor(
                 category_id = row.id,
                 position = member.position,
             )
+        }
+
+        // Only those still at the top level: one given another parent since the deletion keeps it.
+        val orphans = queries.categories().executeAsList().filter { child -> child.parent_name == null }
+
+        for (child in orphans.filter { orphan -> orphan.id in removed.childIds }) {
+            queries.updateCategoryParent(parent_name = row.name, id = child.id)
         }
     }
 

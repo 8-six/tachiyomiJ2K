@@ -5,7 +5,12 @@ data class LibraryCategory(
     val name: String,
     val order: Int = 0,
     val mangaSort: Char? = null,
-)
+    val parentName: String? = null,
+) {
+    /** J2K's name for a header: a subcategory is shown as "Parent › Child". */
+    val displayName: String
+        get() = parentName?.let { parent -> "$parent › $name" } ?: name
+}
 
 fun LibraryCategory?.sorting(default: LibrarySorting): LibrarySorting {
     val categorySort = LibrarySort.fromCategoryValue(this?.mangaSort) ?: return default

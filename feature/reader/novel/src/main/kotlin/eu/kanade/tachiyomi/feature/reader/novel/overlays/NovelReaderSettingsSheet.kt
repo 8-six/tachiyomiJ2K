@@ -18,11 +18,16 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -175,27 +180,53 @@ private fun ThemeSection(
             val app = appPaper()
 
             NovelReaderTheme.entries.forEach { theme ->
-                val paper = settings.copy(theme = theme).paper(app)
-
-                TachiSwatch(
-                    color = paper.background,
-                    label = stringResource(theme.labelRes()),
+                ThemeChoice(
+                    theme = theme,
+                    paper = settings.copy(theme = theme).paper(app),
                     isSelected = settings.theme == theme,
                     onClick = { onChange(settings.copy(theme = theme)) },
-                ) {
-                    Text(
-                        text = stringResource(R.string.novel_reader_theme_sample),
-                        color = paper.text,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
+                )
             }
         }
 
         if (settings.theme == NovelReaderTheme.CUSTOM) NovelCustomColors(settings = settings, onChange = onChange)
 
         NovelSavedThemesRow(settings = settings, onChange = onChange)
+    }
+}
+
+// Several papers look alike, so each swatch is named under it. A screen reader takes the name from the swatch.
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun ThemeChoice(
+    theme: NovelReaderTheme,
+    paper: NovelPaper,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val name = stringResource(theme.labelRes())
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.extraSmall),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TachiSwatch(color = paper.background, label = name, isSelected = isSelected, onClick = onClick) {
+            Text(
+                text = stringResource(R.string.novel_reader_theme_sample),
+                color = paper.text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+
+        Text(
+            text = name,
+            modifier = Modifier.semantics { hideFromAccessibility() },
+            style = MaterialTheme.typography.labelSmall,
+            color =
+                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 

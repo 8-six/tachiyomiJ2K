@@ -8,10 +8,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -27,6 +29,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
@@ -59,6 +62,23 @@ class LibrarySingleCategoryContentTest {
 
         composeRule.onNodeWithContentDescription("Categories").performClick()
         composeRule.onAllNodesWithText("Later", substring = true).onLast().performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(isShown("Monster"))
+        assertFalse(isShown("Vagabond"))
+    }
+
+    @Test
+    fun `the header picks a category where the selector is hidden, and folds nothing`() {
+        state = state.copy(display = state.display.copy(hopperHiding = HopperHiding.ALWAYS))
+        show()
+        composeRule.onNodeWithContentDescription("Categories").assertDoesNotExist()
+
+        composeRule.onNode(isHeading() and hasText("Reading", substring = true)).performClick()
+        composeRule.waitForIdle()
+        assertTrue(isShown("Vagabond"))
+
+        composeRule.onNodeWithText("Later").performClick()
         composeRule.waitForIdle()
 
         assertTrue(isShown("Monster"))

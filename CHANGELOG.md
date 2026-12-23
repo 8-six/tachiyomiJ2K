@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: with one category shown, a tap on its header opens the category picker, as in J2K,
+  instead of folding the only category away.
 - Recents opens on the view picked last (`recents_view_type`), as in J2K. A view opened by a
   shortcut is not kept, and back returns from it to the picked one.
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only

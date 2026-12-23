@@ -1860,7 +1860,8 @@ WorkManager, notifications and the notified set are wired.
   search at All; `FilterReset` writes the default filter preferences, which triggers
   `PreferencesChanged` and `reloadPreferences` and restores the category persisted in
   `last_used_category`. `last_used_category` default `0` resolves a category with order 0 when it
-  exists and otherwise falls back to All. Effective category sorting, including manual order,
+  exists and otherwise falls back to All; with one category shown, that fallback is the default
+  category, else the first, as J2K, and the shown category is never folded. Effective category sorting, including manual order,
   controls the chapter badges.
 - **Why**: tab counts and sections must match the active query, and the screen must not remain on a
   category hidden by that query.

@@ -8,12 +8,16 @@ import eu.kanade.tachiyomi.core.download.DownloadManager
 import eu.kanade.tachiyomi.core.download.DownloadQueueState
 import eu.kanade.tachiyomi.core.download.DownloadStatus
 import eu.kanade.tachiyomi.core.download.DownloadTask
+import eu.kanade.tachiyomi.di.DefaultDispatcher
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemKey
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsQueue
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsSnapshot
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 /**
@@ -25,8 +29,14 @@ import kotlinx.coroutines.flow.map
 class AppDownloadsQueue(
     private val manager: DownloadManager,
     private val downloads: DownloadCoordinator,
+    @DefaultDispatcher defaultDispatcher: CoroutineDispatcher,
 ) : DownloadsQueue {
-    override val snapshots: Flow<DownloadsSnapshot> = manager.state.map { state -> state.toSnapshot() }
+    // Progress arrives many times a second, so a long queue is mapped off the main thread, the newest state first.
+    override val snapshots: Flow<DownloadsSnapshot> =
+        manager.state
+            .map { state -> state.toSnapshot() }
+            .conflate()
+            .flowOn(defaultDispatcher)
 
     override suspend fun pause() {
         downloads.pause()

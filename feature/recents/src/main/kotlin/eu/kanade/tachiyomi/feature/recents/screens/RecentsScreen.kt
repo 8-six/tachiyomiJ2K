@@ -161,6 +161,7 @@ private fun feedMode(
 ): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    RecentsShownEffect(viewModel.visibility)
     SideEffect { viewModel.onEvent(RecentsEvent.ModeSet(isGrouped)) }
 
     return state.page(isGrouped) to { event -> viewModel.onEvent(event.toRecentsEvent()) }
@@ -173,6 +174,8 @@ private fun historyMode(
 ): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    RecentsShownEffect(viewModel.visibility)
+
     return state.page() to { event -> viewModel.onEvent(event.toHistoryEvent()) }
 }
 
@@ -182,6 +185,8 @@ private fun updatesMode(
     viewModel: UpdatesViewModel = viewModel { graph.updatesViewModel },
 ): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    RecentsShownEffect(viewModel.visibility)
 
     return state.page() to { event -> viewModel.onEvent(event.toUpdatesEvent()) }
 }

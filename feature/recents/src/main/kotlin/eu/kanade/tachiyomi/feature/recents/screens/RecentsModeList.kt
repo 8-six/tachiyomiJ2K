@@ -73,6 +73,8 @@ private fun FeedList(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    RecentsShownEffect(viewModel.visibility)
+
     RecentsContent(
         state = state,
         onEvent = viewModel::onEvent,
@@ -95,6 +97,8 @@ private fun HistoryModeList(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    RecentsShownEffect(viewModel.visibility)
+
     HistoryContent(
         state = state,
         onEvent = viewModel::onEvent,
@@ -113,6 +117,8 @@ private fun UpdatesModeList(
     viewModel: UpdatesViewModel = viewModel { graph.updatesViewModel },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    RecentsShownEffect(viewModel.visibility)
 
     UpdatesContent(
         state = state,

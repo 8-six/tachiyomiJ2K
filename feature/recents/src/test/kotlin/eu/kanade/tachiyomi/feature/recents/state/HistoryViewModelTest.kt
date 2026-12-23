@@ -61,6 +61,28 @@ class HistoryViewModelTest {
         }
 
     @Test
+    fun `nothing is read while no screen shows the history, and it catches up when one does`() =
+        withHistory { fixture ->
+            advanceUntilIdle()
+            fixture.viewModel.visibility.enter()
+            fixture.viewModel.visibility.leave()
+            advanceUntilIdle()
+
+            val blue = fixture.work(path = "/blue", title = "Blue Period")
+
+            fixture.chapter(workId = blue, path = "/b1")
+            fixture.read(workId = blue, path = "/b1", lastRead = NOW - HOUR)
+            advanceUntilIdle()
+
+            assertEquals(emptyList<String>(), fixture.titles())
+
+            fixture.viewModel.visibility.enter()
+            advanceUntilIdle()
+
+            assertEquals(listOf("Blue Period"), fixture.titles())
+        }
+
+    @Test
     fun `the type chip and the search narrow the history`() =
         withHistory { fixture ->
             val blue = fixture.work(path = "/blue", title = "Blue Period")

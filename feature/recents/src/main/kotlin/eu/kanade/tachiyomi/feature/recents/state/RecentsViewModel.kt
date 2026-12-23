@@ -17,12 +17,14 @@ import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -53,18 +55,24 @@ class RecentsViewModel(
     private val resumes = MutableStateFlow(0)
     private val logger: Logger = Logger.getLogger(RecentsViewModel::class.java.name)
 
+    internal val visibility = RecentsVisibility()
+
     val state: StateFlow<RecentsUiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
             val pages =
-                limit.flatMapLatest { pageLimit ->
-                    combine(
-                        flow = recents.historyStream(pageLimit),
-                        flow2 = recents.updatesStream(pageLimit),
-                        flow3 = recents.addedStream(pageLimit),
-                    ) { entries, updates, additions ->
-                        Page(limit = pageLimit, history = entries, updates = updates, additions = additions)
+                shownLimit().flatMapLatest { pageLimit ->
+                    if (pageLimit == null) {
+                        emptyFlow()
+                    } else {
+                        combine(
+                            flow = recents.historyStream(pageLimit),
+                            flow2 = recents.updatesStream(pageLimit),
+                            flow3 = recents.addedStream(pageLimit),
+                        ) { entries, updates, additions ->
+                            Page(limit = pageLimit, history = entries, updates = updates, additions = additions)
+                        }
                     }
                 }
 
@@ -103,6 +111,10 @@ class RecentsViewModel(
                 .collect { buttons -> _state.update { state -> state.copy(downloads = buttons) } }
         }
     }
+
+    // Null while no screen shows the list, which stops its streams.
+    private fun shownLimit(): Flow<Int?> =
+        combine(flow = limit, flow2 = visibility.shown) { pageLimit, isShown -> pageLimit.takeIf { isShown } }
 
     fun onEvent(event: RecentsEvent) {
         when (event) {

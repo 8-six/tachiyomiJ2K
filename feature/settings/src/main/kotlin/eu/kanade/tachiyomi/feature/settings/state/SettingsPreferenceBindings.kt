@@ -14,8 +14,10 @@ import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 
 /** Reads and writes the preferences behind the settings pages, and finds and restores the changed ones. */
 @Suppress("TooManyFunctions") // The bindings and helpers for every settings page live here.
@@ -80,11 +82,15 @@ internal class SettingsPreferenceBindings(
     val keys: Set<String>
         get() = byKey.keys
 
-    /** Fires when any bound preference changes, also from another settings page or another screen. */
+    /**
+     * Once when collected, then whenever a bound preference changes, also from another settings page or another screen.
+     * Each preference replays its value to a new collector, which would read every setting once per preference.
+     */
     fun changes(): Flow<Unit> =
         (byKey.values + linked.values + downloads.watched + backup.watched + browse.watched + reader.watched)
-            .map { preference -> preference.changes().map {} }
+            .map { preference -> preference.changes().drop(1).map {} }
             .merge()
+            .onStart { emit(Unit) }
 
     fun load(): SettingsUiState =
         with(preferences) {

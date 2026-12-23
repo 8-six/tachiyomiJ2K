@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,6 +44,18 @@ class NovelReaderSessionSettingsTest {
     fun tearDown() {
         main.stop()
     }
+
+    @Test
+    fun `the line the reading stops at is saved once the debounce is over`() =
+        withReader { reader ->
+            advanceUntilIdle()
+            reader.viewModel.onEvent(NovelReaderEvent.OffsetShown(offset = 4L))
+            runCurrent()
+            reader.viewModel.onEvent(NovelReaderEvent.OffsetShown(offset = 9L))
+            advanceUntilIdle()
+
+            assertEquals(9L, reader.chapterRow().position)
+        }
 
     @Test
     fun `progress is saved with the percent left of the chapter`() =

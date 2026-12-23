@@ -51,9 +51,26 @@ class ProgressSavePolicyTest {
         )
     }
 
+    @Test
+    fun `a novel's characters wait out the debounce however many have passed`() {
+        val request =
+            ProgressSaveRequest(
+                kind = MediaKind.NOVEL,
+                saved = progressSnapshot(chapterPath = "/c", kind = MediaKind.NOVEL, index = 3L),
+                candidate = progressSnapshot(chapterPath = "/c", kind = MediaKind.NOVEL, index = 400L),
+                elapsedSinceLastSaveMillis = 100L,
+                isAtChapterEnd = false,
+            )
+
+        assertEquals(
+            ProgressSaveDecision.Skip(reason = ProgressSkipReason.BELOW_THRESHOLD),
+            policy.decide(request = request),
+        )
+    }
+
     @ParameterizedTest
-    @EnumSource(MediaKind::class)
-    fun `position delta saves before debounce`(kind: MediaKind) {
+    @EnumSource(value = MediaKind::class, names = ["MANGA"])
+    fun `page delta saves before debounce`(kind: MediaKind) {
         val saved = progressSnapshot(chapterPath = "/c", kind = kind, index = 3L)
         val candidate = progressSnapshot(chapterPath = "/c", kind = kind, index = 8L)
         val request =

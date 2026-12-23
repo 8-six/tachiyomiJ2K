@@ -1,0 +1,47 @@
+package eu.kanade.tachiyomi.ui.navigation
+
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.ui.main.MainDestination
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class TabLongPressTest {
+    private val backStack = NavBackStack<NavKey>(LibraryRoute())
+    private var updates = 0
+
+    @Test
+    fun `recents opens the download queue over its view`() {
+        press(tab = MainDestination.HISTORY, current = MainDestination.LIBRARY)
+
+        assertEquals(listOf(HistoryRoute, DownloadsRoute), backStack.toList())
+        assertEquals(0, updates)
+    }
+
+    @Test
+    fun `browse opens the extensions over it`() {
+        press(tab = MainDestination.BROWSE, current = MainDestination.LIBRARY)
+
+        assertEquals(listOf(BrowseRoute, ExtensionsRoute()), backStack.toList())
+    }
+
+    @Test
+    fun `the library updates and stays where it is`() {
+        press(tab = MainDestination.LIBRARY, current = MainDestination.LIBRARY)
+
+        assertEquals(listOf<NavKey>(LibraryRoute()), backStack.toList())
+        assertEquals(1, updates)
+    }
+
+    private fun press(
+        tab: MainDestination,
+        current: MainDestination,
+    ) {
+        onTabLongPress(
+            tab = tab,
+            backStack = backStack,
+            currentDestination = current,
+            onLibraryUpdate = { updates++ },
+        )
+    }
+}

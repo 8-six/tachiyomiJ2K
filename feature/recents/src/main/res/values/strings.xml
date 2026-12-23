@@ -123,4 +123,6 @@
         <item quantity="one">Irregular, about every %1$d day</item>
         <item quantity="other">Irregular, about every %1$d days</item>
     </plurals>
+    <string name="recents_view_all_updates">View all updates</string>
+    <string name="recents_view_history">View history</string>
 </resources>

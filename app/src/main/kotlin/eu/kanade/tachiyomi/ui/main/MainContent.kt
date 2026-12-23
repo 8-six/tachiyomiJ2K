@@ -40,6 +40,7 @@ fun MainContent(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
+    onTabLongPress: (MainDestination) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val latestContent = rememberUpdatedState(content)
@@ -67,6 +68,7 @@ fun MainContent(
                     onEvent = onEvent,
                     onDestinationSelect = onDestinationSelect,
                     onRecentsSelect = onRecentsSelect,
+                    onLongPress = onTabLongPress,
                     canExpand = isRailExpandable,
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -81,6 +83,7 @@ fun MainContent(
                 onDestinationSelect = { selected ->
                     onDestinationSelect(state.resolveRecents(destination = selected, current = destination))
                 },
+                onTabLongPress = onTabLongPress,
                 content = movableContent,
             )
         } else {
@@ -91,12 +94,14 @@ fun MainContent(
     }
 }
 
+@Suppress("LongParameterList") // The shell's state, events and content.
 @Composable
 private fun MainBottomScaffold(
     state: MainUiState,
     destination: MainDestination?,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onTabLongPress: (MainDestination) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -141,6 +146,7 @@ private fun MainBottomScaffold(
                                 badges = state.badges,
                             ),
                         onDestinationSelect = onDestinationSelect,
+                        onLongPress = onTabLongPress,
                     )
                 }
             }

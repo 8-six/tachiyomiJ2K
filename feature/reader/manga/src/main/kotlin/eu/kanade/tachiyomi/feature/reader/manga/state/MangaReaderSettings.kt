@@ -34,6 +34,10 @@ data class MangaReaderSettings(
     val defaultOrientation: Int = ReaderOrientation.FREE.flagValue,
     val pagerNavigation: Int = 0,
     val webtoonNavigation: Int = 0,
+    /** `reader_navigation_overlay_new_user`: the paged tap zones were never shown. */
+    val isPagerZonesIntroPending: Boolean = false,
+    /** `reader_navigation_overlay_new_user_webtoon`: the long strip tap zones were never shown. */
+    val isStripZonesIntroPending: Boolean = false,
     val pagerInvert: TappingInvertMode = TappingInvertMode.NONE,
     val webtoonInvert: TappingInvertMode = TappingInvertMode.NONE,
     val isVolumeKeysEnabled: Boolean = false,
@@ -161,7 +165,13 @@ data class MangaReaderSettings(
                 flashPageInterval = preferences.flashPageInterval().get(),
                 flashColor = preferences.flashColor().get(),
                 isLongTapEnabled = preferences.readWithLongTap().get(),
-            ).withChapterMoves(preferences).withLandscapeZoom(preferences)
+            ).withChapterMoves(preferences).withLandscapeZoom(preferences).withZonesIntro(preferences)
+
+        private fun MangaReaderSettings.withZonesIntro(preferences: Preferences): MangaReaderSettings =
+            copy(
+                isPagerZonesIntroPending = preferences.showNavigationOverlayNewUser().get(),
+                isStripZonesIntroPending = preferences.showNavigationOverlayNewUserWebtoon().get(),
+            )
 
         // How moving between chapters and tapping the sides of a zoomed page behave.
         private fun MangaReaderSettings.withChapterMoves(preferences: Preferences): MangaReaderSettings =

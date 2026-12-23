@@ -161,4 +161,7 @@
     <string name="incognito_notification_title">Modo anônimo</string>
     <string name="app_update_release_page">Página da versão</string>
     <string name="downloads_in_queue">Downloads na fila</string>
+    <string name="open_download_queue">Abrir a fila de downloads</string>
+    <string name="open_extensions">Abrir extensões</string>
+    <string name="update_library">Atualizar a biblioteca</string>
 </resources>

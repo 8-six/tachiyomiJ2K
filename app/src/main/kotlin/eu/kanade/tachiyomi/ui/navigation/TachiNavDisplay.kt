@@ -112,6 +112,14 @@ fun TachiNavDisplay(
         onEvent = onEvent,
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
+        onTabLongPress = { tab ->
+            onTabLongPress(
+                tab = latestState.resolveRecents(destination = tab, current = currentDestination),
+                backStack = backStack,
+                currentDestination = currentDestination,
+                onLibraryUpdate = { context.updateLibrary(graph.libraryUpdateScheduler) },
+            )
+        },
     ) {
         NavDisplay(
             backStack = backStack,
@@ -132,6 +140,9 @@ fun TachiNavDisplay(
                         libraryReselectEvents = reselectEvents,
                         onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                         onDestinationSelect = handleDestinationSelect,
+                        onRecentsViewJump = { destination ->
+                            selectDestination(backStack, currentDestination, destination)
+                        },
                     )
                 },
         )
@@ -218,6 +229,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsViewJump: (MainDestination) -> Unit,
 ) {
     libraryEntry(
         graph = graph,
@@ -235,7 +247,8 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     recentsEntries(
         graph = graph,
         backStack = backStack,
-        onDestinationSelect = onDestinationSelect,
+        onViewPick = onDestinationSelect,
+        onViewJump = onRecentsViewJump,
     )
     detailEntries(graph = graph, backStack = backStack)
 }

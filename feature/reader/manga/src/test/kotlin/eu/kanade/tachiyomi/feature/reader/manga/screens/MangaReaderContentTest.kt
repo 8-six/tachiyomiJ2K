@@ -107,6 +107,27 @@ class MangaReaderContentTest {
         )
 
     @Test
+    fun `the tap zones are named over the pages and hide at the first touch`() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MangaReaderContent(
+                    state = loaded.copy(isMenuVisible = false, isTapZonesShown = true),
+                    onEvent = { event -> events += event },
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Previous").assertExists()
+        composeRule.onNodeWithText("Next").assertExists()
+        composeRule.onRoot().performTouchInput { click(center) }
+
+        assertTrue(MangaReaderEvent.TapZonesDismissed in events)
+    }
+
+    @Test
     fun chromeShowsTheWorkChapterAndShownPage() {
         var isBackPressed = false
 

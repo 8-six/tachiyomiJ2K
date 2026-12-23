@@ -155,4 +155,7 @@
     <string name="incognito_notification_title">Incognito mode</string>
     <string name="app_update_release_page">Release page</string>
     <string name="downloads_in_queue">Downloads in the queue</string>
+    <string name="open_download_queue">Open the download queue</string>
+    <string name="open_extensions">Open extensions</string>
+    <string name="update_library">Update the library</string>
 </resources>

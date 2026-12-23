@@ -29,6 +29,7 @@ class MangaReaderUiStateTest {
             hasPreviousChapter = true,
             hasNextChapter = true,
             nextTransition = next,
+            tapZonesMode = ReadingMode.RIGHT_TO_LEFT,
         )
 
     @Test

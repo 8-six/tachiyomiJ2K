@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -39,7 +38,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -69,12 +67,14 @@ private val BottomBarLabelMaxFontSize = 12.sp
 
 fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${destination.name.lowercase()}"
 
+@Suppress("LongParameterList") // The tabs, how they look, their two presses and the modifier.
 @Composable
 internal fun MainBottomBar(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
     style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
+    onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
@@ -120,6 +120,7 @@ internal fun MainBottomBar(
                     isSelected = item.isSelected(destination = destination),
                     style = style,
                     onDestinationSelect = onDestinationSelect,
+                    onLongPress = onLongPress,
                 )
             }
         }
@@ -152,6 +153,7 @@ private fun RowScope.BottomBarItem(
     isSelected: Boolean,
     style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
+    onLongPress: (MainDestination) -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationBarItemDefaults.colors()
@@ -161,12 +163,12 @@ private fun RowScope.BottomBarItem(
     val itemModifier =
         Modifier
             .weight(1f)
-            .selectable(
-                selected = isSelected,
+            .navigationItemPress(
+                isSelected = isSelected,
+                longPressLabel = longPressLabel(item.destination),
                 interactionSource = interactionSource,
-                indication = null,
+                onLongPress = { onLongPress(item.destination) },
                 onClick = { onDestinationSelect(item.destination) },
-                role = Role.Tab,
             )
 
     Column(

@@ -7,8 +7,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -48,7 +46,6 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -70,15 +67,18 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
 import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
+import eu.kanade.tachiyomi.feature.reader.manga.components.dismissTapZonesOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.isConfirmKey
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.pageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.stopAutomationOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ChapterListSlot
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
@@ -200,6 +200,8 @@ fun MangaReaderContent(
 
         ReaderFlashOverlay(flash = state.flash)
 
+        ReaderTapZones(state = state)
+
         ReaderChrome(
             state = state,
             isVisible = isChromeVisible,
@@ -252,7 +254,8 @@ private fun ReaderPages(
                 .fillMaxSize()
                 .readerColorOverlay(state.settings)
                 .pageRenderEffect(renderEffect)
-                .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent),
+                .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent)
+                .dismissTapZonesOnTouch(isShown = state.isTapZonesShown, onEvent = onEvent),
     ) {
         CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
             MangaReaderBody(
@@ -437,22 +440,6 @@ private fun MangaReaderBody(
         }
     }
 }
-
-// J2K stops hands-free reading as soon as a finger touches the page, before the touch scrolls or taps.
-private fun Modifier.stopAutomationOnTouch(
-    isRunning: Boolean,
-    onEvent: (MangaReaderEvent) -> Unit,
-): Modifier =
-    if (isRunning) {
-        pointerInput(onEvent) {
-            awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                onEvent(MangaReaderEvent.AutomationStopped)
-            }
-        }
-    } else {
-        this
-    }
 
 @Composable
 @ReadOnlyComposable

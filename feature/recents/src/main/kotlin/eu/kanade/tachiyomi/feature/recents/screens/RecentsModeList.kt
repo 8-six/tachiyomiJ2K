@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
+import eu.kanade.tachiyomi.feature.recents.state.RecentsGroup
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingViewModel
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesViewModel
@@ -23,6 +24,7 @@ internal fun RecentsModeList(
     snackbar: SnackbarHostState,
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
+    onTabJump: (RecentsViewTab) -> Unit,
 ) {
     when (tab) {
         RecentsViewTab.GROUPED, RecentsViewTab.ALL -> {
@@ -31,6 +33,7 @@ internal fun RecentsModeList(
                 snackbar = snackbar,
                 onWorkClick = onWorkClick,
                 onChapterClick = onChapterClick,
+                onTabJump = onTabJump,
             )
         }
 
@@ -58,12 +61,14 @@ internal fun RecentsModeList(
     }
 }
 
+@Suppress("LongParameterList") // The same ways out as the list, plus the footers' jump.
 @Composable
 private fun FeedList(
     graph: RecentsGraph,
     snackbar: SnackbarHostState,
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
+    onTabJump: (RecentsViewTab) -> Unit,
     viewModel: RecentsViewModel = viewModel { graph.recentsViewModel },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -74,6 +79,9 @@ private fun FeedList(
         onWorkClick = onWorkClick,
         onChapterClick = onChapterClick,
         snackbar = snackbar,
+        onViewAll = { group ->
+            onTabJump(if (group == RecentsGroup.NEW_CHAPTERS) RecentsViewTab.UPDATES else RecentsViewTab.HISTORY)
+        },
     )
 }
 

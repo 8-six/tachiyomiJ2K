@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -88,6 +86,7 @@ internal fun MainSideRail(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     onRecentsSelect: () -> Unit,
+    onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     canExpand: Boolean = true,
 ) {
@@ -131,6 +130,7 @@ internal fun MainSideRail(
                                 isExpanded = isExpanded,
                                 isLabelShown = state.navLabels != NAV_LABELS_NEVER,
                                 badges = state.badges,
+                                onLongPress = onLongPress,
                             ),
                         onDestinationSelect = onDestinationSelect,
                         onRecentsSelect = onRecentsSelect,
@@ -173,11 +173,13 @@ private fun SideRailToggle(
 // J2K's `ui_nav_labels` value for no labels; the narrow rail shows the selected label for the other two.
 private const val NAV_LABELS_NEVER = 2
 
+/** What every item of the rail shares. */
 @Immutable
 private data class RailStyle(
     val isExpanded: Boolean,
     val isLabelShown: Boolean,
     val badges: MainBadges,
+    val onLongPress: (MainDestination) -> Unit,
 )
 
 @Composable
@@ -216,7 +218,7 @@ private fun RailItems(
                 RailExpandedItem(
                     destination = view,
                     isSelected = destination == view,
-                    badges = style.badges,
+                    style = style,
                     onClick = { onDestinationSelect(view) },
                 )
             }
@@ -273,7 +275,7 @@ private fun RailDestinationItem(
         RailExpandedItem(
             destination = destination,
             isSelected = isSelected,
-            badges = style.badges,
+            style = style,
             onClick = onClick,
         )
     } else {
@@ -290,7 +292,7 @@ private fun RailDestinationItem(
 private fun RailExpandedItem(
     destination: MainDestination,
     isSelected: Boolean,
-    badges: MainBadges,
+    style: RailStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -302,12 +304,21 @@ private fun RailExpandedItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .selectable(selected = isSelected, onClick = onClick, role = Role.Tab)
-                .testTag(sideNavItemTag(destination))
+                .navigationItemPress(
+                    isSelected = isSelected,
+                    longPressLabel = longPressLabel(destination),
+                    onLongPress = { style.onLongPress(destination) },
+                    onClick = onClick,
+                ).testTag(sideNavItemTag(destination))
                 .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RailIndicator(destination = destination, isSelected = isSelected, badges = badges, contentDescription = null)
+        RailIndicator(
+            destination = destination,
+            isSelected = isSelected,
+            badges = style.badges,
+            contentDescription = null,
+        )
         Text(
             text = stringResource(destination.railLabelRes),
             color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
@@ -337,8 +348,12 @@ private fun RailCollapsedItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .selectable(selected = isSelected, onClick = onClick, role = Role.Tab)
-                .testTag(sideNavItemTag(destination))
+                .navigationItemPress(
+                    isSelected = isSelected,
+                    longPressLabel = longPressLabel(destination),
+                    onLongPress = { style.onLongPress(destination) },
+                    onClick = onClick,
+                ).testTag(sideNavItemTag(destination))
                 .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

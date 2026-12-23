@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
+import eu.kanade.tachiyomi.ui.main.BrowseSheetRequest
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.resolveRecents
@@ -15,6 +16,7 @@ internal fun tabLongPressHandler(
     backStack: NavBackStack<NavKey>,
     currentDestination: MainDestination?,
     state: () -> MainUiState,
+    browseSheet: BrowseSheetRequests,
     onLibraryUpdate: () -> Unit,
 ): (MainDestination) -> Unit =
     { pressed ->
@@ -25,7 +27,7 @@ internal fun tabLongPressHandler(
                 selectDestination(backStack = backStack, currentDestination = currentDestination, destination = tab)
             }
 
-            backStack.add(if (tab.isRecents) DownloadsRoute else ExtensionsRoute())
+            if (tab.isRecents) backStack.add(DownloadsRoute) else browseSheet.ask(BrowseSheetRequest())
         } else {
             onLibraryUpdate()
         }

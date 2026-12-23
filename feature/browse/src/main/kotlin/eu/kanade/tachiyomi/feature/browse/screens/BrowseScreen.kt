@@ -61,6 +61,8 @@ fun BrowseScreen(
     onGlobalSearch: ((String) -> Unit)? = null,
     sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    isSheetRequested: Boolean = false,
+    onSheetRequestHandle: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -75,6 +77,8 @@ fun BrowseScreen(
         onGlobalSearch = onGlobalSearch,
         sheetPage = sheetPage,
         overflowItems = overflowItems,
+        isSheetRequested = isSheetRequested,
+        onSheetRequestHandle = onSheetRequestHandle,
     )
 }
 
@@ -92,6 +96,8 @@ fun BrowseContent(
     onGlobalSearch: ((String) -> Unit)? = null,
     sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    isSheetRequested: Boolean = false,
+    onSheetRequestHandle: () -> Unit = {},
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -116,7 +122,16 @@ fun BrowseContent(
 
     BottomSheetScaffold(
         scaffoldState = sheet,
-        sheetContent = { sheetPage?.let { page -> BrowseSheet(sheetState = sheet.bottomSheetState, page = page) } },
+        sheetContent = {
+            sheetPage?.let { page ->
+                BrowseSheet(
+                    sheetState = sheet.bottomSheetState,
+                    page = page,
+                    isExtensionsRequested = isSheetRequested,
+                    onRequestHandle = onSheetRequestHandle,
+                )
+            }
+        },
         sheetPeekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight,
         sheetDragHandle = null,
         modifier = modifier.testTag(BROWSE_SCREEN_TAG),
@@ -139,20 +154,33 @@ fun BrowseContent(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         // Only the list collapses the title: scrolling inside the sheet leaves it alone.
-        Column(modifier = Modifier.padding(padding).fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection)) {
-            if (state.isShowingContentTypeFilter) {
-                BrowseContentTypeChips(
-                    selected = state.contentType,
-                    onSelect = { type -> onEvent(BrowseEvent.ContentTypeSelected(type)) },
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
+        val list = Modifier.padding(padding).fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection)
 
-            BrowseBody(state = state, actions = actions, modifier = Modifier.weight(1f))
-        }
+        BrowseList(state = state, onEvent = onEvent, actions = actions, modifier = list)
     }
 
     SourceCategoryDialogs(state = state.category, onEvent = { event -> onEvent(BrowseEvent.Category(event)) })
+}
+
+// The content type chips over the source list.
+@Composable
+private fun BrowseList(
+    state: BrowseUiState,
+    onEvent: (BrowseEvent) -> Unit,
+    actions: BrowseListActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        if (state.isShowingContentTypeFilter) {
+            BrowseContentTypeChips(
+                selected = state.contentType,
+                onSelect = { type -> onEvent(BrowseEvent.ContentTypeSelected(type)) },
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
+
+        BrowseBody(state = state, actions = actions, modifier = Modifier.weight(1f))
+    }
 }
 
 @Composable

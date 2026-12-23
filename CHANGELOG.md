@@ -958,6 +958,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Extensions have one list, the Browse sheet's, as in J2K: a long press on Browse, the update
+  notification and repository links open it there, and the separate page is gone. The progress line
+  of a read lies over the list instead of pushing it down.
 - Bottom sheets open with a small title in one style: display options, chapter filter and sort,
   source filter, sort, group and the reader lists.
 - Portuguese: retrying reads "Tentar novamente" and "novamente" everywhere, no longer "de novo".

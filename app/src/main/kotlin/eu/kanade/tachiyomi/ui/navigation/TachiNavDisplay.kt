@@ -44,7 +44,6 @@ import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderDestination
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.source.local.LocalSource
-import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
 import eu.kanade.tachiyomi.ui.main.MainContent
 import eu.kanade.tachiyomi.ui.main.MainDestination
@@ -54,7 +53,6 @@ import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.backDecision
 import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
-import eu.kanade.tachiyomi.ui.main.resolveRecents
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
@@ -91,17 +89,17 @@ fun TachiNavDisplay(
         destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
     val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
+    val browseSheet = rememberBrowseSheetRequests(backStack, destinationRequests) { latestState }
     val handleTabLongPress =
-        tabLongPressHandler(backStack, currentDestination, { latestState }) {
-            context.updateLibrary(graph.libraryUpdateScheduler)
-        }
+        tabLongPressHandler(
+            backStack = backStack,
+            currentDestination = currentDestination,
+            state = { latestState },
+            browseSheet = browseSheet,
+        ) { context.updateLibrary(graph.libraryUpdateScheduler) }
 
     val handleTabTap =
         currentDestination.tabTapHandler(onSelect = handleDestinationSelect, onOpenSheet = handleTabLongPress)
-
-    DestinationRequestsEffect(requests = destinationRequests) { request ->
-        backStack.open(latestState.resolveRecents(request, currentDestination), currentDestination)
-    }
 
     // At a root the shell takes back only while a tab is left to return to, as J2K's callback does;
     // otherwise the system handles it and shows its back to home preview.
@@ -134,6 +132,7 @@ fun TachiNavDisplay(
                         onImportLegacy = onImportLegacy,
                         libraryReloadEvents = libraryReloadEvents,
                         libraryReselectEvents = reselectEvents,
+                        browseSheet = browseSheet,
                         onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                         onDestinationSelect = handleDestinationSelect,
                         onRecentsViewJump = { selectDestination(backStack, currentDestination, it) },
@@ -221,6 +220,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     onImportLegacy: () -> Unit,
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
+    browseSheet: BrowseSheetRequests,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     onRecentsViewJump: (MainDestination) -> Unit,
@@ -237,6 +237,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         onBack = onBack,
         onImportLegacy = onImportLegacy,
+        browseSheet = browseSheet,
     )
     recentsEntries(
         graph = graph,
@@ -317,8 +318,9 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
+    browseSheet: BrowseSheetRequests,
 ) {
-    browseEntries(graph = graph, backStack = backStack)
+    browseEntries(graph = graph, backStack = backStack, sheet = browseSheet)
     downloadsEntries(graph = graph, backStack = backStack)
 
     settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)

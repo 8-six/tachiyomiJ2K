@@ -1,5 +1,9 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
@@ -37,12 +41,14 @@ class ExtensionsUpdateAllLinkTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                ExtensionsScreen(
+                var isAsked by remember { mutableStateOf(true) }
+
+                ExtensionsPane(
                     viewModel = viewModel,
-                    onBack = {},
                     onExtensionClick = {},
-                    onReposClick = {},
-                    isUpdateAllRequested = true,
+                    onSettingsClick = {},
+                    isUpdateAllRequested = isAsked,
+                    onUpdateAllHandle = { isAsked = false },
                 )
             }
         }

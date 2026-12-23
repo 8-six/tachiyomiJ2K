@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -70,6 +71,8 @@ internal fun BrowseSheet(
     sheetState: SheetState,
     page: @Composable (BrowseSheetPage) -> Unit,
     modifier: Modifier = Modifier,
+    isExtensionsRequested: Boolean = false,
+    onRequestHandle: () -> Unit = {},
 ) {
     val pages = BrowseSheetPage.entries
     val pager = rememberPagerState { pages.size }
@@ -87,6 +90,18 @@ internal fun BrowseSheet(
 
                 if (offset < start) isOpened = true
             }
+    }
+
+    val handleRequest by rememberUpdatedState(onRequestHandle)
+
+    // A long press on the tab, a notification or a link opens the sheet at the extensions.
+    LaunchedEffect(isExtensionsRequested) {
+        if (isExtensionsRequested) {
+            isOpened = true
+            pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
+            sheetState.expand()
+            handleRequest()
+        }
     }
 
     BackHandler(enabled = sheetState.currentValue == SheetValue.Expanded) {

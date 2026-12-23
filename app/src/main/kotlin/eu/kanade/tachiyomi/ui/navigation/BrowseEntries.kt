@@ -20,7 +20,6 @@ import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchRowStatus
 import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsPane
-import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ReposPane
 import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
@@ -30,6 +29,7 @@ import eu.kanade.tachiyomi.feature.settings.SettingsSection
 internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    sheet: BrowseSheetRequests,
 ) {
     entry<BrowseRoute> {
         BrowseScreen(
@@ -44,7 +44,11 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.push(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
             onGlobalSearch = { query -> backStack.push(GlobalSearchRoute(query)) },
-            sheetPage = { page -> BrowseSheetContent(page = page, graph = graph, backStack = backStack) },
+            sheetPage = { page ->
+                BrowseSheetContent(page = page, graph = graph, backStack = backStack, sheet = sheet)
+            },
+            isSheetRequested = sheet.isOpenAsked,
+            onSheetRequestHandle = { sheet.isOpenAsked = false },
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
@@ -87,6 +91,7 @@ private fun BrowseSheetContent(
     page: BrowseSheetPage,
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    sheet: BrowseSheetRequests,
 ) {
     when (page) {
         BrowseSheetPage.EXTENSIONS -> {
@@ -95,6 +100,8 @@ private fun BrowseSheetContent(
                 onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
                 onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
                 onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
+                isUpdateAllRequested = sheet.isUpdateAllAsked,
+                onUpdateAllHandle = { sheet.isUpdateAllAsked = false },
             )
         }
 
@@ -118,19 +125,6 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
 ) {
-    entry<ExtensionsRoute> { route ->
-        ExtensionsScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
-            onBack = { backStack.removeLastOrNull() },
-            onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
-            onReposClick = { backStack.push(ReposRoute()) },
-            isUpdateAllRequested = route.isUpdateAllRequested,
-            onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
-            modifier = Modifier.fillMaxSize(),
-            onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
-        )
-    }
-
     entry<ReposRoute> { route ->
         ReposScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },

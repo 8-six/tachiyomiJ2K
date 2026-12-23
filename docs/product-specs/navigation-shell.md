@@ -30,11 +30,10 @@ Rotas prescritas:
 | `MangaReaderRoute(sourceId, path, chapterPath)`                                 | Leitor mangá                               | C (existente ampliado) |
 | `NovelReaderRoute(sourceId, path, chapterPath)`                                 | Leitor novel                               | C (existente ampliado) |
 | `DownloadsRoute`                                                                | Fila/gerenciamento de downloads            | C                      |
-| `BrowseRoute`                                                                   | Lista de fontes/extensões/plugins e locais | D                      |
+| `BrowseRoute`                                                                   | Fontes e locais; extensões na folha        | D                      |
 | `SourceRoute(sourceId)`                                                         | Navegar numa fonte                         | D                      |
 | `GlobalSearchRoute(query?)`                                                     | Busca global                               | D                      |
 | `LocalFoldersRoute`                                                             | Pastas locais via SAF                      | D                      |
-| `ExtensionsRoute`                                                               | Extensões e plugins instalados             | D                      |
 | `ExtensionDetailsRoute(packageName)`                                            | Detalhes/atualização/remoção/confiança     | D                      |
 | `ReposRoute(kind = ReposKind.EXTENSION)`                                        | Repositórios de extensão/plugin            | D                      |
 | `MigrationRoute(sourceId, path)`                                                | Migração por obra (existente ampliada)     | D                      |

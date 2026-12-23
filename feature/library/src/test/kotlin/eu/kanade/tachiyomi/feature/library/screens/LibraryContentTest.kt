@@ -40,6 +40,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -571,6 +572,7 @@ class LibraryContentTest {
     @Test
     fun libraryLoading() {
         show(LibraryUiState())
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS + 1)
         composeRule.onRoot().captureRoboImage()
     }
 

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -134,6 +135,13 @@ class CategoriesContentTest {
         show(CategoriesUiState(), editId = 2L)
 
         composeRule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the novel library's categories are named apart, as in J2K`() {
+        show(loaded.copy(kind = MediaKind.NOVEL))
+
+        composeRule.onNodeWithText("Edit novel categories").assertExists()
     }
 
     @Test

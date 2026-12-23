@@ -76,7 +76,7 @@ internal fun CategoriesContent(
 
     Scaffold(
         modifier = modifier,
-        topBar = { CategoriesTopBar(onBack = onBack, onSortClick = { isSortDialogShown = true }) },
+        topBar = { CategoriesTopBar(state.kind, onBack) { isSortDialogShown = true } },
         snackbarHost = { SnackbarHost(hostState = host) },
     ) { padding ->
         if (state.isLoading) {
@@ -163,11 +163,22 @@ private fun CategoryEditHost(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CategoriesTopBar(
+    kind: MediaKind,
     onBack: () -> Unit,
     onSortClick: () -> Unit,
 ) {
     TopAppBar(
-        title = { Text(text = stringResource(R.string.library_edit_categories)) },
+        // J2K names the novel library's categories apart.
+        title = {
+            val title =
+                if (kind == MediaKind.NOVEL) {
+                    R.string.library_edit_novel_categories
+                } else {
+                    R.string.library_edit_categories
+                }
+
+            Text(text = stringResource(title))
+        },
         navigationIcon = {
             IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                 Icon(

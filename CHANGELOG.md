@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: the categories screen of the novel library says so in its title, as in J2K.
 - Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
   to learn what is typed.
 - Library: J2K's two swipes are back. With one category shown, a sideways swipe over the list
@@ -28,6 +29,12 @@ All notable changes to Tachi are recorded here. The format follows
   on, chapter transition, vertical seekbar, page animation, pan, double page zoom and cutout rows
   again; they could only be changed in the app's settings. The sheet has J2K's General, viewer and
   Filter tabs.
+- Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
+  to learn what is typed.
+- Novel reader: the settings sheet has J2K's button to the reader settings.
+- Library: while picking entries, a tap on a category's title picks the whole category, as in J2K.
+- Library: a long press or left swipe on a category header opens that category's dialog, as in J2K,
+  instead of the whole category list.
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
   Recents while downloads wait in the queue.
 - Novel reader: a tap on the title opens the work's details, as in J2K.

@@ -1040,6 +1040,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Categories: subcategories are listed right after their parent everywhere, the selector names the
+  parent and the category dialogs indent. Dragging moves a category with its subcategories.
+- Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
+- Details: a running download no longer rebuilds the whole chapter list at each step of its
+  progress.
 - Novel reader: scrolling no longer redraws the whole reader at every line.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.
@@ -1048,8 +1053,6 @@ All notable changes to Tachi are recorded here. The format follows
   suggestions are searched afterwards.
 - Reduce motion: the details top bar and the library search hint no longer animate.
 - Back on a tab with nowhere left to return to shows the system's back to home preview.
-- Categories: subcategories are listed right after their parent everywhere, the selector names the
-  parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
   as in J2K there is no dimming.
 - Readers: a right to left system language turned pages the opposite way, mirrored the tap zones'

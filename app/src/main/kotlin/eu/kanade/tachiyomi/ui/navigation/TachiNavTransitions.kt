@@ -24,6 +24,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.ui.main.bottomBarSpace
 
 @Composable
 internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorator<NavKey>> {
@@ -60,7 +61,7 @@ private fun PageMotionLayer(
 
     Box(
         modifier =
-            Modifier.fillMaxSize().graphicsLayer {
+            Modifier.fillMaxSize().bottomBarSpace().graphicsLayer {
                 compositingStrategy = CompositingStrategy.ModulateAlpha
 
                 if (away != 0f) {

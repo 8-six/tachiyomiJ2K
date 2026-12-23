@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.main
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -118,10 +120,13 @@ class MainContentScreenshotTest {
                         onEvent = {},
                         onDestinationSelect = {},
                     ) {
-                        PlaceholderScaffold(
-                            titleRes = R.string.library,
-                            messageRes = R.string.recents_placeholder,
-                        )
+                        // As a page of the display, which leaves the bar's room itself.
+                        Box(modifier = Modifier.bottomBarSpace()) {
+                            PlaceholderScaffold(
+                                titleRes = R.string.library,
+                                messageRes = R.string.recents_placeholder,
+                            )
+                        }
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.main
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -235,6 +236,31 @@ class MainContentTest {
     }
 
     @Test
+    fun `the bottom bar leaving or returning resizes no page`() {
+        var destination by mutableStateOf<MainDestination?>(MainDestination.LIBRARY)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(state = MainUiState(), destination = destination, onEvent = {}, onDestinationSelect = {}) {
+                    Box(modifier = Modifier.fillMaxSize().bottomBarSpace().testTag(TAB_PAGE_TAG))
+
+                    if (destination == null) {
+                        Box(modifier = Modifier.fillMaxSize().bottomBarSpace().testTag(FULL_PAGE_TAG))
+                    }
+                }
+            }
+        }
+
+        val tabHeight = heightOf(TAB_PAGE_TAG)
+
+        destination = null
+        composeRule.waitForIdle()
+
+        assertEquals(tabHeight, heightOf(TAB_PAGE_TAG))
+        assertTrue(heightOf(FULL_PAGE_TAG) > tabHeight)
+    }
+
+    @Test
     fun `routes without a shell destination show no bottom bar`() {
         show(
             MainUiState(
@@ -247,6 +273,13 @@ class MainContentTest {
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertDoesNotExist()
     }
+
+    private fun heightOf(tag: String): Int =
+        composeRule
+            .onNodeWithTag(tag)
+            .fetchSemanticsNode()
+            .size
+            .height
 
     private fun assertTextFits(label: String) {
         val layouts = mutableListOf<TextLayoutResult>()
@@ -315,7 +348,7 @@ class MainContentTest {
 
     @Composable
     private fun ScrollableList() {
-        LazyColumn(modifier = Modifier.fillMaxSize().testTag(LIST_TAG)) {
+        LazyColumn(modifier = Modifier.fillMaxSize().bottomBarSpace().testTag(LIST_TAG)) {
             items((0 until 100).toList()) { index ->
                 Text(text = "Item $index", modifier = Modifier.testTag("item_$index"))
             }
@@ -324,5 +357,7 @@ class MainContentTest {
 
     private companion object {
         const val LIST_TAG = "scrollable_list"
+        const val TAB_PAGE_TAG = "tab_page"
+        const val FULL_PAGE_TAG = "full_page"
     }
 }

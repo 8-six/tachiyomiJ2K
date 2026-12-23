@@ -5,12 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -126,6 +125,9 @@ private fun MainBottomScaffold(
 
     val isReduced = LocalReduceMotion.current
 
+    // The bar's height as of the last tab page, which pages leaving for a screen without it still use.
+    val barHeight = remember { mutableStateOf(0.dp) }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(left = 0, top = 0, right = 0, bottom = 0),
@@ -147,12 +149,13 @@ private fun MainBottomScaffold(
             }
         },
     ) { padding ->
+        if (bottomBarDestination != null) barHeight.value = padding.calculateBottomPadding()
+
+        // Each page leaves the room itself (`bottomBarSpace`), so the bar coming or going resizes none of them.
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
                     .then(
                         if (bottomBarDestination != null) {
                             Modifier.nestedScroll(scrollConnection)
@@ -161,7 +164,9 @@ private fun MainBottomScaffold(
                         },
                     ),
         ) {
-            content()
+            val space = BottomBarSpace(isPageWithBar = bottomBarDestination != null, height = barHeight.value)
+
+            CompositionLocalProvider(LocalBottomBarSpace provides space) { content() }
         }
     }
 }

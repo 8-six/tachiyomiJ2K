@@ -18,6 +18,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar moves.
 - Reduce motion: the details top bar and the library search hint no longer animate.
 - Back on a tab with nowhere left to return to shows the system's back to home preview.
 - Extensions: an extension installed on the system can be uninstalled again; the button did nothing.

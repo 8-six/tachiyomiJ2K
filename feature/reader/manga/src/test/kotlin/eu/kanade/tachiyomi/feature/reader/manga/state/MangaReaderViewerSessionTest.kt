@@ -297,6 +297,23 @@ class MangaReaderViewerSessionTest {
         }
 
     @Test
+    fun `a transition marks the chapter ahead only when its download state differs`() =
+        session(
+            chapters =
+                listOf(
+                    Seed(path = "/c1", title = "Chapter 1", number = 1.0),
+                    Seed(path = "/c2", title = "Chapter 2", number = 2.0),
+                    Seed(path = "/c3", title = "Chapter 3", number = 3.0),
+                ),
+        ) { fixture ->
+            val downloads = RecordingReaderDownloads().apply { saved = setOf("/c2", "/c3") }
+            val state = fixture.open("/c2", downloads = downloads).state.value
+
+            assertEquals(false, state.previousTransition?.isTargetDownloaded)
+            assertEquals(null, state.nextTransition?.isTargetDownloaded)
+        }
+
+    @Test
     fun `a chapter read to its end is reported once for its downloads`() =
         session(
             chapters =

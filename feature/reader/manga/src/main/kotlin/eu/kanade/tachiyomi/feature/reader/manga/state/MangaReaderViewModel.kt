@@ -423,18 +423,30 @@ class MangaReaderViewModel(
         chapterLoad =
             viewModelScope.launch {
                 val result = content.mangaPageNames(key = key, chapterPath = chapter.path)
+                val downloaded = downloadedAround(current)
 
                 if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
-                    onChapterNames(chapter = chapter, current = current, result = result)
+                    onChapterNames(current = current, result = result, downloaded = downloaded)
                 }
             }
     }
 
+    // Which of the chapter and its two neighbours are saved, for the transition pages' marks.
+    private suspend fun downloadedAround(current: ReadingSession): Set<String> {
+        val chapters = listOfNotNull(current.currentChapter, current.previousChapter, current.nextChapter)
+
+        return services.downloads.downloadedChapters(
+            key = key,
+            chapterPaths = chapters.mapTo(mutableSetOf()) { chapter -> chapter.path },
+        )
+    }
+
     private fun onChapterNames(
-        chapter: Chapter,
         current: ReadingSession,
         result: ChapterContentResult<List<String>>,
+        downloaded: Set<String>,
     ) {
+        val chapter = current.currentChapter
         val pages = (result as? ChapterContentResult.Ready)?.content.orEmpty()
         val resumed =
             if (pages.isEmpty()) null else resumePosition(chapter = chapter, kind = kind, contentLength = pages.size)
@@ -463,8 +475,8 @@ class MangaReaderViewModel(
                         page = page,
                         hasPreviousChapter = current.previousChapter != null,
                         hasNextChapter = current.nextChapter != null,
-                        previousTransition = current.transition(side = TransitionSide.PREVIOUS),
-                        nextTransition = current.transition(side = TransitionSide.NEXT),
+                        previousTransition = current.transition(TransitionSide.PREVIOUS, downloaded),
+                        nextTransition = current.transition(TransitionSide.NEXT, downloaded),
                     ),
                 )
                 decodeShownPages()
@@ -526,7 +538,10 @@ class MangaReaderViewModel(
     }
 }
 
-private fun ReadingSession.transition(side: TransitionSide): ChapterTransition {
+private fun ReadingSession.transition(
+    side: TransitionSide,
+    downloaded: Set<String>,
+): ChapterTransition {
     val target = if (side == TransitionSide.NEXT) nextChapter else previousChapter
     val missing =
         when {
@@ -540,5 +555,17 @@ private fun ReadingSession.transition(side: TransitionSide): ChapterTransition {
         fromTitle = currentChapter.title,
         toTitle = target?.title,
         missingChapters = missing,
+        isTargetDownloaded = differingDownload(target = target, downloaded = downloaded),
     )
+}
+
+// J2K marks the chapter ahead only when being saved tells it apart from the one being left.
+private fun ReadingSession.differingDownload(
+    target: Chapter?,
+    downloaded: Set<String>,
+): Boolean? {
+    val isTargetSaved = target != null && target.path in downloaded
+    val isCurrentSaved = currentChapter.path in downloaded
+
+    return if (target == null || isTargetSaved == isCurrentSaved) null else isTargetSaved
 }

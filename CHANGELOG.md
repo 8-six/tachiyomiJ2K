@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: the page between chapters marks a chapter ahead as downloaded or not when that
+  differs from the one being left, as in J2K.
 - Manga reader: the settings sheet has J2K's background colour, page number, fullscreen, keep screen
   on, chapter transition, vertical seekbar, page animation, pan, double page zoom and cutout rows
   again; they could only be changed in the app's settings.

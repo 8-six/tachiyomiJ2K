@@ -7,7 +7,7 @@ import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import kotlinx.serialization.Serializable
 
-/** J2K's filtered library under [title]; the other fields are those of [LibraryScope] in a form the back stack saves. */
+/** J2K's filtered library under [title]; the other fields are [LibraryScope]'s, in a form the back stack saves. */
 @Serializable
 data class FilteredLibraryRoute(
     val title: String,

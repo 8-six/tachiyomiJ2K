@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
@@ -180,6 +181,7 @@ class HistoryContentTest {
     @Test
     fun historyLoading() {
         show(HistoryUiState())
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS + 1)
         composeRule.onRoot().captureRoboImage()
     }
 

@@ -478,7 +478,12 @@ internal fun LibraryBody(
     onGlobalSearch: ((String) -> Unit)? = null,
 ) {
     val hasEntries = state.hasEntries
-    val globalQuery = state.searchQuery.trim().takeIf { query -> query.isNotEmpty() && onGlobalSearch != null }
+    // The field itself, not the state's copy of it: the row must keep up with the typing.
+    val globalQuery =
+        searchField.text
+            .toString()
+            .trim()
+            .takeIf { query -> query.isNotEmpty() && onGlobalSearch != null }
 
     when {
         state.isLoading && !hasEntries -> {

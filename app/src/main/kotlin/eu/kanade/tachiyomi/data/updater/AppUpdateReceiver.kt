@@ -7,6 +7,8 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkManager
 import eu.kanade.tachiyomi.BuildConfig
 
 /** J2K's `AppUpdateBroadcast`: the installer's outcome, and the "updated" notice once the new build runs. */
@@ -17,8 +19,25 @@ class AppUpdateReceiver : BroadcastReceiver() {
     ) {
         when (intent.action) {
             ACTION_INSTALL_STATUS -> onInstallStatus(context, intent)
+            ACTION_DOWNLOAD -> onDownload(context, intent)
             Intent.ACTION_MY_PACKAGE_REPLACED -> onReplaced(context)
         }
+    }
+
+    private fun onDownload(
+        context: Context,
+        intent: Intent,
+    ) {
+        val update = AppUpdateDownloadWorker.updateOf(intent::getStringExtra) ?: return
+
+        AppUpdateNotifier(context).cancel()
+        WorkManager
+            .getInstance(context)
+            .enqueueUniqueWork(
+                AppUpdateScheduler.DOWNLOAD_WORK,
+                ExistingWorkPolicy.REPLACE,
+                AppUpdateScheduler.downloadRequest(update),
+            )
     }
 
     private fun onInstallStatus(
@@ -70,6 +89,8 @@ class AppUpdateReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_INSTALL_STATUS = "${BuildConfig.APPLICATION_ID}.APP_UPDATE_INSTALL_STATUS"
+
+        const val ACTION_DOWNLOAD = "${BuildConfig.APPLICATION_ID}.APP_UPDATE_DOWNLOAD"
 
         /** J2K's key: set while an update the user started installs, so the new build says it was updated. */
         const val NOTIFY_ON_INSTALL_KEY = "notify_on_install_complete"

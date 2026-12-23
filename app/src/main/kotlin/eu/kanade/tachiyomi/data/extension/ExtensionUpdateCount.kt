@@ -5,10 +5,9 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Keeps J2K's `ext_updates_count`, which the Browse tab shows. */
+/** Keeps J2K's `ext_updates_count`, which the Browse navigation item shows, in step with the extension list. */
 @Inject
 class ExtensionUpdateCount(
     private val catalog: AppExtensionsCatalog,
@@ -17,24 +16,20 @@ class ExtensionUpdateCount(
     private val preferences: Preferences,
 ) {
     suspend fun keep() {
-        val indexRead =
-            combine(manager.available, reader.pluginIndex) { apks, plugins ->
-                apks.isNotEmpty() || plugins.isNotEmpty()
-            }
-
-        keepExtensionUpdateCount(rows = catalog.extensions, indexRead = indexRead, preferences = preferences)
+        combine(
+            flow = catalog.extensions,
+            flow2 = manager.available,
+            flow3 = reader.pluginIndex,
+        ) { extensions, available, plugins ->
+            updateCountOf(extensions = extensions, isRepositoryRead = available.isNotEmpty() || plugins.isNotEmpty())
+        }.collect { count ->
+            if (count != null) preferences.extensionUpdatesCount().set(count)
+        }
     }
 }
 
-// Before a repository was read nothing has an update, which must not clear the count the last read found.
-internal suspend fun keepExtensionUpdateCount(
-    rows: Flow<List<ExtensionInfo>>,
-    indexRead: Flow<Boolean>,
-    preferences: Preferences,
-) {
-    combine(rows, indexRead) { list, read ->
-        if (read) list.count { row -> row.state == ExtensionState.HAS_UPDATE } else null
-    }.collect { count ->
-        if (count != null) preferences.extensionUpdatesCount().set(count)
-    }
-}
+// Before a repository is read nothing is known to be newer, so the stored count stands.
+internal fun updateCountOf(
+    extensions: List<ExtensionInfo>,
+    isRepositoryRead: Boolean,
+): Int? = if (isRepositoryRead) extensions.count { extension -> extension.state == ExtensionState.HAS_UPDATE } else null

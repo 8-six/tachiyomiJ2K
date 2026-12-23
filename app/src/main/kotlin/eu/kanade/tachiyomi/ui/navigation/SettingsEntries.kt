@@ -12,11 +12,14 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.browse.BrowseGraph
+import eu.kanade.tachiyomi.feature.browse.screens.SourceCategorySettingsDialogs
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.duplicates.DuplicatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackerDetailsScreen
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
@@ -32,6 +35,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         val backup by backupViewModel.state.collectAsStateWithLifecycle()
         val advancedViewModel = viewModel { (graph as SettingsGraph).settingsAdvancedViewModel }
         val advanced by advancedViewModel.state.collectAsStateWithLifecycle()
+
+        val categoriesViewModel = viewModel { (graph as BrowseGraph).sourceCategorySettingsViewModel }
+        val searchCategory by categoriesViewModel.activeCategory.collectAsStateWithLifecycle()
 
         SettingsScreen(
             section = route.section,
@@ -72,7 +78,14 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             onClearDatabase = { backStack.add(ClearDatabaseRoute) },
             onDebugInfo = { backStack.add(DebugInfoRoute) },
             otherSearchEntries = { searchedTracking(graph) },
+            sourceCategories =
+                SettingsSourceCategories(
+                    active = searchCategory,
+                    onManage = categoriesViewModel::openManager,
+                    onPick = categoriesViewModel::openPicker,
+                ),
         )
+        SourceCategorySettingsDialogs(viewModel = categoriesViewModel)
     }
 
     clearDatabaseEntry(graph = graph, onBack = onBack)

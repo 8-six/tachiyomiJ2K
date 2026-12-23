@@ -113,6 +113,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
+| D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
+| D-370 | feature:reader:manga | The reader sheet is one list and leaves the tap zones to Settings                            | ui          |
 
 ## core:extension
 
@@ -580,9 +582,9 @@ and no device run.
 - **Evidence**: `DebugSafActivity` on a Samsung SM-A546E, 2026-12-14: write, overwrite, rename, move
   across folders, list and delete passed. Not compared with J2K on a device.
 
-Not wired to a UI: the notification permission prompt and a switch for `automatic_ext_updates`; the
-preference itself is stored and enforced by the scheduler and worker. Metro bindings, the receiver,
-WorkManager, notifications and the notified set are wired.
+The notification permission prompt is D-360; the `automatic_ext_updates` preference is stored and
+enforced by the scheduler and worker. Metro bindings, the receiver, WorkManager, notifications and
+the notified set are wired.
 
 ## core:download
 
@@ -1860,8 +1862,9 @@ WorkManager, notifications and the notified set are wired.
   search at All; `FilterReset` writes the default filter preferences, which triggers
   `PreferencesChanged` and `reloadPreferences` and restores the category persisted in
   `last_used_category`. `last_used_category` default `0` resolves a category with order 0 when it
-  exists and otherwise falls back to All. Effective category sorting, including manual order,
-  controls the chapter badges.
+  exists and otherwise falls back to All; with one category shown, that fallback is the default
+  category, else the first, as J2K, and the shown category is never folded. Effective category
+  sorting, including manual order, controls the chapter badges.
 - **Why**: tab counts and sections must match the active query, and the screen must not remain on a
   category hidden by that query.
 - **Evidence**: `LibraryViewModelLibraryTest` covers filter and search counts, empty-category flag
@@ -2718,9 +2721,9 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: Library settings have Display options and Find duplicates rows, webhooks, and ask for
   notification permission when updates turn on.
-- **Tachi**: those rows are left out (no route yet), manga and novel categories share one list with
-  a "(Novels)" suffix, and no permission prompt is shown.
-- **Risk**: update notifications may be missed if the permission was never granted.
+- **Tachi**: the Display options and Find duplicates rows are left out (no route yet) and manga and
+  novel categories share one list with a "(Novels)" suffix. The permission prompt is D-360.
+- **Risk**: none beyond D-360.
 
 ### D-193 Novel progress keeps flat-text offsets
 
@@ -2856,7 +2859,8 @@ WorkManager, notifications and the notified set are wired.
 ### D-211 WebView menu and data clearing
 
 - **J2K**: the overflow has Share and open in app; clearing data is app-wide in Advanced.
-- **Tachi**: Copy link instead of Share; clearing is per site from the WebView menu.
+- **Tachi**: Copy link instead of Share; clearing is per site from the WebView menu. Open in app is
+  there as in J2K.
 - **Risk**: no global clear yet (block N4b).
 
 ### D-212 Details button label
@@ -3366,10 +3370,10 @@ WorkManager, notifications and the notified set are wired.
   category picker has no way to the category manager once a category exists.
 - **Tachi**: a search limited to one extension shows an "Only ..." chip that clears the limit; an
   `INTENT_SEARCH` with the id of an installed source runs in it; the picker leads to the manager.
-- **Why**: a hidden limit looks like a search that finds little, and the manager would need a
-  settings row to be reached.
+- **Why**: a hidden limit looks like a search that finds little, and the manager should be one tap
+  from the picker. Settings has J2K's two rows as well.
 - **Evidence**: `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `DeepLinksTest`,
-  `SourceCategoryDialogsTest`. Not run on a device.
+  `SourceCategoryDialogsTest`, `SourceCategorySettingsViewModelTest`. Not run on a device.
 - **Risk**: none.
 
 ### D-301 An edit of a local title is kept in the database and copied to its files
@@ -3510,3 +3514,26 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: one surface holds the filters and the actions, with nothing stacked over the drawer.
 - **Evidence**: `LibraryFilterDrawerTest`. Not run on a device.
 - **Risk**: chips carry no group heading, so a reader relies on their labels.
+
+### D-360 The notification permission is asked from the app shell, with a toast on refusal
+
+- **J2K**: `MainActivity.showNotificationPermissionPrompt` is called where a work is added, a
+  library update or download starts, a new app version is found or an automatic job is turned on,
+  and a refusal opens a dialog.
+- **Tachi**: the activity asks once, as soon as the library has a work or a download is pending, and
+  again when the library update or backup interval is turned on. A refusal shows the same text as a
+  toast.
+- **Why**: the screens that start these actions live in feature modules that do not know the
+  activity; watching the data reaches the same moments from one place.
+- **Evidence**: `NotificationPermissionTest`. The system prompt was not seen on a device.
+- **Risk**: with an empty library the prompt waits for the first work, download or interval change.
+
+### D-370 The reader sheet is one list and leaves the tap zones to Settings
+
+- **J2K**: the reader sheet has General, viewer and Filter tabs, with the tap zone layout and its
+  inversion on the viewer tab, and the cutout rows only on a phone that has a cutout.
+- **Tachi**: the same rows are sections of one list. Tap zones and their inversion are chosen in
+  Settings, under Reader. The cutout rows show whenever fullscreen is on.
+- **Why**: the sheet was already one list (D-188, D-190).
+- **Evidence**: `MangaReaderImageSettingsTest`, `DisplaySettingChangeTest`. Not run on a device.
+- **Risk**: a phone without a cutout shows two rows that change nothing.

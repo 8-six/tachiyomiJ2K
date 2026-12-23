@@ -21,7 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -264,17 +267,28 @@ private class LibraryGridItems(
             { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
                 .takeIf { isUpdatable }
 
+        val switcher = model.switcher
+        var isPicking by remember { mutableStateOf(false) }
+
+        val manage = { onEvent(section.manageEvent()) }
+
         LibrarySwipeHeader(
             isEnabled = !model.isSelecting && !model.isScoped,
             onUpdate = onUpdate,
-            onEditCategories = { onEvent(LibraryEvent.EditCategoriesClicked) },
+            onEditCategories = manage,
         ) {
             LibrarySectionHeader(
                 section = section,
                 isItemCountShown = display.isCategoryItemCountShown,
-                onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
+                onToggleCollapse =
+                    if (switcher != null) {
+                        { isPicking = true }
+                    } else {
+                        event?.let { toggle -> { onEvent(toggle) } }
+                    },
+                isPicker = switcher != null,
                 onTitleLongClick =
-                    { onEvent(LibraryEvent.EditCategoriesClicked) }
+                    manage
                         .takeIf { section.key is LibraryGroupKey.Category && !model.isScoped },
                 onSortClick = onSortClick?.let { open -> { open(section) } },
                 onSelectClick =
@@ -291,6 +305,16 @@ private class LibraryGridItems(
                 isUpdating = section.isUpdatedBy(model.runningUpdate),
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (switcher != null) {
+                LibraryCategoryMenu(
+                    switcher = switcher,
+                    isExpanded = isPicking,
+                    isItemCountShown = display.isCategoryItemCountShown,
+                    onPick = { id -> onEvent(LibraryEvent.CategorySelected(id)) },
+                    onDismiss = { isPicking = false },
+                )
+            }
         }
     }
 
@@ -401,3 +425,8 @@ private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
             }
         }
     }
+
+// The default category and the dynamic groups have no dialog of their own.
+private fun LibrarySection.manageEvent(): LibraryEvent =
+    (key as? LibraryGroupKey.Category)?.category?.let { category -> LibraryEvent.EditCategoryClicked(category.id) }
+        ?: LibraryEvent.EditCategoriesClicked

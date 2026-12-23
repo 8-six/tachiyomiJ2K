@@ -38,8 +38,8 @@ class ExtensionStartup(
     private val manager: ExtensionManager,
     private val novelPlugins: NovelPluginManager,
     private val updateSettings: ExtensionUpdateSettings,
-    private val updateCount: ExtensionUpdateCount,
     private val preferences: Preferences,
+    private val updateCount: ExtensionUpdateCount,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     fun start() {
@@ -60,12 +60,13 @@ class ExtensionStartup(
 
         scheduleExtensionUpdateCheck(WorkManager.getInstance(application), updateSettings)
 
-        scope.launch { updateCount.keep() }
         scope.launch {
             reloadExtensions()
             reloadNovelPlugins()
             backfillReaderScripts()
         }
+
+        scope.launch { updateCount.keep() }
     }
 
     // Extension loading and package reads are third-party work: a failure must stay a log line, not crash the app.

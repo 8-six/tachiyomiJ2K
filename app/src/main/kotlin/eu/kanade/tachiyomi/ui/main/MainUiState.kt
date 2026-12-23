@@ -7,13 +7,11 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 @Immutable
 data class MainUiState(
     val startingTab: Int = 0,
-    /** J2K's `recents_view_type`: the view the Recents tab opens. */
-    val recentsDestination: MainDestination = MainDestination.RECENTS_GROUPED,
+    /** The Recents view picked last, which the single Recents item opens. */
+    val recentsView: MainDestination = MainDestination.RECENTS_GROUPED,
     val isBackToStart: Boolean = true,
     val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isNovelAvailable: Boolean? = null,
-    /** J2K's `ext_updates_count`. */
-    val extensionUpdates: Int = 0,
     val isBottomNavAutoHideEnabled: Boolean = true,
     val isBottomNavVisible: Boolean = true,
     /** J2K's `ui_nav_labels`: 0 always, 1 selected only, 2 never. */
@@ -21,6 +19,8 @@ data class MainUiState(
     val sideNavMode: PreferenceValues.SideNavMode = PreferenceValues.SideNavMode.DEFAULT,
     val sideNavIconAlignment: Int = 1,
     val isSideNavExpanded: Boolean = true,
+    val badges: MainBadges = MainBadges(),
+    val isIncognito: Boolean = false,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val theme: MainThemeState = MainThemeState(),
 ) {
@@ -29,17 +29,32 @@ data class MainUiState(
 }
 
 val MainUiState.startDestination: MainDestination
-    get() {
-        val destination = startDestinationFor(startingTab)
+    get() = resolveRecents(destination = startDestinationFor(startingTab), current = null)
 
-        return if (destination == MainDestination.RECENTS_GROUPED) recentsDestination else destination
+/** Recents asked for as a whole: the view on screen, else the one picked last. Other destinations stay as they are. */
+fun MainUiState.resolveRecents(
+    destination: MainDestination,
+    current: MainDestination?,
+): MainDestination =
+    if (destination == MainDestination.RECENTS_GROUPED) {
+        current?.takeIf { shown -> shown.isRecents } ?: recentsView
+    } else {
+        destination
     }
 
+fun MainUiState.resolveRecents(
+    request: MainRequest,
+    current: MainDestination?,
+): MainRequest = request.copy(destination = resolveRecents(destination = request.destination, current = current))
+
 fun MainUiState.backDecision(current: MainDestination): MainBackDecision =
-    if (isBackToStart && current != startDestination) {
-        MainBackDecision.GoTo(startDestination)
-    } else {
-        MainBackDecision.Exit
+    when {
+        // As in J2K, a view opened over the picked one goes back to it first.
+        current.isRecents && current != recentsView -> MainBackDecision.GoTo(recentsView)
+
+        isBackToStart && current != startDestination -> MainBackDecision.GoTo(startDestination)
+
+        else -> MainBackDecision.Exit
     }
 
 fun novelsTabVisible(
@@ -83,7 +98,15 @@ private fun MainUiState.reduceNavigation(event: MainEvent.Navigation): MainUiSta
 private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiState =
     when (event) {
         is MainEvent.RecentsViewPicked -> {
-            if (event.destination.recentsViewType == null) this else copy(recentsDestination = event.destination)
+            copy(recentsView = event.destination)
+        }
+
+        is MainEvent.IncognitoChanged -> {
+            copy(isIncognito = event.isIncognito)
+        }
+
+        is MainEvent.BadgesChanged -> {
+            copy(badges = event.badges)
         }
 
         is MainEvent.StartingTabChanged -> {
@@ -96,10 +119,6 @@ private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiS
 
         is MainEvent.NavLabelsChanged -> {
             copy(navLabels = event.value)
-        }
-
-        is MainEvent.ExtensionUpdatesChanged -> {
-            copy(extensionUpdates = event.count)
         }
 
         is MainEvent.NovelsTabChanged -> {

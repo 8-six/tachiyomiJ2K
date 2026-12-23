@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +29,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +39,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.ui.main.MainBadges
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
 import eu.kanade.tachiyomi.ui.main.MainUiState
@@ -66,15 +67,13 @@ private val RailLabelMinFontSize = 10.sp
 private val RailLabelMaxFontSize = 14.sp
 private val RailCollapsedLabelMinSize = 6.dp
 private val RailCollapsedLabelMaxSize = 12.dp
-private val RailDestinationsAfterRecentsHeader =
+private val RailRecentsViews =
     listOf(
         MainDestination.RECENTS_GROUPED,
         MainDestination.RECENTS_ALL,
         MainDestination.HISTORY,
         MainDestination.UPDATES,
         MainDestination.UPCOMING,
-        MainDestination.BROWSE,
-        MainDestination.SETTINGS,
     )
 
 fun sideNavItemTag(destination: MainDestination): String = "side_nav_${destination.name.lowercase()}"
@@ -86,6 +85,8 @@ internal fun MainSideRail(
     state: MainUiState,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsSelect: () -> Unit,
+    onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     canExpand: Boolean = true,
 ) {
@@ -124,9 +125,15 @@ internal fun MainSideRail(
                     RailItems(
                         destination = destination,
                         isNovelTabVisible = state.isNovelTabVisible,
-                        isLabelShown = state.navLabels != NAV_LABELS_NEVER,
-                        isExpanded = isExpanded,
+                        style =
+                            RailStyle(
+                                isExpanded = isExpanded,
+                                isLabelShown = state.navLabels != NAV_LABELS_NEVER,
+                                badges = state.badges,
+                                onLongPress = onLongPress,
+                            ),
                         onDestinationSelect = onDestinationSelect,
+                        onRecentsSelect = onRecentsSelect,
                     )
                 }
             }
@@ -166,13 +173,22 @@ private fun SideRailToggle(
 // J2K's `ui_nav_labels` value for no labels; the narrow rail shows the selected label for the other two.
 private const val NAV_LABELS_NEVER = 2
 
+/** What every item of the rail shares. */
+@Immutable
+private data class RailStyle(
+    val isExpanded: Boolean,
+    val isLabelShown: Boolean,
+    val badges: MainBadges,
+    val onLongPress: (MainDestination) -> Unit,
+)
+
 @Composable
 private fun RailItems(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
-    isLabelShown: Boolean,
-    isExpanded: Boolean,
+    style: RailStyle,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsSelect: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -181,8 +197,7 @@ private fun RailItems(
         RailDestinationItem(
             destination = MainDestination.LIBRARY,
             selectedDestination = destination,
-            isExpanded = isExpanded,
-            isLabelShown = isLabelShown,
+            style = style,
             onDestinationSelect = onDestinationSelect,
         )
 
@@ -190,20 +205,37 @@ private fun RailItems(
             RailDestinationItem(
                 destination = MainDestination.NOVELS,
                 selectedDestination = destination,
-                isExpanded = isExpanded,
-                isLabelShown = isLabelShown,
+                style = style,
                 onDestinationSelect = onDestinationSelect,
             )
         }
 
-        RailRecentsHeader(isExpanded = isExpanded)
+        // As in J2K, the narrow rail has one Recents item and the expanded one lists its views.
+        if (style.isExpanded) {
+            RailRecentsHeader()
 
-        RailDestinationsAfterRecentsHeader.forEach { item ->
+            RailRecentsViews.forEach { view ->
+                RailExpandedItem(
+                    destination = view,
+                    isSelected = destination == view,
+                    style = style,
+                    onClick = { onDestinationSelect(view) },
+                )
+            }
+        } else {
+            RailCollapsedItem(
+                destination = MainDestination.RECENTS_GROUPED,
+                isSelected = destination.isRecents,
+                style = style,
+                onClick = onRecentsSelect,
+            )
+        }
+
+        listOf(MainDestination.BROWSE, MainDestination.SETTINGS).forEach { item ->
             RailDestinationItem(
                 destination = item,
                 selectedDestination = destination,
-                isExpanded = isExpanded,
-                isLabelShown = isLabelShown,
+                style = style,
                 onDestinationSelect = onDestinationSelect,
             )
         }
@@ -211,28 +243,19 @@ private fun RailItems(
 }
 
 @Composable
-private fun RailRecentsHeader(isExpanded: Boolean) {
+private fun RailRecentsHeader() {
     val spacing = LocalTachiSpacing.current
-    val edge = if (isExpanded) spacing.medium else spacing.extraSmall
 
     Text(
         text = stringResource(R.string.recents),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = if (isExpanded) TextAlign.Start else TextAlign.Center,
-        // In the narrow rail the word shrinks to fit one line instead of breaking letter by letter.
-        maxLines = if (isExpanded) 2 else 1,
+        maxLines = 2,
         overflow = TextOverflow.Clip,
-        autoSize =
-            if (isExpanded) {
-                null
-            } else {
-                railCollapsedAutoSize()
-            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = edge, vertical = spacing.extraSmall)
+                .padding(horizontal = spacing.medium, vertical = spacing.extraSmall)
                 .testTag(SIDE_RAIL_RECENTS_HEADER_TAG)
                 .semantics { heading() },
     )
@@ -242,26 +265,24 @@ private fun RailRecentsHeader(isExpanded: Boolean) {
 private fun RailDestinationItem(
     destination: MainDestination,
     selectedDestination: MainDestination,
-    isExpanded: Boolean,
-    isLabelShown: Boolean,
+    style: RailStyle,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
     val isSelected = selectedDestination == destination
-    val label = stringResource(destination.railLabelRes)
     val onClick = { onDestinationSelect(destination) }
 
-    if (isExpanded) {
+    if (style.isExpanded) {
         RailExpandedItem(
             destination = destination,
             isSelected = isSelected,
-            label = label,
+            style = style,
             onClick = onClick,
         )
     } else {
         RailCollapsedItem(
             destination = destination,
             isSelected = isSelected,
-            isLabelShown = isLabelShown,
+            style = style,
             onClick = onClick,
         )
     }
@@ -271,26 +292,38 @@ private fun RailDestinationItem(
 private fun RailExpandedItem(
     destination: MainDestination,
     isSelected: Boolean,
-    label: String,
+    style: RailStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
+    val press =
+        Modifier.navigationItemPress(
+            isSelected = isSelected,
+            longPressLabel = longPressLabel(destination),
+            onLongPress = { style.onLongPress(destination) },
+            onClick = onClick,
+        )
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .selectable(selected = isSelected, onClick = onClick, role = Role.Tab)
+                .then(press)
                 .testTag(sideNavItemTag(destination))
                 .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RailIndicator(destination = destination, isSelected = isSelected, contentDescription = null)
+        RailIndicator(
+            destination = destination,
+            isSelected = isSelected,
+            badges = style.badges,
+            contentDescription = null,
+        )
         Text(
-            text = label,
+            text = stringResource(destination.railLabelRes),
             color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 2,
@@ -306,31 +339,41 @@ private fun RailExpandedItem(
 private fun RailCollapsedItem(
     destination: MainDestination,
     isSelected: Boolean,
-    isLabelShown: Boolean,
+    style: RailStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
-    val label = stringResource(destination.railLabelRes)
+    val press =
+        Modifier.navigationItemPress(
+            isSelected = isSelected,
+            longPressLabel = longPressLabel(destination),
+            onLongPress = { style.onLongPress(destination) },
+            onClick = onClick,
+        )
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .selectable(selected = isSelected, onClick = onClick, role = Role.Tab)
+                .then(press)
                 .testTag(sideNavItemTag(destination))
                 .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // The one Recents item stands for every view, so it is not named after the Grouped one.
+        val label = stringResource(if (destination.isRecents) R.string.recents else destination.railLabelRes)
+
         RailIndicator(
             destination = destination,
             isSelected = isSelected,
-            contentDescription = if (isSelected && isLabelShown) null else label,
+            badges = style.badges,
+            contentDescription = if (isSelected && style.isLabelShown) null else label,
         )
 
-        if (isSelected && isLabelShown) {
+        if (isSelected && style.isLabelShown) {
             Text(
                 text = label,
                 color = colors.selectedTextColor,
@@ -350,23 +393,32 @@ private fun RailCollapsedItem(
 private fun RailIndicator(
     destination: MainDestination,
     isSelected: Boolean,
+    badges: MainBadges,
     contentDescription: String?,
 ) {
     val colors = NavigationRailItemDefaults.colors()
 
-    Box(
-        modifier =
-            Modifier
-                .size(width = RailIndicatorWidth, height = RailIndicatorHeight)
-                .clip(CircleShape)
-                .background(if (isSelected) colors.selectedIndicatorColor else Color.Transparent),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(railDrawableRes(destination = destination, isSelected = isSelected)),
-            contentDescription = contentDescription,
-            tint = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
-            modifier = Modifier.size(RailIconSize),
+    Box {
+        Box(
+            modifier =
+                Modifier
+                    .size(width = RailIndicatorWidth, height = RailIndicatorHeight)
+                    .clip(CircleShape)
+                    .background(if (isSelected) colors.selectedIndicatorColor else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(railDrawableRes(destination = destination, isSelected = isSelected)),
+                contentDescription = contentDescription,
+                tint = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
+                modifier = Modifier.size(RailIconSize),
+            )
+        }
+
+        MainNavigationBadge(
+            destination = destination,
+            badges = badges,
+            modifier = Modifier.align(Alignment.TopCenter).offset(x = NavigationBadgeOffset),
         )
     }
 }

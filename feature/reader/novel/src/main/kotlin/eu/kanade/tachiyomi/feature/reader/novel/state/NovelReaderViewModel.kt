@@ -200,6 +200,9 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.BookmarkToggled -> toggleBookmark()
 
+            // The position is saved first, as for a chapter change, so the chapter opens where it was.
+            NovelReaderEvent.ReloadRequested -> moveChapter { current -> ReadingSessionResult.Ready(current) }
+
             is NovelReaderToolEvent.ImageExportRequested -> exportImage(event)
 
             is NovelReaderToolEvent -> tools.handle(event)
@@ -224,6 +227,8 @@ class NovelReaderViewModel(
             is NovelReaderEvent.SettingsSheetVisibilityChanged,
             NovelReaderEvent.AutoScrollToggled,
             NovelReaderEvent.AutoScrollStopped,
+            NovelReaderEvent.EntryClicked,
+            NovelReaderEvent.ReaderSettingsClicked,
             is NovelReaderEvent.PageTurnRequested,
             -> Unit
         }

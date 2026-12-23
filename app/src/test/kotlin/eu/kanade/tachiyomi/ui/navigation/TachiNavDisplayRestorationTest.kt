@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.reduce
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -499,6 +500,7 @@ class TachiNavDisplayRestorationTest {
             val viewModel =
                 MainViewModel(
                     preferences = preferences,
+                    navigationBadges = { emptyFlow() },
                     novelAvailability =
                         object : NovelAvailability {
                             override val available = availability

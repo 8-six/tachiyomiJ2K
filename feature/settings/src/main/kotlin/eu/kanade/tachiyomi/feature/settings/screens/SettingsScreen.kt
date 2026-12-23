@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
 /**
@@ -59,6 +60,7 @@ fun SettingsScreen(
     onClearDatabase: () -> Unit = {},
     onDebugInfo: () -> Unit = {},
     otherSearchEntries: @Composable () -> SettingsSearchEntries = { SettingsSearchEntries() },
+    sourceCategories: SettingsSourceCategories = SettingsSourceCategories(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent =
@@ -121,6 +123,7 @@ fun SettingsScreen(
                 onBack = onBack,
                 modifier = modifier,
                 highlightKey = highlightKey,
+                sourceCategories = sourceCategories,
             )
         }
 

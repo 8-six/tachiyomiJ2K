@@ -49,6 +49,7 @@ const val WEBVIEW_PROGRESS_TAG = "webview_progress"
 /**
  * The WebView screen for manual browsing, source log-in and Cloudflare checks. [onSessionCapture], when set, gets the
  * page's web storage as JSON before the screen closes, for a plugin's log-in; cookies stay in the shared store.
+ * [appLinkFor] returns how to open a page's address in an installed extension, or null when none can.
  */
 @Composable
 fun WebViewScreen(
@@ -56,12 +57,16 @@ fun WebViewScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onSessionCapture: ((url: String, json: String) -> Unit)? = null,
+    appLinkFor: (url: String) -> (() -> Unit)? = { null },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val holder = remember { WebViewHolder() }
     val context = LocalContext.current
     val close by rememberUpdatedState(onBack)
     val capture by rememberUpdatedState(onSessionCapture)
+
+    // J2K offers "Open in app" once the user has browsed to a page an extension can open.
+    val openInApp = remember(state.url, state.hasBackHistory) { appLinkFor(state.url).takeIf { state.hasBackHistory } }
 
     BackHandler(enabled = state.hasBackHistory) { holder.goBack() }
 
@@ -93,6 +98,7 @@ fun WebViewScreen(
                     copyLink(context = context, url = state.url)
                     viewModel.onEvent(WebViewEvent.LinkCopied)
                 },
+                onOpenInApp = openInApp,
             ),
         modifier = modifier,
     ) {

@@ -97,7 +97,7 @@ class MainContentTest {
         val selected = mutableListOf<MainDestination>()
 
         show(
-            state = MainUiState(recentsDestination = MainDestination.HISTORY),
+            state = MainUiState(recentsView = MainDestination.HISTORY),
             destination = MainDestination.LIBRARY,
             onDestinationSelect = { selected += it },
         )
@@ -107,13 +107,13 @@ class MainContentTest {
     }
 
     @Test
-    fun `a long press on recents or browse asks for its sheet`() {
+    fun `a long press on a tab is passed on`() {
         val pressed = mutableListOf<MainDestination>()
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 MainContent(
-                    state = MainUiState(recentsDestination = MainDestination.UPDATES),
+                    state = MainUiState(recentsView = MainDestination.UPDATES),
                     destination = MainDestination.LIBRARY,
                     onEvent = {},
                     onDestinationSelect = {},
@@ -125,14 +125,7 @@ class MainContentTest {
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performTouchInput { longClick() }
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performTouchInput { longClick() }
 
-        assertEquals(listOf(MainDestination.UPDATES, MainDestination.BROWSE), pressed)
-    }
-
-    @Test
-    fun `browse shows how many extensions have an update`() {
-        show(state = MainUiState(extensionUpdates = 3), destination = MainDestination.LIBRARY)
-
-        composeRule.onNodeWithText("3", useUnmergedTree = true).assertExists()
+        assertEquals(listOf(MainDestination.RECENTS_GROUPED, MainDestination.BROWSE), pressed)
     }
 
     @Test
@@ -154,7 +147,8 @@ class MainContentTest {
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
 
-        assertEquals(listOf(MainDestination.HISTORY), pressed)
+        // The handler keeps the view in front; the bar only names its tab.
+        assertEquals(listOf(MainDestination.RECENTS_GROUPED), pressed)
         assertTrue(selected.isEmpty())
     }
 

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
+import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 
@@ -21,6 +22,8 @@ internal data class LibraryGridModel(
     val isScoped: Boolean = false,
     /** The library update that runs now, for the headers' refresh buttons. */
     val runningUpdate: LibraryUpdateRequest? = null,
+    /** With one category shown, what its header offers to switch to. */
+    val switcher: LibraryCategorySwitcher? = null,
 ) {
     val isSelecting: Boolean
         get() = selectedKeys.isNotEmpty()

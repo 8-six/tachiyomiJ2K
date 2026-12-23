@@ -143,6 +143,24 @@
     <string name="app_update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
     <string name="download_warning_title">Warning</string>
     <string name="download_queue_size_warning">Large bulk downloads may lead to sources becoming slower or blocking the app.</string>
+    <string name="download_notification_pause">Pause</string>
+    <string name="download_notification_resume">Resume</string>
+    <string name="download_notification_cancel_all">Cancel all</string>
+    <string name="download_paused_title">Paused</string>
+    <string name="download_paused_text">Downloads are paused</string>
+    <string name="library_update_mark_as_read">Mark as read</string>
+    <string name="library_update_view_chapters">View chapters</string>
+    <string name="notifications_recommended">Allowing notifications is recommended to keep your library and app up to date.</string>
+    <string name="incognito_notification_text">Tap to turn incognito mode off</string>
+    <string name="incognito_notification_title">Incognito mode</string>
+    <string name="app_update_release_page">Release page</string>
+    <string name="downloads_in_queue">Downloads in the queue</string>
     <string name="open_download_queue">Open the download queue</string>
     <string name="open_extensions">Open extensions</string>
+    <string name="update_library">Update the library</string>
+    <string name="extension_update_all">Update all</string>
+    <string name="crash_screen_title">Whoops!</string>
+    <string name="crash_screen_description">%s ran into an unexpected error. You can share the crash logs to help track down the issue.</string>
+    <string name="crash_screen_share">Share crash logs</string>
+    <string name="crash_screen_restart">Restart the application</string>
 </resources>

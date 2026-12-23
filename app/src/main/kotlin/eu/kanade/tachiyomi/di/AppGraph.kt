@@ -10,14 +10,20 @@ import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLockSync
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.backup.AppBackupRunner
 import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
+import eu.kanade.tachiyomi.data.library.update.NewChaptersRead
 import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
+import eu.kanade.tachiyomi.data.notification.IncognitoNotification
+import eu.kanade.tachiyomi.data.notification.NotificationPermission
 import eu.kanade.tachiyomi.data.shortcut.AppShortcuts
+import eu.kanade.tachiyomi.data.track.EnhancedAutoTracker
+import eu.kanade.tachiyomi.data.updater.AppUpdateCheck
 import eu.kanade.tachiyomi.data.updater.AppUpdateScheduler
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -28,6 +34,7 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
+import eu.kanade.tachiyomi.feature.settings.state.CrashLogDumper
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
@@ -38,6 +45,7 @@ import eu.kanade.tachiyomi.ui.main.NextChapterRoutes
 import eu.kanade.tachiyomi.ui.security.AppLock
 import eu.kanade.tachiyomi.ui.security.SettingsUnlockPrompt
 import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
+import kotlinx.coroutines.CoroutineScope
 
 @Stable
 @Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
@@ -70,6 +78,8 @@ interface AppGraph {
     val appUpdateScheduler: AppUpdateScheduler
 
     val appUpdateViewModel: AppUpdateViewModel
+
+    val appUpdateCheck: AppUpdateCheck
 
     val extensionRepoClient: ExtensionRepoClient
 
@@ -109,6 +119,21 @@ interface AppGraph {
     val updatesWidgetLoader: UpdatesWidgetLoader
 
     val updatesWidgetLockSync: UpdatesWidgetLockSync
+
+    @ApplicationScope
+    val applicationScope: CoroutineScope
+
+    val newChaptersRead: NewChaptersRead
+
+    val notificationPermission: NotificationPermission
+
+    val incognitoNotification: IncognitoNotification
+
+    val enhancedAutoTracker: EnhancedAutoTracker
+
+    val crashLogDumper: CrashLogDumper
+
+    val preferences: Preferences
 
     @DependencyGraph.Factory
     fun interface Factory {

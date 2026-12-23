@@ -7,6 +7,7 @@
     <string name="webview_more">More options</string>
     <string name="webview_refresh">Refresh</string>
     <string name="webview_open_in_browser">Open in browser</string>
+    <string name="webview_open_in_app">Open in app</string>
     <string name="webview_copy_link">Copy link</string>
     <string name="webview_clear_data">Clear data</string>
     <string name="webview_clear_data_title">Clear site data?</string>

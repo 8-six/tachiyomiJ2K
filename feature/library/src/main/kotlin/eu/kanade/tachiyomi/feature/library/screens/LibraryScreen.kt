@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryGlobalSearchRow
@@ -93,7 +94,7 @@ fun LibraryScreen(
     onEntryClick: (WorkKey) -> Unit,
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onEditCategories: (MediaKind) -> Unit = {},
+    onEditCategories: (kind: MediaKind, categoryId: Long?) -> Unit = { _, _ -> },
     onLibrarySettings: () -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
@@ -118,7 +119,7 @@ fun LibraryScreen(
         onEvent =
             libraryNavigation(
                 viewModel = viewModel,
-                onEditCategories = { onEditCategories(state.selectedKind) },
+                onEditCategories = { id -> onEditCategories(state.selectedKind, id) },
                 onLibrarySettings = onLibrarySettings,
                 onMigrate = onMigrate,
                 onStartReading = onStartReading,
@@ -152,7 +153,8 @@ fun LibraryContent(
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: ((String) -> Unit)? = null,
 ) {
-    var drawer by rememberLibraryDrawerStage(reselectEvents)
+    val drawerBack = remember { LibraryDrawerBackState() }
+    var drawer by rememberLibraryDrawerStage(reselectEvents = reselectEvents, back = drawerBack)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
     var hasOpenedFilters by rememberSaveable { mutableStateOf(false) }
     var isFilterTipOpen by rememberSaveable { mutableStateOf(false) }
@@ -310,6 +312,7 @@ fun LibraryContent(
                     onGlobalSearch = onGlobalSearch,
                 ),
             drawer = drawer,
+            drawerBack = drawerBack,
             isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
             onFilterTipDismiss = {
                 isFilterTipOpen = false
@@ -408,7 +411,7 @@ private fun rememberLibrarySearchField(
 // The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.
 internal fun libraryNavigation(
     viewModel: LibraryViewModel,
-    onEditCategories: () -> Unit,
+    onEditCategories: (categoryId: Long?) -> Unit,
     onLibrarySettings: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     onStartReading: (WorkKey) -> Unit,
@@ -417,7 +420,11 @@ internal fun libraryNavigation(
         if (event is LibraryEvent.NavigationEvent) {
             when (event) {
                 LibraryEvent.EditCategoriesClicked -> {
-                    onEditCategories()
+                    onEditCategories(null)
+                }
+
+                is LibraryEvent.EditCategoryClicked -> {
+                    onEditCategories(event.categoryId)
                 }
 
                 LibraryEvent.LibrarySettingsClicked -> {

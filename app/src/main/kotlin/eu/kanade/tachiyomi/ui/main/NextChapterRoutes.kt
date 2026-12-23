@@ -22,6 +22,18 @@ class NextChapterRoutes(
     private val library: LibraryRepository,
     private val preferences: Preferences,
 ) {
+    /** The reader at [chapterPath], or null when the work is gone. */
+    suspend fun routeTo(
+        entry: EntryRoute,
+        chapterPath: String,
+    ): NavKey? {
+        val work = library.getWork(WorkKey(sourceId = entry.sourceId, path = entry.path))
+
+        return work
+            ?.takeIf { stored -> stored.chapters.any { chapter -> chapter.path == chapterPath } }
+            ?.let { stored -> readerRoute(route = entry, chapterPath = chapterPath, kind = stored.work.kind) }
+    }
+
     suspend fun routeFor(entry: EntryRoute): NavKey? {
         val key = WorkKey(sourceId = entry.sourceId, path = entry.path)
         val work = library.getWork(key)

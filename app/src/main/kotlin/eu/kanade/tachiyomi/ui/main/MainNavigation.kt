@@ -70,21 +70,6 @@ fun routeFor(destination: MainDestination): NavKey =
         MainDestination.SETTINGS -> SettingsRoute()
     }
 
-// J2K's `recents_view_type` values; the upcoming calendar is not one of them.
-private val recentsViews =
-    listOf(
-        MainDestination.RECENTS_GROUPED,
-        MainDestination.RECENTS_ALL,
-        MainDestination.HISTORY,
-        MainDestination.UPDATES,
-    )
-
-val MainDestination.recentsViewType: Int?
-    get() = recentsViews.indexOf(this).takeIf { it >= 0 }
-
-fun recentsDestinationFor(viewType: Int): MainDestination =
-    recentsViews.getOrNull(viewType) ?: MainDestination.RECENTS_GROUPED
-
 fun startDestinationFor(startingTab: Int): MainDestination =
     when (startingTab) {
         0, STARTING_TAB_LIBRARY -> MainDestination.LIBRARY

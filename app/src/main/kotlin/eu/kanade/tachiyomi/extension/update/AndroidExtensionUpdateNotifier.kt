@@ -11,7 +11,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.extension.AvailableExtension
+import eu.kanade.tachiyomi.ui.main.EXTRA_UPDATE_ALL_EXTENSIONS
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.SHORTCUT_EXTENSIONS
 
 class AndroidExtensionUpdateNotifier(
     private val context: Context,
@@ -32,7 +34,8 @@ class AndroidExtensionUpdateNotifier(
                 .setContentTitle(context.getString(R.string.extension_update_notification_title))
                 .setContentText(context.resources.extensionUpdateSummary(updates))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(extensionUpdateNames(updates)))
-                .setContentIntent(openAppIntent())
+                .setContentIntent(openExtensionsIntent(isUpdateAll = false))
+                .addAction(updateAllAction())
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
@@ -56,17 +59,31 @@ class AndroidExtensionUpdateNotifier(
         return isPermissionGranted && manager.areNotificationsEnabled()
     }
 
-    private fun openAppIntent(): PendingIntent {
+    // J2K's tap opens the extensions, and this button updates them all.
+    private fun updateAllAction(): NotificationCompat.Action =
+        NotificationCompat.Action(
+            0,
+            context.getString(R.string.extension_update_all),
+            openExtensionsIntent(isUpdateAll = true),
+        )
+
+    private fun openExtensionsIntent(isUpdateAll: Boolean): PendingIntent {
+        // PendingIntents that differ only in extras are one, so the request code keeps the two apart.
+        val request = if (isUpdateAll) UPDATE_ALL_REQUEST else OPEN_REQUEST
         val intent =
             Intent(context, MainActivity::class.java)
+                .setAction(SHORTCUT_EXTENSIONS)
+                .putExtra(EXTRA_UPDATE_ALL_EXTENSIONS, isUpdateAll)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         return PendingIntent
-            .getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            .getActivity(context, request, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private companion object {
         // One id, so a newer notification replaces the older one instead of stacking.
         const val NOTIFICATION_ID = 4001
+        const val OPEN_REQUEST = 4001
+        const val UPDATE_ALL_REQUEST = 4002
     }
 }

@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 class MainViewModel(
     private val preferences: Preferences,
     novelAvailability: NovelAvailability,
+    navigationBadges: NavigationBadges,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(loadState())
 
@@ -35,6 +36,7 @@ class MainViewModel(
     init {
         observePreferences()
         observeTheme()
+        observe(navigationBadges.changes()) { badges -> onEvent(MainEvent.BadgesChanged(badges)) }
         viewModelScope.launch {
             novelAvailability.available.collect { available ->
                 onEvent(MainEvent.NovelAvailabilityChanged(available))
@@ -43,12 +45,15 @@ class MainViewModel(
     }
 
     fun onEvent(event: MainEvent) {
+        // J2K has no Upcoming view to store, so opening it leaves the picked one.
+        if (event is MainEvent.RecentsViewPicked && event.destination.recentsViewType == null) return
+
         mutableState.update { it.reduce(event) }
 
-        if (event is MainEvent.DestinationShown) {
+        if (event is MainEvent.RecentsViewPicked) {
+            event.destination.recentsViewType?.let(preferences.recentsViewType()::set)
+        } else if (event is MainEvent.DestinationShown) {
             event.destination?.let(::trackStartingTab)
-        } else if (event is MainEvent.RecentsViewPicked) {
-            event.destination.recentsViewType?.let { preferences.recentsViewType().set(it) }
         } else if (event is MainEvent.SideNavExpandedChanged) {
             persistSideNavExpanded(event.isExpanded)
         }
@@ -60,8 +65,7 @@ class MainViewModel(
 
         return MainUiState(
             startingTab = startingTab,
-            extensionUpdates = preferences.extensionUpdatesCount().get(),
-            recentsDestination = recentsDestinationFor(preferences.recentsViewType().get()),
+            recentsView = MainDestination.ofRecentsViewType(preferences.recentsViewType().get()),
             isBackToStart = preferences.backReturnsToStart().get(),
             novelsTab = novelsTab,
             navLabels = preferences.navLabels().get(),
@@ -70,6 +74,7 @@ class MainViewModel(
             sideNavIconAlignment = preferences.sideNavIconAlignment().get(),
             isSideNavExpanded = preferences.sideNavExpanded().get(),
             appLanguage = AppLanguage.fromStored(preferences.appLanguage().get()),
+            isIncognito = preferences.incognitoMode().get(),
             theme = loadTheme(),
         )
     }
@@ -94,7 +99,6 @@ class MainViewModel(
 
     private fun observePreferences() {
         observe(preferences.startingTab().changes()) { onEvent(MainEvent.StartingTabChanged(it)) }
-        observe(preferences.extensionUpdatesCount().changes()) { onEvent(MainEvent.ExtensionUpdatesChanged(it)) }
         observe(preferences.backReturnsToStart().changes()) { onEvent(MainEvent.BackToStartChanged(it)) }
         observe(preferences.novelsTab().changes()) { onEvent(MainEvent.NovelsTabChanged(it)) }
         observe(preferences.navLabels().changes()) { onEvent(MainEvent.NavLabelsChanged(it)) }
@@ -110,6 +114,7 @@ class MainViewModel(
             onEvent(MainEvent.SideNavIconAlignmentChanged(it))
         }
 
+        observe(preferences.incognitoMode().changes()) { onEvent(MainEvent.IncognitoChanged(it)) }
         observe(preferences.sideNavExpanded().changes()) { onEvent(MainEvent.SideNavExpandedChanged(it)) }
         observe(preferences.appLanguage().changes()) {
             onEvent(MainEvent.AppLanguageChanged(AppLanguage.fromStored(it)))

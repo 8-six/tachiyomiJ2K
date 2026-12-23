@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.ViewModel
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.CategoryRepository
@@ -35,11 +36,11 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
-import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
+import eu.kanade.tachiyomi.ui.browse.testSourceCategorySettingsViewModel
 import eu.kanade.tachiyomi.ui.importlegacy.FakeLegacyImport
 import eu.kanade.tachiyomi.ui.importlegacy.FakePreferenceStore
 import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
@@ -53,6 +54,7 @@ import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -423,6 +425,7 @@ class MainScreenTest {
                 "getMainViewModel" -> {
                     MainViewModel(
                         preferences = preferences,
+                        navigationBadges = { emptyFlow() },
                         novelAvailability =
                             object : NovelAvailability {
                                 override val available = novelAvailability
@@ -465,14 +468,19 @@ class MainScreenTest {
                 }
 
                 else -> {
-                    advancedViewModel(method.name) ?: error("Unexpected ${method.name} access")
+                    settingsPageViewModel(method.name) ?: error("Unexpected ${method.name} access")
                 }
             }
         } as AppGraph
     }
 
-    private fun advancedViewModel(name: String): SettingsAdvancedViewModel? =
-        if (name == "getSettingsAdvancedViewModel") idleSettingsAdvancedViewModel(preferences) else null
+    // The view models only a settings page asks for.
+    private fun settingsPageViewModel(name: String): ViewModel? =
+        when (name) {
+            "getSettingsAdvancedViewModel" -> idleSettingsAdvancedViewModel(preferences)
+            "getSourceCategorySettingsViewModel" -> testSourceCategorySettingsViewModel(preferences = preferences)
+            else -> null
+        }
 
     private fun libraryViewModel(): LibraryViewModel =
         LibraryViewModel(

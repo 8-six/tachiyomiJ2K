@@ -682,4 +682,7 @@
     <string name="theme_tokyo">Tóquio</string>
     <string name="theme_yin_yang">Yin Yang</string>
     <string name="theme_lime">Limão</string>
+    <string name="source_categories">Categorias de fontes</string>
+    <string name="source_categories_summary">Agrupe fontes para limitar Navegar ou a pesquisa global a um grupo.</string>
+    <string name="global_search_source_category">Categoria da pesquisa global</string>
 </resources>

@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsMigrationSourcesUndo
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 import eu.kanade.tachiyomi.feature.settings.state.isSkipPreMigrationVisible
@@ -49,6 +50,7 @@ internal fun SettingsBrowsePage(
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
+    sourceCategories: SettingsSourceCategories = SettingsSourceCategories(),
 ) {
     TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
         ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
@@ -59,6 +61,7 @@ internal fun SettingsBrowsePage(
         BrowseToggleRow(toggle = SettingsBrowseToggle.HIDE_IN_LIBRARY, state = state, onEvent = onEvent, marks = marks)
         BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_DUPLICATES, state = state, onEvent = onEvent, marks = marks)
         SearchSection(state = state, onEvent = onEvent, marks = marks)
+        SourceCategoryRows(categories = sourceCategories, marks = marks)
         SearchHistorySection(state = state, onEvent = onEvent, marks = marks)
         MigrationSection(state = state, onEvent = onEvent, marks = marks)
     }
@@ -135,6 +138,21 @@ private fun SearchSection(
             onEvent(SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.ONLY_SEARCH_PINNED, index == 1))
         },
         marks = marks,
+    )
+}
+
+// Under the Global search heading with the sources to search.
+@Composable
+private fun SourceCategoryRows(
+    categories: SettingsSourceCategories,
+    marks: SettingsMarks,
+) {
+    SettingsActionRow(item = SettingsBrowseItems.sourceCategories, onClick = categories.onManage, marks = marks)
+    SettingsActionRow(
+        item = SettingsBrowseItems.globalSearchSourceCategory,
+        onClick = categories.onPick,
+        marks = marks,
+        summary = categories.active.ifBlank { stringResource(R.string.none) },
     )
 }
 

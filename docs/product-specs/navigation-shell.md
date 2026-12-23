@@ -54,9 +54,10 @@ Rotas prescritas:
   com Biblioteca, Novel (condicional), Recentes e Navegar; a barra inferior some ao rolar para baixo
   quando `hide_bottom_nav_on_scroll` estiver ligada e volta ao rolar para cima.
 - **Tablet/paisagem e telas largas:** `NavigationRail`/trilho expansível no lado esquerdo, com os
-  mesmos destinos e itens extras Recentes (Agrupado, Todos, Histórico, Atualizações), Navegar e
-  Configurações. O modo e o alinhamento seguem `side_nav_mode` e `pref_side_nav_icon_alignment` do
-  J2K.
+  mesmos destinos mais Configurações. Recolhido tem um só item Recentes, que abre a última visão
+  escolhida (`recents_view_type`); expandido lista as visões (Agrupado, Todos, Histórico,
+  Atualizações, Próximos). O modo e o alinhamento seguem `side_nav_mode` e
+  `pref_side_nav_icon_alignment` do J2K.
 - **Aba Novel:** `novels_tab` usa os valores do J2K (`PreferenceValues.NOVELS_TAB_*`): 0 =
   automático, 1 = sempre, 2 = nunca. No automático aparece quando existe obra favorita com `kind =
   NOVEL` ou plugin LNReader instalado (checagem `MainActivity.hasNovels()` do J2K); nunca no

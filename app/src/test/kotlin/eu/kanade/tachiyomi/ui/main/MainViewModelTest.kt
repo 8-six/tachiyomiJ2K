@@ -38,6 +38,7 @@ class MainViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private lateinit var preferences: Preferences
     private lateinit var availability: MutableStateFlow<Boolean?>
+    private val badges = MutableStateFlow(MainBadges())
 
     @Before
     fun setUp() {
@@ -177,30 +178,6 @@ class MainViewModelTest {
         }
 
     @Test
-    fun `the recents view picked on the page is what the tab opens next`() =
-        runTest(dispatcher) {
-            preferences.recentsViewType().set(2)
-
-            val viewModel = createViewModel()
-
-            advanceUntilIdle()
-            assertEquals(MainDestination.HISTORY, viewModel.state.value.recentsDestination)
-
-            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPDATES))
-            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsDestination)
-            assertEquals(3, preferences.recentsViewType().get())
-
-            // The upcoming calendar is not a J2K view, and a view only shown, as by a shortcut, is not kept.
-            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPCOMING))
-            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS_ALL))
-            assertEquals(3, preferences.recentsViewType().get())
-
-            preferences.startingTab().set(-2)
-            advanceUntilIdle()
-            assertEquals(MainDestination.UPDATES, viewModel.state.value.startDestination)
-        }
-
-    @Test
     fun `destination shown resets bottom nav visibility and updates the last used starting tab`() =
         runTest(dispatcher) {
             val viewModel = createViewModel()
@@ -333,9 +310,52 @@ class MainViewModelTest {
             assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.theme.nightMode)
         }
 
+    @Test
+    fun `keeps the recents view picked last with the j2k values`() =
+        runTest(dispatcher) {
+            preferences.recentsViewType().set(2)
+
+            val viewModel = createViewModel()
+
+            assertEquals(MainDestination.HISTORY, viewModel.state.value.recentsView)
+
+            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPDATES))
+
+            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsView)
+            assertEquals(3, preferences.recentsViewType().get())
+
+            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPCOMING))
+
+            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsView)
+            assertEquals(3, preferences.recentsViewType().get())
+        }
+
+    @Test
+    fun `follows incognito mode`() =
+        runTest(dispatcher) {
+            val viewModel = createViewModel()
+
+            preferences.incognitoMode().set(true)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isIncognito)
+        }
+
+    @Test
+    fun `follows the marks of the navigation items`() =
+        runTest(dispatcher) {
+            val viewModel = createViewModel()
+
+            badges.value = MainBadges(extensionUpdates = 3, hasDownloadQueue = true)
+            advanceUntilIdle()
+
+            assertEquals(badges.value, viewModel.state.value.badges)
+        }
+
     private fun createViewModel(): MainViewModel =
         MainViewModel(
             preferences = preferences,
+            navigationBadges = { badges },
             novelAvailability =
                 object : NovelAvailability {
                     override val available: Flow<Boolean?> = availability

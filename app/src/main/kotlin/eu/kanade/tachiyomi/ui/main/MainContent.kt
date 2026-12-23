@@ -54,6 +54,11 @@ fun MainContent(
             )
 
         val isRailExpandable = maxWidth >= RailExpandMinWidth
+        val onRecentsSelect = {
+            onDestinationSelect(
+                state.resolveRecents(destination = MainDestination.RECENTS_GROUPED, current = destination),
+            )
+        }
 
         if (isSideNavigation && destination != null) {
             Row(modifier = Modifier.fillMaxSize()) {
@@ -62,6 +67,8 @@ fun MainContent(
                     state = state,
                     onEvent = onEvent,
                     onDestinationSelect = onDestinationSelect,
+                    onRecentsSelect = onRecentsSelect,
+                    onLongPress = onTabLongPress,
                     canExpand = isRailExpandable,
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -73,7 +80,9 @@ fun MainContent(
                 state = state,
                 destination = destination,
                 onEvent = onEvent,
-                onDestinationSelect = onDestinationSelect,
+                onDestinationSelect = { selected ->
+                    onDestinationSelect(state.resolveRecents(destination = selected, current = destination))
+                },
                 onTabLongPress = onTabLongPress,
                 content = movableContent,
             )
@@ -130,10 +139,9 @@ private fun MainBottomScaffold(
                     MainBottomBar(
                         destination = shownDestination,
                         isNovelTabVisible = state.isNovelTabVisible,
-                        style = state.bottomBarStyle,
+                        style = state.bottomBarStyle(),
                         onDestinationSelect = onDestinationSelect,
-                        recentsDestination = state.recentsDestination,
-                        onTabLongPress = onTabLongPress,
+                        onLongPress = onTabLongPress,
                     )
                 }
             }
@@ -158,13 +166,8 @@ private fun MainBottomScaffold(
     }
 }
 
-private val MainUiState.bottomBarStyle: BottomBarStyle
-    get() =
-        BottomBarStyle(
-            navLabels = navLabels,
-            isFloating = theme.isFloatingNavBar,
-            extensionUpdates = extensionUpdates,
-        )
+private fun MainUiState.bottomBarStyle(): BottomBarStyle =
+    BottomBarStyle(navLabels = navLabels, isFloating = theme.isFloatingNavBar, badges = badges)
 
 private fun MainDestination.isBottomBarDestination(): Boolean =
     when (this) {

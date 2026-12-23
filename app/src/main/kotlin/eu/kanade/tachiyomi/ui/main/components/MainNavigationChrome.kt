@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -14,14 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItemColors
@@ -40,9 +38,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,21 +59,23 @@ private val FloatingShadow = 4.dp
 private val BottomBarIndicatorWidth = 64.dp
 private val BottomBarIndicatorHeight = 32.dp
 private val BottomBarIconSize = 24.dp
+
+// From the middle of the pill to the icon's upper corner.
+internal val NavigationBadgeOffset = 14.dp
 private val BottomBarLabelMinFontSize = 10.sp
 private val BottomBarLabelMaxFontSize = 12.sp
 
 fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${destination.name.lowercase()}"
 
-@Suppress("LongParameterList") // The bar's state and its two gestures.
+@Suppress("LongParameterList") // The tabs, how they look, their two presses and the modifier.
 @Composable
 internal fun MainBottomBar(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
     style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
+    onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
-    recentsDestination: MainDestination = MainDestination.RECENTS_GROUPED,
-    onTabLongPress: (MainDestination) -> Unit = {},
 ) {
     val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
 
@@ -120,55 +118,15 @@ internal fun MainBottomBar(
                 BottomBarItem(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
-                    navLabels = style.navLabels,
-                    badge = if (item == BottomDestination.BROWSE) style.extensionUpdates else 0,
-                    onDestinationSelect = { picked ->
-                        // J2K's tap on the tab already shown opens its sheet, over the view in front.
-                        val reopen =
-                            item.longPress(destination, onTabLongPress)?.takeIf {
-                                item.isSelected(destination)
-                            }
-
-                        reopen?.invoke() ?: onDestinationSelect(item.opened(picked, recentsDestination))
-                    },
-                    onLongPress = item.longPress(recentsDestination, onTabLongPress),
+                    style = style,
+                    onDestinationSelect =
+                        item.tap(destination = destination, select = onDestinationSelect, openSheet = onLongPress),
+                    onLongPress = onLongPress,
                 )
             }
         }
     }
 }
-
-// J2K's Recents tab opens the view picked last.
-private fun BottomDestination.opened(
-    picked: MainDestination,
-    recentsDestination: MainDestination,
-): MainDestination = if (this == BottomDestination.RECENTS) recentsDestination else picked
-
-// J2K's long press: Recents opens the download queue and Browse the extensions.
-private fun BottomDestination.longPress(
-    recentsDestination: MainDestination,
-    onTabLongPress: (MainDestination) -> Unit,
-): (() -> Unit)? =
-    when (this) {
-        BottomDestination.RECENTS -> {
-            { onTabLongPress(recentsDestination) }
-        }
-
-        BottomDestination.BROWSE -> {
-            { onTabLongPress(destination) }
-        }
-
-        BottomDestination.LIBRARY, BottomDestination.NOVELS -> {
-            null
-        }
-    }
-
-private fun BottomDestination.longPressLabel(): Int? =
-    when (this) {
-        BottomDestination.RECENTS -> R.string.open_download_queue
-        BottomDestination.BROWSE -> R.string.open_extensions
-        BottomDestination.LIBRARY, BottomDestination.NOVELS -> null
-    }
 
 private fun bottomBarDestinations(isNovelTabVisible: Boolean): List<BottomDestination> =
     buildList {
@@ -182,6 +140,16 @@ private fun bottomBarDestinations(isNovelTabVisible: Boolean): List<BottomDestin
         add(BottomDestination.BROWSE)
     }
 
+// J2K's tap on the Recents or Browse tab already shown opens its sheet.
+private fun BottomDestination.tap(
+    destination: MainDestination,
+    select: (MainDestination) -> Unit,
+    openSheet: (MainDestination) -> Unit,
+): (MainDestination) -> Unit = if (hasSheet && isSelected(destination)) openSheet else select
+
+private val BottomDestination.hasSheet: Boolean
+    get() = this == BottomDestination.RECENTS || this == BottomDestination.BROWSE
+
 private fun BottomDestination.isSelected(destination: MainDestination): Boolean =
     when (this) {
         BottomDestination.LIBRARY -> destination == MainDestination.LIBRARY
@@ -190,15 +158,13 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
         BottomDestination.BROWSE -> destination == MainDestination.BROWSE
     }
 
-@Suppress("LongParameterList") // One tab's look and its two gestures.
 @Composable
 private fun RowScope.BottomBarItem(
     item: BottomDestination,
     isSelected: Boolean,
-    navLabels: Int,
-    badge: Int,
+    style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
-    onLongPress: (() -> Unit)?,
+    onLongPress: (MainDestination) -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationBarItemDefaults.colors()
@@ -208,14 +174,12 @@ private fun RowScope.BottomBarItem(
     val itemModifier =
         Modifier
             .weight(1f)
-            .semantics { selected = isSelected }
-            .combinedClickable(
+            .navigationItemPress(
+                isSelected = isSelected,
+                longPressLabel = longPressLabel(item.destination),
                 interactionSource = interactionSource,
-                indication = null,
-                onLongClickLabel = item.longPressLabel()?.let { label -> stringResource(label) },
-                onLongClick = onLongPress,
+                onLongPress = { onLongPress(item.destination) },
                 onClick = { onDestinationSelect(item.destination) },
-                role = Role.Tab,
             )
 
     Column(
@@ -227,16 +191,21 @@ private fun RowScope.BottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
+        Box {
             BottomBarIcon(
                 item = item,
                 isSelected = isSelected,
                 colors = colors,
                 interactionSource = interactionSource,
             )
+            MainNavigationBadge(
+                destination = item.destination,
+                badges = style.badges,
+                modifier = Modifier.align(Alignment.TopCenter).offset(x = NavigationBadgeOffset),
+            )
         }
 
-        if (showsNavLabel(navLabels = navLabels, isSelected = isSelected)) {
+        if (showsNavLabel(navLabels = style.navLabels, isSelected = isSelected)) {
             BottomBarLabel(
                 item = item,
                 isSelected = isSelected,

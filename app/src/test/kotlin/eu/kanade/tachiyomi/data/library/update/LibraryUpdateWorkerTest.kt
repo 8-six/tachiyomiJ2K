@@ -216,6 +216,7 @@ class LibraryUpdateWorkerTest {
                 runState = runState,
                 networkStatus = networkStatus,
                 widgets = widgets,
+                webhook = unusedWebhook(preferences),
             )
         val factory =
             object : WorkerFactory() {

@@ -80,6 +80,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.WorkTracking
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.browse.testGlobalSearchViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testLocalFoldersViewModel
+import eu.kanade.tachiyomi.ui.browse.testSourceCategorySettingsViewModel
 import eu.kanade.tachiyomi.ui.browse.testSourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourceViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
@@ -509,6 +510,7 @@ private fun browseMember(
 ): Any? =
     when (name) {
         "getBrowseViewModel" -> testBrowseViewModel(browsePreferences(), sources)
+        "getSourceCategorySettingsViewModel" -> testSourceCategorySettingsViewModel(browsePreferences(), sources)
         "getSourcesFilterViewModel" -> testSourcesFilterViewModel(browsePreferences(), sources)
         "getLocalFoldersViewModel" -> testLocalFoldersViewModel(browsePreferences())
         "getSourceSettingsViewModelFactory" -> testSourceSettingsViewModelFactory()

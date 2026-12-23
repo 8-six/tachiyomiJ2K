@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -78,12 +82,28 @@ internal fun NovelReaderSettingsPanel(
         modifier = modifier.testTag(NOVEL_READER_SETTINGS_TAG).padding(bottom = spacing.large),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
+        OpenReaderSettingsRow(onEvent = onEvent)
         ReadingModeSection(settings = settings, onEvent = onEvent)
         ThemeSection(settings = settings, onChange = onChange)
         FontSection(settings = settings, fonts = fonts, onEvent = onEvent)
         SizeSection(settings = settings, onChange = onChange)
         LayoutSection(settings = settings, onChange = onChange)
         NovelDisplaySection(settings = settings, onChange = onChange)
+    }
+}
+
+// J2K's gear at the end of the sheet's top row opens the reader settings.
+@Composable
+private fun OpenReaderSettingsRow(onEvent: (NovelReaderEvent) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TachiIconButton(
+            icon = Icons.Outlined.Settings,
+            contentDescription = stringResource(R.string.novel_reader_more_settings),
+            onClick = {
+                onEvent(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = false))
+                onEvent(NovelReaderEvent.ReaderSettingsClicked)
+            },
+        )
     }
 }
 
@@ -114,6 +134,13 @@ private fun ReadingModeSection(
                 )
             }
         }
+
+        SettingSlider(
+            label = stringResource(R.string.novel_reader_auto_scroll_speed),
+            valueText = settings.autoScrollSpeed.toString(),
+            value = settings.autoScrollSpeed,
+            range = NovelReaderSettings.AutoScrollSpeeds,
+        ) { value -> onEvent(NovelReaderEvent.SettingsChanged(settings.copy(autoScrollSpeed = value))) }
 
         // novel_page_animation only means something in the paged mode, so J2K shows it only there.
         if (settings.readingMode == NovelReadingMode.PAGED) {
@@ -286,5 +313,16 @@ private fun LayoutSection(
                 )
             }
         }
+
+        SwitchRow(
+            label = stringResource(R.string.novel_reader_hyphenation),
+            isChecked = settings.isHyphenated,
+            onCheckedChange = { isChecked -> onChange(settings.copy(isHyphenated = isChecked)) },
+        )
+        SwitchRow(
+            label = stringResource(R.string.novel_reader_bionic),
+            isChecked = settings.isBionic,
+            onCheckedChange = { isChecked -> onChange(settings.copy(isBionic = isChecked)) },
+        )
     }
 }

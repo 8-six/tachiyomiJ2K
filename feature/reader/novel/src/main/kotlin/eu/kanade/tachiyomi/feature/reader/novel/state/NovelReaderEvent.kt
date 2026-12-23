@@ -72,6 +72,15 @@ sealed interface NovelReaderEvent {
     /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */
     data object RetryRequested : NovelReaderEvent
 
+    /** J2K's toolbar "Reload chapter": loads the open chapter again and stays where the reader was. */
+    data object ReloadRequested : NovelReaderEvent
+
+    /** J2K's tap on the toolbar title: the work's details, which the screen opens. */
+    data object EntryClicked : NovelReaderEvent
+
+    /** J2K's button on the settings sheet: the reader settings, which the screen opens. */
+    data object ReaderSettingsClicked : NovelReaderEvent
+
     /** The error's Open in WebView button: the failed load runs again once when the reader is shown again. */
     data object WebViewOpened : NovelReaderWebViewEvent
 

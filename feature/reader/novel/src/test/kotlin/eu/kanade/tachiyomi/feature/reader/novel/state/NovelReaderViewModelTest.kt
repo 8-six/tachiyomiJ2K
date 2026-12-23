@@ -235,6 +235,45 @@ class NovelReaderViewModelTest {
         }
 
     @Test
+    fun `reload loads the open chapter again with its new text`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertNovelWork(database = database)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 1L)
+
+                var calls = 0
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader() {
+                        override suspend fun novelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<NovelChapterContent> {
+                            calls += 1
+
+                            return ChapterContentResult.Ready(NovelChapterContent(text = "Text $calls"))
+                        }
+                    }
+
+                val viewModel =
+                    NovelReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = novelServices(database = database, library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+                viewModel.onEvent(NovelReaderEvent.ReloadRequested)
+                advanceUntilIdle()
+
+                assertEquals("Text 2", viewModel.state.value.text)
+                assertEquals("/c1", viewModel.state.value.currentChapterPath)
+            }
+        }
+
+    @Test
     fun `retry after a timeout loads the chapter again`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

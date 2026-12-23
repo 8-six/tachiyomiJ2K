@@ -100,6 +100,25 @@ class WebViewScreenTest {
     }
 
     @Test
+    fun overflowOffersOpenInAppOnlyWhenAnExtensionCanOpenThePage() {
+        var opens = 0
+
+        show(loaded, actions = actions(onOpenInApp = { opens += 1 }))
+        composeRule.onNodeWithTag(WEBVIEW_MENU_TAG).performClick()
+        composeRule.onNodeWithText("Open in app").performClick()
+
+        assertEquals(1, opens)
+    }
+
+    @Test
+    fun overflowHidesOpenInAppForOtherPages() {
+        show(loaded)
+        composeRule.onNodeWithTag(WEBVIEW_MENU_TAG).performClick()
+
+        composeRule.onNodeWithText("Open in app").assertDoesNotExist()
+    }
+
+    @Test
     fun clearDataAsksBeforeClearing() {
         val events = mutableListOf<WebViewEvent>()
 
@@ -144,12 +163,14 @@ class WebViewScreenTest {
         onGoBack: () -> Unit = {},
         onOpenInBrowser: () -> Unit = {},
         onCopyLink: () -> Unit = {},
+        onOpenInApp: (() -> Unit)? = null,
     ) = WebViewTopBarActions(
         onClose = onClose,
         onGoBack = onGoBack,
         onGoForward = {},
         onOpenInBrowser = onOpenInBrowser,
         onCopyLink = onCopyLink,
+        onOpenInApp = onOpenInApp,
     )
 
     private fun show(

@@ -19,14 +19,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
+import eu.kanade.tachiyomi.ui.main.components.BROWSE_BADGE_TAG
+import eu.kanade.tachiyomi.ui.main.components.RECENTS_BADGE_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_RECENTS_HEADER_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_TOGGLE_TAG
@@ -50,7 +52,8 @@ class MainSideRailTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `side rail replaces the bottom bar and shows every destination`() {
+    @Config(qualifiers = "w1280dp-h800dp-mdpi", fontScale = 0.85f)
+    fun `expanded side rail replaces the bottom bar and shows every destination`() {
         show(
             MainUiState(isNovelAvailable = true),
             destination = MainDestination.BROWSE,
@@ -88,6 +91,7 @@ class MainSideRailTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp-mdpi", fontScale = 0.85f)
     fun `clicking side items emits their destinations`() {
         val selected = mutableListOf<MainDestination>()
 
@@ -168,11 +172,82 @@ class MainSideRailTest {
 
     @Test
     @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
-    fun `a phone in landscape keeps the narrow rail and reaches its last item`() {
+    fun `a phone in landscape shows every item of the narrow rail without scrolling`() {
         show(MainUiState(isNovelAvailable = true, isSideNavExpanded = true))
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(96.dp)
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.SETTINGS)).performScrollTo().assertIsDisplayed()
+        listOf(
+            MainDestination.LIBRARY,
+            MainDestination.NOVELS,
+            MainDestination.RECENTS_GROUPED,
+            MainDestination.BROWSE,
+            MainDestination.SETTINGS,
+        ).forEach { destination ->
+            composeRule
+                .onNodeWithTag(sideNavItemTag(destination))
+                .assertIsDisplayed()
+                .assertHeightIsAtLeast(48.dp)
+        }
+    }
+
+    @Test
+    fun `both navigation bars mark extension updates and a download queue`() {
+        val mode = mutableStateOf(PreferenceValues.SideNavMode.ALWAYS)
+        val badges = mutableStateOf(MainBadges(extensionUpdates = 3, hasDownloadQueue = true))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(sideNavMode = mode.value, badges = badges.value),
+                    destination = MainDestination.LIBRARY,
+                    onEvent = {},
+                    onDestinationSelect = {},
+                ) {}
+            }
+        }
+
+        listOf(PreferenceValues.SideNavMode.ALWAYS, PreferenceValues.SideNavMode.NEVER).forEach { shown ->
+            composeRule.runOnIdle { mode.value = shown }
+            composeRule.onNodeWithTag(testTag = BROWSE_BADGE_TAG, useUnmergedTree = true).assertExists()
+            composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertExists()
+        }
+
+        composeRule.runOnIdle { badges.value = MainBadges() }
+        composeRule.onNodeWithTag(testTag = BROWSE_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the narrow rail has one recents item, lit by every view`() {
+        show(MainUiState(isNovelAvailable = true), destination = MainDestination.HISTORY)
+
+        composeRule.onNodeWithTag(SIDE_RAIL_RECENTS_HEADER_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.HISTORY)).assertDoesNotExist()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithText(string(R.string.recents)).assertExists()
+    }
+
+    @Test
+    fun `the narrow recents item opens the view picked last and keeps the one on screen`() {
+        val selected = mutableListOf<MainDestination>()
+        val destination = mutableStateOf(MainDestination.LIBRARY)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(recentsView = MainDestination.HISTORY),
+                    destination = destination.value,
+                    onEvent = {},
+                    onDestinationSelect = { selected += it },
+                ) {}
+            }
+        }
+
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.runOnIdle { destination.value = MainDestination.UPDATES }
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+
+        assertEquals(listOf(MainDestination.HISTORY, MainDestination.UPDATES), selected)
     }
 
     @Test

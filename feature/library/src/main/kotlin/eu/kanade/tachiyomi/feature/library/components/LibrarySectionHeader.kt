@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -91,6 +92,8 @@ internal fun LibrarySectionHeader(
     isSelected: Boolean = false,
     onUpdateClick: (() -> Unit)? = null,
     isUpdating: Boolean = false,
+    /** The tap opens a category picker, so the row has no folded state to announce. */
+    isPicker: Boolean = false,
 ) {
     val title = librarySectionTitle(section.key, section.title)
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
@@ -99,6 +102,7 @@ internal fun LibrarySectionHeader(
             isCollapsed = section.isCollapsed,
             onToggleCollapse = onToggleCollapse,
             onTitleLongClick = onTitleLongClick,
+            isPicker = isPicker,
         )
 
     Row(
@@ -130,6 +134,7 @@ internal fun LibrarySectionHeader(
             title = title,
             itemCount = section.itemCount.takeIf { isItemCountShown },
             modifier = Modifier.weight(1f),
+            onClick = onSelectClick,
         )
 
         if (onSelectClick != null) {
@@ -151,6 +156,7 @@ private fun Modifier.sectionToggle(
     isCollapsed: Boolean,
     onToggleCollapse: (() -> Unit)?,
     onTitleLongClick: (() -> Unit)?,
+    isPicker: Boolean,
 ): Modifier {
     if (onToggleCollapse == null) return this
 
@@ -158,8 +164,12 @@ private fun Modifier.sectionToggle(
         stringResource(if (isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded)
     val longClickLabel = stringResource(R.string.library_edit_categories)
 
-    return semantics { stateDescription = stateText }
+    val pickLabel = stringResource(R.string.library_categories)
+    val state = if (isPicker) Modifier else Modifier.semantics { stateDescription = stateText }
+
+    return then(state)
         .combinedClickable(
+            onClickLabel = pickLabel.takeIf { isPicker },
             onClick = onToggleCollapse,
             onLongClick = onTitleLongClick,
             onLongClickLabel = longClickLabel.takeIf { onTitleLongClick != null },
@@ -251,9 +261,18 @@ private fun SectionTitle(
     title: String,
     itemCount: Int?,
     modifier: Modifier = Modifier,
+    /** While picking, J2K's title picks the section and the rest of the row still folds it. */
+    onClick: (() -> Unit)? = null,
 ) {
+    val picks =
+        if (onClick == null) {
+            Modifier
+        } else {
+            Modifier.heightIn(min = TachiTokens.TouchTarget).clickable(onClick = onClick).wrapContentHeight()
+        }
+
     Row(
-        modifier = modifier,
+        modifier = modifier.then(picks),
         horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {

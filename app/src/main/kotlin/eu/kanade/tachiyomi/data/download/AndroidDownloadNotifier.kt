@@ -79,6 +79,7 @@ class AndroidDownloadNotifier(
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
+                .addAction(action(DownloadAction.PAUSE, R.string.download_notification_pause))
                 .apply {
                     if (task.progress.totalFiles > 0) {
                         setProgress(task.progress.totalFiles, task.progress.downloadedFiles, false)
@@ -175,6 +176,45 @@ class AndroidDownloadNotifier(
         NotificationManagerCompat.from(context).cancel(PROGRESS_NOTIFICATION_ID)
     }
 
+    override fun showPaused() {
+        val manager = NotificationManagerCompat.from(context)
+
+        if (!isAllowed(manager)) return
+
+        createDownloadChannel(context)
+
+        val notification =
+            NotificationCompat
+                .Builder(context, DOWNLOAD_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_tachi_monochrome_launcher)
+                .setContentTitle(context.getString(R.string.download_paused_title))
+                .setContentText(context.getString(R.string.download_paused_text))
+                .setContentIntent(openAppIntent())
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .addAction(action(DownloadAction.RESUME, R.string.download_notification_resume))
+                .addAction(action(DownloadAction.CANCEL_ALL, R.string.download_notification_cancel_all))
+                .build()
+
+        notify(manager = manager, id = PAUSED_NOTIFICATION_ID, notification = notification)
+    }
+
+    override fun dismissPaused() {
+        NotificationManagerCompat.from(context).cancel(PAUSED_NOTIFICATION_ID)
+    }
+
+    private fun action(
+        action: DownloadAction,
+        label: Int,
+    ): NotificationCompat.Action {
+        val intent = Intent(context, DownloadActionReceiver::class.java).setAction(action.intentAction)
+        val pending =
+            PendingIntent
+                .getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        return NotificationCompat.Action(0, context.getString(label), pending)
+    }
+
     private fun notify(
         manager: NotificationManagerCompat,
         id: Int,
@@ -210,6 +250,7 @@ class AndroidDownloadNotifier(
         const val PROGRESS_NOTIFICATION_ID = 4100
         const val ERROR_NOTIFICATION_ID = 4101
         const val WARNING_NOTIFICATION_ID = 4102
+        const val PAUSED_NOTIFICATION_ID = 4103
 
         fun createDownloadChannel(context: Context) {
             val channel =

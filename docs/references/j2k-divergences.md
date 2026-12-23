@@ -113,6 +113,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
+| D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 
 ## core:extension
 
@@ -580,9 +581,9 @@ and no device run.
 - **Evidence**: `DebugSafActivity` on a Samsung SM-A546E, 2026-12-14: write, overwrite, rename, move
   across folders, list and delete passed. Not compared with J2K on a device.
 
-Not wired to a UI: the notification permission prompt and a switch for `automatic_ext_updates`; the
-preference itself is stored and enforced by the scheduler and worker. Metro bindings, the receiver,
-WorkManager, notifications and the notified set are wired.
+The notification permission prompt is D-360; the `automatic_ext_updates` preference is stored and
+enforced by the scheduler and worker. Metro bindings, the receiver, WorkManager, notifications and
+the notified set are wired.
 
 ## core:download
 
@@ -2718,9 +2719,9 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: Library settings have Display options and Find duplicates rows, webhooks, and ask for
   notification permission when updates turn on.
-- **Tachi**: those rows are left out (no route yet), manga and novel categories share one list with
-  a "(Novels)" suffix, and no permission prompt is shown.
-- **Risk**: update notifications may be missed if the permission was never granted.
+- **Tachi**: the Display options and Find duplicates rows are left out (no route yet) and manga and
+  novel categories share one list with a "(Novels)" suffix. The permission prompt is D-360.
+- **Risk**: none beyond D-360.
 
 ### D-193 Novel progress keeps flat-text offsets
 
@@ -3510,3 +3511,16 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: one surface holds the filters and the actions, with nothing stacked over the drawer.
 - **Evidence**: `LibraryFilterDrawerTest`. Not run on a device.
 - **Risk**: chips carry no group heading, so a reader relies on their labels.
+
+### D-360 The notification permission is asked from the app shell, with a toast on refusal
+
+- **J2K**: `MainActivity.showNotificationPermissionPrompt` is called where a work is added, a
+  library update or download starts, a new app version is found or an automatic job is turned on,
+  and a refusal opens a dialog.
+- **Tachi**: the activity asks once, as soon as the library has a work or a download is pending, and
+  again when the library update or backup interval is turned on. A refusal shows the same text as a
+  toast.
+- **Why**: the screens that start these actions live in feature modules that do not know the
+  activity; watching the data reaches the same moments from one place.
+- **Evidence**: `NotificationPermissionTest`. The system prompt was not seen on a device.
+- **Risk**: with an empty library the prompt waits for the first work, download or interval change.

@@ -70,13 +70,20 @@ class DownloadCoordinator(
             }
         }
 
+    suspend fun awaitRestored() {
+        manager.awaitRestored()
+    }
+
     suspend fun pause() {
         manager.pause()
         scheduler.cancel()
+
+        if (manager.state.value.hasPending()) notifier.showPaused()
     }
 
     suspend fun resume() {
         manager.resume()
+        notifier.dismissPaused()
         scheduleIfPending()
     }
 
@@ -162,7 +169,10 @@ class DownloadCoordinator(
     }
 
     private fun pruneSchedule() {
-        if (!manager.state.value.hasPending()) scheduler.cancel()
+        if (manager.state.value.hasPending()) return
+
+        scheduler.cancel()
+        notifier.dismissPaused()
     }
 
     private companion object {

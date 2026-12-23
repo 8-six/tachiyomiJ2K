@@ -11,8 +11,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.ui.main.ACTION_OPEN_UPDATES
+import eu.kanade.tachiyomi.ui.main.EXTRA_CHAPTER_PATH
+import eu.kanade.tachiyomi.ui.main.EXTRA_DISMISS_NEW_CHAPTERS
+import eu.kanade.tachiyomi.ui.main.EXTRA_ENTRY_PATH
+import eu.kanade.tachiyomi.ui.main.EXTRA_SOURCE_ID
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.SHORTCUT_MANGA
 
 private const val MAX_CHAPTERS = 5
 private const val TITLE_MAX_LENGTH = 45
@@ -88,3 +94,42 @@ internal fun Context.libraryUpdateCancelIntent(): PendingIntent =
         Intent(this, LibraryUpdateCancelReceiver::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+// PendingIntents that differ only in extras are one; the identifier keeps each work's apart.
+private fun Context.entryIntent(
+    update: LibraryUpdateNewChapters,
+    identifier: String,
+): Intent =
+    Intent(this, MainActivity::class.java)
+        .setAction(SHORTCUT_MANGA)
+        .setIdentifier("$identifier/${update.work.key.sourceId}/${update.work.key.path}")
+        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .putExtra(EXTRA_SOURCE_ID, update.work.key.sourceId)
+        .putExtra(EXTRA_ENTRY_PATH, update.work.key.path)
+
+internal fun Context.openNewChapterIntent(update: LibraryUpdateNewChapters): PendingIntent {
+    val intent = entryIntent(update, identifier = "chapter")
+
+    // The paths come in the source's order, newest first, so the last is the first one to read.
+    update.chapterPaths.lastOrNull()?.let { path -> intent.putExtra(EXTRA_CHAPTER_PATH, path) }
+
+    return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+}
+
+internal fun Context.viewChaptersIntent(update: LibraryUpdateNewChapters): PendingIntent {
+    val intent = entryIntent(update, identifier = "details").putExtra(EXTRA_DISMISS_NEW_CHAPTERS, true)
+
+    return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+}
+
+internal fun Context.markNewChaptersReadIntent(update: LibraryUpdateNewChapters): PendingIntent {
+    val intent =
+        Intent(this, NewChaptersReadReceiver::class.java)
+            .setIdentifier("read/${update.work.key.sourceId}/${update.work.key.path}")
+            .putExtra(EXTRA_SOURCE_ID, update.work.key.sourceId)
+            .putExtra(EXTRA_ENTRY_PATH, update.work.key.path)
+            .putExtra(EXTRA_CHAPTER_PATHS, update.chapterPaths.toTypedArray())
+
+    return PendingIntent
+        .getBroadcast(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+}

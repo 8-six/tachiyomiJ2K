@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.ui.main
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
@@ -63,6 +65,24 @@ class DeepLinkRequestsTest {
     fun closeDriver() {
         driver.close()
     }
+
+    @Test
+    fun `a new chapter notification opens that chapter, even with chapter shortcuts off`() =
+        runTest(dispatcher) {
+            seed(chapter("/c2", sourceOrder = 0), chapter("/c1", sourceOrder = 1))
+            preferences.openChapterInShortcuts().set(false)
+
+            val tapped =
+                DeepLinkIntent(action = SHORTCUT_MANGA, sourceId = 7L, entryPath = "/work", chapterPath = "/c2")
+
+            assertEquals(
+                MainRequest(
+                    MainDestination.LIBRARY,
+                    listOf(details, MangaReaderRoute(sourceId = 7L, path = "/work", chapterPath = "/c2")),
+                ),
+                requests.resolve(tapped),
+            )
+        }
 
     @Test
     fun `a series shortcut opens the next unread chapter above the details`() =
@@ -140,6 +160,20 @@ class DeepLinkRequestsTest {
             assertEquals(MainRequest(MainDestination.UPDATES), requests.resolve(DeepLinkIntent(ACTION_OPEN_UPDATES)))
             assertEquals(null, requests.resolve(DeepLinkIntent(SHORTCUT_MANGA_BACK, sourceId = 7L)))
         }
+
+    @Test
+    fun `both repository links name the repository to add`() {
+        val links = listOf("mihon://extension-store", "tachiyomi://add-repo")
+
+        for (link in links) {
+            val address = Uri.parse("$link?url=https%3A%2F%2Fexample.org%2Findex.min.json")
+
+            assertEquals(
+                "https://example.org/index.min.json",
+                Intent(Intent.ACTION_VIEW, address).toDeepLinkIntent().repoUrl,
+            )
+        }
+    }
 
     @Test
     fun `a shortcut intent reads back as the link it was made from`() {

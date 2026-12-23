@@ -9,6 +9,18 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Recents opens on the view picked last (`recents_view_type`), as in J2K. A view opened by a
   shortcut is not kept, and back returns from it to the picked one.
+- Notifications: on Android 13 and later the app never asked for the permission, so none showed. It
+  now asks as J2K does, once there is a library or a download, and again when an automatic update or
+  backup is turned on.
+- Library webhook: the switch and the address were stored but nothing was sent. A library update now
+  posts each work's new chapters, as J2K does, with an embed for Discord.
+- New chapter notifications open the first new chapter and have J2K's "Mark as read" and "View
+  chapters" buttons; all of them opened Updates.
+- Download notifications have Pause again, and a paused queue shows Resume and Cancel all.
+- Incognito mode shows J2K's standing notification, and a tap turns it off.
+- The new version notification has Download and Release page buttons again, and a tap shows the
+  update even after the app was closed.
+- `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only
   in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and
   keep that choice, turning it off forgets the tracker, the filters in use come first, and the open

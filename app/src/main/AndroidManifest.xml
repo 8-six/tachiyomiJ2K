@@ -71,6 +71,16 @@
                     android:host="extension-store"
                     android:scheme="mihon" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="add-repo"
+                    android:scheme="tachiyomi" />
+            </intent-filter>
             <intent-filter android:label="@string/global_search_title">
                 <action android:name="android.intent.action.SEND" />
 
@@ -157,6 +167,18 @@
 
         <receiver
             android:name=".data.backup.RestoreStopReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".data.download.DownloadActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".data.library.update.NewChaptersReadReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".data.notification.IncognitoOffReceiver"
             android:exported="false" />
 
         <!-- The installer's result comes as an explicit intent; the system sends MY_PACKAGE_REPLACED to it too. -->

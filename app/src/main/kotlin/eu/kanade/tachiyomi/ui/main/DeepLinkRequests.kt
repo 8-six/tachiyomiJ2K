@@ -20,7 +20,14 @@ class DeepLinkRequests(
         val request = requestFor(intent) { sourceId -> sources.get(sourceId)?.name }
         val entry = request?.run { routes.singleOrNull() } as? EntryRoute
         val isChapterOpened = intent.action == SHORTCUT_MANGA_BACK && preferences.openChapterInShortcuts().get()
-        val reader = if (isChapterOpened && entry != null) nextChapters.routeFor(entry) else null
+        val chapterPath = intent.chapterPath
+        val reader =
+            when {
+                entry == null -> null
+                chapterPath != null -> nextChapters.routeTo(entry = entry, chapterPath = chapterPath)
+                isChapterOpened -> nextChapters.routeFor(entry)
+                else -> null
+            }
 
         return request?.let { shown -> shown.copy(routes = shown.routes + listOfNotNull(reader)) }
     }

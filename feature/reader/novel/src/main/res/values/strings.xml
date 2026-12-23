@@ -121,4 +121,5 @@
     <string name="novel_reader_bionic">Bionic reading</string>
     <string name="novel_reader_auto_scroll_speed">Auto-scroll speed</string>
     <string name="novel_reader_reload">Reload chapter</string>
+    <string name="novel_reader_open_entry">Open details</string>
 </resources>

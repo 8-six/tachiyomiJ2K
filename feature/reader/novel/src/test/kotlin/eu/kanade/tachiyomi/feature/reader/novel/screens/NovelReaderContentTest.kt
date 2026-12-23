@@ -104,6 +104,16 @@ class NovelReaderContentTest {
     }
 
     @Test
+    fun tappingTheTitleOpensTheDetails() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.copy(isMenuVisible = true), onEvent = { events += it })
+        composeRule.onNodeWithText(loaded.title).performClick()
+
+        assertTrue(NovelReaderEvent.EntryClicked in events)
+    }
+
+    @Test
     fun theSliderSelectsAProgress() {
         val events = mutableListOf<NovelReaderEvent>()
 

@@ -395,8 +395,16 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
+            onOpenEntry = { backStack.openEntryFromReader(key) },
         )
     }
+}
+
+// Back to the details the reader was opened from, or on to them when it was opened from a list.
+internal fun NavBackStack<NavKey>.openEntryFromReader(key: WorkKey) {
+    val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
+
+    if (getOrNull(lastIndex - 1) == entry) removeLastOrNull() else add(entry)
 }
 
 private fun EntryProviderScope<NavKey>.migrationEntry(

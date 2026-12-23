@@ -227,6 +227,7 @@ class NovelReaderViewModel(
             is NovelReaderEvent.SettingsSheetVisibilityChanged,
             NovelReaderEvent.AutoScrollToggled,
             NovelReaderEvent.AutoScrollStopped,
+            NovelReaderEvent.EntryClicked,
             is NovelReaderEvent.PageTurnRequested,
             -> Unit
         }

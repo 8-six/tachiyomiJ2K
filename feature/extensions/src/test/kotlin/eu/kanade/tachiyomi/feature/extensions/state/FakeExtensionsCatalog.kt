@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,9 @@ internal class FakeExtensionsCatalog(
     var isInstallThrowing = false
     var isUninstallFailing = false
     var refreshes = 0
+
+    // While set, reading the repositories waits for it.
+    var refreshGate: CompletableDeferred<Unit>? = null
 
     // Installs of these ids stay at their first step until they are cancelled.
     var stuck: Set<String> = emptySet()
@@ -60,6 +64,7 @@ internal class FakeExtensionsCatalog(
 
     override suspend fun refresh(): Int {
         refreshes++
+        refreshGate?.await()
 
         return failedRepositories
     }

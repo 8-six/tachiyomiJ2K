@@ -10,4 +10,5 @@ data class LibraryCategoryTab(
     val mangaSort: Char? = null,
     val itemCount: Int = 0,
     val isCollapsed: Boolean = false,
+    val parentName: String? = null,
 )

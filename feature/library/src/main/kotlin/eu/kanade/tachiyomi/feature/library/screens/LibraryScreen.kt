@@ -196,6 +196,7 @@ fun LibraryContent(
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
 
     val hopperScroll = libraryHopperScrollBehavior()
+    val hopperSide = hopperGravity(state.display)
     val scroller = rememberLibraryScroller()
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
 
@@ -274,7 +275,7 @@ fun LibraryContent(
             SnackbarHost(moves.host, modifier = Modifier.padding(bottom = drawerHeightDp))
         },
         floatingActionButtonPosition =
-            state.display.hopperPosition(),
+            state.display.copy(hopperGravity = hopperSide).hopperPosition(),
         floatingActionButton = {
             LibraryHopperFab(
                 hopper = hopper,
@@ -294,7 +295,8 @@ fun LibraryContent(
                 modifier =
                     Modifier
                         .offset(y = -drawerHeightDp)
-                        .horizontalSwipe(state.display.moveSelectorAction(onEvent)),
+                        .horizontalSwipe(state.display.moveSelectorAction(shownAt = hopperSide, onEvent = onEvent))
+                        .hopperWiggle(state.display.isHopperTipPending),
             )
         },
     ) { padding ->

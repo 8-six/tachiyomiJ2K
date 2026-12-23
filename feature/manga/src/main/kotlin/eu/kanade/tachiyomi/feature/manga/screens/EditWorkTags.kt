@@ -1,26 +1,34 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 
@@ -32,79 +40,113 @@ internal fun WorkEditFields.withTags(typed: String): WorkEditFields {
 }
 
 /**
- * J2K's tags: each one removable, those the source does not have highlighted, a field that takes several split by
- * commas, and the source tags left out. A tag still being typed is saved too, as J2K does.
+ * J2K's tags in one card: each one removable, those the source does not have highlighted, then the source's own that
+ * were left out, and the field that takes several split by commas. A tag still being typed is saved too, as J2K does.
  */
 @Composable
-internal fun TagsCard(
+internal fun TagsRow(
     form: WorkEditForm,
     source: WorkEditFields,
 ) {
     val tags = form.genres
     val unused = source.genres.filter { genre -> tags.none { it.equals(genre, ignoreCase = true) } }
-    val name = stringResource(R.string.entry_edit_tags)
 
-    EditCard(
-        title = name,
-        actions = {
+    Column(modifier = Modifier.tachiCard().padding(start = 16.dp, end = 4.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LabeledTextField(
+                state = form.tag,
+                label = stringResource(R.string.entry_edit_add_tag),
+                onDone = { form.addTypedTags() },
+                modifier = Modifier.weight(1f).padding(vertical = 6.dp),
+            )
+
             if (tags != source.genres) {
-                ResetButton(name = name, onClick = { form.genres = source.genres })
-            }
-        },
-    ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tags.forEach { tag ->
-                TagChip(
-                    tag = tag,
-                    isCustom = source.genres.none { it.equals(tag, ignoreCase = true) },
-                    onRemove = { form.genres = tags - tag },
+                ResetButton(
+                    name = stringResource(R.string.entry_edit_tags),
+                    onClick = { form.genres = source.genres },
                 )
+            }
+
+            IconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
             }
         }
 
-        CompactTextField(
-            state = form.tag,
-            label = stringResource(R.string.entry_edit_add_tag),
-            trailingIcon = {
-                IconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
-                }
-            },
-            supportingText = { Text(stringResource(R.string.entry_edit_tags_hint)) },
-            keyboardOptions =
-                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            onKeyboardAction = { form.addTypedTags() },
-        )
-
-        if (unused.isNotEmpty()) {
-            Text(text = stringResource(R.string.entry_edit_unused_tags), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                unused.forEach { tag ->
-                    UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag })
-                }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            tags.forEachIndexed { index, tag ->
+                TagChip(
+                    tag = tag,
+                    isCustom = source.genres.none { it.equals(tag, ignoreCase = true) },
+                    place = TagPlace(index = index, lastIndex = tags.lastIndex),
+                    onMove = { to -> form.genres = (tags - tag).toMutableList().apply { add(to, tag) } },
+                    onRemove = { form.genres = tags - tag },
+                )
             }
+
+            unused.forEach { tag -> UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag }) }
         }
     }
 }
 
+// Where a tag sits among the work's, which decides the moves its menu offers.
+private data class TagPlace(
+    val index: Int,
+    val lastIndex: Int,
+)
+
+// A chip is one target that opens its menu: a cross beside the label would take the taps meant for the label.
 @Composable
 private fun TagChip(
     tag: String,
     isCustom: Boolean,
+    place: TagPlace,
+    onMove: (to: Int) -> Unit,
     onRemove: () -> Unit,
 ) {
-    InputChip(
-        selected = isCustom,
-        onClick = onRemove,
-        label = { Text(tag) },
-        trailingIcon = {
-            Icon(
-                Icons.Filled.Close,
-                contentDescription = stringResource(R.string.entry_edit_remove_genre, tag),
-                modifier = Modifier.size(InputChipDefaults.IconSize),
+    var isOpen by remember { mutableStateOf(false) }
+    val move = { to: Int ->
+        isOpen = false
+        onMove(to)
+    }
+
+    Box {
+        InputChip(
+            selected = isCustom,
+            onClick = { isOpen = true },
+            label = { Text(tag) },
+            trailingIcon = {
+                Icon(
+                    Icons.Filled.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(InputChipDefaults.IconSize),
+                )
+            },
+        )
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.entry_edit_tag_first)) },
+                enabled = place.index > 0,
+                onClick = { move(0) },
             )
-        },
-    )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.entry_edit_tag_earlier)) },
+                enabled = place.index > 0,
+                onClick = { move(place.index - 1) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.entry_edit_tag_later)) },
+                enabled = place.index < place.lastIndex,
+                onClick = { move(place.index + 1) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.entry_edit_remove_genre, tag)) },
+                onClick = {
+                    isOpen = false
+                    onRemove()
+                },
+            )
+        }
+    }
 }
 
 @Composable

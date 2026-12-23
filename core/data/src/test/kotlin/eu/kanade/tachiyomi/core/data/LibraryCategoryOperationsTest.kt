@@ -271,4 +271,34 @@ class LibraryCategoryOperationsTest {
                 assertEquals(12L, child.update_interval)
             }
         }
+
+    @Test
+    fun `a deleted parent leaves its subcategory at the top level until it is restored`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val editor = LibraryEditingRepository(database, dispatcher)
+                val kind = MediaKind.MANGA
+                val parentOf = {
+                    database.libraryQueries
+                        .categories()
+                        .executeAsList()
+                        .first { row -> row.name == "Reading" }
+                        .parent_name
+                }
+
+                editor.createCategory("Shounen", kind)
+                editor.createCategory("Reading", kind)
+                editor.setCategoryDetails(CategoryKey(kind, "Reading"), CategoryDetails(parentName = "Shounen"))
+                val removed = requireNotNull(editor.removeCategory(CategoryKey(kind = kind, name = "Shounen")))
+                val afterDelete = parentOf()
+
+                editor.restoreCategory(removed)
+
+                assertNull(afterDelete)
+                assertEquals("Shounen", parentOf())
+            }
+        }
 }

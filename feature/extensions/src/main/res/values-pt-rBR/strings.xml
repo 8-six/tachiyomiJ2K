@@ -114,5 +114,7 @@
     <string name="extensions_done">Concluído</string>
     <string name="extensions_no_languages">Nenhum idioma</string>
     <string name="extensions_trust_warning">Extensões maliciosas podem ler credenciais de login salvas ou executar código arbitrário.\n\nAo confiar nesta extensão, você aceita esses riscos.</string>
+    <string name="extensions_update_all_notice">Algumas extensões podem solicitar sua confirmação para serem instaladas.</string>
+    <string name="extensions_open_webview">Abrir no WebView</string>
     <string name="extensions_trust_title">Confiar nesta extensão?</string>
 </resources>

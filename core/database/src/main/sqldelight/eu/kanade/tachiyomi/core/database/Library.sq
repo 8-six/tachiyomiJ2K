@@ -219,7 +219,7 @@ ORDER BY tracking.work_id, tracking.sync_id;
 
 favoriteCategories:
 SELECT work_category.work_id, category.id, category.name, category.kind,
-       category.sort_order, category.manga_sort
+       category.sort_order, category.manga_sort, category.parent_name
 FROM work_category
 JOIN category ON category.id = work_category.category_id
 JOIN work ON work.id = work_category.work_id

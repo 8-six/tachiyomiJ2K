@@ -50,6 +50,8 @@ internal class LibraryPreferencesAdapter(
                 isCurrentCategoryShown = preferences.showCategoryInTitle().get(),
                 isStartReadingHidden = library.hideStartReadingButton().get(),
                 hopperGravity = preferences.hopperGravity().get(),
+                isHopperTipPending = !preferences.shownHopperSwipeTutorial().get(),
+                isLongPressTipPending = !preferences.shownLongPressCategoryTutorial().get(),
                 categoryLayouts = decodeCategoryLayouts(library.categoryLayouts().get()),
                 isSourceBadgeShown = library.sourceBadge().get(),
                 isShowingEmptyCategoriesWhileFiltering = library.showEmptyCategoriesWhileFiltering().get(),
@@ -147,6 +149,8 @@ internal class LibraryPreferencesAdapter(
             preferences.autohideHopper(),
             preferences.hopperLongPressAction(),
             preferences.hopperGravity(),
+            preferences.shownHopperSwipeTutorial(),
+            preferences.shownLongPressCategoryTutorial(),
         ).map { preference -> preference.changes().map { } }
 
     fun lastUsedCategoryOrder(kind: MediaKind): Int = lastCategoryPreference(kind).get()
@@ -246,6 +250,8 @@ internal class LibraryPreferencesAdapter(
         preferences.autohideHopper().set(settings.hopperHiding == HopperHiding.WHILE_SCROLLING)
         preferences.hopperLongPressAction().set(settings.hopperLongPress.ordinal)
         preferences.hopperGravity().set(settings.hopperGravity)
+        preferences.shownHopperSwipeTutorial().set(!settings.isHopperTipPending)
+        preferences.shownLongPressCategoryTutorial().set(!settings.isLongPressTipPending)
     }
 
     // J2K stores it as two flags: hidden for good wins, then hidden while scrolling, else never hidden.

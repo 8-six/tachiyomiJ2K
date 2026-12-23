@@ -312,6 +312,11 @@
     <string name="library_search_color_purple">Purple</string>
     <string name="library_search_color_pink">Pink</string>
     <string name="library_edit_novel_categories">Edit novel categories</string>
+    <string name="library_long_press_category_tip">Press and hold to edit a category</string>
+    <string name="library_display_beta">Beta</string>
+    <string name="library_display_portrait">Portrait</string>
+    <string name="library_display_landscape">Landscape</string>
+    <string name="library_display_both_orientations">%1$s: %2$d • %3$s: %4$d</string>
     <plurals name="library_mark_read_title">
         <item quantity="one">Mark %d series as read?</item>
         <item quantity="other">Mark %d series as read?</item>

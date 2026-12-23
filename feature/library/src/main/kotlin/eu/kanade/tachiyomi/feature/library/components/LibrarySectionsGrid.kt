@@ -271,6 +271,7 @@ private class LibraryGridItems(
         var isPicking by remember { mutableStateOf(false) }
 
         val manage = { onEvent(section.manageEvent()) }
+        val tip = rememberEditCategoryTip()
 
         LibrarySwipeHeader(
             isEnabled = !model.isSelecting && !model.isScoped,
@@ -284,12 +285,15 @@ private class LibraryGridItems(
                     if (switcher != null) {
                         { isPicking = true }
                     } else {
-                        event?.let { toggle -> { onEvent(toggle) } }
+                        event?.let { toggle ->
+                            foldAction(toggle = toggle, display = model.display, tip = tip, onEvent = onEvent)
+                        }
                     },
                 isPicker = switcher != null,
                 onTitleLongClick =
                     manage
                         .takeIf { section.key is LibraryGroupKey.Category && !model.isScoped },
+                titleTip = tip,
                 onSortClick = onSortClick?.let { open -> { open(section) } },
                 onSelectClick =
                     { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }

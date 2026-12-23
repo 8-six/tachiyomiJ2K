@@ -93,6 +93,8 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
 
+        (application as App).graph.extensionOpenCheck.onAppOpened()
+
         if (appLock.onForeground(canAuthenticate = canUseAppLock())) promptUnlock()
     }
 

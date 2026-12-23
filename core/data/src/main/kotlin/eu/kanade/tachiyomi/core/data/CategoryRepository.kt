@@ -35,6 +35,7 @@ class CategoryRepository(
                         name = category.name,
                         order = category.sort_order.toInt(),
                         mangaSort = category.manga_sort?.firstOrNull(),
+                        parentName = category.parent_name,
                     )
                 }
         }

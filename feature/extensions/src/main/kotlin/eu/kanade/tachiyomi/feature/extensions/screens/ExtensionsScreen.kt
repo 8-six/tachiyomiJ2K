@@ -29,8 +29,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
@@ -198,8 +198,8 @@ private fun ExtensionsBody(
     modifier: Modifier = Modifier,
 ) {
     when {
-        state.isLoading -> {
-            LoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
+        state.isAwaited -> {
+            DelayedLoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
         }
 
         state.isEmpty -> {

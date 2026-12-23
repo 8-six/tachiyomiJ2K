@@ -35,8 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
@@ -184,7 +184,7 @@ private fun SourceBody(
 
     when {
         state.isOpening -> {
-            LoadingState(modifier = fill)
+            DelayedLoadingState(modifier = fill)
         }
 
         state.isUnavailable -> {
@@ -228,7 +228,7 @@ private fun SourceBody(
         }
 
         else -> {
-            LoadingState(modifier = fill, label = stringResource(R.string.source_loading))
+            DelayedLoadingState(modifier = fill, label = stringResource(R.string.source_loading))
         }
     }
 }

@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -119,7 +119,7 @@ fun ExtensionDetailsContent(
         val details = state.details
 
         if (details == null) {
-            LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+            DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
         } else {
             DetailsList(
                 details = details,

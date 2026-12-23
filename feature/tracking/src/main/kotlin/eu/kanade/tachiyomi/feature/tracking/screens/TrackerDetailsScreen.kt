@@ -16,7 +16,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
-import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
@@ -29,18 +28,18 @@ import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsValueRow
 import eu.kanade.tachiyomi.feature.tracking.components.TagsModes
+import eu.kanade.tachiyomi.feature.tracking.components.fieldsSummary
 import eu.kanade.tachiyomi.feature.tracking.components.labelOf
-import eu.kanade.tachiyomi.feature.tracking.components.labelRes
 import eu.kanade.tachiyomi.feature.tracking.components.orderSummary
 import eu.kanade.tachiyomi.feature.tracking.components.titleRes
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackerDetailsDialogs
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
-import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSwitch
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsViewModel
+import eu.kanade.tachiyomi.feature.tracking.state.fieldTrackers
 import eu.kanade.tachiyomi.feature.tracking.state.isEnabled
 
 const val TRACKER_DETAILS_ROW_TAG = "tracker_details_row_"
@@ -107,12 +106,18 @@ private fun SyncItems(
     )
     SettingsValueRow(
         titleRes = R.string.tracker_details_to_sync,
-        value = fieldsSummary(state.settings),
+        value = fieldsSummary(state.settings.fields),
         onClick = { onEvent(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.FIELDS)) },
         modifier = Modifier.testTag(TRACKER_DETAILS_ROW_TAG + "fields"),
     )
 
     OrderItem(order = TrackerDetailsOrder.TRACKERS, state = state, onEvent = onEvent)
+    ValueItem(
+        dialog = TrackerDetailsDialog.TRACKER_FIELDS,
+        titleRes = R.string.tracker_details_by_tracker,
+        value = { limitedTrackers(state) },
+        onEvent = onEvent,
+    )
 
     SwitchItem(
         option = TrackerDetailsSwitch.ANONYMOUS_TRACKERS,
@@ -327,19 +332,15 @@ private fun SwitchItem(
     )
 }
 
+// The trackers that provide only some details, or that every tracker provides them all.
 @Composable
-private fun fieldsSummary(settings: TrackerDetailsSettings): String {
-    val keys = settings.fields
-    val fields = settings.syncedFields
+private fun limitedTrackers(state: TrackerDetailsUiState): String {
+    val names = state.fieldTrackers().filter { it.isLimited }.joinToString { it.name }
 
-    return if (keys.isEmpty() || fields.size == TrackWorkMetadata.Field.entries.size) {
-        stringResource(R.string.tracker_details_all)
+    return if (names.isEmpty()) {
+        stringResource(R.string.tracker_details_by_tracker_all)
     } else {
-        TrackWorkMetadata.Field.entries
-            .filter { it in fields }
-            .map { stringResource(it.labelRes) }
-            .joinToString()
-            .ifEmpty { stringResource(R.string.tracker_details_none) }
+        stringResource(R.string.tracker_details_by_tracker_some, names)
     }
 }
 

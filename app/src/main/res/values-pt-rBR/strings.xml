@@ -106,11 +106,21 @@
     <string name="backup_created">Backup criado</string>
     <string name="backup_failed">Falha no backup</string>
     <string name="restore_completed">Restauração concluída</string>
+    <string name="restore_duration">%1$02d min e %2$02d seg</string>
+    <string name="restore_stop">Parar</string>
+    <string name="restore_stopped">Restauração cancelada</string>
+    <string name="restore_open_log">Abrir registro</string>
+    <string name="restore_miui_warning">Backup/restauração pode não funcionar adequadamente se a Otimização MIUI estiver desabilitada.</string>
+    <string name="backup_share">Compartilhar</string>
+    <string name="navigate_up">Voltar</string>
+    <string name="backup_schema">Esquema do arquivo de backup</string>
+    <string name="backup_schema_copy">Copiar esquema</string>
+    <string name="backup_schema_copied">Copiado para a área de transferência</string>
     <string name="restore_error">Falha ao restaurar o backup</string>
     <plurals name="restore_completed_message">
-        <item quantity="one">%1$d item restaurado, %2$d itens ignorados</item>
-        <item quantity="many">%1$d itens restaurados, %2$d itens ignorados</item>
-        <item quantity="other">%1$d itens restaurados, %2$d itens ignorados</item>
+        <item quantity="one">%1$d item restaurado em %2$s, %3$d itens ignorados</item>
+        <item quantity="many">%1$d itens restaurados em %2$s, %3$d itens ignorados</item>
+        <item quantity="other">%1$d itens restaurados em %2$s, %3$d itens ignorados</item>
     </plurals>
     <string name="unlock_library">Desbloqueie para acessar a Biblioteca</string>
     <string name="unlock">Desbloquear</string>

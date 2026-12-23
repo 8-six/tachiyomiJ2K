@@ -125,4 +125,10 @@
     <string name="stats_period_confirm">Aplicar</string>
     <string name="stats_period_cancel">Cancelar</string>
     <string name="stats_period_empty">Nada lido nesta semana</string>
+    <!-- Title of the series with a number of chapters; the argument is the range, such as 11–25 or 201+. -->
+    <plurals name="stats_length_title">
+        <item quantity="one">%1$s capítulo</item>
+        <item quantity="many">%1$s capítulos</item>
+        <item quantity="other">%1$s capítulos</item>
+    </plurals>
 </resources>

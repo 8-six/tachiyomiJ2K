@@ -36,6 +36,8 @@ class DownloadsScreenshotTest {
                         status = DownloadItemStatus.QUEUED,
                         workPath = "/naruto",
                         workTitle = "Naruto",
+                        sourceId = 2L,
+                        sourceName = "Bato.to",
                     ),
                     chapter("1103", DownloadItemStatus.DOWNLOADED),
                 ),
@@ -69,6 +71,13 @@ class DownloadsScreenshotTest {
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun queueDark() {
         showQueue(queue, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
+    fun queueLargeFont() {
+        showQueue(queue)
         composeRule.onRoot().captureRoboImage()
     }
 

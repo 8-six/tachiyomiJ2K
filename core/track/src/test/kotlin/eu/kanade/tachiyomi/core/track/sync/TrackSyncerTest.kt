@@ -262,6 +262,39 @@ class TrackSyncerTest {
         }
 
     @Test
+    fun `refreshing one tracker leaves the others alone and reports its failure`() =
+        runTest {
+            withSyncFixture(this) {
+                insertChapters(1.0, 2.0)
+                alpha.logIn()
+                beta.logIn()
+                track(alpha, lastChapterRead = 0f)
+                track(beta, lastChapterRead = 0f)
+                conditions.isProgressSyncedFromTrackers = true
+                alpha.remoteLastRead = 2f
+                beta.remoteLastRead = 1f
+
+                syncer.refresh(key, alpha.id)
+
+                assertEquals(2f, storedLastRead(alpha))
+                assertEquals(0f, storedLastRead(beta))
+                assertEquals(listOf("/c1", "/c2"), readPaths())
+
+                alpha.failure = IllegalStateException("unexpected reply")
+                val error =
+                    try {
+                        syncer.refresh(key, alpha.id)
+                        null
+                    } catch (e: IOException) {
+                        e
+                    }
+
+                // The callers handle IOException only.
+                assertTrue(error is TrackerException.InvalidResponse)
+            }
+        }
+
+    @Test
     fun `incognito keeps no progress, except for a work with trackers`() =
         runTest {
             withSyncFixture(this) {

@@ -1,15 +1,27 @@
 package eu.kanade.tachiyomi.feature.downloads.screens
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.downloads.components.DOWNLOADS_MORE_TAG
 import eu.kanade.tachiyomi.feature.downloads.components.DOWNLOADS_STORAGE_TAG
@@ -41,22 +53,27 @@ class DownloadsContentTest {
     private val queued = chapter("2", DownloadItemStatus.QUEUED)
     private val failed = chapter("3", DownloadItemStatus.ERROR, error = "HTTP 404")
     private val completed = chapter("4", DownloadItemStatus.DOWNLOADED)
+    private val second =
+        chapter(number = "5", status = DownloadItemStatus.QUEUED, workPath = "/naruto", workTitle = "Naruto")
+    private val third = chapter("6", DownloadItemStatus.QUEUED)
+    private val other = chapter(number = "7", status = DownloadItemStatus.QUEUED, sourceId = 2L, sourceName = "Bato.to")
     private val loaded =
         DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(downloading, queued, failed, completed)))
 
     @Test
-    fun `sections, work header and chapter states are shown`() {
+    fun `sections, source headers and chapter states are shown`() {
         show(loaded)
 
         composeRule.onNodeWithText("Downloading (1)").assertIsDisplayed()
         composeRule.onNodeWithText("Queued (1)").assertIsDisplayed()
         composeRule.onNodeWithText("3 of 12 pages").assertIsDisplayed()
-        composeRule.onNodeWithText("Waiting to download").assertIsDisplayed()
+        composeRule.onAllNodesWithText("MangaDex (1)").assertCountEquals(4)
+        composeRule.onNode(hasStateDescription("Waiting to download")).assertIsDisplayed()
         scrollTo("HTTP 404")
         composeRule.onNodeWithText("HTTP 404").assertIsDisplayed()
         scrollTo("Chapter 4")
         composeRule.onNodeWithText("Recently completed (1)").assertIsDisplayed()
-        composeRule.onNodeWithText("Downloaded").assertExists()
+        composeRule.onNode(hasStateDescription("Downloaded")).assertExists()
     }
 
     @Test
@@ -112,13 +129,55 @@ class DownloadsContentTest {
     @Test
     fun `a series menu acts on the work`() {
         show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued))))
-        composeRule.onNodeWithContentDescription("Actions for One Piece").performClick()
+        composeRule.onNodeWithContentDescription("Actions for Chapter 2").performClick()
         composeRule.onNodeWithText("Move series to top").performClick()
-        composeRule.onNodeWithContentDescription("Actions for One Piece").performClick()
+        composeRule.onNodeWithContentDescription("Actions for Chapter 2").performClick()
         composeRule.onNodeWithText("Cancel all for this series").performClick()
 
         assertEquals(
             listOf(DownloadsEvent.WorkMovedToTop(queued.key.group), DownloadsEvent.WorkCanceled(queued.key.group)),
+            events,
+        )
+    }
+
+    @Test
+    fun `dragging a handle moves the chapter inside its source`() {
+        show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued, second, third, other))))
+        drag(handle = 1, by = 80.dp)
+
+        assertEquals(DownloadsEvent.Rearranged(listOf(second.key, queued.key, third.key)), events.single())
+    }
+
+    @Test
+    fun `a chapter dragged past its source stays the last one of it`() {
+        show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued, second, third, other))))
+        drag(handle = 1, by = 280.dp)
+
+        assertEquals(DownloadsEvent.Rearranged(listOf(second.key, third.key, queued.key)), events.single())
+    }
+
+    @Test
+    fun `dragging a source header moves its chapters`() {
+        show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued, second, third, other))))
+        drag(handle = 0, by = 80.dp)
+
+        assertEquals(
+            DownloadsEvent.Rearranged(listOf(other.key, queued.key, second.key, third.key)),
+            events.single(),
+        )
+    }
+
+    @Test
+    fun `a screen reader moves chapters and sources one place`() {
+        show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued, second, other))))
+        composeRule.onNode(hasMoveActions("Move down") and hasAnyDescendant(hasText("Chapter 2"))).move("Move down")
+        composeRule.onNode(hasMoveActions("Move up") and hasAnyDescendant(hasText("Bato.to (1)"))).move("Move up")
+
+        assertEquals(
+            listOf(
+                DownloadsEvent.Rearranged(listOf(second.key, queued.key)),
+                DownloadsEvent.Rearranged(listOf(other.key, queued.key, second.key)),
+            ),
             events,
         )
     }
@@ -217,6 +276,40 @@ class DownloadsContentTest {
         assertEquals(DownloadsEvent.Reloaded, events.single())
     }
 
+    // The handles in screen order: a source header, its chapters, then the next source. The list settles after each
+    // step, as it does between the frames of a real drag.
+    private fun drag(
+        handle: Int,
+        by: Dp,
+    ) {
+        val start = composeRule.onAllNodesWithContentDescription("Drag to reorder")[handle].fetchSemanticsNode()
+        val root = composeRule.onRoot()
+        val step = Offset(x = 0f, y = with(composeRule.density) { by.toPx() } / DRAG_STEPS)
+
+        root.performTouchInput { down(start.boundsInRoot.center) }
+
+        repeat(DRAG_STEPS) {
+            root.performTouchInput { moveBy(step) }
+            composeRule.waitForIdle()
+        }
+
+        root.performTouchInput { up() }
+        composeRule.waitForIdle()
+    }
+
+    private fun hasMoveActions(label: String): SemanticsMatcher =
+        SemanticsMatcher("has the action $label") { node ->
+            node.config.getOrElse(SemanticsActions.CustomActions) { emptyList() }.any { action ->
+                action.label == label
+            }
+        }
+
+    private fun SemanticsNodeInteraction.move(label: String) {
+        val actions = fetchSemanticsNode().config[SemanticsActions.CustomActions]
+
+        composeRule.runOnUiThread { actions.first { action -> action.label == label }.action() }
+    }
+
     private fun scrollTo(text: String) {
         composeRule.onNodeWithTag(DOWNLOADS_LIST_TAG).performScrollToNode(hasText(text))
     }
@@ -228,5 +321,9 @@ class DownloadsContentTest {
                 DownloadsContent(state = state, onEvent = events::add, onBack = {}, onStorageClick = {})
             }
         }
+    }
+
+    private companion object {
+        const val DRAG_STEPS = 20
     }
 }

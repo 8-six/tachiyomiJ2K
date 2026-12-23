@@ -185,6 +185,8 @@ private fun EntryScaffold(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
+    val headerState = rememberLazyListState()
+    val isTwoPane = isEntryTwoPane()
     var isListSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isScanlatorDialogOpen by rememberSaveable { mutableStateOf(false) }
     var isCoverOpen by rememberSaveable { mutableStateOf(false) }
@@ -196,10 +198,11 @@ private fun EntryScaffold(
             LocalWindowInfo.current.containerSize.height
                 .toDp()
         } < COMPACT_HEIGHT_DP.dp
-    val isTitleShown by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val titleState = if (isTwoPane) headerState else listState
+    val isTitleShown by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
     // A short list never scrolls the header away, so its end also brings the read button back.
     val isListEndShown by remember { derivedStateOf { listState.canScrollBackward && !listState.canScrollForward } }
-    val isReadButtonShown = !isCompactHeight || isTitleShown || isListEndShown
+    val isReadButtonShown = !isTwoPane && (!isCompactHeight || isTitleShown || isListEndShown)
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
@@ -208,7 +211,7 @@ private fun EntryScaffold(
     // The bar floats over the header's backdrop, so the list reserves its height itself.
     val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + EntryBarHeight
     val isScrolled by remember {
-        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+        derivedStateOf { listState.canScrollBackward || headerState.canScrollBackward }
     }
 
     val isReadButtonExpanded by remember {
@@ -232,7 +235,12 @@ private fun EntryScaffold(
                 enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
-                EntryFloatingAction(state = state, actions = actions, isExpanded = isReadButtonExpanded)
+                EntryFloatingAction(
+                    state = state,
+                    actions = actions,
+                    isExpanded = isReadButtonExpanded,
+                    hasReadButton = !isTwoPane,
+                )
             }
         },
         floatingActionButtonPosition = if (state.selection.isActive) FabPosition.Center else FabPosition.End,
@@ -289,11 +297,13 @@ private fun EntryScaffold(
 
         Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             EntryBody(state = state, actions = actions, barHeight = barHeight) {
-                ChapterList(
+                EntryPanes(
                     state = state,
                     actions = actions,
                     suggestions = suggestions,
+                    isTwoPane = isTwoPane,
                     listState = listState,
+                    headerState = headerState,
                     query = chapterQuery,
                     barHeight = barHeight,
                     cover =
@@ -393,12 +403,13 @@ private fun EntryFloatingAction(
     state: EntryUiState,
     actions: EntryActions,
     isExpanded: Boolean,
+    hasReadButton: Boolean,
 ) {
     if (state.selection.rangeAction != null) {
         // A custom range runs its action on the second tap; there is nothing to pick from in between.
     } else if (state.selection.isActive) {
         EntrySelectionToolbar(state = state, onAction = actions.onBulkAction)
-    } else {
+    } else if (hasReadButton) {
         state.readingTarget?.let { target -> ReadButton(target, actions, isExpanded) }
     }
 }

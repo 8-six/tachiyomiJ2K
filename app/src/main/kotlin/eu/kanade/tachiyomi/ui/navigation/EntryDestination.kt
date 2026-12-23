@@ -12,7 +12,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
@@ -49,7 +48,6 @@ internal fun EntryDestination(
         viewModel { (graph as EntryGraph).entrySuggestionsViewModelFactory.create(route.key()) },
     trackingViewModel: TrackingSheetViewModel =
         viewModel { (graph as TrackingGraph).trackingSheetViewModelFactory.create(route.key()) },
-    onLibrarySearch: ((query: String, kind: MediaKind) -> Unit)? = null,
 ) {
     val trackingState by trackingViewModel.state.collectAsStateWithLifecycle()
     var isTrackingOpen by rememberSaveable { mutableStateOf(false) }
@@ -61,6 +59,17 @@ internal fun EntryDestination(
             title = { entryViewModel.state.value.title },
             onSourcesOpen = { isMergedSourcesOpen = true },
         )
+
+    // As in J2K, a work opened from a filtered library does not offer to open another one.
+    val librarySearch: ((String) -> Unit)? =
+        remember(route, backStack) {
+            if (backStack.isOpenedFromFilteredLibrary(route)) {
+                null
+            } else {
+                { query -> backStack.add(FilteredLibraryRoute(title = query, query = query)) }
+            }
+        }
+
     val linkedCount = trackingState.linkedCount
     val tracking =
         remember(trackingViewModel, linkedCount) {
@@ -100,10 +109,7 @@ internal fun EntryDestination(
                 ),
             )
         },
-        onLibrarySearch =
-            onLibrarySearch?.let { search ->
-                { query -> search(query, entryViewModel.state.value.kind) }
-            },
+        onLibrarySearch = librarySearch,
         onOpenWebView = { url ->
             backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
         },

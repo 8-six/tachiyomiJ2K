@@ -2,11 +2,16 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,10 +26,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -47,6 +54,7 @@ import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_DRAWER_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_TIP_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_BUILDER_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_HISTORY_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
@@ -252,6 +260,34 @@ class LibraryContentTest {
 
         composeRule.onNodeWithText("Search title, tags, source").assertExists()
         composeRule.onAllNodesWithText("Reading").assertCountEquals(2)
+    }
+
+    @Test
+    fun `the search builder types its term into the search`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Search filters").assertDoesNotExist()
+        composeRule.onNode(hasSetTextAction()).performTextInput("slime")
+        composeRule.onNodeWithContentDescription("Search filters").performClick()
+        composeRule.onNode(hasText("Author") and hasAnyAncestor(hasTestTag(LIBRARY_SEARCH_BUILDER_TAG))).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasSetTextAction()).assertTextContains("slime, author:\"\"")
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_BUILDER_TAG).assertDoesNotExist()
+        assertEquals(LibraryEvent.SearchQueryChanged("slime, author:\"\""), events.last())
+    }
+
+    @Test
+    fun `a backspace right after the builder drops the whole term`() {
+        show(loaded)
+        composeRule.onNode(hasSetTextAction()).performTextInput("slime")
+        composeRule.onNodeWithContentDescription("Search filters").performClick()
+        composeRule.onNode(hasText("Author") and hasAnyAncestor(hasTestTag(LIBRARY_SEARCH_BUILDER_TAG))).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Backspace) }
+
+        composeRule.onNode(hasSetTextAction()).assertTextContains("slime")
     }
 
     @Test

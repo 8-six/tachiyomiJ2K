@@ -1,20 +1,18 @@
 package eu.kanade.tachiyomi.feature.downloads.state
 
-/** Splits the queue into the screen sections, each grouped by work in the order the queue first reaches it. */
+/** Splits the queue into the screen sections, each grouped by source in the order the queue first reaches it. */
 object DownloadSectionsBuilder {
     fun build(items: List<DownloadItem>): List<DownloadSection> {
         val byKind = items.groupBy { item -> item.status.section() }
 
         return DownloadSectionKind.entries.mapNotNull { kind ->
-            byKind[kind]?.let { sectionItems -> DownloadSection(kind = kind, groups = groups(sectionItems)) }
+            byKind[kind]?.let { sectionItems -> DownloadSection(kind = kind, sources = sources(sectionItems)) }
         }
     }
 
-    private fun groups(items: List<DownloadItem>): List<DownloadWorkGroup> =
-        items.groupBy { item -> item.key.group }.map { (key, chapters) ->
-            val first = chapters.first()
-
-            DownloadWorkGroup(key = key, title = first.workTitle, sourceName = first.sourceName, items = chapters)
+    private fun sources(items: List<DownloadItem>): List<DownloadSourceGroup> =
+        items.groupBy { item -> item.key.sourceId }.map { (sourceId, chapters) ->
+            DownloadSourceGroup(sourceId = sourceId, name = chapters.first().sourceName, items = chapters)
         }
 
     private fun DownloadItemStatus.section(): DownloadSectionKind =

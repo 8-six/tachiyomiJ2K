@@ -120,6 +120,27 @@ class TrackMetadataSyncTest {
         }
 
     @Test
+    fun `an anonymous search that breaks leaves the others to answer and is tried again`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(aniList)
+                settings = settings.copy(isSyncingOnRefresh = true, fields = setOf(Field.TITLE))
+                aniList.details = TrackWorkMetadata(title = "AniList")
+                comicK.failure = IllegalStateException("unexpected reply")
+                // One sync keeps the matches it found, as the app's does.
+                val kept = sync
+
+                assertEquals(MetadataSyncResult.Synced(setOf(Field.TITLE)), kept.syncOnRefresh(key))
+                assertTrue(comicK.searches.isEmpty())
+
+                comicK.failure = null
+                kept.syncOnRefresh(key)
+
+                assertEquals(1, comicK.searches.size)
+            }
+        }
+
+    @Test
     fun `without filling gaps only the first tracker is asked, unless covers are compared`() =
         runTest {
             withMetadataFixture(this) {

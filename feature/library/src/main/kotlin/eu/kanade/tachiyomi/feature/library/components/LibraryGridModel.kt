@@ -17,6 +17,8 @@ internal data class LibraryGridModel(
     val isReorderable: Boolean = false,
     /** The picked works of J2K's selection mode. */
     val selectedKeys: Set<WorkKey> = emptySet(),
+    /** J2K's filtered library: its headers only sort and pick. */
+    val isScoped: Boolean = false,
     /** The library update that runs now, for the headers' refresh buttons. */
     val runningUpdate: LibraryUpdateRequest? = null,
 ) {

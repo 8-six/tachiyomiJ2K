@@ -155,6 +155,10 @@
             android:name=".data.library.update.LibraryUpdateCancelReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".data.backup.RestoreStopReceiver"
+            android:exported="false" />
+
         <!-- The installer's result comes as an explicit intent; the system sends MY_PACKAGE_REPLACED to it too. -->
         <receiver
             android:name=".data.updater.AppUpdateReceiver"

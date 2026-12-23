@@ -76,6 +76,7 @@ internal fun TrackerCard(
     status: TrackerCardStatus,
     actions: TrackingSheetActions,
     modifier: Modifier = Modifier,
+    onOpenBrowser: () -> Unit = {},
 ) {
     val entry = item.entry
 
@@ -99,7 +100,7 @@ internal fun TrackerCard(
                 }
             }
 
-            CardTrailing(item = item, actions = actions)
+            CardTrailing(item = item, actions = actions, onOpenBrowser = onOpenBrowser)
         }
 
         if (entry != null) {
@@ -113,6 +114,7 @@ internal fun TrackerCard(
 private fun CardTrailing(
     item: TrackerItem,
     actions: TrackingSheetActions,
+    onOpenBrowser: () -> Unit,
 ) {
     val entry = item.entry
 
@@ -124,7 +126,7 @@ private fun CardTrailing(
         }
 
         entry != null -> {
-            EntryMenu(item = item, entry = entry, onEvent = actions.onEvent)
+            EntryMenu(item = item, entry = entry, onEvent = actions.onEvent, onOpenBrowser = onOpenBrowser)
         }
     }
 }
@@ -202,6 +204,7 @@ private fun EntryMenu(
     item: TrackerItem,
     entry: TrackedEntry,
     onEvent: (TrackingSheetEvent) -> Unit,
+    onOpenBrowser: () -> Unit,
 ) {
     var isOpen by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
@@ -219,6 +222,7 @@ private fun EntryMenu(
             if (entry.url.isNotBlank()) {
                 MenuItem(R.string.tracking_open_in_browser) {
                     isOpen = false
+                    onOpenBrowser()
                     uriHandler.openUri(entry.url)
                 }
 

@@ -55,11 +55,13 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -260,6 +262,9 @@ internal data class LibrarySearchBarState(
     val onHistoryClear: () -> Unit = {},
     // Bumped to move the focus into the field, as the category selector's long press does.
     val focusRequest: Int = 0,
+    /** Opens J2K's search builder, whose button shows while the search is open. */
+    val onBuilderClick: (() -> Unit)? = null,
+    val eraser: LibrarySearchTermEraser = LibrarySearchTermEraser(),
 )
 
 // A request above zero moves the focus once, as the category selector's long press asks for.
@@ -342,7 +347,10 @@ private fun LibrarySearchCard(
                     )
                 }
 
-                actions()
+                SearchCardActions(
+                    onBuilderClick = searchState.onBuilderClick.takeIf { isActive },
+                    actions = actions,
+                )
             }
 
             LibrarySearchHistory(
@@ -351,6 +359,23 @@ private fun LibrarySearchCard(
                 onSearch = search,
             )
         }
+    }
+}
+
+// As in J2K, an open search hides the library's own actions and offers its builder instead.
+@Composable
+private fun RowScope.SearchCardActions(
+    onBuilderClick: (() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    if (onBuilderClick != null) {
+        TachiIconButton(
+            icon = ImageVector.vectorResource(R.drawable.ic_tune_24dp),
+            contentDescription = stringResource(R.string.library_search_builder),
+            onClick = onBuilderClick,
+        )
+    } else {
+        actions()
     }
 }
 
@@ -375,6 +400,7 @@ private fun SearchField(
     BasicTextField(
         state = search.field,
         modifier = modifier,
+        inputTransformation = search.eraser,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

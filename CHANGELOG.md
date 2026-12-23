@@ -17,7 +17,14 @@ All notable changes to Tachi are recorded here. The format follows
   the app's version.
 - Extensions: a downloaded APK was refused as "not signed" on Android versions that read its signers
   only when the older signature flag is asked for too.
+- Tracking: two quick edits of the same tracker could undo each other, since the second one started
+  from the values before the first.
+- Tracker details: a malformed answer from a tracker searched without an account is skipped, and no
+  longer stops the details sync of a library update.
+- Backup: the extension update check followed a restored setting only after the app was opened
+  again.
 
+- Library: the shade behind a compact title spans the whole cover, also under the play button.
 - Details: search and download no longer leave the top bar while chapters load or are missing.
 - Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
   the editor names it and offers another try.
@@ -25,11 +32,16 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names
+  its series. The series actions moved into the chapter menu, and "Move to top" and "Move to bottom"
+  act inside the source.
 - Details: more compact chapter rows, header buttons and editor, closer to J2K. The active sort
   order carries an arrow that a tap turns, and every menu item has an icon.
 - Details: the cover and title show in the first frame when opened from the library or a source.
 - Recents: the view chips change only the list, which cross-fades; the title, search, chips and
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
+- Details: "Search library" on a title or author opens the matches in a filtered library, as J2K
+  does, and leaves the library tab alone.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 - Settings are grouped by subject: Appearance, Library, Reading, Sources and downloads, Tracking,
@@ -44,6 +56,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Details: a tablet in landscape shows the header on the left, with the whole description, the read
+  button and the suggestions, while the chapters scroll on the right, as J2K does.
+- Debug info: a page with the schema of the backup file, which can be copied.
+- Library: a button in the open search builds J2K's search terms: include, exclude or optional, with
+  menus for series type and bookmark color, comparisons, a score and a calendar for the date added.
+- Library: a row of the detailed statistics opens the works it counts in a filtered library, with
+  group and display options, as J2K does.
+- Downloads: queued chapters can be dragged into a new order inside their source, and sources past
+  each other; screen readers get "Move up" and "Move down".
 - Local source: an edit of a local title, and a new cover, are also written to its folder, as J2K
   does.
 - Browse and global search: sources can be grouped into categories, and each list limited to one, as
@@ -67,6 +88,14 @@ All notable changes to Tachi are recorded here. The format follows
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
   the days their last chapters came out, with a list by day.
+- Tracking: the sheet reads the linked trackers again when it opens and after a visit to the
+  browser, has a refresh button, and "Edit trackers" changes the status, chapters and score of every
+  linked tracker in one list.
+- Tracker details: "Details by tracker" limits which details each tracker may provide.
+- Backup: share a new backup, stop a restore or open the log of skipped items from the notification;
+  the result says how long the restore took, and hidden notification content also hides the entry
+  being restored.
+- Backup: a warning on MIUI devices whose MIUI optimization is off.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

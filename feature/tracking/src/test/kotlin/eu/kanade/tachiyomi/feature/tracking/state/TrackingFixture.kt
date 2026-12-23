@@ -41,6 +41,8 @@ internal class TrackingFixture(
             listener = { _, syncId -> linked += syncId },
         )
 
+    val refresher = FakeTrackRefresher()
+
     private val workId: Long
 
     init {
@@ -99,6 +101,7 @@ internal class TrackingFixture(
             key = key,
             catalog = catalog,
             tracking = tracking,
+            refresher = refresher,
             ioDispatcher = dispatcher,
             zone = ZoneOffset.UTC,
         )

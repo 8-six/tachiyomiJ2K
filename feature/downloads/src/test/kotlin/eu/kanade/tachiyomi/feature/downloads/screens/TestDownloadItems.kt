@@ -13,11 +13,13 @@ internal fun chapter(
     downloaded: Int = 0,
     total: Int = 0,
     error: String? = null,
+    sourceId: Long = 1L,
+    sourceName: String = "MangaDex",
 ): DownloadItem =
     DownloadItem(
-        key = DownloadItemKey(sourceId = 1L, workPath = workPath, chapterPath = "/$number"),
+        key = DownloadItemKey(sourceId = sourceId, workPath = workPath, chapterPath = "/$number"),
         workTitle = workTitle,
-        sourceName = "MangaDex",
+        sourceName = sourceName,
         chapterTitle = "Chapter $number",
         status = status,
         downloadedPages = downloaded,

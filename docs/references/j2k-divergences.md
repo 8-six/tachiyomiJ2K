@@ -100,6 +100,14 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 | D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
 | D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
+| D-290 | feature:tracking     | Trackers are read again when their sheet opens                                               | feature     |
+| D-291 | feature:tracking     | The editor of all trackers opens from the tracking sheet                                     | feature     |
+| D-292 | app                  | A stopped restore keeps nothing                                                              | safety      |
+| D-293 | app                  | The MIUI warning shows when the file is picked                                               | feature     |
+| D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
+| D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
+| D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
+| D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 
 ## core:extension
 
@@ -2813,7 +2821,7 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: the name uses the build's application id; restore checks missing sources and trackers
   first, then shows counted progress.
 - **Tachi**: the name always starts with `eu.kanade.tachiyomi_`; one dialog holds the warning and
-  the options, skipped items are listed afterwards, progress is indeterminate.
+  the options, and skipped items are listed afterwards.
 - **Risk**: debug backups are not labelled; less warning before a restore with missing sources.
 
 ### D-207 No database export
@@ -3041,9 +3049,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: sorts every stat, lists the chart's rows by label colors fixed per stat, and opens the
   filtered library from a row.
-- **Tachi**: Read duration lists one work per row with no sort. A row of a series type, status or
-  other group does not open the library, because the app has no filtered library route yet.
-  Percentages count the rows shown, so a search changes them.
+- **Tachi**: Read duration lists one work per row with no sort. A row of any other group opens the
+  filtered library (D-311). Percentages count the rows shown, so a search changes them.
 - **Risk**: None.
 
 ### D-242 Open source licenses
@@ -3348,3 +3355,96 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `LocalWorkFilesTest`, `WorkCustomEditingTest`. Not run on a device.
 - **Risk**: a details file changed by hand after an edit in the app does not show until the edited
   field is reset.
+
+### D-290 Trackers are read again when their sheet opens
+
+- **J2K**: `MangaDetailsPresenter.refreshTracking` reads every linked tracker when the details page
+  opens; the details menu has "Refresh tracking".
+- **Tachi**: the tracking sheet reads them when it opens and has the refresh button too. Offline,
+  only the button says so. A failed tracker shows its title in the error color.
+- **Why**: a details page opened only to read sends no tracker request.
+- **Evidence**: `TrackingSheetRefreshTest`, `TrackSyncerTest`. Not run against a real tracker.
+- **Risk**: progress made on another device shows after the sheet opens, not on the details page.
+
+### D-291 The editor of all trackers opens from the tracking sheet
+
+- **J2K**: "Edit trackers" in the details menu opens `UnifiedTrackerSheet`; status and score are
+  dropdowns and every tap on plus or minus sends an update.
+- **Tachi**: the pencil of the tracking sheet turns it into the same list. Status and score open the
+  sheet's own pickers, the chapter number can also be typed, and quick taps send only the last one.
+- **Why**: one sheet for tracking, and fewer requests to services that limit them.
+- **Evidence**: `TrackingSheetRefreshTest`, `TrackingSheetContentTest`, `TrackingScreenshotTest`.
+- **Risk**: one more tap than from the details menu.
+
+### D-292 A stopped restore keeps nothing
+
+- **J2K**: Stop cancels the restore job; the batches of 100 works already saved stay, and so do the
+  settings.
+- **Tachi**: the restore is one transaction, so Stop undoes the library and the settings. The result
+  counts the restored entries beside the duration and the skipped items. Share and Open log open the
+  system chooser directly.
+- **Why**: a half restored library is hard to tell from a whole one, and Android 12 stops a receiver
+  from opening an activity for a notification.
+- **Evidence**: `AppBackupRunnerTest`, `BackupNotifierTest`, `RestoreErrorLogTest`. Not run on a
+  device.
+- **Risk**: stopping near the end discards the whole restore.
+
+### D-293 The MIUI warning shows when the file is picked
+
+- **J2K**: the toast shows on the tap of Create backup or Restore backup.
+- **Tachi**: it shows once the file is chosen, just before the backup is written or read.
+- **Why**: the check sits in the backup runner, which the settings screen does not need to know.
+- **Evidence**: `MiuiBackupWarningTest`, with fake system properties. Not run on a MIUI device.
+- **Risk**: none.
+
+### D-310 The queue groups by source inside its status sections
+
+- **J2K**: `DownloadBottomPresenter.getItems` makes one header per source, with every chapter of the
+  source under it whatever its state. Each row and each header has a drag handle.
+- **Tachi**: the sections Downloading, Queued, Failed and Recently completed stay, and each one has
+  J2K's source headers. Only the queued chapters and sources have a handle; a source has one when
+  there is another to trade places with. Screen readers get "Move up" and "Move down" instead.
+- **Why**: the queue keeps failed and completed chapters (D-50), which have no order to change.
+- **Evidence**: `DownloadsContentTest`, `DownloadQueueOrderTest`, `DownloadsViewModelTest`. Not run
+  on a device.
+- **Risk**: a source shows up once in each section it has chapters in.
+
+### D-311 The filtered library splits manga and novels and shows works without a value
+
+- **J2K**: `FilteredLibraryController` lists every match in one library. "Unknown" language and "Not
+  started" pass an empty filter and a year of -1, so `matchesCustomFilters` skips them and the page
+  shows the whole library.
+- **Tachi**: a switch between manga and novels, each with its count, shows when both match, because
+  their categories are separate. A row without a value lists the works that lack it. Lengths count
+  hidden chapters too, so the page holds as many works as its row says.
+- **Why**: mixing the kinds would offer manga categories for novels; the empty filters are defects.
+- **Evidence**: `LibraryScopeTest`, `LibraryScopeStateTest`, `LibraryViewModelScopeTest`,
+  `FilteredLibraryContentTest`, `StatsScopeTest`, `FilteredLibraryRouteTest`. Not run on a device.
+- **Risk**: a work in two categories shows in both sections, as in the library, and counts once in
+  the switch.
+
+### D-312 The search builder is a bottom sheet with a labeled Optional chip
+
+- **J2K**: `LibrarySearchFilterSheet` opens in a dialog anchored to a button beside the open search.
+  "Optional" is an icon with a tooltip, and each field has an icon.
+- **Tachi**: the same button opens a bottom sheet; "Optional" is a chip with its name, and the
+  fields show names only. The fields, menus, day pickers, joins and the backspace that drops a new
+  term are J2K's. As there, the filter button and the overflow menu give way while the search is
+  open.
+- **Why**: the other library menus are bottom sheets, and an icon alone does not say "or".
+- **Evidence**: `LibrarySearchInsertTest`, `LibrarySearchBuilderTest`, `LibraryContentTest`. The
+  keyboard coming back after the sheet closes was not checked on a device.
+- **Risk**: the filter drawer opens only after the search closes.
+
+### D-330 The two-pane details color the bar and ignore a fold hinge
+
+- **J2K**: `MangaDetailsController.setTabletMode` puts the header in a list of its own, 40 percent
+  wide, on a tablet in landscape. The toolbar never takes a color or the title there, and the
+  divider widens to the hinge that `WindowInfoTracker` reports.
+- **Tachi**: the same panes, chosen by the window size instead of the device. The bar takes its
+  color when either pane scrolls, and the title once the header leaves its pane. The chapters keep
+  clear of the scroll handle. The divider stays 1 dp and does not follow a hinge.
+- **Why**: one bar for both layouts, and buttons under the handle could not be tapped. The hinge
+  needs `androidx.window`, which is not a declared dependency.
+- **Evidence**: `EntryPanesTest`. Not run on a device.
+- **Risk**: on a device whose hinge hides part of the screen, the hinge can cover content.

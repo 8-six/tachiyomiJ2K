@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 
 /** Reads and writes the tracker details under J2K's keys, so they carry over in backups both ways. */
 @Inject
+@Suppress("TooManyFunctions") // One setter per option of the screen, and the preferences they share.
 class TrackerDetailsPreferences(
     preferences: Preferences,
 ) {
@@ -67,11 +68,7 @@ class TrackerDetailsPreferences(
                     tagCategories = mangaBakaTagCategories.get(),
                 ),
             trackerFields =
-                TrackMetadataOrders.TRACKER_PRIORITY.associateWith { id ->
-                    store
-                        .getStringSet(key = TrackPreferenceKeys.metadataTrackerFields(id), defaultValue = emptySet())
-                        .get()
-                },
+                TrackMetadataOrders.TRACKER_PRIORITY.associateWith { id -> trackerFields(id).get() },
         )
     }
 
@@ -83,10 +80,14 @@ class TrackerDetailsPreferences(
     }
 
     fun setFields(keys: Set<String>) {
-        // Every field picked is stored as none, which is how J2K stores "all".
-        val isAll = TrackWorkMetadata.Field.entries.all { it.key in keys }
+        fields.set(stored(keys))
+    }
 
-        fields.set(if (isAll) emptySet() else keys)
+    fun setTrackerFields(
+        syncId: Int,
+        keys: Set<String>,
+    ) {
+        trackerFields(syncId).set(stored(keys))
     }
 
     fun setCoverSelection(value: String) {
@@ -117,6 +118,13 @@ class TrackerDetailsPreferences(
 
         mangaBakaTagCategories.set(if (isAll) emptySet() else details.tagCategories)
     }
+
+    // Every field picked is stored as none, which is how J2K stores "all".
+    private fun stored(keys: Set<String>): Set<String> =
+        if (TrackWorkMetadata.Field.entries.all { it.key in keys }) emptySet() else keys
+
+    private fun trackerFields(syncId: Int) =
+        store.getStringSet(key = TrackPreferenceKeys.metadataTrackerFields(syncId), defaultValue = emptySet())
 
     private fun switch(option: TrackerDetailsSwitch) =
         store.getBoolean(key = option.key, defaultValue = option.isEnabledByDefault)

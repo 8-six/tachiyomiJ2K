@@ -51,5 +51,6 @@ needs types, such as `InjectDispatcher` and `SuspendFunSwallowedCancellation`.
 - `:app` depends on `com.github.mihonapp:injekt` from JitPack. Where JitPack is blocked, a local
   Maven stub kept outside Git, passed with `--init-script`, lets you compile and test `:app`. CI
   uses JitPack.
-- With little memory, raise the Gradle metaspace (for example `-Dorg.gradle.jvmargs="-Xmx3g
-  -XX:MaxMetaspaceSize=1536m"`) and split the gate into parts, one module at a time.
+- With little memory, split the gate into parts, one module at a time. `gradle.properties` caps the
+  metaspace at 1536 MiB: with 768 MiB the daemon died with `OutOfMemoryError` after about an hour of
+  builds, or in one build with the whole gate.

@@ -65,8 +65,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Biblioteca
 
-- [ ] **Search filter builder (AND/OR, optional, field/value dropdowns, date picker/range, score)**
-      (falta): whole builder sheet and token insertion
+- [x] **Search filter builder (AND/OR, optional, field/value dropdowns, date picker/range, score)**
+      (done: D-312)
 - [x] **Series-type options derived from library / manga always offered** (parcial): Tachi always
       shows all five types, no library detection
 - [x] **Filter order customization / reorder** (falta): reorder dialog and use of saved
@@ -75,10 +75,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut
 - [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh;
       inventory error): drawer refresh action
-- [ ] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
-      year, length, categories)** (falta): whole filtered-library screen
-- [ ] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (falta):
-      part of filtered library
+- [x] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
+      year, length, categories)** (done: opens from the detailed statistics, D-311; the calls from
+      the details page, `localSearch` in J2K, still open the library)
+- [x] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (done)
 - [x] **Library settings shortcut in display sheet** (done): settings shortcut icon/action
 - [x] **Source badge: toggle and rendering** (parcial): toggle exists, no source icon rendered
 - [x] **Start-reading play button opens first unread chapter in reader** (parcial): play button
@@ -143,9 +143,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Migrate entry in details** (parcial): No J2K canMigrate gate: shown for local, merged,
       unfavorited or offline works. Single-work route matches J2K; batch route exists in
       `MigrationRoutes.kt:9-13`.
-- [ ] **Landscape tablet two-pane layout with static header pane, hinge divider and header read
-      button** (falta): Static header pane beside chapters, hinge/divider overlay, header reading
-      button; no adaptive details layout.
+- [x] **Landscape tablet two-pane layout with static header pane, hinge divider and header read
+      button** (done, D-330): the divider does not follow a fold hinge (tech-debt P2 item 25).
 
 ## Leitor
 
@@ -262,10 +261,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (entry screen does)
 - [x] **Pull-to-refresh updates the library on Recents/All/History** (parcial): Recents and History
       screens have no pull-to-refresh
-- [ ] **Queue grouping: source headers vs status sections** (parcial): Tachi groups by status
-      section and work; J2K source headers are not shown
-- [ ] **Drag reorder in queue** (falta): No drag-and-drop reorder; only move to top/bottom and
-      chapter reorder commands
+- [x] **Queue grouping: source headers vs status sections** (done: source headers inside the status
+      sections, D-310)
+- [x] **Drag reorder in queue** (done: chapters inside their source, and whole sources; not run on a
+      device)
 - [x] **Sort queue by upload date (newest/oldest)** (falta): Upload-date sort (and upload date in
       the queue model) is absent
 - [x] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number
@@ -310,12 +309,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Migration: skip pre-migration** (parcial): key only on migration screen, no settings row
 - [x] **Migration: match pinned sources** (falta): pref + row absent
 - [x] **Migration: match enabled sources** (falta): pref + row absent
-- [ ] **Per-tracker metadata fields (`tracker_metadata_fields_<id>`)** (falta): no UI (tech-debt #8)
-- [ ] **Refresh trackers on sheet open** (falta): no refresh on open
-- [ ] **Refresh after returning from browser** (falta): no refresh trigger
-- [ ] **Manual tracker sync from tracking dialog** (falta): not wired (tech-debt #7)
-- [ ] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (falta):
-      single-tracker sheet only
+- [x] **Per-tracker metadata fields (`tracker_metadata_fields_<id>`)** (done: "Details by tracker")
+- [x] **Refresh trackers on sheet open** (done)
+- [x] **Refresh after returning from browser** (done)
+- [x] **Manual tracker sync from tracking dialog** (done: refresh button of the sheet)
+- [x] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (done: D-291)
 - [ ] **Force download cache refresh** (falta): row absent
 - [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse
       covers together)
@@ -323,12 +321,12 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
 - [x] **Clear cookies** (done)
 - [x] **Refresh tracking metadata** (done)
-- [ ] **Notification actions (share backup, stop restore, open error log), hide content, restore
-      duration/error summary** (parcial): no actions, hide-content check, or result summary
-- [ ] **Restore follow-up jobs (extension update, library update, backup reschedule)** (falta): no
-      follow-up scheduling after restore
-- [ ] **MIUI optimization-disabled warning on create/restore** (falta): warning toast absent
-- [ ] **Backup file schema row and schema page with copy** (falta): row + page absent
+- [x] **Notification actions (share backup, stop restore, open error log), hide content, restore
+      duration/error summary** (done: D-292)
+- [x] **Restore follow-up jobs (extension update, library update, backup reschedule)** (done)
+- [x] **MIUI optimization-disabled warning on create/restore** (done: D-293)
+- [x] **Backup file schema row and schema page with copy** (parcial): Debug info opens the page,
+      which copies the schema
 - [x] **OneUI version row** (falta): row absent
 - [x] **MIUI version row** (falta): row absent
 - [x] **Version row tap copies debug info** (falta): copy + snackbar absent

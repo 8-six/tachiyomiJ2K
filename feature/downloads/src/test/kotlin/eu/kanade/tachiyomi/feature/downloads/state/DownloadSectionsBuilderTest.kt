@@ -23,16 +23,16 @@ class DownloadSectionsBuilderTest {
     }
 
     @Test
-    fun `chapters group by work in the order the queue first reaches each work`() {
+    fun `chapters group by source in the order the queue first reaches each source`() {
         val sections =
             DownloadSectionsBuilder.build(
-                listOf(naruto("10"), item("1"), naruto("11"), item("2")),
+                listOf(naruto("10"), item("1"), naruto("11"), item("5", work = "/berserk")),
             )
         val queued = sections.single()
 
-        assertEquals(listOf("Naruto", "One Piece"), queued.groups.map { group -> group.title })
-        assertEquals(listOf("Chapter 10", "Chapter 11"), queued.groups[0].items.map { it.chapterTitle })
-        assertEquals("Bato.to", queued.groups[0].sourceName)
+        assertEquals(listOf("Bato.to", "MangaDex"), queued.sources.map { source -> source.name })
+        assertEquals(listOf("Chapter 10", "Chapter 11"), queued.sources[0].items.map { it.chapterTitle })
+        assertEquals(listOf("Chapter 1", "Chapter 5"), queued.sources[1].items.map { it.chapterTitle })
         assertEquals(4, queued.count)
     }
 

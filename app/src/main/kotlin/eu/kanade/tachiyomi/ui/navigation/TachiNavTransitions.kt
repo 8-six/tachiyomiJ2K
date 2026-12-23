@@ -49,7 +49,7 @@ private fun PageMotionLayer(
     val transition = LocalNavAnimatedContentScope.current.transition
     val isReduced = LocalReduceMotion.current
     val away by transition.animateFloat(
-        transitionSpec = { pageSpec(isInstant = isReduced || motion.kind == PageMotionKind.SWAP) },
+        transitionSpec = { pageSpec(isInstant = isReduced) },
         label = "page motion",
     ) { state -> if (state == EnterExitState.Visible) 0f else 1f }
 

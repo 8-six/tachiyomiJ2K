@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -48,6 +49,7 @@ import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.components.sideNavItemTag
 import eu.kanade.tachiyomi.ui.main.reduce
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +58,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import eu.kanade.tachiyomi.feature.browse.R as BrowseR
+import eu.kanade.tachiyomi.feature.recents.R as RecentsR
 import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
 @RunWith(RobolectricTestRunner::class)
@@ -92,6 +95,32 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
         composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a Recents chip keeps the page, its search and its ViewModel`() {
+        var viewModels = 0
+        val graph = graphWithRecents(onViewModelCreate = { viewModels++ })
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("blue")
+        composeRule.onNodeWithText(string(RecentsR.string.recents_view_all)).performClick()
+
+        composeRule.onNodeWithText(string(RecentsR.string.recents_view_all)).assertIsSelected()
+        composeRule.onNodeWithText("blue").assertExists()
+        assertEquals(1, viewModels)
     }
 
     @Test

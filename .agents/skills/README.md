@@ -22,7 +22,7 @@ skill checks this layout.
 
 ## Kotlin tooling skills
 
-Copied without its `evals/` folder from [Kotlin/kotlin-agent-skills](https://github.com/Kotlin/kotlin-agent-skills) (Apache-2.0, see
+Copied, without its `evals/` folder and with this repo's shell format, from [Kotlin/kotlin-agent-skills](https://github.com/Kotlin/kotlin-agent-skills) (Apache-2.0, see
 `references/license.md`).
 
 | Skill | Load before you |

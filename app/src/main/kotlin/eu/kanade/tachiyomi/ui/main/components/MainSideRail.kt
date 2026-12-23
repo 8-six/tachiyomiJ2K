@@ -72,6 +72,7 @@ private val RailDestinationsAfterRecentsHeader =
         MainDestination.RECENTS_ALL,
         MainDestination.HISTORY,
         MainDestination.UPDATES,
+        MainDestination.UPCOMING,
         MainDestination.BROWSE,
         MainDestination.SETTINGS,
     )
@@ -380,6 +381,7 @@ private val MainDestination.railLabelRes: Int
             MainDestination.RECENTS_ALL -> R.string.all
             MainDestination.HISTORY -> R.string.history
             MainDestination.UPDATES -> R.string.updates
+            MainDestination.UPCOMING -> R.string.upcoming
             MainDestination.BROWSE -> R.string.browse
             MainDestination.SETTINGS -> R.string.settings
         }
@@ -406,13 +408,17 @@ private fun railDrawableRes(
             if (isSelected) R.drawable.ic_recents_filled_24dp else R.drawable.ic_recents_outline_24dp
         }
 
-        // The three recents views sit side by side in the rail, so each needs an icon of its own.
+        // The recents views sit side by side in the rail, so each needs an icon of its own.
         MainDestination.RECENTS_ALL -> {
             R.drawable.ic_history_24dp
         }
 
         MainDestination.UPDATES -> {
             R.drawable.ic_updates_24dp
+        }
+
+        MainDestination.UPCOMING -> {
+            R.drawable.ic_upcoming_24dp
         }
 
         MainDestination.HISTORY -> {

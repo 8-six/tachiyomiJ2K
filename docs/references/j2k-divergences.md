@@ -96,6 +96,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-272 | feature:settings     | Contrast, palette, corners and density are folded under Advanced appearance                  | feature     |
 | D-273 | feature:settings     | Browse and Downloads settings are one page with two tabs                                     | feature     |
 | D-274 | feature:settings     | App update settings are on the About page                                                    | feature     |
+| D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
+| D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 
 ## core:extension
 
@@ -3120,8 +3122,8 @@ WorkManager, notifications and the notified set are wired.
   `Animator`.
 - **Tachi**: the same times (90 ms out, 210 ms in, 30 dp) with alpha, translation and scale on one
   layer per page. The back gesture shrinks and rounds the page on top over the one under it. The
-  Recents modes swap at once, under one title, search field and fold. No cover grows from the grid
-  into the details: that container transform drew the cover over the chapter list on the way back.
+  Recents modes are one page that cross-fades its list (D-276). No cover grows from the grid into
+  the details: that container transform drew the cover over the chapter list on the way back.
 - **Why**: transitions were off for jank on a Moto G53 (full-screen offscreen layers).
 - **Risk**: not measured on that phone again; `ModulateAlpha` can show overlap inside a fading page.
 
@@ -3244,3 +3246,27 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: they belong with the version and the update check.
 - **Evidence**: `SettingsAppUpdateSectionTest`, `SettingsReachTest`, `AppAboutPageTest`.
 - **Risk**: none.
+
+### D-275 Recents has a calendar of predicted releases
+
+- **J2K**: has no release calendar and no predicted date. Not re-checked beyond the Recents views.
+- **Tachi**: an Upcoming chip, and side rail item, opens a month grid with a list by day. The dates
+  come from the chapter dates in the library, by the rule in
+  [recents.md](../product-specs/recents.md).
+- **Why**: the owner asked for it.
+- **Evidence**: `ReleasePredictorTest`, `RecentsRepositoryTest`, `UpcomingViewModelTest`,
+  `UpcomingContentTest`. Not run on a device.
+- **Risk**: a prediction can be wrong; every row says "Estimated". A source that sends the fetch
+  time as the upload date gives a rhythm of library updates, not of releases.
+
+### D-276 The Recents modes share one page and cross-fade their lists
+
+- **J2K**: one screen for the four views, so its header never reloads. Not re-checked.
+- **Tachi**: the modes stay separate routes, for the side rail and the back stack, but show one page
+  with a ViewModel per mode. The list before stays up to 400 ms until the next one is ready. Every
+  mode has the same buttons: the refresh button of Updates became an entry of the overflow menu.
+- **Why**: the list, the type chips and the buttons came and went on every mode change (audit 5.4).
+- **Evidence**: `RecentsScreenTest`, `RecentsPageTest`, `RecentsHeaderTest`, `TachiNavDisplayTest`.
+  Not run on a device.
+- **Risk**: up to four ViewModels follow the database while Recents is open. The heaviest, Upcoming,
+  reads only while it shows.

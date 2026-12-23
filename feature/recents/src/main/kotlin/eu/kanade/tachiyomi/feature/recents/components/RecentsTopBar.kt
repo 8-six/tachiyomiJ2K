@@ -54,6 +54,7 @@ internal fun RecentsTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    onLibraryUpdate: () -> Unit = {},
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
@@ -62,7 +63,9 @@ internal fun RecentsTopBar(
             field = field,
             actions = {
                 actions()
-                overflowItems?.let { items -> RecentsOverflowMenu(overflowItems = items) }
+                overflowItems?.let { items ->
+                    RecentsOverflowMenu(onLibraryUpdate = onLibraryUpdate, overflowItems = items)
+                }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
         )

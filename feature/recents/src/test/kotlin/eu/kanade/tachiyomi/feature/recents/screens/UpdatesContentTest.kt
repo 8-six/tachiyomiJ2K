@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
 import android.graphics.Bitmap
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -22,6 +24,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
+import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
@@ -34,6 +37,8 @@ import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesSection
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesUiState
+import eu.kanade.tachiyomi.feature.recents.state.page
+import eu.kanade.tachiyomi.feature.recents.state.toUpdatesEvent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -251,16 +256,6 @@ class UpdatesContentTest {
     }
 
     @Test
-    fun `the refresh button updates the library`() {
-        val events = mutableListOf<UpdatesEvent>()
-
-        show(state = loaded, onEvent = { event -> events += event })
-        composeRule.onNodeWithContentDescription("Update library").performClick()
-
-        assertEquals(listOf<UpdatesEvent>(UpdatesEvent.LibraryUpdateRequested), events)
-    }
-
-    @Test
     fun `the updating snackbar shows once and its Cancel stops the update`() {
         val events = mutableListOf<UpdatesEvent>()
         val state = loaded.copy(libraryUpdateNotice = UpdatesLibraryNotice.STARTED)
@@ -271,7 +266,7 @@ class UpdatesContentTest {
         composeRule.waitForIdle()
 
         assertEquals(
-            listOf(UpdatesEvent.LibraryUpdateCancelled, UpdatesEvent.LibraryUpdateNoticeShown),
+            listOf(UpdatesEvent.LibraryUpdateNoticeShown, UpdatesEvent.LibraryUpdateCancelled),
             events,
         )
     }
@@ -342,13 +337,25 @@ class UpdatesContentTest {
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    UpdatesContent(
-                        state = state,
-                        onEvent = onEvent,
-                        onWorkClick = onWorkClick,
-                        onChapterClick = onChapterClick,
+                    val snackbar = remember { SnackbarHostState() }
+
+                    RecentsPage(
+                        tab = RecentsViewTab.UPDATES,
+                        state = state.page(),
+                        onEvent = { event -> onEvent(event.toUpdatesEvent()) },
+                        onTabSelect = {},
+                        onDownloadsClick = {},
                         onOptionsClick = {},
-                    )
+                        snackbar = snackbar,
+                    ) {
+                        UpdatesContent(
+                            state = state,
+                            onEvent = onEvent,
+                            onWorkClick = onWorkClick,
+                            onChapterClick = onChapterClick,
+                            snackbar = snackbar,
+                        )
+                    }
                 }
             }
         }

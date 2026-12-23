@@ -3,7 +3,11 @@ package eu.kanade.tachiyomi.feature.recents.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,10 +23,13 @@ const val RECENTS_MORE_TAG = "recents_more_action"
 
 /**
  * J2K's ⋮ at the end of the Recents search card. The app fills it with its main overflow (incognito, Settings,
- * Statistics, About and Help); [overflowItems] gets the call that closes the menu.
+ * Statistics, About and Help) under the library update; [overflowItems] gets the call that closes the menu.
  */
 @Composable
-internal fun RecentsOverflowMenu(overflowItems: @Composable (onDismiss: () -> Unit) -> Unit) {
+internal fun RecentsOverflowMenu(
+    onLibraryUpdate: () -> Unit,
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
+) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Box {
@@ -34,6 +41,14 @@ internal fun RecentsOverflowMenu(overflowItems: @Composable (onDismiss: () -> Un
         )
 
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.recents_update_library)) },
+                leadingIcon = { Icon(imageVector = Icons.Default.Refresh, contentDescription = null) },
+                onClick = {
+                    isExpanded = false
+                    onLibraryUpdate()
+                },
+            )
             overflowItems { isExpanded = false }
         }
     }

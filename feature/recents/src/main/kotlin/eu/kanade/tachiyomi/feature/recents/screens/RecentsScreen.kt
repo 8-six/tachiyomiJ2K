@@ -1,387 +1,201 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
-import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
-import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
-import eu.kanade.tachiyomi.feature.recents.components.RecentsGroupHeader
+import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
-import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
-import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
-import eu.kanade.tachiyomi.feature.recents.components.SyncRecentsSearch
-import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
-import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
+import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
-import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
-import eu.kanade.tachiyomi.feature.recents.state.RecentsEntry
+import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
-import eu.kanade.tachiyomi.feature.recents.state.RecentsSection
-import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
+import eu.kanade.tachiyomi.feature.recents.state.RecentsPageEvent
+import eu.kanade.tachiyomi.feature.recents.state.RecentsPageState
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
-import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
-import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
-import eu.kanade.tachiyomi.feature.recents.state.downloadChapter
-import eu.kanade.tachiyomi.feature.recents.state.forWork
+import eu.kanade.tachiyomi.feature.recents.state.UpcomingViewModel
+import eu.kanade.tachiyomi.feature.recents.state.UpdatesViewModel
+import eu.kanade.tachiyomi.feature.recents.state.isReadyFor
+import eu.kanade.tachiyomi.feature.recents.state.page
+import eu.kanade.tachiyomi.feature.recents.state.toHistoryEvent
+import eu.kanade.tachiyomi.feature.recents.state.toRecentsEvent
+import eu.kanade.tachiyomi.feature.recents.state.toUpcomingEvent
+import eu.kanade.tachiyomi.feature.recents.state.toUpdatesEvent
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
-const val RECENTS_LIST_TAG = "recents_list"
+// A mode that takes longer than this shows its loading state instead of the list of the mode before it.
+private const val MAX_WAIT_MILLIS = 400L
 
-/** The Recents tab; [isGrouped] picks J2K's grouped view or its flat "All" list. */
-@Suppress("LongParameterList") // Both ViewModels, the mode and the ways out of the screen.
+/**
+ * The Recents tab in the mode [tab] names. The page around the list is one for every mode. Each mode's ViewModel is
+ * created when it is first opened and lives as long as the page, so a mode opened again is there at once.
+ */
+@Suppress("LongParameterList") // The mode, the ways out of the screen and the app's overflow.
 @Composable
 fun RecentsScreen(
-    viewModel: RecentsViewModel,
-    optionsViewModel: RecentsOptionsViewModel,
-    isGrouped: Boolean,
+    graph: RecentsGraph,
+    tab: RecentsViewTab,
+    onTabSelect: (RecentsViewTab) -> Unit,
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onDownloadsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
-    modeTabs: (@Composable () -> Unit)? = null,
-    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val options by optionsViewModel.options.collectAsStateWithLifecycle()
+    val (state, onEvent) = recentsMode(graph = graph, tab = tab)
+    val header = rememberRecentsHeaderState()
+    val snackbar = remember { SnackbarHostState() }
+    val shownTab = rememberShownTab(tab = tab, state = state, header = header)
     var isOptionsShown by rememberSaveable { mutableStateOf(false) }
 
-    SideEffect { viewModel.onEvent(RecentsEvent.ModeSet(isGrouped)) }
-
-    LifecycleResumeEffect(Unit) {
-        viewModel.onEvent(RecentsEvent.Resumed)
+    LifecycleResumeEffect(tab) {
+        onEvent(RecentsPageEvent.Resumed)
         onPauseOrDispose {}
     }
 
-    RecentsContent(
+    RecentsPage(
+        tab = tab,
         state = state,
-        onEvent = viewModel::onEvent,
-        onWorkClick = onWorkClick,
-        onChapterClick = onChapterClick,
-        modifier = modifier,
-        onOptionsClick = { isOptionsShown = true },
+        onEvent = onEvent,
+        onTabSelect = onTabSelect,
         onDownloadsClick = onDownloadsClick,
+        onOptionsClick = { isOptionsShown = true },
+        modifier = modifier,
         overflowItems = overflowItems,
-        modeTabs = modeTabs,
         header = header,
-    )
+        snackbar = snackbar,
+    ) {
+        RecentsModeSwitcher(tab = shownTab) { shown ->
+            RecentsModeList(
+                graph = graph,
+                tab = shown,
+                snackbar = snackbar,
+                onWorkClick = onWorkClick,
+                onChapterClick = onChapterClick,
+            )
+        }
+    }
 
     if (isOptionsShown) {
-        RecentsOptionsSheet(
-            options = options,
-            initialTab = RecentsOptionsTab.GENERAL,
-            onEvent = optionsViewModel::onEvent,
-            onDismiss = { isOptionsShown = false },
-        )
+        RecentsOptions(graph = graph, tab = tab, onDismiss = { isOptionsShown = false })
     }
 }
 
-@Suppress("LongParameterList", "LongMethod") // The state, its events, the ways out and the top bar buttons.
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecentsContent(
-    state: RecentsUiState,
-    onEvent: (RecentsEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
-    onChapterClick: (RecentsWork, String) -> Unit,
-    modifier: Modifier = Modifier,
-    onOptionsClick: (() -> Unit)? = null,
-    onDownloadsClick: (() -> Unit)? = null,
-    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
-    modeTabs: (@Composable () -> Unit)? = null,
-    header: RecentsHeaderState = rememberRecentsHeaderState(),
+private fun RecentsOptions(
+    graph: RecentsGraph,
+    tab: RecentsViewTab,
+    onDismiss: () -> Unit,
+    viewModel: RecentsOptionsViewModel = viewModel { graph.recentsOptionsViewModel },
 ) {
-    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(header.topBar)
+    val options by viewModel.options.collectAsStateWithLifecycle()
 
-    SyncRecentsSearch(header.field, state.query) { query -> onEvent(RecentsEvent.QueryChanged(query)) }
-
-    var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
-    val snackbar = remember { SnackbarHostState() }
-
-    LibraryUpdateNoticeEffect(
-        notice = state.libraryUpdateNotice,
-        host = snackbar,
-        onCancel = { onEvent(RecentsEvent.LibraryUpdateCancelled) },
-        onDismiss = { onEvent(RecentsEvent.LibraryUpdateNoticeShown) },
-    )
-    val historyEvents = remember(onEvent) { { event: HistoryEvent -> onEvent(RecentsEvent.HistoryChanged(event)) } }
-    val actions =
-        rememberRecentsListActions(
-            host = snackbar,
-            onEvent = onEvent,
-            onWorkClick = onWorkClick,
-            onChapterClick = onChapterClick,
-            onResetClick = { target -> resetTarget = target },
-        )
-
-    Scaffold(
-        modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
-        topBar = {
-            RecentsTopBar(
-                title = stringResource(R.string.recents_title),
-                field = header.field,
-                scrollBehavior = topBarScroll,
-                actions = { RecentsTopBarButtons(onDownloads = onDownloadsClick, onOptions = onOptionsClick) },
-                overflowItems = overflowItems,
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            modeTabs?.invoke()
-
-            if (state.hasNovels) {
-                RecentsKindChips(
-                    selected = state.kindFilter,
-                    onSelect = { filter -> onEvent(RecentsEvent.KindFilterChanged(filter)) },
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
-
-            // The update runs in the background and reports in its notification, so the indicator does not stay.
-            PullToRefreshBox(
-                isRefreshing = false,
-                onRefresh = { onEvent(RecentsEvent.LibraryUpdateRequested) },
-                modifier = Modifier.weight(1f),
-            ) {
-                RecentsBody(
-                    state = state,
-                    actions = actions,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-    }
-
-    resetTarget?.let { target ->
-        HistoryResetDialog(
-            chapterTitle = target.chapterTitle,
-            onConfirm = { isWholeSeries ->
-                historyEvents(
-                    if (isWholeSeries) {
-                        HistoryEvent.WorkHistoryRemoved(target.work)
-                    } else {
-                        HistoryEvent.ChapterHistoryRemoved(work = target.work, chapterPath = target.chapterPath)
-                    },
-                )
-                resetTarget = null
-            },
-            onDismiss = { resetTarget = null },
-        )
-    }
-}
-
-// Reading rows send History events and the other rows Updates events; the ViewModel takes both.
-@Composable
-private fun rememberRecentsListActions(
-    host: SnackbarHostState,
-    onEvent: (RecentsEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
-    onChapterClick: (RecentsWork, String) -> Unit,
-    onResetClick: (HistoryResetTarget) -> Unit,
-): RecentsListActions {
-    val historyEvents = remember(onEvent) { { event: HistoryEvent -> onEvent(RecentsEvent.HistoryChanged(event)) } }
-    val updatesEvents = remember(onEvent) { { event: UpdatesEvent -> onEvent(RecentsEvent.UpdatesChanged(event)) } }
-    val historySwipe = rememberHistorySwipeRemoval(host = host, onEvent = historyEvents)
-    val readToggle = rememberUpdatesReadToggle(host = host, onEvent = updatesEvents)
-
-    return RecentsListActions(
-        history =
-            HistoryListActions(
-                onEvent = historyEvents,
-                onWorkClick = onWorkClick,
-                onChapterClick = onChapterClick,
-                onResetClick = onResetClick,
-                onSwipe = historySwipe,
-            ),
-        updates =
-            UpdatesListActions(
-                onEvent = updatesEvents,
-                onWorkClick = onWorkClick,
-                onChapterClick = onChapterClick,
-                onSwipe = readToggle,
-            ),
-        onLoadMore = { onEvent(RecentsEvent.LoadMore) },
+    RecentsOptionsSheet(
+        options = options,
+        initialTab = tab.optionsTab(),
+        onEvent = viewModel::onEvent,
+        onDismiss = onDismiss,
     )
 }
 
+// The tab whose list shows: the one before stays until the list of the new one is ready.
 @Composable
-private fun RecentsBody(
-    state: RecentsUiState,
-    actions: RecentsListActions,
-    modifier: Modifier = Modifier,
-) {
-    // Loading, the list and the empty screen fade into each other.
-    val faded =
-        modifier.tachiFadeIn(Triple(first = state.isLoading, second = state.hasError, third = state.sections.isEmpty()))
+private fun rememberShownTab(
+    tab: RecentsViewTab,
+    state: RecentsPageState,
+    header: RecentsHeaderState,
+): RecentsViewTab {
+    var shownTab by remember { mutableStateOf(tab) }
+    val latestState by rememberUpdatedState(state)
 
-    when {
-        state.isLoading -> {
-            LoadingState(modifier = faded.fillMaxSize())
+    LaunchedEffect(tab) {
+        withTimeoutOrNull(MAX_WAIT_MILLIS) {
+            snapshotFlow { latestState.isReadyFor(header.field.text.toString()) }.first { isReady -> isReady }
         }
 
-        state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_error), modifier = faded.fillMaxSize())
-        }
-
-        state.sections.isEmpty() -> {
-            EmptyState(
-                title =
-                    stringResource(
-                        if (state.query.isBlank()) R.string.recents_no_recents else R.string.recents_no_results,
-                    ),
-                modifier = faded.fillMaxSize(),
-            )
-        }
-
-        else -> {
-            RecentsList(state = state, actions = actions, modifier = faded)
-        }
+        shownTab = tab
     }
+
+    return shownTab
 }
 
+// The state and events of a mode, in the terms the page shares between modes.
 @Composable
-private fun RecentsList(
-    state: RecentsUiState,
-    actions: RecentsListActions,
-    modifier: Modifier = Modifier,
-) {
-    val listState = rememberLazyListState()
-    val styles =
-        RecentsRowStyles(
-            history =
-                HistoryRowStyle(
-                    isTitleFirst = state.isTitleFirst,
-                    isUniformCovers = state.isUniformCovers,
-                    isOutlineOnCovers = state.isOutlineOnCovers,
-                    isRemoveButtonShown = state.isRemoveButtonShown,
-                    now = state.builtAt,
-                    areExtrasShown = false,
-                ),
-            updates =
-                UpdatesRowStyle(
-                    isTitleFirst = state.isTitleFirst,
-                    isUniformCovers = state.isUniformCovers,
-                    isOutlineOnCovers = state.isOutlineOnCovers,
-                    isUpdatedTimeShown = true,
-                    isSortedByFetch = false,
-                    now = state.builtAt,
-                ),
-        )
-
-    RecentsLoadMoreEffect(listState = listState, hasMore = state.hasMore, onLoadMore = actions.onLoadMore)
-
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize().testTag(RECENTS_LIST_TAG),
-        contentPadding = PaddingValues(bottom = 16.dp),
-    ) {
-        state.sections.forEach { section ->
-            recentsSection(section = section, styles = styles, downloads = state.downloads, actions = actions)
-        }
-    }
-}
-
-private fun LazyListScope.recentsSection(
-    section: RecentsSection,
-    styles: RecentsRowStyles,
-    downloads: RecentsDownloadButtons,
-    actions: RecentsListActions,
-) {
-    section.group?.let { group ->
-        item(key = "group|$group", contentType = "group") {
-            RecentsGroupHeader(group = group, modifier = Modifier.animateItem())
-        }
+private fun recentsMode(
+    graph: RecentsGraph,
+    tab: RecentsViewTab,
+): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> =
+    when (tab) {
+        RecentsViewTab.GROUPED -> feedMode(graph = graph, isGrouped = true)
+        RecentsViewTab.ALL -> feedMode(graph = graph, isGrouped = false)
+        RecentsViewTab.HISTORY -> historyMode(graph)
+        RecentsViewTab.UPDATES -> updatesMode(graph)
+        RecentsViewTab.UPCOMING -> upcomingMode(graph)
     }
 
-    items(items = section.entries, key = { entry -> entry.key }, contentType = { entry -> entry::class }) { entry ->
-        RecentsEntryRow(
-            entry = entry,
-            styles = styles,
-            downloads = downloads.forWork(entry.downloadChapter().work),
-            actions = actions,
-            modifier = Modifier.animateItem(),
-        )
-    }
+@Composable
+private fun feedMode(
+    graph: RecentsGraph,
+    isGrouped: Boolean,
+    viewModel: RecentsViewModel = viewModel { graph.recentsViewModel },
+): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    SideEffect { viewModel.onEvent(RecentsEvent.ModeSet(isGrouped)) }
+
+    return state.page(isGrouped) to { event -> viewModel.onEvent(event.toRecentsEvent()) }
 }
 
 @Composable
-private fun RecentsEntryRow(
-    entry: RecentsEntry,
-    styles: RecentsRowStyles,
-    downloads: RecentsWorkDownloads,
-    actions: RecentsListActions,
-    modifier: Modifier = Modifier,
-) {
-    when (entry) {
-        is RecentsEntry.Reading -> {
-            SwipeableHistoryRow(
-                item = entry.item,
-                isExpanded = false,
-                style = styles.history,
-                actions = actions.history,
-                modifier = modifier,
-                downloads = downloads,
-            )
-        }
+private fun historyMode(
+    graph: RecentsGraph,
+    viewModel: HistoryViewModel = viewModel { graph.historyViewModel },
+): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
-        is RecentsEntry.NewChapter -> {
-            SwipeableUpdatesRow(
-                item = entry.item,
-                isExpanded = false,
-                style = styles.updates,
-                actions = actions.updates,
-                modifier = modifier,
-                body = UpdatesRowBody.FetchedAndUpdated,
-                downloads = downloads,
-            )
-        }
-
-        is RecentsEntry.Addition -> {
-            SwipeableUpdatesRow(
-                item = entry.item,
-                isExpanded = false,
-                style = styles.updates,
-                actions = actions.updates,
-                modifier = modifier,
-                body = UpdatesRowBody.Added(entry.dateAdded),
-                downloads = downloads,
-            )
-        }
-    }
+    return state.page() to { event -> viewModel.onEvent(event.toHistoryEvent()) }
 }
+
+@Composable
+private fun updatesMode(
+    graph: RecentsGraph,
+    viewModel: UpdatesViewModel = viewModel { graph.updatesViewModel },
+): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    return state.page() to { event -> viewModel.onEvent(event.toUpdatesEvent()) }
+}
+
+@Composable
+private fun upcomingMode(
+    graph: RecentsGraph,
+    viewModel: UpcomingViewModel = viewModel { graph.upcomingViewModel },
+): Pair<RecentsPageState, (RecentsPageEvent) -> Unit> {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    return state.page() to { event -> viewModel.onEvent(event.toUpcomingEvent()) }
+}
+
+private fun RecentsViewTab.optionsTab(): RecentsOptionsTab =
+    when (this) {
+        RecentsViewTab.GROUPED, RecentsViewTab.ALL, RecentsViewTab.UPCOMING -> RecentsOptionsTab.GENERAL
+        RecentsViewTab.HISTORY -> RecentsOptionsTab.HISTORY
+        RecentsViewTab.UPDATES -> RecentsOptionsTab.UPDATES
+    }

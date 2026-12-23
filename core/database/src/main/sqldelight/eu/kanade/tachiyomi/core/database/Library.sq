@@ -682,6 +682,30 @@ WHERE work.favorite = 1 AND work.date_added > 0
 ORDER BY work.date_added DESC, work.id
 LIMIT :limit;
 
+-- Reads chapter so that its stream also runs again when chapters change.
+releasingWorks:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    work.date_added AS date_added,
+    COALESCE(work_custom_info.status, work.status) AS status
+FROM work
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1 AND COALESCE(work_custom_info.status, work.status) IN :statuses
+    AND EXISTS (SELECT 1 FROM chapter WHERE chapter.work_id = work.id)
+ORDER BY work.id;
+
+releaseDates:
+SELECT work_id, chapter_number, date_upload, date_fetch
+FROM chapter
+WHERE work_id IN :workIds AND blacklisted = 0
+    AND (date_upload >= :since OR (date_upload <= 0 AND date_fetch >= :since));
+
 nextUnreadChapters:
 SELECT
     chapter.work_id AS work_id,

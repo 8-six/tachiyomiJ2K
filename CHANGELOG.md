@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Extensions: opening the app checks for extension updates when the last check is six hours old, as
+  in J2K, so the Browse badge does not wait for the periodic check.
 - Extensions: the first "Update all" says some may still prompt, as in J2K, and the notification's
   "Update all" waits for the repositories instead of finding nothing after a cold start.
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at

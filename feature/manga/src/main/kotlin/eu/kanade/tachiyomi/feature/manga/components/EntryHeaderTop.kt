@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,10 +30,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,7 +60,12 @@ const val ENTRY_COVER_TAG = "entry_cover"
 private val CoverWidth = 100.dp
 private val InfoIconSize = 16.dp
 private const val COVER_RATIO = 2f / 3f
-private const val BACKDROP_ALPHA = 0.5f
+
+// J2K's backdrop: faint under a 20 px blur, fainter where Android has no blur, fading out over its lower part.
+private const val BACKDROP_BLUR_PIXELS = 20f
+private const val BACKDROP_ALPHA = 0.2f
+private const val BACKDROP_ALPHA_SHARP = 0.1f
+private val BackdropFadeHeight = 150.dp
 private const val TITLE_LINES = 4
 
 /**
@@ -71,21 +84,20 @@ internal fun EntryHeaderTop(
     topInset: Dp = 0.dp,
     /** The stored work is still being read, so what it does not have yet is not called missing. */
     isLoading: Boolean = false,
+    /** Where the title ends, in pixels from the header's top, each time it is placed. */
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val model = header.cover?.model
-    val surface = MaterialTheme.colorScheme.surface
-
-    Box(modifier = modifier.fillMaxWidth()) {
-        if (model != null) {
-            EntryCoverArt(model = model, modifier = Modifier.matchParentSize().alpha(BACKDROP_ALPHA), isBackdrop = true)
+    var top by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val titlePlace =
+        Modifier.onGloballyPositioned { placed ->
+            top?.takeIf { it.isAttached }?.let { origin ->
+                onTitlePlace(origin.localPositionOf(placed, Offset(x = 0f, y = placed.size.height.toFloat())).y.toInt())
+            }
         }
 
-        Box(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .background(Brush.verticalGradient(listOf(surface.copy(alpha = 0.2f), surface))),
-        )
+    Box(modifier = modifier.fillMaxWidth().onPlaced { coordinates -> top = coordinates }) {
+        if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp),
@@ -97,9 +109,32 @@ internal fun EntryHeaderTop(
                 header = header,
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
+                titleModifier = titlePlace,
                 modifier = Modifier.weight(1f).padding(start = 16.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun Backdrop(
+    model: Any,
+    modifier: Modifier = Modifier,
+) {
+    val surface = MaterialTheme.colorScheme.surface
+    val blur = with(LocalDensity.current) { BACKDROP_BLUR_PIXELS.toDp() }
+    val alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) BACKDROP_ALPHA else BACKDROP_ALPHA_SHARP
+
+    Box(modifier = modifier) {
+        EntryCoverArt(model = model, modifier = Modifier.matchParentSize().blur(blur).alpha(alpha))
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(BackdropFadeHeight)
+                    .background(Brush.verticalGradient(listOf(surface.copy(alpha = 0f), surface))),
+        )
     }
 }
 
@@ -171,6 +206,7 @@ internal fun CoverMenu(
     }
 }
 
+@Suppress("LongParameterList") // The header's text and its callbacks.
 @Composable
 private fun HeaderInfo(
     title: String,
@@ -178,6 +214,7 @@ private fun HeaderInfo(
     isLoading: Boolean,
     onGlobalSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EntryTextActions(
@@ -190,7 +227,7 @@ private fun HeaderInfo(
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
-                modifier = taps,
+                modifier = taps.then(titleModifier),
             )
         }
 

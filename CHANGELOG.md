@@ -1069,6 +1069,11 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the chapters no longer jump up when the suggestions search fails.
 - Details: the chapter count and its filter sit right above the chapters again, below the related
   works and suggestions, as in J2K.
+- Details: the backdrop behind the header is J2K's faint blurred wash; shapes of the cover no longer
+  compete with the title.
+- Details: the description, tags, related works, suggestions and chapter count have J2K's space
+  between them.
+- Details: the bar shows the title as soon as the header's own title scrolls under it.
 - Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it
   now sits clear of both.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
@@ -1237,7 +1242,7 @@ All notable changes to Tachi are recorded here. The format follows
 - The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside
   the filter drawer.
 - Opening a work shows its screen sooner: the header, a few chapter rows and then the rest appear
-  over three frames, and the cover backdrop no longer blurs the full image.
+  over three frames.
 - A manga page that is being opened no longer waits for the pages preloaded after it.
 - A tap at the side of a zoomed manga page pans across it before it turns the page, as J2K's
   navigate to pan setting does.

@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
+import eu.kanade.tachiyomi.feature.manga.components.EntrySectionGap
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
@@ -58,6 +59,7 @@ internal fun EntryPanes(
     barHeight: Dp,
     cover: EntryCoverActions,
     onFilter: () -> Unit,
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
     val header = @Composable {
@@ -68,6 +70,7 @@ internal fun EntryPanes(
             isBodyShown = stage >= REVEAL_ROWS,
             isPane = isTwoPane,
             topInset = barHeight,
+            onTitlePlace = onTitlePlace,
         )
     }
 
@@ -139,7 +142,10 @@ private fun HeaderPane(
                 HeaderReadButton(
                     target = target,
                     actions = actions,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = spacing.small),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, top = EntrySectionGap, end = 16.dp, bottom = spacing.small),
                 )
             }
         }

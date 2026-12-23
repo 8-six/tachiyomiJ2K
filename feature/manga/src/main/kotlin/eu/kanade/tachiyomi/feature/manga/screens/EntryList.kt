@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
+import eu.kanade.tachiyomi.feature.manga.components.EntrySectionGap
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
@@ -114,7 +115,11 @@ internal fun LazyListScope.suggestionRows(
     val open = { item: EntrySuggestion -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) }
 
     item(key = "relations", contentType = "relations") {
-        EntryRelationsRow(suggestions = suggestions, onClick = open)
+        EntryRelationsRow(
+            suggestions = suggestions,
+            onClick = open,
+            modifier = Modifier.padding(top = EntrySectionGap),
+        )
     }
 
     // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
@@ -126,6 +131,7 @@ internal fun LazyListScope.suggestionRows(
             onClick = open,
             onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
             onShowAll = actions.onSuggestionsOpen,
+            modifier = Modifier.padding(top = EntrySectionGap),
         )
     }
 }

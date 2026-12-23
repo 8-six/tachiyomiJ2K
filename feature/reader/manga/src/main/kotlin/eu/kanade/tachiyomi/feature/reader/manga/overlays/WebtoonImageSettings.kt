@@ -1,13 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
@@ -34,8 +32,7 @@ internal fun WebtoonImageSettings(
     val dp = stringResource(R.string.manga_reader_dp)
     val locale = LocalConfiguration.current.locales[0]
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
-        SheetHeading(text = stringResource(R.string.manga_reader_mode_webtoon), isTitle = true)
+    Column(modifier = modifier) {
         SwitchRow(
             label = stringResource(R.string.manga_reader_crop_borders),
             isChecked = if (hasGaps) settings.isBorderCropped else settings.isWebtoonBorderCropped,

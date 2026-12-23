@@ -10,7 +10,6 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
-import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
@@ -172,6 +171,12 @@ class LibraryViewModel(
             is LibraryEvent.SelectionCategoriesSet -> {
                 if (!event.change.isEmpty) {
                     runBulk { keys -> bulk.setCategories(keys = keys, change = event.change, movedTo = event.movedTo) }
+                }
+            }
+
+            is LibraryEvent.CategoryCreated -> {
+                runAction {
+                    if (editing.createCategory(name = event.key.name, kind = event.key.kind)) refreshEntries()
                 }
             }
 
@@ -704,17 +709,6 @@ class LibraryViewModel(
             logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
             reduceState(LibraryEvent.LoadFailed(LibraryLoadError.LIBRARY))
         }
-    }
-
-    private fun resolveSelection(
-        order: Int,
-        categories: List<LibraryCategory>,
-    ): Long? {
-        if (order == LibraryPreferenceSnapshot.ALL_CATEGORY_ORDER) {
-            return null
-        }
-
-        return categories.firstOrNull { category -> category.order == order }?.id
     }
 
     private fun persistCategorySelection(selected: LibraryUiState) {

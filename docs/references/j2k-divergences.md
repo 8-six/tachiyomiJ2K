@@ -115,6 +115,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
 | D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
+| D-345 | core:ui              | "New category" in the category dialogs asks only for a name | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
@@ -3566,3 +3567,12 @@ the notified set are wired.
 - **Tachi**: they are in the card at every scroll position, on Library as on Browse and Recents.
 - **Why**: one compact header on the three tabs (QA-05).
 - **Risk**: less room for the search hint.
+
+### D-345 "New category" in the category dialogs asks only for a name
+
+- **J2K**: the category sheet's `New category` opens the whole `Manage category` dialog.
+- **Tachi**: it asks for the name; parent, tracker status, schedule and the download and update boxes
+  are set afterwards in Edit categories.
+- **Why**: the dialog is shared by the library and the details page, which can't reach each other.
+- **Risk**: a second visit to set the other options.
+

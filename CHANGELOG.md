@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The category dialogs of the library selection and of the details page have J2K's "New category",
+  so moving to categories is no longer a dead end without any.
 - Library filters: the filter buttons are J2K's 32 dp high with less side padding, so more fit in a
   row. They still take a 48 dp touch.
 - Portuguese: a library entry is always "série"; it was also "obra", "entrada" and "item".

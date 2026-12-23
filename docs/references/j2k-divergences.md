@@ -3169,7 +3169,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Save waits until the picked cover has loaded.
 - **Tachi**: Save keeps the fields and closes at once; the cover follows when its service answers,
   and a message says so when it does not. Leaving the page meanwhile keeps both; only the end of the
-  app's process loses the cover.
+  app's process loses the cover. A later save with its own cover, or with the cover reset, drops the
+  one still loading; a later save of the fields alone keeps it.
 - **Why**: a slow or offline service must not hold the edits.
 - **Evidence**: `EntryViewModelLookupTest`.
 - **Risk**: the old cover shows for a moment after Save, and a cover that fails after the page was

@@ -16,6 +16,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: search and download no longer leave the top bar while chapters load or are missing.
 - Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
   the editor names it and offers another try.
+- Details: a cover that arrived late no longer replaces the one a later save chose.
 
 ### Changed
 

@@ -11,6 +11,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -24,6 +26,8 @@ internal class EntryEditor(
     private val scope: CoroutineScope,
     private val onSaved: (isCoverChanged: Boolean) -> Unit,
 ) {
+    // One save at a time: a late cover reads the stored fields before it writes, and a save must not land in between.
+    private val writes = Mutex()
     private var lookupJob: Job? = null
     private val covers = EntryEditorCovers(metadata = stores.metadata, scope = scope, updateEdit = ::updateEdit)
 
@@ -136,7 +140,6 @@ internal class EntryEditor(
     }
 
     private suspend fun save(fields: WorkEditFields) {
-        val edit = state.value.edit ?: return
         val info =
             WorkCustomInfo(
                 title = fields.title,
@@ -147,42 +150,59 @@ internal class EntryEditor(
                 status = fields.status,
             )
 
-        when (stores.editing.custom.edit(key = key, info = info, cover = edit.cover)) {
+        val pending = writes.withLock { saveEdit(info) }
+
+        if (pending != null) saveLoadedCover(load = pending, info = info)
+    }
+
+    // Returns the cover still loading when the save went through.
+    private suspend fun saveEdit(info: WorkCustomInfo): Deferred<CoverChange>? {
+        val edit = state.value.edit ?: return null
+
+        return when (stores.editing.custom.edit(key = key, info = info, cover = edit.cover)) {
             WorkEditResult.SAVED -> {
-                val pending = covers.handOver()
+                val isCoverChanged = edit.cover != CoverChange.Keep
+                val pending = covers.handOver(isCoverChanged)
 
                 lookupJob?.cancel()
                 state.update { it.copy(edit = null) }
-                onSaved(edit.cover != CoverChange.Keep)
-
-                if (pending != null) saveLoadedCover(load = pending, info = info)
+                onSaved(isCoverChanged)
+                pending
             }
 
             WorkEditResult.COVER_TOO_LARGE -> {
                 updateEdit { it.copy(coverProblem = CoverProblem.TOO_LARGE) }
+                null
             }
 
             WorkEditResult.MISSING -> {
                 state.update { it.reduce(EntryEvent.Missing) }
+                null
             }
         }
     }
 
-    // The fields are already saved and the sheet closed; the chosen cover follows when its service answers.
+    // The fields are already saved and the sheet closed; the chosen cover follows when its service answers, unless a
+    // later save brought another one. It is written over the fields as they are by then.
     private suspend fun saveLoadedCover(
         load: Deferred<CoverChange>,
         info: WorkCustomInfo,
     ) {
         val change = load.await()
-        val latest = stores.editing.custom.info(key = key, withCover = false) ?: info
-        val isSaved =
-            change is CoverChange.Replace &&
-                stores.editing.custom.edit(key = key, info = latest, cover = change) == WorkEditResult.SAVED
 
-        if (isSaved) {
-            onSaved(true)
-        } else {
-            state.update { it.copy(message = EntryMessage.CoverNotSaved) }
+        writes.withLock {
+            if (covers.isAwaited(load)) {
+                val latest = stores.editing.custom.info(key = key, withCover = false) ?: info
+                val isSaved =
+                    change is CoverChange.Replace &&
+                        stores.editing.custom.edit(key = key, info = latest, cover = change) == WorkEditResult.SAVED
+
+                if (isSaved) {
+                    onSaved(true)
+                } else {
+                    state.update { it.copy(message = EntryMessage.CoverNotSaved) }
+                }
+            }
         }
     }
 

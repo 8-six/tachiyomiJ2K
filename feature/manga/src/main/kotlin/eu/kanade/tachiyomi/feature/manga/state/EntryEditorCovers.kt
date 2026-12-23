@@ -22,6 +22,9 @@ internal class EntryEditorCovers(
 
     private var load: Deferred<CoverChange>? = null
 
+    // The cover of an earlier save that has not arrived yet.
+    private var saving: Deferred<CoverChange>? = null
+
     // Shows the loaded cover in the sheet.
     private var shown: Job? = null
 
@@ -59,13 +62,24 @@ internal class EntryEditorCovers(
         updateEdit { it.copy(isCoverLoading = false, loadingCoverUrl = null) }
     }
 
-    /** Leaves the cover still loading to a save, so editing again meanwhile does not cancel it. */
-    fun handOver(): Deferred<CoverChange>? {
+    /**
+     * Leaves the cover still loading to a save, so editing again meanwhile does not cancel it. A save that brings its
+     * own cover, now or once it loads, drops the one an earlier save waits for; a save of the fields alone keeps it.
+     */
+    fun handOver(isCoverChanged: Boolean): Deferred<CoverChange>? {
         val pending = load?.takeIf { it.isActive }
 
         shown?.cancel()
         load = null
 
+        if (isCoverChanged || pending != null) {
+            saving?.cancel()
+            saving = pending
+        }
+
         return pending
     }
+
+    /** True until a later save replaces [cover]. */
+    fun isAwaited(cover: Deferred<CoverChange>): Boolean = saving === cover
 }

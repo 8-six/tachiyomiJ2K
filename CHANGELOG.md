@@ -1040,6 +1040,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
 - Details: a running download no longer rebuilds the whole chapter list at each step of its
   progress.
 - Novel reader: scrolling no longer redraws the whole reader at every line.

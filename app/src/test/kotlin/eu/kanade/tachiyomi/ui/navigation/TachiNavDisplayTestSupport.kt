@@ -198,6 +198,7 @@ internal fun graphWithLibrary(
                     localFiles = { false },
                     metadata = noEntryMetadata(),
                 ),
+            defaultDispatcher = dispatcher,
         )
 
     val trackingSheetViewModelFactory = noTrackingSheet(library, database, dispatcher)

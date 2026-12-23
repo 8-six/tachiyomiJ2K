@@ -22,11 +22,14 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSection
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsMessage
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import eu.kanade.tachiyomi.feature.extensions.state.InstalledOrder
+import eu.kanade.tachiyomi.feature.extensions.state.extension
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,6 +50,25 @@ class ExtensionsContentTest {
     private val opened = mutableListOf<String>()
     private var reposOpened = 0
     private var settingsOpened = 0
+
+    @Test
+    fun `an available row opens its website and the untrusted dialog can uninstall`() {
+        val site = extension("Site").copy(websiteUrl = "https://example.org/")
+        val rogue = extension("Rogue", ExtensionState.UNTRUSTED)
+
+        show(
+            EXTENSIONS_STATE.copy(
+                sections = listOf(ExtensionSection.Available(lang = "en", items = listOf(site, rogue))),
+                steps = emptyMap(),
+            ),
+        )
+        composeRule.onNodeWithContentDescription("Open in WebView").performClick()
+        composeRule.onNodeWithText("Trust").performClick()
+        composeRule.onNodeWithText("Uninstall").performClick()
+
+        assertEquals(ExtensionsEvent.WebsiteClicked(url = "https://example.org/", title = "Site"), events[0])
+        assertEquals(ExtensionsEvent.UninstallClicked(rogue), events[1])
+    }
 
     @Test
     fun `groups, warnings and actions are shown`() {

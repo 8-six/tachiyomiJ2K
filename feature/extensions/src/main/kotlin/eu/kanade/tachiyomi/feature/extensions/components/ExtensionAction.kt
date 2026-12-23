@@ -49,6 +49,7 @@ internal fun ExtensionAction(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     isInstallingPrivately: Boolean = false,
+    onUninstall: (() -> Unit)? = null,
 ) {
     val tagged = modifier.testTag(EXTENSION_ACTION_TAG)
 
@@ -64,7 +65,7 @@ internal fun ExtensionAction(
         }
 
         extension.state == ExtensionState.UNTRUSTED -> {
-            TrustButton(onTrust = onTrust, modifier = tagged)
+            TrustButton(onTrust = onTrust, onUninstall = onUninstall, modifier = tagged)
         }
 
         extension.state == ExtensionState.HAS_UPDATE -> {
@@ -92,10 +93,11 @@ internal fun ExtensionAction(
     }
 }
 
-// J2K asks before trusting: a trusted extension runs its own code with the app's access.
+// J2K asks before trusting: a trusted extension runs its own code with the app's access. It offers to uninstall it too.
 @Composable
 private fun TrustButton(
     onTrust: () -> Unit,
+    onUninstall: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
@@ -120,8 +122,18 @@ private fun TrustButton(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { isAsking = false }) {
-                    Text(text = stringResource(android.R.string.cancel))
+                TextButton(
+                    onClick = {
+                        isAsking = false
+                        onUninstall?.invoke()
+                    },
+                ) {
+                    Text(
+                        text =
+                            stringResource(
+                                if (onUninstall == null) android.R.string.cancel else R.string.extensions_uninstall,
+                            ),
+                    )
                 }
             },
         )

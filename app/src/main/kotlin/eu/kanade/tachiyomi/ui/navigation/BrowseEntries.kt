@@ -94,6 +94,7 @@ private fun BrowseSheetContent(
                 viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
                 onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
                 onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
+                onWebsiteClick = { url, title -> backStack.add(WebViewRoute(url = url, title = title)) },
             )
         }
 
@@ -124,6 +125,7 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
             onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
             onReposClick = { backStack.add(ReposRoute()) },
             isUpdateAllRequested = route.isUpdateAllRequested,
+            onWebsiteClick = { url, title -> backStack.add(WebViewRoute(url = url, title = title)) },
             modifier = Modifier.fillMaxSize(),
             onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
         )

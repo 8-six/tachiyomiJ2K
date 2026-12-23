@@ -18,4 +18,6 @@ data class ExtensionInfo(
     val isNsfw: Boolean = false,
     val installedAt: Long = 0L,
     val updatedAt: Long = 0L,
+    /** The website of an extension still to install, which J2K offers to open in the WebView. */
+    val websiteUrl: String? = null,
 )

@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Extensions: an extension still to install has J2K's WebView button for its website, and the
+  untrusted dialog offers to uninstall.
 - Extensions: opening the app checks for extension updates when the last check is six hours old, as
   in J2K, so the Browse badge does not wait for the periodic check.
 - Extensions: the first "Update all" says some may still prompt, as in J2K, and the notification's

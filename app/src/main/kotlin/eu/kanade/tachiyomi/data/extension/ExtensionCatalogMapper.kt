@@ -73,6 +73,7 @@ internal object ExtensionCatalogMapper {
                         state = ExtensionState.AVAILABLE,
                         iconUrl = extension.iconUrl,
                         isNsfw = extension.isNsfw,
+                        websiteUrl = extension.sources.firstOrNull { source -> source.baseUrl.isNotBlank() }?.baseUrl,
                     )
                 }
 
@@ -107,7 +108,9 @@ internal object ExtensionCatalogMapper {
         val installable =
             newest.values
                 .filter { entry -> entry.id !in installedIds }
-                .map { entry -> entry.toInfo(ExtensionState.AVAILABLE) }
+                .map { entry ->
+                    entry.toInfo(ExtensionState.AVAILABLE).copy(websiteUrl = entry.site.takeIf { it.isNotBlank() })
+                }
 
         return present + installable
     }

@@ -470,6 +470,16 @@ class MangaReaderContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun theSeriesModeNoticeSitsAboveTheBottomBar() {
+        show(loaded.copy(viewerFlags = ReadingMode.WEBTOON.flagValue))
+
+        val notice = composeRule.onNodeWithText("Use default").fetchSemanticsNode().boundsInRoot
+        val button = composeRule.onNodeWithContentDescription("Reading mode").fetchSemanticsNode().boundsInRoot
+
+        assertTrue(notice.bottom <= button.top)
+    }
+
     private fun show(
         state: MangaReaderUiState,
         darkTheme: Boolean = false,

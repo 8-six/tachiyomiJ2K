@@ -107,6 +107,12 @@ class SourceScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun sourceSearchTyped() {
+        show(SourceContentTest.LOADED.copy(isSearchOpen = true, query = "Drama", searchText = "Drama"))
+        composeRule.onRoot().captureRoboImage()
+    }
+
     // The sheet is a window of its own, so the whole screen is captured.
     @OptIn(ExperimentalRoborazziApi::class)
     @Test

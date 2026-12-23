@@ -171,7 +171,6 @@ class LibrarySelectionModeTest {
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
-        // A click without a touch: the ripple would be drawn at a random moment of the capture.
         composeRule.onNodeWithContentDescription("Move to categories").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Reading") and isToggleable()).performClick()
@@ -198,7 +197,7 @@ class LibrarySelectionModeTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
-        // A click without a touch: the ripple would be drawn at a random moment of the capture.
+        // Without the ripple of a touch, which the screenshot would catch at a different moment each time.
         composeRule.onNodeWithContentDescription("Remove").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()

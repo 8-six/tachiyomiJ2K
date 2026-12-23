@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,7 +29,7 @@ fun TachiIconButton(
     val button = @Composable {
         IconButton(
             onClick = onClick,
-            modifier = modifier.size(LocalTachiSpacing.current.control),
+            modifier = Modifier.size(LocalTachiSpacing.current.control),
             enabled = enabled,
         ) {
             Icon(
@@ -39,15 +40,19 @@ fun TachiIconButton(
         }
     }
 
-    // A long press names the action, as the Material guidelines ask of every icon-only button.
-    if (contentDescription == null) {
-        button()
-    } else {
-        TooltipBox(
-            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-            tooltip = { PlainTooltip { Text(contentDescription) } },
-            state = rememberTooltipState(),
-            content = button,
-        )
+    // The caller's modifier goes on the outermost node, or the parent never reads its alignment or weight: TooltipBox
+    // does not hand its own modifier to the outer layout.
+    Box(modifier = modifier, propagateMinConstraints = true) {
+        // A long press names the action, as the Material guidelines ask of every icon-only button.
+        if (contentDescription == null) {
+            button()
+        } else {
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                tooltip = { PlainTooltip { Text(contentDescription) } },
+                state = rememberTooltipState(),
+                content = button,
+            )
+        }
     }
 }

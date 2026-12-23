@@ -190,9 +190,11 @@ class EditWorkSheetTest {
     @Test
     fun `when no service has anything to offer a line says so and the form stays in place`() {
         var state by mutableStateOf(edit)
+
         composeRule.setContent {
             TachiTheme(dynamicColor = false) { EditWorkSheet(state = state, onPickCover = {}, onEvent = {}) }
         }
+
         val before = composeRule.onNodeWithText("Description").fetchSemanticsNode().positionInRoot
 
         state = edit.copy(lookup = EntryLookup())

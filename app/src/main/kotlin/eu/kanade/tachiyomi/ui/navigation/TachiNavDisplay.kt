@@ -103,7 +103,11 @@ fun TachiNavDisplay(
         backStack.open(latestState.resolveRecents(request, currentDestination), currentDestination)
     }
 
-    BackHandler(enabled = backStack.size == 1, onBack = handleBack)
+    // At a root the shell takes back only while a tab is left to return to, as J2K's callback does;
+    // otherwise the system handles it and shows its back to home preview.
+    val isReturnPending = backStack.size == 1 && currentDestination?.let(state::backDecision) is MainBackDecision.GoTo
+
+    BackHandler(enabled = isReturnPending, onBack = handleBack)
 
     MainContent(
         state = state,

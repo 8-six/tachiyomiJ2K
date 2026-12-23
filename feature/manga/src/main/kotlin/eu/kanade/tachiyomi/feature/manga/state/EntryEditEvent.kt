@@ -14,6 +14,17 @@ sealed interface EntryEditEvent {
         val uri: String,
     ) : EntryEditEvent
 
+    /** What the user framed of the picked picture, or all of one too large to store, as a file of its own. */
+    @Suppress("UseDataClass") // A data class would compare the array by reference.
+    class CoverFramed(
+        val bytes: ByteArray,
+    ) : EntryEditEvent
+
+    /** J2K's "Use as is": the picked picture stays whole. */
+    data object CoverUsedWhole : EntryEditEvent
+
+    data object CoverFrameCancelled : EntryEditEvent
+
     data object CoverReset : EntryEditEvent
 
     /** One of the covers the trackers offer. */

@@ -2051,8 +2051,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Edit manga also pulls fields and covers from a tracker, pastes a cover from the clipboard
   and resets the reading mode, and copies the picked cover into the cover cache folder.
 - **Tachi**: the dialog edits title, author, artist, description, status, genres and the cover. The
-  cover is stored in the database up to 4 MiB, the read stops past that size, and a value equal to
-  the source's is not stored, so later source updates still show.
+  cover is stored in the database up to 4 MiB, the read stops past 32 MiB (D-287), and a value equal
+  to the source's is not stored, so later source updates still show.
 - **Why**: the tracker metadata sync and clipboard paste need their own data paths and stay as
   follow-ups; a bounded cover in the database keeps backups and the library query in step.
 
@@ -3152,8 +3152,8 @@ WorkManager, notifications and the notified set are wired.
 ### D-286 The editor shows every tracker cover in one row
 
 - **J2K**: a cover row with "See all" opens a grid per tracker, with crop.
-- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, crop, or size of
-  the current cover yet.
+- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page or size of the
+  current cover yet.
 - **Why**: the row covers the common pick; the rest is left for later.
 - **Risk**: a series with many volumes is a long scroll.
 
@@ -3165,6 +3165,20 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `EntryContentTest`, `EditWorkSheetTest`, `EntryViewModelLookupTest`. Not run on a
   device.
 - **Risk**: one more tap.
+
+### D-287 Framing a cover has buttons and covers a pasted picture too
+
+- **J2K**: the crop dialog takes only a picture from the gallery, on black, by drag and pinch. It
+  ignores the camera's rotation, so a photo can show on its side.
+- **Tachi**: the same 2:3 frame and choices in the app's colors, for a pasted picture too. Six
+  buttons move and zoom without a gesture, and a photo shows upright. A file over 32 MiB is refused.
+  One over the 4 MiB a cover may store is written again as a JPEG that fits, also with "Use as is",
+  which J2K stores as it is.
+- **Why**: a drag or a pinch is no use to a switch or screen reader user, and a pasted picture has
+  the wrong shape as often as a picked one.
+- **Evidence**: `CoverFrameTest`, `CoverFrameDialogTest`, `CoverFileTest`,
+  `EntryViewModelLookupTest`. The rotation and the pinch have no test. Not run on a device.
+- **Risk**: one more tap for a pasted cover.
 
 ### D-281 The editor asks before it drops changes
 
@@ -3179,7 +3193,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Save waits until the picked cover has loaded.
 - **Tachi**: Save keeps the fields and closes at once; the cover follows when its service answers,
   and a message says so when it does not. Leaving the page meanwhile keeps both; only the end of the
-  app's process loses the cover.
+  app's process loses the cover. A later save with its own cover, or with the cover reset, drops the
+  one still loading; a later save of the fields alone keeps it.
 - **Why**: a slow or offline service must not hold the edits.
 - **Evidence**: `EntryViewModelLookupTest`.
 - **Risk**: the old cover shows for a moment after Save, and a cover that fails after the page was

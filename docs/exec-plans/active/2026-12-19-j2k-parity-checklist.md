@@ -117,7 +117,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       long-press copy/action mode.
 - [x] **Tracking overflow actions: edit trackers, preferred tracker, sync details, refresh
       tracking** (falta): All four tracking menu actions.
-- [ ] **Cover crop/framing** (falta): Crop/framing dialog for a picked cover.
+- [x] **Cover crop/framing** (falta): Crop/framing dialog for a picked cover.
 - [x] **Show hidden (blacklisted) chapters** (falta): Show hidden toggle; hidden chapters are always
       excluded.
 - [x] **Chapter search by title/scanlator** (falta): Toolbar search filtering chapter title and

@@ -47,7 +47,8 @@ Referência: `feat/novel-support:ui/manga/*` (inclui `MangaDetailsController`, `
 - **Enquadrar:** uma imagem escolhida ou colada abre em uma moldura 2:3, com arrastar, pinça e botões
   de mover e ampliar que fazem o mesmo. "Recortar" usa o que a moldura mostra, "Usar como está"
   mantém a imagem inteira e Cancelar mantém a capa anterior. As capas dos rastreadores não passam
-  por ela.
+  por ela. A leitura vai até 32 MiB; o que é guardado cabe em 4 MiB, e uma foto maior usada inteira
+  é gravada de novo em até 2048 px por lado.
 - **Menus:** um ícone por item; os submenus trocam o conteúdo no lugar, com título e voltar.
   "Atualizar monitoramento" aparece com um serviço vinculado. Na ordenação, a seta fica na opção
   ativa, e tocar nela inverte a direção.

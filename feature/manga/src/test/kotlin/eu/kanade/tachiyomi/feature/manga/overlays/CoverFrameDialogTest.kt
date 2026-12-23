@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.manga.state.CoverCrop
 import eu.kanade.tachiyomi.feature.manga.state.CoverFile
@@ -39,6 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
+import kotlin.random.Random
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -117,6 +119,28 @@ class CoverFrameDialogTest {
     }
 
     @Test
+    fun `a photo over the limit is made to fit when used whole`() {
+        val photo = noise(side = 2_000)
+        val events = dialogEvents(photo) { composeRule.onNodeWithText("Use as is").performClick() }
+        val bytes = (events.single() as EntryEditEvent.CoverFramed).bytes
+        val cover = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+        assertTrue("photo was ${photo.size}", photo.size > WorkCustomCover.MAX_BYTES)
+        assertTrue("cover was ${bytes.size}", bytes.size <= WorkCustomCover.MAX_BYTES)
+        assertEquals(2_000 to 2_000, cover.width to cover.height)
+    }
+
+    @Test
+    fun `a photo over the limit is made to fit when cropped`() {
+        val events = dialogEvents(noise(side = 1_500)) { composeRule.onNodeWithText("Crop").performClick() }
+        val bytes = (events.single() as EntryEditEvent.CoverFramed).bytes
+        val cover = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+        assertTrue("cover was ${bytes.size}", bytes.size <= WorkCustomCover.MAX_BYTES)
+        assertEquals(1_000 to 1_500, cover.width to cover.height)
+    }
+
+    @Test
     fun `a file that can't be shown is used as it was picked`() {
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverUsedWhole), dialogEvents(byteArrayOf(1, 2, 3)) {})
     }
@@ -187,16 +211,20 @@ class CoverFrameDialogTest {
         return events
     }
 
+    // Nothing compresses it, so it is as large as a busy photo.
+    private fun noise(side: Int): ByteArray {
+        val random = Random(seed = 1)
+        val pixels = IntArray(side * side) { random.nextInt() or OPAQUE }
+
+        return pngOf(Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888))
+    }
+
     // Red on the left half and blue on the right one.
     private fun halves(
         width: Int,
         height: Int,
     ): ByteArray {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-
-        // Robolectric looks up the buffer classes on their first native use, and aborts the JVM when that happens on
-        // one of Coil's threads. This makes it happen here.
-        bitmap.copyPixelsToBuffer(ByteBuffer.allocate(bitmap.byteCount))
         val red = Paint()
 
         red.color = Color.RED
@@ -205,11 +233,20 @@ class CoverFrameDialogTest {
             drawRect(0f, 0f, width / 2f, height.toFloat(), red)
         }
 
+        return pngOf(bitmap)
+    }
+
+    private fun pngOf(bitmap: Bitmap): ByteArray {
+        // Robolectric looks up the buffer classes on their first native use, and aborts the JVM when that happens on
+        // one of Coil's threads. This makes it happen here.
+        bitmap.copyPixelsToBuffer(ByteBuffer.allocate(bitmap.byteCount))
+
         return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
     private companion object {
-        const val WAIT_MILLIS = 10_000L
+        const val WAIT_MILLIS = 30_000L
+        const val OPAQUE = 0xFF shl 24
         const val START_COLOR = 0xFF1F5BAA.toInt()
         const val END_COLOR = 0xFFE0A030.toInt()
         val PICTURE: Bitmap by lazy {

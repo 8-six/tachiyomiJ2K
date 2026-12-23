@@ -256,6 +256,40 @@ class EntryViewModelLookupTest {
         }
 
     @Test
+    fun `a picked picture used whole is saved untouched`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `a photo over the limit is framed and its part saved`() =
+        runEditor {
+            files["content://photo"] = CoverFile.Read(ByteArray(WorkCustomCover.MAX_BYTES + 1))
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://photo"))
+            settle()
+
+            assertNull(edit(viewModel).coverProblem)
+            assertEquals(WorkCustomCover.MAX_BYTES + 1, edit(viewModel).framing?.run { bytes.size })
+
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(OTHER_PICTURE))
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
     fun `leaving the frame keeps the cover there was`() =
         runEditor {
             files["content://mine"] = CoverFile.Read(PICTURE)

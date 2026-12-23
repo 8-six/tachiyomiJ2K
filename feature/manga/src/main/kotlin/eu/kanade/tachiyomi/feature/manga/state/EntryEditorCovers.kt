@@ -72,13 +72,7 @@ internal class EntryEditorCovers(
     }
 
     fun useFramed(bytes: ByteArray) {
-        updateEdit { edit ->
-            if (bytes.size > WorkCustomCover.MAX_BYTES) {
-                edit.copy(framing = null, coverProblem = CoverProblem.TOO_LARGE)
-            } else {
-                edit.withPicked(bytes)
-            }
-        }
+        updateEdit { edit -> edit.withPicked(bytes) }
     }
 
     fun useWhole() {
@@ -120,4 +114,8 @@ internal class EntryEditorCovers(
 }
 
 private fun WorkEditState.withPicked(bytes: ByteArray): WorkEditState =
-    copy(cover = CoverChange.Replace(bytes), framing = null, coverProblem = null, pickedCoverUrl = null)
+    if (bytes.size > WorkCustomCover.MAX_BYTES) {
+        copy(framing = null, coverProblem = CoverProblem.TOO_LARGE)
+    } else {
+        copy(cover = CoverChange.Replace(bytes), framing = null, coverProblem = null, pickedCoverUrl = null)
+    }

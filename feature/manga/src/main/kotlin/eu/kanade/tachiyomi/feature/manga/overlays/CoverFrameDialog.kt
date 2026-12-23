@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
@@ -98,7 +99,16 @@ internal fun CoverFrameDialog(
     CoverFrameWindow(
         picture = picture,
         onCancel = { onEvent(EntryEditEvent.CoverFrameCancelled) },
-        onUseWhole = { onEvent(EntryEditEvent.CoverUsedWhole) },
+        onUseWhole = {
+            val shown = picture
+
+            // The file itself is kept while it can be stored; a larger one is written again to fit.
+            if (shown == null || file.bytes.size <= WorkCustomCover.MAX_BYTES) {
+                report(EntryEditEvent.CoverUsedWhole)
+            } else {
+                scope.launch { report(EntryEditEvent.CoverFramed(CoverPicture.whole(shown))) }
+            }
+        },
         onCrop = { shown, frame ->
             scope.launch { report(EntryEditEvent.CoverFramed(CoverPicture.cropped(shown, frame.crop()))) }
         },

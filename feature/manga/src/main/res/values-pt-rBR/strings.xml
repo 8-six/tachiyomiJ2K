@@ -16,7 +16,7 @@
     <string name="entry_edit_remove_genre">Remover %1$s</string>
     <string name="entry_edit_reset_cover">Restaurar capa</string>
     <string name="entry_edit_cover">Capa</string>
-    <string name="entry_edit_cover_too_large">Esta imagem passa de 4 MiB.</string>
+    <string name="entry_edit_cover_too_large">Esta imagem passa de 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">Este arquivo não é uma imagem que dá para ler.</string>
     <string name="entry_edit_save">Salvar</string>
     <string name="entry_edit_cancel">Cancelar</string>

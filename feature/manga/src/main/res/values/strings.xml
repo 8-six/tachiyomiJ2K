@@ -16,7 +16,7 @@
     <string name="entry_edit_status">Status</string>
     <string name="entry_edit_reset_cover">Reset cover</string>
     <string name="entry_edit_cover">Cover</string>
-    <string name="entry_edit_cover_too_large">This picture is over 4 MiB.</string>
+    <string name="entry_edit_cover_too_large">This picture is over 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">This file isn\'t a picture that can be read.</string>
     <string name="entry_edit_save">Save</string>
     <string name="entry_edit_cancel">Cancel</string>

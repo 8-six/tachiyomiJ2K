@@ -2040,8 +2040,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Edit manga also pulls fields and covers from a tracker, pastes a cover from the clipboard
   and resets the reading mode, and copies the picked cover into the cover cache folder.
 - **Tachi**: the dialog edits title, author, artist, description, status, genres and the cover. The
-  cover is stored in the database up to 4 MiB, the read stops past that size, and a value equal to
-  the source's is not stored, so later source updates still show.
+  cover is stored in the database up to 4 MiB, the read stops past 32 MiB (D-287), and a value
+  equal to the source's is not stored, so later source updates still show.
 - **Why**: the tracker metadata sync and clipboard paste need their own data paths and stay as
   follow-ups; a bounded cover in the database keeps backups and the library query in step.
 
@@ -3161,11 +3161,13 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: the crop dialog takes only a picture from the gallery, on black, by drag and pinch. It
   ignores the camera's rotation, so a photo can show on its side.
 - **Tachi**: the same 2:3 frame and choices in the app's colors, for a pasted picture too. Six
-  buttons move and zoom without a gesture, and a photo shows upright.
+  buttons move and zoom without a gesture, and a photo shows upright. A file over 32 MiB is
+  refused. One over the 4 MiB a cover may store is written again as a JPEG that fits, also with
+  "Use as is", which J2K stores as it is.
 - **Why**: a drag or a pinch is no use to a switch or screen reader user, and a pasted picture has
   the wrong shape as often as a picked one.
-- **Evidence**: `CoverFrameTest`, `CoverFrameDialogTest`, `EntryViewModelLookupTest`. The rotation
-  and the pinch have no test. Not run on a device.
+- **Evidence**: `CoverFrameTest`, `CoverFrameDialogTest`, `CoverFileTest`,
+  `EntryViewModelLookupTest`. The rotation and the pinch have no test. Not run on a device.
 - **Risk**: one more tap for a pasted cover.
 
 ### D-281 The editor asks before it drops changes

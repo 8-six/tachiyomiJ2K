@@ -46,7 +46,16 @@ class CoverFileTest {
             }
 
         assertEquals(CoverFile.TooLarge, endless.use(CoverFile::from))
-        assertTrue(served < WorkCustomCover.MAX_BYTES * 2L)
+        assertTrue(served < CoverFile.READ_LIMIT_BYTES * 2L)
+    }
+
+    @Test
+    fun `a photo over what a cover may store is read whole`() {
+        val png = pngBytes()
+        val photo = png + ByteArray(WorkCustomCover.MAX_BYTES)
+        val file = CoverFile.from(ByteArrayInputStream(photo))
+
+        assertEquals(photo.size, (file as CoverFile.Read).bytes.size)
     }
 
     @Test

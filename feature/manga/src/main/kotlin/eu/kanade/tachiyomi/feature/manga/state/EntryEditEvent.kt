@@ -14,7 +14,7 @@ sealed interface EntryEditEvent {
         val uri: String,
     ) : EntryEditEvent
 
-    /** The part of the picked picture the user framed, as a file of its own. */
+    /** What the user framed of the picked picture, or all of one too large to store, as a file of its own. */
     @Suppress("UseDataClass") // A data class would compare the array by reference.
     class CoverFramed(
         val bytes: ByteArray,

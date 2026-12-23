@@ -32,6 +32,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Backup: the extension update check followed a restored setting only after the app was opened
   again.
 
+- Library: the shade behind a compact title spans the whole cover, also under the play button.
 - Details: search and download no longer leave the top bar while chapters load or are missing.
 - Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
   the editor names it and offers another try.
@@ -73,6 +74,8 @@ All notable changes to Tachi are recorded here. The format follows
   Settings, with a sample of the page and a warning when the text would be hard to read.
 - Reading settings, Novel: import a font, see the imported ones and delete one, as the reader sheet
   does.
+- Details: a tablet in landscape shows the header on the left, with the whole description, the read
+  button and the suggestions, while the chapters scroll on the right, as J2K does.
 - Debug info: a page with the schema of the backup file, which can be copied.
 - Library: a button in the open search builds J2K's search terms: include, exclude or optional, with
   menus for series type and bookmark color, comparisons, a score and a calendar for the date added.

@@ -111,6 +111,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
 | D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
+| D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 
 ## core:extension
 
@@ -3485,3 +3486,16 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `LibrarySearchInsertTest`, `LibrarySearchBuilderTest`, `LibraryContentTest`. The
   keyboard coming back after the sheet closes was not checked on a device.
 - **Risk**: the filter drawer opens only after the search closes.
+
+### D-330 The two-pane details color the bar and ignore a fold hinge
+
+- **J2K**: `MangaDetailsController.setTabletMode` puts the header in a list of its own, 40 percent
+  wide, on a tablet in landscape. The toolbar never takes a color or the title there, and the
+  divider widens to the hinge that `WindowInfoTracker` reports.
+- **Tachi**: the same panes, chosen by the window size instead of the device. The bar takes its
+  color when either pane scrolls, and the title once the header leaves its pane. The chapters keep
+  clear of the scroll handle. The divider stays 1 dp and does not follow a hinge.
+- **Why**: one bar for both layouts, and buttons under the handle could not be tapped. The hinge
+  needs `androidx.window`, which is not a declared dependency.
+- **Evidence**: `EntryPanesTest`. Not run on a device.
+- **Risk**: on a device whose hinge hides part of the screen, the hinge can cover content.

@@ -143,9 +143,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Migrate entry in details** (parcial): No J2K canMigrate gate: shown for local, merged,
       unfavorited or offline works. Single-work route matches J2K; batch route exists in
       `MigrationRoutes.kt:9-13`.
-- [ ] **Landscape tablet two-pane layout with static header pane, hinge divider and header read
-      button** (falta): Static header pane beside chapters, hinge/divider overlay, header reading
-      button; no adaptive details layout.
+- [x] **Landscape tablet two-pane layout with static header pane, hinge divider and header read
+      button** (done, D-330): the divider does not follow a fold hinge (tech-debt P2 item 25).
 
 ## Leitor
 

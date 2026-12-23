@@ -39,6 +39,10 @@ Referência: `feat/novel-support:ui/manga/*` (inclui `MangaDetailsController`, `
   e uma obra local não tem baixar. Ações planas, descrição com fade, contagem com o botão de filtro,
   capítulos em grupos de cartões compactos com botão de download redondo. As opções de um capítulo
   ficam na barra de seleção quando só ele está marcado.
+- **Tablet em paisagem:** com a janela mais larga que alta e 600 dp ou mais de altura, o cabeçalho
+  fica à esquerda (40% da largura) e os capítulos à direita, cada lado com sua rolagem. O painel do
+  cabeçalho tem a descrição aberta, o botão de leitura e as sugestões; a contagem com o filtro fica
+  no topo dos capítulos. Telefones e tablets em retrato mantêm uma lista só.
 - **Abertura:** a biblioteca, uma fonte e a pesquisa global passam título e capa; o cabeçalho mostra
   os dois no primeiro quadro e o resto entra em fade. Das outras telas, o cabeçalho espera o banco.
 - **Capa:** toque abre a capa inteira, com salvar, compartilhar e, na biblioteca, substituir. Toque

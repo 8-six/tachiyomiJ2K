@@ -161,4 +161,8 @@
     <string name="incognito_notification_title">Modo anônimo</string>
     <string name="app_update_release_page">Página da versão</string>
     <string name="extension_update_all">Atualizar tudo</string>
+    <string name="crash_screen_title">Ops!</string>
+    <string name="crash_screen_description">O %s encontrou um erro inesperado. Você pode compartilhar os relatórios de falhas para ajudar a encontrar o problema.</string>
+    <string name="crash_screen_share">Compartilhar relatórios de falhas</string>
+    <string name="crash_screen_restart">Reiniciar o aplicativo</string>
 </resources>

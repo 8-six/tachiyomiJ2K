@@ -35,6 +35,8 @@ internal fun EntrySelectionBar(
     count: Int,
     onEvent: (EntrySelectionEvent) -> Unit,
     modifier: Modifier = Modifier,
+    /** The list has left its start, so chapters would show around the bar. */
+    isScrolled: Boolean = true,
     onExportEpub: (() -> Unit)? = null,
     rangeHint: Int? = null,
     /** The menu of the one picked chapter. */
@@ -42,12 +44,15 @@ internal fun EntrySelectionBar(
 ) {
     BackHandler { onEvent(EntrySelectionEvent.Cleared) }
 
-    // The library's bar in the top bar's place, on the surface so chapters don't show around it.
+    // The library's bar in the top bar's place. At the list's start the header's backdrop runs behind it, as behind the
+    // top bar; past it, the surface keeps chapters from showing around it.
+    val around = MaterialTheme.colorScheme.surface
+
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(if (isScrolled) around else around.copy(alpha = 0f))
                 .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                 .padding(horizontal = BarInset),
     ) {

@@ -11,6 +11,11 @@ sealed interface EntryWorkEvent {
         val names: Set<String>,
     ) : EntryWorkEvent
 
+    /** J2K's "New category" on its category sheet. */
+    data class CategoryCreated(
+        val name: String,
+    ) : EntryWorkEvent
+
     data object CategoryPickDismissed : EntryWorkEvent
 
     data object RemovalUndone : EntryWorkEvent

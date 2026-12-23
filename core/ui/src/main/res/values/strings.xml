@@ -24,4 +24,8 @@
     <string name="ui_color_sample">Sample of the text on the page</string>
     <string name="ui_low_contrast">Low contrast: this text may be hard to read</string>
     <string name="ui_incognito_on">Incognito mode is on</string>
+    <string name="ui_new_category">New category</string>
+    <string name="ui_category_name">Category</string>
+    <string name="ui_category_exists">A category with that name already exists</string>
+    <string name="ui_create">Create</string>
 </resources>

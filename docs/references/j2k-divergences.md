@@ -110,12 +110,15 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
 | D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
-| D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
+| D-330 | feature:manga        | The two-pane details color the bar                                                           | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
 | D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
 | D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
+| D-346 | core:ui              | "New category" in the category dialogs asks only for a name                                  | ui          |
+| D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
+| D-351 | feature:manga        | The details page shows the chapters before the details arrive                                | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
@@ -3483,18 +3486,18 @@ the notified set are wired.
   keyboard coming back after the sheet closes was not checked on a device.
 - **Risk**: the filter drawer opens only after the search closes.
 
-### D-330 The two-pane details color the bar and ignore a fold hinge
+### D-330 The two-pane details color the bar
 
 - **J2K**: `MangaDetailsController.setTabletMode` puts the header in a list of its own, 40 percent
   wide, on a tablet in landscape. The toolbar never takes a color or the title there, and the
   divider widens to the hinge that `WindowInfoTracker` reports.
 - **Tachi**: the same panes, chosen by the window size instead of the device. The bar takes its
   color when either pane scrolls, and the title once the header leaves its pane. The chapters keep
-  clear of the scroll handle. The divider stays 1 dp and does not follow a hinge.
-- **Why**: one bar for both layouts, and buttons under the handle could not be tapped. The hinge
-  needs `androidx.window`, which is not a declared dependency.
-- **Evidence**: `EntryPanesTest`. Not run on a device.
-- **Risk**: on a device whose hinge hides part of the screen, the hinge can cover content.
+  clear of the scroll handle. At a vertical separating hinge or half-opened fold the header ends
+  where it starts and the chapters begin after it (ADR 0018).
+- **Why**: one bar for both layouts, and buttons under the handle could not be tapped.
+- **Evidence**: `EntryPanesTest`, with a fold the test provides. Not run on a device.
+- **Risk**: a horizontal fold is ignored.
 
 ### D-340 The open filter drawer shows every filter; there is no second filter sheet
 
@@ -3578,6 +3581,23 @@ the notified set are wired.
 - **Why**: sources open pages the user does not pick; the usage metrics are off, as in J2K.
 - **Risk**: a source's site that Google lists as harmful shows the warning before it opens.
 
+### D-346 "New category" in the category dialogs asks only for a name
+
+- **J2K**: the category sheet's `New category` opens the whole `Manage category` dialog.
+- **Tachi**: it asks for the name; parent, tracker status, schedule and the download and update
+  boxes are set afterwards in Edit categories.
+- **Why**: the dialog is shared by the library and the details page, which can't reach each other.
+- **Risk**: a second visit to set the other options.
+
+### D-350 A spread's two pages keep clear of a fold
+
+- **J2K**: only the details screen reads the hinge; the pager draws two pages meeting at the middle.
+- **Tachi**: at a vertical separating hinge or half-opened fold, the first page ends where it starts
+  and the second begins after it (ADR 0018).
+- **Why**: a hinge would hide the inner edge of both pages.
+- **Evidence**: `MangaReaderContentTest`, with a fold the test provides. Not run on a device.
+- **Risk**: single pages, long strips and a horizontal fold are drawn as before.
+
 ### D-362 Every empty state shows an icon, and every confirmation dialog a title and a verb
 
 - **J2K**: empty views take a different drawable per screen. Mark as read, trust, clear database and
@@ -3608,3 +3628,14 @@ the notified set are wired.
 - **Why**: QA-13: single-page sheets opened on a section label that read as their title.
 - **Evidence**: the recorded sheet screenshots.
 - **Risk**: one more row in each of those sheets.
+
+### D-351 The details page shows the chapters before the details arrive
+
+- **J2K**: a first open or a refresh asks for details and chapters together and shows them once both
+  are in; the suggestion searches start as the page opens.
+- **Tachi**: the chapters are asked for first and stored as they arrive, with the details on the
+  way. Suggestions and related works are searched once the chapters came or failed.
+- **Why**: a source's rate limiter could leave a new work at "0 chapters" for over half a minute.
+- **Evidence**: `EntryLoadOrderTest`, `EntryContentTest`, with a source answering on demand. Not run
+  against a real source.
+- **Risk**: when only the details fail, the new chapters are kept and the old details stay.

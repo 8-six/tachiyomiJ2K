@@ -67,9 +67,21 @@ internal class EntryFavorites(
         }
     }
 
-    suspend fun undoRemoval() {
+    /** J2K's "New category" on the sheet, saved at once for the work's kind. */
+    suspend fun create(
+        work: Work,
+        name: String,
+    ): EntryEvent? {
+        editing.createCategory(name = name, kind = work.kind)
+
+        return null
+    }
+
+    suspend fun undoRemoval(): EntryEvent? {
         removed?.let { snapshot -> editing.bulk.restoreWorks(snapshot) }
         removed = null
+
+        return null
     }
 
     private fun Set<String>.toCategoryKeys(work: Work): Set<CategoryKey> =

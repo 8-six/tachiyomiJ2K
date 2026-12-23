@@ -11,6 +11,7 @@ dependencies {
     api(projects.core.designsystem)
     api(projects.core.domain)
     implementation(libs.androidx.palette.ktx)
+    implementation(libs.androidx.window)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.compose.material.icons.core)

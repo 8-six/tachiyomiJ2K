@@ -86,7 +86,7 @@ Full table with responsibilities: [module-map.md](docs/references/module-map.md)
 | Kotlin code, naming, errors, coroutines | [kotlin-style](docs/rules/kotlin-style.md), [readability](docs/rules/readability.md)                |
 | Comments, docs, reports, UI copy        | [anti-slop](docs/rules/anti-slop.md)                                                                |
 | Modules, DI, database, build plugins    | [architecture](docs/rules/architecture.md), [gradle-build](docs/rules/gradle-build.md)              |
-| UI, Compose, M3 Expressive, strings     | [compose-m3-expressive](docs/rules/compose-m3-expressive.md)                                        |
+| UI, Compose, M3 Expressive, strings     | [compose-m3-expressive](docs/rules/compose-m3-expressive.md), skill `material3-expressive`          |
 | Tests and screenshots                   | [testing](docs/rules/testing.md)                                                                    |
 | Benchmarks, APK size                    | [performance-rules](docs/rules/performance-rules.md), [performance](docs/references/performance.md) |
 | Commits, pushes, PRs, hooks, changelog  | [commits](docs/rules/commits.md), [changelog](docs/rules/changelog.md)                              |

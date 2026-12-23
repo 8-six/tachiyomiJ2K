@@ -33,6 +33,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -201,10 +202,12 @@ private fun EntryScaffold(
                 .toDp()
         } < COMPACT_HEIGHT_DP.dp
     val titleState = if (isTwoPane) headerState else listState
-    val isTitleShown by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
+    // Where the header's title ends, from the header's top; unknown until it is placed.
+    var titleBottom by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val isHeaderGone by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
     // A short list never scrolls the header away, so its end also brings the read button back.
     val isListEndShown by remember { derivedStateOf { listState.canScrollBackward && !listState.canScrollForward } }
-    val isReadButtonShown = !isTwoPane && (!isCompactHeight || isTitleShown || isListEndShown)
+    val isReadButtonShown = !isTwoPane && (!isCompactHeight || isHeaderGone || isListEndShown)
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
@@ -212,6 +215,13 @@ private fun EntryScaffold(
 
     // The bar floats over the header's backdrop, so the list reserves its height itself.
     val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + EntryBarHeight
+    val barPixels = with(LocalDensity.current) { barHeight.roundToPx() }
+    // The bar names the work once the header's own title has passed under it.
+    val isTitleShown by
+        remember(titleState, barPixels) {
+            derivedStateOf { isHeaderGone || titleState.firstVisibleItemScrollOffset >= titleBottom - barPixels }
+        }
+
     val isScrolled by remember {
         derivedStateOf { listState.canScrollBackward || headerState.canScrollBackward }
     }
@@ -338,6 +348,7 @@ private fun EntryScaffold(
                     barHeight = barHeight,
                     cover = coverActions,
                     onFilter = { isListSheetOpen = true },
+                    onTitlePlace = { bottom -> titleBottom = bottom },
                 )
             }
 
@@ -363,7 +374,7 @@ private fun EntryScaffold(
                         }
 
                         EntryBarMode.SELECTION -> {
-                            SelectionModeBar(state = state, actions = actions)
+                            SelectionModeBar(state = state, actions = actions, isScrolled = isScrolled)
                         }
 
                         EntryBarMode.DEFAULT -> {
@@ -392,6 +403,7 @@ private enum class EntryBarMode { DEFAULT, SEARCH, SELECTION }
 private fun SelectionModeBar(
     state: EntryUiState,
     actions: EntryActions,
+    isScrolled: Boolean,
 ) {
     val picked = state.selection.paths.singleOrNull()
     val chapter = picked?.let { path -> state.chapters.firstOrNull { row -> row.path == path } }
@@ -403,6 +415,7 @@ private fun SelectionModeBar(
                 if (state.selection.paths.isEmpty()) R.string.entry_range_start else R.string.entry_range_end
             },
         onEvent = actions.onSelectionEvent,
+        isScrolled = isScrolled,
         onExportEpub = { actions.onWorkEvent(EntryEpubEvent.Opened) }.takeIf { state.isSelectionEpubExportable },
         chapterMenu =
             chapter?.takeIf { state.selection.rangeAction == null }?.let { row ->
@@ -503,6 +516,7 @@ private fun EntryDialogs(
             pick = pick,
             onPick = { names -> actions.onWorkEvent(EntryWorkEvent.CategoriesPicked(names)) },
             onDismiss = { actions.onWorkEvent(EntryWorkEvent.CategoryPickDismissed) },
+            onCreate = { name -> actions.onWorkEvent(EntryWorkEvent.CategoryCreated(name)) },
         )
     }
 }

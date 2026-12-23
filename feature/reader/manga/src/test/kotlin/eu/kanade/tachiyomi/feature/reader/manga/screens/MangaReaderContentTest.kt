@@ -1,11 +1,14 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
@@ -18,9 +21,14 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.FoldArea
+import eu.kanade.tachiyomi.core.ui.components.LocalFoldArea
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
@@ -30,6 +38,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
@@ -468,6 +477,116 @@ class MangaReaderContentTest {
     fun mangaReaderError() {
         show(MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_FILE_MISSING))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun aHingeKeepsTheTwoPagesOfASpreadApart() {
+        assertSpreadAroundHinge()
+    }
+
+    // A spread's sides are the book's, so a right to left system language does not swap them.
+    @Test
+    fun aRightToLeftLayoutKeepsTheSpreadsPagesInPlace() {
+        assertSpreadAroundHinge(direction = LayoutDirection.Rtl)
+    }
+
+    private fun assertSpreadAroundHinge(direction: LayoutDirection = LayoutDirection.Ltr) {
+        val spread =
+            loaded.copy(
+                pages = listOf("1", "2"),
+                pageImages = mapOf(0 to page(color = 0xFF336699.toInt()), 1 to page(color = 0xFF996633.toInt())),
+                currentPage = 0,
+                isDoublePageShifted = true,
+                isMenuVisible = false,
+                viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue,
+                settings = loaded.settings.copy(pageLayout = PageLayout.DOUBLE_PAGES),
+            )
+
+        // The window is 452 dp wide at 450 dpi: the hinge takes 600 to 660 px of it.
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CompositionLocalProvider(
+                    LocalFoldArea provides FoldArea(left = 600, right = 660),
+                    LocalLayoutDirection provides direction,
+                ) {
+                    MangaReaderContent(state = spread, onEvent = {}, onBack = {})
+                }
+            }
+        }
+
+        val (first, second) =
+            listOf("Page 1 of 2", "Page 2 of 2")
+                .map { name -> composeRule.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot }
+
+        assertEquals(600f, first.right, 1f)
+        assertEquals(660f, second.left, 1f)
+    }
+
+    // J2K's pager never mirrors: the reading mode alone says which way a swipe goes.
+    @Test
+    fun aSwipeToTheLeftGoesForwardInLeftToRightUnderARightToLeftLayout() {
+        val shown = swipeRightToLeftLayout(ReadingMode.LEFT_TO_RIGHT) { swipeLeft() }
+
+        assertEquals(listOf(MangaReaderEvent.PageShown(2)), shown)
+    }
+
+    @Test
+    fun aSwipeToTheRightGoesForwardInRightToLeftUnderARightToLeftLayout() {
+        val shown = swipeRightToLeftLayout(ReadingMode.RIGHT_TO_LEFT) { swipeRight() }
+
+        assertEquals(listOf(MangaReaderEvent.PageShown(2)), shown)
+    }
+
+    // A tap is read by where it lands on the screen, so its zones are drawn there too.
+    @Test
+    fun theTapZonesStayInPlaceUnderARightToLeftLayout() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    MangaReaderContent(
+                        state =
+                            loaded.copy(
+                                isMenuVisible = false,
+                                isTapZonesShown = true,
+                                viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue,
+                            ),
+                        onEvent = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        val previous = composeRule.onNodeWithText("Previous").fetchSemanticsNode().boundsInRoot
+        val next = composeRule.onNodeWithText("Next").fetchSemanticsNode().boundsInRoot
+
+        assertTrue("$previous $next", previous.left < next.left)
+    }
+
+    private fun swipeRightToLeftLayout(
+        mode: ReadingMode,
+        gesture: TouchInjectionScope.() -> Unit,
+    ): List<MangaReaderEvent.PageShown> {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    MangaReaderContent(
+                        state = loaded.copy(viewerFlags = mode.flagValue, isMenuVisible = false),
+                        onEvent = { events += it },
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        events.clear()
+        composeRule.onNodeWithTag(MANGA_READER_PAGER_TAG).performTouchInput(gesture)
+        composeRule.waitForIdle()
+
+        return events.filterIsInstance<MangaReaderEvent.PageShown>()
     }
 
     @Test

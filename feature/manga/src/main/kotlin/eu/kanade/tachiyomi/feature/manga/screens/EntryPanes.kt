@@ -2,10 +2,12 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.VerticalDivider
@@ -18,8 +20,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
+import eu.kanade.tachiyomi.feature.manga.components.EntrySectionGap
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
@@ -55,6 +59,7 @@ internal fun EntryPanes(
     barHeight: Dp,
     cover: EntryCoverActions,
     onFilter: () -> Unit,
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
     val header = @Composable {
@@ -65,19 +70,24 @@ internal fun EntryPanes(
             isBodyShown = stage >= REVEAL_ROWS,
             isPane = isTwoPane,
             topInset = barHeight,
+            onTitlePlace = onTitlePlace,
         )
     }
 
     if (isTwoPane) {
-        Row(modifier = Modifier.fillMaxSize()) {
+        val fold = rememberFold()
+
+        Row(modifier = fold.modifier.fillMaxSize()) {
             HeaderPane(
                 state = state,
                 actions = actions,
                 suggestions = suggestions.takeIf { stage >= REVEAL_ALL },
                 listState = headerState,
-                modifier = Modifier.weight(HEADER_PANE_WEIGHT),
+                // J2K widens the divider to a hinge: the header ends where the hinge starts.
+                modifier = fold.sides?.let { Modifier.width(it.first) } ?: Modifier.weight(HEADER_PANE_WEIGHT),
                 header = header,
             )
+            fold.sides?.let { Spacer(modifier = Modifier.width(it.gap)) }
             VerticalDivider()
             ChapterList(
                 state = state,
@@ -132,13 +142,16 @@ private fun HeaderPane(
                 HeaderReadButton(
                     target = target,
                     actions = actions,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = spacing.small),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, top = EntrySectionGap, end = 16.dp, bottom = spacing.small),
                 )
             }
         }
 
         if (suggestions != null) {
-            suggestionRows(title = state.title, suggestions = suggestions, actions = actions)
+            suggestionRows(state = state, suggestions = suggestions, actions = actions)
         }
     }
 }

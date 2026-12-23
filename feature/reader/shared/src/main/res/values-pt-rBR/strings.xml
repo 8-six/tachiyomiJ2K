@@ -5,17 +5,17 @@
     <string name="reader_error_entry_missing">Esta série não está mais na biblioteca.</string>
     <string name="reader_error_chapter_missing">Este capítulo não está nesta série.</string>
     <string name="reader_error_session_failed">Este capítulo não pode ser aberto neste leitor.</string>
-    <string name="reader_error_source_missing">A fonte desta série não está instalada. Instale a extensão e tente de novo.</string>
+    <string name="reader_error_source_missing">A fonte desta série não está instalada. Instale a extensão e tente novamente.</string>
     <string name="reader_error_unsupported_source">Esta fonte não abre capítulos neste leitor.</string>
     <string name="reader_error_content_file_missing">Arquivo do capítulo não encontrado. Este leitor abre pastas locais e arquivos ZIP, CBZ e EPUB.</string>
-    <string name="reader_error_content_page_missing">A fonte não retornou esta página. Recarregue o capítulo e tente de novo.</string>
+    <string name="reader_error_content_page_missing">A fonte não retornou esta página. Recarregue o capítulo e tente novamente.</string>
     <string name="reader_error_content_unreadable">O conteúdo do capítulo está danificado ou usa um formato sem suporte.</string>
     <string name="reader_error_content_empty">Este capítulo não tem conteúdo legível.</string>
-    <string name="reader_error_content_network">Não foi possível conectar ao site. Verifique a conexão com a internet e tente de novo.</string>
+    <string name="reader_error_content_network">Não foi possível conectar ao site. Verifique a conexão com a internet e tente novamente.</string>
     <string name="reader_error_content_too_large">Este capítulo é grande demais para o leitor carregar.</string>
-    <string name="reader_error_content_source_error">A fonte não conseguiu carregar este capítulo. Tente de novo mais tarde ou atualize a extensão.</string>
-    <string name="reader_error_content_rate_limited">O site está limitando as requisições. Aguarde um pouco e tente de novo.</string>
-    <string name="reader_error_content_timeout">O site demorou demais para responder. Tente de novo.</string>
+    <string name="reader_error_content_source_error">A fonte não conseguiu carregar este capítulo. Tente novamente mais tarde ou atualize a extensão.</string>
+    <string name="reader_error_content_rate_limited">O site está limitando as requisições. Aguarde um pouco e tente novamente.</string>
+    <string name="reader_error_content_timeout">O site demorou demais para responder. Tente novamente.</string>
     <string name="reader_retry">Tentar novamente</string>
     <string name="reader_error_content_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela.</string>
     <string name="reader_error_content_login_required">O site pede que você entre na conta. Abra no WebView para entrar.</string>
@@ -27,7 +27,7 @@
     <string name="reader_color_lut_problem_entry">uma linha da tabela não tem três números</string>
     <string name="reader_color_lut_problem_count">a tabela não tem LUT_3D_SIZE³ linhas</string>
     <string name="reader_color_lut_problem_too_large">o arquivo tem mais de 16 MB</string>
-    <string name="reader_color_lut_problem_unreadable">não foi possível ler o arquivo. Escolha-o de novo</string>
+    <string name="reader_color_lut_problem_unreadable">não foi possível ler o arquivo. Escolha-o novamente</string>
 
     <string name="reader_rotation">Rotação</string>
     <string name="reader_rotation_free">Livre</string>

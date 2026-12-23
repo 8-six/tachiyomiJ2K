@@ -52,8 +52,8 @@
     <string name="local_folders_internal_storage">Armazenamento interno</string>
     <string name="local_folders_volume">Armazenamento %1$s</string>
     <string name="local_folders_volume_root">Armazenamento inteiro</string>
-    <string name="local_folders_access_lost">Acesso perdido. Adicione a pasta de novo para lê-la.</string>
-    <string name="local_folders_add_failed">Não foi possível manter a pasta. Escolha-a de novo.</string>
+    <string name="local_folders_access_lost">Acesso perdido. Adicione a pasta novamente para lê-la.</string>
+    <string name="local_folders_add_failed">Não foi possível manter a pasta. Escolha-a novamente.</string>
     <string name="source_settings_empty">Esta fonte não tem configurações</string>
     <string name="source_settings_unavailable">Não foi possível carregar as configurações desta fonte</string>
     <string name="source_settings_save_failed">Não foi possível salvar a configuração</string>

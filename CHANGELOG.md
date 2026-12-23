@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
 - Library display options: the rows follow J2K's order, "Always show current category" is off limits

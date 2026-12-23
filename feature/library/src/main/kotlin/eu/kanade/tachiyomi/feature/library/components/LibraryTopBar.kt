@@ -72,6 +72,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardColor
 import eu.kanade.tachiyomi.feature.library.R
 
 // J2K's search card: the 56 dp action bar less its 4 dp margins.
@@ -319,7 +320,7 @@ private fun LibrarySearchCard(
     Surface(
         modifier = modifier.heightIn(min = SearchCardHeight),
         shape = SearchCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = tachiSearchCardColor(),
         shadowElevation = elevation,
     ) {
         Column {

@@ -27,6 +27,10 @@ import eu.kanade.tachiyomi.feature.manga.state.missingChapters
 
 const val ENTRY_HEADER_TAG = "entry_header"
 
+// J2K's margins above the sections of `manga_header_item`: the tags sit closer to their description.
+internal val EntrySectionGap = 12.dp
+internal val EntryTagsGap = 8.dp
+
 /**
  * J2K's `MangaHeaderHolder`: the first item of the chapter list. In a pane of its own ([isPane]) the description stays
  * open and the chapter count is left to the list.
@@ -41,6 +45,7 @@ internal fun EntryHeaderItem(
     isBodyShown: Boolean = true,
     isPane: Boolean = false,
     topInset: Dp = 0.dp,
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val header = state.header
     val onWorkEvent = actions.onWorkEvent
@@ -61,6 +66,7 @@ internal fun EntryHeaderItem(
                 cover = cover.copy(onAccent = onAccent),
                 onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
                 topInset = topInset,
+                onTitlePlace = onTitlePlace,
             )
         }
 
@@ -91,7 +97,7 @@ private fun HeaderBody(
             isExpanded = isPane || state.isDescriptionExpanded,
             onToggle = { actions.onWorkEvent(EntryWorkEvent.DescriptionToggled) },
             onGenreSearch = actions.onGenreSearch,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = EntrySectionGap),
             isFoldable = !isPane,
         )
     }
@@ -104,7 +110,7 @@ internal fun ChapterCountRow(
     onFilter: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = EntrySectionGap, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

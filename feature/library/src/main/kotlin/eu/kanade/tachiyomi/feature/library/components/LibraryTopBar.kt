@@ -365,9 +365,11 @@ private fun SearchField(
             Box(contentAlignment = Alignment.CenterStart) {
                 if (search.field.text.isEmpty()) {
                     Column {
+                        val textMillis = if (LocalReduceMotion.current) 0 else SEARCH_TEXT_MILLIS
+
                         Crossfade(
                             targetState = hint,
-                            animationSpec = tween(durationMillis = SEARCH_TEXT_MILLIS),
+                            animationSpec = tween(durationMillis = textMillis),
                             label = "search hint",
                         ) { text ->
                             Text(
@@ -381,8 +383,8 @@ private fun SearchField(
 
                         AnimatedVisibility(
                             visible = !isFocused && search.subtitle != null,
-                            enter = fadeIn(tween(SEARCH_TEXT_MILLIS)) + expandVertically(tween(SEARCH_TEXT_MILLIS)),
-                            exit = fadeOut(tween(SEARCH_TEXT_MILLIS)) + shrinkVertically(tween(SEARCH_TEXT_MILLIS)),
+                            enter = fadeIn(tween(textMillis)) + expandVertically(tween(textMillis)),
+                            exit = fadeOut(tween(textMillis)) + shrinkVertically(tween(textMillis)),
                         ) {
                             Text(
                                 text = search.subtitle.orEmpty(),

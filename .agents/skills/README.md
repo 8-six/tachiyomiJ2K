@@ -33,10 +33,11 @@ Copied, without its `evals/` folder and with this repo's shell format, from [Kot
 
 They come from an outside source: edit them only to keep them passing `validate-docs`.
 
-One model-invoked skill per M3 topic. Each covers Jetpack Compose and XML Views (MDC-Android) side by side, including M3 Expressive. Sources: m3.material.io, the androidx Compose Material 3 tokens/APIs, and the MDC-Android docs (as of Dec 2026). 
+`material3-expressive` covers the choices, then one model-invoked skill per M3 topic. Each covers Jetpack Compose and XML Views (MDC-Android) side by side, including M3 Expressive. Sources: m3.material.io, the androidx Compose Material 3 tokens/APIs, and the MDC-Android docs (as of Dec 2026). 
 
 | Skill | Covers |
 |---|---|
+| material3-expressive | Start here for any screen: the choices around the components, motion and transition patterns, the compact and thin style modelled on J2K, and a review checklist. Added by the owner, without its pictures |
 | m3-theming | Setup, tokens, theme wiring, Theme Builder, M2 → M3 and Views → Compose migration |
 | m3-color | Color roles, schemes, dynamic color, contrast, harmonization |
 | m3-typography | Type scale, emphasized styles, fonts |

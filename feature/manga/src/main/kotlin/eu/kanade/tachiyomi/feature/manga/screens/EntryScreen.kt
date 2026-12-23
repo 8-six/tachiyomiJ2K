@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -32,6 +33,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -199,10 +202,12 @@ private fun EntryScaffold(
                 .toDp()
         } < COMPACT_HEIGHT_DP.dp
     val titleState = if (isTwoPane) headerState else listState
-    val isTitleShown by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
+    // Where the header's title ends, from the header's top; unknown until it is placed.
+    var titleBottom by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val isHeaderGone by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
     // A short list never scrolls the header away, so its end also brings the read button back.
     val isListEndShown by remember { derivedStateOf { listState.canScrollBackward && !listState.canScrollForward } }
-    val isReadButtonShown = !isTwoPane && (!isCompactHeight || isTitleShown || isListEndShown)
+    val isReadButtonShown = !isTwoPane && (!isCompactHeight || isHeaderGone || isListEndShown)
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
@@ -210,6 +215,13 @@ private fun EntryScaffold(
 
     // The bar floats over the header's backdrop, so the list reserves its height itself.
     val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + EntryBarHeight
+    val barPixels = with(LocalDensity.current) { barHeight.roundToPx() }
+    // The bar names the work once the header's own title has passed under it.
+    val isTitleShown by
+        remember(titleState, barPixels) {
+            derivedStateOf { isHeaderGone || titleState.firstVisibleItemScrollOffset >= titleBottom - barPixels }
+        }
+
     val isScrolled by remember {
         derivedStateOf { listState.canScrollBackward || headerState.canScrollBackward }
     }
@@ -218,6 +230,7 @@ private fun EntryScaffold(
         derivedStateOf { !listState.canScrollBackward || !listState.lastScrolledForward }
     }
 
+    val isReduced = LocalReduceMotion.current
     val barMode =
         when {
             state.selection.isActive -> EntryBarMode.SELECTION
@@ -335,13 +348,20 @@ private fun EntryScaffold(
                     barHeight = barHeight,
                     cover = coverActions,
                     onFilter = { isListSheetOpen = true },
+                    onTitlePlace = { bottom -> titleBottom = bottom },
                 )
             }
 
             Column {
                 AnimatedContent(
                     targetState = barMode,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        if (isReduced) {
+                            fadeIn(snap()) togetherWith fadeOut(snap()) using null
+                        } else {
+                            fadeIn() togetherWith fadeOut()
+                        }
+                    },
                     label = "bar",
                 ) { mode ->
                     when (mode) {

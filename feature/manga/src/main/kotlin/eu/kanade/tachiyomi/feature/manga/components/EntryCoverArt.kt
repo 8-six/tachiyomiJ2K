@@ -84,5 +84,5 @@ internal fun EntryCoverArt(
 @Suppress("InjectDispatcher")
 private suspend fun accentOf(bitmap: Bitmap): Int? = withContext(Dispatchers.Default) { CoverPalette.accentOf(bitmap) }
 
-// A backdrop is a blur of the cover, so a tiny decode scaled up is enough and costs no blur pass on the render thread.
-private const val BACKDROP_PIXELS = 48
+// The backdrop sits under a blur, so a small decode looks the same and costs less memory and time.
+private const val BACKDROP_PIXELS = 200

@@ -1045,7 +1045,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the chapter list is prepared off the main thread, so a long series opens without that
   stall.
 - Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
-- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it.
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except
+  for very tall pages.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.
 - Details: a work opened from a source could show "0 chapters" for a long while. The chapters are

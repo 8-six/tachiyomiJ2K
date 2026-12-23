@@ -341,7 +341,7 @@ private fun ReadingModeShortcut(
     }
 }
 
-// J2K's toolbar menu: bookmark the chapter, go back to its start, open it in WebView.
+// J2K's toolbar menu: bookmark the chapter, go back to its start, reload it, open it in WebView.
 @Composable
 private fun NovelReaderOverflow(
     state: NovelReaderUiState,
@@ -383,6 +383,11 @@ private fun NovelReaderOverflow(
                         onEvent(NovelReaderEvent.MenuToggled)
                     }
                 },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.novel_reader_reload)) },
+                enabled = state.isReady,
+                onClick = { pick { onEvent(NovelReaderEvent.ReloadRequested) } },
             )
             onOpenInWebView?.let { open ->
                 DropdownMenuItem(

@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
+  again, and the menu has "Reload chapter".
 - Library: with one category shown, a tap on its header opens the category picker, as in J2K,
   instead of folding the only category away.
 - Recents opens on the view picked last (`recents_view_type`), as in J2K. A view opened by a

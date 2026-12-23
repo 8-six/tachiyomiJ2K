@@ -141,6 +141,9 @@ fun NovelReaderSettings.write(
     // J2K before novel_alignment kept only this flag; it stays in step for backups read by older builds.
     preferences.novelJustify().update(alignment == NovelTextAlign.JUSTIFY)
     preferences.novelPageAnimation().update(isPageAnimated)
+    preferences.novelHyphenation().update(isHyphenated)
+    preferences.novelBionicReading().update(isBionic)
+    preferences.novelAutoScrollSpeed().update(autoScrollSpeed)
     preferences.novelParagraphSpacing().update(paragraphSpacingTenths)
     preferences.fullscreen().update(isFullscreen)
     preferences.novelSavedThemes().update(savedThemes.mapTo(LinkedHashSet()) { theme -> theme.preferenceValue })

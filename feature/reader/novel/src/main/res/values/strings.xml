@@ -117,4 +117,8 @@
     <string name="novel_reader_share_image">Share</string>
     <string name="novel_reader_image_saved">Picture saved</string>
     <string name="novel_reader_image_failed">Could not read the picture</string>
+    <string name="novel_reader_hyphenation">Hyphenation</string>
+    <string name="novel_reader_bionic">Bionic reading</string>
+    <string name="novel_reader_auto_scroll_speed">Auto-scroll speed</string>
+    <string name="novel_reader_reload">Reload chapter</string>
 </resources>

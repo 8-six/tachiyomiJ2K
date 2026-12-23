@@ -8,6 +8,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -65,7 +66,7 @@ class NovelTextToolsPanelsTest {
     fun aHighlightOpensItsPassageAndItsNoteEditsIt() {
         showHighlights(tools)
         composeRule.onNodeWithText("The gate opened without a sound.").performClick()
-        composeRule.onNodeWithText("Foreshadowing").performClick()
+        composeRule.onAllNodesWithContentDescription("Edit highlight")[0].performClick()
 
         assertEquals(
             listOf(NovelReaderToolEvent.HighlightOpened(1L), NovelReaderToolEvent.HighlightTapped(1L)),
@@ -93,6 +94,15 @@ class NovelTextToolsPanelsTest {
         val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
 
         assertEquals("A long road.", clip?.getItemAt(0)?.text?.toString())
+    }
+
+    @Test
+    fun highlightsSitUnderTheirChapters() {
+        showHighlights(tools)
+
+        composeRule.onNodeWithText("Chapter 1: The Gate").assertExists()
+        composeRule.onNodeWithText("Chapter 2: The Road").assertExists()
+        composeRule.onNodeWithText("Chapter 3: The City").assertDoesNotExist()
     }
 
     @Test

@@ -286,12 +286,39 @@ private fun EntryScaffold(
                 actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri))
             }
 
+        val coverActions =
+            EntryCoverActions(
+                onOpen = { isCoverOpen = true },
+                onCopy = {
+                    cover?.let { model ->
+                        scope.launch {
+                            EntryCoverClipboard.copy(context = context, model = model, title = state.title)
+                        }
+                    }
+                },
+                onPaste =
+                    { uri: Uri ->
+                        actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri.toString()))
+                    }.takeIf { state.isFavorite },
+            )
+
         if (isCoverOpen && cover != null) {
             EntryCoverViewer(
                 model = cover,
                 title = state.title,
                 onDismiss = { isCoverOpen = false },
                 onReplace = replaceCover.takeIf { state.isFavorite },
+                actions =
+                    coverActions.copy(
+                        // As J2K, pasting leaves the full cover for the editor.
+                        onPaste =
+                            coverActions.onPaste?.let { paste ->
+                                { uri: Uri ->
+                                    isCoverOpen = false
+                                    paste(uri)
+                                }
+                            },
+                    ),
             )
         }
 
@@ -306,21 +333,7 @@ private fun EntryScaffold(
                     headerState = headerState,
                     query = chapterQuery,
                     barHeight = barHeight,
-                    cover =
-                        EntryCoverActions(
-                            onOpen = { isCoverOpen = true },
-                            onCopy = {
-                                cover?.let { model ->
-                                    scope.launch {
-                                        EntryCoverClipboard.copy(context = context, model = model, title = state.title)
-                                    }
-                                }
-                            },
-                            onPaste =
-                                { uri: Uri ->
-                                    actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri.toString()))
-                                }.takeIf { state.isFavorite },
-                        ),
+                    cover = coverActions,
                     onFilter = { isListSheetOpen = true },
                 )
             }

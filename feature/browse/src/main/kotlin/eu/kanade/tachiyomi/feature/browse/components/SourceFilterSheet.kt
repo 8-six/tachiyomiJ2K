@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilterPath
@@ -67,6 +68,8 @@ internal fun SourceFilterSheet(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
     ) {
+        TachiSheetHeader(title = stringResource(R.string.source_filter_title))
+
         LazyColumn(modifier = Modifier.weight(weight = 1f, fill = false)) {
             if (state.history.saved.isNotEmpty()) {
                 item(key = SOURCE_FILTER_SAVED_TAG) {

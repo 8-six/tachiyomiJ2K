@@ -81,6 +81,7 @@
     <string name="source_cancel">Cancel</string>
     <string name="source_some_filters">Some filters could not be applied</string>
     <string name="source_no_filters">None of the saved filters exist in this source</string>
+    <string name="source_filter_title">Filter</string>
     <string name="source_filter_reset">Reset</string>
     <string name="source_filter_save">Save search</string>
     <string name="source_sort_ascending">%1$s, ascending</string>

@@ -3,7 +3,7 @@ id: library
 type: spec
 status: active
 scope: feature/library
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Biblioteca
@@ -34,6 +34,10 @@ Referência: `master:ui/library/*` e `feat/novel-support:ui/library/*`.
   sintaxe de busca do J2K; filtros `downloaded`, `unread`, `completed`, `tracked`, `manga_type`,
   gênero/tag, fonte e idioma quando suportados; `show_empty_categories_filtering` controla
   categorias vazias; filtros e ordenação são por tipo (manga/novel) como no J2K.
+- **Uma categoria por vez:** com `show_all_categories` desligado e agrupamento por categoria, a
+  lista mostra só a categoria escolhida no seletor e a busca olha dentro dela. O botão no campo de
+  busca (`show_all_categories_when_searching_single_category`) alarga a busca a todas as categorias,
+  abertas.
 - **Construtor da busca (`Show entries that…`):** com a busca aberta, um botão abre a folha do J2K:
   incluir ou excluir, opcional ("ou", só quando já há texto) e os campos. Texto entra entre aspas
   com o cursor dentro; tipo de série e cor do marcador têm menu; números têm mais que, exatamente e

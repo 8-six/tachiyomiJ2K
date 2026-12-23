@@ -74,8 +74,8 @@ private fun withSections(
             MediaKind.NOVEL -> novelTabs
         }
 
-    val selectedManga = current.selectedMangaCategoryId?.takeIf { id -> mangaTabs.any { tab -> tab.id == id } }
-    val selectedNovel = current.selectedNovelCategoryId?.takeIf { id -> novelTabs.any { tab -> tab.id == id } }
+    val selectedManga = current.selectedMangaCategoryId?.takeIf { id -> mangaTabs.holds(id) }
+    val selectedNovel = current.selectedNovelCategoryId?.takeIf { id -> novelTabs.holds(id) }
     val selectedCategoryId =
         when (current.selectedKind) {
             MediaKind.MANGA -> selectedManga
@@ -83,20 +83,36 @@ private fun withSections(
         }
 
     val matching = matched.filter { entry -> entry.kind == current.selectedKind }
-    // J2K narrows the list to one category only in single-category mode, grouped by category; the selection
-    // otherwise only marks where the hopper stands.
-    val isSingleCategory =
-        current.scope == null &&
-            !current.display.isAllCategoriesShown &&
-            current.grouping == LibraryGrouping.CATEGORY
-    val sections =
+    // J2K narrows the list to one category only with every category hidden and grouped by category; a search looks
+    // in all of them, folded ones too, when the reader asked for it. The selection otherwise marks the selector.
+    val isByCategory = current.isOneCategoryShown()
+    val isSearchingAll = isByCategory && current.searchQuery.isNotBlank() && current.display.isSearchAcrossCategories
+    val switcher =
+        if (isByCategory && !isSearchingAll) {
+            categorySwitcher(
+                tabs = currentTabs,
+                matching = matching,
+                hasUncategorized = content.hasUncategorized(current),
+                selectedId = selectedCategoryId,
+            )
+        } else {
+            null
+        }
+
+    val arranged =
         arrangeSections(
             current = current,
             matchingEntries = matching,
-            selectedCategoryId = selectedCategoryId?.takeIf { isSingleCategory },
+            selectedCategoryId = switcher?.currentId,
             visibleTabs = currentTabs,
             smartMergeSettings = settings,
         )
+    val sections =
+        when {
+            isSearchingAll -> arranged.map { section -> section.copy(isCollapsed = false) }
+            switcher != null && arranged.isEmpty() -> listOf(emptyCategorySection(current, currentTabs, switcher))
+            else -> arranged
+        }
 
     return current.copy(
         mangaCategories = mangaTabs,
@@ -104,7 +120,66 @@ private fun withSections(
         selectedMangaCategoryId = selectedManga,
         selectedNovelCategoryId = selectedNovel,
         sections = sections,
+        categorySwitcher = switcher,
         filterOptions = filterOptions(content.entries.filter { entry -> entry.kind == current.selectedKind }),
+    )
+}
+
+/** J2K's one category at a time: "show all categories" off and grouped by category. */
+internal fun LibraryUiState.isOneCategoryShown(): Boolean =
+    scope == null && !display.isAllCategoriesShown && grouping == LibraryGrouping.CATEGORY
+
+private fun List<LibraryCategoryTab>.holds(id: Long): Boolean =
+    id == UNCATEGORIZED_CATEGORY_ID || any { tab -> tab.id == id }
+
+private fun LibraryEntry.categoryId(): Long = details.category?.id ?: UNCATEGORIZED_CATEGORY_ID
+
+private fun LibraryContentData.hasUncategorized(current: LibraryUiState): Boolean =
+    entries.any { entry -> entry.kind == current.selectedKind && entry.details.category == null }
+
+// J2K keeps the picked category, else the default one, else the first. With one there is nothing to switch.
+private fun categorySwitcher(
+    tabs: List<LibraryCategoryTab>,
+    matching: List<LibraryEntry>,
+    hasUncategorized: Boolean,
+    selectedId: Long?,
+): LibraryCategorySwitcher? {
+    val default =
+        LibraryCategoryChoice(
+            id = UNCATEGORIZED_CATEGORY_ID,
+            name = null,
+            count = matching.count { entry -> entry.details.category == null },
+        )
+    val choices =
+        tabs.map { tab -> LibraryCategoryChoice(id = tab.id, name = tab.name, count = tab.itemCount) } +
+            listOfNotNull(default.takeIf { hasUncategorized })
+
+    if (choices.size <= 1) return null
+
+    val picked = choices.indexOfFirst { choice -> choice.id == selectedId }
+    val fallback = choices.indexOfFirst { choice -> choice.id == UNCATEGORIZED_CATEGORY_ID && choice.count > 0 }
+    val current = picked.takeIf { it >= 0 } ?: fallback.coerceAtLeast(0)
+
+    return LibraryCategorySwitcher(choices = choices, current = current)
+}
+
+private fun emptyCategorySection(
+    current: LibraryUiState,
+    tabs: List<LibraryCategoryTab>,
+    switcher: LibraryCategorySwitcher,
+): LibrarySection {
+    val tab = tabs.firstOrNull { shown -> shown.id == switcher.currentId }
+    val category =
+        tab?.let { shown ->
+            LibraryCategory(id = shown.id, name = shown.name, order = shown.order, mangaSort = shown.mangaSort)
+        }
+
+    return LibrarySection(
+        key = LibraryGroupKey.Category(category),
+        title = category?.name,
+        collapseKey = switcher.currentId.toString(),
+        isCollapsed = switcher.currentId in current.collapsedCategoryIds,
+        sorting = category?.sorting(current.sorting) ?: current.sorting,
     )
 }
 
@@ -146,7 +221,7 @@ private fun arrangeSections(
         if (selectedCategoryId == null) {
             matchingEntries
         } else {
-            matchingEntries.filter { entry -> entry.details.category?.id == selectedCategoryId }
+            matchingEntries.filter { entry -> entry.categoryId() == selectedCategoryId }
         }
 
     val queryEntries =
@@ -273,8 +348,10 @@ private fun tabs(
                 )
             }
 
+    // A search looks inside the shown category, so it must not take that category off the selector.
+    val isSearchingShown = current.isOneCategoryShown() && current.searchQuery.isNotBlank()
     val isHidingEmpty =
-        current.isFilterActive && !current.display.isShowingEmptyCategoriesWhileFiltering
+        current.isFilterActive && !current.display.isShowingEmptyCategoriesWhileFiltering && !isSearchingShown
 
     return if (isHidingEmpty) tabs.filter { tab -> tab.itemCount > 0 } else tabs
 }

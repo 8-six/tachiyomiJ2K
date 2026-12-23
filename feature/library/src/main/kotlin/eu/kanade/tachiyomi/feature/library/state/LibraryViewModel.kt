@@ -672,7 +672,7 @@ class LibraryViewModel(
         val categoryId = selected.selectedCategoryId
         val category = selected.currentCategories.firstOrNull { tab -> tab.id == categoryId }
         val order =
-            if (categoryId == null) {
+            if (categoryId == null || categoryId == UNCATEGORIZED_CATEGORY_ID) {
                 LibraryPreferenceSnapshot.ALL_CATEGORY_ORDER
             } else {
                 category?.order ?: return

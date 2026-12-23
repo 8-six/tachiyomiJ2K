@@ -265,6 +265,7 @@ internal data class LibrarySearchBarState(
     /** Opens J2K's search builder, whose button shows while the search is open. */
     val onBuilderClick: (() -> Unit)? = null,
     val eraser: LibrarySearchTermEraser = LibrarySearchTermEraser(),
+    val searchAll: LibrarySearchAllToggle? = null,
 )
 
 // A request above zero moves the focus once, as the category selector's long press asks for.
@@ -338,6 +339,8 @@ private fun LibrarySearchCard(
                     onSubmit = { search(searchState.field.text.toString()) },
                     modifier = Modifier.weight(1f).focusRequester(focusRequester),
                 )
+
+                searchState.searchAll?.let { toggle -> SearchAllButton(toggle = toggle) }
 
                 if (searchState.field.text.isNotEmpty()) {
                     TachiIconButton(

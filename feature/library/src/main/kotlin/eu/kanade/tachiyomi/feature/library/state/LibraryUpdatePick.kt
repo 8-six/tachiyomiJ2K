@@ -12,8 +12,15 @@ internal data class LibraryUpdatePick(
 
 /** J2K's pull: the shown category, or the whole library while every category shows. */
 internal fun LibraryUiState.pulledUpdate(): LibraryUpdatePick {
-    val categoryId = selectedCategoryId
+    val categoryId = categorySwitcher?.currentId ?: selectedCategoryId
     val tab = currentCategories.firstOrNull { category -> category.id == categoryId }
+
+    val section = sections.singleOrNull()?.takeIf { categorySwitcher?.currentId == UNCATEGORIZED_CATEGORY_ID }
+
+    // The default category has no tab: its works are what it updates.
+    if (section != null && section.entries.isNotEmpty()) {
+        return LibraryUpdatePick(request = LibraryUpdateRequest(keys = section.keys().toSet()), name = null)
+    }
 
     return if (tab == null) {
         LibraryUpdatePick(request = LibraryUpdateRequest(), name = null)

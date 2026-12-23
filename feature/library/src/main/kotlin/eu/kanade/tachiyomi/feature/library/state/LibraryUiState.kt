@@ -47,6 +47,8 @@ data class LibraryUiState(
     val filterOptions: LibraryFilterOptions = LibraryFilterOptions(),
     val error: LibraryLoadError? = null,
     val content: LibraryContentData? = null,
+    /** Null while the list holds every category. */
+    val categorySwitcher: LibraryCategorySwitcher? = null,
     val selectedKeys: Set<WorkKey> = emptySet(),
     val selectionAnchor: WorkKey? = null,
     val notice: LibraryNotice? = null,
@@ -75,9 +77,11 @@ data class LibraryUiState(
     val isFilterActive: Boolean
         get() = scope != null || filter.isActive || searchQuery.isNotBlank()
 
-    /** A folded section still counts: its entries are only hidden, not gone. */
+    /** A folded section and a category the selector can switch to still count: their entries are only hidden. */
     val hasEntries: Boolean
-        get() = sections.any { section -> section.entries.isNotEmpty() || section.isCollapsed }
+        get() =
+            sections.any { section -> section.entries.isNotEmpty() || section.isCollapsed } ||
+                categorySwitcher?.choices.orEmpty().any { choice -> choice.count > 0 }
 
     val isEmpty: Boolean
         get() = !isLoading && error == null && !hasEntries && !isFilterActive

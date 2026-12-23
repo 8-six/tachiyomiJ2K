@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
+import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
@@ -75,6 +76,25 @@ private fun singleCategoryHopper(
         counts =
             state.sections
                 .map { section -> section.entries.size }
+                .takeIf { state.display.isCategoryItemCountShown }
+                .orEmpty(),
+    ).takeIf { state.hasEntries }
+
+@Composable
+private fun switcherHopper(
+    state: LibraryUiState,
+    switcher: LibraryCategorySwitcher,
+): LibraryHopperSections? =
+    LibraryHopperSections(
+        titles =
+            switcher.choices.map { choice ->
+                choice.name ?: librarySectionTitle(key = LibraryGroupKey.Category(category = null), title = null)
+            },
+        headerIndexes = switcher.choices.indices.toList(),
+        current = switcher.current,
+        counts =
+            switcher.choices
+                .map { choice -> choice.count }
                 .takeIf { state.display.isCategoryItemCountShown }
                 .orEmpty(),
     ).takeIf { state.hasEntries }
@@ -181,7 +201,9 @@ internal data class LibraryHopperState(
 internal fun rememberLibraryHopperState(
     state: LibraryUiState,
     scroller: LibraryScroller,
+    onCategorySelect: (Long) -> Unit = {},
 ): LibraryHopperState {
+    val switcher = state.categorySwitcher
     val isSingleCategory =
         state.scope == null &&
             !state.display.isAllCategoriesShown &&
@@ -201,20 +223,26 @@ internal fun rememberLibraryHopperState(
             shown = if (isSingleCategory) listOf(state.sections[single]) else state.sections,
         )
     val sections =
-        if (isSingleCategory) {
-            singleCategoryHopper(state = state, current = single)
-        } else {
-            rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
+        when {
+            switcher != null -> switcherHopper(state = state, switcher = switcher)
+            isSingleCategory -> singleCategoryHopper(state = state, current = single)
+            else -> rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
         }
+
+    val selectSingle =
+        { position: Int ->
+            singleIndex = position
+            singleKey = state.sections.getOrNull(position)?.key
+        }.takeIf { isSingleCategory }
+
+    val selectCategory: (Int) -> Unit = { position ->
+        switcher?.choices?.getOrNull(position)?.let { choice -> onCategorySelect(choice.id) }
+    }
 
     return LibraryHopperState(
         model = model,
         sections = sections,
-        onSelectSingle =
-            { position: Int ->
-                singleIndex = position
-                singleKey = state.sections.getOrNull(position)?.key
-            }.takeIf { isSingleCategory },
+        onSelectSingle = if (switcher != null) selectCategory else selectSingle,
     )
 }
 

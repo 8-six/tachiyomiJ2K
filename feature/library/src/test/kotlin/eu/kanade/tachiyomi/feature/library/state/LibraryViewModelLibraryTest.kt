@@ -80,7 +80,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(listOf("Reading", "Later"), initial.mangaCategories.map { it.name })
                 assertEquals(listOf(1, 1), initial.mangaCategories.map { it.itemCount })
                 assertEquals(listOf("Novels A", "Novels B"), initial.novelCategories.map { it.name })
-                assertEquals(listOf("Manga One", "Manga Two"), initial.titles())
+                assertEquals(listOf("Manga One"), initial.titles())
                 assertNull(initial.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(later))
@@ -100,7 +100,7 @@ class LibraryViewModelLibraryTest {
                 val novelState = viewModel.state.value
 
                 assertEquals(MediaKind.NOVEL, novelState.selectedKind)
-                assertEquals(listOf("Novel One", "Novel Two"), novelState.titles())
+                assertEquals(listOf("Novel One"), novelState.titles())
                 assertNull(novelState.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(novelsB))

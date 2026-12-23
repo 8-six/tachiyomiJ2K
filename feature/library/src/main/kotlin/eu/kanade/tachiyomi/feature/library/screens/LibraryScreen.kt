@@ -67,6 +67,7 @@ import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
+import eu.kanade.tachiyomi.feature.library.components.searchAllToggle
 import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
@@ -193,7 +194,12 @@ fun LibraryContent(
     val scroller = rememberLibraryScroller()
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
 
-    val hopperState = rememberLibraryHopperState(state = state, scroller = scroller)
+    val hopperState =
+        rememberLibraryHopperState(
+            state = state,
+            scroller = scroller,
+            onCategorySelect = { id -> onEvent(LibraryEvent.CategorySelected(id)) },
+        )
     val model = hopperState.model
     val sections = hopperState.sections
     val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
@@ -361,6 +367,7 @@ private fun LibraryScreenTopBar(
                 focusRequest = searchFocusRequest,
                 onBuilderClick = onSearchBuilderClick,
                 eraser = searchEraser,
+                searchAll = state.searchAllToggle(onEvent),
             ),
         scrollBehavior = scrollBehavior,
         isLargeToolbar = isLargeToolbar,

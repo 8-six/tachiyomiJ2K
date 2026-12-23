@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: with "Show all categories" off, the list could stay on one category with no selector to
+  leave it. The selector now lists every category and remembers the pick, and "Search all
+  categories" widens a search, with J2K's button in the search field.
 - Details: on a phone the chapter scroll handle no longer takes the taps meant for the download
   button under it. A tap reaches the row, and only a drag scrolls, as in J2K.
 - Downloads: reading the download folder again counted a half written archive as a finished chapter.

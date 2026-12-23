@@ -59,22 +59,7 @@ internal fun EditCoverGallery(
     BackHandler(onBack = close)
 
     Column(modifier = modifier.testTag(COVER_GALLERY_TAG)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TachiIconButton(
-                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.entry_menu_back),
-                onClick = close,
-            )
-            Text(
-                text = stringResource(R.string.entry_edit_cover_gallery),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            SortButton(sort = picker.sort, onSort = { picker.sort = it })
-        }
+        GalleryTopBar(picker = picker, onBack = close)
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(MinCellWidth),
@@ -111,5 +96,28 @@ internal fun EditCoverGallery(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GalleryTopBar(
+    picker: CoverPickerState,
+    onBack: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TachiIconButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.entry_menu_back),
+            onClick = onBack,
+        )
+        Text(
+            text = stringResource(R.string.entry_edit_cover_gallery),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        SortButton(sort = picker.sort, onSort = { picker.sort = it })
     }
 }

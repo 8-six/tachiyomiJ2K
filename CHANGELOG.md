@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Extensions: the first "Update all" says some may still prompt, as in J2K, and the notification's
+  "Update all" waits for the repositories instead of finding nothing after a cold start.
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at
   once. A work removed there loses its downloads when Undo is no longer offered, as in J2K.
 - Extensions: leaving the list cancelled installs and updates, "Update all" included. They now go

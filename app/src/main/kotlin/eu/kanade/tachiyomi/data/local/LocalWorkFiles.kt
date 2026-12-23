@@ -31,23 +31,37 @@ class LocalWorkFiles(
     override suspend fun saveDetails(
         key: WorkKey,
         details: WorkFileDetails,
-    ) = withContext(ioDispatcher) {
-        val manga = mangaOf(key = key, details = details)
-        val language = localSource.getMangaLang(manga).takeUnless { lang -> lang == UNKNOWN_LANGUAGE }
+    ) {
+        write("details") {
+            val manga = mangaOf(key = key, details = details)
+            val language = localSource.getMangaLang(manga).takeUnless { lang -> lang == UNKNOWN_LANGUAGE }
 
-        if (!localSource.updateMangaInfo(manga = manga, lang = language)) {
-            Log.w(TAG, "The details file of a local title was not written")
+            localSource.updateMangaInfo(manga = manga, lang = language)
         }
     }
 
     override suspend fun saveCover(
         key: WorkKey,
         bytes: ByteArray,
-    ) = withContext(ioDispatcher) {
-        val manga = SManga.create().apply { url = key.path }
+    ) {
+        write("cover") {
+            val manga = SManga.create().apply { url = key.path }
 
-        if (localSource.updateCover(manga = manga, input = bytes.inputStream()) == null) {
-            Log.w(TAG, "The cover file of a local title was not written")
+            localSource.updateCover(manga = manga, input = bytes.inputStream()) != null
+        }
+    }
+
+    private suspend fun write(
+        what: String,
+        save: () -> Boolean,
+    ) {
+        withContext(ioDispatcher) {
+            try {
+                if (!save()) Log.w(TAG, "The $what file of a local title was not written")
+            } catch (error: SecurityException) {
+                // The grant of a picked folder may be gone.
+                Log.w(TAG, "The folder of a local title cannot be read", error)
+            }
         }
     }
 

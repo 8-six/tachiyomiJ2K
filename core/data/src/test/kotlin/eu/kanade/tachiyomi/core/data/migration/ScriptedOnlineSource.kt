@@ -14,9 +14,7 @@ internal class ScriptedOnlineSource(
     private val destinations: Map<String, MigrationOnlineDestination> = emptyMap(),
     private val options: List<MigrationSourceOption> =
         results.values
-            .flatten()
-            .map { candidate -> candidate.key.sourceId }
-            .distinct()
+            .flatMapTo(mutableSetOf()) { found -> found.map { candidate -> candidate.key.sourceId } }
             .map { id -> MigrationSourceOption(id = id, name = "Source $id") },
     private val failedSources: Int = 0,
 ) : MigrationOnlineSource {

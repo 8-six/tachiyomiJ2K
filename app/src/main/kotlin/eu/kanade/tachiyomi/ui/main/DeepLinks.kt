@@ -74,9 +74,7 @@ fun requestFor(
 
         SHORTCUT_SOURCE -> sourceRequest(intent, sourceName)
 
-        INTENT_SEARCH -> sourceSearchRequest(intent, sourceName) ?: globalSearchRequest(intent)
-
-        ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION -> globalSearchRequest(intent)
+        INTENT_SEARCH, ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION -> searchRequest(intent, sourceName)
 
         else -> null
     }
@@ -118,13 +116,17 @@ private fun sourceRequest(
 }
 
 // A search that names an installed source runs there; one without a query is no search.
-private fun sourceSearchRequest(
+private fun searchRequest(
     intent: DeepLinkIntent,
     sourceName: (Long) -> String?,
 ): MainRequest? {
     val isInstalled = intent.sourceId?.let(sourceName) != null
 
-    return if (isInstalled && !intent.query.isNullOrBlank()) sourceRequest(intent, sourceName) else null
+    return if (isInstalled && !intent.query.isNullOrBlank()) {
+        sourceRequest(intent, sourceName)
+    } else {
+        globalSearchRequest(intent)
+    }
 }
 
 private fun globalSearchRequest(intent: DeepLinkIntent): MainRequest? =
@@ -136,6 +138,6 @@ private fun globalSearchRequest(intent: DeepLinkIntent): MainRequest? =
 
 /** The text J2K offers to the installed extensions before it searches: shared, or typed into a system search. */
 fun DeepLinkIntent.textForExtensions(): String? =
-    query?.trim()?.takeIf { text ->
-        text.isNotEmpty() && action in setOf(ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION)
+    query?.run { trim() }.takeIf { text ->
+        !text.isNullOrEmpty() && action in setOf(ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION)
     }

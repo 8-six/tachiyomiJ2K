@@ -97,12 +97,12 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun isOpenedByExtension(intent: Intent): Boolean {
-        val text = intent.toDeepLinkIntent().textForExtensions() ?: return false
-        val link = (application as App).graph.extensionLinks.intentFor(text) ?: return false
+        val links = (application as App).graph.extensionLinks
+        val link = intent.toDeepLinkIntent().textForExtensions()?.let(links::intentFor)
 
         return try {
-            startActivity(link)
-            true
+            link?.let(::startActivity)
+            link != null
         } catch (error: ActivityNotFoundException) {
             Log.w(TAG, "The extension that handles the shared link is gone", error)
             false

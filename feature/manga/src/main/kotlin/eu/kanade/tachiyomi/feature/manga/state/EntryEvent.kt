@@ -16,7 +16,10 @@ sealed interface EntryEvent {
 
     data object Resumed : EntryEvent
 
-    data object RefreshStarted : EntryEvent
+    /** [isAsked] is false for the fetch a page starts by itself when it opens. */
+    data class RefreshStarted(
+        val isAsked: Boolean = true,
+    ) : EntryEvent
 
     /** [message] is null when the refresh worked. */
     data class RefreshFinished(

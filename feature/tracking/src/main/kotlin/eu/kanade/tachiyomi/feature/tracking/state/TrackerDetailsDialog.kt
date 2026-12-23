@@ -4,6 +4,7 @@ package eu.kanade.tachiyomi.feature.tracking.state
 enum class TrackerDetailsDialog {
     FIELDS,
     TRACKER_ORDER,
+    TRACKER_FIELDS,
     COVER_SELECTION,
     TAGS_MODE,
     TITLE_ORDER,

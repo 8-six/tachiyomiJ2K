@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -8,13 +11,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_ADD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CHAPTERS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_LESS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_SCORE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_STATUS_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKING_EDIT_ALL_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKING_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_RESULT_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
@@ -97,6 +106,79 @@ class TrackingSheetContentTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun `the header refreshes and opens the editor only with a linked tracker`() {
+        show(sheetState)
+        composeRule.onNodeWithTag(TRACKING_REFRESH_TAG).performClick()
+        composeRule.onNodeWithTag(TRACKING_EDIT_ALL_TAG).performClick()
+
+        assertEquals(listOf(TrackingSheetEvent.RefreshClicked, TrackingSheetEvent.EditorToggled(isOpen = true)), events)
+    }
+
+    @Test
+    fun `without a linked tracker the header has no actions`() {
+        show(sheetState.copy(items = listOf(unlinkedItem)))
+        composeRule.onNodeWithTag(TRACKING_REFRESH_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(TRACKING_EDIT_ALL_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the editor lists the linked trackers and changes each value`() {
+        show(sheetState.copy(isEditing = true))
+        composeRule.onNodeWithText("MyAnimeList").assertDoesNotExist()
+        composeRule.onNodeWithTag(TRACKER_LESS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_MORE_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_CHAPTERS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_STATUS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_SCORE_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(
+            listOf(
+                TrackingSheetEvent.ChaptersStepped(TrackerIds.ANILIST, delta = -1),
+                TrackingSheetEvent.ChaptersStepped(TrackerIds.ANILIST, delta = 1),
+                TrackingSheetEvent.ChaptersClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.StatusClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.ScoreClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.EditorToggled(isOpen = false),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `coming back from the browser reports the tracker once`() {
+        val owner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        val opened = mutableListOf<String>()
+        val uris =
+            object : UriHandler {
+                override fun openUri(uri: String) {
+                    opened += uri
+                }
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalUriHandler provides uris) {
+                SheetSample(state = sheetState, actions = TrackingSheetActions(onEvent = { events += it }))
+            }
+        }
+
+        composeRule.onNodeWithTag(TRACKER_MENU_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithText("Open in browser").performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(linkedEntry.url), opened)
+        assertEquals(emptyList<TrackingSheetEvent>(), events)
+
+        repeat(2) {
+            composeRule.runOnIdle { owner.currentState = Lifecycle.State.STARTED }
+            composeRule.runOnIdle { owner.currentState = Lifecycle.State.RESUMED }
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(listOf<TrackingSheetEvent>(TrackingSheetEvent.BrowserReturned(TrackerIds.ANILIST)), events)
     }
 
     @Test

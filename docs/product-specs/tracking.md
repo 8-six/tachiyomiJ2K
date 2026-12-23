@@ -33,6 +33,15 @@ Referência: `master:data/track/*`, `master:ui/setting/track/*`, `master:ui/mang
   `supportsNovels = true` aparecem: AniList (`format_in: [NOVEL]`), MyAnimeList
   (`light_novel`/novel), Kitsu (subtipo novel) e MangaUpdates (tipo novel); a busca usa
   `search(query, novel)`; os outros cinco ficam ocultos para novel.
+- **Atualização pela folha:** ao abrir a folha, cada serviço vinculado é lido de novo quando há
+  rede; o botão de atualizar do cabeçalho faz o mesmo e avisa quando não há rede. Ao voltar do
+  navegador, só o serviço aberto é lido de novo. Uma edição feita durante a leitura espera por ela e
+  parte do valor lido.
+- **Editar rastreadores:** o lápis do cabeçalho lista todos os serviços vinculados e muda estado,
+  capítulos (menos e mais, ou o número digitado) e avaliação de cada um. Toques seguidos em mais e
+  menos enviam só o último valor.
+- **Detalhes por serviço:** nos detalhes do rastreamento, limita quais detalhes cada serviço fornece
+  (`tracker_metadata_fields_<id>`; vazio é todos).
 - **Sincronização:** manual e automática após leitura/atualização de biblioteca;
   `pref_auto_update_manga_sync_key`, `pref_auto_sync_progress_from_trackers_key`,
   `track_marked_as_read`, `pref_tracking_for_online`; sync aprimorado/enhanced

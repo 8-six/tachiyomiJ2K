@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,8 +9,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_SAVE_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_FIELDS_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
@@ -67,6 +70,38 @@ class TrackerDetailsContentTest {
         composeRule.onNodeWithTag(TRACKER_DETAILS_SAVE_TAG).performClick()
 
         assertEquals(listOf(TrackerDetailsEvent.FieldsPicked(setOf("title", "tags"))), events)
+    }
+
+    @Test
+    fun `details by tracker lists the trackers in use and saves one`() {
+        val state =
+            TrackerDetailsUiState(
+                settings = TrackerDetailsSettings(trackerFields = mapOf(TrackerIds.KITSU to setOf("title", "cover"))),
+                dialog = TrackerDetailsDialog.TRACKER_FIELDS,
+                trackerNames = mapOf("${TrackerIds.KITSU}" to "Kitsu", "${TrackerIds.ANILIST}" to "AniList"),
+            )
+        val shown = mutableStateOf(state)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                TrackerDetailsContent(state = shown.value, onEvent = { events += it }, onBack = {})
+            }
+        }
+
+        composeRule.onNodeWithText("Title, Cover").assertExists()
+        composeRule.onNodeWithTag(TRACKER_FIELDS_TAG + TrackerIds.KITSU).performClick()
+        shown.value = state.copy(fieldsTracker = TrackerIds.KITSU)
+        composeRule.onNodeWithText("Details from Kitsu").assertExists()
+        composeRule.onNodeWithTag(TRACKER_DETAILS_FIELD_TAG + "cover").performClick()
+        composeRule.onNodeWithTag(TRACKER_DETAILS_SAVE_TAG).performClick()
+
+        assertEquals(
+            listOf(
+                TrackerDetailsEvent.TrackerFieldsOpened(TrackerIds.KITSU),
+                TrackerDetailsEvent.TrackerFieldsPicked(TrackerIds.KITSU, setOf("title")),
+            ),
+            events,
+        )
     }
 
     @Test

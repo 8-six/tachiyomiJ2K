@@ -66,6 +66,17 @@ está em [settings.md](settings.md) (§4.9) e o diálogo de importação legada 
   remove `drop(backup_slots - 1)` (default `backup_slots = 2`) e então cria o novo arquivo; backups
   manuais ficam fora de `automatic/` e não são removidos.
 
+### Notificações e tarefas seguintes
+
+- O backup criado oferece Compartilhar. A restauração mostra a obra atual (oculta quando o conteúdo
+  das notificações é oculto) e oferece Parar, que desfaz tudo o que ela já tinha gravado.
+- O resultado traz a duração, os itens restaurados e os ignorados; com itens ignorados, "Abrir
+  registro" mostra `tachiyomi_restore.txt`, com o local e o motivo de cada um.
+- Depois de restaurar as configurações do app, a verificação de extensões, a atualização da
+  biblioteca e o backup automático são agendados de novo.
+- Em aparelhos MIUI com a otimização desligada, um aviso aparece antes de criar ou restaurar.
+- O esquema protobuf do arquivo tem uma página própria, com botão de copiar.
+
 ### Importação de banco legado (§6.5)
 
 - Importação de banco legado: lê `tachiyomi.db` v29 (master) e v30 (novel-support) somente com

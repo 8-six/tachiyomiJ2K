@@ -7,21 +7,16 @@ fun TrackingSheetUiState.reduce(event: TrackingSheetEvent): TrackingSheetUiState
 
         TrackingSheetEvent.SearchClosed -> copy(search = null)
 
+        is TrackingSheetEvent.EditorToggled -> copy(isEditing = event.isOpen && linkedCount > 0)
+
         TrackingSheetEvent.DialogDismissed -> copy(dialog = null)
 
         TrackingSheetEvent.MessageShown -> copy(message = null)
 
-        is TrackingSheetEvent.StatusClicked -> withLinkedDialog(TrackingDialog.Status(event.syncId))
+        is TrackingSheetEvent.OpenDialog -> withLinkedDialog(event.dialog)
 
-        is TrackingSheetEvent.ScoreClicked -> withLinkedDialog(TrackingDialog.Score(event.syncId))
+        TrackingSheetEvent.Opened -> copy(isEditing = false, dialog = null)
 
-        is TrackingSheetEvent.ChaptersClicked -> withLinkedDialog(TrackingDialog.Chapters(event.syncId))
-
-        is TrackingSheetEvent.DateEditClicked -> withLinkedDialog(TrackingDialog.ReadingDate(event.syncId, event.date))
-
-        is TrackingSheetEvent.RemoveClicked -> withLinkedDialog(TrackingDialog.Remove(event.syncId))
-
-        TrackingSheetEvent.Opened,
         is TrackingSheetEvent.AddClicked,
         is TrackingSheetEvent.TitleClicked,
         TrackingSheetEvent.SearchSubmitted,
@@ -33,6 +28,9 @@ fun TrackingSheetUiState.reduce(event: TrackingSheetEvent): TrackingSheetUiState
         is TrackingSheetEvent.RemoveConfirmed,
         -> copy(dialog = null)
 
+        TrackingSheetEvent.RefreshClicked,
+        is TrackingSheetEvent.BrowserReturned,
+        is TrackingSheetEvent.ChaptersStepped,
         is TrackingSheetEvent.ResultPicked,
         is TrackingSheetEvent.DateSuggestionUsed,
         is TrackingSheetEvent.DateRemoved,

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -112,6 +113,7 @@ class EntryViewModelLookupTest {
             settle()
             viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
             settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
             metadata.coverGate?.complete(Unit)
             settle()
 
@@ -161,6 +163,158 @@ class EntryViewModelLookupTest {
 
             assertArrayEquals(PICTURE, editing.custom.cover(key))
             assertEquals("Ao", editing.custom.info(key)?.title)
+        }
+
+    @Test
+    fun `a later save with another cover wins over the one still loading`() =
+        runEditor {
+            val slow = slowCover("cover://a")
+            val viewModel = savedWithCoverLoading("cover://a")
+
+            metadata.coverBytes = OTHER_PICTURE
+            reopen(viewModel)
+            viewModel.onEditEvent(EntryEditEvent.CoverChosen("cover://b"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+            slow.complete(CoverChange.Replace(PICTURE))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
+    fun `the last of two covers still loading is the one saved`() =
+        runEditor {
+            val first = slowCover("cover://a")
+            val second = slowCover("cover://b")
+            val viewModel = savedWithCoverLoading("cover://a")
+
+            reopen(viewModel)
+            viewModel.onEditEvent(EntryEditEvent.CoverChosen("cover://b"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+            second.complete(CoverChange.Replace(OTHER_PICTURE))
+            settle()
+            first.complete(CoverChange.Replace(PICTURE))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `a later reset of the cover drops the one still loading`() =
+        runEditor {
+            val slow = slowCover("cover://a")
+            val viewModel = savedWithCoverLoading("cover://a")
+
+            reopen(viewModel)
+            viewModel.onEditEvent(EntryEditEvent.CoverReset)
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+            slow.complete(CoverChange.Replace(PICTURE))
+            settle()
+
+            assertNull(editing.custom.cover(key))
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
+    fun `a later save of the fields keeps the cover still loading and its own fields`() =
+        runEditor {
+            val slow = slowCover("cover://a")
+            val viewModel = savedWithCoverLoading("cover://a")
+
+            reopen(viewModel)
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current.copy(title = "Ao")))
+            settle()
+            slow.complete(CoverChange.Replace(PICTURE))
+            settle()
+
+            assertArrayEquals(PICTURE, editing.custom.cover(key))
+            assertEquals("Ao", editing.custom.info(key)?.title)
+        }
+
+    @Test
+    fun `the framed part of a picked picture is the cover to save`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+
+            assertEquals(CoverChange.Keep, edit(viewModel).cover)
+
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(OTHER_PICTURE))
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `a picked picture used whole is saved untouched`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `a photo over the limit is framed and its part saved`() =
+        runEditor {
+            files["content://photo"] = CoverFile.Read(ByteArray(WorkCustomCover.MAX_BYTES + 1))
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://photo"))
+            settle()
+
+            assertNull(edit(viewModel).coverProblem)
+            assertEquals(WorkCustomCover.MAX_BYTES + 1, edit(viewModel).framing?.run { bytes.size })
+
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(OTHER_PICTURE))
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `leaving the frame keeps the cover there was`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverFrameCancelled)
+
+            assertNull(edit(viewModel).framing)
+            assertEquals(CoverChange.Keep, edit(viewModel).cover)
+        }
+
+    @Test
+    fun `a framed picture over the limit is refused`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(ByteArray(WorkCustomCover.MAX_BYTES + 1)))
+
+            assertEquals(CoverProblem.TOO_LARGE, edit(viewModel).coverProblem)
+            assertEquals(CoverChange.Keep, edit(viewModel).cover)
         }
 
     @Test
@@ -224,6 +378,11 @@ class EntryViewModelLookupTest {
             viewModel.onEditEvent(EntryEditEvent.OpenedWithCover("content://clip"))
             settle()
 
+            assertArrayEquals(PICTURE, edit(viewModel).framing?.bytes)
+
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
+
+            assertNull(edit(viewModel).framing)
             assertInstanceOf(CoverChange.Replace::class.java, edit(viewModel).cover)
             assertNull(editing.custom.cover(key))
         }
@@ -332,6 +491,23 @@ class EntryViewModelLookupTest {
                 settle()
             }
 
+        fun reopen(viewModel: EntryViewModel) {
+            viewModel.onEditEvent(EntryEditEvent.Opened)
+            settle()
+        }
+
+        fun slowCover(url: String): CompletableDeferred<CoverChange> =
+            CompletableDeferred<CoverChange>().also { slow -> metadata.slowCovers[url] = slow }
+
+        /** The editor closed by a save while the cover at [url] was still loading. */
+        fun savedWithCoverLoading(url: String): EntryViewModel =
+            opened().also { viewModel ->
+                viewModel.onEditEvent(EntryEditEvent.CoverChosen(url))
+                settle()
+                viewModel.onEditEvent(EntryEditEvent.Saved(checkNotNull(viewModel.state.value.edit).current))
+                settle()
+            }
+
         fun settle() {
             test.advanceUntilIdle()
         }
@@ -339,5 +515,6 @@ class EntryViewModelLookupTest {
 
     private companion object {
         val PICTURE = byteArrayOf(1, 2, 3)
+        val OTHER_PICTURE = byteArrayOf(9, 8)
     }
 }

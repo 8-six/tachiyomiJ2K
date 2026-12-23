@@ -10,6 +10,10 @@ data class TrackingSheetUiState(
     val busy: Set<Int> = emptySet(),
     /** Trackers whose last call failed, which show their title in the error color as Komikku does. */
     val failed: Set<Int> = emptySet(),
+    /** Whether the linked trackers are being read again, which turns the refresh button off. */
+    val isRefreshing: Boolean = false,
+    /** Whether the sheet shows the editor of every linked tracker instead of the cards. */
+    val isEditing: Boolean = false,
     val search: TrackSearchState? = null,
     val dialog: TrackingDialog? = null,
     val message: TrackingMessage? = null,

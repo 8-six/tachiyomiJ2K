@@ -100,6 +100,7 @@ class EntryViewModelHeaderTest {
                 advanceUntilIdle()
                 viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://cover"))
                 advanceUntilIdle()
+                viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
                 viewModel.onEditEvent(EntryEditEvent.Saved(checkNotNull(viewModel.state.value.edit).current))
                 advanceUntilIdle()
 

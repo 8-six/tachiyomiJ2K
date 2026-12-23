@@ -8,4 +8,7 @@ sealed interface TrackingMessage {
     ) : TrackingMessage
 
     data object NoMatch : TrackingMessage
+
+    /** The user asked for a refresh without a network. */
+    data object Offline : TrackingMessage
 }

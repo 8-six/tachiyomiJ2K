@@ -57,6 +57,52 @@ class TrackingScreenshotTest {
     }
 
     @Test
+    fun trackingEditorLight() {
+        sheet(editorState)
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun trackingEditorDark() {
+        sheet(editorState, darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
+    fun trackingEditorFontScale() {
+        sheet(editorState)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 0.85f)
+    fun trackingEditorPtBr() {
+        sheet(editorState)
+    }
+
+    @Test
+    fun trackerFieldsDialogLight() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS)
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun trackerFieldsDialogDark() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS, darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
+    fun trackerFieldsDialogFontScale() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun trackerFieldsDialogPtBr() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS)
+    }
+
+    @Test
     fun trackingSheetEmpty() {
         sheet(TrackingSheetUiState(isLoading = false))
     }
@@ -340,6 +386,7 @@ class TrackingScreenshotTest {
                     TrackerDetailsSettings(
                         fields = setOf("title", "cover", "tags"),
                         orders = TrackerDetailsSettings().orders + (TrackerDetailsOrder.TRACKERS to trackers),
+                        trackerFields = mapOf(TrackerIds.MYANIMELIST to setOf("title", "description")),
                     ),
                 trackerNames = trackerNames,
             )

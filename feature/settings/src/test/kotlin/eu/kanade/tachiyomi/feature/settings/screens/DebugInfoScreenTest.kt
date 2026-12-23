@@ -48,6 +48,20 @@ class DebugInfoScreenTest {
     }
 
     @Test
+    fun `the page opens the backup file's schema`() {
+        var opened = 0
+
+        show(state = DebugInfoUiState(info = DEBUG_INFO), onBackupSchema = { opened += 1 })
+
+        composeRule
+            .onNodeWithText(string(R.string.debug_backup_schema))
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
     fun `the app and device facts show under J2K's headers`() {
         show(state = DebugInfoUiState(info = DEBUG_INFO))
 
@@ -93,11 +107,17 @@ class DebugInfoScreenTest {
     private fun show(
         state: DebugInfoUiState,
         onWorkerInfo: () -> Unit = {},
+        onBackupSchema: () -> Unit = {},
         onBack: () -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                DebugInfoScreen(state = state, onWorkerInfo = onWorkerInfo, onBack = onBack)
+                DebugInfoScreen(
+                    state = state,
+                    onWorkerInfo = onWorkerInfo,
+                    onBackupSchema = onBackupSchema,
+                    onBack = onBack,
+                )
             }
         }
     }

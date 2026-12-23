@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.MetadataApply
@@ -51,3 +54,21 @@ internal val MangaBakaCoverTypes: List<Pair<String, Int>> =
         MangaBakaDetails.COVER_TYPE_VOLUME to R.string.mangabaka_cover_type_volume,
         MangaBakaDetails.COVER_TYPE_SEASON to R.string.mangabaka_cover_type_season,
     )
+
+/** The labels of the picked field [keys]; none and every one read as all, as J2K stores them. */
+@Suppress("UnstableCollections") // Read once for a label; nothing skips on it.
+@Composable
+@ReadOnlyComposable
+internal fun fieldsSummary(keys: Set<String>): String {
+    val fields = TrackWorkMetadata.Field.fromKeys(keys)
+
+    return if (keys.isEmpty() || fields.size == TrackWorkMetadata.Field.entries.size) {
+        stringResource(R.string.tracker_details_all)
+    } else {
+        TrackWorkMetadata.Field.entries
+            .filter { it in fields }
+            .map { stringResource(it.labelRes) }
+            .joinToString()
+            .ifEmpty { stringResource(R.string.tracker_details_none) }
+    }
+}

@@ -525,6 +525,8 @@
     <string name="debug_miui_version">Versão do MIUI</string>
     <string name="debug_android_version">Versão do Android</string>
     <string name="debug_unknown">Desconhecido</string>
+    <string name="debug_backup_schema">Esquema do arquivo de backup</string>
+    <string name="debug_backup_schema_summary">O formato do arquivo de backup</string>
     <string name="worker_info">Tarefas em segundo plano</string>
     <string name="worker_info_summary">Tarefas em segundo plano e o estado de cada uma</string>
     <string name="worker_group_enqueued">Na fila</string>

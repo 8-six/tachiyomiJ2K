@@ -104,6 +104,10 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
 | D-322 | feature:settings     | Settings search leaves out the webhook address and the download size                         | security    |
 | D-323 | core:download        | Refreshing the download cache reports a result and keeps an unreachable index                | correctness |
+| D-290 | feature:tracking     | Trackers are read again when their sheet opens                                               | feature     |
+| D-291 | feature:tracking     | The editor of all trackers opens from the tracking sheet                                     | feature     |
+| D-292 | app                  | A stopped restore keeps nothing                                                              | safety      |
+| D-293 | app                  | The MIUI warning shows when the file is picked                                               | feature     |
 
 ## core:extension
 
@@ -2052,8 +2056,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Edit manga also pulls fields and covers from a tracker, pastes a cover from the clipboard
   and resets the reading mode, and copies the picked cover into the cover cache folder.
 - **Tachi**: the dialog edits title, author, artist, description, status, genres and the cover. The
-  cover is stored in the database up to 4 MiB, the read stops past that size, and a value equal to
-  the source's is not stored, so later source updates still show.
+  cover is stored in the database up to 4 MiB, the read stops past 32 MiB (D-287), and a value equal
+  to the source's is not stored, so later source updates still show.
 - **Why**: the tracker metadata sync and clipboard paste need their own data paths and stay as
   follow-ups; a bounded cover in the database keeps backups and the library query in step.
 
@@ -2817,7 +2821,7 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: the name uses the build's application id; restore checks missing sources and trackers
   first, then shows counted progress.
 - **Tachi**: the name always starts with `eu.kanade.tachiyomi_`; one dialog holds the warning and
-  the options, skipped items are listed afterwards, progress is indeterminate.
+  the options, and skipped items are listed afterwards.
 - **Risk**: debug backups are not labelled; less warning before a restore with missing sources.
 
 ### D-207 No database export
@@ -3154,8 +3158,8 @@ WorkManager, notifications and the notified set are wired.
 ### D-286 The editor shows every tracker cover in one row
 
 - **J2K**: a cover row with "See all" opens a grid per tracker, with crop.
-- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, crop, or size of
-  the current cover yet.
+- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page or size of the
+  current cover yet.
 - **Why**: the row covers the common pick; the rest is left for later.
 - **Risk**: a series with many volumes is a long scroll.
 
@@ -3167,6 +3171,20 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `EntryContentTest`, `EditWorkSheetTest`, `EntryViewModelLookupTest`. Not run on a
   device.
 - **Risk**: one more tap.
+
+### D-287 Framing a cover has buttons and covers a pasted picture too
+
+- **J2K**: the crop dialog takes only a picture from the gallery, on black, by drag and pinch. It
+  ignores the camera's rotation, so a photo can show on its side.
+- **Tachi**: the same 2:3 frame and choices in the app's colors, for a pasted picture too. Six
+  buttons move and zoom without a gesture, and a photo shows upright. A file over 32 MiB is refused.
+  One over the 4 MiB a cover may store is written again as a JPEG that fits, also with "Use as is",
+  which J2K stores as it is.
+- **Why**: a drag or a pinch is no use to a switch or screen reader user, and a pasted picture has
+  the wrong shape as often as a picked one.
+- **Evidence**: `CoverFrameTest`, `CoverFrameDialogTest`, `CoverFileTest`,
+  `EntryViewModelLookupTest`. The rotation and the pinch have no test. Not run on a device.
+- **Risk**: one more tap for a pasted cover.
 
 ### D-281 The editor asks before it drops changes
 
@@ -3181,7 +3199,8 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: Save waits until the picked cover has loaded.
 - **Tachi**: Save keeps the fields and closes at once; the cover follows when its service answers,
   and a message says so when it does not. Leaving the page meanwhile keeps both; only the end of the
-  app's process loses the cover.
+  app's process loses the cover. A later save with its own cover, or with the cover reset, drops the
+  one still loading; a later save of the fields alone keeps it.
 - **Why**: a slow or offline service must not hold the edits.
 - **Evidence**: `EntryViewModelLookupTest`.
 - **Risk**: the old cover shows for a moment after Save, and a cover that fails after the page was
@@ -3384,3 +3403,44 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `DownloadManagerRefreshTest`, `AppDownloadIndexRefresherTest`,
   `SettingsAdvancedViewModelTest`, `SettingsStorageSectionTest`. Not run on a device.
 - **Risk**: library badges follow at the next library change or opening.
+
+### D-290 Trackers are read again when their sheet opens
+
+- **J2K**: `MangaDetailsPresenter.refreshTracking` reads every linked tracker when the details page
+  opens; the details menu has "Refresh tracking".
+- **Tachi**: the tracking sheet reads them when it opens and has the refresh button too. Offline,
+  only the button says so. A failed tracker shows its title in the error color.
+- **Why**: a details page opened only to read sends no tracker request.
+- **Evidence**: `TrackingSheetRefreshTest`, `TrackSyncerTest`. Not run against a real tracker.
+- **Risk**: progress made on another device shows after the sheet opens, not on the details page.
+
+### D-291 The editor of all trackers opens from the tracking sheet
+
+- **J2K**: "Edit trackers" in the details menu opens `UnifiedTrackerSheet`; status and score are
+  dropdowns and every tap on plus or minus sends an update.
+- **Tachi**: the pencil of the tracking sheet turns it into the same list. Status and score open the
+  sheet's own pickers, the chapter number can also be typed, and quick taps send only the last one.
+- **Why**: one sheet for tracking, and fewer requests to services that limit them.
+- **Evidence**: `TrackingSheetRefreshTest`, `TrackingSheetContentTest`, `TrackingScreenshotTest`.
+- **Risk**: one more tap than from the details menu.
+
+### D-292 A stopped restore keeps nothing
+
+- **J2K**: Stop cancels the restore job; the batches of 100 works already saved stay, and so do the
+  settings.
+- **Tachi**: the restore is one transaction, so Stop undoes the library and the settings. The result
+  counts the restored entries beside the duration and the skipped items. Share and Open log open the
+  system chooser directly.
+- **Why**: a half restored library is hard to tell from a whole one, and Android 12 stops a receiver
+  from opening an activity for a notification.
+- **Evidence**: `AppBackupRunnerTest`, `BackupNotifierTest`, `RestoreErrorLogTest`. Not run on a
+  device.
+- **Risk**: stopping near the end discards the whole restore.
+
+### D-293 The MIUI warning shows when the file is picked
+
+- **J2K**: the toast shows on the tap of Create backup or Restore backup.
+- **Tachi**: it shows once the file is chosen, just before the backup is written or read.
+- **Why**: the check sits in the backup runner, which the settings screen does not need to know.
+- **Evidence**: `MiuiBackupWarningTest`, with fake system properties. Not run on a MIUI device.
+- **Risk**: none.

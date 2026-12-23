@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 
 /** A settings page: [TachiLargeScaffold] with the settings back button. */
+@Suppress("LongParameterList") // The slots of the large scaffold.
 @Composable
 internal fun SettingsScaffold(
     @StringRes titleRes: Int,

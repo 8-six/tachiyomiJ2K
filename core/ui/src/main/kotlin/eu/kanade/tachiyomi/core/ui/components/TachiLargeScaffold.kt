@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 private val ExpandedHeight = 112.dp
 
 /** A page under J2K's big title, which folds into the toolbar as the page scrolls. */
+@Suppress("LongParameterList") // The slots of the Material scaffold and its top bar.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TachiLargeScaffold(

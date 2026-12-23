@@ -19,7 +19,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
@@ -57,7 +56,6 @@ internal fun SettingsSliderRow(
         }
 
     val shown = slider.value.roundToInt()
-    val spacing = LocalTachiSpacing.current
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth().tachiCard()) {

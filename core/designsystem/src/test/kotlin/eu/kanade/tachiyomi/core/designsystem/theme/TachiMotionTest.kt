@@ -87,7 +87,7 @@ class TachiMotionTest {
     }
 
     @Test
-    fun `theme uses expressive motion unless motion is reduced`() {
+    fun `theme uses standard motion, reduced or not`() {
         Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, DEFAULT_SCALE)
         var isReduceMotionEnabled by mutableStateOf(false)
         var scheme: MotionScheme? = null
@@ -99,7 +99,7 @@ class TachiMotionTest {
         }
 
         composeRule.runOnIdle {
-            assertEquals(MotionScheme.expressive()::class, checkNotNull(scheme)::class)
+            assertEquals(MotionScheme.standard()::class, checkNotNull(scheme)::class)
             isReduceMotionEnabled = true
         }
 

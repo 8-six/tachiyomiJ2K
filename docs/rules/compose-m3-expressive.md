@@ -20,7 +20,8 @@ composable, a lazy list or a state-reading modifier. The Material 3 Expressive g
 - Match TachiyomiJ2K's layout and behavior first. Apply Material 3 Expressive where J2K has no
   stronger answer. Record each deliberate difference in
   [j2k-divergences.md](../references/j2k-divergences.md).
-- Expressive: springs from `MaterialTheme.motionScheme`, shapes from the theme shape scale,
+- Expressive: springs from `MaterialTheme.motionScheme` (the standard scheme, for the compact
+  style; no `tween` or `spring` numbers for component motion), shapes from the theme shape scale,
   containment, emphasized type. Check motion and transitions too, and fix small inconsistencies in
   the screens you touch.
 - Use Material 3 components and theme tokens. No hard-coded colors outside `core/designsystem`.

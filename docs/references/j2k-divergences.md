@@ -956,19 +956,19 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: a destination that no installed source offers cannot be chosen; enhanced tracking and
   custom cover/info are not connected yet.
 
-### D-62 Migration searches every installed source in parallel and imports the destination first
+### D-62 A manual migration search is parallel and imports the destination first
 
 - **J2K**: `MigrationListController.kt:164-270` fills the migration list through
   `SmartSearchEngine.normalSearch`, which searches one source per candidate (up to three sources in
   the "source with more chapters" mode) and picks with `NormalizedLevenshtein` at a 0.4 threshold.
   Selecting a result copies the details of the source entry, and the found manga is inserted by
   `networkToLocalManga`.
-- **Tachi**: `MigrationOnlineSource` searches every installed source of the same media kind at the
-  same time under one `supervisorScope`, skipping the entry's own source, with 15 s per source; a
-  failing or timed-out source is counted in `failedSources` and does not fail the search, and novels
-  are searched through `NovelPluginSource`. `MigrationRepository` ranks the results with
-  `MigrationCandidateRanker` (title 0.8, author 0.2, threshold 0.4), removes the entry itself and
-  keys already in the library, and caps the list at 30. Selecting a row calls
+- **Tachi**: the automatic search follows J2K: the picked sources one at a time, or three at a time
+  for "most chapters" (`MigrationAutoMatcher`). A manual search asks every picked source at the same
+  time under one `supervisorScope`, with 15 s per source; a failing or timed-out source is counted in
+  `failedSources` and does not fail the search, and novels are searched through `NovelPluginSource`.
+  `MigrationRepository` orders the manual results with `MigrationCandidateRanker` (title 0.8, author
+  0.2), the work's own source first, and caps the list at 30. Selecting a row calls
   `MigrationOnlineSource.fetch`, which runs `getMangaUpdate` once with a 30 s limit, and
   `MigrationDestinationImporter` writes work, genres and missing chapters in one transaction with
   `favorite = false`; existing chapters are not overwritten. A failed fetch shows

@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.track.EnhancedSourceSettings
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.TrackMetadataSync
 import eu.kanade.tachiyomi.core.track.metadata.trackerOrder
 import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsCache
@@ -162,11 +163,26 @@ object TrackingBindings {
         metadata: TrackMetadataSync,
         tracking: LibraryTrackSync,
         @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): EntryMetadata =
-        CachedEntryMetadata(
-            delegate = TrackerEntryMetadata(metadata = metadata, tracking = tracking, ioDispatcher = dispatcher),
+        network: NetworkHelper,
+        preferences: Preferences,
+    ): EntryMetadata {
+        val details = TrackerDetailsPreferences(preferences)
+
+        return CachedEntryMetadata(
+            delegate =
+                TrackerEntryMetadata(
+                    metadata = metadata,
+                    tracking = tracking,
+                    ioDispatcher = dispatcher,
+                    client = network.client,
+                    coverLanguages = {
+                        details.read().mangaBakaOptions().coverLanguages -
+                            MangaBakaMetadataOptions.LANGUAGE_ORIGINAL
+                    },
+                ),
             clock = System::currentTimeMillis,
         )
+    }
 
     @Provides
     fun provideCoverChoicePrefetch(

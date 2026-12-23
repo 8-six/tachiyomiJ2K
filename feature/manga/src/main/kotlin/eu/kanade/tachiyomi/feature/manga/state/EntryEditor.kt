@@ -29,6 +29,7 @@ internal class EntryEditor(
     // One save at a time: a late cover reads the stored fields before it writes, and a save must not land in between.
     private val writes = Mutex()
     private var lookupJob: Job? = null
+    private val measured = mutableSetOf<String>()
     private val covers = EntryEditorCovers(stores = stores, scope = scope, updateEdit = ::updateEdit)
 
     fun onEvent(event: EntryEditEvent) {
@@ -50,6 +51,8 @@ internal class EntryEditor(
             EntryEditEvent.CoverReset -> covers.reset()
 
             is EntryEditEvent.CoverChosen -> covers.choose(event.url)
+
+            is EntryEditEvent.CoverSizeNeeded -> measure(event.url)
 
             EntryEditEvent.LookupRetried -> lookUp()
 
@@ -110,12 +113,24 @@ internal class EntryEditor(
     private fun lookUp() {
         lookupJob?.cancel()
         updateEdit { it.copy(lookup = null) }
+        measured.clear()
         lookupJob =
             scope.launch {
                 val lookup = stores.metadata.lookup(key)
 
                 updateEdit { it.copy(lookup = lookup) }
             }
+    }
+
+    // Each cover is measured once; a size of zero says it couldn't be read.
+    private fun measure(url: String) {
+        if (!measured.add(url)) return
+
+        scope.launch {
+            val size = stores.metadata.coverSize(url) ?: Pair(first = 0, second = 0)
+
+            updateEdit { edit -> edit.copy(lookup = edit.lookup?.withSize(url = url, size = size)) }
+        }
     }
 
     private suspend fun save(fields: WorkEditFields) {
@@ -189,6 +204,17 @@ internal class EntryEditor(
         state.update { current -> current.edit?.let { current.copy(edit = transform(it)) } ?: current }
     }
 }
+
+private fun EntryLookup.withSize(
+    url: String,
+    size: Pair<Int, Int>,
+): EntryLookup =
+    copy(
+        covers =
+            covers.map { cover ->
+                if (cover.url == url) cover.copy(width = size.first, height = size.second) else cover
+            },
+    )
 
 // A field the user left at the source value shows the source value, as J2K's dialog fills it.
 private fun WorkEditFields.overriddenBy(custom: WorkCustomInfo?): WorkEditFields =

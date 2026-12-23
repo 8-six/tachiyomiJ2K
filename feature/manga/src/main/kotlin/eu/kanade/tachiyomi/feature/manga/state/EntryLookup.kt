@@ -12,6 +12,8 @@ data class EntryLookup(
     val offers: List<EntryLookupOffer> = emptyList(),
     /** The names of the services that could not be reached. */
     val failures: List<String> = emptyList(),
+    /** The cover languages the user prefers, first to last, for J2K's sort by language. */
+    val coverLanguages: List<String> = emptyList(),
     /** The search itself failed, before any service was asked. */
     val isFailed: Boolean = false,
 )

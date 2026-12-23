@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.entry
 
+import android.graphics.BitmapFactory
 import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.track.metadata.MetadataLookup
@@ -17,8 +18,13 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySyncResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.InputStream
 import java.util.logging.Level
 import java.util.logging.Logger
+
+private const val MEASURED_BYTES = 65_536
 
 /**
  * The details screen's trackers, over [TrackMetadataSync] and the trackers' update. None of these calls throws for a
@@ -28,11 +34,29 @@ internal class TrackerEntryMetadata(
     private val metadata: TrackMetadataSync,
     private val tracking: LibraryTrackSync,
     private val ioDispatcher: CoroutineDispatcher,
+    private val client: OkHttpClient,
+    private val coverLanguages: () -> List<String>,
 ) : EntryMetadata {
     private val logger = Logger.getLogger(TrackerEntryMetadata::class.java.name)
 
     override suspend fun lookup(key: WorkKey): EntryLookup =
-        attempt("look up details") { metadata.lookup(key).toEntryLookup() } ?: EntryLookup(isFailed = true)
+        attempt("look up details") { metadata.lookup(key).toEntryLookup().copy(coverLanguages = coverLanguages()) }
+            ?: EntryLookup(isFailed = true)
+
+    // As J2K, only the start of the picture is read: enough for its header. A server may ignore the range.
+    override suspend fun coverSize(url: String): Pair<Int, Int>? =
+        attempt("measure a cover") {
+            val request =
+                Request
+                    .Builder()
+                    .url(url)
+                    .header(name = "Range", value = "bytes=0-$MEASURED_BYTES")
+                    .build()
+
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) response.body.byteStream().use(::pictureSize) else null
+            }
+        }
 
     override suspend fun cover(url: String): CoverChange =
         attempt("load a cover") { metadata.loadCover(url) } ?: CoverChange.Keep
@@ -63,7 +87,7 @@ internal class TrackerEntryMetadata(
     @Suppress("TooGenericExceptionCaught") // A tracker's broken answer must not close the screen.
     private suspend fun <T : Any> attempt(
         action: String,
-        call: suspend () -> T,
+        call: suspend () -> T?,
     ): T? =
         withContext(ioDispatcher) {
             try {
@@ -110,3 +134,21 @@ private fun TrackWorkMetadata.toFields(): EntryLookupFields =
         status = status,
         genres = tags.takeUnless { it.isNullOrEmpty() },
     )
+
+private fun pictureSize(input: InputStream): Pair<Int, Int>? {
+    val buffer = ByteArray(MEASURED_BYTES)
+    var read = 0
+
+    while (read < buffer.size) {
+        val count = input.read(buffer, read, buffer.size - read)
+
+        if (count < 0) break
+        read += count
+    }
+
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+
+    BitmapFactory.decodeByteArray(buffer, 0, read, options)
+
+    return if (options.outWidth > 0 && options.outHeight > 0) options.outWidth to options.outHeight else null
+}

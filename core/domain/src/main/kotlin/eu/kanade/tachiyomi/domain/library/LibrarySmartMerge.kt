@@ -85,13 +85,7 @@ object LibrarySmartMerge {
 }
 
 fun LibraryEntry.applySmartMerge(settings: LibrarySmartMergeSettings = LibrarySmartMergeSettings()): LibraryEntry {
-    val chapters =
-        LibrarySmartMerge.chapters(
-            chapters = chapters,
-            filteredScanlators = details.filteredScanlators,
-            scanlatorPriority = details.scanlatorPriority,
-            isSmartMergeEnabled = LibrarySmartMerge.isEnabled(details.smartMergeMode, settings.isEnabledGlobally),
-        )
+    val isMerged = LibrarySmartMerge.isEnabled(details.smartMergeMode, settings.isEnabledGlobally)
 
-    return copy(chapters = chapters)
+    return copy(chapters = chapters.copy(shown = if (isMerged) chapters.merged else chapters.filtered))
 }

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.data
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -67,9 +68,11 @@ class LibraryEntryQueryTest {
                 queries.insertHistoryRow(workId = workId, chapterPath = "/ch2", lastRead = 500L)
                 queries.insertTrackingRow(workId = workId, syncId = 2L)
                 queries.insertTrackingRow(workId = workId, syncId = 4L, status = 2L)
-                val entry = LibraryRepository(database, dispatcher).getLibraryEntries().single()
+                val library = LibraryRepository(database, dispatcher)
+                val entry = library.getLibraryEntries().single()
 
                 assertMappedEntry(entry = entry, kind = kind, categoryId = categoryId)
+                assertMappedChapters(chapters = checkNotNull(library.getWork(entry.key)).chapters, kind = kind)
             }
         }
 
@@ -125,15 +128,6 @@ class LibraryEntryQueryTest {
         assertEquals(kind, entry.kind)
         assertTrue(entry.work.isFavorite)
         assertEquals(listOf(2, 1, 1), listOf(entry.totalChapters, entry.readCount, entry.bookmarkCount))
-        assertEquals(listOf("/ch1", "/ch2"), entry.chapters.map { it.path })
-        assertEquals(2L, entry.chapters.last().sourceOrder)
-        val expectedPosition =
-            when (kind) {
-                MediaKind.MANGA -> ReadingPosition.Page(4L)
-                MediaKind.NOVEL -> ReadingPosition.Text(4L)
-            }
-
-        assertEquals(expectedPosition, entry.chapters.first().position)
         assertEquals("Author", entry.details.credits.author)
         assertEquals("Artist", entry.details.credits.artist)
         assertEquals("Description", entry.details.content.description)
@@ -147,5 +141,20 @@ class LibraryEntryQueryTest {
         assertEquals(999L, entry.details.activity.lastReadAt)
         assertEquals(setOf(2L, 4L), entry.details.activity.tracking.trackedBy)
         assertEquals(TrackingStatus.READING, entry.details.activity.tracking.status)
+    }
+
+    private fun assertMappedChapters(
+        chapters: List<Chapter>,
+        kind: MediaKind,
+    ) {
+        assertEquals(listOf("/ch1", "/ch2"), chapters.map { it.path })
+        assertEquals(2L, chapters.last().sourceOrder)
+        val expectedPosition =
+            when (kind) {
+                MediaKind.MANGA -> ReadingPosition.Page(4L)
+                MediaKind.NOVEL -> ReadingPosition.Text(4L)
+            }
+
+        assertEquals(expectedPosition, chapters.first().position)
     }
 }

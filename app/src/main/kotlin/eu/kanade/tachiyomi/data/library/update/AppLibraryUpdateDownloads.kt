@@ -36,9 +36,13 @@ class AppLibraryUpdateDownloads(
             newChapterTargets(
                 updates = updates,
                 entries = library.getLibraryEntries(),
-                includedCategoryIds = preferences.downloadNewChaptersInCategories().categoryIds(),
-                excludedCategoryIds = preferences.excludeCategoriesInDownloadNew().categoryIds(),
+                categories =
+                    NewChapterCategories(
+                        includedIds = preferences.downloadNewChaptersInCategories().categoryIds(),
+                        excludedIds = preferences.excludeCategoriesInDownloadNew().categoryIds(),
+                    ),
                 downloadWork = { entry -> downloadWork(key = entry.key, title = entry.title) },
+                chaptersOf = { key -> library.getWork(key)?.chapters.orEmpty() },
             )
 
         return if (targets.isEmpty()) 0 else coordinator.enqueue(targets).size

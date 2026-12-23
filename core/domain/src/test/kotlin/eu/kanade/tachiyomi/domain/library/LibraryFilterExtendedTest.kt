@@ -74,8 +74,8 @@ class LibraryFilterExtendedTest {
                 languageTag = "pt-BR",
                 unread = UnreadFilter.INCLUDE,
             )
-        val unread = actionPt.copy(chapters = listOf(chapter("a")))
-        val read = actionPt.copy(chapters = listOf(chapter("a", isRead = true)))
+        val unread = actionPt.copy(chapters = LibraryChapters.from(listOf(chapter("a"))))
+        val read = actionPt.copy(chapters = LibraryChapters.from(listOf(chapter("a", isRead = true))))
 
         assertEquals(listOf(unread), filter.filtered(listOf(unread, read, actionEn)))
     }

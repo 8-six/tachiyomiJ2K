@@ -2,13 +2,12 @@ package eu.kanade.tachiyomi.core.data
 
 import eu.kanade.tachiyomi.core.database.Category
 import eu.kanade.tachiyomi.core.database.LibraryQueries
-import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryActivity
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryChapters
 import eu.kanade.tachiyomi.domain.library.LibraryContent
 import eu.kanade.tachiyomi.domain.library.LibraryCover
 import eu.kanade.tachiyomi.domain.library.LibraryCredits
@@ -21,7 +20,6 @@ import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesTypeClassifier
 import eu.kanade.tachiyomi.domain.library.SmartMergeMode
 import eu.kanade.tachiyomi.domain.library.UpdateStrategy
-import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 import eu.kanade.tachiyomi.core.database.FavoriteCategories as CategoryRow
 import eu.kanade.tachiyomi.core.database.FavoriteCustomInfo as CustomInfoRow
 import eu.kanade.tachiyomi.core.database.History as HistoryRow
@@ -55,7 +53,7 @@ internal class LibraryEntryReader(
                 row = row,
                 relations =
                     WorkRelations(
-                        chapterRows = rows.chaptersByWork[row.id].orEmpty(),
+                        chapters = rows.chaptersByWork[row.id] ?: ReadChapters(),
                         genres = if (isGenresEdited) rows.customGenresByWork[row.id].orEmpty() else sourceGenres,
                         history = rows.historyByWork[row.id].orEmpty(),
                         tracking = rows.trackingByWork[row.id].orEmpty(),
@@ -73,10 +71,12 @@ internal class LibraryEntryReader(
         }
     }
 
-    private fun readRows(): LibraryRows =
-        LibraryRows(
-            workRows = queries.favoriteWorks().executeAsList(),
-            chaptersByWork = queries.favoriteChapters().executeAsList().groupBy(ChapterRow::work_id),
+    private fun readRows(): LibraryRows {
+        val works = queries.favoriteWorks().executeAsList()
+
+        return LibraryRows(
+            workRows = works,
+            chaptersByWork = queries.readChapters(works),
             genresByWork =
                 queries
                     .favoriteGenres()
@@ -92,6 +92,7 @@ internal class LibraryEntryReader(
                     .executeAsList()
                     .groupBy(keySelector = { genre -> genre.work_id }, valueTransform = { genre -> genre.name }),
         )
+    }
 
     // The user's edits win over the source, as J2K shows the edited title, credits and status.
     private fun WorkRow.withOverrides(info: CustomInfoRow): WorkRow =
@@ -115,8 +116,6 @@ internal class LibraryEntryReader(
                 kind = kind,
                 isFavorite = row.favorite,
             )
-        val chapters = relations.chapterRows.map { chapter -> mapChapter(chapter, kind) }
-        val lastFetchedAt = relations.chapterRows.maxOfOrNull { chapter -> chapter.date_fetch }?.takeIf { it > 0L }
         val source = sourceProvider(row.source_id)
         val details =
             LibraryDetails(
@@ -138,7 +137,7 @@ internal class LibraryEntryReader(
                         lastUpdatedAt = row.last_update.takeIf { it > 0L },
                         lastReadAt = relations.history.maxOfOrNull { it.last_read }?.takeIf { it > 0L },
                         firstReadAt = firstReadAt(relations),
-                        lastFetchedAt = lastFetchedAt,
+                        lastFetchedAt = relations.chapters.lastFetchedAt,
                         downloadedChapters = downloadedChapters(work.key),
                         tracking =
                             LibraryTracking(
@@ -157,7 +156,7 @@ internal class LibraryEntryReader(
         return mapEntries(
             row = row,
             work = work,
-            chapters = chapters,
+            chapters = relations.chapters.chapters,
             details = details,
             categories = relations.categories,
         )
@@ -166,7 +165,7 @@ internal class LibraryEntryReader(
     private fun mapEntries(
         row: WorkRow,
         work: Work,
-        chapters: List<Chapter>,
+        chapters: LibraryChapters,
         details: LibraryDetails,
         categories: List<CategoryRow>,
     ): List<LibraryEntry> =
@@ -192,33 +191,8 @@ internal class LibraryEntryReader(
             parentName = row.parent_name,
         )
 
-    private fun mapChapter(
-        row: ChapterRow,
-        kind: MediaKind,
-    ): Chapter {
-        val position =
-            when (kind) {
-                MediaKind.MANGA -> ReadingPosition.Page(row.position)
-                MediaKind.NOVEL -> ReadingPosition.Text(row.position)
-            }
-
-        return Chapter(
-            path = row.path,
-            title = row.title,
-            sourceOrder = row.source_order,
-            position = position,
-            isRead = row.read,
-            isBookmarked = row.bookmarked,
-            scanlator = row.scanlator,
-            chapterNumber = row.chapter_number,
-            isBlacklisted = row.blacklisted,
-            bookmarkColor = row.bookmark_color.toInt(),
-            dateUpload = row.date_upload,
-        )
-    }
-
     private fun firstReadAt(relations: WorkRelations): Long? {
-        if (relations.chapterRows.none { chapter -> chapter.read }) return null
+        if (!relations.chapters.isAnyRead) return null
 
         return relations.history
             .map { history -> history.last_read }
@@ -253,7 +227,7 @@ internal class LibraryEntryReader(
 
     internal data class LibraryRows(
         val workRows: List<WorkRow>,
-        val chaptersByWork: Map<Long, List<ChapterRow>>,
+        val chaptersByWork: Map<Long, ReadChapters>,
         val genresByWork: Map<Long, List<String>>,
         val historyByWork: Map<Long, List<HistoryRow>>,
         val trackingByWork: Map<Long, List<TrackingRow>>,
@@ -263,7 +237,7 @@ internal class LibraryEntryReader(
     )
 
     private data class WorkRelations(
-        val chapterRows: List<ChapterRow>,
+        val chapters: ReadChapters,
         val genres: List<String>,
         val history: List<HistoryRow>,
         val tracking: List<TrackingRow>,

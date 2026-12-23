@@ -11,7 +11,9 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -59,6 +61,19 @@ class DownloadsContentTest {
     private val other = chapter(number = "7", status = DownloadItemStatus.QUEUED, sourceId = 2L, sourceName = "Bato.to")
     private val loaded =
         DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(downloading, queued, failed, completed)))
+
+    @Test
+    fun `a row at rest draws nothing behind it until it is swiped`() {
+        show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued))))
+
+        composeRule.onNodeWithTag(DOWNLOADS_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Chapter 2").performTouchInput {
+            down(center)
+            moveBy(Offset(x = -width / 3f, y = 0f))
+        }
+
+        composeRule.onAllNodesWithTag(DOWNLOADS_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).onFirst().assertExists()
+    }
 
     @Test
     fun `sections, source headers and chapter states are shown`() {

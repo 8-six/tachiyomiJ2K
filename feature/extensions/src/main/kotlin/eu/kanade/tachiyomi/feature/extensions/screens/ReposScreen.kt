@@ -41,8 +41,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
@@ -114,7 +114,7 @@ internal fun ReposBody(
 ) {
     when {
         state.isLoading -> {
-            LoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
+            DelayedLoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
         }
 
         state.isFailed -> {

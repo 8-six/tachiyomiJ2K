@@ -60,7 +60,7 @@
     <string name="repos_title">Lojas de extensões</string>
     <string name="repos_tab_extensions">Extensões</string>
     <string name="repos_tab_plugins">Plugins LNReader</string>
-    <string name="repos_info_extensions">Adicione lojas extras ao Tachiyomi. Deve ser a URL do arquivo de índice da loja</string>
+    <string name="repos_info_extensions">Adicione mais lojas ao Tachi. Deve ser a URL do arquivo de índice da loja</string>
     <string name="repos_info_plugins">Adicione repositórios de plugins LNReader. Deve ser a URL do arquivo de índice de plugins do repositório</string>
     <string name="repos_add">Adicionar loja</string>
     <string name="repos_add_plugin">Adicionar repositório</string>

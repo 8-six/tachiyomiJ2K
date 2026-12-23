@@ -45,7 +45,9 @@ import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.CoverMenu
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
 
@@ -145,7 +147,11 @@ private fun CoverActions(
         FilledTonalButton(
             onClick = {
                 scope.launch {
-                    val isSaved = EntryCoverExport.save(context = context, model = model, title = title)
+                    // Closing the viewer must not stop a save the user asked for.
+                    val isSaved =
+                        withContext(NonCancellable) {
+                            EntryCoverExport.save(context = context, model = model, title = title)
+                        }
 
                     Toast.makeText(context, if (isSaved) saved else failed, Toast.LENGTH_SHORT).show()
                 }

@@ -14,6 +14,10 @@ All notable changes to Tachi are recorded here. The format follows
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
+- Extensions: the repositories help text named Tachiyomi instead of Tachi.
+- Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say
+  there are none while the repositories are still being read.
+- Browse, Recents and Downloads: rows flashed their swipe icon as the screen appeared.
 - Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
 - Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
@@ -66,6 +70,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the full cover can be zoomed again, by pinch or double tap, as in J2K.
 - Details: a long press on the full cover offers copy and paste again.
 - Novel reader: a highlight's editor copies its passage again, as in J2K.
+- Turning the screen no longer drops the category or scanlator picks, a note being written, or what
+  a Markdown export writes; closing the full cover no longer stops a save.
 - Novel reader: the search has J2K's list of every match, and the contents show each chapter's date,
   scanlator, read state and bookmark.
 - Novel reader: the highlights list shows each chapter's name once, over its highlights, as in J2K.

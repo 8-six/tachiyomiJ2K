@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: the categories screen of the novel library says so in its title, as in J2K.
 - Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
   to learn what is typed.
 - Library: J2K's two swipes are back. With one category shown, a sideways swipe over the list

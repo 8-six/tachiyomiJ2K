@@ -311,4 +311,5 @@
     <string name="library_search_color_blue">Blue</string>
     <string name="library_search_color_purple">Purple</string>
     <string name="library_search_color_pink">Pink</string>
+    <string name="library_edit_novel_categories">Edit novel categories</string>
 </resources>

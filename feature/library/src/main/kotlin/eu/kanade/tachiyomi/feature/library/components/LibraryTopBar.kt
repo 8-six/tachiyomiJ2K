@@ -6,7 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -61,6 +61,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
@@ -364,43 +365,53 @@ private fun SearchField(
         decorator = { innerTextField ->
             Box(contentAlignment = Alignment.CenterStart) {
                 if (search.field.text.isEmpty()) {
-                    Column {
-                        val textMillis = if (LocalReduceMotion.current) 0 else SEARCH_TEXT_MILLIS
-
-                        Crossfade(
-                            targetState = hint,
-                            animationSpec = tween(durationMillis = textMillis),
-                            label = "search hint",
-                        ) { text ->
-                            Text(
-                                text = text,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = !isFocused && search.subtitle != null,
-                            enter = fadeIn(tween(textMillis)) + expandVertically(tween(textMillis)),
-                            exit = fadeOut(tween(textMillis)) + shrinkVertically(tween(textMillis)),
-                        ) {
-                            Text(
-                                text = search.subtitle.orEmpty(),
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = SubtitleSize),
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                    SearchHint(hint = hint, subtitle = search.subtitle, isFocused = isFocused)
                 }
 
                 innerTextField()
             }
         },
     )
+}
+
+// The hint over an empty field and, until it is focused, the category line under it.
+@Composable
+private fun SearchHint(
+    hint: String,
+    subtitle: String?,
+    isFocused: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val isReduced = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
+    val fade = if (isReduced) snap() else motion.fastEffectsSpec<Float>()
+    val grow = if (isReduced) snap() else motion.fastSpatialSpec<IntSize>()
+
+    Column {
+        Crossfade(targetState = hint, animationSpec = fade, label = "search hint") { text ->
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        AnimatedVisibility(
+            visible = !isFocused && subtitle != null,
+            enter = fadeIn(fade) + expandVertically(grow),
+            exit = fadeOut(fade) + shrinkVertically(grow),
+        ) {
+            Text(
+                text = subtitle.orEmpty(),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = SubtitleSize),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 // J2K folds the big title and the toolbar row while the search is active, and brings them back at the top.

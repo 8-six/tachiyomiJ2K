@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -133,7 +134,10 @@ internal class EntryFixture(
         )
     }
 
-    fun viewModel(preview: EntryPreview? = null): EntryViewModel {
+    fun viewModel(
+        preview: EntryPreview? = null,
+        buildDispatcher: CoroutineDispatcher? = null,
+    ): EntryViewModel {
         val viewModel =
             EntryViewModel(
                 key = key,
@@ -159,6 +163,7 @@ internal class EntryFixture(
                         metadata = metadata,
                     ),
                 preview = preview,
+                defaultDispatcher = buildDispatcher ?: dispatcher,
             )
 
         scope.advanceUntilIdle()

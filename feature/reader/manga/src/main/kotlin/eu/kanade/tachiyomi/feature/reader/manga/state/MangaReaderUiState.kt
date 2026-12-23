@@ -63,19 +63,22 @@ data class MangaReaderUiState(
     val orientation: ReaderOrientation
         get() = ReaderOrientation.resolve(viewerFlags = viewerFlags, defaultFlag = settings.defaultOrientation)
 
-    /** The viewer's items: pages, spreads or halves in the paged modes, pages or stacked halves in a long strip. */
-    val viewerPages: List<ViewerPage>
-        get() =
-            if (readingMode.isPaged) {
-                planViewerPages(pageCount = pages.size, widePages = widePages, options = layoutOptions())
-            } else {
-                planStripPages(
-                    pageCount = pages.size,
-                    widePages = widePages,
-                    isSplitWide = settings.isWebtoonSplit,
-                    isRightOnTop = settings.isWebtoonDoublePageInverted,
-                )
-            }
+    /**
+     * The viewer's items: pages, spreads or halves in the paged modes, pages or stacked halves in a long strip. Planned
+     * once for this state: the slider, the labels and every item of the viewer read it.
+     */
+    val viewerPages: List<ViewerPage> by lazy {
+        if (readingMode.isPaged) {
+            planViewerPages(pageCount = pages.size, widePages = widePages, options = layoutOptions())
+        } else {
+            planStripPages(
+                pageCount = pages.size,
+                widePages = widePages,
+                isSplitWide = settings.isWebtoonSplit,
+                isRightOnTop = settings.isWebtoonDoublePageInverted,
+            )
+        }
+    }
 
     /** Whether `reader_vertical_seekbar_modes` puts the page seekbar down the side in the shown reading mode. */
     val isVerticalSeekbar: Boolean

@@ -12,6 +12,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Manga reader: the settings sheet has J2K's background colour, page number, fullscreen, keep screen
   on, chapter transition, vertical seekbar, page animation, pan, double page zoom and cutout rows
   again; they could only be changed in the app's settings.
+- Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
+  to learn what is typed.
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
   Recents while downloads wait in the queue.
 - Novel reader: a tap on the title opens the work's details, as in J2K.
@@ -32,6 +34,9 @@ All notable changes to Tachi are recorded here. The format follows
 - Incognito mode shows J2K's standing notification, and a tap turns it off.
 - The new version notification has Download and Release page buttons again, and a tap shows the
   update even after the app was closed.
+- Komga, Kavita and Suwayomi track a series by themselves again when it is added to the library.
+- WebView: "Open in app" is back, for a page an installed extension can open.
+- The extension update notification opens the extensions again and has J2K's "Update all".
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
   "View history", as in J2K.

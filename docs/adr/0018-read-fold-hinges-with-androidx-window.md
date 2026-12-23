@@ -1,7 +1,7 @@
 ---
 id: 0018-read-fold-hinges-with-androidx-window
 type: adr
-status: proposed
+status: draft
 scope: repo
 updated: 2026-12-23
 supersedes: none
@@ -10,7 +10,7 @@ superseded_by: none
 
 # 0018 Read fold hinges with androidx.window
 
-Date: 2026-12-23. Proposed. The coordinating session reported that the owner approved the dependency;
+Date: 2026-12-23. Draft, not yet accepted. The coordinating session reported that the owner approved the dependency;
 the owner has not confirmed it on this record.
 
 ## Context

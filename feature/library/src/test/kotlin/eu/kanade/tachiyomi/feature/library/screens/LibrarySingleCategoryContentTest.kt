@@ -17,6 +17,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -34,6 +37,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.reduce
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -83,6 +87,29 @@ class LibrarySingleCategoryContentTest {
 
         assertTrue(isShown("Monster"))
         assertFalse(isShown("Vagabond"))
+    }
+
+    @Test
+    fun `a swipe over the list brings the next category and the one back`() {
+        show()
+
+        composeRule.onRoot().performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        assertTrue(isShown("Monster"))
+
+        composeRule.onRoot().performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        assertTrue(isShown("Vagabond"))
+    }
+
+    @Test
+    fun `dragging the selector moves it to that side`() {
+        show()
+
+        composeRule.onNodeWithContentDescription("Categories").performTouchInput { swipeRight(endX = right * 3) }
+        composeRule.waitForIdle()
+
+        assertEquals(2, state.display.hopperGravity)
     }
 
     @Test

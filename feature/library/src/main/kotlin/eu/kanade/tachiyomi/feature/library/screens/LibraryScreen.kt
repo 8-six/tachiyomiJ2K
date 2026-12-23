@@ -62,13 +62,16 @@ import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchTermEraser
 import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
+import eu.kanade.tachiyomi.feature.library.components.horizontalSwipe
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
 import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
+import eu.kanade.tachiyomi.feature.library.components.moveSelectorAction
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.searchAllToggle
+import eu.kanade.tachiyomi.feature.library.components.swipeAction
 import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
@@ -288,7 +291,10 @@ fun LibraryContent(
                         onSearch = { searchRequest++ },
                         onEntryClick = onEntryClick,
                     ),
-                modifier = Modifier.offset(y = -drawerHeightDp),
+                modifier =
+                    Modifier
+                        .offset(y = -drawerHeightDp)
+                        .horizontalSwipe(state.display.moveSelectorAction(onEvent)),
             )
         },
     ) { padding ->
@@ -499,7 +505,7 @@ internal fun LibraryBody(
                     contentPadding =
                         PaddingValues(start = GridEdge, top = GridEdge, end = GridEdge, bottom = bottomPadding),
                     onSortClick = onSortClick,
-                    modifier = gridModifier,
+                    modifier = gridModifier.horizontalSwipe(state.categorySwitcher?.swipeAction(onEvent)),
                 )
             }
         }

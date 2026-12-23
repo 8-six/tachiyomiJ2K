@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: J2K's two swipes are back. With one category shown, a sideways swipe over the list changes
+  category, and dragging the category selector moves it to that side.
 - Library: the default category has its own sort again and its works can be dragged, within it and
   to and from other categories. Both are kept in J2K's `default_manga_order`, so a restored J2K
   order applies.

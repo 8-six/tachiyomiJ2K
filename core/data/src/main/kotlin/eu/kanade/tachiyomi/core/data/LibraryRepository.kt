@@ -96,6 +96,18 @@ class LibraryRepository(
             snapshotReader.getWork(key)
         }
 
+    /** When each chapter of [key] in the history was last read, by chapter path. */
+    suspend fun readTimes(key: WorkKey): Map<String, Long> =
+        withContext(ioDispatcher) {
+            val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+            work
+                ?.let { queries.historyByWork(it.id).executeAsList() }
+                .orEmpty()
+                .filter { row -> row.last_read > 0 }
+                .associate { row -> row.chapter_path to row.last_read }
+        }
+
     suspend fun getWorkMetadata(key: WorkKey): WorkMetadata? =
         withContext(ioDispatcher) {
             snapshotReader.metadata(key)

@@ -524,7 +524,17 @@ class NovelReaderViewModel(
 }
 
 private fun ReadingSession.contents(): List<NovelTocEntry> =
-    visibleChapters.map { chapter -> NovelTocEntry(chapterPath = chapter.path, title = chapter.title) }
+    visibleChapters.map { chapter ->
+        NovelTocEntry(
+            chapterPath = chapter.path,
+            title = chapter.title,
+            scanlator = chapter.scanlator,
+            dateUpload = chapter.dateUpload,
+            isRead = chapter.isRead,
+            isBookmarked = chapter.isBookmarked,
+            bookmarkColor = chapter.bookmarkColor,
+        )
+    }
 
 private fun resumedOffset(
     chapter: Chapter,

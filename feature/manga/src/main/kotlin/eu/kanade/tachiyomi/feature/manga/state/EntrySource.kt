@@ -9,6 +9,8 @@ import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
  */
 data class EntrySource(
     val entry: WorkChapters,
+    /** When each chapter was last read, by path, for the chapter menu's J2K "Read" line. */
+    val readTimes: Map<String, Long> = emptyMap(),
     /** The user's edited title, shown in place of the source one. */
     val title: String? = null,
     val chapterFlags: Int = 0,

@@ -2720,8 +2720,9 @@ the notified set are wired.
 
 - **J2K**: Library settings have Display options and Find duplicates rows, webhooks, and ask for
   notification permission when updates turn on.
-- **Tachi**: the Display options and Find duplicates rows are left out (no route yet) and manga and
-  novel categories share one list with a "(Novels)" suffix. The permission prompt is D-360.
+- **Tachi**: the Display options row is left out, since that sheet opens only from inside the
+  library screen, and manga and novel categories share one list with a "(Novels)" suffix. Find
+  duplicates and the webhook rows are there; the permission prompt is D-360.
 - **Risk**: none beyond D-360.
 
 ### D-193 Novel progress keeps flat-text offsets

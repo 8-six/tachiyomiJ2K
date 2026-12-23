@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
@@ -99,11 +100,7 @@ fun MergedSourcesContent(
                 .padding(bottom = 16.dp)
                 .testTag(MERGED_SOURCES_TAG),
     ) {
-        Text(
-            text = stringResource(R.string.entry_merged_sources),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
+        TachiSheetHeader(title = stringResource(R.string.entry_merged_sources))
 
         state.rows.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))

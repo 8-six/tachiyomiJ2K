@@ -121,6 +121,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
 | D-363 | core:ui              | Library and chapter selection share one rounded bar                                          | ui          |
+| D-364 | core:ui              | Every bottom sheet opens with a title or a tab row                                           | ui          |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 | D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 
@@ -3606,3 +3607,13 @@ the notified set are wired.
   phone.
 - **Evidence**: `LibrarySelectionModeTest`, `EntrySelectionContentTest`, the recorded screenshots.
 - **Risk**: the two selections keep their actions in different places.
+
+### D-364 Every bottom sheet opens with a title or a tab row
+
+- **J2K**: the library display and chapter sheets open on tabs, the library and source filter sheets
+  on their first control, and Sort by and Group by on a large title.
+- **Tachi**: a sheet starts with `TachiSheetHeader` (small title, heading) or a tab row. The library
+  filter sheet keeps none: it is only chips and buttons.
+- **Why**: QA-13: single-page sheets opened on a section label that read as their title.
+- **Evidence**: the recorded sheet screenshots.
+- **Risk**: one more row in each of those sheets.

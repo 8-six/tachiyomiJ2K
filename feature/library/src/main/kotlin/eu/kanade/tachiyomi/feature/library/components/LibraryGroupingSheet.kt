@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import kotlinx.coroutines.launch
@@ -110,11 +111,7 @@ internal fun LibraryGroupingSheetContent(
                 .padding(bottom = SheetEdge)
                 .testTag(LIBRARY_GROUPING_SHEET_TAG),
     ) {
-        Text(
-            text = stringResource(R.string.library_group_by),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = SheetEdge * 2, vertical = SheetEdge),
-        )
+        TachiSheetHeader(title = stringResource(R.string.library_group_by))
 
         Column(modifier = Modifier.padding(horizontal = SheetEdge).selectableGroup()) {
             options.forEach { option ->

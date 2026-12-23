@@ -30,6 +30,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -227,7 +228,7 @@ fun MangaReaderContent(
             )
         }
 
-        ReaderNotices(state = state, bottomBarHeight = bottomBar.height, onEvent = onEvent)
+        ReaderNotices(state = state, bars = bottomBar, onEvent = onEvent)
     }
 }
 
@@ -316,10 +317,12 @@ private fun BoxScope.ReaderChrome(
         )
     }
 
+    SideEffect { bottomBar.isSideShown = isVisible && isVerticalBar }
+
     VerticalBarSlot(
         state = state,
         isVisible = isVisible && isVerticalBar,
-        bottomBarHeight = with(density) { bottomBar.height.toDp() },
+        bars = bottomBar,
         space = barSpace,
         onEvent = onEvent,
     )
@@ -339,14 +342,17 @@ private fun BoxScope.ReaderChrome(
 private val MangaReaderUiState.isChromeVisible: Boolean
     get() = isMenuVisible || error != null
 
-// The page actions and their notices, which stay clear of the bottom bar. The bar already covers the navigation bar.
+// The page actions and their notices, which stay clear of the bars. The bottom one already covers the navigation bar.
 @Composable
 private fun BoxScope.ReaderNotices(
     state: MangaReaderUiState,
-    bottomBarHeight: Int,
+    bars: ReaderBarSize,
     onEvent: (MangaReaderEvent) -> Unit,
 ) {
-    val barPadding = with(LocalDensity.current) { if (state.isChromeVisible) bottomBarHeight.toDp() else 0.dp }
+    val density = LocalDensity.current
+    val barPadding = with(density) { if (state.isChromeVisible) bars.height.toDp() else 0.dp }
+    val sidePadding = with(density) { if (bars.isSideShown) bars.sideWidth.toDp() else 0.dp }
+    val isSideLeft = state.settings.isVerticalSeekbarDockedLeft
 
     PageActionsHost(
         state = state.pageActions,
@@ -355,7 +361,11 @@ private fun BoxScope.ReaderNotices(
             Modifier
                 .align(Alignment.BottomCenter)
                 .consumeWindowInsets(PaddingValues(bottom = barPadding))
-                .padding(bottom = barPadding),
+                .padding(
+                    start = if (isSideLeft) sidePadding else 0.dp,
+                    end = if (isSideLeft) 0.dp else sidePadding,
+                    bottom = barPadding,
+                ),
         seriesMode =
             ReadingMode.fromFlag(state.viewerFlags)?.takeIf { mode ->
                 !state.isLoading && mode.flagValue != state.settings.defaultReadingMode
@@ -368,7 +378,7 @@ private fun BoxScope.ReaderNotices(
 private fun BoxScope.VerticalBarSlot(
     state: MangaReaderUiState,
     isVisible: Boolean,
-    bottomBarHeight: Dp,
+    bars: ReaderBarSize,
     space: Dp,
     onEvent: (MangaReaderEvent) -> Unit,
 ) {
@@ -379,7 +389,8 @@ private fun BoxScope.VerticalBarSlot(
         modifier =
             Modifier
                 .align(if (state.settings.isVerticalSeekbarDockedLeft) Alignment.BottomStart else Alignment.BottomEnd)
-                .padding(bottom = bottomBarHeight + spacing.small)
+                .padding(bottom = with(LocalDensity.current) { bars.height.toDp() } + spacing.small)
+                .onSizeChanged { size -> bars.sideWidth = size.width }
                 .padding(horizontal = spacing.small)
                 .height(verticalBarHeight(space = space, percent = state.settings.verticalSeekbarHeightPercent)),
         enter = fadeIn(),

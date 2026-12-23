@@ -480,6 +480,26 @@ class MangaReaderContentTest {
         assertTrue(notice.bottom <= button.top)
     }
 
+    @Test
+    fun theSeriesModeNoticeLeavesTheVerticalBarUncovered() {
+        show(strip)
+
+        val action = composeRule.onNodeWithText("Use default").fetchSemanticsNode().boundsInRoot
+        val bar = composeRule.onNodeWithTag(MANGA_READER_VERTICAL_BAR_TAG).fetchSemanticsNode().boundsInRoot
+
+        assertTrue("$action $bar", action.right <= bar.left)
+    }
+
+    @Test
+    fun theSeriesModeNoticeLeavesALeftDockedBarUncovered() {
+        show(strip.copy(settings = strip.settings.copy(isVerticalSeekbarDockedLeft = true)))
+
+        val message = composeRule.onNodeWithText("Reading long strip").fetchSemanticsNode().boundsInRoot
+        val bar = composeRule.onNodeWithTag(MANGA_READER_VERTICAL_BAR_TAG).fetchSemanticsNode().boundsInRoot
+
+        assertTrue("$message $bar", message.left >= bar.right)
+    }
+
     private fun show(
         state: MangaReaderUiState,
         darkTheme: Boolean = false,

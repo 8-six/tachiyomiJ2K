@@ -105,6 +105,12 @@ class EntryHeaderScreenshotTest {
         capture(loaded, tracking = EntryTracking(linkedCount = 1))
     }
 
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-420dpi", fontScale = 1.3f)
+    fun entryHeaderTrackedNarrowPtBrFontScale() {
+        capture(loaded, tracking = EntryTracking(linkedCount = 1))
+    }
+
     private fun capture(
         state: EntryUiState,
         darkTheme: Boolean = false,

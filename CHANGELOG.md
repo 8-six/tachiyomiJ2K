@@ -5,6 +5,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ## Unreleased
 
+### Added
+
+- Foldables: the two-pane details and the double page reader keep clear of a separating hinge or a
+  half-opened fold.
+
 ### Fixed
 
 - Icon buttons ignored the alignment their screen gave them, as the full cover's close button did.

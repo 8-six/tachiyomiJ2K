@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -16,7 +17,11 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +44,7 @@ const val NOVEL_SEARCH_FIELD_TAG = "novel_search_field"
 @Composable
 internal fun NovelSearchBar(
     search: NovelSearchState,
+    text: String,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -73,6 +79,7 @@ internal fun NovelSearchBar(
                     ),
             )
             SearchCount(search = search)
+            SearchListButton(search = search, text = text, onEvent = onEvent)
             TachiIconButton(
                 icon = Icons.Filled.KeyboardArrowUp,
                 contentDescription = stringResource(R.string.novel_reader_search_previous),
@@ -91,6 +98,36 @@ internal fun NovelSearchBar(
                 onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false)) },
             )
         }
+    }
+}
+
+// The list of every match opens over the reader; its button and sheet live together.
+@Composable
+private fun SearchListButton(
+    search: NovelSearchState,
+    text: String,
+    onEvent: (NovelReaderEvent) -> Unit,
+) {
+    var isListOpen by rememberSaveable { mutableStateOf(false) }
+    val hasMatches = search.matches.isNotEmpty()
+
+    TachiIconButton(
+        icon = Icons.AutoMirrored.Filled.List,
+        contentDescription = stringResource(R.string.novel_reader_search_list),
+        onClick = { isListOpen = true },
+        enabled = hasMatches,
+    )
+
+    if (isListOpen && hasMatches) {
+        NovelSearchResultsSheet(
+            search = search,
+            text = text,
+            onPick = { index ->
+                isListOpen = false
+                onEvent(NovelReaderToolEvent.SearchResultPicked(index))
+            },
+            onDismiss = { isListOpen = false },
+        )
     }
 }
 

@@ -101,6 +101,16 @@
 
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!--
+                J2K's S Pen remote actions, which Samsung reads from the activity in front. J2K puts them on its reader
+                activity; the reader lives in this one, so they hold on every screen and act in the reader.
+            -->
+            <intent-filter>
+                <action android:name="com.samsung.android.support.REMOTE_ACTION" />
+            </intent-filter>
+            <meta-data
+                android:name="com.samsung.android.support.REMOTE_ACTION"
+                android:resource="@xml/s_pen_actions" />
         </activity>
 
         <!-- J2K's crash screen, in its own process so the crashed one can end. -->

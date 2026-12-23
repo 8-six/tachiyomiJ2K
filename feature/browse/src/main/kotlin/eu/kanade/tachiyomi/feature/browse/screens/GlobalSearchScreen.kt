@@ -132,6 +132,7 @@ fun GlobalSearchContent(
             snackbar = snackbar,
             onShow = { onEvent(GlobalSearchEvent.NoticeShown) },
             onUndo = { onEvent(GlobalSearchEvent.RemovalUndone) },
+            removals = state.removals,
         )
     }
 

@@ -39,6 +39,8 @@ data class SourceUiState(
     /** The library work whose removal waits for a confirmation. */
     val removal: CatalogItem? = null,
     val notice: SourceNotice? = null,
+    /** Counts the removals, so each one gets a message of its own with its own time to undo. */
+    val removals: Int = 0,
     /** A work stored and ready to open; the screen navigates once and reports [SourceEvent.EntryOpened]. */
     val openedEntry: WorkKey? = null,
     val libraryTitles: LibraryTitles = LibraryTitles.EMPTY,

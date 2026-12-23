@@ -69,15 +69,17 @@ private fun Offset.inside(
     )
 }
 
-/** Pinch or double tap to zoom, drag to move while zoomed; [onTap] hears a single tap, when the caller wants it. */
+/** Pinch or double tap to zoom, drag to move while zoomed; [onTap] and [onLongPress] are the caller's own. */
 fun Modifier.zoomable(
     zoom: MutableState<ImageZoom>,
     onTap: (() -> Unit)? = null,
+    onLongPress: (() -> Unit)? = null,
 ): Modifier =
-    pointerInput(zoom, onTap) {
+    pointerInput(zoom, onTap, onLongPress) {
         detectTapGestures(
             onDoubleTap = { at -> zoom.value = zoom.value.toggled(at = at, size = size.toSize()) },
             onTap = onTap?.let { tap -> { _ -> tap() } },
+            onLongPress = onLongPress?.let { press -> { _ -> press() } },
         )
     }.pointerInput(zoom) {
         detectTransformGestures { centroid, pan, change, _ ->

@@ -126,6 +126,7 @@ fun SourceContent(
             snackbar = snackbar,
             onShow = { onEvent(SourceEvent.NoticeShown) },
             onUndo = { onEvent(SourceEvent.RemovalUndone) },
+            removals = state.removals,
         )
     }
 

@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardColor
 import eu.kanade.tachiyomi.feature.recents.R
 
 private val SearchCardShape = RoundedCornerShape(24.dp)
@@ -82,7 +83,7 @@ private fun RecentsSearchCard(
     Surface(
         modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
         shape = SearchCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = tachiSearchCardColor(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(

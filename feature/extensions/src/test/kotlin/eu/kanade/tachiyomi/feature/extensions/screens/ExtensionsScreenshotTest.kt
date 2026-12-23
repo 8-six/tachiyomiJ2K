@@ -53,24 +53,13 @@ class ExtensionsScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
-    @Test
-    fun sheetPage() {
-        composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                Surface { ExtensionsPaneContent(state = EXTENSIONS_STATE, onEvent = {}) }
-            }
-        }
-
-        composeRule.onRoot().captureRoboImage()
-    }
-
     private fun show(
         state: ExtensionsUiState,
         darkTheme: Boolean = false,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                ExtensionsContent(state = state, onEvent = {}, onBack = {})
+                Surface { ExtensionsPaneContent(state = state, onEvent = {}) }
             }
         }
     }

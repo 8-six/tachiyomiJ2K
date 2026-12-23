@@ -4,6 +4,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -294,6 +298,36 @@ class BrowseContentTest {
         composeRule.waitForIdle()
 
         assertEquals(BrowseSheetPage.MIGRATION, shown.last())
+    }
+
+    @Test
+    fun `an asked for sheet opens at the extensions once`() {
+        val shown = mutableListOf<BrowseSheetPage>()
+        var handled = 0
+
+        composeRule.setContent {
+            var isAsked by remember { mutableStateOf(true) }
+
+            TachiTheme(dynamicColor = false) {
+                BrowseContent(
+                    state = loaded,
+                    onEvent = {},
+                    onSourceClick = { _, _ -> },
+                    onFilterClick = {},
+                    sheetPage = { page -> SideEffect { shown += page } },
+                    isSheetRequested = isAsked,
+                    onSheetRequestHandle = {
+                        isAsked = false
+                        handled++
+                    },
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(BrowseSheetPage.EXTENSIONS, shown.first())
+        assertEquals(1, handled)
     }
 
     @Test

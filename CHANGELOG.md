@@ -958,6 +958,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Extensions have one list, the Browse sheet's, as in J2K: a long press on Browse, the update
+  notification and repository links open it there, and the separate page is gone. The progress line
+  of a read lies over the list instead of pushing it down.
 - Library: loading is faster, as the database now counts the chapters.
 - Controls and lists move with less bounce: the app uses Material's standard motion, as the compact
   style asks. The animation speed setting still applies.

@@ -5,11 +5,13 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TabLongPressTest {
     private val backStack = NavBackStack<NavKey>(LibraryRoute())
     private var updates = 0
+    private val browseSheet = BrowseSheetRequests()
 
     @Test
     fun `recents opens the download queue over its view`() {
@@ -20,10 +22,11 @@ class TabLongPressTest {
     }
 
     @Test
-    fun `browse opens the extensions over it`() {
+    fun `browse opens its sheet at the extensions`() {
         press(tab = MainDestination.BROWSE, current = MainDestination.LIBRARY)
 
-        assertEquals(listOf(BrowseRoute, ExtensionsRoute()), backStack.toList())
+        assertEquals(listOf<NavKey>(BrowseRoute), backStack.toList())
+        assertTrue(browseSheet.isOpenAsked)
     }
 
     @Test
@@ -57,6 +60,11 @@ class TabLongPressTest {
     ) {
         val state = MainUiState(recentsView = MainDestination.HISTORY)
 
-        tabLongPressHandler(backStack, current, { state }) { updates++ }(tab)
+        tabLongPressHandler(
+            backStack = backStack,
+            currentDestination = current,
+            state = { state },
+            browseSheet = browseSheet,
+        ) { updates++ }(tab)
     }
 }

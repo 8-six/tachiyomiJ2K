@@ -136,6 +136,29 @@ class MainContentTest {
     }
 
     @Test
+    fun `tapping the recents tab already shown asks for its sheet over that view`() {
+        val pressed = mutableListOf<MainDestination>()
+        val selected = mutableListOf<MainDestination>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(),
+                    destination = MainDestination.HISTORY,
+                    onEvent = {},
+                    onDestinationSelect = { selected += it },
+                    onTabLongPress = { pressed += it },
+                ) {}
+            }
+        }
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+
+        assertEquals(listOf(MainDestination.HISTORY), pressed)
+        assertTrue(selected.isEmpty())
+    }
+
+    @Test
     fun `stateful selection updates the selected item and content`() {
         composeRule.setContent {
             var destination by remember { mutableStateOf(MainDestination.LIBRARY) }

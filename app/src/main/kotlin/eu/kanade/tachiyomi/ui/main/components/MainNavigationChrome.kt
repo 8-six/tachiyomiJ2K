@@ -123,7 +123,13 @@ internal fun MainBottomBar(
                     navLabels = style.navLabels,
                     badge = if (item == BottomDestination.BROWSE) style.extensionUpdates else 0,
                     onDestinationSelect = { picked ->
-                        onDestinationSelect(item.opened(picked, recentsDestination))
+                        // J2K's tap on the tab already shown opens its sheet, over the view in front.
+                        val reopen =
+                            item.longPress(destination, onTabLongPress)?.takeIf {
+                                item.isSelected(destination)
+                            }
+
+                        reopen?.invoke() ?: onDestinationSelect(item.opened(picked, recentsDestination))
                     },
                     onLongPress = item.longPress(recentsDestination, onTabLongPress),
                 )

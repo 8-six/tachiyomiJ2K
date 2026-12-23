@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -134,6 +135,25 @@ class EntryUiStateTest {
     }
 
     @Test
+    fun `a download's progress replaces only its own row`() {
+        val running = { progress: Float ->
+            mapOf("/2" to EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADING, progress = progress))
+        }
+
+        val before =
+            loaded(chapters = listOf(middle, newest, oldest)).reduce(EntryEvent.DownloadsChanged(running(0.1f)))
+
+        val after = before.reduce(EntryEvent.DownloadsChanged(running(0.2f)))
+
+        assertEquals(running(0.2f)["/2"], after.chapters.single { row -> row.path == "/2" }.download)
+        before.chapters.zip(after.chapters).filter { (row, _) -> row.path != "/2" }.forEach { (old, new) ->
+            assertSame(old, new)
+        }
+
+        assertSame(after.chapters, after.reduce(EntryEvent.DownloadsChanged(running(0.2f))).chapters)
+    }
+
+    @Test
     fun `an edited title replaces the source one`() {
         val state =
             EntryUiState().reduce(
@@ -149,7 +169,7 @@ class EntryUiStateTest {
         val pick = EntryCategoryPick(names = listOf("Reading"))
         val link = EntryLink(url = "https://example.org", isShare = true)
 
-        val refreshing = base.reduce(EntryEvent.RefreshStarted)
+        val refreshing = base.reduce(EntryEvent.RefreshStarted())
 
         assertTrue(refreshing.isRefreshing)
 

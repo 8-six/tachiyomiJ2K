@@ -1043,6 +1043,14 @@ All notable changes to Tachi are recorded here. The format follows
 - Library: picking more series redraws only the covers that changed.
 - Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
   side rail moves.
+- The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
+  settings ahead of use instead of while you scroll.
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it.
+- Categories: subcategories are listed right after their parent everywhere, the selector names the
+  parent and the category dialogs indent. Dragging moves a category with its subcategories.
+- Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
+- Details: a running download no longer rebuilds the whole chapter list at each step of its
+  progress.
 - Novel reader: scrolling no longer redraws the whole reader at every line.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.

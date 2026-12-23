@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
+import eu.kanade.tachiyomi.feature.library.components.librarySectionHeaderTitle
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
@@ -46,7 +47,7 @@ private fun rememberHopperSections(
     hasEntries: Boolean,
 ): LibraryHopperSections? {
     val headerIndexes = remember(model) { model.headerIndexes() }
-    val sectionTitles = model.sections.map { section -> librarySectionTitle(section.key, section.title) }
+    val sectionTitles = model.sections.map { section -> librarySectionHeaderTitle(section.key, section.title) }
     val currentSection by remember(headerIndexes, scroller) {
         derivedStateOf { currentSectionPosition(headerIndexes, scroller.firstVisibleItemIndex) }
     }
@@ -70,7 +71,7 @@ private fun singleCategoryHopper(
     current: Int,
 ): LibraryHopperSections? =
     LibraryHopperSections(
-        titles = state.sections.map { section -> librarySectionTitle(section.key, section.title) },
+        titles = state.sections.map { section -> librarySectionHeaderTitle(section.key, section.title) },
         headerIndexes = state.sections.indices.toList(),
         current = current,
         counts =

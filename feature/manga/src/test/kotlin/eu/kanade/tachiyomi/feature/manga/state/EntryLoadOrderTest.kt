@@ -53,6 +53,19 @@ class EntryLoadOrderTest {
         }
 
     @Test
+    fun `the page's own first fetch shows no indicator, a pull during it does`() =
+        runTest(main.testDispatcher) {
+            withSlowSource(this) { viewModel, _, _ ->
+                assertFalse(viewModel.state.value.isRefreshIndicatorShown)
+
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+
+                assertTrue(viewModel.state.value.isRefreshIndicatorShown)
+                assertEquals(listOf("chapters", "details"), source.requests)
+            }
+        }
+
+    @Test
     fun `chapters that fail end the wait and say why`() =
         runTest(main.testDispatcher) {
             withSlowSource(this) { viewModel, details, chapters ->

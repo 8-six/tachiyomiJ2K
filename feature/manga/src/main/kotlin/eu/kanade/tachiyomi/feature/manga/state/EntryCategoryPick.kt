@@ -11,4 +11,6 @@ data class EntryCategoryPick(
     val names: List<String>,
     val selected: Set<String> = emptySet(),
     val isEdit: Boolean = false,
+    /** How many parents up each name sits; a name that is not here is at the top. */
+    val depths: Map<String, Int> = emptyMap(),
 )

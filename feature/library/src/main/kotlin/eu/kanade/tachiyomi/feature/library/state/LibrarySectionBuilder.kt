@@ -158,7 +158,7 @@ private fun categorySwitcher(
             count = matching.count { entry -> entry.details.category == null },
         )
     val choices =
-        tabs.map { tab -> LibraryCategoryChoice(id = tab.id, name = tab.name, count = tab.itemCount) } +
+        tabs.map { tab -> LibraryCategoryChoice(id = tab.id, name = tab.displayName, count = tab.itemCount) } +
             listOfNotNull(default.takeIf { hasUncategorized })
 
     if (choices.size <= 1) return null

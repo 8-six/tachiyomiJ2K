@@ -20,6 +20,8 @@ data class EntryUiState(
     val listSettings: EntryListSettings = EntryListSettings(),
     val scanlators: EntryScanlators = EntryScanlators(),
     val isRefreshing: Boolean = false,
+    /** A first fetch nobody asked for: the chapters' placeholders say it runs, so no indicator covers the header. */
+    val isRefreshQuiet: Boolean = false,
     val categoryPick: EntryCategoryPick? = null,
     val servicePick: EntryServicePick? = null,
     val link: EntryLink? = null,
@@ -45,7 +47,7 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
         }
 
         is EntryEvent.DownloadsChanged -> {
-            copy(downloads = event.downloads).rebuilt()
+            withDownloads(event.downloads)
         }
 
         EntryEvent.Missing -> {
@@ -56,8 +58,8 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
             this
         }
 
-        EntryEvent.RefreshStarted -> {
-            copy(isRefreshing = true)
+        is EntryEvent.RefreshStarted -> {
+            copy(isRefreshing = true, isRefreshQuiet = !event.isAsked && !hasStoredChapters)
         }
 
         is EntryEvent.RefreshFinished -> {
@@ -106,7 +108,7 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
     }
 
 private fun EntryUiState.refreshFinished(event: EntryEvent.RefreshFinished): EntryUiState =
-    copy(isRefreshing = false, message = event.message ?: message)
+    copy(isRefreshing = false, isRefreshQuiet = false, message = event.message ?: message)
 
 private fun EntryUiState.reduceHeader(event: EntryHeaderEvent): EntryUiState =
     when (event) {
@@ -150,6 +152,25 @@ val EntryUiState.missingChapters: Int
 val EntryUiState.themeAccent: Int?
     get() = coverAccent.takeIf { header.isCoverThemed }
 
+// A download's progress arrives many times a second, and building the list again for each one stalls the main thread
+// on a long work. The list can only change when what is downloaded does; otherwise the rows that moved are replaced.
+private fun EntryUiState.withDownloads(next: Map<String, EntryChapterDownload>): EntryUiState =
+    if (next.downloaded() != downloads.downloaded()) {
+        copy(downloads = next).rebuilt()
+    } else {
+        copy(downloads = next, chapters = chapters.withDownloads(next))
+    }
+
+private fun Map<String, EntryChapterDownload>.downloaded(): Set<String> =
+    filterValues { download -> download.status == EntryDownloadStatus.DOWNLOADED }.keys
+
+private fun List<EntryChapterRow>.withDownloads(next: Map<String, EntryChapterDownload>): List<EntryChapterRow> =
+    if (all { row -> row.download == next[row.path] }) {
+        this
+    } else {
+        map { row -> if (row.download == next[row.path]) row else row.copy(download = next[row.path]) }
+    }
+
 private fun EntryUiState.rebuilt(): EntryUiState {
     val source = source ?: return this
     val list = buildChapterList(source = source, downloads = downloads)
@@ -167,15 +188,20 @@ private fun EntryUiState.rebuilt(): EntryUiState {
     )
 }
 
+private val EntryUiState.hasStoredChapters: Boolean
+    get() = source?.run { entry.chapters.isNotEmpty() } ?: false
+
+/** Whether the pull indicator shows: always for a refresh the user asked for or one over chapters already shown. */
+val EntryUiState.isRefreshIndicatorShown: Boolean
+    get() = isRefreshing && !isRefreshQuiet
+
 /**
  * The page has no chapters to show yet and they are on their way: it shows that it is loading, never that there are
  * none, and nothing else asks the source before they come.
  */
 val EntryUiState.isAwaitingChapters: Boolean
     get() {
-        val hasStored = source?.run { entry.chapters.isNotEmpty() } ?: false
-
-        val isFetchingFirst = isRefreshing && !hasStored
+        val isFetchingFirst = isRefreshing && !hasStoredChapters
 
         return isLoading || isFetchingFirst
     }

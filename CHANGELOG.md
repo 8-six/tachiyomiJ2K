@@ -1042,6 +1042,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Novel reader: scrolling no longer redraws the whole reader at every line.
 - Details: a running download no longer rebuilds the whole chapter list at each step of its progress.
+- Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
 - Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
   as in J2K there is no dimming.
 - Readers: a right to left system language turned pages the opposite way, mirrored the tap zones'

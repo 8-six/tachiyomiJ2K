@@ -147,7 +147,8 @@ internal fun ChapterFastScroller(
         }
     }
 
-    val dragIndex = dragFraction.value?.let { fraction -> scrollIndexForFraction(fraction, labels.items.size) }
+    // The scroll and drag positions move every frame, so only layout reads them; composition reads what changes rarely.
+    val isDragging by remember { derivedStateOf { dragFraction.value != null } }
     val bubble by remember(labels) {
         derivedStateOf {
             val fraction = dragFraction.value
@@ -164,10 +165,11 @@ internal fun ChapterFastScroller(
         }
     }
 
-    val isBubbleShown = dragFraction.value != null || isFastScrolling
+    val isBubbleShown = isDragging || isFastScrolling
 
-    LaunchedEffect(dragIndex) {
-        if (dragIndex != null) listState.scrollToItem(dragIndex)
+    LaunchedEffect(key1 = listState, key2 = labels) {
+        snapshotFlow { dragFraction.value?.let { fraction -> scrollIndexForFraction(fraction, labels.items.size) } }
+            .collectLatest { index -> if (index != null) listState.scrollToItem(index) }
     }
 
     Box(
@@ -201,11 +203,13 @@ internal fun ChapterFastScroller(
 
         Box(modifier = track.onSizeChanged { size -> heightPx = size.height }) {
             if (isScrollable && labels.items.isNotEmpty() && heightPx > 0) {
-                val fraction = dragFraction.value ?: scrollPosition
-                val maxTop = (heightPx - handleSizePx).coerceAtLeast(0f)
-                val thumbTop = (fraction * maxTop).roundToInt()
-                val thumbCenter = thumbTop + handleSizePx / 2f
-                val isActive = dragFraction.value != null || isFastScrolling
+                val thumbTop = {
+                    val maxTop = (heightPx - handleSizePx).coerceAtLeast(0f)
+
+                    ((dragFraction.value ?: scrollPosition) * maxTop).roundToInt()
+                }
+
+                val isActive = isDragging || isFastScrolling
                 val thumbColor =
                     if (isActive) {
                         MaterialTheme.colorScheme.primary
@@ -229,19 +233,23 @@ internal fun ChapterFastScroller(
                 }
 
                 if (isBubbleShown) {
-                    val bubbleY =
-                        (thumbCenter - bubbleHeightPx / 2f)
-                            .coerceIn(
-                                minimumValue = 0f,
-                                maximumValue = (heightPx - bubbleHeightPx).toFloat().coerceAtLeast(0f),
-                            )
+                    val bubblePlace = {
+                        val bubbleY =
+                            (thumbTop() + handleSizePx / 2f - bubbleHeightPx / 2f)
+                                .coerceIn(
+                                    minimumValue = 0f,
+                                    maximumValue = (heightPx - bubbleHeightPx).toFloat().coerceAtLeast(0f),
+                                )
+
+                        IntOffset(x = 0, y = bubbleY.roundToInt())
+                    }
 
                     ScrollBubble(
                         bubble = bubble,
                         modifier =
                             Modifier
                                 .align(Alignment.TopEnd)
-                                .offset { IntOffset(x = 0, y = bubbleY.roundToInt()) }
+                                .offset { bubblePlace() }
                                 .padding(end = 56.dp)
                                 .onSizeChanged { size -> bubbleHeightPx = size.height }
                                 .testTag(ENTRY_SCROLL_BUBBLE_TAG),
@@ -252,7 +260,7 @@ internal fun ChapterFastScroller(
                     modifier =
                         Modifier
                             .align(Alignment.TopEnd)
-                            .offset { IntOffset(x = 0, y = thumbTop) }
+                            .offset { IntOffset(x = 0, y = thumbTop()) }
                             .size(HandleSize)
                             .testTag(ENTRY_FAST_SCROLLER_TAG)
                             .semantics { contentDescription = barLabel }

@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -158,7 +159,7 @@ fun GlobalSearchContent(
             }
 
             state.isLoadingSources -> {
-                LoadingState(modifier = Modifier.padding(padding).fillMaxSize())
+                DelayedLoadingState(modifier = Modifier.padding(padding).fillMaxSize())
             }
 
             else -> {

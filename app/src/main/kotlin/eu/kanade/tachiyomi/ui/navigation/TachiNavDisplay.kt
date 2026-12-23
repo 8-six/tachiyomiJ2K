@@ -96,6 +96,9 @@ fun TachiNavDisplay(
             context.updateLibrary(graph.libraryUpdateScheduler)
         }
 
+    val handleTabTap =
+        currentDestination.tabTapHandler(onSelect = handleDestinationSelect, onOpenSheet = handleTabLongPress)
+
     DestinationRequestsEffect(requests = destinationRequests) { request ->
         backStack.open(latestState.resolveRecents(request, currentDestination), currentDestination)
     }
@@ -106,7 +109,7 @@ fun TachiNavDisplay(
         state = state,
         destination = currentDestination,
         onEvent = onEvent,
-        onDestinationSelect = tabTapHandler(currentDestination, handleDestinationSelect, handleTabLongPress),
+        onDestinationSelect = handleTabTap,
         modifier = modifier,
         onTabLongPress = handleTabLongPress,
     ) {

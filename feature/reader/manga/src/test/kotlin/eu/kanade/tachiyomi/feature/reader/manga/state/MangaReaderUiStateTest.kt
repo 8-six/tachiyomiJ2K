@@ -161,4 +161,20 @@ class MangaReaderUiStateTest {
         assertEquals(ReadingMode.LEFT_TO_RIGHT, reset.readingMode)
         assertEquals(ReaderOrientation.LOCKED_LANDSCAPE.flagValue, reset.viewerFlags)
     }
+
+    // Equal states are what let Compose skip the pages while a sheet or an overlay changes.
+    @Test
+    fun `what only the overlays show leaves the pages state as it was`() {
+        val state = MangaReaderUiState(isLoading = false, pages = listOf("1", "2"))
+        val changed = state.copy(isSettingsSheetVisible = true, isChapterListVisible = true, flashCount = 3)
+
+        assertEquals(state.forPages(), changed.forPages())
+    }
+
+    @Test
+    fun `the viewer pages are planned once for a state`() {
+        val state = MangaReaderUiState(isLoading = false, pages = listOf("1", "2"))
+
+        assertSame(state.viewerPages, state.viewerPages)
+    }
 }

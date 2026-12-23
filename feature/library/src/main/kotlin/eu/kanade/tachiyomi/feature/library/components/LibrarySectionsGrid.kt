@@ -256,15 +256,16 @@ private class LibraryGridItems(
 
     @Composable
     private fun Header(section: LibrarySection) {
-        val event = section.collapseEvent()
+        val event = section.collapseEvent().takeUnless { model.isScoped }
+        val isUpdatable = !model.isScoped && section.key != LibraryGroupKey.All && model.sections.size > 1
         val title = librarySectionTitle(section.key, section.title)
 
         val onUpdate =
             { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
-                .takeIf { section.key != LibraryGroupKey.All && model.sections.size > 1 }
+                .takeIf { isUpdatable }
 
         LibrarySwipeHeader(
-            isEnabled = !model.isSelecting,
+            isEnabled = !model.isSelecting && !model.isScoped,
             onUpdate = onUpdate,
             onEditCategories = { onEvent(LibraryEvent.EditCategoriesClicked) },
         ) {
@@ -274,7 +275,7 @@ private class LibraryGridItems(
                 onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
                 onTitleLongClick =
                     { onEvent(LibraryEvent.EditCategoriesClicked) }
-                        .takeIf { section.key is LibraryGroupKey.Category },
+                        .takeIf { section.key is LibraryGroupKey.Category && !model.isScoped },
                 onSortClick = onSortClick?.let { open -> { open(section) } },
                 onSelectClick =
                     { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
@@ -285,8 +286,7 @@ private class LibraryGridItems(
                 onUpdateClick =
                     { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
                         .takeIf {
-                            !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 &&
-                                !model.display.isCategoryUpdateButtonHidden
+                            isUpdatable && !model.isSelecting && !model.display.isCategoryUpdateButtonHidden
                         },
                 isUpdating = section.isUpdatedBy(model.runningUpdate),
                 modifier = Modifier.fillMaxWidth(),

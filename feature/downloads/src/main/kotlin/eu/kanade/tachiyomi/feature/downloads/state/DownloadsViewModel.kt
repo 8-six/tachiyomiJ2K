@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import java.util.logging.Level
 import java.util.logging.Logger
 
-/** J2K's download queue sheet as a screen: the queue by section and work, and the queue actions. */
+/** J2K's download queue sheet as a screen: the queue by section and source, and the queue actions. */
 @Inject
 @Suppress("TooGenericExceptionCaught") // A failed queue action becomes a snackbar instead of a crash.
 class DownloadsViewModel(
@@ -100,8 +100,9 @@ class DownloadsViewModel(
     private fun orderFor(change: DownloadsEvent.OrderChange): List<DownloadItemKey> =
         when (change) {
             is DownloadsEvent.Reorder -> DownloadQueueOrder.sortChapters(items, change.order)
-            is DownloadsEvent.MoveToTop -> DownloadQueueOrder.moveToTop(items, setOf(change.key))
-            is DownloadsEvent.MoveToBottom -> DownloadQueueOrder.moveToBottom(items, setOf(change.key))
+            is DownloadsEvent.MoveToTop -> DownloadQueueOrder.moveToTopOfSource(items, change.key)
+            is DownloadsEvent.MoveToBottom -> DownloadQueueOrder.moveToBottomOfSource(items, change.key)
+            is DownloadsEvent.Rearranged -> DownloadQueueOrder.rearrange(items, change.keys)
             is DownloadsEvent.WorkMovedToTop -> DownloadQueueOrder.moveToTop(items, keysOf(change.group))
             is DownloadsEvent.WorkMovedToBottom -> DownloadQueueOrder.moveToBottom(items, keysOf(change.group))
         }
@@ -132,7 +133,14 @@ class DownloadsViewModel(
             .mapTo(LinkedHashSet()) { item -> item.key }
 
     private fun reorder(keys: List<DownloadItemKey>) {
-        if (keys != items.map { item -> item.key }) act { queue.reorder(keys) }
+        if (keys == items.map { item -> item.key }) return
+
+        // Shown before the queue confirms it, so a dropped row does not jump back for a moment.
+        val places = keys.withIndex().associate { (place, key) -> key to place }
+        val ordered = items.sortedBy { item -> places[item.key] }
+
+        _state.update { state -> state.copy(sections = DownloadSectionsBuilder.build(ordered)) }
+        act { queue.reorder(keys) }
     }
 
     private fun DownloadItemStatus.isPending(): Boolean = this != DownloadItemStatus.DOWNLOADED
@@ -147,7 +155,9 @@ class DownloadsViewModel(
                 throw cancellation
             } catch (error: Exception) {
                 logger.log(Level.WARNING, "Download queue action failed", error)
-                _state.update { state -> state.copy(isActionFailed = true) }
+                _state.update { state ->
+                    state.copy(sections = DownloadSectionsBuilder.build(items), isActionFailed = true)
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -27,6 +28,7 @@ import eu.kanade.tachiyomi.feature.more.screens.StatsContent
 import eu.kanade.tachiyomi.feature.more.screens.StatsDetailsContent
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
+import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.formatBuildTime
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsAppUpdateSection
@@ -63,11 +65,17 @@ internal fun EntryProviderScope<NavKey>.moreEntries(
         val viewModel = viewModel { (graph as MoreGraph).statsDetailsViewModel }
         val state by viewModel.state.collectAsStateWithLifecycle()
 
+        LifecycleResumeEffect(viewModel) {
+            viewModel.onEvent(StatsDetailsEvent.Resumed)
+            onPauseOrDispose {}
+        }
+
         StatsDetailsContent(
             state = state,
             onEvent = viewModel::onEvent,
             onBack = onBack,
             onOpenWork = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onOpenLibrary = { title, scope -> backStack.add(FilteredLibraryRoute(title = title, scope = scope)) },
             modifier = Modifier.fillMaxSize(),
         )
     }

@@ -45,7 +45,7 @@ internal fun SeriesTypeChip(
     )
 }
 
-private fun seriesTypeLabel(type: SeriesType): Int =
+internal fun seriesTypeLabel(type: SeriesType): Int =
     when (type) {
         SeriesType.MANGA -> R.string.library_series_manga
         SeriesType.MANHWA -> R.string.library_series_manhwa

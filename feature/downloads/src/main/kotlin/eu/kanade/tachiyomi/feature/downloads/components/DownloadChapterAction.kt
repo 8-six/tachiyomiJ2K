@@ -12,8 +12,12 @@ internal enum class DownloadChapterAction(
 ) {
     MOVE_TO_TOP(R.string.downloads_move_to_top),
     MOVE_TO_BOTTOM(R.string.downloads_move_to_bottom),
+    MOVE_SERIES_TO_TOP(R.string.downloads_move_series_to_top),
+    MOVE_SERIES_TO_BOTTOM(R.string.downloads_move_series_to_bottom),
     RETRY(R.string.downloads_retry),
+    RETRY_SERIES(R.string.downloads_retry_series),
     CANCEL(R.string.downloads_cancel),
+    CANCEL_SERIES(R.string.downloads_cancel_series),
     DELETE(R.string.downloads_delete),
     ;
 
@@ -21,8 +25,12 @@ internal enum class DownloadChapterAction(
         when (this) {
             MOVE_TO_TOP -> DownloadsEvent.MoveToTop(key)
             MOVE_TO_BOTTOM -> DownloadsEvent.MoveToBottom(key)
+            MOVE_SERIES_TO_TOP -> DownloadsEvent.WorkMovedToTop(key.group)
+            MOVE_SERIES_TO_BOTTOM -> DownloadsEvent.WorkMovedToBottom(key.group)
             RETRY -> DownloadsEvent.Retry(key)
+            RETRY_SERIES -> DownloadsEvent.WorkRetried(key.group)
             CANCEL -> DownloadsEvent.Cancel(key)
+            CANCEL_SERIES -> DownloadsEvent.WorkCanceled(key.group)
             DELETE -> DownloadsEvent.Delete(key)
         }
 
@@ -33,12 +41,15 @@ internal enum class DownloadChapterAction(
                     listOf(
                         MOVE_TO_TOP,
                         MOVE_TO_BOTTOM,
+                        MOVE_SERIES_TO_TOP,
+                        MOVE_SERIES_TO_BOTTOM,
                         CANCEL,
+                        CANCEL_SERIES,
                     )
                 }
 
                 DownloadSectionKind.ERROR -> {
-                    listOf(RETRY, CANCEL)
+                    listOf(RETRY, RETRY_SERIES, CANCEL, CANCEL_SERIES)
                 }
 
                 DownloadSectionKind.COMPLETED -> {

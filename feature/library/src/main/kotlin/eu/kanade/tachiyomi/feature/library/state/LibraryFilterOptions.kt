@@ -12,6 +12,9 @@ data class LibraryFilterOptions(
     val tags: List<String> = emptyList(),
     val languages: List<String> = emptyList(),
     val seriesTypes: List<SeriesType> = listOf(SeriesType.MANGA),
+    /** The series types the search builder names: exactly those the library has. */
+    val searchTypes: List<SeriesType> = emptyList(),
+    val earliestDateAdded: Long? = null,
 )
 
 /** Manga is always offered; the other types only when the library has a work of that type. */

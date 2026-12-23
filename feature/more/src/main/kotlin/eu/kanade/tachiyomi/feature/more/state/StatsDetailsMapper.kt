@@ -83,7 +83,10 @@ private fun lengthName(
         else -> "$first–$last"
     }
 
-internal fun StatsGroup.toRow(environment: StatsEnvironment): StatsDetailsRow =
+internal fun StatsGroup.toRow(
+    environment: StatsEnvironment,
+    filter: StatsFilter,
+): StatsDetailsRow =
     StatsDetailsRow(
         label = key.toLabel(environment),
         count = count,
@@ -91,6 +94,7 @@ internal fun StatsGroup.toRow(environment: StatsEnvironment): StatsDetailsRow =
         chaptersRead = chaptersRead,
         totalChapters = totalChapters,
         readDuration = readDuration,
+        scope = key.toScope(filter),
     )
 
 internal fun List<StatsDetailsRow>.filterEmpty(stat: StatsStat): List<StatsDetailsRow> =

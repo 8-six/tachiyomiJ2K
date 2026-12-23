@@ -5,8 +5,8 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class DownloadSection(
     val kind: DownloadSectionKind,
-    val groups: List<DownloadWorkGroup>,
+    val sources: List<DownloadSourceGroup>,
 ) {
     val count: Int
-        get() = groups.sumOf { group -> group.items.size }
+        get() = sources.sumOf { source -> source.items.size }
 }

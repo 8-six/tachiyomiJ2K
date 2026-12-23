@@ -10,12 +10,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -24,6 +26,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.components.StatsDetailsChart
@@ -43,12 +46,14 @@ import eu.kanade.tachiyomi.feature.more.state.StatsLabel
 import eu.kanade.tachiyomi.feature.more.state.chartValues
 
 /** J2K's detailed statistics: chips to pick the stat, its sort and filters, the chart and one row per group. */
+@Suppress("LongParameterList") // The state, its events and the pages it opens.
 @Composable
 fun StatsDetailsContent(
     state: StatsDetailsUiState,
     onEvent: (StatsDetailsEvent) -> Unit,
     onBack: () -> Unit,
     onOpenWork: (WorkKey) -> Unit,
+    onOpenLibrary: (title: String, scope: LibraryScope) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -106,6 +111,7 @@ fun StatsDetailsContent(
                         palette = palette,
                         onEvent = onEvent,
                         onOpenWork = onOpenWork,
+                        onOpenLibrary = onOpenLibrary,
                     )
                 }
             }
@@ -113,12 +119,14 @@ fun StatsDetailsContent(
     }
 }
 
+@Suppress("LongParameterList") // The list needs the state, its rows and the same callbacks as the page.
 private fun LazyListScope.detailsItems(
     state: StatsDetailsUiState,
     rows: List<StatsDetailsRow>,
     palette: List<Color>,
     onEvent: (StatsDetailsEvent) -> Unit,
     onOpenWork: (WorkKey) -> Unit,
+    onOpenLibrary: (title: String, scope: LibraryScope) -> Unit,
 ) {
     item(key = "chips") { StatsDetailsChips(state = state, onEvent = onEvent) }
 
@@ -148,9 +156,23 @@ private fun LazyListScope.detailsItems(
     chartItem(state = state, rows = rows)
 
     when {
-        state.isLoading -> loadingItem()
-        rows.isEmpty() -> emptyItem(state = state, hasQuery = state.rows.isNotEmpty())
-        else -> rowItems(state = state, rows = rows, palette = palette, onOpenWork = onOpenWork)
+        state.isLoading -> {
+            loadingItem()
+        }
+
+        rows.isEmpty() -> {
+            emptyItem(state = state, hasQuery = state.rows.isNotEmpty())
+        }
+
+        else -> {
+            rowItems(
+                state = state,
+                rows = rows,
+                palette = palette,
+                onOpenWork = onOpenWork,
+                onOpenLibrary = onOpenLibrary,
+            )
+        }
     }
 }
 
@@ -201,6 +223,7 @@ private fun LazyListScope.rowItems(
     rows: List<StatsDetailsRow>,
     palette: List<Color>,
     onOpenWork: (WorkKey) -> Unit,
+    onOpenLibrary: (title: String, scope: LibraryScope) -> Unit,
 ) {
     val isByDuration = state.stat == StatsStat.READ_DURATION
     val largest = rows.maxOfOrNull { row -> if (isByDuration) row.readDuration else row.count.toLong() } ?: 1L
@@ -208,6 +231,9 @@ private fun LazyListScope.rowItems(
     val totalRead = rows.sumOf { row -> row.chaptersRead }
 
     itemsIndexed(rows, key = { index, row -> "$index:${row.label}" }) { index, row ->
+        val title = groupTitle(stat = state.stat, row = row)
+        val open = row.scope?.let { scope -> { onOpenLibrary(title, scope) } }
+
         StatsDetailsRowItem(
             row = row,
             stat = state.stat,
@@ -220,8 +246,34 @@ private fun LazyListScope.rowItems(
                     color = palette[index % palette.size],
                     isByDuration = isByDuration,
                 ),
-            onClick = row.workKey?.let { key -> { onOpenWork(key) } },
+            onClick = row.workKey?.let { key -> { onOpenWork(key) } } ?: open,
         )
+    }
+}
+
+// J2K's title for the group's works: a score with its star, a length in chapters, or the group's own name.
+@Composable
+@ReadOnlyComposable
+private fun groupTitle(
+    stat: StatsStat,
+    row: StatsDetailsRow,
+): String {
+    val label = row.label.text()
+
+    return when {
+        stat == StatsStat.LENGTH -> {
+            val last = row.scope?.run { chapters?.last } ?: 0
+
+            pluralStringResource(id = R.plurals.stats_length_title, count = last, label)
+        }
+
+        stat == StatsStat.SCORE && row.label is StatsLabel.Named -> {
+            "$label★"
+        }
+
+        else -> {
+            label
+        }
     }
 }
 
@@ -254,6 +306,7 @@ private fun StatsDetailsContentPreview() {
             onEvent = {},
             onBack = {},
             onOpenWork = {},
+            onOpenLibrary = { _, _ -> },
         )
     }
 }

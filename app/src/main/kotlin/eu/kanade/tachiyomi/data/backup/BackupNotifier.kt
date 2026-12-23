@@ -24,6 +24,7 @@ private const val PROGRESS_CHANNEL_ID = "backup_restore_progress_channel"
 private const val COMPLETE_CHANNEL_ID = "backup_restore_complete_channel"
 private const val PROGRESS_ID = -502
 private const val COMPLETE_ID = -503
+private const val SECONDS_PER_MINUTE = 60
 private const val STOP_REQUEST = 0
 private const val SHARE_REQUEST = 1
 private const val LOG_REQUEST = 2
@@ -94,7 +95,7 @@ class BackupNotifier(
     ) {
         val elapsed = Duration.ofMillis(elapsedMillis)
         val duration =
-            application.getString(R.string.restore_duration, elapsed.toMinutes(), elapsed.toSecondsPart())
+            application.getString(R.string.restore_duration, elapsed.toMinutes(), elapsed.seconds % SECONDS_PER_MINUTE)
         val text =
             application.resources.getQuantityString(
                 R.plurals.restore_completed_message,

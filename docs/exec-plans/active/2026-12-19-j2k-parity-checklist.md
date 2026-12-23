@@ -321,12 +321,12 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
 - [x] **Clear cookies** (done)
 - [x] **Refresh tracking metadata** (done)
-- [ ] **Notification actions (share backup, stop restore, open error log), hide content, restore
-      duration/error summary** (parcial): no actions, hide-content check, or result summary
-- [ ] **Restore follow-up jobs (extension update, library update, backup reschedule)** (falta): no
-      follow-up scheduling after restore
-- [ ] **MIUI optimization-disabled warning on create/restore** (falta): warning toast absent
-- [ ] **Backup file schema row and schema page with copy** (falta): row + page absent
+- [x] **Notification actions (share backup, stop restore, open error log), hide content, restore
+      duration/error summary** (done: D-292)
+- [x] **Restore follow-up jobs (extension update, library update, backup reschedule)** (done)
+- [x] **MIUI optimization-disabled warning on create/restore** (done: D-293)
+- [ ] **Backup file schema row and schema page with copy** (parcial): the page and
+      `BackupSchemaRoute` exist; the row in Debug info is missing
 - [x] **OneUI version row** (falta): row absent
 - [x] **MIUI version row** (falta): row absent
 - [x] **Version row tap copies debug info** (falta): copy + snackbar absent

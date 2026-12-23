@@ -99,10 +99,20 @@
     <string name="backup_created">Backup created</string>
     <string name="backup_failed">Backup failed</string>
     <string name="restore_completed">Restore completed</string>
+    <string name="restore_duration">%1$02d min, %2$02d sec</string>
+    <string name="restore_stop">Stop</string>
+    <string name="restore_stopped">Canceled restore</string>
+    <string name="restore_open_log">Open log</string>
+    <string name="restore_miui_warning">Backup/restore may not function properly if MIUI Optimization is disabled.</string>
+    <string name="backup_share">Share</string>
+    <string name="navigate_up">Back</string>
+    <string name="backup_schema">Backup file schema</string>
+    <string name="backup_schema_copy">Copy schema</string>
+    <string name="backup_schema_copied">Copied to clipboard</string>
     <string name="restore_error">Failed to restore backup</string>
     <plurals name="restore_completed_message">
-        <item quantity="one">%1$d entry restored, %2$d items skipped</item>
-        <item quantity="other">%1$d entries restored, %2$d items skipped</item>
+        <item quantity="one">%1$d entry restored in %2$s, %3$d items skipped</item>
+        <item quantity="other">%1$d entries restored in %2$s, %3$d items skipped</item>
     </plurals>
     <string name="unlock_library">Unlock to access Library</string>
     <string name="unlock">Unlock</string>

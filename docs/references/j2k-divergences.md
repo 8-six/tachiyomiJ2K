@@ -92,6 +92,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
 | D-290 | feature:tracking     | Trackers are read again when their sheet opens                                               | feature     |
 | D-291 | feature:tracking     | The editor of all trackers opens from the tracking sheet                                     | feature     |
+| D-292 | app                  | A stopped restore keeps nothing                                                              | safety      |
+| D-293 | app                  | The MIUI warning shows when the file is picked                                               | feature     |
 
 ## core:extension
 
@@ -2805,7 +2807,7 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: the name uses the build's application id; restore checks missing sources and trackers
   first, then shows counted progress.
 - **Tachi**: the name always starts with `eu.kanade.tachiyomi_`; one dialog holds the warning and
-  the options, skipped items are listed afterwards, progress is indeterminate.
+  the options, and skipped items are listed afterwards.
 - **Risk**: debug backups are not labelled; less warning before a restore with missing sources.
 
 ### D-207 No database export
@@ -3207,3 +3209,24 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: one sheet for tracking, and fewer requests to services that limit them.
 - **Evidence**: `TrackingSheetRefreshTest`, `TrackingSheetContentTest`, `TrackingScreenshotTest`.
 - **Risk**: one more tap than from the details menu.
+
+### D-292 A stopped restore keeps nothing
+
+- **J2K**: Stop cancels the restore job; the batches of 100 works already saved stay, and so do the
+  settings.
+- **Tachi**: the restore is one transaction, so Stop undoes the library and the settings. The result
+  counts the restored entries beside the duration and the skipped items. Share and Open log open the
+  system chooser directly.
+- **Why**: a half restored library is hard to tell from a whole one, and Android 12 stops a receiver
+  from opening an activity for a notification.
+- **Evidence**: `AppBackupRunnerTest`, `BackupNotifierTest`, `RestoreErrorLogTest`. Not run on a
+  device.
+- **Risk**: stopping near the end discards the whole restore.
+
+### D-293 The MIUI warning shows when the file is picked
+
+- **J2K**: the toast shows on the tap of Create backup or Restore backup.
+- **Tachi**: it shows once the file is chosen, just before the backup is written or read.
+- **Why**: the check sits in the backup runner, which the settings screen does not need to know.
+- **Evidence**: `MiuiBackupWarningTest`, with fake system properties. Not run on a MIUI device.
+- **Risk**: none.

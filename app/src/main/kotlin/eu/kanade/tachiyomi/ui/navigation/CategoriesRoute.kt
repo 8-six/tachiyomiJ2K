@@ -8,4 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class CategoriesRoute(
     val kind: MediaKind = MediaKind.MANGA,
+    /** The category whose dialog opens with the screen. */
+    val editId: Long? = null,
 ) : NavKey

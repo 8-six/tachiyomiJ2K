@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: a long press or left swipe on a category header opens that category's dialog, as in J2K,
+  instead of the whole category list.
 - Novel reader: a tap on the title opens the work's details, as in J2K.
 - Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
   again, and the menu has "Reload chapter".

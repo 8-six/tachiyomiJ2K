@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: on a phone the chapter scroll handle no longer takes the taps meant for the download
+  button under it. A tap reaches the row, and only a drag scrolls, as in J2K.
 - Migration: the automatic search found nothing for a work whose destination had been opened in
   Browse, credited another author, was listed under another title as the only result, or when the
   saved sources were no longer installed. It also asked every installed source at once; it now asks

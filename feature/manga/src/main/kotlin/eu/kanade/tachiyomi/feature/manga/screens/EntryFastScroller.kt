@@ -30,13 +30,22 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
@@ -58,15 +67,18 @@ private const val AVERAGE_ROW_DP = 72f
 private const val NANOS_PER_SECOND = 1_000_000_000f
 
 /**
- * J2K's fast scroller: a handle on the list's right edge that drags to an item and shows its chapter (or volume) in a
- * bubble, as the list does while it scrolls fast.
+ * J2K's fast scroller over [content], the list: a handle on its right edge that drags to an item and shows its chapter
+ * (or volume) in a bubble, as the list does while it scrolls fast. A tap on the handle reaches the row under it, so the
+ * gesture is read here, above the list and the handle, and claims the pointer only once it drags.
  */
 @Suppress("LongMethod", "CognitiveComplexMethod", "CyclomaticComplexMethod") // Handle, detector and bubble.
 @Composable
 internal fun ChapterFastScroller(
     listState: LazyListState,
     labels: EntryScrollLabels,
+    topInset: Dp,
     modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
     val handleSizePx = with(density) { HandleSize.toPx() }
@@ -102,8 +114,9 @@ internal fun ChapterFastScroller(
         }
     }
 
+    val bounds = remember { HandleBounds() }
     val latestHeight = rememberUpdatedState(heightPx)
-    val latestScrollPosition = rememberUpdatedState(scrollPosition)
+    val latestTopInset = rememberUpdatedState(with(density) { topInset.toPx() })
 
     LaunchedEffect(key1 = listState, key2 = rowHeightPx, key3 = fastThresholdPx) {
         snapshotFlow { listState.isScrollInProgress }.collectLatest { isScrolling ->
@@ -157,118 +170,172 @@ internal fun ChapterFastScroller(
         if (dragIndex != null) listState.scrollToItem(dragIndex)
     }
 
-    Box(modifier = modifier.fillMaxSize().onSizeChanged { size -> heightPx = size.height }) {
-        if (isScrollable && labels.items.isNotEmpty() && heightPx > 0) {
-            val fraction = dragFraction.value ?: scrollPosition
-            val maxTop = (heightPx - handleSizePx).coerceAtLeast(0f)
-            val thumbTop = (fraction * maxTop).roundToInt()
-            val thumbCenter = thumbTop + handleSizePx / 2f
-            val isActive = dragFraction.value != null || isFastScrolling
-            val thumbColor =
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .onPlaced { coordinates -> bounds.scroller = coordinates }
+                .pointerInput(listState) {
+                    dragFromHandle(
+                        bounds = bounds,
+                        onDrag = { y ->
+                            val maxTopPx = (latestHeight.value - handleSizePx).coerceAtLeast(0f)
+                            val top = y - latestTopInset.value - handleSizePx / 2f
+
+                            dragFraction.value =
+                                if (maxTopPx >
+                                    0f
+                                ) {
+                                    (top / maxTopPx).coerceIn(minimumValue = 0f, maximumValue = 1f)
+                                } else {
+                                    0f
+                                }
+                        },
+                        onDragEnd = { dragFraction.value = null },
+                    )
+                },
+    ) {
+        content()
+
+        val track = Modifier.matchParentSize().padding(top = topInset)
+
+        Box(modifier = track.onSizeChanged { size -> heightPx = size.height }) {
+            if (isScrollable && labels.items.isNotEmpty() && heightPx > 0) {
+                val fraction = dragFraction.value ?: scrollPosition
+                val maxTop = (heightPx - handleSizePx).coerceAtLeast(0f)
+                val thumbTop = (fraction * maxTop).roundToInt()
+                val thumbCenter = thumbTop + handleSizePx / 2f
+                val isActive = dragFraction.value != null || isFastScrolling
+                val thumbColor =
+                    if (isActive) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                    }
+
                 if (isActive) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterEnd)
+                                .padding(end = 5.dp)
+                                .width(4.dp)
+                                .fillMaxHeight()
+                                .background(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(percent = 50),
+                                ),
+                    )
                 }
 
-            if (isActive) {
+                if (isBubbleShown) {
+                    val bubbleY =
+                        (thumbCenter - bubbleHeightPx / 2f)
+                            .coerceIn(
+                                minimumValue = 0f,
+                                maximumValue = (heightPx - bubbleHeightPx).toFloat().coerceAtLeast(0f),
+                            )
+
+                    ScrollBubble(
+                        bubble = bubble,
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .offset { IntOffset(x = 0, y = bubbleY.roundToInt()) }
+                                .padding(end = 56.dp)
+                                .onSizeChanged { size -> bubbleHeightPx = size.height }
+                                .testTag(ENTRY_SCROLL_BUBBLE_TAG),
+                    )
+                }
+
                 Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 5.dp)
-                            .width(4.dp)
-                            .fillMaxHeight()
-                            .background(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(percent = 50),
-                            ),
-                )
-            }
-
-            if (isBubbleShown) {
-                val bubbleY =
-                    (thumbCenter - bubbleHeightPx / 2f)
-                        .coerceIn(
-                            minimumValue = 0f,
-                            maximumValue = (heightPx - bubbleHeightPx).toFloat().coerceAtLeast(0f),
-                        )
-
-                ScrollBubble(
-                    bubble = bubble,
                     modifier =
                         Modifier
                             .align(Alignment.TopEnd)
-                            .offset { IntOffset(x = 0, y = bubbleY.roundToInt()) }
-                            .padding(end = 56.dp)
-                            .onSizeChanged { size -> bubbleHeightPx = size.height }
-                            .testTag(ENTRY_SCROLL_BUBBLE_TAG),
-                )
-            }
-
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset { IntOffset(x = 0, y = thumbTop) }
-                        .size(HandleSize)
-                        .testTag(ENTRY_FAST_SCROLLER_TAG)
-                        .semantics { contentDescription = barLabel }
-                        .pointerInput(listState) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                val half = size.height / 2f
-                                val maxTopPx = (latestHeight.value - handleSizePx).coerceAtLeast(0f)
-                                val startFraction = dragFraction.value ?: latestScrollPosition.value
-                                val startCenter = maxTopPx * startFraction + half
-                                val centerForDown = startCenter + (down.position.y - half)
-
-                                fun fractionFor(center: Float): Float =
-                                    if (maxTopPx > 0f) {
-                                        ((center - half) / maxTopPx)
-                                            .coerceIn(minimumValue = 0f, maximumValue = 1f)
-                                    } else {
-                                        0f
-                                    }
-
-                                dragFraction.value = fractionFor(centerForDown)
-                                down.consume()
-
-                                try {
-                                    var isPressed = true
-
-                                    while (isPressed) {
-                                        val event = awaitPointerEvent()
-                                        val change = event.changes.firstOrNull { pointer -> pointer.id == down.id }
-
-                                        if (change == null || !change.pressed) {
-                                            change?.consume()
-                                            isPressed = false
-                                        } else {
-                                            val center = maxTopPx * (dragFraction.value ?: 0f) + half
-                                            val finger = center + (change.position.y - half)
-
-                                            dragFraction.value = fractionFor(finger)
-                                            change.consume()
-                                        }
-                                    }
-                                } finally {
-                                    dragFraction.value = null
-                                }
-                            }
-                        },
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 4.dp, top = 4.dp, bottom = 4.dp)
-                            .width(5.dp)
-                            .fillMaxHeight()
-                            .background(color = thumbColor, shape = RoundedCornerShape(percent = 50)),
-                )
+                            .offset { IntOffset(x = 0, y = thumbTop) }
+                            .size(HandleSize)
+                            .testTag(ENTRY_FAST_SCROLLER_TAG)
+                            .semantics { contentDescription = barLabel }
+                            .onPlaced { coordinates -> bounds.handle = coordinates },
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterEnd)
+                                .padding(end = 4.dp, top = 4.dp, bottom = 4.dp)
+                                .width(5.dp)
+                                .fillMaxHeight()
+                                .background(color = thumbColor, shape = RoundedCornerShape(percent = 50)),
+                    )
+                }
             }
         }
+    }
+}
+
+/** Where the scroller and its handle were last placed, to find a touch that starts on the handle. */
+private class HandleBounds {
+    var scroller: LayoutCoordinates? = null
+    var handle: LayoutCoordinates? = null
+
+    operator fun contains(position: Offset): Boolean {
+        val parent = scroller?.takeIf { coordinates -> coordinates.isAttached }
+        val child = handle?.takeIf { coordinates -> coordinates.isAttached }
+
+        return parent != null && child != null && parent.localBoundingBoxOf(child).contains(position)
+    }
+}
+
+// Read in the initial pass and nothing consumed before the slop: a tap stays with the row, a drag cancels its click.
+private suspend fun PointerInputScope.dragFromHandle(
+    bounds: HandleBounds,
+    onDrag: (y: Float) -> Unit,
+    onDragEnd: () -> Unit,
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val start = if (down.position in bounds) awaitVerticalDrag(down) else null
+
+        if (start != null) followDrag(start = start, onDrag = onDrag, onDragEnd = onDragEnd)
+    }
+}
+
+private suspend fun AwaitPointerEventScope.awaitChange(id: PointerId): PointerInputChange? =
+    awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { pointer -> pointer.id == id }
+
+private suspend fun AwaitPointerEventScope.awaitVerticalDrag(down: PointerInputChange): PointerInputChange? {
+    var change = awaitChange(down.id)
+
+    while (change != null && change.pressed &&
+        (change.position - down.position).getDistance() <= viewConfiguration.touchSlop
+    ) {
+        change = awaitChange(down.id)
+    }
+
+    return change?.takeIf { pointer ->
+        val moved = pointer.position - down.position
+
+        pointer.pressed && abs(moved.y) > abs(moved.x)
+    }
+}
+
+private suspend fun AwaitPointerEventScope.followDrag(
+    start: PointerInputChange,
+    onDrag: (y: Float) -> Unit,
+    onDragEnd: () -> Unit,
+) {
+    var change: PointerInputChange? = start
+
+    try {
+        while (change != null && change.pressed) {
+            change.consume()
+            onDrag(change.position.y)
+            change = awaitChange(start.id)
+        }
+
+        change?.consume()
+    } finally {
+        onDragEnd()
     }
 }
 

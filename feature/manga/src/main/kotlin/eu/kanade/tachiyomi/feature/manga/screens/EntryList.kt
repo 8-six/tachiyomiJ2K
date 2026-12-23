@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -60,7 +59,7 @@ internal fun ChapterList(
             EntryScrollLabels(scrollBubbles(chapters, mode, leadingItems))
         }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    ChapterFastScroller(listState = listState, labels = bubbles, topInset = barHeight, modifier = modifier) {
         // The last rows scroll clear of the floating read button.
         LazyColumn(
             state = listState,
@@ -79,12 +78,6 @@ internal fun ChapterList(
 
             chapterRows(state = state, actions = actions, chapters = chapters)
         }
-
-        ChapterFastScroller(
-            listState = listState,
-            labels = bubbles,
-            modifier = Modifier.matchParentSize().padding(top = barHeight),
-        )
     }
 }
 

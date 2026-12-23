@@ -374,7 +374,7 @@ private fun EntryScaffold(
                         }
 
                         EntryBarMode.SELECTION -> {
-                            SelectionModeBar(state = state, actions = actions)
+                            SelectionModeBar(state = state, actions = actions, isScrolled = isScrolled)
                         }
 
                         EntryBarMode.DEFAULT -> {
@@ -403,6 +403,7 @@ private enum class EntryBarMode { DEFAULT, SEARCH, SELECTION }
 private fun SelectionModeBar(
     state: EntryUiState,
     actions: EntryActions,
+    isScrolled: Boolean,
 ) {
     val picked = state.selection.paths.singleOrNull()
     val chapter = picked?.let { path -> state.chapters.firstOrNull { row -> row.path == path } }
@@ -414,6 +415,7 @@ private fun SelectionModeBar(
                 if (state.selection.paths.isEmpty()) R.string.entry_range_start else R.string.entry_range_end
             },
         onEvent = actions.onSelectionEvent,
+        isScrolled = isScrolled,
         onExportEpub = { actions.onWorkEvent(EntryEpubEvent.Opened) }.takeIf { state.isSelectionEpubExportable },
         chapterMenu =
             chapter?.takeIf { state.selection.rangeAction == null }?.let { row ->

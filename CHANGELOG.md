@@ -1040,6 +1040,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Novel reader: scrolling no longer redraws the whole reader at every line.
+- Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
+  under the selection bar.
 - Details: a work opened from a source could show "0 chapters" for a long while. The chapters are
   now asked for first and shown as they arrive, the page says it is loading until then, and
   suggestions are searched afterwards.

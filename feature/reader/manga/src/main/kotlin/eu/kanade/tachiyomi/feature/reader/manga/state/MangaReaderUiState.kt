@@ -203,6 +203,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         is MangaReaderEvent.VisiblePagesChanged,
         is MangaReaderEvent.PagePrefetchRequested,
         is MangaReaderEvent.Tapped,
+        MangaReaderEvent.EntryClicked,
         MangaReaderEvent.PauseRequested,
         MangaReaderEvent.PreviousChapterRequested,
         MangaReaderEvent.NextChapterRequested,

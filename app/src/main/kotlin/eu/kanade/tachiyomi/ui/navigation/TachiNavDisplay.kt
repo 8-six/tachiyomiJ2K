@@ -379,6 +379,7 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
+            onOpenEntry = { backStack.openEntryFromReader(key) },
         )
     }
 

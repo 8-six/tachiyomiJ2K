@@ -200,6 +200,7 @@ class MangaReaderViewModel(
             MangaReaderEvent.AutomationToggled,
             MangaReaderEvent.AutomationStopped,
             MangaReaderEvent.TapZonesDismissed,
+            MangaReaderEvent.EntryClicked,
             -> {}
         }
     }

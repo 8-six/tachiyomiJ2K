@@ -285,6 +285,16 @@ class MangaReaderContentTest {
     }
 
     @Test
+    fun aTapOnTheTitleAsksForTheDetails() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(loaded.copy(isMenuVisible = true), onEvent = { events += it })
+        composeRule.onNodeWithText(loaded.title).performClick()
+
+        assertTrue(MangaReaderEvent.EntryClicked in events)
+    }
+
+    @Test
     fun theTransitionPageMarksAChapterAheadThatIsNotDownloaded() {
         show(transition.copy(nextTransition = transition.nextTransition?.copy(isTargetDownloaded = false)))
 

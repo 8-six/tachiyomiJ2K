@@ -53,6 +53,11 @@ fun MainContent(
             )
 
         val isRailExpandable = maxWidth >= RailExpandMinWidth
+        val onRecentsSelect = {
+            onDestinationSelect(
+                state.resolveRecents(destination = MainDestination.RECENTS_GROUPED, current = destination),
+            )
+        }
 
         if (isSideNavigation && destination != null) {
             Row(modifier = Modifier.fillMaxSize()) {
@@ -61,6 +66,7 @@ fun MainContent(
                     state = state,
                     onEvent = onEvent,
                     onDestinationSelect = onDestinationSelect,
+                    onRecentsSelect = onRecentsSelect,
                     canExpand = isRailExpandable,
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -72,7 +78,9 @@ fun MainContent(
                 state = state,
                 destination = destination,
                 onEvent = onEvent,
-                onDestinationSelect = onDestinationSelect,
+                onDestinationSelect = { selected ->
+                    onDestinationSelect(state.resolveRecents(destination = selected, current = destination))
+                },
                 content = movableContent,
             )
         } else {

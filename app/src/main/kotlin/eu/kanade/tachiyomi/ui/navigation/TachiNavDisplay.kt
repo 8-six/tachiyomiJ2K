@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.backDecision
 import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
+import eu.kanade.tachiyomi.ui.main.resolveRecents
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
@@ -88,7 +89,8 @@ fun TachiNavDisplay(
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
     val reselectEvents = rememberReselectEvents()
-    val handleDestinationSelect = destinationSelectHandler(backStack, currentDestination, reselectEvents)
+    val handleDestinationSelect =
+        destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
     val handleBack: () -> Unit = {
         navigateBack(
@@ -98,7 +100,9 @@ fun TachiNavDisplay(
         )
     }
 
-    DestinationRequestsEffect(requests = destinationRequests) { request -> backStack.open(request, currentDestination) }
+    DestinationRequestsEffect(requests = destinationRequests) { request ->
+        backStack.open(latestState.resolveRecents(request, currentDestination), currentDestination)
+    }
 
     BackHandler(enabled = backStack.size == 1, onBack = handleBack)
 

@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.ui.main.MainDestination
+import eu.kanade.tachiyomi.ui.main.MainEvent
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 
@@ -19,9 +20,14 @@ internal fun destinationSelectHandler(
     backStack: NavBackStack<NavKey>,
     currentDestination: MainDestination?,
     reselectEvents: MutableSharedFlow<Unit>,
+    onEvent: (MainEvent) -> Unit,
 ): (MainDestination) -> Unit =
     { destination ->
-        if (destination == currentDestination) reselectEvents.tryEmit(Unit)
+        if (destination == currentDestination) {
+            reselectEvents.tryEmit(Unit)
+        } else if (destination.isRecents) {
+            onEvent(MainEvent.RecentsViewPicked(destination))
+        }
 
         selectDestination(backStack = backStack, currentDestination = currentDestination, destination = destination)
     }

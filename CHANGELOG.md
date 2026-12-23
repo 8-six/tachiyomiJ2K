@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Recents opens on the view picked last (`recents_view_type`), as in J2K. A view opened by a
+  shortcut is not kept, and back returns from it to the picked one.
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only
   in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and
   keep that choice, turning it off forgets the tracker, the filters in use come first, and the open
@@ -49,6 +51,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The narrow side rail has one Recents item, as in J2K, so Browse and Settings show without
+  scrolling on a phone in landscape. The expanded rail still lists every view.
 - Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names
   its series. The series actions moved into the chapter menu, and "Move to top" and "Move to bottom"
   act inside the source.

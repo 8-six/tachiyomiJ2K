@@ -7,6 +7,8 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 @Immutable
 data class MainUiState(
     val startingTab: Int = 0,
+    /** The Recents view picked last, which the single Recents item opens. */
+    val recentsView: MainDestination = MainDestination.RECENTS_GROUPED,
     val isBackToStart: Boolean = true,
     val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isNovelAvailable: Boolean? = null,
@@ -25,13 +27,32 @@ data class MainUiState(
 }
 
 val MainUiState.startDestination: MainDestination
-    get() = startDestinationFor(startingTab)
+    get() = resolveRecents(destination = startDestinationFor(startingTab), current = null)
+
+/** Recents asked for as a whole: the view on screen, else the one picked last. Other destinations stay as they are. */
+fun MainUiState.resolveRecents(
+    destination: MainDestination,
+    current: MainDestination?,
+): MainDestination =
+    if (destination == MainDestination.RECENTS_GROUPED) {
+        current?.takeIf { shown -> shown.isRecents } ?: recentsView
+    } else {
+        destination
+    }
+
+fun MainUiState.resolveRecents(
+    request: MainRequest,
+    current: MainDestination?,
+): MainRequest = request.copy(destination = resolveRecents(destination = request.destination, current = current))
 
 fun MainUiState.backDecision(current: MainDestination): MainBackDecision =
-    if (isBackToStart && current != startDestination) {
-        MainBackDecision.GoTo(startDestination)
-    } else {
-        MainBackDecision.Exit
+    when {
+        // As in J2K, a view opened over the picked one goes back to it first.
+        current.isRecents && current != recentsView -> MainBackDecision.GoTo(recentsView)
+
+        isBackToStart && current != startDestination -> MainBackDecision.GoTo(startDestination)
+
+        else -> MainBackDecision.Exit
     }
 
 fun novelsTabVisible(
@@ -74,6 +95,10 @@ private fun MainUiState.reduceNavigation(event: MainEvent.Navigation): MainUiSta
 
 private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiState =
     when (event) {
+        is MainEvent.RecentsViewPicked -> {
+            copy(recentsView = event.destination)
+        }
+
         is MainEvent.StartingTabChanged -> {
             copy(startingTab = event.value)
         }

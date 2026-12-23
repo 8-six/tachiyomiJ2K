@@ -123,6 +123,16 @@ class MainNavigationTest {
     }
 
     @Test
+    fun `back leaves a recents view opened over the picked one for the picked one`() {
+        val state = MainUiState(startingTab = -2, isBackToStart = false, recentsView = MainDestination.HISTORY)
+
+        assertEquals(MainBackDecision.GoTo(MainDestination.HISTORY), state.backDecision(MainDestination.UPDATES))
+        assertEquals(MainBackDecision.GoTo(MainDestination.HISTORY), state.backDecision(MainDestination.UPCOMING))
+        assertEquals(MainBackDecision.Exit, state.backDecision(MainDestination.HISTORY))
+        assertEquals(MainDestination.HISTORY, state.startDestination)
+    }
+
+    @Test
     fun `back returns to the starting destination only when enabled and away from it`() {
         val state =
             MainUiState(

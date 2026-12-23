@@ -66,15 +66,13 @@ private val RailLabelMinFontSize = 10.sp
 private val RailLabelMaxFontSize = 14.sp
 private val RailCollapsedLabelMinSize = 6.dp
 private val RailCollapsedLabelMaxSize = 12.dp
-private val RailDestinationsAfterRecentsHeader =
+private val RailRecentsViews =
     listOf(
         MainDestination.RECENTS_GROUPED,
         MainDestination.RECENTS_ALL,
         MainDestination.HISTORY,
         MainDestination.UPDATES,
         MainDestination.UPCOMING,
-        MainDestination.BROWSE,
-        MainDestination.SETTINGS,
     )
 
 fun sideNavItemTag(destination: MainDestination): String = "side_nav_${destination.name.lowercase()}"
@@ -86,6 +84,7 @@ internal fun MainSideRail(
     state: MainUiState,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsSelect: () -> Unit,
     modifier: Modifier = Modifier,
     canExpand: Boolean = true,
 ) {
@@ -127,6 +126,7 @@ internal fun MainSideRail(
                         isLabelShown = state.navLabels != NAV_LABELS_NEVER,
                         isExpanded = isExpanded,
                         onDestinationSelect = onDestinationSelect,
+                        onRecentsSelect = onRecentsSelect,
                     )
                 }
             }
@@ -166,6 +166,7 @@ private fun SideRailToggle(
 // J2K's `ui_nav_labels` value for no labels; the narrow rail shows the selected label for the other two.
 private const val NAV_LABELS_NEVER = 2
 
+@Suppress("LongParameterList") // The destination, what the rail shows and its two callbacks.
 @Composable
 private fun RailItems(
     destination: MainDestination,
@@ -173,6 +174,7 @@ private fun RailItems(
     isLabelShown: Boolean,
     isExpanded: Boolean,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsSelect: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -196,9 +198,28 @@ private fun RailItems(
             )
         }
 
-        RailRecentsHeader(isExpanded = isExpanded)
+        // As in J2K, the narrow rail has one Recents item and the expanded one lists its views.
+        if (isExpanded) {
+            RailRecentsHeader()
 
-        RailDestinationsAfterRecentsHeader.forEach { item ->
+            RailRecentsViews.forEach { view ->
+                RailExpandedItem(
+                    destination = view,
+                    isSelected = destination == view,
+                    label = stringResource(view.railLabelRes),
+                    onClick = { onDestinationSelect(view) },
+                )
+            }
+        } else {
+            RailCollapsedItem(
+                destination = MainDestination.RECENTS_GROUPED,
+                isSelected = destination.isRecents,
+                isLabelShown = isLabelShown,
+                onClick = onRecentsSelect,
+            )
+        }
+
+        listOf(MainDestination.BROWSE, MainDestination.SETTINGS).forEach { item ->
             RailDestinationItem(
                 destination = item,
                 selectedDestination = destination,
@@ -211,28 +232,19 @@ private fun RailItems(
 }
 
 @Composable
-private fun RailRecentsHeader(isExpanded: Boolean) {
+private fun RailRecentsHeader() {
     val spacing = LocalTachiSpacing.current
-    val edge = if (isExpanded) spacing.medium else spacing.extraSmall
 
     Text(
         text = stringResource(R.string.recents),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = if (isExpanded) TextAlign.Start else TextAlign.Center,
-        // In the narrow rail the word shrinks to fit one line instead of breaking letter by letter.
-        maxLines = if (isExpanded) 2 else 1,
+        maxLines = 2,
         overflow = TextOverflow.Clip,
-        autoSize =
-            if (isExpanded) {
-                null
-            } else {
-                railCollapsedAutoSize()
-            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = edge, vertical = spacing.extraSmall)
+                .padding(horizontal = spacing.medium, vertical = spacing.extraSmall)
                 .testTag(SIDE_RAIL_RECENTS_HEADER_TAG)
                 .semantics { heading() },
     )
@@ -312,7 +324,6 @@ private fun RailCollapsedItem(
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
-    val label = stringResource(destination.railLabelRes)
 
     Column(
         modifier =
@@ -324,6 +335,9 @@ private fun RailCollapsedItem(
                 .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // The one Recents item stands for every view, so it is not named after the Grouped one.
+        val label = stringResource(if (destination.isRecents) R.string.recents else destination.railLabelRes)
+
         RailIndicator(
             destination = destination,
             isSelected = isSelected,

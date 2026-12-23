@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: a series opened for the first time reads as a webtoon or left to right when its
+  tags or source say so, as in J2K, not always in the default mode.
 - Browse: the tab shows how many installed extensions and plugins have an update, as in J2K.
 - Details: a chapter's page opens in the app's WebView, as in J2K, not in another browser.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and

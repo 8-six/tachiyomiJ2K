@@ -3,8 +3,8 @@ package eu.kanade.tachiyomi.domain.library
 import java.util.Locale
 
 object SeriesTypeClassifier {
-    private const val WEBTOON = "webtoon"
-    private const val MANHUA = "manhua"
+    internal const val WEBTOON = "webtoon"
+    internal const val MANHUA = "manhua"
     private const val MANHWA = "manhwa"
 
     private val COMIC_SOURCE_NAMES =
@@ -78,24 +78,24 @@ object SeriesTypeClassifier {
             SeriesType.WEBTOON -> "Webtoon"
         }
 
-    private fun isMangaTag(tag: String): Boolean = tag in listOf("manga", "манга", "jp") || tag.startsWith("japanese")
+    internal fun isMangaTag(tag: String): Boolean = tag in listOf("manga", "манга", "jp") || tag.startsWith("japanese")
 
-    private fun isManhuaTag(tag: String): Boolean =
+    internal fun isManhuaTag(tag: String): Boolean =
         tag in listOf(MANHUA, "маньхуа", "cn", "hk", "zh-hans", "zh-hant") || tag.startsWith("chinese")
 
-    private fun isManhwaTag(tag: String): Boolean =
+    internal fun isManhwaTag(tag: String): Boolean =
         tag in listOf("long strip", MANHWA, "манхва", "kr") || tag.startsWith("korean")
 
-    private fun isComicTag(tag: String): Boolean =
+    internal fun isComicTag(tag: String): Boolean =
         tag in listOf("comic", "комикс", "en", "gb") || tag.startsWith("english")
 
     private fun isWebtoonTag(tag: String): Boolean = tag.startsWith(WEBTOON)
 
-    private fun isWebtoonSource(sourceName: String): Boolean =
+    internal fun isWebtoonSource(sourceName: String): Boolean =
         sourceName.contains(WEBTOON, ignoreCase = true) ||
             sourceName.contains(MANHWA, ignoreCase = true) ||
             sourceName.contains("toonily", ignoreCase = true)
 
-    private fun isComicSource(sourceName: String): Boolean =
+    internal fun isComicSource(sourceName: String): Boolean =
         COMIC_SOURCE_NAMES.any { name -> sourceName.contains(name, ignoreCase = true) }
 }

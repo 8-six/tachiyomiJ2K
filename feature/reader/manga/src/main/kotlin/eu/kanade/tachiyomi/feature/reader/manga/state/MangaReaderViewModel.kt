@@ -324,7 +324,19 @@ class MangaReaderViewModel(
             val settings = withContext(services.ioDispatcher) { MangaReaderSettings.read(services.preferences) }
             val entry = services.library.getWork(key)
             val metadata = services.library.getWorkMetadata(key)
-            val flags = metadata?.viewerFlags ?: 0
+            val stored = metadata?.viewerFlags ?: 0
+            val flags =
+                openingViewerFlags(
+                    stored = stored,
+                    chapters = entry?.chapters.orEmpty(),
+                    genres = metadata?.genres.orEmpty(),
+                    sourceName = services.sourceNames.sourceName(key.sourceId),
+                    defaultMode = settings.defaultReadingMode,
+                )
+
+            if (entry != null && flags != stored) {
+                services.editing.chapterSettings.setViewerFlags(key = key, flags = flags)
+            }
 
             onEvent(MangaReaderEvent.SettingsLoaded(settings = settings, viewerFlags = flags))
 

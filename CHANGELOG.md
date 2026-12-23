@@ -1243,7 +1243,7 @@ All notable changes to Tachi are recorded here. The format follows
 - The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside
   the filter drawer.
 - Opening a work shows its screen sooner: the header, a few chapter rows and then the rest appear
-  over three frames.
+  over three frames, and the cover backdrop no longer blurs the full image.
 - A manga page that is being opened no longer waits for the pages preloaded after it.
 - A tap at the side of a zoomed manga page pans across it before it turns the page, as J2K's
   navigate to pan setting does.

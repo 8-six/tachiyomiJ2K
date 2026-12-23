@@ -126,7 +126,11 @@ private fun Backdrop(
     val alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) BACKDROP_ALPHA else BACKDROP_ALPHA_SHARP
 
     Box(modifier = modifier) {
-        EntryCoverArt(model = model, modifier = Modifier.matchParentSize().blur(blur).alpha(alpha))
+        EntryCoverArt(
+            model = model,
+            modifier = Modifier.matchParentSize().blur(blur).alpha(alpha),
+            isBackdrop = true,
+        )
         Box(
             modifier =
                 Modifier

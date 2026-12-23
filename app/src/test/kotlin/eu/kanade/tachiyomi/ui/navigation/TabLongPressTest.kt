@@ -34,6 +34,21 @@ class TabLongPressTest {
         assertEquals(1, updates)
     }
 
+    @Test
+    fun `a tap opens the sheet only of the tab already shown`() {
+        val selected = mutableListOf<MainDestination>()
+        val opened = mutableListOf<MainDestination>()
+        val tap = { current: MainDestination -> tabTapHandler(current, { selected += it }, { opened += it }) }
+
+        tap(MainDestination.HISTORY)(MainDestination.HISTORY)
+        tap(MainDestination.BROWSE)(MainDestination.BROWSE)
+        tap(MainDestination.LIBRARY)(MainDestination.LIBRARY)
+        tap(MainDestination.LIBRARY)(MainDestination.BROWSE)
+
+        assertEquals(listOf(MainDestination.HISTORY, MainDestination.BROWSE), opened)
+        assertEquals(listOf(MainDestination.LIBRARY, MainDestination.BROWSE), selected)
+    }
+
     private fun press(
         tab: MainDestination,
         current: MainDestination,

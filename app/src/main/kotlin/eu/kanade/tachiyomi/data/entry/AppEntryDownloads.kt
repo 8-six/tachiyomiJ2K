@@ -4,6 +4,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateDownloads
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
@@ -25,7 +26,15 @@ import kotlinx.coroutines.flow.map
 @ContributesBinding(AppScope::class)
 class AppEntryDownloads(
     private val downloads: RecentsDownloads,
+    private val removed: LibraryUpdateDownloads,
 ) : EntryDownloads {
+    override suspend fun deleteRemoved(
+        key: WorkKey,
+        chapterPaths: List<String>,
+    ) {
+        removed.deleteRemovedChapters(mapOf(key to chapterPaths))
+    }
+
     override fun states(
         key: WorkKey,
         chapterPaths: Set<String>,

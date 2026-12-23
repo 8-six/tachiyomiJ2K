@@ -314,4 +314,17 @@
     <string name="entry_cover_frame_zoom_out">Reduzir</string>
     <string name="entry_cover_frame_whole">Usar como está</string>
     <string name="entry_cover_frame_crop">Recortar</string>
+    <string name="entry_removed_title">Capítulos removidos</string>
+    <string name="entry_removed_remember">Lembrar esta escolha</string>
+    <string name="entry_removed_keep">Manter</string>
+    <plurals name="entry_removed_more">
+        <item quantity="one">e mais %d</item>
+        <item quantity="many">e mais %d</item>
+        <item quantity="other">e mais %d</item>
+    </plurals>
+    <plurals name="entry_removed_downloads">
+        <item quantity="one">%1$d capítulo baixado não está mais na fonte: %2$s. Excluir o download?</item>
+        <item quantity="many">%1$d capítulos baixados não estão mais na fonte: %2$s. Excluir os downloads?</item>
+        <item quantity="other">%1$d capítulos baixados não estão mais na fonte: %2$s. Excluir os downloads?</item>
+    </plurals>
 </resources>

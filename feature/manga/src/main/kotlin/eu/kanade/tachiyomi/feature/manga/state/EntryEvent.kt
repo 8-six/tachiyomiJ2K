@@ -31,6 +31,11 @@ sealed interface EntryEvent {
         val link: EntryLink,
     ) : EntryEvent
 
+    /** A refresh removed downloaded chapters; null closes the question. */
+    data class RemovedDownloadsAsked(
+        val removed: RemovedDownloads?,
+    ) : EntryEvent
+
     data class MessageRaised(
         val message: EntryMessage,
     ) : EntryEvent

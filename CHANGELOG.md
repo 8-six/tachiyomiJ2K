@@ -56,6 +56,13 @@ All notable changes to Tachi are recorded here. The format follows
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Manga reader: a series opened for the first time reads as a webtoon or left to right when its tags
   or source say so, as in J2K, not always in the default mode.
+- Navigation: tapping the Recents or Browse tab already shown opens the download queue or the
+  extensions, as in J2K.
+- Details: after a refresh drops downloaded chapters, the downloads are deleted, kept or asked
+  about, as the setting says and as in J2K. They were left on disk without a word.
+- Manga reader: a series opened for the first time reads as a webtoon or left to right when its tags
+  or source say so, as in J2K, not always in the default mode.
+- Browse: the tab shows how many installed extensions and plugins have an update, as in J2K.
 - Details: a chapter's page opens in the app's WebView, as in J2K, not in another browser.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
   "View history", as in J2K.

@@ -19,4 +19,10 @@ interface EntryDownloads {
         chapterPaths: List<String>,
         action: EntryDownloadAction,
     )
+
+    /** Deletes the files of [chapterPaths], which the source no longer lists and the library no longer stores. */
+    suspend fun deleteRemoved(
+        key: WorkKey,
+        chapterPaths: List<String>,
+    )
 }

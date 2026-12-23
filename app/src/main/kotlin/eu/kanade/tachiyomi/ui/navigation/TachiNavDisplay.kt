@@ -106,7 +106,7 @@ fun TachiNavDisplay(
         state = state,
         destination = currentDestination,
         onEvent = onEvent,
-        onDestinationSelect = handleDestinationSelect,
+        onDestinationSelect = tabTapHandler(currentDestination, handleDestinationSelect, handleTabLongPress),
         modifier = modifier,
         onTabLongPress = handleTabLongPress,
     ) {

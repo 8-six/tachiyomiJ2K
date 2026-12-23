@@ -37,6 +37,9 @@ All notable changes to Tachi are recorded here. The format follows
 - WebView: "Open in app" is back, for a page an installed extension can open.
 - The extension update notification opens the extensions again and has J2K's "Update all".
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
+- Manga reader: a series opened for the first time reads as a webtoon or left to right when its
+  tags or source say so, as in J2K, not always in the default mode.
+- Details: a chapter's page opens in the app's WebView, as in J2K, not in another browser.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
   "View history", as in J2K.
 - Navigation: a long press on Recents opens the download queue, on Browse the extensions, and on

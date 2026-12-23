@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 /**
- * An address the screen shares or opens once, then reports with [EntryWorkEvent.LinkHandled]. The work's own page
- * opens in the app's WebView when [isWebView], as J2K's WebView button does; a chapter's opens in the browser.
+ * An address the screen shares or opens once, then reports with [EntryWorkEvent.LinkHandled]. A page of the work or
+ * of a chapter opens in the app's WebView when [isWebView], as J2K does.
  */
 data class EntryLink(
     val url: String,

@@ -29,6 +29,7 @@ internal fun TestScope.readerServices(
     downloads: ReaderDownloads = RecordingReaderDownloads(),
     luts: ReaderLutFiles = FakeReaderLutFiles(),
     pageExport: ReaderPageExport = RecordingPageExport(),
+    sourceNames: ReaderSourceNames = ReaderSourceNames { null },
 ): MangaReaderServices =
     MangaReaderServices(
         library = library,
@@ -41,6 +42,7 @@ internal fun TestScope.readerServices(
         downloads = downloads,
         luts = luts,
         pageExport = pageExport,
+        sourceNames = sourceNames,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 

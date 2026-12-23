@@ -100,6 +100,21 @@ class MangaReaderViewerSessionTest {
         }
 
     @Test
+    fun `a series from a long strip source opens as a webtoon and keeps that mode`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            val viewModel = fixture.open("/c1", sourceName = "Toonily")
+
+            assertEquals(ReadingMode.WEBTOON, viewModel.state.value.readingMode)
+            assertEquals(
+                ReadingMode.WEBTOON.flagValue.toLong(),
+                fixture.database.libraryQueries
+                    .workByKey(7L, "/work")
+                    .executeAsOne()
+                    .viewer_flags,
+            )
+        }
+
+    @Test
     fun `colour settings open from J2K's keys and each change is stored`() =
         session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
             fixture.store.put("pref_custom_brightness_key", true)
@@ -384,6 +399,7 @@ class MangaReaderViewerSessionTest {
             exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
             downloads: ReaderDownloads = RecordingReaderDownloads(),
             luts: ReaderLutFiles = FakeReaderLutFiles(),
+            sourceName: String? = null,
         ): MangaReaderViewModel {
             val services =
                 scope.readerServices(
@@ -394,6 +410,7 @@ class MangaReaderViewerSessionTest {
                     exitProgress = exitProgress,
                     downloads = downloads,
                     luts = luts,
+                    sourceNames = ReaderSourceNames { sourceName },
                 )
             val viewModel = MangaReaderViewModel(key = key, startChapterPath = chapterPath, services = services)
 

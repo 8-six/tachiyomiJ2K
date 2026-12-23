@@ -94,7 +94,7 @@ fun LibraryScreen(
     onEntryClick: (WorkKey) -> Unit,
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onEditCategories: (MediaKind) -> Unit = {},
+    onEditCategories: (kind: MediaKind, categoryId: Long?) -> Unit = { _, _ -> },
     onLibrarySettings: () -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
@@ -119,7 +119,7 @@ fun LibraryScreen(
         onEvent =
             libraryNavigation(
                 viewModel = viewModel,
-                onEditCategories = { onEditCategories(state.selectedKind) },
+                onEditCategories = { id -> onEditCategories(state.selectedKind, id) },
                 onLibrarySettings = onLibrarySettings,
                 onMigrate = onMigrate,
                 onStartReading = onStartReading,
@@ -411,7 +411,7 @@ private fun rememberLibrarySearchField(
 // The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.
 internal fun libraryNavigation(
     viewModel: LibraryViewModel,
-    onEditCategories: () -> Unit,
+    onEditCategories: (categoryId: Long?) -> Unit,
     onLibrarySettings: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     onStartReading: (WorkKey) -> Unit,
@@ -420,7 +420,11 @@ internal fun libraryNavigation(
         if (event is LibraryEvent.NavigationEvent) {
             when (event) {
                 LibraryEvent.EditCategoriesClicked -> {
-                    onEditCategories()
+                    onEditCategories(null)
+                }
+
+                is LibraryEvent.EditCategoryClicked -> {
+                    onEditCategories(event.categoryId)
                 }
 
                 LibraryEvent.LibrarySettingsClicked -> {

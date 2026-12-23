@@ -10,7 +10,10 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.tachiyomi.core.ui.cover.CoverImageLoader
+import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
 import eu.kanade.tachiyomi.di.AppGraph
+
+private const val CRASH_PROCESS_SUFFIX = ":error_handler"
 
 class App :
     Application(),
@@ -24,6 +27,12 @@ class App :
 
     override fun onCreate() {
         super.onCreate()
+
+        // The crash screen runs in its own process, which starts none of the app's jobs and hands its own crash to
+        // the system, so it cannot relaunch itself in a loop.
+        if (getProcessName().endsWith(CRASH_PROCESS_SUFFIX)) return
+
+        GlobalExceptionHandler.install(this)
 
         graph.extensionStartup.start()
         graph.downloadCoordinator.start()

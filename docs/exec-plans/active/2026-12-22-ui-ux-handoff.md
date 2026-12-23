@@ -3,7 +3,7 @@ id: 2026-12-22-ui-ux-handoff
 type: plan
 status: active
 scope: repo
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Handoff: rodada de UI/UX após o teste do owner
@@ -11,7 +11,7 @@ updated: 2026-12-22
 ## Objective
 
 Atender o que o owner apontou ao testar o Tachi Nightly, e depois terminar a paridade com o J2K
-([checklist](2026-12-19-j2k-parity-checklist.md), 47 itens abertos).
+([checklist](2026-12-19-j2k-parity-checklist.md)).
 
 ## Context
 
@@ -55,35 +55,33 @@ O owner aceitou as sugestões abaixo e a ordem de trabalho.
 
 ## Next step
 
-Rodar o gate completo na `next`, corrigir o que falhar e revisar os PNGs.
+Testar o Tachi Nightly num aparelho (lista em "Falta conferir no aparelho") e corrigir o que falhar.
 
 ## Estado
 
-**Tudo está na `next`, a pedido do owner, mesmo sem estar verificado.** Se o CI ou o nightly
-falharem, o erro é esperado e o conserto é o primeiro passo.
-
-| Commit          | O que tem                                                                | Verificação                              |
-| --------------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| até `ea67a2e67` | Transições, barra animada, títulos, tamanhos, busca, link do Keiyoushi   | gate interrompido; nenhuma falha até ali |
-| `3f6a093aa`     | Folha de Extensões, Repositórios e Migração em Navegar (incompleta)      | nenhuma                                  |
-| `bf8dd4502`     | Detalhes, menus, folha de edição, capas MangaBaka, ADR 0016 (incompleto) | nenhuma                                  |
-
-- Os commits `chore: wip` foram gravados com os agentes interrompidos no meio: espere erros de
-  compilação, lint e testes, e PNGs de referência não revisados.
-- O último recado do agente de extensões: a alça (`DragHandle`) da folha não desenhava e seria
-  desenhada à mão.
-- `docs/references/j2k-divergences.md` teve um conflito resolvido mantendo os dois lados; revise.
+Em 2026-12-23 tudo desta rodada está na `next`, com CI e nightly verdes, e o checklist de paridade
+não tem item aberto. A revisão final contra o J2K foi feita por área; o que ela achou está no
+`CHANGELOG.md`, e as diferenças mantidas em [j2k-divergences](../../references/j2k-divergences.md).
 
 ## Steps
 
-1. Terminar extensões: instalação nos dois modos, confiança, carregamento de classes no build
-   nightly (R8) e navegação de uma fonte real. A falha no aparelho ainda não foi localizada.
-2. Terminar e verificar detalhes e edição; confirmar a causa dos botões ausentes no topo.
-3. Configurações reorganizadas, seletor de tema, calendário.
-4. Movimento e toque: nada foi visto rodando; o owner precisa conferir no aparelho, inclusive o jank
-   do Moto G53 (tech-debt item 23) e a capa sobre a lista.
-5. Checklist de paridade.
-6. Branches antigas: o owner apaga na página do GitHub (o proxy recusa exclusão e tags).
+1. Feito: extensões de ponta a ponta na JVM, com o índice real do Keiyoushi.
+2. Feito: detalhes, menus e edição de mangá e novel, com capas por volume.
+3. Feito: configurações reorganizadas, seletor de tema automático e calendário de previstos.
+4. Feito: checklist de paridade e revisão final.
+5. Aberto: a conferência no aparelho, abaixo.
+6. Aberto: o owner apaga as branches `work/*` já integradas (o proxy recusa a exclusão).
+
+### Falta conferir no aparelho
+
+Nada foi visto rodando num aparelho.
+
+- Extensões do Keiyoushi: instalar nos dois modos, confiar e navegar numa fonte real.
+- Notificações no Android 13 ou mais novo: o pedido de permissão e os botões de capítulo novo,
+  downloads, versão nova e modo anônimo.
+- Movimento e toque, com o jank do Moto G53 (tech-debt, item 23) e a capa sobre a lista.
+- Teclado em modo anônimo: não aprender depende do teclado instalado.
+- Dobráveis: a divisão em dois painéis não segue a dobra (tech-debt, item 25).
 
 Achados detalhados: [auditoria](../../references/2026-12-22-ui-audit.md). Os prints do owner não
 estão no repositório.

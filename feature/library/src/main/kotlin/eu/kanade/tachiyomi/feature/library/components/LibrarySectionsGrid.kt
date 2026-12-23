@@ -270,10 +270,12 @@ private class LibraryGridItems(
         val switcher = model.switcher
         var isPicking by remember { mutableStateOf(false) }
 
+        val manage = { onEvent(section.manageEvent()) }
+
         LibrarySwipeHeader(
             isEnabled = !model.isSelecting && !model.isScoped,
             onUpdate = onUpdate,
-            onEditCategories = { onEvent(LibraryEvent.EditCategoriesClicked) },
+            onEditCategories = manage,
         ) {
             LibrarySectionHeader(
                 section = section,
@@ -286,7 +288,7 @@ private class LibraryGridItems(
                     },
                 isPicker = switcher != null,
                 onTitleLongClick =
-                    { onEvent(LibraryEvent.EditCategoriesClicked) }
+                    manage
                         .takeIf { section.key is LibraryGroupKey.Category && !model.isScoped },
                 onSortClick = onSortClick?.let { open -> { open(section) } },
                 onSelectClick =
@@ -423,3 +425,8 @@ private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
             }
         }
     }
+
+// The default category and the dynamic groups have no dialog of their own.
+private fun LibrarySection.manageEvent(): LibraryEvent =
+    (key as? LibraryGroupKey.Category)?.category?.let { category -> LibraryEvent.EditCategoryClicked(category.id) }
+        ?: LibraryEvent.EditCategoriesClicked

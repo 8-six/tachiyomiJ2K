@@ -27,5 +27,6 @@ data class MangaReaderServices(
     val downloads: ReaderDownloads,
     val luts: ReaderLutFiles,
     val pageExport: ReaderPageExport,
+    val sourceNames: ReaderSourceNames,
     @param:MangaReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

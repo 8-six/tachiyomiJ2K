@@ -74,7 +74,7 @@
     <string name="tracking_error_not_configured">Esta versão não tem login para %1$s</string>
     <string name="tracking_error_not_found">%1$s não encontrou a série</string>
     <string name="tracking_error_login_failed">Não foi possível entrar em %1$s</string>
-    <string name="tracking_error_login_expired">O login em %1$s se perdeu. Tente de novo</string>
+    <string name="tracking_error_login_expired">O login em %1$s se perdeu. Tente novamente</string>
     <string name="tracking_error_service">%1$s respondeu com um erro</string>
     <string name="tracking_status_reading">Lendo</string>
     <string name="tracking_status_currently_reading">Lendo Atualmente</string>

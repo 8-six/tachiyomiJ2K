@@ -85,7 +85,7 @@
     <string name="recents_download_queued">Na fila de download</string>
     <string name="recents_download_progress">Baixando, %1$d%%</string>
     <string name="recents_downloaded">Baixado</string>
-    <string name="recents_download_failed">Falha no download, toque para tentar de novo</string>
+    <string name="recents_download_failed">Falha no download, toque para tentar novamente</string>
     <string name="recents_download_start_now">Iniciar download agora</string>
     <string name="recents_delete">Excluir</string>
     <string name="recents_update_library">Atualizar biblioteca</string>

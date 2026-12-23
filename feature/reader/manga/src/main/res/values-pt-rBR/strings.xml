@@ -116,12 +116,12 @@
     <string name="manga_reader_ok">OK</string>
     <string name="manga_reader_cancel">Cancelar</string>
     <string name="manga_reader_picture_saved">Imagem salva</string>
-    <string name="manga_reader_picture_save_failed">Não foi possível salvar a página. Verifique o espaço livre e tente de novo.</string>
-    <string name="manga_reader_share_failed">Não foi possível preparar a página para compartilhar. Tente de novo quando ela carregar.</string>
+    <string name="manga_reader_picture_save_failed">Não foi possível salvar a página. Verifique o espaço livre e tente novamente.</string>
+    <string name="manga_reader_share_failed">Não foi possível preparar a página para compartilhar. Tente novamente quando ela carregar.</string>
     <string name="manga_reader_cover_updated">Capa atualizada</string>
     <string name="manga_reader_cover_not_in_library">A série deve estar em sua biblioteca para ser editada</string>
     <string name="manga_reader_cover_too_large">Esta página tem mais de 4 MB, grande demais para ser capa</string>
-    <string name="manga_reader_cover_failed">Erro ao atualizar a capa. Tente de novo quando a página carregar.</string>
+    <string name="manga_reader_cover_failed">Erro ao atualizar a capa. Tente novamente quando a página carregar.</string>
     <string name="manga_reader_share_text">%1$s: %2$s, %3$s</string>
     <string name="manga_reader_share_chapter">Capítulo %1$s</string>
     <string name="manga_reader_share_page">Página %1$d</string>

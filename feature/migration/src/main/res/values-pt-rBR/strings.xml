@@ -26,8 +26,8 @@
     <string name="migration_error_format_mismatch">Origem e destino têm formatos diferentes.</string>
     <string name="migration_error_same_work">Origem e destino são a mesma série.</string>
     <string name="migration_error_entry_missing">A origem ou o destino não está mais na biblioteca.</string>
-    <string name="migration_error_destination_fetch_failed">Não foi possível carregar o destino da fonte online. Verifique a conexão e tente de novo.</string>
-    <string name="migration_error_apply_failed">Não foi possível aplicar a migração. A biblioteca não foi alterada. Tente de novo.</string>
+    <string name="migration_error_destination_fetch_failed">Não foi possível carregar o destino da fonte online. Verifique a conexão e tente novamente.</string>
+    <string name="migration_error_apply_failed">Não foi possível aplicar a migração. A biblioteca não foi alterada. Tente novamente.</string>
     <string name="migration_conflict_existing_chapter">O capítulo %1$s tem outro estado no destino. A mesclagem mantém lido, favorito e a posição maior.</string>
     <string name="migration_conflict_existing_history">O histórico de %1$s é diferente. A mesclagem mantém a última leitura e a duração maiores.</string>
     <string name="migration_result_title">Migração concluída</string>
@@ -44,7 +44,7 @@
     <string name="migration_flag_custom_info">Informações personalizadas</string>
     <string name="migration_flag_downloads">Downloads</string>
     <string name="migration_sources_heading">Fontes</string>
-    <string name="migration_sources_hint">Pesquisa nas fontes marcadas na ordem mostrada. Desmarque e marque de novo para mover uma fonte para o fim.</string>
+    <string name="migration_sources_hint">Pesquisa nas fontes marcadas na ordem mostrada. Desmarque e marque novamente para mover uma fonte para o fim.</string>
     <string name="migration_search_label">Pesquisar manualmente</string>
     <string name="migration_search_action">Pesquisar</string>
     <string name="migration_unmatched_heading">Capítulos sem correspondência</string>

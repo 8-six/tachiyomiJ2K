@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -50,14 +49,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -93,7 +89,7 @@ internal const val LIBRARY_LARGE_TITLE_TAG = "library_large_title"
  * scrolls away while the floating search card stays, lifted by a shadow once it floats alone. As the
  * big title folds, J2K's small centered title fades in on the toolbar row above the card. Without
  * it, as J2K's search-only mode, the card is the whole bar and leaves on scroll down, back on scroll up.
- * The card shows the section on screen under its hint, and [actions] sit at its end.
+ * The card shows the section on screen under its hint, and [actions] sit at its end, as on Browse and Recents.
  */
 @Suppress("LongParameterList") // Title, search, scroll, toolbar size, the selection bar and actions are separate slots.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,8 +112,6 @@ internal fun LibraryTopBar(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "libraryCardElevation",
     )
-    // J2K keeps the actions on the toolbar row above the big title; they join the card once it floats alone.
-    val isActionsInCard = !isLargeToolbar || isFloatingAlone
     var isSearchActive by remember { mutableStateOf(false) }
 
     SearchFold(
@@ -132,17 +126,18 @@ internal fun LibraryTopBar(
             onActiveChange = { isActive -> isSearchActive = isActive },
             selectionBar = selectionBar,
             elevation = cardElevation,
-            actions = if (isActionsInCard) actions else NoActions,
+            actions = actions,
         )
     }
 
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
         when {
             isLargeToolbar -> {
-                LargeTitle(
+                TachiCollapsingTitle(
                     title = title,
                     scrollBehavior = scrollBehavior,
-                    actions = actions.takeIf { selectionBar == null && !isFloatingAlone },
+                    toolbarRowHeight = ToolbarRowHeight,
+                    modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
                 )
 
                 searchRow()
@@ -202,53 +197,6 @@ private fun SearchRow(
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LargeTitle(
-    title: String,
-    scrollBehavior: TopAppBarScrollBehavior,
-    actions: (@Composable RowScope.() -> Unit)?,
-) {
-    val rowPx = with(LocalDensity.current) { ToolbarRowHeight.roundToPx() }
-
-    // The actions must not size this layout: a 56 dp row kept the search card low while the title folded.
-    Layout(
-        content = {
-            TachiCollapsingTitle(
-                title = title,
-                scrollBehavior = scrollBehavior,
-                toolbarRowHeight = ToolbarRowHeight,
-                modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
-            )
-
-            if (actions != null) {
-                Row(
-                    modifier = Modifier.height(ToolbarRowHeight).padding(end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = actions,
-                )
-            }
-        },
-        modifier = Modifier.clipToBounds(),
-    ) { measurables, constraints ->
-        val titlePlaceable = measurables[0].measure(constraints)
-        val actionsPlaceable =
-            measurables.getOrNull(1)?.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = rowPx))
-
-        layout(width = titlePlaceable.width, height = titlePlaceable.height) {
-            titlePlaceable.place(0, 0)
-            actionsPlaceable?.placeRelativeWithLayer(
-                x = titlePlaceable.width - actionsPlaceable.width,
-                y = (titlePlaceable.height - rowPx).coerceAtMost(0),
-            ) {
-                alpha = (titlePlaceable.height.toFloat() / rowPx).coerceIn(minimumValue = 0f, maximumValue = 1f)
-            }
-        }
-    }
-}
-
-private val NoActions: @Composable RowScope.() -> Unit = {}
 
 /**
  * What the search card needs: the text, an optional subtitle, the submit action, J2K's search hint

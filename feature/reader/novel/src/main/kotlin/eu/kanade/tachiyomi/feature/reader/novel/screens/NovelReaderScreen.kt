@@ -61,6 +61,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
+import eu.kanade.tachiyomi.feature.reader.novel.state.forText
 import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
@@ -139,6 +140,8 @@ fun NovelReaderContent(
         focusRequester.requestFocus()
     }
 
+    val textState = state.forText()
+
     Box(
         modifier =
             modifier
@@ -152,7 +155,7 @@ fun NovelReaderContent(
         CompositionLocalProvider(LocalContentColor provides paper.text) {
             Box(modifier = Modifier.fillMaxSize().stopAutoScrollOnTouch(state.isAutoScrolling, onEvent)) {
                 NovelReaderBody(
-                    state = state,
+                    state = textState,
                     style = style,
                     layouts = pagedLayouts,
                     onEvent = onEvent,
@@ -183,7 +186,7 @@ fun NovelReaderContent(
             NovelReaderSettingsSheet(settings = state.settings, fonts = state.fonts, onEvent = onEvent)
         }
 
-        if (state.isReady) NovelTextToolsLayer(state = state, onEvent = onEvent)
+        if (state.isReady) NovelTextToolsLayer(state = textState, onEvent = onEvent)
     }
 }
 

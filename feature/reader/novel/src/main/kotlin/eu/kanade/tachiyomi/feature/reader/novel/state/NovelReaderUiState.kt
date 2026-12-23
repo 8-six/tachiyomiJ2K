@@ -47,6 +47,13 @@ data class NovelReaderUiState(
         get() = !isLoading && error == null
 }
 
+/**
+ * What the text and its tools draw from. The scrolled text shows its own place, so there the offset is left out: it
+ * changes with every line, and only the bars read it. The pager turns to it, so paged mode keeps it.
+ */
+internal fun NovelReaderUiState.forText(): NovelReaderUiState =
+    if (settings.readingMode == NovelReadingMode.PAGED) this else copy(offset = 0L)
+
 fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
     reduced(event).withContentsHeadings(before = this)
 

@@ -93,6 +93,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 | D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
+| D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
 
 ## core:extension
 
@@ -3034,9 +3035,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: sorts every stat, lists the chart's rows by label colors fixed per stat, and opens the
   filtered library from a row.
-- **Tachi**: Read duration lists one work per row with no sort. A row of a series type, status or
-  other group does not open the library, because the app has no filtered library route yet.
-  Percentages count the rows shown, so a search changes them.
+- **Tachi**: Read duration lists one work per row with no sort. A row of any other group opens the
+  filtered library (D-311). Percentages count the rows shown, so a search changes them.
 - **Risk**: None.
 
 ### D-242 Open source licenses
@@ -3224,3 +3224,17 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `DownloadsContentTest`, `DownloadQueueOrderTest`, `DownloadsViewModelTest`. Not run
   on a device.
 - **Risk**: a source shows up once in each section it has chapters in.
+
+### D-311 The filtered library splits manga and novels and shows works without a value
+
+- **J2K**: `FilteredLibraryController` lists every match in one library. "Unknown" language and "Not
+  started" pass an empty filter and a year of -1, so `matchesCustomFilters` skips them and the page
+  shows the whole library.
+- **Tachi**: a switch between manga and novels, each with its count, shows when both match, because
+  their categories are separate. A row without a value lists the works that lack it. Lengths count
+  hidden chapters too, so the page holds as many works as its row says.
+- **Why**: mixing the kinds would offer manga categories for novels; the empty filters are defects.
+- **Evidence**: `LibraryScopeTest`, `LibraryScopeStateTest`, `LibraryViewModelScopeTest`,
+  `FilteredLibraryContentTest`, `StatsScopeTest`, `FilteredLibraryRouteTest`. Not run on a device.
+- **Risk**: a work in two categories shows in both sections, as in the library, and counts once in
+  the switch.

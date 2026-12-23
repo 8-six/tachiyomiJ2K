@@ -50,6 +50,7 @@ class StatsDetailsViewModel(
     private var periodEnd: LocalDate = periodStart.plusDays(PERIOD_DAYS - 1L)
     private var computeJob: Job? = null
     private var periodJob: Job? = null
+    private var loadJob: Job? = null
 
     val state: StateFlow<StatsDetailsUiState> = _state.asStateFlow()
 
@@ -110,6 +111,10 @@ class StatsDetailsViewModel(
                 show()
             }
 
+            StatsDetailsEvent.Resumed -> {
+                if (loadJob?.isActive != true) load()
+            }
+
             StatsDetailsEvent.Retry -> {
                 _state.update { state -> state.copy(isLoading = true, isLoadFailed = false) }
                 load()
@@ -118,18 +123,19 @@ class StatsDetailsViewModel(
     }
 
     private fun load() {
-        viewModelScope.launch {
-            try {
-                works = repository.getWorks()
-                options = withContext(defaultDispatcher) { calculator.options(works) }
+        loadJob =
+            viewModelScope.launch {
+                try {
+                    works = repository.getWorks()
+                    options = withContext(defaultDispatcher) { calculator.options(works) }
 
-                show()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                fail(error)
+                    show()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    fail(error)
+                }
             }
-        }
     }
 
     // Grouping a library is quick, so only the week of the read duration goes back to the database.
@@ -171,7 +177,7 @@ class StatsDetailsViewModel(
     private fun rows(query: StatsQuery): List<StatsDetailsRow> =
         calculator
             .groups(works = works, query = query)
-            .map { group -> group.toRow(environment) }
+            .map { group -> group.toRow(environment = environment, filter = query.filter) }
             .filterEmpty(query.stat)
 
     private fun showPeriod() {

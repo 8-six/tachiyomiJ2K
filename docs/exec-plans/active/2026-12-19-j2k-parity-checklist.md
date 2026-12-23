@@ -75,10 +75,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut
 - [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh;
       inventory error): drawer refresh action
-- [ ] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
-      year, length, categories)** (falta): whole filtered-library screen
-- [ ] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (falta):
-      part of filtered library
+- [x] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
+      year, length, categories)** (done: opens from the detailed statistics, D-311; the calls from
+      the details page, `localSearch` in J2K, still open the library)
+- [x] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (done)
 - [x] **Library settings shortcut in display sheet** (done): settings shortcut icon/action
 - [x] **Source badge: toggle and rendering** (parcial): toggle exists, no source icon rendered
 - [x] **Start-reading play button opens first unread chapter in reader** (parcial): play button

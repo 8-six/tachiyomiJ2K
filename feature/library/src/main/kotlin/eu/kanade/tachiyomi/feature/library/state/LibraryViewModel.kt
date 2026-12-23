@@ -366,7 +366,11 @@ class LibraryViewModel(
             is LibraryEvent.CategorySelected -> {
                 val state = reduceState(event)
 
-                persistCategorySelection(state)
+                if (state.scope == null) persistCategorySelection(state)
+            }
+
+            is LibraryEvent.ScopeOpened -> {
+                reduceState(event)
             }
         }
     }
@@ -434,7 +438,8 @@ class LibraryViewModel(
             is LibraryEvent.GroupingChanged -> {
                 val state = reduceState(event)
 
-                adapter.setGrouping(kind = state.selectedKind, grouping = state.grouping)
+                // J2K groups the filtered library for the visit only.
+                if (state.scope == null) adapter.setGrouping(kind = state.selectedKind, grouping = state.grouping)
             }
 
             is LibraryEvent.BadgeSettingsChanged -> {
@@ -469,6 +474,9 @@ class LibraryViewModel(
     }
 
     private suspend fun processCollapse(event: LibraryEvent.CollapseEvent) {
+        // The filtered library does not fold its sections, as in J2K.
+        if (_state.value.scope != null) return
+
         val state = reduceState(event)
 
         when (event) {

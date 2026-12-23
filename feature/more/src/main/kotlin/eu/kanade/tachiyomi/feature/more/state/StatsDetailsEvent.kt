@@ -46,5 +46,8 @@ sealed interface StatsDetailsEvent {
 
     data object FiltersCleared : StatsDetailsEvent
 
+    /** Back on the page: the filtered library may have changed the works, as J2K's `updateStatsPage` handles. */
+    data object Resumed : StatsDetailsEvent
+
     data object Retry : StatsDetailsEvent
 }

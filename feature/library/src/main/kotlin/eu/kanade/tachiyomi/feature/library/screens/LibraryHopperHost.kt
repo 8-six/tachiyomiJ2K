@@ -7,6 +7,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
+import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import kotlinx.coroutines.CoroutineScope
@@ -91,6 +93,7 @@ internal fun rememberLibraryGridModel(
         state.isFilterActive,
         state.selectedKeys,
         state.runningUpdate,
+        state.scope,
     ) {
         LibraryGridModel(
             sections = shown,
@@ -99,6 +102,7 @@ internal fun rememberLibraryGridModel(
             isHeaderShown = state.isSectionHeaderShown(),
             isReorderable = state.grouping == LibraryGrouping.CATEGORY && !state.isFilterActive,
             selectedKeys = state.selectedKeys,
+            isScoped = state.scope != null,
             runningUpdate = state.runningUpdate,
         )
     }
@@ -179,7 +183,8 @@ internal fun rememberLibraryHopperState(
     scroller: LibraryScroller,
 ): LibraryHopperState {
     val isSingleCategory =
-        !state.display.isAllCategoriesShown &&
+        state.scope == null &&
+            !state.display.isAllCategoriesShown &&
             !(state.searchQuery.isNotBlank() && state.display.isSearchAcrossCategories) &&
             state.sections.size > 1 &&
             state.isSectionHeaderShown()
@@ -264,4 +269,11 @@ internal fun libraryHopperJump(
         } else {
             sections.headerIndexes.getOrNull(position)?.let { index -> scope.launch { scroller.scrollTo(index) } }
         }
+    }
+
+internal fun LibraryDisplaySettings.hopperPosition(): FabPosition =
+    when (hopperGravity) {
+        0 -> FabPosition.Start
+        1 -> FabPosition.Center
+        else -> FabPosition.End
     }

@@ -130,4 +130,9 @@
     <string name="stats_period_confirm">Apply</string>
     <string name="stats_period_cancel">Cancel</string>
     <string name="stats_period_empty">Nothing read this week</string>
+    <!-- Title of the series with a number of chapters; the argument is the range, such as 11–25 or 201+. -->
+    <plurals name="stats_length_title">
+        <item quantity="one">%1$s chapter</item>
+        <item quantity="other">%1$s chapters</item>
+    </plurals>
 </resources>

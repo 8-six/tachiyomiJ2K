@@ -127,6 +127,7 @@ internal class LibraryEntryReader(
                         dateAdded = row.date_added,
                         lastUpdatedAt = row.last_update.takeIf { it > 0L },
                         lastReadAt = relations.history.maxOfOrNull { it.last_read }?.takeIf { it > 0L },
+                        firstReadAt = firstReadAt(relations),
                         lastFetchedAt = lastFetchedAt,
                         downloadedChapters = downloadedChapters(work.key),
                         tracking =
@@ -203,6 +204,15 @@ internal class LibraryEntryReader(
             bookmarkColor = row.bookmark_color.toInt(),
             dateUpload = row.date_upload,
         )
+    }
+
+    private fun firstReadAt(relations: WorkRelations): Long? {
+        if (relations.chapterRows.none { chapter -> chapter.read }) return null
+
+        return relations.history
+            .map { history -> history.last_read }
+            .filter { lastRead -> lastRead > 0L }
+            .minOrNull()
     }
 
     private fun trackingScore(tracking: List<TrackingRow>): Float {

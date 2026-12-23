@@ -42,6 +42,11 @@ Referência: `master:ui/library/*` e `feat/novel-support:ui/library/*`.
   as flags de agrupamento de categoria do J2K; mangá e novel são abas separadas e não há agrupamento
   por tipo. O cálculo vem do domínio (`LibraryGrouper`/`LibraryFiltering`), não da UI. A categoria
   dinâmica não é editável como lista manual e mostra o critério no cabeçalho/seletor.
+- **Biblioteca filtrada:** uma linha das estatísticas detalhadas abre uma página só com as obras
+  daquele grupo (estado, rastreamento, tipo, fontes, idiomas, tags, nota, ano de início, número de
+  capítulos, categorias), como `FilteredLibraryController`. A barra tem voltar, título, agrupar e
+  opções de exibição; não há gaveta de filtros, busca nem atualização, e agrupar vale só para a
+  visita. Mangá e novel ficam separados (D-311).
 - **Seleção em massa:** selecionar tudo/intervalo, adicionar/remover categorias, marcar lido/não
   lido, baixar/remover download, migrar (quando há obra não local), favoritar/remover com snackbar e
   desfazer; remover obra apaga capítulos e downloads conforme o J2K, com possibilidade de desfazer

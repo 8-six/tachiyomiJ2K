@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsPeriodWork
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -130,8 +131,9 @@ class StatsDetailsMapperTest {
                 chaptersRead = 12,
                 totalChapters = 30,
                 readDuration = 60_000L,
+                scope = LibraryScope(sourceIds = setOf(5L)),
             ),
-            group.toRow(environment),
+            group.toRow(environment = environment, filter = StatsFilter()),
         )
     }
 

@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadges
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroup
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
@@ -19,6 +20,7 @@ import eu.kanade.tachiyomi.domain.library.NaturalOrderComparator
 import eu.kanade.tachiyomi.domain.library.applySmartMerge
 import eu.kanade.tachiyomi.domain.library.arrange
 import eu.kanade.tachiyomi.domain.library.filtered
+import eu.kanade.tachiyomi.domain.library.matches
 import eu.kanade.tachiyomi.domain.library.matching
 import eu.kanade.tachiyomi.domain.library.sorting
 
@@ -28,15 +30,41 @@ internal fun buildLibraryUiState(
     current: LibraryUiState,
     content: LibraryContentData,
 ): LibraryUiState {
+    val matched = matchedEntries(current, content)
+
+    if (current.scope == null) return withSections(current = current, content = content, matched = matched)
+
+    val counts =
+        matched
+            .distinctBy { entry -> entry.key }
+            .groupingBy { entry -> entry.kind }
+            .eachCount()
+    // A scope can hold only novels, which must not open on an empty manga page.
+    val kind = if (current.selectedKind in counts) current.selectedKind else counts.keys.firstOrNull()
+    val scoped = current.copy(selectedKind = kind ?: current.selectedKind, scopeCounts = counts)
+
+    return withSections(current = scoped, content = content, matched = matched)
+}
+
+private fun matchedEntries(
+    current: LibraryUiState,
+    content: LibraryContentData,
+): List<LibraryEntry> {
     val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
-    val filter = current.filter.copy(mediaKind = null)
+    val scope = current.scope
+    val scoped = if (scope == null) content.entries else content.entries.filter { entry -> scope.matches(entry) }
+    val filter = if (scope == null) current.filter.copy(mediaKind = null) else LibraryFilter()
     val search = LibrarySearch.parse(current.searchQuery)
-    val matched =
-        search.matching(
-            filter.filtered(
-                content.entries.map { entry -> entry.applySmartMerge(settings) },
-            ),
-        )
+
+    return search.matching(filter.filtered(scoped.map { entry -> entry.applySmartMerge(settings) }))
+}
+
+private fun withSections(
+    current: LibraryUiState,
+    content: LibraryContentData,
+    matched: List<LibraryEntry>,
+): LibraryUiState {
+    val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
     val mangaTabs = tabs(content.mangaCategories, matched.filter { entry -> entry.kind == MediaKind.MANGA }, current)
     val novelTabs = tabs(content.novelCategories, matched.filter { entry -> entry.kind == MediaKind.NOVEL }, current)
     val currentTabs =
@@ -56,7 +84,10 @@ internal fun buildLibraryUiState(
     val matching = matched.filter { entry -> entry.kind == current.selectedKind }
     // J2K narrows the list to one category only in single-category mode, grouped by category; the selection
     // otherwise only marks where the hopper stands.
-    val isSingleCategory = !current.display.isAllCategoriesShown && current.grouping == LibraryGrouping.CATEGORY
+    val isSingleCategory =
+        current.scope == null &&
+            !current.display.isAllCategoriesShown &&
+            current.grouping == LibraryGrouping.CATEGORY
     val sections =
         arrangeSections(
             current = current,

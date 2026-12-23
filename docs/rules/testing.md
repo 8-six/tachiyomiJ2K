@@ -3,7 +3,7 @@ id: testing
 type: rule
 status: active
 scope: repo
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Testing
@@ -39,12 +39,14 @@ main user journeys.
 - Never set `forkEvery` on a module: each fork pays a cold Robolectric start. Isolate the one class
   that needs it.
 - `:app` and the `core` modules run Robolectric on SDK 36
-  (`src/test/resources/robolectric.properties`). The feature modules have no such file and run on
-  SDK 37. Do not add one: on SDK 36 a test that types in a dialog's text field never gets idle.
+  (`src/test/resources/robolectric.properties`). The feature modules pin no SDK and run on SDK 37.
+  Do not pin one: on SDK 36 a test that types in a dialog's text field never gets idle.
 - On SDK 37 Robolectric copies the last frame a window presented, so a screenshot could come out
-  blank. `config/robolectric` holds a shadow that draws the window again before each copy; the
-  Compose convention plugin gives it to every module without its own `robolectric.properties`. Do
-  not set `shadows` for `PixelCopy` in a test, and do not add waits or retries to a capture.
+  blank. `config/robolectric` holds a shadow that draws the window again before each copy. The
+  Compose convention plugin gives it to every Compose module through a package
+  `robolectric.properties` in `eu/kanade/tachiyomi`, which Robolectric merges with a module's own.
+  Keep screenshot tests under that package, add no file at the same path, set no other `PixelCopy`
+  shadow in a test, and add no waits or retries to a capture.
 - To find a failing test after a run: `grep -l "<failure" <module>/build/test-results/*/*.xml`.
 - Never report a test as run when it did not run. Say what you did not verify.
 

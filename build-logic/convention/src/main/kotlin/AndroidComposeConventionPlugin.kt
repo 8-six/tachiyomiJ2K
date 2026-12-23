@@ -20,14 +20,11 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             android.buildFeatures.compose = true
             android.testOptions.unitTests.isIncludeAndroidResources = true
 
-            // Modules on SDK 36 have their own robolectric.properties and take their screenshots another way.
-            if (!file("src/test/resources/robolectric.properties").exists()) {
-                val shared = isolated.rootProject.projectDirectory.dir("config/robolectric")
-                val test = android.sourceSets.getByName("test")
-
-                test.java.directories.add(shared.dir("java").asFile.path)
-                test.resources.directories.add(shared.dir("resources").asFile.path)
-            }
+            // The shared Robolectric setup is a package config, so a module's own robolectric.properties adds to it.
+            val robolectric = isolated.rootProject.projectDirectory.dir("config/robolectric")
+            val unitTest = android.sourceSets.getByName("test")
+            unitTest.java.directories.add(robolectric.dir("java").asFile.path)
+            unitTest.resources.directories.add(robolectric.dir("resources").asFile.path)
 
             val reports = layout.buildDirectory.dir("compose/reports")
             val metrics = layout.buildDirectory.dir("compose/metrics")

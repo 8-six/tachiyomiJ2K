@@ -100,6 +100,11 @@ sealed interface MangaReaderEvent {
         val change: ImageSettingChange,
     ) : MangaReaderEvent
 
+    /** A setting about what surrounds the page changed in the reader sheet. */
+    data class DisplaySettingChanged(
+        val change: DisplaySettingChange,
+    ) : MangaReaderEvent
+
     /** A brightness or colour setting changed in the reader sheet's filter section. */
     data class ColorSettingChanged(
         val change: ColorSettingChange,

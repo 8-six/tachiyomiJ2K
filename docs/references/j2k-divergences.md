@@ -114,6 +114,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
+| D-370 | feature:reader:manga | The reader sheet is one list and leaves the tap zones to Settings                            | ui          |
 
 ## core:extension
 
@@ -3526,3 +3527,13 @@ the notified set are wired.
   activity; watching the data reaches the same moments from one place.
 - **Evidence**: `NotificationPermissionTest`. The system prompt was not seen on a device.
 - **Risk**: with an empty library the prompt waits for the first work, download or interval change.
+
+### D-370 The reader sheet is one list and leaves the tap zones to Settings
+
+- **J2K**: the reader sheet has General, viewer and Filter tabs, with the tap zone layout and its
+  inversion on the viewer tab, and the cutout rows only on a phone that has a cutout.
+- **Tachi**: the same rows are sections of one list. Tap zones and their inversion are chosen in
+  Settings, under Reader. The cutout rows show whenever fullscreen is on.
+- **Why**: the sheet was already one list (D-188, D-190).
+- **Evidence**: `MangaReaderImageSettingsTest`, `DisplaySettingChangeTest`. Not run on a device.
+- **Risk**: a phone without a cutout shows two rows that change nothing.

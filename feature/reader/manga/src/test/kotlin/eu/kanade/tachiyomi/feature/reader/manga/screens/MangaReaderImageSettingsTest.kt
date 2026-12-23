@@ -3,6 +3,10 @@ package eu.kanade.tachiyomi.feature.reader.manga.screens
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -12,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -75,10 +80,11 @@ class MangaReaderImageSettingsTest {
     fun sheetSendsGeneralAndViewerDisplaySettings() {
         val events = mutableListOf<MangaReaderEvent>()
 
-        show(sheet, onEvent = { events += it })
+        show(sheet, onEvent = { events += it }, tab = GENERAL_TAB)
         composeRule.onNodeWithText("Show page number").performScrollTo().performClick()
         composeRule.onNodeWithText("Always show chapter transition").performScrollTo().performClick()
         composeRule.onNodeWithText("Gray").performScrollTo().performClick()
+        openTab(VIEWER_TAB)
         composeRule.onNodeWithText("Navigate to pan").performScrollTo().performClick()
 
         val sent = events.filterIsInstance<MangaReaderEvent.DisplaySettingChanged>().map { it.change }
@@ -185,6 +191,13 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun mangaReaderGeneralSettingsPortuguese() {
+        show(sheet, tab = GENERAL_TAB)
+        captureScreenRoboImage()
+    }
+
+    @Test
     fun mangaReaderImageSettingsLight() {
         show(sheet)
         composeRule.onNodeWithText("Fit screen").performScrollTo()
@@ -226,12 +239,22 @@ class MangaReaderImageSettingsTest {
         state: MangaReaderUiState,
         darkTheme: Boolean = false,
         onEvent: (MangaReaderEvent) -> Unit = {},
+        tab: Int = VIEWER_TAB,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                 MangaReaderContent(state = state, onEvent = onEvent, onBack = {})
             }
         }
+
+        if (state.isSettingsSheetVisible) openTab(tab)
+    }
+
+    // The sheet opens on its General tab. A touch would leave a fading ripple in the screenshot.
+    private fun openTab(tab: Int) {
+        composeRule
+            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))[tab]
+            .performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun page(color: Int): ImageBitmap {
@@ -243,6 +266,8 @@ class MangaReaderImageSettingsTest {
     }
 
     private companion object {
+        const val GENERAL_TAB = 0
+        const val VIEWER_TAB = 1
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180
     }

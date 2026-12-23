@@ -24,6 +24,7 @@ data class EntryUiState(
     val servicePick: EntryServicePick? = null,
     val link: EntryLink? = null,
     val message: EntryMessage? = null,
+    val removedDownloads: RemovedDownloads? = null,
     val edit: WorkEditState? = null,
     /** What [chapters] were built from, kept so a download change rebuilds them. */
     val source: EntrySource? = null,
@@ -69,6 +70,10 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
 
         is EntryEvent.LinkReady -> {
             copy(link = event.link)
+        }
+
+        is EntryEvent.RemovedDownloadsAsked -> {
+            copy(removedDownloads = event.removed)
         }
 
         is EntryEvent.MessageRaised -> {

@@ -31,6 +31,17 @@ internal fun tabLongPressHandler(
         }
     }
 
+/** J2K's tap on the Recents or Browse item already shown opens what its long press does. Others are selected. */
+internal fun MainDestination?.tabTapHandler(
+    onSelect: (MainDestination) -> Unit,
+    onOpenSheet: (MainDestination) -> Unit,
+): (MainDestination) -> Unit =
+    { tapped ->
+        val hasSheet = tapped.isRecents || tapped == MainDestination.BROWSE
+
+        if (hasSheet && tapped == this) onOpenSheet(tapped) else onSelect(tapped)
+    }
+
 internal fun Context.updateLibrary(updates: LibraryUpdateStarter) {
     if (updates.start()) {
         Toast.makeText(this, R.string.library_update_progress_generic, Toast.LENGTH_SHORT).show()

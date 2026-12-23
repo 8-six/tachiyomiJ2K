@@ -133,13 +133,16 @@ class LibraryReorderTest {
 
     @Test
     @Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
-    fun `the default category keeps its order`() {
+    fun `an entry dragged out of the default category moves to the other one, as in J2K`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = loaded, onEvent = events::add)
         drag(from = "Dungeon Meshi", to = "Blue Period")
 
-        assertEquals(emptyList<LibraryEvent>(), events.withoutSelection())
+        val moved = events.withoutSelection().single() as LibraryEvent.EntryMovedToCategory
+
+        assertEquals(0L, moved.fromCategoryId)
+        assertEquals(4L, moved.toCategoryId)
     }
 
     @Test

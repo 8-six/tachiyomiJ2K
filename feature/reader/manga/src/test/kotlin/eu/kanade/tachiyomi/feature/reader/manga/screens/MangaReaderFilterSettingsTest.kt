@@ -4,6 +4,10 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -273,12 +278,22 @@ class MangaReaderFilterSettingsTest {
         state: MangaReaderUiState,
         darkTheme: Boolean = false,
         onEvent: (MangaReaderEvent) -> Unit = {},
+        tab: Int = FILTER_TAB,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                 MangaReaderContent(state = state, onEvent = onEvent, onBack = {})
             }
         }
+
+        if (state.isSettingsSheetVisible) openTab(tab)
+    }
+
+    // The sheet opens on its General tab. A touch would leave a fading ripple in the screenshot.
+    private fun openTab(tab: Int) {
+        composeRule
+            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))[tab]
+            .performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun page(): ImageBitmap {
@@ -295,6 +310,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     private companion object {
+        const val FILTER_TAB = 2
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180
         const val PAGE_COLOR = 0xFF3366CC.toInt()

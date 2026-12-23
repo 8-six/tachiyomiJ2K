@@ -24,13 +24,9 @@ class LibrarySortChoiceTest {
         )
 
     @Test
-    fun `categories sort themselves and the rest follow the library sort`() {
+    fun `categories sort themselves, the default one too, and the rest follow the library sort`() {
         assertEquals(4L, reading.sortTarget())
-        assertEquals(LIBRARY_SORT_TARGET, LibrarySection(key = LibraryGroupKey.Category(null)).sortTarget())
-        assertEquals(
-            LIBRARY_SORT_TARGET,
-            LibrarySection(key = LibraryGroupKey.Category(LibraryCategory(id = 0L, name = "Default"))).sortTarget(),
-        )
+        assertEquals(UNCATEGORIZED_CATEGORY_ID, LibrarySection(key = LibraryGroupKey.Category(null)).sortTarget())
         assertEquals(LIBRARY_SORT_TARGET, LibrarySection(key = LibraryGroupKey.Author("Ishida")).sortTarget())
         assertEquals(LIBRARY_SORT_TARGET, LibrarySection(key = LibraryGroupKey.All).sortTarget())
     }

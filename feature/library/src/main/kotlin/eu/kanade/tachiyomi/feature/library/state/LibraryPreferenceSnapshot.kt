@@ -12,6 +12,7 @@ data class LibraryPreferenceSnapshot(
     val kind: MediaKind,
     val filter: LibraryFilter = LibraryFilter(),
     val sorting: LibrarySorting = LibrarySorting(),
+    val defaultCategoryOrder: String = "",
     val grouping: LibraryGrouping = LibraryGrouping.CATEGORY,
     val badgeSettings: LibraryBadgeSettings = LibraryBadgeSettings(),
     val display: LibraryDisplaySettings = LibraryDisplaySettings(),

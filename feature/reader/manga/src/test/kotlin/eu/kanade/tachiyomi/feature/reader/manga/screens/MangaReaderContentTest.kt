@@ -285,6 +285,13 @@ class MangaReaderContentTest {
     }
 
     @Test
+    fun theTransitionPageMarksAChapterAheadThatIsNotDownloaded() {
+        show(transition.copy(nextTransition = transition.nextTransition?.copy(isTargetDownloaded = false)))
+
+        composeRule.onNodeWithContentDescription("Not downloaded").assertExists()
+    }
+
+    @Test
     fun theTransitionPageWarnsAboutMissingChaptersAndOpensTheNextOne() {
         val events = mutableListOf<MangaReaderEvent>()
 

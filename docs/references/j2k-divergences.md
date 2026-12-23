@@ -75,7 +75,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
-| D-105 | feature:library      | Header sort saves on categories and the default category follows the library sort            | correctness |
+| D-105 | feature:library      | The header sort sheet has four more sorts                                                    | correctness |
 | D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
 | D-107 | feature:library      | Library drag reorders real categories only; default category keeps its sort                  | feature     |
 | D-108 | feature:recents      | History swipe removes the read date with Undo instead of marking the chapter read            | feature     |
@@ -114,7 +114,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
-| D-370 | feature:reader:manga | The reader sheet is one list and leaves the tap zones to Settings                            | ui          |
+| D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 
 ## core:extension
 
@@ -1942,7 +1942,7 @@ the notified set are wired.
 - **Risk**: users look for those options here until they land; the library settings screen still
   holds the preferences.
 
-### D-105 Header sort saves on categories and the default category follows the library sort
+### D-105 The header sort sheet has four more sorts
 
 - **J2K**: the sort label on a category header opens `Sort by` and saves the choice in the
   category's `mangaSort`. The default category (id 0) saves it in its own `defaultMangaOrder`
@@ -1950,15 +1950,14 @@ the notified set are wired.
   direction, other sorts start ascending, and drag and drop reads `Category` in dynamic groups.
 - **Tachi**: the same label, arrow and sheet, with the four added sorts (author, artist, source,
   random, D-82) at the end. A real category saves on its row, which also clears its manual positions
-  as before; the default category, dynamic groups and `All` change the library sort. The header also
-  has no refresh button yet.
-- **Why**: the default category has no category row to hold a sort, and a second preference only for
-  it would split one setting in two. Refresh needs the library update job, which the new
-  architecture does not have yet.
+  as before; the default category saves in `default_manga_order`, as J2K does, and dynamic groups
+  and `All` change the library sort.
+- **Why**: the added sorts are the owner's (D-82).
 - **Evidence**: `LibrarySortChoiceTest`, `LibrarySortSheetTest` (order, direction, dynamic label,
   two screenshots), `LibrarySectionHeaderTest`, `LibraryContentTest`, and
   `LibraryViewModelLibraryTest` (the saved sort reorders only its section). No device run.
-- **Risk**: users who sorted the default category on its own in J2K see it follow the library sort.
+- **Risk**: the manga and novel libraries share `default_manga_order`, as in J2K; a sort picked in
+  one applies to the other's default category.
 
 ### D-106 Library search shows recent searches and avoids J2K tag-pair hint hang
 
@@ -2691,8 +2690,8 @@ the notified set are wired.
 ### D-188 Manga reader colour filter lists all blend modes
 
 - **J2K**: the colour filter sheet offers three blend modes, in a separate filter tab.
-- **Tachi**: all six blend modes are listed, the filter is a section of the single reader sheet, and
-  the page number is drawn above the overlay.
+- **Tachi**: all six blend modes are listed, the filter is the reader sheet's last tab, and the page
+  number is drawn above the overlay.
 - **Risk**: none known; the stored values are the same.
 
 ### D-189 Tracker details relevance steps
@@ -2705,9 +2704,9 @@ the notified set are wired.
 
 - **J2K**: any touch stops auto-scroll, its settings open in a dialog from the menu, and the end of
   a long strip moves through the viewer.
-- **Tachi**: only a touch on the page stops it, the settings are a section of the reader sheet, the
-  end of a long strip opens the next chapter after the flip interval, and a message shows only when
-  it stops by itself.
+- **Tachi**: only a touch on the page stops it, the settings are on the reader sheet's General tab,
+  the end of a long strip opens the next chapter after the flip interval, and a message shows only
+  when it stops by itself.
 - **Risk**: low; the end-of-strip step is not checked on a device yet.
 
 ### D-191 Novel reader rich blocks
@@ -3529,12 +3528,12 @@ the notified set are wired.
 - **Evidence**: `NotificationPermissionTest`. The system prompt was not seen on a device.
 - **Risk**: with an empty library the prompt waits for the first work, download or interval change.
 
-### D-370 The reader sheet is one list and leaves the tap zones to Settings
+### D-370 The reader sheet leaves the tap zones to Settings
 
 - **J2K**: the reader sheet has General, viewer and Filter tabs, with the tap zone layout and its
   inversion on the viewer tab, and the cutout rows only on a phone that has a cutout.
-- **Tachi**: the same rows are sections of one list. Tap zones and their inversion are chosen in
-  Settings, under Reader. The cutout rows show whenever fullscreen is on.
-- **Why**: the sheet was already one list (D-188, D-190).
+- **Tachi**: the same three tabs. Tap zones and their inversion are chosen in Settings, under
+  Reader. The cutout rows show whenever fullscreen is on.
+- **Why**: the tap zones have their own block of work and a full page in Settings.
 - **Evidence**: `MangaReaderImageSettingsTest`, `DisplaySettingChangeTest`. Not run on a device.
 - **Risk**: a phone without a cutout shows two rows that change nothing.

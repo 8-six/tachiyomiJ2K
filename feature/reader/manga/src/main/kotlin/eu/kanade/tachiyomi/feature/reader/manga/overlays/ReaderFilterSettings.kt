@@ -80,8 +80,7 @@ internal fun ReaderFilterSettings(
     onLutFilePick: (uri: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
-        SheetHeading(text = stringResource(R.string.manga_reader_filter), isTitle = true)
+    Column(modifier = modifier) {
         SwitchRow(
             label = stringResource(R.string.manga_reader_custom_brightness),
             isChecked = settings.isCustomBrightness,
@@ -369,5 +368,5 @@ internal data class SliderSpec(
 // One column with the sheet's spacing, so a group of rows emits a single layout.
 @Composable
 private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small), content = content)
+    Column(content = content)
 }

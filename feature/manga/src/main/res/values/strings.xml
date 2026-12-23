@@ -326,4 +326,11 @@
         <item quantity="other">%1$d downloaded chapters are no longer in the source: %2$s. Delete the downloads?</item>
     </plurals>
     <string name="entry_cover_zoom_level">Zoom %d%%</string>
+    <string name="entry_edit_cover_see_all">See all</string>
+    <string name="entry_edit_cover_gallery">Tracker covers</string>
+    <string name="entry_edit_cover_size_unknown">Unknown size</string>
+    <plurals name="entry_edit_cover_count">
+        <item quantity="one">%d cover</item>
+        <item quantity="other">%d covers</item>
+    </plurals>
 </resources>

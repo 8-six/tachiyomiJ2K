@@ -32,6 +32,11 @@ sealed interface EntryEditEvent {
         val url: String,
     ) : EntryEditEvent
 
+    /** An offered cover without a size came into view. */
+    data class CoverSizeNeeded(
+        val url: String,
+    ) : EntryEditEvent
+
     /** Asks the services again after some could not be reached. */
     data object LookupRetried : EntryEditEvent
 

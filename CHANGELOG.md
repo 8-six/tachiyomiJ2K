@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Edit details: the trackers' covers have J2K's "See all" grid again, sort by your cover languages
+  and by volume as J2K does, and show the size of covers a tracker doesn't describe.
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at
   once. A work removed there loses its downloads when Undo is no longer offered, as in J2K.
 - Extensions: leaving the list cancelled installs and updates, "Update all" included. They now go

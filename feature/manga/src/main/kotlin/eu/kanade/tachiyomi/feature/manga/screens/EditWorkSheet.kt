@@ -61,6 +61,7 @@ fun EditWorkSheet(
 ) {
     val form = rememberSaveable(state.key, saver = WorkEditForm.Saver) { WorkEditForm(state.current) }
     var isDiscardAsked by rememberSaveable { mutableStateOf(false) }
+    val picker = rememberSaveable(state.key, saver = CoverPickerState.Saver) { CoverPickerState() }
     val edited = form.fields.withTags(form.tag.text.toString())
     val isChanged by rememberUpdatedState(edited != state.current || state.isCoverChanged)
     val close = { if (isChanged) isDiscardAsked = true else onEvent(EntryEditEvent.Dismissed) }
@@ -81,21 +82,25 @@ fun EditWorkSheet(
             ),
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.testTag(EDIT_WORK_SHEET_TAG)) {
-            EditHeader(onCancel = close, onSave = { onEvent(EntryEditEvent.Saved(edited)) })
-            HorizontalDivider()
-            Column(
-                modifier =
-                    Modifier
-                        .verticalScroll(rememberScrollState())
-                        .imePadding()
-                        .navigationBarsPadding()
-                        .padding(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                EditCovers(state = state, onPickCover = onPickCover, onEvent = onEvent)
-                DetailsCard(state = state, form = form)
-                TagsCard(form = form, source = state.source)
+        if (picker.isGalleryOpen) {
+            EditCoverGallery(state = state, picker = picker, onEvent = onEvent)
+        } else {
+            Column(modifier = Modifier.testTag(EDIT_WORK_SHEET_TAG)) {
+                EditHeader(onCancel = close, onSave = { onEvent(EntryEditEvent.Saved(edited)) })
+                HorizontalDivider()
+                Column(
+                    modifier =
+                        Modifier
+                            .verticalScroll(rememberScrollState())
+                            .imePadding()
+                            .navigationBarsPadding()
+                            .padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    EditCovers(state = state, picker = picker, onPickCover = onPickCover, onEvent = onEvent)
+                    DetailsCard(state = state, form = form)
+                    TagsCard(form = form, source = state.source)
+                }
             }
         }
     }

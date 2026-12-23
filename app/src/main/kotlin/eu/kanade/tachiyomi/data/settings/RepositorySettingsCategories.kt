@@ -11,19 +11,12 @@ class RepositorySettingsCategories(
 ) : SettingsLibraryCategories {
     override suspend fun load(): List<SettingsLibraryCategory> =
         MediaKind.entries.flatMap { kind ->
-            // The library rows carry the id; the records carry the parent, which marks a subcategory.
-            val subcategories =
-                repository
-                    .getCategories(kind)
-                    .filter { record -> record.parentName != null }
-                    .mapTo(mutableSetOf()) { record -> record.name }
-
             repository.getLibraryCategories(kind).map { category ->
                 SettingsLibraryCategory(
                     id = category.id,
-                    name = category.name,
+                    name = category.displayName,
                     isNovel = kind == MediaKind.NOVEL,
-                    isSubcategory = category.name in subcategories,
+                    isSubcategory = category.parentName != null,
                 )
             }
         }

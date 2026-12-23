@@ -16,6 +16,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Categories: subcategories are listed right after their parent everywhere, the selector names the
+  parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
   as in J2K there is no dimming.
 - Extensions: an extension installed on the system can be uninstalled again; the button did nothing.

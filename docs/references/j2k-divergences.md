@@ -116,7 +116,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
 | D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
-| D-346 | core:ui              | "New category" in the category dialogs asks only for a name | ui          |
+| D-346 | core:ui              | "New category" in the category dialogs asks only for a name                                  | ui          |
+| D-347 | core:data            | Subcategories are listed right after their parent                                            | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
@@ -3582,10 +3583,22 @@ the notified set are wired.
 ### D-346 "New category" in the category dialogs asks only for a name
 
 - **J2K**: the category sheet's `New category` opens the whole `Manage category` dialog.
-- **Tachi**: it asks for the name; parent, tracker status, schedule and the download and update boxes
-  are set afterwards in Edit categories.
+- **Tachi**: it asks for the name; parent, tracker status, schedule and the download and update
+  boxes are set afterwards in Edit categories.
 - **Why**: the dialog is shared by the library and the details page, which can't reach each other.
 - **Risk**: a second visit to set the other options.
+
+### D-347 Subcategories are listed right after their parent
+
+- **J2K**: the library, its category sheet and Edit categories follow the saved order alone, so a
+  subcategory can sit under another category that looks like its parent; only the sort button groups
+  them.
+- **Tachi**: every list puts subcategories right after their parent and keeps the order among
+  siblings. Dragging moves a category with its subcategories, among its siblings only. The selector
+  names a subcategory "Parent › Child", and the category dialogs indent it.
+- **Why**: QA-32: the indent alone read as the wrong parent.
+- **Risk**: a saved order that split a family is no longer shown that way. Nothing is rewritten
+  until the user moves a category.
 
 ### D-362 Every empty state shows an icon, and every confirmation dialog a title and a verb
 

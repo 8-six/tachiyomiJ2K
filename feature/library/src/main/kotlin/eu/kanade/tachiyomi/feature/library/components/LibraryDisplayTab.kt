@@ -300,7 +300,7 @@ private fun layoutTargetMenu(
 ): TachiSettingsItem.Menu =
     TachiSettingsItem.Menu(
         label = stringResource(R.string.library_display_layout_for),
-        options = sections.map { section -> librarySectionTitle(section.key, section.title) },
+        options = sections.map { section -> librarySectionHeaderTitle(section.key, section.title) },
         selected = selected.coerceAtMost(sections.lastIndex),
         onSelect = onSelect,
     )

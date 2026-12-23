@@ -20,20 +20,27 @@ class CategoryRepository(
                 .categories()
                 .executeAsList()
                 .filter { category -> kind == null || category.kind == kind.name }
+                .inTreeOrder()
                 .map(::mapCategoryRecord)
         }
 
     suspend fun getLibraryCategories(kind: MediaKind? = null): List<LibraryCategory> =
         withContext(ioDispatcher) {
-            queries
-                .categories()
-                .executeAsList()
-                .filter { category -> kind == null || category.kind == kind.name }
+            val rows =
+                queries
+                    .categories()
+                    .executeAsList()
+                    .filter { category -> kind == null || category.kind == kind.name }
+
+            val orders = rows.treeOrders()
+
+            rows
+                .inTreeOrder()
                 .map { category ->
                     LibraryCategory(
                         id = category.id,
                         name = category.name,
-                        order = category.sort_order.toInt(),
+                        order = orders.getValue(category.id),
                         mangaSort = category.manga_sort?.firstOrNull(),
                         parentName = category.parent_name,
                     )

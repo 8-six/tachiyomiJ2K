@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.browse.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -60,7 +59,7 @@ class GlobalSearchViewModel(
 
     // Holds the search and its retries, so a new search cancels both.
     private var session: CoroutineScope = newSession()
-    private var removed: MembershipSnapshot? = null
+    private val removal = LibraryRemoval(services.library)
     private val webViewRetry = WebViewReturnRetry()
     private var webViewSourceId: Long? = null
 
@@ -70,6 +69,10 @@ class GlobalSearchViewModel(
         watchSources()
         watchLibrary()
         watchSettings()
+    }
+
+    override fun onCleared() {
+        removal.settle()
     }
 
     fun onEvent(event: GlobalSearchEvent) {
@@ -179,7 +182,7 @@ class GlobalSearchViewModel(
             }
 
             GlobalSearchEvent.RemovalUndone -> {
-                launchSafely { removed?.let { services.library.restore(it) }.also { removed = null } }
+                removal.taken()?.let { snapshot -> launchSafely { services.library.restore(snapshot) } }
             }
 
             is GlobalSearchEvent.CategoriesPicked -> {
@@ -191,6 +194,7 @@ class GlobalSearchViewModel(
             }
 
             GlobalSearchEvent.NoticeShown -> {
+                removal.settle()
                 _state.update { it.copy(notice = null) }
             }
         }
@@ -322,7 +326,7 @@ class GlobalSearchViewModel(
 
         _state.update { it.copy(removal = null) }
         launchSafely {
-            removed = services.library.remove(item.key)
+            removal.remove(item.key)
             _state.update { it.copy(notice = SourceNotice.REMOVED) }
         }
     }

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.browse.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.catalog.CatalogEvent
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
@@ -36,7 +35,7 @@ class SourceViewModel(
     private val _state = MutableStateFlow(opened(sourceId = sourceId, catalog = catalog, isLatest = isLatest))
     private val logger = Logger.getLogger(SourceViewModel::class.java.name)
     private var loadJob: Job? = null
-    private var removed: MembershipSnapshot? = null
+    private val removal = LibraryRemoval(services.library)
     private val webViewRetry = WebViewReturnRetry()
 
     val state: StateFlow<SourceUiState> = _state.asStateFlow()
@@ -59,6 +58,10 @@ class SourceViewModel(
             watchLibraryTitles()
             watchSettings()
         }
+    }
+
+    override fun onCleared() {
+        removal.settle()
     }
 
     fun onEvent(event: SourceEvent) {
@@ -167,7 +170,7 @@ class SourceViewModel(
             }
 
             SourceEvent.RemovalUndone -> {
-                launchSafely { removed?.let { services.library.restore(it) }.also { removed = null } }
+                removal.taken()?.let { snapshot -> launchSafely { services.library.restore(snapshot) } }
             }
 
             is SourceEvent.CategoriesPicked -> {
@@ -179,6 +182,7 @@ class SourceViewModel(
             }
 
             SourceEvent.NoticeShown -> {
+                removal.settle()
                 _state.update { it.copy(notice = null) }
             }
         }
@@ -324,7 +328,7 @@ class SourceViewModel(
 
         _state.update { it.copy(removal = null) }
         launchSafely {
-            removed = services.library.remove(item.key)
+            removal.remove(item.key)
             _state.update { it.copy(notice = SourceNotice.REMOVED) }
         }
     }

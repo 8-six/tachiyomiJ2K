@@ -64,6 +64,7 @@ private fun testSourceServices(
                 editing = LibraryEditingRepository(database, dispatcher),
                 categories = CategoryRepository(database, dispatcher),
                 preferences = preferences,
+                downloads = {},
             ),
         history = SourceSearchHistory(preferences = preferences, clock = BrowseClock { 0L }),
         preferences = preferences,

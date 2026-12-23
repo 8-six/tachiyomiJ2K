@@ -13,12 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import kotlinx.coroutines.launch
+
+internal const val CHAPTER_SWIPE_BACKGROUND_TAG = "chapter_swipe_background"
 
 private val SwipeIconPadding = 24.dp
 
@@ -50,7 +53,12 @@ internal fun SwipeableChapterRow(
 
             scope.launch { swipeState.reset() }
         },
-        backgroundContent = { SwipeBackground(chapter = chapter, direction = swipeState.dismissDirection) },
+        backgroundContent = {
+            // Only a row off its place shows it: at rest it would show through while the row fades in.
+            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                SwipeBackground(chapter = chapter, direction = swipeState.dismissDirection)
+            }
+        },
     ) {
         content()
     }
@@ -77,7 +85,11 @@ private fun SwipeBackground(
         }
 
     Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.secondaryContainer),
+        modifier =
+            Modifier
+                .testTag(CHAPTER_SWIPE_BACKGROUND_TAG)
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment =
             if (direction == SwipeToDismissBoxValue.EndToStart) Alignment.CenterEnd else Alignment.CenterStart,
     ) {

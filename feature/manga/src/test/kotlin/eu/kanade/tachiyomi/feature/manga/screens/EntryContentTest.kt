@@ -7,13 +7,16 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -80,6 +83,19 @@ class EntryContentTest {
         composeRule.onNodeWithText("Chapter 3").assertExists()
         composeRule.onNodeWithText("Page 5").assertExists()
         composeRule.onNodeWithText("Read").assertExists()
+    }
+
+    @Test
+    fun aChapterRowAtRestDrawsNothingBehindItUntilItIsSwiped() {
+        show(loaded)
+
+        composeRule.onNodeWithTag(CHAPTER_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Chapter 3").performTouchInput {
+            down(center)
+            moveBy(Offset(x = -width / 3f, y = 0f))
+        }
+
+        composeRule.onAllNodesWithTag(CHAPTER_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).onFirst().assertExists()
     }
 
     @Test

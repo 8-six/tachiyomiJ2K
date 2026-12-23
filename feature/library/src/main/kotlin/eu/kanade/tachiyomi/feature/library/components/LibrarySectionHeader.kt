@@ -95,7 +95,7 @@ internal fun LibrarySectionHeader(
     /** The tap opens a category picker, so the row has no folded state to announce. */
     isPicker: Boolean = false,
 ) {
-    val title = librarySectionTitle(section.key, section.title)
+    val title = librarySectionHeaderTitle(section.key, section.title)
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
     val toggle =
         Modifier.sectionToggle(

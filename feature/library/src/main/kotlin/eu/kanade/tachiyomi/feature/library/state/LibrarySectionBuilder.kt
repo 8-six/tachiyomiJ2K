@@ -188,7 +188,13 @@ private fun emptyCategorySection(
     val tab = tabs.firstOrNull { shown -> shown.id == switcher.currentId }
     val category =
         tab?.let { shown ->
-            LibraryCategory(id = shown.id, name = shown.name, order = shown.order, mangaSort = shown.mangaSort)
+            LibraryCategory(
+                id = shown.id,
+                name = shown.name,
+                order = shown.order,
+                mangaSort = shown.mangaSort,
+                parentName = shown.parentName,
+            )
         }
 
     return LibrarySection(
@@ -298,6 +304,7 @@ private fun withEmptyCategorySections(
                         name = tab.name,
                         order = tab.order,
                         mangaSort = tab.mangaSort,
+                        parentName = tab.parentName,
                     )
 
                 LibrarySection(
@@ -362,6 +369,7 @@ private fun tabs(
                     mangaSort = category.mangaSort,
                     itemCount = matchingEntries.count { entry -> entry.details.category?.id == category.id },
                     isCollapsed = category.id in current.collapsedCategoryIds,
+                    parentName = category.parentName,
                 )
             }
 

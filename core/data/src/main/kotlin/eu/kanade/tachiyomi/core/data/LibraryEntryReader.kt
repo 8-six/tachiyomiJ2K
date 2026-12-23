@@ -179,6 +179,7 @@ internal class LibraryEntryReader(
             name = row.name,
             order = row.sort_order.toInt(),
             mangaSort = row.manga_sort?.firstOrNull(),
+            parentName = row.parent_name,
         )
 
     private fun mapChapter(
@@ -285,6 +286,7 @@ private fun LibraryEntryReader.LibraryRows.withAncestors(categories: List<Catego
                     kind = category.kind,
                     sort_order = category.sort_order,
                     manga_sort = category.manga_sort,
+                    parent_name = category.parent_name,
                 )
             parent = category.parent_name
         }

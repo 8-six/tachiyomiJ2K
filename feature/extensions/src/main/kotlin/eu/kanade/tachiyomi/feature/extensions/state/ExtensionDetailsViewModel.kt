@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,7 @@ class ExtensionDetailsViewModel(
     // J2K's `incognito_extensions`: the package names whose sources keep no reading history. A plugin uses its id.
     private val incognito = preferences.incognitoExtensions()
     private val _state = MutableStateFlow(ExtensionDetailsUiState())
+    private var updateJob: Job? = null
     private val logger = Logger.getLogger(ExtensionDetailsViewModel::class.java.name)
 
     val state: StateFlow<ExtensionDetailsUiState> = _state.asStateFlow()
@@ -57,6 +59,11 @@ class ExtensionDetailsViewModel(
 
             ExtensionDetailsEvent.UpdateClicked -> {
                 update()
+            }
+
+            ExtensionDetailsEvent.UpdateCancelled -> {
+                updateJob?.cancel()
+                _state.update { state -> state.copy(step = null) }
             }
 
             ExtensionDetailsEvent.TrustClicked -> {
@@ -135,7 +142,10 @@ class ExtensionDetailsViewModel(
         if (_state.value.step?.isWorking == true) return
 
         _state.update { state -> state.copy(step = InstallStep.PENDING) }
+        updateJob = launchUpdate()
+    }
 
+    private fun launchUpdate(): Job =
         viewModelScope.launch {
             var last: InstallStep = InstallStep.PENDING
 
@@ -159,7 +169,6 @@ class ExtensionDetailsViewModel(
                 }
             }
         }
-    }
 
     private fun trust() {
         viewModelScope.launch {

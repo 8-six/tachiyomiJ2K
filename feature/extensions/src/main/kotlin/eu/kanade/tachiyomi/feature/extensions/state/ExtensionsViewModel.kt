@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,8 +26,12 @@ class ExtensionsViewModel(
     private val catalog: ExtensionsCatalog,
     private val preferences: Preferences,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ExtensionsUiState())
+    private val _state =
+        MutableStateFlow(
+            ExtensionsUiState(isInstallingPrivately = preferences.extensionInstaller().get() == PRIVATE_INSTALLER),
+        )
     private val search = MutableStateFlow(Search())
+    private val installs = mutableMapOf<String, Job>()
     private val logger = Logger.getLogger(ExtensionsViewModel::class.java.name)
 
     val state: StateFlow<ExtensionsUiState> = _state.asStateFlow()
@@ -58,11 +63,16 @@ class ExtensionsViewModel(
                 install(event.extension)
             }
 
+            is ExtensionsEvent.CancelInstall -> {
+                cancelInstall(event.extension)
+            }
+
             ExtensionsEvent.UpdateAll -> {
-                _state.value.sections
-                    .filterIsInstance<ExtensionSection.Updates>()
-                    .flatMap { section -> section.items }
-                    .forEach(::install)
+                updates().forEach(::install)
+            }
+
+            ExtensionsEvent.CancelUpdates -> {
+                updates().forEach(::cancelInstall)
             }
 
             is ExtensionsEvent.Trust -> {
@@ -103,7 +113,18 @@ class ExtensionsViewModel(
         }
     }
 
+    private fun updates(): List<ExtensionInfo> =
+        _state.value.sections
+            .filterIsInstance<ExtensionSection.Updates>()
+            .flatMap { section -> section.items }
+
     private fun watch() {
+        viewModelScope.launch {
+            preferences.extensionInstaller().changes().collect { mode ->
+                _state.update { state -> state.copy(isInstallingPrivately = mode == PRIVATE_INSTALLER) }
+            }
+        }
+
         val filters =
             combine(
                 flow = search,
@@ -162,6 +183,10 @@ class ExtensionsViewModel(
 
         setStep(id = extension.id, step = InstallStep.PENDING)
 
+        installs[extension.id] = launchInstall(extension)
+    }
+
+    private fun launchInstall(extension: ExtensionInfo): Job =
         viewModelScope.launch {
             var last: InstallStep = InstallStep.PENDING
 
@@ -184,6 +209,13 @@ class ExtensionsViewModel(
                 _state.update { state -> state.copy(message = ExtensionsMessage.InstallFailed(extension.name)) }
             }
         }
+
+    // Cancelling the collector stops the download and abandons the install session.
+    private fun cancelInstall(extension: ExtensionInfo) {
+        if (_state.value.steps[extension.id]?.isWorking != true) return
+
+        installs.remove(extension.id)?.cancel()
+        setStep(id = extension.id, step = null)
     }
 
     private fun trust(extension: ExtensionInfo) {
@@ -276,6 +308,9 @@ class ExtensionsViewModel(
 
     private companion object {
         const val OTHER_LANGUAGE = "other"
+
+        // J2K's `extension_installer` value for a private install.
+        const val PRIVATE_INSTALLER = 2
 
         // J2K puts the languages on show first; "All" leads and "Other" closes the multi-language and unknown groups.
         fun languageOrder(enabled: Set<String>): Comparator<String> =

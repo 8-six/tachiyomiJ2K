@@ -193,7 +193,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (falta): Filter state/picker, request field, narrowing picked sources to chosen extensions
 - [ ] **8SIX source-category filter in global search** (falta): Category picker + apply to
       global-search source picking; pref exists unused
-- [ ] **Update progress and cancel running update / update-all** (parcial): Progress shown, second
+- [x] **Update progress and cancel running update / update-all** (parcial): Progress shown, second
       tap ignored; no cancel action for update or update-all
 - [x] **Trust extension from list** (done: asks before trusting) (parcial): Trust installs directly
       with no confirmation dialog / uninstall option
@@ -206,8 +206,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Extension details menu: clear cookies** (falta): Clear-cookies action
 - [x] **Extension details menu: enable all / disable all sources** (falta): Bulk enable-all and
       disable-all actions
-- [ ] **Per-extension private-install choice** (parcial): Global private-installer setting exists;
-      no per-extension private-install action in list/details
+- [x] **Private install label** (done: "Add" instead of "Install"; the inventory read
+      `setCanInstallPrivately` as a per-extension choice, but J2K only has the global installer mode)
 - [x] **Options: prefer source with most chapters** (parcial): Pref persisted but no visible toggle
       found in options UI and not consumed by search logic
 - [x] **Pre-migration screen: source checkboxes, select all/none, match enabled, match pinned**

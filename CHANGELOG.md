@@ -27,6 +27,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Extensions: a running install or update can be cancelled from its row or its details page, and all
+  running updates from the group header. The install button says "Add" while the private installer is
+  on, as J2K does.
 - Migration: one work gets J2K's pre-migration step and picks the best match by itself. The step lists the
   sources with checkboxes and a menu to select all, none, the enabled or the pinned ones, and takes an
   extra search parameter. A work can be left out with "Don't migrate", and the source list links to the

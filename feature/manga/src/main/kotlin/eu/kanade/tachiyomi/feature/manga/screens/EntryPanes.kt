@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
+import eu.kanade.tachiyomi.feature.manga.components.EntrySectionGap
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
@@ -132,7 +133,10 @@ private fun HeaderPane(
                 HeaderReadButton(
                     target = target,
                     actions = actions,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = spacing.small),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, top = EntrySectionGap, end = 16.dp, bottom = spacing.small),
                 )
             }
         }

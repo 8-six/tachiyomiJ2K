@@ -4,6 +4,7 @@ import androidx.work.ForegroundInfo
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSkip
 
 interface LibraryUpdateNotifier {
     fun foregroundInfo(): ForegroundInfo
@@ -16,4 +17,6 @@ interface LibraryUpdateNotifier {
     fun showNewChapters(updates: List<LibraryUpdateNewChapters>)
 
     fun showFailures(failures: List<LibraryUpdateFailure>)
+
+    fun showSkipped(skips: List<LibraryUpdateSkip>)
 }

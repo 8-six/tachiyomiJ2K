@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSkip
 
 private const val NEW_CHAPTERS_SUMMARY_ID = 4202
 private const val NEW_CHAPTERS_GROUP = "eu.kanade.tachiyomi.NEW_CHAPTERS"
@@ -93,19 +94,44 @@ class AndroidLibraryUpdateNotifier(
         val details = context.failureDetails(failures, isContentHidden())
         val title =
             context.resources.getQuantityString(R.plurals.library_update_errors_title, failures.size, failures.size)
-        val notification =
+        val unknown = context.getString(R.string.library_update_error_unknown)
+        val log =
+            context.writeUpdateLog(
+                name = "errors",
+                titlesByReason =
+                    failures.groupBy(
+                        keySelector = { failure -> failure.reason.ifBlank { unknown } },
+                        valueTransform = { failure -> failure.work.title },
+                    ),
+            )
+        val builder =
             NotificationCompat
                 .Builder(context, LIBRARY_ERROR_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_tachi_monochrome_launcher)
                 .setContentTitle(title)
                 .setContentText(details)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(details))
-                .setContentIntent(context.openUpdatesIntent())
+                // J2K's tap and button open the log.
+                .setContentIntent(log?.let(context::openLogIntent) ?: context.openUpdatesIntent())
                 .setCategory(NotificationCompat.CATEGORY_ERROR)
                 .setAutoCancel(true)
-                .build()
 
-        manager.notifySafely(id = ERROR_NOTIFICATION_ID, notification = notification)
+        log?.let { uri ->
+            builder.addAction(0, context.getString(R.string.library_update_open_log), context.openLogIntent(uri))
+        }
+
+        manager.notifySafely(id = ERROR_NOTIFICATION_ID, notification = builder.build())
+    }
+
+    override fun showSkipped(skips: List<LibraryUpdateSkip>) {
+        val manager = NotificationManagerCompat.from(context)
+
+        if (skips.isEmpty() || !context.canPostNotifications(manager)) return
+
+        createLibraryUpdateChannels(context)
+        val notification = context.skippedNotification(skips = skips, isHidden = isContentHidden())
+
+        manager.notifySafely(id = SKIPPED_NOTIFICATION_ID, notification = notification)
     }
 
     private fun progressBuilder(): NotificationCompat.Builder =
@@ -198,6 +224,7 @@ class AndroidLibraryUpdateNotifier(
     private companion object {
         const val PROGRESS_NOTIFICATION_ID = 4200
         const val ERROR_NOTIFICATION_ID = 4201
+        const val SKIPPED_NOTIFICATION_ID = 4203
         const val PROGRESS_INTERVAL_MS = 500L
     }
 }

@@ -35,6 +35,8 @@ All notable changes to Tachi are recorded here. The format follows
 - A crash shows J2K's crash screen again, with the error, "Share crash logs" and a restart.
 - "Precache cover choices" had no effect: opening a series now fetches its trackers' covers ahead
   of Edit details, as the setting allows.
+- A library update says which works it skipped and why, and both that notification and the one of
+  failed works have J2K's "Open log".
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
   "View history", as in J2K.

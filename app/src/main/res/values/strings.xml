@@ -163,4 +163,16 @@
     <string name="open_download_queue">Open the download queue</string>
     <string name="open_extensions">Open extensions</string>
     <string name="update_library">Update the library</string>
+    <string name="library_update_channel_skipped">Skipped updates</string>
+    <string name="library_update_skipped_tap">Tap to learn more</string>
+    <string name="library_update_open_log">Open log</string>
+    <string name="library_update_learn_why">Learn why</string>
+    <string name="library_update_skipped_completed">Skipped because series is complete</string>
+    <string name="library_update_skipped_unread">Skipped because there are unread chapters</string>
+    <string name="library_update_skipped_not_started">Skipped because no chapters are read</string>
+    <string name="library_update_skipped_strategy">Skipped because series does not require updates</string>
+    <plurals name="library_update_skipped_title">
+        <item quantity="one">%d update skipped</item>
+        <item quantity="other">%d updates skipped</item>
+    </plurals>
 </resources>

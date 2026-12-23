@@ -6,6 +6,7 @@ import androidx.work.ForegroundInfo
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSkip
 
 internal class FakeLibraryUpdateNotifier(
     private val context: Context,
@@ -33,6 +34,8 @@ internal class FakeLibraryUpdateNotifier(
     override fun showFailures(failures: List<LibraryUpdateFailure>) {
         this.failures.add(failures)
     }
+
+    override fun showSkipped(skips: List<LibraryUpdateSkip>) = Unit
 
     private companion object {
         const val FOREGROUND_ID = 1

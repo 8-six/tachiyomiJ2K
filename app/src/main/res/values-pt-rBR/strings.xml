@@ -169,4 +169,16 @@
     <string name="open_download_queue">Abrir a fila de downloads</string>
     <string name="open_extensions">Abrir extensões</string>
     <string name="update_library">Atualizar a biblioteca</string>
+    <string name="library_update_channel_skipped">Atualizações puladas</string>
+    <string name="library_update_skipped_tap">Toque para saber mais</string>
+    <string name="library_update_open_log">Abrir registro</string>
+    <string name="library_update_learn_why">Saiba por quê</string>
+    <string name="library_update_skipped_completed">Pulado porque a série está finalizada</string>
+    <string name="library_update_skipped_unread">Pulado porque há capítulos não lidos</string>
+    <string name="library_update_skipped_not_started">Pulado porque nenhum capítulo foi lido</string>
+    <string name="library_update_skipped_strategy">Pulado porque a série não requer atualizações</string>
+    <plurals name="library_update_skipped_title">
+        <item quantity="one">%d atualização pulada</item>
+        <item quantity="other">%d atualizações puladas</item>
+    </plurals>
 </resources>

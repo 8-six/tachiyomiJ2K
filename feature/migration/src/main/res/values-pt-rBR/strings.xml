@@ -215,4 +215,14 @@
     <string name="migration_sort_alphabetically">Alfabeticamente</string>
     <string name="migration_sort_most_entries">Mais entradas</string>
     <string name="migration_sort_obsolete">Obsoletas</string>
+    <string name="migration_choose_sources">Fontes</string>
+    <string name="migration_pick_sources">Escolher fontes</string>
+    <string name="migration_match_none">Selecionar nenhuma</string>
+    <string name="migration_match_all">Selecionar todas</string>
+    <string name="migration_match_enabled">Usar as fontes ativadas</string>
+    <string name="migration_match_pinned">Usar as fontes fixadas</string>
+    <string name="migration_sources_none">Nenhuma fonte instalada para este tipo de obra.</string>
+    <string name="migration_extra_search">Parâmetro de busca extra</string>
+    <string name="migration_extra_search_example">ex.: language:english</string>
+    <string name="migration_guide">Guia de migração de fontes</string>
 </resources>

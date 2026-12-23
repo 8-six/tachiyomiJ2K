@@ -28,9 +28,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,6 +54,9 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesViewModel
 
 const val MIGRATION_SOURCES_LIST_TAG = "migration_sources_list"
 const val MIGRATION_WORKS_LIST_TAG = "migration_works_list"
+
+// J2K BrowseController.HELP_URL.
+internal const val MIGRATION_GUIDE_URL = "https://mihon.app/docs/guides/source-migration"
 
 /**
  * J2K's migration tab of Browse. [onMigrate] gets one work, or every work of a source from its "All" button. With
@@ -126,6 +132,7 @@ private fun MigrationSourcesTopBar(
 ) {
     val selected = state.selectedSource
     val isTitled = selected != null || !isEmbedded
+    val uriHandler = LocalUriHandler.current
 
     TopAppBar(
         windowInsets = if (isEmbedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,
@@ -142,6 +149,12 @@ private fun MigrationSourcesTopBar(
             }
         },
         actions = {
+            TachiIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_help_24dp),
+                contentDescription = stringResource(R.string.migration_guide),
+                onClick = { uriHandler.openUri(MIGRATION_GUIDE_URL) },
+            )
+
             if (selected == null) {
                 MigrationSortMenu(order = state.order, onSelect = { order ->
                     onEvent(MigrationSourcesEvent.OrderSelected(order))

@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Migration: the automatic search found nothing for a work whose destination had been opened in Browse,
+  credited another author, was listed under another title as the only result, or when the saved sources
+  were no longer installed. It also asked every installed source at once; it now asks the picked ones in
+  order, as J2K does.
+
 - Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
   `index.pb` is read instead, also for a list that still holds the old address, and extensions get
   the app's version.
@@ -22,6 +27,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Migration: one work gets J2K's pre-migration step and picks the best match by itself. The step lists the
+  sources with checkboxes and a menu to select all, none, the enabled or the pinned ones, and takes an
+  extra search parameter. A work can be left out with "Don't migrate", and the source list links to the
+  migration guide.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

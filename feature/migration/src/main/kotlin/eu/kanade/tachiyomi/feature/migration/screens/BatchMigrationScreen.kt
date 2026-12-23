@@ -27,10 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationPhase
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationUiState
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationViewModel
+import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 
 @Composable
 fun BatchMigrationScreen(
@@ -83,6 +85,15 @@ fun BatchMigrationContent(
                         }
                     }
                 },
+                actions = {
+                    if (state.phase == BatchMigrationPhase.OPTIONS && state.options.sources.isNotEmpty()) {
+                        MigrationSourceMatchMenu(
+                            onSelect = { match ->
+                                onEvent(BatchMigrationEvent.Options(MigrationOptionsEvent.SourcesMatched(match)))
+                            },
+                        )
+                    }
+                },
             )
         },
     ) { padding ->
@@ -107,7 +118,12 @@ private fun BatchMigrationBody(
         }
 
         BatchMigrationPhase.OPTIONS -> {
-            BatchMigrationOptionsPane(options = state.options, onEvent = onEvent, contentPadding = contentPadding)
+            MigrationOptionsPane(
+                options = state.options,
+                onEvent = { event -> onEvent(BatchMigrationEvent.Options(event)) },
+                onStart = { onEvent(BatchMigrationEvent.StartClicked) },
+                contentPadding = contentPadding,
+            )
         }
 
         BatchMigrationPhase.REVIEW -> {

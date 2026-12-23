@@ -208,21 +208,21 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       disable-all actions
 - [ ] **Per-extension private-install choice** (parcial): Global private-installer setting exists;
       no per-extension private-install action in list/details
-- [ ] **Options: prefer source with most chapters** (parcial): Pref persisted but no visible toggle
+- [x] **Options: prefer source with most chapters** (parcial): Pref persisted but no visible toggle
       found in options UI and not consumed by search logic
-- [ ] **Pre-migration screen: source checkboxes, select all/none, match enabled, match pinned**
+- [x] **Pre-migration screen: source checkboxes, select all/none, match enabled, match pinned**
       (parcial): No separate pre-migration selection screen; no "select all/none", "match enabled
       sources" or "match pinned" actions
-- [ ] **Skip pre-migration option** (parcial): Persists and auto-starts batch search; single
+- [x] **Skip pre-migration option** (parcial): Persists and auto-starts batch search; single
       `MigrationRoute` has no skip / "don't show again" control
-- [ ] **Automatic online search for migration** (parcial): Batch auto-search only when
+- [x] **Automatic online search for migration** (parcial): Batch auto-search only when
       `skipPreMigration` is set; known defect P1 #4 "automatic search finds nothing"; single
       migration requires manual trigger
-- [ ] **Manual search old-source-first ranking / extra search params** (parcial): Candidate rows
+- [x] **Manual search old-source-first ranking / extra search params** (parcial): Candidate rows
       show title + author·sourceName; no old-source-first ordering/filter and no `extraSearchParams`
-- [ ] **Per-entry skip in single migration / skipped-count dialog** (falta): Single migration has no
+- [x] **Per-entry skip in single migration / skipped-count dialog** (falta): Single migration has no
       skip / don't-migrate; no skipped-count dialog (batch has per-item skip only)
-- [ ] **Migration guide link** (falta): Migration guide menu/browser link
+- [x] **Migration guide link** (falta): Migration guide menu/browser link
       (`BrowseController.HELP_URL`)
 - [ ] **Local metadata/cover write wired to app UI** (parcial): Write helpers exist, but no
       app/screen caller was found; J2K updates local cover/info from manga details

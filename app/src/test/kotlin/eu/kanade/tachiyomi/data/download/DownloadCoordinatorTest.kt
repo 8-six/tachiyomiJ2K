@@ -132,7 +132,7 @@ class DownloadCoordinatorTest {
             coordinator.enqueue(listOf(target))
             assertEquals(listOf("enqueue"), scheduler.operations)
 
-            coordinator.pause()
+            coordinator.run(DownloadAction.PAUSE)
             assertTrue(manager.state.value.isPaused)
             assertEquals(listOf("enqueue", "cancel"), scheduler.operations)
 
@@ -283,6 +283,37 @@ class DownloadCoordinatorTest {
             assertEquals(listOf("enqueue", "replace", "cancel"), scheduler.operations)
         }
 
+    @Test
+    fun `the notification buttons pause with a paused notification, resume and cancel all`() =
+        runTest {
+            val manager = manager(scope = this, source = contentSource(), networkAllowed = { false })
+            val notifier = RecordingNotifier()
+            val coordinator =
+                coordinator(
+                    manager = manager,
+                    scheduler = RecordingScheduler(workManager, preferences),
+                    networkStatus = networkStatus { true },
+                    notifier = notifier,
+                )
+
+            coordinator.enqueue(listOf(target))
+            coordinator.run(DownloadAction.PAUSE)
+            assertTrue(manager.state.value.isPaused)
+            assertTrue(notifier.isPausedShown)
+
+            coordinator.run(DownloadAction.RESUME)
+            assertFalse(manager.state.value.isPaused)
+            assertFalse(notifier.isPausedShown)
+
+            coordinator.run(DownloadAction.PAUSE)
+            coordinator.run(DownloadAction.CANCEL_ALL)
+            assertTrue(
+                manager.state.value.tasks
+                    .isEmpty(),
+            )
+            assertFalse(notifier.isPausedShown)
+        }
+
     private fun coordinator(
         manager: DownloadManager,
         scheduler: DownloadWorkScheduler,
@@ -354,12 +385,21 @@ class DownloadCoordinatorTest {
 
     private class RecordingNotifier : DownloadNotifier {
         var isDismissed = false
+        var isPausedShown = false
 
         override fun showProgress(state: DownloadQueueState) = Unit
 
         override fun onFinished(state: DownloadQueueState) = Unit
 
         override fun warnMassDownload() = Unit
+
+        override fun showPaused() {
+            isPausedShown = true
+        }
+
+        override fun dismissPaused() {
+            isPausedShown = false
+        }
 
         override fun dismissProgress() {
             isDismissed = true

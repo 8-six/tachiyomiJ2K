@@ -25,6 +25,7 @@ class LibraryUpdateRunner(
     private val runState: LibraryUpdateRunState,
     private val networkStatus: DownloadNetworkStatus,
     private val widgets: UpdatesWidgetRefresher,
+    private val webhook: WebhookNotifier,
 ) {
     /** [onStart] runs once this run holds the lock, before the engine starts. */
     suspend fun run(
@@ -63,6 +64,7 @@ class LibraryUpdateRunner(
         // A cancelled run still reports and cleans up what finished, as J2K does.
         withContext(NonCancellable) {
             notifier.showNewChapters(report.newChapters)
+            webhook.notifyNewChapters(report.newChapters)
             notifier.showFailures(report.failures)
             followUpDownloads(report)
             refreshWidgets()

@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.data.updater
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ForegroundInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.updater.AppUpdateDownloader
 import eu.kanade.tachiyomi.updater.AppUpdateResult
@@ -89,19 +89,7 @@ class AppUpdateDownloadWorker(
         preferences.appShouldAutoUpdate().get() != AppUpdatePolicy.AUTO_UPDATE_ALWAYS &&
             applicationContext.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
 
-    private fun updateFromInput(): AppUpdateResult.NewUpdate? {
-        val apkUrl = inputData.getString(KEY_APK_URL) ?: return null
-
-        return AppUpdateResult.NewUpdate(
-            release =
-                GithubRelease(
-                    version = inputData.getString(KEY_VERSION).orEmpty(),
-                    releaseLink = inputData.getString(KEY_RELEASE_LINK).orEmpty(),
-                ),
-            apkUrl = apkUrl,
-            checksumsUrl = inputData.getString(KEY_CHECKSUMS_URL),
-        )
-    }
+    private fun updateFromInput(): AppUpdateResult.NewUpdate? = updateOf(inputData::getString)
 
     private fun foregroundInfo(percent: Int?): ForegroundInfo =
         notifier.foregroundInfo(
@@ -118,7 +106,34 @@ class AppUpdateDownloadWorker(
         private const val APK_PATH = "app_update.apk"
 
         fun inputOf(update: AppUpdateResult.NewUpdate): Data =
-            workDataOf(
+            Data
+                .Builder()
+                .apply { valuesOf(update).forEach { (key, value) -> putString(key, value) } }
+                .build()
+
+        /** [update] as the extras of the notification's Download button. */
+        fun putUpdate(
+            intent: Intent,
+            update: AppUpdateResult.NewUpdate,
+        ): Intent = intent.apply { valuesOf(update).forEach { (key, value) -> putExtra(key, value) } }
+
+        /** The update that [inputOf] or [putUpdate] stored, or null when there is none. */
+        fun updateOf(read: (String) -> String?): AppUpdateResult.NewUpdate? {
+            val apkUrl = read(KEY_APK_URL) ?: return null
+
+            return AppUpdateResult.NewUpdate(
+                release =
+                    GithubRelease(
+                        version = read(KEY_VERSION).orEmpty(),
+                        releaseLink = read(KEY_RELEASE_LINK).orEmpty(),
+                    ),
+                apkUrl = apkUrl,
+                checksumsUrl = read(KEY_CHECKSUMS_URL),
+            )
+        }
+
+        private fun valuesOf(update: AppUpdateResult.NewUpdate): List<Pair<String, String?>> =
+            listOf(
                 KEY_APK_URL to update.apkUrl,
                 KEY_CHECKSUMS_URL to update.checksumsUrl,
                 KEY_VERSION to update.release.version,

@@ -1055,6 +1055,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Manga reader: opening a sheet or flashing the screen no longer redraws the pages.
 - Novel reader: progress is saved at most once a second while scrolling, not at every line.
 - Settings: opening a page read every setting once for each setting; it now reads them once.
+- Recents: the lists are no longer read again for each page saved while the reader covers them.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.
 - Details: a work opened from a source could show "0 chapters" for a long while. The chapters are

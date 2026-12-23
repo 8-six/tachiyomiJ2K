@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.domain.library.LibrarySmartMergeSettings
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.NaturalOrderComparator
+import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.applySmartMerge
 import eu.kanade.tachiyomi.domain.library.arrange
 import eu.kanade.tachiyomi.domain.library.filtered
@@ -404,6 +405,15 @@ private fun filterOptions(entries: List<LibraryEntry>): LibraryFilterOptions {
         tags = tags,
         languages = languages,
         seriesTypes = availableSeriesTypes(entries),
+        searchTypes =
+            SeriesType.entries.filter { type ->
+                entries.any { entry -> entry.details.publication.seriesType == type }
+            },
+        earliestDateAdded =
+            entries
+                .map { entry -> entry.details.activity.dateAdded }
+                .filter { added -> added > 0L }
+                .minOrNull(),
     )
 }
 

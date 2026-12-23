@@ -100,6 +100,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 | D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
 | D-311 | feature:library      | The filtered library splits manga and novels and shows works without a value                 | correctness |
+| D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 
 ## core:extension
 
@@ -3333,3 +3334,16 @@ WorkManager, notifications and the notified set are wired.
   `FilteredLibraryContentTest`, `StatsScopeTest`, `FilteredLibraryRouteTest`. Not run on a device.
 - **Risk**: a work in two categories shows in both sections, as in the library, and counts once in
   the switch.
+
+### D-312 The search builder is a bottom sheet with a labeled Optional chip
+
+- **J2K**: `LibrarySearchFilterSheet` opens in a dialog anchored to a button beside the open search.
+  "Optional" is an icon with a tooltip, and each field has an icon.
+- **Tachi**: the same button opens a bottom sheet; "Optional" is a chip with its name, and the
+  fields show names only. The fields, menus, day pickers, joins and the backspace that drops a new
+  term are J2K's. As there, the filter button and the overflow menu give way while the search is
+  open.
+- **Why**: the other library menus are bottom sheets, and an icon alone does not say "or".
+- **Evidence**: `LibrarySearchInsertTest`, `LibrarySearchBuilderTest`, `LibraryContentTest`. The
+  keyboard coming back after the sheet closes was not checked on a device.
+- **Risk**: the filter drawer opens only after the search closes.

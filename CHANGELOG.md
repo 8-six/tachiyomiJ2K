@@ -41,6 +41,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library: a button in the open search builds J2K's search terms: include, exclude or optional, with
+  menus for series type and bookmark color, comparisons, a score and a calendar for the date added.
 - Library: a row of the detailed statistics opens the works it counts in a filtered library, with
   group and display options, as J2K does.
 - Downloads: queued chapters can be dragged into a new order inside their source, and sources past

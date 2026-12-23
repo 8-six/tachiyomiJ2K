@@ -34,6 +34,11 @@ Referência: `master:ui/library/*` e `feat/novel-support:ui/library/*`.
   sintaxe de busca do J2K; filtros `downloaded`, `unread`, `completed`, `tracked`, `manga_type`,
   gênero/tag, fonte e idioma quando suportados; `show_empty_categories_filtering` controla
   categorias vazias; filtros e ordenação são por tipo (manga/novel) como no J2K.
+- **Construtor da busca (`Show entries that…`):** com a busca aberta, um botão abre a folha do J2K:
+  incluir ou excluir, opcional ("ou", só quando já há texto) e os campos. Texto entra entre aspas
+  com o cursor dentro; tipo de série e cor do marcador têm menu; números têm mais que, exatamente e
+  menos que; data de inclusão tem depois, exatamente, antes e entre, com calendário da primeira obra
+  adicionada até hoje. A nota só aparece com um rastreador conectado (D-312).
 - **Ordenação:** drag-and-drop, título, última leitura, data de adição, não lidos, total de
   capítulos, último capítulo, autor, artista, fonte e ordem de leitura; sentidos
   ascendente/descendente; ordenação própria por categoria (`manga_sort`).

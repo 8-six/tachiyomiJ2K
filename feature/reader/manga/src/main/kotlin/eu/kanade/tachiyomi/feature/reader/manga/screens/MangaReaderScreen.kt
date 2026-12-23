@@ -95,6 +95,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.cutoutFor
+import eu.kanade.tachiyomi.feature.reader.manga.state.forPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
@@ -203,7 +204,7 @@ fun MangaReaderContent(
                 .onPreviewKeyEvent(onKeyEvent)
                 .focusable(),
     ) {
-        ReaderPages(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
+        ReaderPages(state = state.forPages(), onEvent = onEvent, onOpenInWebView = onOpenInWebView)
 
         ReaderFlashOverlay(flash = state.flash)
 

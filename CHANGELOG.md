@@ -1042,12 +1042,21 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: during a library update it is read at most twice a second, not without pause.
+- Library: it was read again in the background at every page the reader saved. It now waits until
+  its screen is shown.
+- Library: the preferences are no longer parsed on the main thread at each reload.
+- Library: opening it rebuilt the page once for each of 52 preferences; it now loads them once.
 - Library: picking more series redraws only the covers that changed.
+- Manga reader: opening a sheet or flashing the screen no longer redraws the pages.
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except
+  for very tall pages.
 - Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
   side rail moves.
 - The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
   settings ahead of use instead of while you scroll.
-- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it.
+- Details: the chapter list is prepared off the main thread, so a long series opens without that
+  stall.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.

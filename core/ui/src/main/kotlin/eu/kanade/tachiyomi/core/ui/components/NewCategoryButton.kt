@@ -1,15 +1,17 @@
 package eu.kanade.tachiyomi.core.ui.components
 
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,17 +22,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.R
+
+// The width a checkbox takes in a row.
+private val BoxSlot = 24.dp
 
 /**
  * J2K's "New category" on its category sheet: it asks for a name that isn't blank or one of [taken], ignoring case,
- * and hands it to [onCreate].
+ * and hands it to [onCreate]. It is a row like the checkbox rows above it: the plus sits where their boxes do, and
+ * the label starts [labelSpacing] after it, as their names do.
  */
 @Suppress("UnstableCollections") // The names come from the dialog's rows and change with them.
 @Composable
@@ -38,17 +49,30 @@ fun NewCategoryButton(
     taken: List<String>,
     onCreate: (String) -> Unit,
     modifier: Modifier = Modifier,
+    labelSpacing: Dp = 8.dp,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
-    TextButton(onClick = { isOpen = true }, modifier = modifier) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = TachiTokens.TouchTarget)
+                .clickable(role = Role.Button) { isOpen = true },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(
             imageVector = Icons.Default.Add,
             contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(BoxSlot),
         )
-        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-        Text(text = stringResource(R.string.ui_new_category))
+        Text(
+            text = stringResource(R.string.ui_new_category),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = labelSpacing),
+        )
     }
 
     if (isOpen) {

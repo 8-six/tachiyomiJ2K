@@ -15,7 +15,7 @@ import java.util.Locale
 import kotlin.math.floor
 
 /** The list part of the details screen, built from what is stored and the download states. */
-internal data class EntryChapterList(
+data class EntryChapterList(
     val rows: List<EntryChapterRow>,
     val readingTarget: EntryReadingTarget?,
     val settings: EntryListSettings,

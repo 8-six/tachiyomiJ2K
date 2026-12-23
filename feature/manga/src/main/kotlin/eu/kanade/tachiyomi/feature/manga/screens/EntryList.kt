@@ -54,7 +54,6 @@ internal fun ChapterList(
     header: (@Composable () -> Unit)? = null,
 ) {
     val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
-    val mode = remember(state.chapters) { scrollMode(state.chapters) }
     val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ALL }
     val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
     val isAwaiting = state.isAwaitingChapters
@@ -62,8 +61,8 @@ internal fun ChapterList(
     // The header, when it is in this list, and the chapter count.
     val leadingItems = (if (header != null) 2 else 1) + rollingItems + emptyItems
     val bubbles =
-        remember(chapters, mode, leadingItems) {
-            EntryScrollLabels(scrollBubbles(chapters, mode, leadingItems))
+        remember(chapters, leadingItems) {
+            EntryScrollLabels { scrollBubbles(chapters, scrollMode(state.chapters), leadingItems) }
         }
 
     ChapterFastScroller(listState = listState, labels = bubbles, topInset = barHeight, modifier = modifier) {

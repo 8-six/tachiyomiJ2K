@@ -1579,6 +1579,37 @@ class LibraryViewModelLibraryTest {
             .sortedBy { item -> item.title }
             .map { item -> item.unreadCount }
 
+    @Test
+    fun `nothing is read while no screen shows the library, and it catches up when one does`() =
+        runTest {
+            withLibrary(testScheduler) { fixture ->
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+                viewModel.visibility.enter()
+                viewModel.visibility.leave()
+                advanceUntilIdle()
+
+                fixture.insertWork(path = "/late", title = "Late", kind = MediaKind.MANGA)
+                advanceUntilIdle()
+                val hidden =
+                    viewModel.state.value.content
+                        ?.entries
+                        .orEmpty()
+                        .size
+
+                viewModel.visibility.enter()
+                advanceUntilIdle()
+                val shown =
+                    viewModel.state.value.content
+                        ?.entries
+                        .orEmpty()
+                        .size
+
+                assertEquals(0 to 1, hidden to shown)
+            }
+        }
+
     private suspend fun withLibrary(
         testScheduler: TestCoroutineScheduler,
         block: suspend (LibraryFixture) -> Unit,

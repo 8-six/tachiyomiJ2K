@@ -64,12 +64,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             backupFileName = backupViewModel::fileName,
             databaseFileName = backupViewModel::databaseFileName,
             tracking = { modifier ->
-                TrackersScreen(
-                    viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
-                    onBack = onBack,
-                    onDetailsClick = { backStack.add(TrackerDetailsRoute) },
-                    modifier = modifier,
-                )
+                TrackersPage(graph = graph, backStack = backStack, onBack = onBack, modifier = modifier)
             },
             about = { modifier ->
                 AppAboutPage(
@@ -95,11 +90,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         SourceCategorySettingsDialogs(viewModel = categoriesViewModel)
 
         if (isDisplayShown) {
-            LibraryDisplayOptions(
-                viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
-                onEditCategories = { backStack.add(CategoriesRoute()) },
-                onDismiss = { isDisplayShown = false },
-            )
+            SettingsLibraryDisplay(graph = graph, backStack = backStack, onDismiss = { isDisplayShown = false })
         }
     }
 
@@ -107,6 +98,34 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
     debugEntries(graph = graph, backStack = backStack, onBack = onBack)
 
     settingsToolEntries(graph = graph, backStack = backStack, onBack = onBack)
+}
+
+@Composable
+private fun TrackersPage(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TrackersScreen(
+        viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
+        onBack = onBack,
+        onDetailsClick = { backStack.add(TrackerDetailsRoute) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SettingsLibraryDisplay(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onDismiss: () -> Unit,
+) {
+    LibraryDisplayOptions(
+        viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
+        onEditCategories = { backStack.add(CategoriesRoute()) },
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

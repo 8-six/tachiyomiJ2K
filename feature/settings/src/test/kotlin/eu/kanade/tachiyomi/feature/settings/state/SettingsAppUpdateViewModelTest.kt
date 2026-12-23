@@ -102,6 +102,7 @@ class SettingsAppUpdateViewModelTest {
                 SettingsBrowseItems.extensionRepos.key,
                 SettingsBrowseItems.revokeTrust.key,
                 SettingsItems.findDuplicates.key,
+                SettingsItems.displayOptions.key,
             )
 
         assertTrue(SettingsItems.actionKeys.containsAll(keys))

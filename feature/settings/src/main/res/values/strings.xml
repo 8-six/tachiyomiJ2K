@@ -453,6 +453,8 @@
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
     <string name="ext_revoke_trust_confirm">Unknown extensions you trusted will ask for your trust again. Extensions already loaded keep working until the app restarts.</string>
     <string name="revoke">Revoke</string>
+    <string name="display_options">Display options</string>
+    <string name="display_options_summary">Layout, badges and categories of the library</string>
     <string name="find_duplicates">Find duplicates</string>
     <string name="find_duplicates_summary">Series added to the library more than once</string>
     <string name="clear_webview_data">Clear WebView data</string>

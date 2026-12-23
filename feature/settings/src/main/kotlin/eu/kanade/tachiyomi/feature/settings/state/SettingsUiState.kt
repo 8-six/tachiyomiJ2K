@@ -134,6 +134,7 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         SettingsEvent.DownloadUsageRequested,
         SettingsEvent.ExtensionReposRequested,
         SettingsEvent.FindDuplicatesRequested,
+        SettingsEvent.LibraryDisplayRequested,
         SettingsEvent.SourceMigrationRequested,
         -> this
     }

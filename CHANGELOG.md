@@ -25,6 +25,18 @@ All notable changes to Tachi are recorded here. The format follows
   Filter tabs.
 - Manga reader: the page between chapters marks a chapter ahead as downloaded or not when that
   differs from the one being left, as in J2K.
+  again; they could only be changed in the app's settings.
+- Details: the chapter menu names the chapter, its date and its scanlator at the top, as J2K's does.
+- Manga reader: the settings sheet has J2K's background colour, page number, fullscreen, keep screen
+  on, chapter transition, vertical seekbar, page animation, pan, double page zoom and cutout rows
+  again; they could only be changed in the app's settings. The sheet has J2K's General, viewer and
+  Filter tabs.
+- Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
+  to learn what is typed.
+- Novel reader: the settings sheet has J2K's button to the reader settings.
+- Library: while picking entries, a tap on a category's title picks the whole category, as in J2K.
+- Library: a long press or left swipe on a category header opens that category's dialog, as in J2K,
+  instead of the whole category list.
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
   Recents while downloads wait in the queue.
 - Novel reader: a tap on the title opens the work's details, as in J2K.
@@ -136,6 +148,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Settings > Library: the Display options row opens the library's display sheet, as in J2K.
 - Library: the filter drawer follows the back gesture to the step it would leave it on.
 - Settings, Global search: the source categories manager and the category the global search is
   limited to, as in J2K. Settings search finds both.

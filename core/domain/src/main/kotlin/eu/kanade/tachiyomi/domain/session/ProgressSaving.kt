@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.domain.session
 
+import eu.kanade.tachiyomi.core.domain.MediaKind
+
 fun ProgressSavePolicy.decide(request: ProgressSaveRequest): ProgressSaveDecision {
     require(request.elapsedSinceLastSaveMillis >= 0) {
         "elapsedSinceLastSaveMillis must be >= 0, was ${request.elapsedSinceLastSaveMillis}"
@@ -30,8 +32,7 @@ fun ProgressSavePolicy.decide(request: ProgressSaveRequest): ProgressSaveDecisio
             )
         }
 
-        request.elapsedSinceLastSaveMillis >= debounceMillis ||
-            request.candidate.position.index - request.saved.position.index >= minimumPositionDelta -> {
+        request.elapsedSinceLastSaveMillis >= debounceMillis || isFarEnough(request = request) -> {
             ProgressSaveDecision.Save(progress = request.candidate.copy(isRead = false))
         }
 
@@ -40,6 +41,12 @@ fun ProgressSavePolicy.decide(request: ProgressSaveRequest): ProgressSaveDecisio
         }
     }
 }
+
+// A manga position counts pages, so a move of a few is worth a write at once. A novel's counts characters, where
+// every scrolled line is that far: it waits out the debounce, and leaving the reader saves it anyway.
+private fun ProgressSavePolicy.isFarEnough(request: ProgressSaveRequest): Boolean =
+    request.kind == MediaKind.MANGA &&
+        request.candidate.position.index - request.saved.position.index >= minimumPositionDelta
 
 private fun validateProgressRequest(request: ProgressSaveRequest): SessionFailure? {
     val saved = request.saved

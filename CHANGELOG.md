@@ -1045,6 +1045,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Library: the grid size text matches the columns on screen, covers no longer fly over each other
   when the columns change, and large covers are sharp.
+- Novel reader: progress is saved at most once a second while scrolling, not at every line.
+- Settings: opening a page read every setting once for each setting; it now reads them once.
+- Recents: the lists are no longer read again for each page saved while the reader covers them.
+- Downloads: the queue is prepared off the main thread as its progress moves.
 - Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.

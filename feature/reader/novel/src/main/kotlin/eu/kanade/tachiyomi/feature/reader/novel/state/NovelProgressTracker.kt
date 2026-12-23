@@ -7,9 +7,13 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+private const val TRAILING_SAVE_MILLIS = 1_000L
 
 /**
  * The shown offset of the open chapter and the stored progress of each chapter the session touched, written through
@@ -34,6 +38,7 @@ internal class NovelProgressTracker(
     private val saved = mutableMapOf<String, ProgressSnapshot>()
     private var candidate: ProgressSnapshot? = null
     private var isAtEnd: Boolean = false
+    private var trailing: Job? = null
 
     fun open(
         chapter: Chapter,
@@ -46,6 +51,7 @@ internal class NovelProgressTracker(
 
         candidate = snapshot(chapterPath = chapter.path, offset = offset)
         isAtEnd = false
+        trailing?.cancel()
         onOpen(chapter.path)
     }
 
@@ -59,6 +65,14 @@ internal class NovelProgressTracker(
         candidate = shown
         isAtEnd = isEnd
         scope.launch { mutex.withLock { store(shown = shown, isEnd = isEnd, isForced = false) } }
+
+        // The recorder skips a line shown too soon after a save, so the line the reading stops at is saved after it.
+        trailing?.cancel()
+        trailing =
+            scope.launch {
+                delay(TRAILING_SAVE_MILLIS)
+                mutex.withLock { if (candidate == shown) store(shown = shown, isEnd = isEnd, isForced = true) }
+            }
     }
 
     /**

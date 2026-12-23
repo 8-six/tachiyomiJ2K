@@ -13,12 +13,14 @@ import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -47,13 +49,19 @@ class UpdatesViewModel(
     private val resumes = MutableStateFlow(0)
     private val logger: Logger = Logger.getLogger(UpdatesViewModel::class.java.name)
 
+    internal val visibility = RecentsVisibility()
+
     val state: StateFlow<UpdatesUiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
             val updates =
-                limit.flatMapLatest { pageLimit ->
-                    recents.updatesStream(pageLimit).map { rows -> Page(limit = pageLimit, updates = rows) }
+                shownLimit().flatMapLatest { pageLimit ->
+                    if (pageLimit == null) {
+                        emptyFlow()
+                    } else {
+                        recents.updatesStream(pageLimit).map { rows -> Page(limit = pageLimit, updates = rows) }
+                    }
                 }
 
             val built =
@@ -105,6 +113,10 @@ class UpdatesViewModel(
             }
         }
     }
+
+    // Null while no screen shows the list, which stops its streams.
+    private fun shownLimit(): Flow<Int?> =
+        combine(flow = limit, flow2 = visibility.shown) { pageLimit, isShown -> pageLimit.takeIf { isShown } }
 
     fun onEvent(event: UpdatesEvent) {
         when (event) {

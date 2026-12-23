@@ -41,11 +41,15 @@ data class EntryUiState(
 fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
     when (event) {
         is EntryEvent.Loaded -> {
-            copy(isLoading = false, isMissing = false, source = event.source).rebuilt()
+            copy(isLoading = false, isMissing = false, source = event.source).listed(event.list)
         }
 
         is EntryEvent.DownloadsChanged -> {
-            withDownloads(event.downloads)
+            if (event.list == null) {
+                withDownloads(event.downloads)
+            } else {
+                copy(downloads = event.downloads).listed(event.list)
+            }
         }
 
         EntryEvent.Missing -> {
@@ -153,11 +157,15 @@ val EntryUiState.themeAccent: Int?
 // A download's progress arrives many times a second, and building the list again for each one stalls the main thread
 // on a long work. The list can only change when what is downloaded does; otherwise the rows that moved are replaced.
 private fun EntryUiState.withDownloads(next: Map<String, EntryChapterDownload>): EntryUiState =
-    if (next.downloaded() != downloads.downloaded()) {
+    if (isListOutdatedBy(next)) {
         copy(downloads = next).rebuilt()
     } else {
         copy(downloads = next, chapters = chapters.withDownloads(next))
     }
+
+/** Whether [next] changes which chapters are downloaded, which the list's filter and order follow. */
+internal fun EntryUiState.isListOutdatedBy(next: Map<String, EntryChapterDownload>): Boolean =
+    next.downloaded() != downloads.downloaded()
 
 private fun Map<String, EntryChapterDownload>.downloaded(): Set<String> =
     filterValues { download -> download.status == EntryDownloadStatus.DOWNLOADED }.keys
@@ -169,20 +177,24 @@ private fun List<EntryChapterRow>.withDownloads(next: Map<String, EntryChapterDo
         map { row -> if (row.download == next[row.path]) row else row.copy(download = next[row.path]) }
     }
 
-private fun EntryUiState.rebuilt(): EntryUiState {
+private fun EntryUiState.rebuilt(): EntryUiState = listed(list = null)
+
+// A list built elsewhere may carry download states that have moved on since; the rows take the current ones.
+private fun EntryUiState.listed(list: EntryChapterList?): EntryUiState {
     val source = source ?: return this
-    val list = buildChapterList(source = source, downloads = downloads)
+    val built = list ?: buildChapterList(source = source, downloads = downloads)
+    val rows = built.rows.withDownloads(downloads)
 
     return copy(
         title = source.title ?: source.entry.work.title,
         kind = source.entry.work.kind,
         isFavorite = source.entry.work.isFavorite,
         header = source.header,
-        chapters = list.rows,
-        readingTarget = list.readingTarget,
-        listSettings = list.settings,
-        scanlators = list.scanlators,
-        selection = selection.within(list.rows),
+        chapters = rows,
+        readingTarget = built.readingTarget,
+        listSettings = built.settings,
+        scanlators = built.scanlators,
+        selection = selection.within(rows),
     )
 }
 

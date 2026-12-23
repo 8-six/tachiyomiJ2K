@@ -14,12 +14,16 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterFilterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 // One handler per event family; the work itself lives in the Entry*Actions helpers and the editor.
 @Suppress("TooManyFunctions", "LongParameterList")
@@ -29,6 +33,8 @@ class EntryViewModel(
     private val editing: LibraryEditingRepository,
     coverReader: CoverFileReader,
     private val services: EntryServices,
+    /** Where the chapter list is built, off the main thread: a long work has thousands of rows. */
+    private val defaultDispatcher: CoroutineDispatcher,
     /** What the opening screen already showed of the work, for the first frame. */
     preview: EntryPreview? = null,
 ) : ViewModel() {
@@ -55,6 +61,9 @@ class EntryViewModel(
             onSaved = ::onEditSaved,
         )
     private var downloadsJob: Job? = null
+
+    // One read or list build at a time, in the order asked for, so an older list never lands on a newer one.
+    private val listOrder = Mutex()
 
     // Read once per open: whether Local's files are EPUB books does not change while the page shows.
     private var isLocalEpub: Boolean? = null
@@ -227,6 +236,15 @@ class EntryViewModel(
     }
 
     private suspend fun read(isOpening: Boolean = false) {
+        listOrder.withLock { readInTurn(isOpening) }
+    }
+
+    private suspend fun build(
+        source: EntrySource,
+        downloads: Map<String, EntryChapterDownload>,
+    ): EntryChapterList = withContext(defaultDispatcher) { buildChapterList(source = source, downloads = downloads) }
+
+    private suspend fun readInTurn(isOpening: Boolean) {
         val entry = library.getWork(key)
         val metadata = library.getWorkMetadata(key)
 
@@ -262,7 +280,7 @@ class EntryViewModel(
                         ),
                 )
 
-            onEvent(EntryEvent.Loaded(source))
+            onEvent(EntryEvent.Loaded(source = source, list = build(source, _state.value.downloads)))
             watchDownloads(entry.chapters.mapTo(mutableSetOf()) { chapter -> chapter.path })
 
             // J2K fetches a work it has never fetched when its page opens.
@@ -408,10 +426,20 @@ class EntryViewModel(
         downloadsJob?.cancel()
         downloadsJob =
             viewModelScope.launch {
-                services.downloads.states(key = key, chapterPaths = paths).collect { downloads ->
-                    onEvent(EntryEvent.DownloadsChanged(downloads))
-                }
+                services.downloads.states(key = key, chapterPaths = paths).collect(::onDownloads)
             }
+    }
+
+    private suspend fun onDownloads(downloads: Map<String, EntryChapterDownload>) {
+        if (!_state.value.isListOutdatedBy(downloads)) {
+            onEvent(EntryEvent.DownloadsChanged(downloads))
+        } else {
+            listOrder.withLock {
+                val list = _state.value.source?.let { source -> build(source, downloads) }
+
+                onEvent(EntryEvent.DownloadsChanged(downloads = downloads, list = list))
+            }
+        }
     }
 
     private fun withWork(action: suspend (Work) -> EntryEvent?) {

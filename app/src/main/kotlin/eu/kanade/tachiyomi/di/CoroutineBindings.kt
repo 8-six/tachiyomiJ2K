@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.feature.browse.BrowseDefaultDispatcher
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
+import eu.kanade.tachiyomi.feature.manga.MangaDefaultDispatcher
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
@@ -48,6 +49,11 @@ object CoroutineBindings {
     @Provides
     @BrowseDefaultDispatcher
     fun provideBrowseDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @Suppress("InjectDispatcher") // The details page builds its chapter list off the main thread.
+    @Provides
+    @MangaDefaultDispatcher
+    fun provideMangaDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
     @Suppress("InjectDispatcher") // The manga reader reads its preferences off the main thread.
     @Provides

@@ -6,10 +6,14 @@ package eu.kanade.tachiyomi.feature.manga.state
 sealed interface EntryEvent {
     data class Loaded(
         val source: EntrySource,
+        /** The list built from [source] off the main thread; without it the reducer builds it. */
+        val list: EntryChapterList? = null,
     ) : EntryEvent
 
     data class DownloadsChanged(
         val downloads: Map<String, EntryChapterDownload>,
+        /** The list built for these [downloads], when what is downloaded changed. */
+        val list: EntryChapterList? = null,
     ) : EntryEvent
 
     data object Missing : EntryEvent

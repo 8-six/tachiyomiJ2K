@@ -154,6 +154,21 @@ class EntryUiStateTest {
     }
 
     @Test
+    fun `a list built before the latest progress takes the current download states`() {
+        val state = loaded(chapters = listOf(newest))
+        val source = checkNotNull(state.source)
+        val stale = buildChapterList(source, emptyMap())
+        val running = mapOf(newest.path to EntryChapterDownload(EntryDownloadStatus.DOWNLOADING, progress = 0.5f))
+
+        val after =
+            state
+                .reduce(EntryEvent.DownloadsChanged(running))
+                .reduce(EntryEvent.Loaded(source = source, list = stale))
+
+        assertEquals(running[newest.path], after.chapters.single().download)
+    }
+
+    @Test
     fun `an edited title replaces the source one`() {
         val state =
             EntryUiState().reduce(

@@ -4,6 +4,8 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.feature.manga.MangaDefaultDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
 
 @Inject
 class EntryViewModelFactory(
@@ -11,6 +13,7 @@ class EntryViewModelFactory(
     private val editing: LibraryEditingRepository,
     private val coverReader: CoverFileReader,
     private val services: EntryServices,
+    @param:MangaDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) {
     fun create(
         key: WorkKey,
@@ -23,5 +26,6 @@ class EntryViewModelFactory(
             coverReader = coverReader,
             services = services,
             preview = preview,
+            defaultDispatcher = defaultDispatcher,
         )
 }

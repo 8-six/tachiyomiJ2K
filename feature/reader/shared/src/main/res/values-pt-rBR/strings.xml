@@ -2,10 +2,10 @@
 <resources>
     <string name="reader_previous_chapter">Capítulo anterior</string>
     <string name="reader_next_chapter">Próximo capítulo</string>
-    <string name="reader_error_entry_missing">Esta obra não está mais na biblioteca.</string>
-    <string name="reader_error_chapter_missing">Este capítulo não está nesta obra.</string>
+    <string name="reader_error_entry_missing">Esta série não está mais na biblioteca.</string>
+    <string name="reader_error_chapter_missing">Este capítulo não está nesta série.</string>
     <string name="reader_error_session_failed">Este capítulo não pode ser aberto neste leitor.</string>
-    <string name="reader_error_source_missing">A fonte desta obra não está instalada. Instale a extensão e tente de novo.</string>
+    <string name="reader_error_source_missing">A fonte desta série não está instalada. Instale a extensão e tente de novo.</string>
     <string name="reader_error_unsupported_source">Esta fonte não abre capítulos neste leitor.</string>
     <string name="reader_error_content_file_missing">Arquivo do capítulo não encontrado. Este leitor abre pastas locais e arquivos ZIP, CBZ e EPUB.</string>
     <string name="reader_error_content_page_missing">A fonte não retornou esta página. Recarregue o capítulo e tente de novo.</string>
@@ -16,7 +16,7 @@
     <string name="reader_error_content_source_error">A fonte não conseguiu carregar este capítulo. Tente de novo mais tarde ou atualize a extensão.</string>
     <string name="reader_error_content_rate_limited">O site está limitando as requisições. Aguarde um pouco e tente de novo.</string>
     <string name="reader_error_content_timeout">O site demorou demais para responder. Tente de novo.</string>
-    <string name="reader_retry">Tentar de novo</string>
+    <string name="reader_retry">Tentar novamente</string>
     <string name="reader_error_content_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela.</string>
     <string name="reader_error_content_login_required">O site pede que você entre na conta. Abra no WebView para entrar.</string>
     <string name="reader_open_in_webview">Abrir no WebView</string>

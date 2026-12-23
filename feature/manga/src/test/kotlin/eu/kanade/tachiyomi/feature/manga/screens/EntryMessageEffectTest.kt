@@ -49,7 +49,7 @@ class EntryMessageEffectTest {
             RefreshMessage(message = EntryMessage.RefreshFailed(reason = "Forbidden", hasWebView = true))
         }
 
-        composeRule.onNodeWithText("Couldn't refresh this entry: Forbidden").assertExists()
+        composeRule.onNodeWithText("Could not refresh this entry: Forbidden").assertExists()
         composeRule.onNodeWithText("WebView").assertExists()
     }
 
@@ -57,7 +57,7 @@ class EntryMessageEffectTest {
     fun `a failed refresh of a local work offers no webview`() {
         composeRule.setContent { RefreshMessage(message = EntryMessage.RefreshFailed(reason = null)) }
 
-        composeRule.onNodeWithText("Couldn't refresh this entry.").assertExists()
+        composeRule.onNodeWithText("Could not refresh this entry.").assertExists()
         composeRule.onNodeWithText("WebView").assertDoesNotExist()
     }
 

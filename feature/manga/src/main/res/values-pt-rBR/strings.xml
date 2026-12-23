@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="entry_migrate">Migrar</string>
-    <string name="entry_missing">Esta obra não está mais na biblioteca.</string>
-    <string name="entry_no_chapters">Sem capítulos. Para uma obra local, adicione os arquivos dos capítulos à pasta dela.</string>
+    <string name="entry_missing">Esta série não está mais na biblioteca.</string>
+    <string name="entry_no_chapters">Sem capítulos. Para uma série local, adicione os arquivos dos capítulos à pasta dela.</string>
     <string name="entry_chapter_read">Lido</string>
     <string name="entry_chapter_page">Página %1$d</string>
     <string name="entry_chapter_started">Em andamento</string>
@@ -80,12 +80,12 @@
     <string name="entry_scanlator_priority_reset">Redefinir prioridade</string>
     <string name="entry_categories">Adicionar às categorias</string>
     <string name="entry_ok">OK</string>
-    <string name="entry_source_unavailable">A fonte desta obra não está instalada.</string>
+    <string name="entry_source_unavailable">A fonte desta série não está instalada.</string>
     <string name="entry_link_unavailable">Esta fonte não tem uma página web para isso.</string>
-    <string name="entry_refresh_failed">Não foi possível atualizar esta obra.</string>
-    <string name="entry_refresh_failed_reason">Não foi possível atualizar esta obra: %1$s</string>
-    <string name="entry_refresh_failed_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela e a obra será atualizada.</string>
-    <string name="entry_refresh_failed_login">O site pede que você entre na conta. Abra no WebView para entrar e a obra será atualizada.</string>
+    <string name="entry_refresh_failed">Não foi possível atualizar esta série.</string>
+    <string name="entry_refresh_failed_reason">Não foi possível atualizar esta série: %1$s</string>
+    <string name="entry_refresh_failed_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela e a série será atualizada.</string>
+    <string name="entry_refresh_failed_login">O site pede que você entre na conta. Abra no WebView para entrar e a série será atualizada.</string>
     <string name="entry_color_red">Vermelho</string>
     <string name="entry_color_orange">Laranja</string>
     <string name="entry_color_yellow">Amarelo</string>
@@ -154,7 +154,7 @@
     <string name="entry_delete">Apagar</string>
     <string name="entry_suggestions">Sugestões</string>
     <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente de novo.</string>
-    <string name="entry_suggestions_retry">Tentar de novo</string>
+    <string name="entry_suggestions_retry">Tentar novamente</string>
     <string name="entry_suggestions_show_all">Mostrar todas as sugestões</string>
     <string name="entry_suggestions_switch">Mostrar sugestões na página de detalhes</string>
     <string name="entry_related">Relacionados</string>
@@ -168,7 +168,7 @@
     <string name="entry_relation_other">Relacionado</string>
     <string name="suggestions_from_source">Busca pelo título</string>
     <string name="suggestions_from_tracker">Recomendações</string>
-    <string name="suggestions_none">Nenhuma obra relacionada encontrada</string>
+    <string name="suggestions_none">Nenhuma série relacionada encontrada</string>
     <string name="suggestions_row_empty">Nada encontrado</string>
     <string name="suggestions_show_row">Mostrar tudo de %1$s</string>
     <string name="suggestions_back">Voltar</string>
@@ -179,12 +179,12 @@
     <string name="entry_merged_move_up">Mover %1$s para cima</string>
     <string name="entry_merged_move_down">Mover %1$s para baixo</string>
     <string name="entry_merged_remove">Remover %1$s</string>
-    <string name="entry_merged_remove_question">Remover %1$s desta mesclagem? Os capítulos dessa fonte saem da entrada mesclada.</string>
+    <string name="entry_merged_remove_question">Remover %1$s desta mesclagem? Os capítulos dessa fonte saem da série mesclada.</string>
     <string name="entry_merged_remove_confirm">Remover</string>
     <string name="entry_merged_last_member">Uma mesclagem mantém pelo menos uma fonte. Desfaça a mesclagem para encerrá-la.</string>
     <string name="entry_merged_unmerge">Desfazer mesclagem</string>
     <string name="entry_merged_unmerge_question">Desfazer esta mesclagem? A fonte que fornece os detalhes volta à sua biblioteca. Os capítulos mesclados e o histórico deles são apagados.</string>
-    <string name="entry_merge_failed">Essas entradas não podem ser mescladas. Escolha uma entrada do mesmo tipo em outra fonte.</string>
+    <string name="entry_merge_failed">Essas séries não podem ser mescladas. Escolha uma série do mesmo tipo em outra fonte.</string>
     <string name="entry_read_as_book">Ler como livro</string>
     <string name="entry_read_as_comic">Ler como quadrinho</string>
     <string name="entry_export_epub">Exportar como EPUB</string>
@@ -254,7 +254,7 @@
     <string name="entry_tracking_refreshed">Rastreamento atualizado</string>
     <string name="entry_sync_done">Detalhes sincronizados</string>
     <string name="entry_sync_unchanged">Os detalhes já estavam atualizados</string>
-    <string name="entry_sync_no_sources">Nenhum serviço tem detalhes desta obra</string>
+    <string name="entry_sync_no_sources">Nenhum serviço tem detalhes desta série</string>
     <string name="entry_sync_failed">Não foi possível sincronizar os detalhes</string>
     <string name="entry_preferred_default">Ordem das configurações</string>
     <string name="entry_menu_back">Voltar ao menu</string>
@@ -280,10 +280,10 @@
     <string name="entry_edit_compare_current">Manter o atual</string>
     <string name="entry_edit_compare_all">Tudo de %1$s</string>
     <string name="entry_edit_compare_apply">Aplicar</string>
-    <string name="entry_edit_compare_none">Os serviços não têm nada diferente para esta obra.</string>
+    <string name="entry_edit_compare_none">Os serviços não têm nada diferente para esta série.</string>
     <string name="entry_edit_lookup_failed">Não foi possível pesquisar os serviços</string>
     <string name="entry_edit_lookup_unreached">Não foi possível acessar %1$s</string>
-    <string name="entry_edit_retry">Tentar de novo</string>
+    <string name="entry_edit_retry">Tentar novamente</string>
     <string name="entry_edit_cover_not_loaded">Não foi possível carregar esta capa. Tente de novo ou escolha outra.</string>
     <string name="entry_edit_discard_title">Descartar alterações?</string>
     <string name="entry_edit_discard_message">O que você mudou ainda não foi salvo.</string>

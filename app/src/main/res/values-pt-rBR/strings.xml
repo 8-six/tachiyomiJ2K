@@ -47,9 +47,9 @@
     <string name="legacy_import_failed">Falha ao importar: %1$s</string>
     <string name="legacy_import_not_found">Nenhuma biblioteca do TachiyomiJ2K foi encontrada.</string>
     <plurals name="legacy_import_works">
-        <item quantity="one">%1$d obra</item>
-        <item quantity="other">%1$d obras</item>
-        <item quantity="many">%1$d obras</item>
+        <item quantity="one">%1$d série</item>
+        <item quantity="other">%1$d séries</item>
+        <item quantity="many">%1$d séries</item>
     </plurals>
     <plurals name="legacy_import_categories">
         <item quantity="one">%1$d categoria</item>
@@ -118,15 +118,15 @@
     <string name="backup_schema_copied">Copiado para a área de transferência</string>
     <string name="restore_error">Falha ao restaurar o backup</string>
     <plurals name="restore_completed_message">
-        <item quantity="one">%1$d item restaurado em %2$s, %3$d itens ignorados</item>
-        <item quantity="many">%1$d itens restaurados em %2$s, %3$d itens ignorados</item>
-        <item quantity="other">%1$d itens restaurados em %2$s, %3$d itens ignorados</item>
+        <item quantity="one">%1$d série restaurada em %2$s, %3$d itens ignorados</item>
+        <item quantity="many">%1$d séries restauradas em %2$s, %3$d itens ignorados</item>
+        <item quantity="other">%1$d séries restauradas em %2$s, %3$d itens ignorados</item>
     </plurals>
     <string name="unlock_library">Desbloqueie para acessar a Biblioteca</string>
     <string name="unlock">Desbloquear</string>
-    <string name="appwidget_updates_description">Veja seus itens da biblioteca atualizados recentemente</string>
+    <string name="appwidget_updates_description">Veja as séries da biblioteca atualizadas recentemente</string>
     <string name="appwidget_unavailable_locked">Widget não disponível quando o bloqueio do aplicativo está habilitado</string>
-    <string name="no_recent_read_updated_manga">Nenhuma obra lida ou atualizada recentemente</string>
+    <string name="no_recent_read_updated_manga">Nenhuma série lida ou atualizada recentemente</string>
     <string name="appwidget_loading">Carregando…</string>
     <string name="app_update_channel">Atualizações do app</string>
     <string name="app_update_progress_channel">Download da atualização do app</string>

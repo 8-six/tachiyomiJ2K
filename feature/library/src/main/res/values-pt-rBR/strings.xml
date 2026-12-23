@@ -2,16 +2,16 @@
 <resources>
     <string name="library_title">Biblioteca</string>
     <string name="library_import_backup">Importar backup</string>
-    <string name="library_empty">Sua biblioteca está vazia, adicione séries à sua biblioteca na aba Navegar.</string>
+    <string name="library_empty">Sua biblioteca está vazia. Adicione séries pela aba Navegar.</string>
     <string name="library_dismiss">Dispensar</string>
     <!-- %1$s: número de entradas. %2$s: número de capítulos. %3$d: número de itens ignorados. -->
     <string name="library_import_done">Restaurado %1$s e %2$s. Itens ignorados: %3$d.</string>
     <!-- %1$s: o motivo da falha na importação. -->
     <string name="library_import_failed">Não foi possível importar o backup: %1$s. Escolha um arquivo .tachibk criado pelo Tachi ou pelo J2K.</string>
     <plurals name="library_entries">
-        <item quantity="one">%1$d entrada</item>
-        <item quantity="other">%1$d entradas</item>
-        <item quantity="many">%1$d entradas</item>
+        <item quantity="one">%1$d série</item>
+        <item quantity="other">%1$d séries</item>
+        <item quantity="many">%1$d séries</item>
     </plurals>
     <plurals name="library_chapters">
         <item quantity="one">%1$d capítulo</item>
@@ -25,7 +25,7 @@
     </plurals>
     <string name="library_section_collapsed">Recolhida</string>
     <string name="library_section_expanded">Expandida</string>
-    <string name="library_select_section">Selecionar todas as obras desta seção</string>
+    <string name="library_select_section">Selecionar todas as séries desta seção</string>
     <plurals name="library_selected_count">
         <item quantity="one">%1$d selecionada</item>
         <item quantity="other">%1$d selecionadas</item>
@@ -132,7 +132,7 @@
     <string name="library_badge_language">Selos de idioma</string>
     <string name="library_badge_source">Ícone da fonte</string>
     <string name="library_badge_download">Selos de download</string>
-    <string name="library_badge_item_count">Mostrar o número de itens</string>
+    <string name="library_badge_item_count">Mostrar o número de séries</string>
     <string name="library_categories_dynamic_to_bottom">Dinâmicas recolhidas no final</string>
     <string name="library_categories_dynamic_to_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
     <string name="library_display_layout_per_category">Aparência por categoria</string>
@@ -206,7 +206,7 @@
     <string name="library_category_blank">O nome da categoria não pode ficar vazio</string>
     <string name="library_category_exists">Já existe uma categoria com este nome</string>
     <string name="library_delete_category">Excluir categoria?</string>
-    <string name="library_delete_category_message">Os itens nesta categoria serão movidos para a categoria padrão.</string>
+    <string name="library_delete_category_message">As séries nesta categoria serão movidas para a categoria padrão.</string>
     <string name="library_category_deleted">Categoria excluída</string>
     <string name="library_delete">Excluir</string>
     <string name="library_save">Salvar</string>
@@ -259,9 +259,9 @@
         <item quantity="other">%1$d de %2$d capítulos lidos</item>
     </plurals>
     <plurals name="library_duplicate_group">
-        <item quantity="one">%d entrada com este título</item>
-        <item quantity="many">%d entradas com este título</item>
-        <item quantity="other">%d entradas com este título</item>
+        <item quantity="one">%d série com este título</item>
+        <item quantity="many">%d séries com este título</item>
+        <item quantity="other">%d séries com este título</item>
     </plurals>
     <string name="library_categories_hide_selector">Ocultar seletor de categoria</string>
     <string name="library_categories_hide_never">Nunca</string>
@@ -290,11 +290,11 @@
     <string name="library_category_interval_3d">A cada 3 dias</string>
     <string name="library_category_interval_weekly">Semanalmente</string>
     <string name="library_more_settings">Mais configurações da biblioteca</string>
-    <string name="library_filtered_empty">Nenhuma obra da biblioteca corresponde</string>
+    <string name="library_filtered_empty">Nenhuma série da biblioteca corresponde</string>
     <!-- The switch between manga and novels in a filtered library: the kind and how many series it has. -->
     <string name="library_filtered_kind">%1$s (%2$d)</string>
-    <string name="library_search_filters">Mostrar itens que…</string>
-    <string name="library_search_filters_optional">Mostrar itens que opcionalmente…</string>
+    <string name="library_search_filters">Mostrar séries que…</string>
+    <string name="library_search_filters_optional">Mostrar séries que opcionalmente…</string>
     <string name="library_search_include">Incluir</string>
     <string name="library_search_exclude">Excluir</string>
     <string name="library_search_optional">Opcional</string>

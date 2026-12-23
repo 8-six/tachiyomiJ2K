@@ -34,8 +34,8 @@
 
     <string name="stats_loading">Carregando estatísticas</string>
     <string name="stats_load_failed">Não foi possível carregar as estatísticas</string>
-    <string name="stats_retry">Tentar de novo</string>
-    <string name="stats_empty">Adicione obras à biblioteca para ver estatísticas</string>
+    <string name="stats_retry">Tentar novamente</string>
+    <string name="stats_empty">Adicione séries à biblioteca para ver estatísticas</string>
     <string name="stats_works">Títulos na biblioteca</string>
     <string name="stats_chapters">Total de capítulos</string>
     <string name="stats_read">Capítulos lidos</string>
@@ -85,7 +85,7 @@
     <string name="stats_stat_category">Categoria</string>
     <string name="stats_stat_tag">Tag</string>
     <string name="stats_stat_start_year">Ano de início</string>
-    <string name="stats_sort_count">Mais entradas</string>
+    <string name="stats_sort_count">Mais séries</string>
     <string name="stats_sort_progress">Capítulos lidos</string>
     <string name="stats_sort_score">Nota média</string>
     <string name="stats_series_manhwa">Manhwa</string>

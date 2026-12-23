@@ -159,7 +159,7 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false), onBrowseClick = { browseClicks++ })
 
         composeRule
-            .onNodeWithText("Your library is empty, add series to your library from the browse tab.")
+            .onNodeWithText("Your library is empty. Add series from Browse.")
             .assertExists()
         composeRule.onNodeWithText("Browse").performClick()
 
@@ -172,7 +172,7 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false))
 
         composeRule
-            .onNodeWithText("Sua biblioteca está vazia, adicione séries à sua biblioteca na aba Navegar.")
+            .onNodeWithText("Sua biblioteca está vazia. Adicione séries pela aba Navegar.")
             .assertExists()
         composeRule.onNodeWithText("Navegar").assertExists()
     }

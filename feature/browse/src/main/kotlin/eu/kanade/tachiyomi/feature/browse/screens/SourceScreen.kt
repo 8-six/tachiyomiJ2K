@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Scaffold
@@ -218,7 +220,11 @@ private fun SourceBody(
         }
 
         state.isEndOfList -> {
-            EmptyState(title = stringResource(R.string.source_no_results), modifier = fill)
+            EmptyState(
+                title = stringResource(R.string.source_no_results),
+                modifier = fill,
+                icon = Icons.Default.Search,
+            )
         }
 
         else -> {

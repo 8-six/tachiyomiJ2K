@@ -51,6 +51,18 @@ class NovelReaderSettingsPanelTest {
     }
 
     @Test
+    fun everyThemeSwatchHasItsNameUnderIt() {
+        show()
+
+        listOf("App theme", "Light", "Sepia", "Dark", "Black", "Custom", "E-ink").forEach { name ->
+            val label = composeRule.onNodeWithText(name).fetchSemanticsNode().boundsInRoot
+            val swatch = composeRule.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot
+
+            assertTrue(name, label.top >= swatch.bottom)
+        }
+    }
+
+    @Test
     fun theCustomThemeShowsItsColors() {
         show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
         composeRule.onNodeWithText("Automatic").assertExists()

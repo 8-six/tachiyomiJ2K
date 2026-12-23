@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderCard
@@ -166,7 +166,7 @@ private fun StorageBody(
 
         when {
             state.isLoading || state.isDeleting -> {
-                item(key = "loading") { LoadingState(label = stringResource(R.string.storage_loading)) }
+                item(key = "loading") { DelayedLoadingState(label = stringResource(R.string.storage_loading)) }
             }
 
             state.folders.isEmpty() -> {

@@ -111,4 +111,5 @@
     <string name="extensions_trust_warning">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
     <string name="extensions_update_all_notice">Some extensions may still prompt to be installed first.</string>
     <string name="extensions_open_webview">Open in WebView</string>
+    <string name="extensions_trust_title">Trust this extension?</string>
 </resources>

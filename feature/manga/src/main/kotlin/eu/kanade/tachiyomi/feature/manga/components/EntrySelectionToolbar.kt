@@ -66,7 +66,7 @@ internal fun EntrySelectionToolbar(
 
         AlertDialog(
             onDismissRequest = { isConfirmingDelete = false },
-            text = {
+            title = {
                 Text(pluralStringResource(R.plurals.entry_delete_downloads_question, count, count))
             },
             confirmButton = {

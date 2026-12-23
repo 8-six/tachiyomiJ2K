@@ -3,42 +3,27 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.tachiCountRoll
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -47,10 +32,6 @@ import eu.kanade.tachiyomi.feature.library.state.categoryPicks
 import eu.kanade.tachiyomi.feature.library.state.isBulkEditable
 import eu.kanade.tachiyomi.feature.library.state.isShareable
 import eu.kanade.tachiyomi.feature.library.state.migrationKeys
-
-private val BarHeight = 56.dp
-private val BarShape = RoundedCornerShape(28.dp)
-private val CountPadding = 4.dp
 
 /**
  * J2K's selection mode in the search card's place: close, the count, then the bulk [actions] and
@@ -69,48 +50,21 @@ internal fun LibrarySelectionBar(
 ) {
     BackHandler { onEvent(LibraryEvent.SelectionCleared) }
 
-    Surface(
-        modifier = modifier.heightIn(min = BarHeight),
-        shape = BarShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    TachiSelectionBar(
+        count = count,
+        label = { picked -> pluralStringResource(id = R.plurals.library_selected_count, count = picked, picked) },
+        closeDescription = stringResource(R.string.library_selection_close),
+        onClose = { onEvent(LibraryEvent.SelectionCleared) },
+        modifier = modifier,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TachiIconButton(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.library_selection_close),
-                onClick = { onEvent(LibraryEvent.SelectionCleared) },
-            )
-
-            // The count slides up or down with the change, as a counter rolls.
-            val isReduced = LocalReduceMotion.current
-
-            AnimatedContent(
-                targetState = count,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .padding(horizontal = CountPadding)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                transitionSpec = { tachiCountRoll(isUp = targetState > initialState, isReduced = isReduced) },
-                label = "selected count",
-            ) { picked ->
-                Text(
-                    text = pluralStringResource(id = R.plurals.library_selected_count, count = picked, picked),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            actions()
-            LibrarySelectionMenu(covers = covers, items = menu, onEvent = onEvent)
-        }
+        actions()
+        LibrarySelectionMenu(count = count, covers = covers, items = menu, onEvent = onEvent)
     }
 }
 
 @Composable
 private fun LibrarySelectionMenu(
+    count: Int,
     covers: LibraryCovers,
     items: LibrarySelectionMenuItems,
     onEvent: (LibraryEvent) -> Unit,
@@ -171,6 +125,7 @@ private fun LibrarySelectionMenu(
         LibraryMarkReadDialog(
             isRead = isRead,
             covers = covers,
+            count = count,
             onConfirm = {
                 isMarkingRead = null
                 onEvent(LibraryEvent.SelectionMarkedRead(isRead = isRead))
@@ -205,7 +160,7 @@ internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit)
                 menu = LibrarySelectionMenuItems(isEditShown = isBulkEditable, isShareShown = isShareable),
             ) {
                 LibraryMoveToCategoriesAction(picks = { categoryPicks() }, onEvent = onEvent)
-                LibraryRemoveAction(onEvent = onEvent)
+                LibraryRemoveAction(count = selectedKeys.size, onEvent = onEvent)
                 migrationKeys.takeIf { keys -> keys.isNotEmpty() }?.let { keys ->
                     LibraryMigrateAction(onClick = { onEvent(LibraryEvent.MigrateClicked(keys)) })
                 }

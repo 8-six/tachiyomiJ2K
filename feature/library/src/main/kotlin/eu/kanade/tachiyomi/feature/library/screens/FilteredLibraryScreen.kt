@@ -36,7 +36,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
 import eu.kanade.tachiyomi.domain.library.LibraryScope
@@ -153,7 +153,7 @@ fun FilteredLibraryContent(
 
             // Until the scope arrives the state is the plain library's.
             if (state.scope == null) {
-                LoadingState(modifier = Modifier.fillMaxSize())
+                DelayedLoadingState(modifier = Modifier.fillMaxSize())
             } else {
                 LibraryBody(
                     state = state,

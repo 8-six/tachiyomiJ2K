@@ -1,8 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -98,6 +102,40 @@ class SourceContentTest {
 
         assertTrue(SourceEvent.SearchTextChanged("blue") in events)
         assertEquals(SourceEvent.SearchSubmitted, events.last())
+    }
+
+    @Test
+    fun `a search with text has only the field's button, which clears it`() {
+        show(LOADED.copy(isSearchOpen = true, query = "Drama", searchText = "Drama"))
+        composeRule.onNodeWithContentDescription("Close search").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Clear search").performClick()
+
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assert(hasText(""))
+    }
+
+    @Test
+    fun `an empty search has the close button`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(LOADED.copy(isSearchOpen = true), onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Clear search").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Close search").performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.SearchClosed), events)
+    }
+
+    @Test
+    fun `a search opened empty takes the keyboard`() {
+        show(LOADED.copy(isSearchOpen = true))
+
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertIsFocused()
+    }
+
+    @Test
+    fun `a search opened with its words leaves the results uncovered`() {
+        show(LOADED.copy(isSearchOpen = true, query = "Drama", searchText = "Drama"))
+
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertIsNotFocused()
     }
 
     @Test

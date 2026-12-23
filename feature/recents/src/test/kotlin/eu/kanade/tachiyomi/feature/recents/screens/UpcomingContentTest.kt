@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.domain.release.PredictedRelease
 import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
 import eu.kanade.tachiyomi.domain.release.ReleaseForecast
@@ -144,6 +145,7 @@ class UpcomingContentTest {
     @Test
     fun upcomingLoading() {
         show(UpcomingUiState(today = TODAY))
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS + 1)
         composeRule.onRoot().captureRoboImage()
     }
 

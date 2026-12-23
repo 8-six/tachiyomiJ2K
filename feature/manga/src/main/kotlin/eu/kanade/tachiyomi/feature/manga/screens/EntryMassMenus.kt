@@ -129,7 +129,7 @@ internal fun EntryMassConfirmDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        text = { Text(stringResource(question)) },
+        title = { Text(stringResource(question)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
     )

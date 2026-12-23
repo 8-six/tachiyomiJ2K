@@ -41,7 +41,6 @@ internal fun EntryHeaderItem(
     isBodyShown: Boolean = true,
     isPane: Boolean = false,
     topInset: Dp = 0.dp,
-    onFilter: () -> Unit = {},
 ) {
     val header = state.header
     val onWorkEvent = actions.onWorkEvent
@@ -75,7 +74,7 @@ internal fun EntryHeaderItem(
 
         // The opening frame draws only the cover, title and actions; the text below follows a frame later.
         if (isBodyShown) {
-            HeaderBody(state = state, actions = actions, isPane = isPane, onFilter = onFilter)
+            HeaderBody(state = state, actions = actions, isPane = isPane)
         }
     }
 }
@@ -85,7 +84,6 @@ private fun HeaderBody(
     state: EntryUiState,
     actions: EntryActions,
     isPane: Boolean,
-    onFilter: () -> Unit,
 ) {
     Column(modifier = Modifier.tachiFadeIn(Unit)) {
         EntryDescriptionBlock(
@@ -96,8 +94,6 @@ private fun HeaderBody(
             modifier = Modifier.padding(top = 4.dp),
             isFoldable = !isPane,
         )
-
-        if (!isPane) ChapterCountRow(state = state, onFilter = onFilter)
     }
 }
 

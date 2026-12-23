@@ -25,9 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsRowHorizontal
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingCalendar
@@ -51,12 +50,10 @@ internal fun UpcomingContent(
     onWorkClick: (WorkKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val faded = modifier.fillMaxSize().tachiFadeIn(state.hasError)
-
     if (state.hasError) {
-        ErrorState(title = stringResource(R.string.recents_upcoming_error), modifier = faded)
+        ErrorState(title = stringResource(R.string.recents_upcoming_error), modifier = modifier.fillMaxSize())
     } else {
-        BoxWithConstraints(modifier = faded) {
+        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
             val isTwoPane = maxWidth >= TwoPaneMinWidth
 
             Row {
@@ -107,7 +104,7 @@ private fun UpcomingList(
         }
 
         if (state.isLoading) {
-            item(key = "loading", contentType = "loading") { LoadingState() }
+            item(key = "loading", contentType = "loading") { DelayedLoadingState() }
         } else if (state.shownDays.isEmpty()) {
             item(key = "empty|${state.month}", contentType = "empty") { NoReleases(state = state) }
         }

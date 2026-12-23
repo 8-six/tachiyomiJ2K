@@ -110,11 +110,15 @@ internal fun ClearDatabaseMenu(
 /** J2K's confirmation, with "Keep entries with read chapters" ticked by default. */
 @Composable
 internal fun ClearDatabaseConfirmDialog(
+    sourceCount: Int,
     isKeepingRead: Boolean,
     onEvent: (ClearDatabaseEvent) -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = { onEvent(ClearDatabaseEvent.ClearDismissed) },
+        title = {
+            Text(text = pluralStringResource(id = R.plurals.clear_database_title, count = sourceCount, sourceCount))
+        },
         text = {
             Column {
                 Text(text = stringResource(R.string.clear_database_confirmation))
@@ -146,7 +150,7 @@ internal fun ClearDatabaseConfirmDialog(
                 onClick = { onEvent(ClearDatabaseEvent.ClearConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(CLEAR_DATABASE_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(AndroidR.string.ok))
+                Text(text = stringResource(R.string.clear))
             }
         },
         dismissButton = {

@@ -109,6 +109,7 @@ private fun TrustButton(
     if (isAsking) {
         AlertDialog(
             onDismissRequest = { isAsking = false },
+            title = { Text(text = stringResource(R.string.extensions_trust_title)) },
             text = { Text(text = stringResource(R.string.extensions_trust_warning)) },
             confirmButton = {
                 TextButton(

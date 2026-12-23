@@ -3,12 +3,14 @@ id: compose-m3-expressive
 type: rule
 status: active
 scope: repo
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Compose, Material 3 Expressive and UI state
 
-Load the matching `m3-*` skill in `.agents/skills/` before you design or review UI, and
+Load [material3-expressive](../../.agents/skills/material3-expressive/SKILL.md) before you design,
+animate or review UI. Tachi uses its **compact and thin** style: read its `compact-thin.md` first
+and finish with its review checklist. Load the matching `m3-*` skill for one topic's parameters, and
 [compose-performance](../../.agents/skills/compose-performance/SKILL.md) before you write a
 composable, a lazy list or a state-reading modifier. The Material 3 Expressive guide for this app is
 [m3-expressive-reference.md](../references/m3-expressive-reference.md).

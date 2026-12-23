@@ -20,9 +20,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
+// The real App starts the same notification on its own scope and could cancel the one under test.
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class IncognitoNotificationTest {
     private val application = RuntimeEnvironment.getApplication() as Application
     private val manager = application.getSystemService(NotificationManager::class.java)

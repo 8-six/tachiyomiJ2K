@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -89,6 +90,42 @@ class MainContentTest {
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
 
         assertEquals(listOf(MainDestination.BROWSE), selected)
+    }
+
+    @Test
+    fun `the recents tab opens the view picked last`() {
+        val selected = mutableListOf<MainDestination>()
+
+        show(
+            state = MainUiState(recentsView = MainDestination.HISTORY),
+            destination = MainDestination.LIBRARY,
+            onDestinationSelect = { selected += it },
+        )
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+
+        assertEquals(listOf(MainDestination.HISTORY), selected)
+    }
+
+    @Test
+    fun `a long press on a tab is passed on`() {
+        val pressed = mutableListOf<MainDestination>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(recentsView = MainDestination.UPDATES),
+                    destination = MainDestination.LIBRARY,
+                    onEvent = {},
+                    onDestinationSelect = {},
+                    onTabLongPress = { pressed += it },
+                ) {}
+            }
+        }
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performTouchInput { longClick() }
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performTouchInput { longClick() }
+
+        assertEquals(listOf(MainDestination.RECENTS_GROUPED, MainDestination.BROWSE), pressed)
     }
 
     @Test

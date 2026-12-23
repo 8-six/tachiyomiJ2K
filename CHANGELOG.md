@@ -7,6 +7,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
+  Recents while downloads wait in the queue.
+- Novel reader: a tap on the title opens the work's details, as in J2K.
+- Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
+  again, and the menu has "Reload chapter".
+- Library: with one category shown, a tap on its header opens the category picker, as in J2K,
+  instead of folding the only category away.
+- Recents opens on the view picked last (`recents_view_type`), as in J2K. A view opened by a
+  shortcut is not kept, and back returns from it to the picked one.
 - Notifications: on Android 13 and later the app never asked for the permission, so none showed. It
   now asks as J2K does, once there is a library or a download, and again when an automatic update or
   backup is turned on.
@@ -23,6 +32,14 @@ All notable changes to Tachi are recorded here. The format follows
 - The extension update notification opens the extensions again and has J2K's "Update all".
 - A crash shows J2K's crash screen again, with the error, "Share crash logs" and a restart.
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
+- Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
+  "View history", as in J2K.
+- Navigation: a long press on Recents opens the download queue, on Browse the extensions, and on
+  Library updates the library, as in J2K.
+- Manga reader: the tap zones show over the pages on first use and when the reading mode changes,
+  and hide at the first touch, as in J2K.
+- Manga reader: with "Skip filtered chapters" off, moving between chapters could open a hidden
+  chapter, a hidden scanlator's or a smart merge duplicate.
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only
   in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and
   keep that choice, turning it off forgets the tracker, the filters in use come first, and the open
@@ -65,6 +82,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The narrow side rail has one Recents item, as in J2K, so Browse and Settings show without
+  scrolling on a phone in landscape. The expanded rail still lists every view.
 - Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names
   its series. The series actions moved into the chapter menu, and "Move to top" and "Move to bottom"
   act inside the source.
@@ -89,6 +108,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library: the filter drawer follows the back gesture to the step it would leave it on.
+- Settings, Global search: the source categories manager and the category the global search is
+  limited to, as in J2K. Settings search finds both.
 - Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
   new chapter whose number you already read arrives read and is not announced or downloaded.
 - Backup and storage: "Refresh the download cache" finds the downloads again after files changed

@@ -74,6 +74,7 @@ fun NovelReaderScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
+    onOpenEntry: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = state.settings
@@ -92,7 +93,10 @@ fun NovelReaderScreen(
 
     NovelReaderContent(
         state = state,
-        onEvent = viewModel::onEvent,
+        // The details are another screen, so that tap leaves here.
+        onEvent = { event ->
+            if (event == NovelReaderEvent.EntryClicked) onOpenEntry() else viewModel.onEvent(event)
+        },
         onBack = onBack,
         modifier = modifier,
         onOpenInWebView =

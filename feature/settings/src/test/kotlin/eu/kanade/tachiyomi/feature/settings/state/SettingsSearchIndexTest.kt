@@ -108,6 +108,21 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `search finds the source category rows under global search`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "source categories" to SettingsBrowseItems.sourceCategories,
+            "global search category" to SettingsBrowseItems.globalSearchSourceCategory,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals("Sources and downloads > Sources > Global search", hit.breadcrumb)
+        }
+    }
+
+    @Test
     fun `search finds the migration rows under migration`() {
         val index = settingsSearchIndex(resources)
 

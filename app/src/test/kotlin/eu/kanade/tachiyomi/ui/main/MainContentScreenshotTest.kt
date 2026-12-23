@@ -68,12 +68,32 @@ class MainContentScreenshotTest {
         capture(dark = false, nightMode = ThemeNightMode.LIGHT)
     }
 
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun `narrow rail marks updates and downloads`() {
+        capture(
+            dark = true,
+            nightMode = ThemeNightMode.DARK,
+            badges = MainBadges(extensionUpdates = 12, hasDownloadQueue = true),
+        )
+    }
+
+    @Test
+    fun `bottom bar marks updates and downloads`() {
+        capture(
+            dark = false,
+            nightMode = ThemeNightMode.LIGHT,
+            badges = MainBadges(extensionUpdates = 12, hasDownloadQueue = true),
+        )
+    }
+
     @Suppress("LongParameterList") // Each capture groups the theme parameters of a named UI scenario.
     private fun capture(
         dark: Boolean,
         nightMode: ThemeNightMode,
         amoled: Boolean = false,
         fontScale: Float? = null,
+        badges: MainBadges = MainBadges(),
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
@@ -93,7 +113,7 @@ class MainContentScreenshotTest {
                     amoled = amoled,
                 ) {
                     MainContent(
-                        state = MainUiState(isNovelAvailable = true),
+                        state = MainUiState(isNovelAvailable = true, badges = badges),
                         destination = MainDestination.LIBRARY,
                         onEvent = {},
                         onDestinationSelect = {},

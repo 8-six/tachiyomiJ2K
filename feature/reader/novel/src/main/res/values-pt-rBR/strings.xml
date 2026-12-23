@@ -107,4 +107,9 @@
     <string name="novel_reader_share_image">Compartilhar</string>
     <string name="novel_reader_image_saved">Imagem salva</string>
     <string name="novel_reader_image_failed">Não foi possível ler a imagem</string>
+    <string name="novel_reader_hyphenation">Hifenização</string>
+    <string name="novel_reader_bionic">Leitura biônica</string>
+    <string name="novel_reader_auto_scroll_speed">Velocidade da rolagem automática</string>
+    <string name="novel_reader_reload">Recarregar capítulo</string>
+    <string name="novel_reader_open_entry">Abrir detalhes</string>
 </resources>

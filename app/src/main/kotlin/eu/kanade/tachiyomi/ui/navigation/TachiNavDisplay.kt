@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.backDecision
 import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
+import eu.kanade.tachiyomi.ui.main.resolveRecents
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
@@ -71,10 +72,7 @@ fun TachiNavDisplay(
     destinationRequests: Flow<MainRequest> = emptyFlow(),
 ) {
     val context = LocalContext.current
-    val startRoute =
-        remember {
-            routeFor(state.startDestination)
-        }
+    val startRoute = remember { routeFor(state.startDestination) }
 
     val backStack = rememberNavBackStack(startRoute)
     val currentDestination = destinationOf(backStack.lastOrNull())
@@ -88,17 +86,18 @@ fun TachiNavDisplay(
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
     val reselectEvents = rememberReselectEvents()
-    val handleDestinationSelect = destinationSelectHandler(backStack, currentDestination, reselectEvents)
+    val handleDestinationSelect =
+        destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
-    val handleBack: () -> Unit = {
-        navigateBack(
-            backStack = backStack,
-            context = context,
-            state = latestState,
-        )
+    val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
+    val handleTabLongPress =
+        tabLongPressHandler(backStack, currentDestination, { latestState }) {
+            context.updateLibrary(graph.libraryUpdateScheduler)
+        }
+
+    DestinationRequestsEffect(requests = destinationRequests) { request ->
+        backStack.open(latestState.resolveRecents(request, currentDestination), currentDestination)
     }
-
-    DestinationRequestsEffect(requests = destinationRequests) { request -> backStack.open(request, currentDestination) }
 
     BackHandler(enabled = backStack.size == 1, onBack = handleBack)
 
@@ -108,6 +107,7 @@ fun TachiNavDisplay(
         onEvent = onEvent,
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
+        onTabLongPress = handleTabLongPress,
     ) {
         NavDisplay(
             backStack = backStack,
@@ -128,6 +128,7 @@ fun TachiNavDisplay(
                         libraryReselectEvents = reselectEvents,
                         onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                         onDestinationSelect = handleDestinationSelect,
+                        onRecentsViewJump = { selectDestination(backStack, currentDestination, it) },
                     )
                 },
         )
@@ -214,6 +215,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsViewJump: (MainDestination) -> Unit,
 ) {
     libraryEntry(
         graph = graph,
@@ -231,7 +233,8 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     recentsEntries(
         graph = graph,
         backStack = backStack,
-        onDestinationSelect = onDestinationSelect,
+        onViewPick = onDestinationSelect,
+        onViewJump = onRecentsViewJump,
     )
     detailEntries(graph = graph, backStack = backStack)
 }
@@ -391,7 +394,17 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
+            onOpenEntry = { backStack.openEntryFromReader(key) },
         )
+    }
+}
+
+// Back to the details the reader was opened from, or on to them when it was opened from a list.
+internal fun NavBackStack<NavKey>.openEntryFromReader(key: WorkKey) {
+    if (getOrNull(lastIndex - 1)?.isFor(key) == true) {
+        removeLastOrNull()
+    } else {
+        add(EntryRoute(sourceId = key.sourceId, path = key.path))
     }
 }
 

@@ -5,6 +5,7 @@ import dev.zacsweers.metro.ContributesTo
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategorySettingsViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.SourceViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
@@ -13,6 +14,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
 @ContributesTo(AppScope::class)
 interface BrowseGraph {
     val browseViewModel: BrowseViewModel
+    val sourceCategorySettingsViewModel: SourceCategorySettingsViewModel
     val sourcesFilterViewModel: SourcesFilterViewModel
     val localFoldersViewModel: LocalFoldersViewModel
     val sourceSettingsViewModelFactory: SourceSettingsViewModelFactory

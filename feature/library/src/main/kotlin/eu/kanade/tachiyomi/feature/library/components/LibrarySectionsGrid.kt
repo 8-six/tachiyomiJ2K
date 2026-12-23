@@ -21,7 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -264,6 +267,9 @@ private class LibraryGridItems(
             { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
                 .takeIf { isUpdatable }
 
+        val switcher = model.switcher
+        var isPicking by remember { mutableStateOf(false) }
+
         LibrarySwipeHeader(
             isEnabled = !model.isSelecting && !model.isScoped,
             onUpdate = onUpdate,
@@ -272,7 +278,13 @@ private class LibraryGridItems(
             LibrarySectionHeader(
                 section = section,
                 isItemCountShown = display.isCategoryItemCountShown,
-                onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
+                onToggleCollapse =
+                    if (switcher != null) {
+                        { isPicking = true }
+                    } else {
+                        event?.let { toggle -> { onEvent(toggle) } }
+                    },
+                isPicker = switcher != null,
                 onTitleLongClick =
                     { onEvent(LibraryEvent.EditCategoriesClicked) }
                         .takeIf { section.key is LibraryGroupKey.Category && !model.isScoped },
@@ -291,6 +303,16 @@ private class LibraryGridItems(
                 isUpdating = section.isUpdatedBy(model.runningUpdate),
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (switcher != null) {
+                LibraryCategoryMenu(
+                    switcher = switcher,
+                    isExpanded = isPicking,
+                    isItemCountShown = display.isCategoryItemCountShown,
+                    onPick = { id -> onEvent(LibraryEvent.CategorySelected(id)) },
+                    onDismiss = { isPicking = false },
+                )
+            }
         }
     }
 

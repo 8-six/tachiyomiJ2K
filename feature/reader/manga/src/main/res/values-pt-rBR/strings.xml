@@ -141,4 +141,6 @@
     <string name="manga_reader_bookmark_purple">Roxo</string>
     <string name="manga_reader_bookmark_pink">Rosa</string>
     <string name="manga_reader_shift_page">Deslocar uma página</string>
+    <string name="manga_reader_zone_previous">Anterior</string>
+    <string name="manga_reader_zone_next">Próxima</string>
 </resources>

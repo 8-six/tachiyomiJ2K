@@ -25,6 +25,10 @@ data class MangaReaderUiState(
     val error: ReaderError? = null,
     val settings: MangaReaderSettings = MangaReaderSettings(),
     val viewerFlags: Int = 0,
+    /** J2K's tap zones drawn over the pages: on first use and for every new viewer of the session. */
+    val isTapZonesShown: Boolean = false,
+    /** The reading mode the tap zones were last prepared for; null until the first chapter is shown. */
+    val tapZonesMode: ReadingMode? = null,
     val isMenuVisible: Boolean = false,
     val isSettingsSheetVisible: Boolean = false,
     val move: ReaderMove? = null,
@@ -133,7 +137,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
                 nextTransition = event.nextTransition,
                 move = null,
                 widePages = emptySet(),
-            )
+            ).withTapZones()
         }
 
         is MangaReaderEvent.SettingsLoaded -> {
@@ -169,7 +173,13 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         }
 
         is MangaReaderViewerEvent -> {
-            reduceViewer(event)
+            val reduced = reduceViewer(event)
+
+            if (event is MangaReaderEvent.ReadingModeSelected) reduced.withTapZones() else reduced
+        }
+
+        MangaReaderEvent.TapZonesDismissed -> {
+            copy(isTapZonesShown = false)
         }
 
         is MangaReaderLutEvent, is MangaReaderPageEvent -> {

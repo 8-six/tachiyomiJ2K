@@ -115,6 +115,13 @@ private fun ReadingModeSection(
             }
         }
 
+        SettingSlider(
+            label = stringResource(R.string.novel_reader_auto_scroll_speed),
+            valueText = settings.autoScrollSpeed.toString(),
+            value = settings.autoScrollSpeed,
+            range = NovelReaderSettings.AutoScrollSpeeds,
+        ) { value -> onEvent(NovelReaderEvent.SettingsChanged(settings.copy(autoScrollSpeed = value))) }
+
         // novel_page_animation only means something in the paged mode, so J2K shows it only there.
         if (settings.readingMode == NovelReadingMode.PAGED) {
             SwitchRow(
@@ -286,5 +293,16 @@ private fun LayoutSection(
                 )
             }
         }
+
+        SwitchRow(
+            label = stringResource(R.string.novel_reader_hyphenation),
+            isChecked = settings.isHyphenated,
+            onCheckedChange = { isChecked -> onChange(settings.copy(isHyphenated = isChecked)) },
+        )
+        SwitchRow(
+            label = stringResource(R.string.novel_reader_bionic),
+            isChecked = settings.isBionic,
+            onCheckedChange = { isChecked -> onChange(settings.copy(isBionic = isChecked)) },
+        )
     }
 }

@@ -77,6 +77,29 @@ class MangaReaderViewerSessionTest {
         }
 
     @Test
+    fun `the tap zones show once per viewer kind and again for each new viewer`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            val first = fixture.open("/c1")
+
+            assertEquals(true, first.state.value.isTapZonesShown)
+            assertEquals(false, fixture.store.raw()["reader_navigation_overlay_new_user"])
+            assertEquals(null, fixture.store.raw()["reader_navigation_overlay_new_user_webtoon"])
+
+            first.onEvent(MangaReaderEvent.TapZonesDismissed)
+            assertEquals(false, first.state.value.isTapZonesShown)
+
+            val second = fixture.open("/c1")
+
+            assertEquals(false, second.state.value.isTapZonesShown)
+
+            second.onEvent(MangaReaderEvent.ReadingModeSelected(ReadingMode.WEBTOON))
+            advanceUntilIdle()
+
+            assertEquals(true, second.state.value.isTapZonesShown)
+            assertEquals(false, fixture.store.raw()["reader_navigation_overlay_new_user_webtoon"])
+        }
+
+    @Test
     fun `colour settings open from J2K's keys and each change is stored`() =
         session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
             fixture.store.put("pref_custom_brightness_key", true)

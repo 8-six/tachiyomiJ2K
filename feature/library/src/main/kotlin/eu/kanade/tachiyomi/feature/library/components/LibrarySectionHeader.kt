@@ -91,6 +91,8 @@ internal fun LibrarySectionHeader(
     isSelected: Boolean = false,
     onUpdateClick: (() -> Unit)? = null,
     isUpdating: Boolean = false,
+    /** The tap opens a category picker, so the row has no folded state to announce. */
+    isPicker: Boolean = false,
 ) {
     val title = librarySectionTitle(section.key, section.title)
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
@@ -99,6 +101,7 @@ internal fun LibrarySectionHeader(
             isCollapsed = section.isCollapsed,
             onToggleCollapse = onToggleCollapse,
             onTitleLongClick = onTitleLongClick,
+            isPicker = isPicker,
         )
 
     Row(
@@ -151,6 +154,7 @@ private fun Modifier.sectionToggle(
     isCollapsed: Boolean,
     onToggleCollapse: (() -> Unit)?,
     onTitleLongClick: (() -> Unit)?,
+    isPicker: Boolean,
 ): Modifier {
     if (onToggleCollapse == null) return this
 
@@ -158,8 +162,12 @@ private fun Modifier.sectionToggle(
         stringResource(if (isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded)
     val longClickLabel = stringResource(R.string.library_edit_categories)
 
-    return semantics { stateDescription = stateText }
+    val pickLabel = stringResource(R.string.library_categories)
+    val state = if (isPicker) Modifier else Modifier.semantics { stateDescription = stateText }
+
+    return then(state)
         .combinedClickable(
+            onClickLabel = pickLabel.takeIf { isPicker },
             onClick = onToggleCollapse,
             onLongClick = onTitleLongClick,
             onLongClickLabel = longClickLabel.takeIf { onTitleLongClick != null },

@@ -581,9 +581,9 @@ and no device run.
 - **Evidence**: `DebugSafActivity` on a Samsung SM-A546E, 2026-12-14: write, overwrite, rename, move
   across folders, list and delete passed. Not compared with J2K on a device.
 
-The notification permission prompt is D-360; the `automatic_ext_updates`
-preference is stored and enforced by the scheduler and worker. Metro bindings, the receiver,
-WorkManager, notifications and the notified set are wired.
+The notification permission prompt is D-360; the `automatic_ext_updates` preference is stored and
+enforced by the scheduler and worker. Metro bindings, the receiver, WorkManager, notifications and
+the notified set are wired.
 
 ## core:download
 
@@ -1861,8 +1861,9 @@ WorkManager, notifications and the notified set are wired.
   search at All; `FilterReset` writes the default filter preferences, which triggers
   `PreferencesChanged` and `reloadPreferences` and restores the category persisted in
   `last_used_category`. `last_used_category` default `0` resolves a category with order 0 when it
-  exists and otherwise falls back to All. Effective category sorting, including manual order,
-  controls the chapter badges.
+  exists and otherwise falls back to All; with one category shown, that fallback is the default
+  category, else the first, as J2K, and the shown category is never folded. Effective category
+  sorting, including manual order, controls the chapter badges.
 - **Why**: tab counts and sections must match the active query, and the screen must not remain on a
   category hidden by that query.
 - **Evidence**: `LibraryViewModelLibraryTest` covers filter and search counts, empty-category flag
@@ -3368,10 +3369,10 @@ WorkManager, notifications and the notified set are wired.
   category picker has no way to the category manager once a category exists.
 - **Tachi**: a search limited to one extension shows an "Only ..." chip that clears the limit; an
   `INTENT_SEARCH` with the id of an installed source runs in it; the picker leads to the manager.
-- **Why**: a hidden limit looks like a search that finds little, and the manager would need a
-  settings row to be reached.
+- **Why**: a hidden limit looks like a search that finds little, and the manager should be one tap
+  from the picker. Settings has J2K's two rows as well.
 - **Evidence**: `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `DeepLinksTest`,
-  `SourceCategoryDialogsTest`. Not run on a device.
+  `SourceCategoryDialogsTest`, `SourceCategorySettingsViewModelTest`. Not run on a device.
 - **Risk**: none.
 
 ### D-301 An edit of a local title is kept in the database and copied to its files

@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.reader.novel.overlays
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -17,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
@@ -67,7 +65,8 @@ internal fun NovelSavedThemesRow(
             if (settings.isThemeSavable) {
                 OutlinedButton(
                     onClick = { onChange(settings.withThemeSaved()) },
-                    modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(NOVEL_READER_SAVE_THEME_TAG),
+                    contentPadding = CompactButtonPadding,
+                    modifier = Modifier.compactButton().testTag(NOVEL_READER_SAVE_THEME_TAG),
                 ) {
                     Text(text = stringResource(R.string.novel_reader_save_theme))
                 }
@@ -76,7 +75,8 @@ internal fun NovelSavedThemesRow(
             if (shown != null) {
                 TextButton(
                     onClick = { onChange(settings.withoutSavedTheme(shown)) },
-                    modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(NOVEL_READER_DELETE_THEME_TAG),
+                    contentPadding = CompactButtonPadding,
+                    modifier = Modifier.compactButton().testTag(NOVEL_READER_DELETE_THEME_TAG),
                 ) {
                     Text(text = stringResource(R.string.novel_reader_delete_saved_theme))
                 }

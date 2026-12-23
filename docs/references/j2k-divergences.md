@@ -117,6 +117,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
 | D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
 | D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
+| D-351 | feature:manga        | The details page shows the chapters before the details arrive                                | ui          |
 | D-346 | core:ui              | "New category" in the category dialogs asks only for a name                                  | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
@@ -3627,3 +3628,14 @@ the notified set are wired.
 - **Why**: a hinge would hide the inner edge of both pages.
 - **Evidence**: `MangaReaderContentTest`, with a fold the test provides. Not run on a device.
 - **Risk**: single pages, long strips and a horizontal fold are drawn as before.
+
+### D-351 The details page shows the chapters before the details arrive
+
+- **J2K**: a first open or a refresh asks for details and chapters together and shows them once both
+  are in; the suggestion searches start as the page opens.
+- **Tachi**: the chapters are asked for first and stored as they arrive, with the details on the
+  way. Suggestions and related works are searched once the chapters came or failed.
+- **Why**: a source's rate limiter could leave a new work at "0 chapters" for over half a minute.
+- **Evidence**: `EntryLoadOrderTest`, `EntryContentTest`, with a source answering on demand. Not run
+  against a real source.
+- **Risk**: when only the details fail, the new chapters are kept and the old details stay.

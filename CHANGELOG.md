@@ -1040,6 +1040,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: a work opened from a source could show "0 chapters" for a long while. The chapters are now
+  asked for first and shown as they arrive, the page says it is loading until then, and suggestions
+  are searched afterwards.
 - Readers: a right to left system language turned pages the opposite way, mirrored the tap zones'
   names and swapped the two pages of a spread. Only the reading mode decides now, as in J2K.
 - The category dialogs of the library selection and of the details page have J2K's "New category",

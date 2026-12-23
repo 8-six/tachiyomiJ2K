@@ -6,10 +6,16 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.supervisorScope
 import java.util.logging.Level
 import java.util.logging.Logger
 
-/** J2K's `refreshAll` for one work: details and chapters from its source, stored only when both arrived. */
+/**
+ * J2K's `refreshAll` for one work: chapters and details from its source. The chapters are asked for first and stored
+ * as soon as they arrive, so a slow or rate limited details page does not hold the list back.
+ */
 @Inject
 class EntryRefresher(
     private val source: LibraryUpdateSource,
@@ -18,23 +24,35 @@ class EntryRefresher(
 ) {
     private val logger = Logger.getLogger(EntryRefresher::class.java.name)
 
-    /** Returns null when the work was refreshed, or what to tell the user. */
+    /**
+     * Returns null when the work was refreshed, or what to tell the user. [onChaptersStored] runs once the chapters
+     * are in the database, while the details may still be on their way.
+     */
     @Suppress("TooGenericExceptionCaught") // An extension can throw anything; the user sees its message.
     suspend fun refresh(
         key: WorkKey,
         onRemoved: (List<String>) -> Unit = {},
+        onChaptersStored: suspend () -> Unit = {},
     ): EntryMessage? {
         if (!source.isAvailable(key.sourceId)) return EntryMessage.SourceUnavailable
 
         return try {
-            val details = source.details(key)
-            val chapters = source.chapters(key)
+            // A supervisor scope: one request that fails leaves the other to answer.
+            supervisorScope {
+                val chapters = async(start = CoroutineStart.UNDISPATCHED) { source.chapters(key) }
+                val details = async(start = CoroutineStart.UNDISPATCHED) { source.details(key) }
+                val synced =
+                    chapterSync.syncChapters(
+                        key = key,
+                        chapters = chapters.await(),
+                        fetchedAt = System.currentTimeMillis(),
+                    )
 
-            chapterSync.updateDetails(key = key, details = details, refreshCover = true)
-            val synced =
-                chapterSync.syncChapters(key = key, chapters = chapters, fetchedAt = System.currentTimeMillis())
+                synced?.let { result -> onRemoved(result.removed) }
+                onChaptersStored()
+                chapterSync.updateDetails(key = key, details = details.await(), refreshCover = true)
+            }
 
-            synced?.let { result -> onRemoved(result.removed) }
             null
         } catch (error: CancellationException) {
             throw error

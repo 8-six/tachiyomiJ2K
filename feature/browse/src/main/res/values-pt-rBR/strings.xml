@@ -83,6 +83,7 @@
     <string name="source_cancel">Cancelar</string>
     <string name="source_some_filters">Alguns filtros não puderam ser aplicados</string>
     <string name="source_no_filters">Nenhum dos filtros salvos existe nesta fonte</string>
+    <string name="source_filter_title">Filtrar</string>
     <string name="source_filter_reset">Redefinir</string>
     <string name="source_filter_save">Salvar pesquisa</string>
     <string name="source_sort_ascending">%1$s, crescente</string>

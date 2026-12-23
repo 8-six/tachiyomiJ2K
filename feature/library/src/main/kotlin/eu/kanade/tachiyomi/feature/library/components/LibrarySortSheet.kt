@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.feature.library.R
@@ -102,11 +103,7 @@ internal fun LibrarySortSheetContent(
                 .padding(bottom = SheetEdge)
                 .testTag(LIBRARY_SORT_SHEET_TAG),
     ) {
-        Text(
-            text = stringResource(R.string.library_sort_by),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = SheetEdge * 2, vertical = SheetEdge),
-        )
+        TachiSheetHeader(title = stringResource(R.string.library_sort_by))
 
         Column(modifier = Modifier.padding(horizontal = SheetEdge).selectableGroup()) {
             LibrarySortOptions.forEach { option ->

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
@@ -72,11 +73,7 @@ internal fun NovelContentsPanel(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = current)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.novel_reader_contents),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = spacing.large, vertical = spacing.small),
-        )
+        TachiSheetHeader(title = stringResource(R.string.novel_reader_contents))
         LazyColumn(state = listState, contentPadding = PaddingValues(bottom = spacing.large)) {
             itemsIndexed(items = contents, key = { _, entry -> entry.chapterPath }) { index, entry ->
                 ContentsEntry(

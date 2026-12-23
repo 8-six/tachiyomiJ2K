@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -28,6 +29,7 @@ internal fun EntryProviderScope<NavKey>.webViewEntry(
 ) {
     entry<WebViewRoute> { route ->
         val source = route.sourceId?.let(graph.sourceRegistry::get)
+        val context = LocalContext.current
 
         WebViewScreen(
             viewModel =
@@ -37,6 +39,9 @@ internal fun EntryProviderScope<NavKey>.webViewEntry(
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
             onSessionCapture = novelSessionCapture(source = source, storage = graph.novelPluginStorage),
+            appLinkFor = { url ->
+                graph.extensionLinks.intentFor(url)?.let { link -> { context.startActivity(link) } }
+            },
         )
     }
 }

@@ -37,11 +37,13 @@ data class WebViewTopBarActions(
     val onGoForward: () -> Unit,
     val onOpenInBrowser: () -> Unit,
     val onCopyLink: () -> Unit,
+    /** Opens the page in the extension that knows its address; null when none does, which hides the item. */
+    val onOpenInApp: (() -> Unit)? = null,
 )
 
 /**
  * J2K's WebView toolbar: close, the page title over its URL, back and forward once the page has history, and an
- * overflow with refresh, open in browser, copy link and clear data.
+ * overflow with refresh, open in browser, open in app, copy link and clear data.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,6 +124,13 @@ private fun WebViewOverflow(
             MenuItem(R.string.webview_open_in_browser) {
                 isOpen = false
                 actions.onOpenInBrowser()
+            }
+
+            actions.onOpenInApp?.let { openInApp ->
+                MenuItem(R.string.webview_open_in_app) {
+                    isOpen = false
+                    openInApp()
+                }
             }
 
             MenuItem(R.string.webview_copy_link) {

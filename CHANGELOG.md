@@ -19,6 +19,7 @@ All notable changes to Tachi are recorded here. The format follows
 - The new version notification has Download and Release page buttons again, and a tap shows the
   update even after the app was closed.
 - Komga, Kavita and Suwayomi track a series by themselves again when it is added to the library.
+- WebView: "Open in app" is back, for a page an installed extension can open.
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only
   in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and

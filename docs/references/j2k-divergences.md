@@ -113,6 +113,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
+| D-341 | feature:library      | The two first-use tips of the library are not shown                                          | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
@@ -2721,8 +2722,8 @@ the notified set are wired.
 
 - **J2K**: Library settings have Display options and Find duplicates rows, webhooks, and ask for
   notification permission when updates turn on.
-- **Tachi**: manga and novel categories share one list with a "(Novels)" suffix. The permission
-  prompt is D-360.
+- **Tachi**: the rows are there, and Display options opens the library's own sheet. Manga and novel
+  categories share one list with a "(Novels)" suffix. The permission prompt is D-360.
 - **Risk**: none beyond D-360.
 
 ### D-193 Novel progress keeps flat-text offsets
@@ -3546,3 +3547,12 @@ the notified set are wired.
 - **Why**: Tachi has no built-in copy of a source; the extension owns the site.
 - **Evidence**: `DeepLinkRequestsTest`. Not run with the extension on a device.
 - **Risk**: the series opens, not the exact chapter.
+
+### D-341 The two first-use tips of the library are not shown
+
+- **J2K**: the category selector starts at a random side until it has been dragged once
+  (`shown_hopper_swipe`), and the first fold of a category shows a tooltip about the long press on
+  its title.
+- **Tachi**: the selector starts at its saved side and no tooltip shows. Both gestures work.
+- **Why**: one-time hints; the gestures matter more than the hint.
+- **Risk**: a new reader may not find the drag or the long press.

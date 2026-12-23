@@ -151,7 +151,7 @@ private fun HeaderPane(
         }
 
         if (suggestions != null) {
-            suggestionRows(title = state.title, suggestions = suggestions, actions = actions)
+            suggestionRows(state = state, suggestions = suggestions, actions = actions)
         }
     }
 }

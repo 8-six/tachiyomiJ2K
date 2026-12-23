@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -228,6 +230,7 @@ private fun EntryScaffold(
         derivedStateOf { !listState.canScrollBackward || !listState.lastScrolledForward }
     }
 
+    val isReduced = LocalReduceMotion.current
     val barMode =
         when {
             state.selection.isActive -> EntryBarMode.SELECTION
@@ -352,7 +355,13 @@ private fun EntryScaffold(
             Column {
                 AnimatedContent(
                     targetState = barMode,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        if (isReduced) {
+                            fadeIn(snap()) togetherWith fadeOut(snap()) using null
+                        } else {
+                            fadeIn() togetherWith fadeOut()
+                        }
+                    },
                     label = "bar",
                 ) { mode ->
                     when (mode) {

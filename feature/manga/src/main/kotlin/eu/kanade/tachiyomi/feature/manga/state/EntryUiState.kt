@@ -185,3 +185,16 @@ private fun EntryUiState.rebuilt(): EntryUiState {
         selection = selection.within(list.rows),
     )
 }
+
+/**
+ * The page has no chapters to show yet and they are on their way: it shows that it is loading, never that there are
+ * none, and nothing else asks the source before they come.
+ */
+val EntryUiState.isAwaitingChapters: Boolean
+    get() {
+        val hasStored = source?.run { entry.chapters.isNotEmpty() } ?: false
+
+        val isFetchingFirst = isRefreshing && !hasStored
+
+        return isLoading || isFetchingFirst
+    }

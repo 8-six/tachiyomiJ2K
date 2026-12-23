@@ -3142,8 +3142,8 @@ WorkManager, notifications and the notified set are wired.
 ### D-286 The editor shows every tracker cover in one row
 
 - **J2K**: a cover row with "See all" opens a grid per tracker, with crop.
-- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, crop, or size of
-  the current cover yet.
+- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page or size of the
+  current cover yet.
 - **Why**: the row covers the common pick; the rest is left for later.
 - **Risk**: a series with many volumes is a long scroll.
 
@@ -3155,6 +3155,18 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `EntryContentTest`, `EditWorkSheetTest`, `EntryViewModelLookupTest`. Not run on a
   device.
 - **Risk**: one more tap.
+
+### D-287 Framing a cover has buttons and covers a pasted picture too
+
+- **J2K**: the crop dialog takes only a picture from the gallery, on black, by drag and pinch. It
+  ignores the camera's rotation, so a photo can show on its side.
+- **Tachi**: the same 2:3 frame and choices in the app's colors, for a pasted picture too. Six
+  buttons move and zoom without a gesture, and a photo shows upright.
+- **Why**: a drag or a pinch is no use to a switch or screen reader user, and a pasted picture has
+  the wrong shape as often as a picked one.
+- **Evidence**: `CoverFrameTest`, `CoverFrameDialogTest`, `EntryViewModelLookupTest`. The rotation
+  and the pinch have no test. Not run on a device.
+- **Risk**: one more tap for a pasted cover.
 
 ### D-281 The editor asks before it drops changes
 

@@ -29,7 +29,7 @@ internal class EntryEditor(
     // One save at a time: a late cover reads the stored fields before it writes, and a save must not land in between.
     private val writes = Mutex()
     private var lookupJob: Job? = null
-    private val covers = EntryEditorCovers(metadata = stores.metadata, scope = scope, updateEdit = ::updateEdit)
+    private val covers = EntryEditorCovers(stores = stores, scope = scope, updateEdit = ::updateEdit)
 
     fun onEvent(event: EntryEditEvent) {
         when (event) {
@@ -37,11 +37,17 @@ internal class EntryEditor(
 
             EntryEditEvent.Dismissed -> dismiss()
 
-            is EntryEditEvent.CoverPicked -> scope.launch { pickCover(event.uri) }
+            is EntryEditEvent.CoverPicked -> scope.launch { covers.pick(event.uri) }
 
             is EntryEditEvent.OpenedWithCover -> openWithCover(event.uri)
 
-            EntryEditEvent.CoverReset -> resetCover()
+            is EntryEditEvent.CoverFramed -> covers.useFramed(event.bytes)
+
+            EntryEditEvent.CoverUsedWhole -> covers.useWhole()
+
+            EntryEditEvent.CoverFrameCancelled -> updateEdit { it.copy(framing = null) }
+
+            EntryEditEvent.CoverReset -> covers.reset()
 
             is EntryEditEvent.CoverChosen -> covers.choose(event.url)
 
@@ -91,7 +97,7 @@ internal class EntryEditor(
     private fun openWithCover(uri: String) {
         scope.launch {
             open()
-            pickCover(uri)
+            covers.pick(uri)
         }
     }
 
@@ -110,33 +116,6 @@ internal class EntryEditor(
 
                 updateEdit { it.copy(lookup = lookup) }
             }
-    }
-
-    private fun resetCover() {
-        covers.cancel()
-        updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
-    }
-
-    private suspend fun pickCover(uri: String) {
-        covers.cancel()
-
-        val file = stores.coverReader.read(uri)
-
-        updateEdit { edit ->
-            when (file) {
-                is CoverFile.Read -> {
-                    edit.copy(cover = CoverChange.Replace(file.bytes), coverProblem = null, pickedCoverUrl = null)
-                }
-
-                CoverFile.TooLarge -> {
-                    edit.copy(coverProblem = CoverProblem.TOO_LARGE)
-                }
-
-                CoverFile.Unreadable -> {
-                    edit.copy(coverProblem = CoverProblem.UNREADABLE)
-                }
-            }
-        }
     }
 
     private suspend fun save(fields: WorkEditFields) {

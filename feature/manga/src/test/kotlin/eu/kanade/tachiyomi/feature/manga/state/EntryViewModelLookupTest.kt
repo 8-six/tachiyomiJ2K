@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -112,6 +113,7 @@ class EntryViewModelLookupTest {
             settle()
             viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
             settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
             metadata.coverGate?.complete(Unit)
             settle()
 
@@ -236,6 +238,52 @@ class EntryViewModelLookupTest {
         }
 
     @Test
+    fun `the framed part of a picked picture is the cover to save`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+
+            assertEquals(CoverChange.Keep, edit(viewModel).cover)
+
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(OTHER_PICTURE))
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `leaving the frame keeps the cover there was`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverFrameCancelled)
+
+            assertNull(edit(viewModel).framing)
+            assertEquals(CoverChange.Keep, edit(viewModel).cover)
+        }
+
+    @Test
+    fun `a framed picture over the limit is refused`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(ByteArray(WorkCustomCover.MAX_BYTES + 1)))
+
+            assertEquals(CoverProblem.TOO_LARGE, edit(viewModel).coverProblem)
+            assertEquals(CoverChange.Keep, edit(viewModel).cover)
+        }
+
+    @Test
     fun `closing the page drops a cover that was not saved`() =
         runEditor {
             metadata.coverBytes = PICTURE
@@ -296,6 +344,11 @@ class EntryViewModelLookupTest {
             viewModel.onEditEvent(EntryEditEvent.OpenedWithCover("content://clip"))
             settle()
 
+            assertArrayEquals(PICTURE, edit(viewModel).framing?.bytes)
+
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
+
+            assertNull(edit(viewModel).framing)
             assertInstanceOf(CoverChange.Replace::class.java, edit(viewModel).cover)
             assertNull(editing.custom.cover(key))
         }

@@ -89,6 +89,7 @@ class EntryViewModelEditTest {
 
                 viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://small"))
                 advanceUntilIdle()
+                viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
 
                 assertNull(
                     checkNotNull(viewModel.state.value.edit).coverProblem,

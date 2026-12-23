@@ -302,4 +302,16 @@
     <string name="entry_cover_copied">Capa copiada</string>
     <string name="entry_cover_replace">Substituir</string>
     <string name="entry_merged_add">Adicionar fonte</string>
+    <string name="entry_cover_frame_title">Enquadrar a capa</string>
+    <string name="entry_cover_frame_hint">Arraste para mover a imagem e faça pinça para ampliar, ou use os botões. A moldura é o que a capa mostra.</string>
+    <string name="entry_cover_frame_picture">Imagem na moldura da capa</string>
+    <string name="entry_cover_frame_zoom">Zoom %1$d%%</string>
+    <string name="entry_cover_frame_left">Mostrar mais da esquerda</string>
+    <string name="entry_cover_frame_right">Mostrar mais da direita</string>
+    <string name="entry_cover_frame_up">Mostrar mais de cima</string>
+    <string name="entry_cover_frame_down">Mostrar mais de baixo</string>
+    <string name="entry_cover_frame_zoom_in">Ampliar</string>
+    <string name="entry_cover_frame_zoom_out">Reduzir</string>
+    <string name="entry_cover_frame_whole">Usar como está</string>
+    <string name="entry_cover_frame_crop">Recortar</string>
 </resources>

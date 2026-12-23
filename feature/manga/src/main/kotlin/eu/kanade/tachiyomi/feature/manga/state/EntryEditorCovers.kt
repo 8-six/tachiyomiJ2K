@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -10,9 +11,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
-/** The editor's covers that a service still has to answer with. The last choice drops the one before. */
+/** The editor's cover: picked and framed, reset, or still on its way from a service. The last choice wins. */
 internal class EntryEditorCovers(
-    private val metadata: EntryMetadata,
+    private val stores: EntryEditStores,
     private val scope: CoroutineScope,
     private val updateEdit: ((WorkEditState) -> WorkEditState) -> Unit,
 ) {
@@ -36,7 +37,7 @@ internal class EntryEditorCovers(
         cancel()
         updateEdit { it.copy(isCoverLoading = true, loadingCoverUrl = url, coverProblem = null) }
 
-        val started = loads.async { metadata.cover(url) }
+        val started = loads.async { stores.metadata.cover(url) }
 
         load = started
         shown =
@@ -53,6 +54,40 @@ internal class EntryEditorCovers(
                     }
                 }
             }
+    }
+
+    /** Reads the picture at [uri], which the user then frames. */
+    suspend fun pick(uri: String) {
+        cancel()
+
+        val file = stores.coverReader.read(uri)
+
+        updateEdit { edit ->
+            when (file) {
+                is CoverFile.Read -> edit.copy(framing = file, coverProblem = null)
+                CoverFile.TooLarge -> edit.copy(coverProblem = CoverProblem.TOO_LARGE)
+                CoverFile.Unreadable -> edit.copy(coverProblem = CoverProblem.UNREADABLE)
+            }
+        }
+    }
+
+    fun useFramed(bytes: ByteArray) {
+        updateEdit { edit ->
+            if (bytes.size > WorkCustomCover.MAX_BYTES) {
+                edit.copy(framing = null, coverProblem = CoverProblem.TOO_LARGE)
+            } else {
+                edit.withPicked(bytes)
+            }
+        }
+    }
+
+    fun useWhole() {
+        updateEdit { edit -> edit.framing?.let { file -> edit.withPicked(file.bytes) } ?: edit }
+    }
+
+    fun reset() {
+        cancel()
+        updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
     }
 
     fun cancel() {
@@ -83,3 +118,6 @@ internal class EntryEditorCovers(
     /** True until a later save replaces [cover]. */
     fun isAwaited(cover: Deferred<CoverChange>): Boolean = saving === cover
 }
+
+private fun WorkEditState.withPicked(bytes: ByteArray): WorkEditState =
+    copy(cover = CoverChange.Replace(bytes), framing = null, coverProblem = null, pickedCoverUrl = null)

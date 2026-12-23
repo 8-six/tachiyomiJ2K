@@ -31,9 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -80,10 +84,19 @@ internal fun EntryHeaderTop(
     topInset: Dp = 0.dp,
     /** The stored work is still being read, so what it does not have yet is not called missing. */
     isLoading: Boolean = false,
+    /** Where the title ends, in pixels from the header's top, each time it is placed. */
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val model = header.cover?.model
+    var top by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val titlePlace =
+        Modifier.onGloballyPositioned { placed ->
+            top?.takeIf { it.isAttached }?.let { origin ->
+                onTitlePlace(origin.localPositionOf(placed, Offset(x = 0f, y = placed.size.height.toFloat())).y.toInt())
+            }
+        }
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().onPlaced { coordinates -> top = coordinates }) {
         if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
         Row(
@@ -96,6 +109,7 @@ internal fun EntryHeaderTop(
                 header = header,
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
+                titleModifier = titlePlace,
                 modifier = Modifier.weight(1f).padding(start = 16.dp),
             )
         }
@@ -192,6 +206,7 @@ internal fun CoverMenu(
     }
 }
 
+@Suppress("LongParameterList") // The header's text and its callbacks.
 @Composable
 private fun HeaderInfo(
     title: String,
@@ -199,6 +214,7 @@ private fun HeaderInfo(
     isLoading: Boolean,
     onGlobalSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EntryTextActions(
@@ -211,7 +227,7 @@ private fun HeaderInfo(
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
-                modifier = taps,
+                modifier = taps.then(titleModifier),
             )
         }
 

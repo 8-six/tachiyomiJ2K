@@ -45,6 +45,7 @@ internal fun EntryHeaderItem(
     isBodyShown: Boolean = true,
     isPane: Boolean = false,
     topInset: Dp = 0.dp,
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val header = state.header
     val onWorkEvent = actions.onWorkEvent
@@ -65,6 +66,7 @@ internal fun EntryHeaderItem(
                 cover = cover.copy(onAccent = onAccent),
                 onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
                 topInset = topInset,
+                onTitlePlace = onTitlePlace,
             )
         }
 

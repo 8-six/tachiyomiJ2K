@@ -56,6 +56,7 @@ internal fun EntryPanes(
     barHeight: Dp,
     cover: EntryCoverActions,
     onFilter: () -> Unit,
+    onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
     val header = @Composable {
@@ -66,6 +67,7 @@ internal fun EntryPanes(
             isBodyShown = stage >= REVEAL_ROWS,
             isPane = isTwoPane,
             topInset = barHeight,
+            onTitlePlace = onTitlePlace,
         )
     }
 

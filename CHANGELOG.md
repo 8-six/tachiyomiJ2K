@@ -42,6 +42,7 @@ All notable changes to Tachi are recorded here. The format follows
   compete with the title.
 - Details: the description, tags, related works, suggestions and chapter count have J2K's space
   between them.
+- Details: the bar shows the title as soon as the header's own title scrolls under it.
 - Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it
   now sits clear of both.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.

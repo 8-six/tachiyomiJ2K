@@ -113,6 +113,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
+| D-341 | feature:library      | The two first-use tips of the library are not shown                                          | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-370 | feature:reader:manga | The reader sheet is one list and leaves the tap zones to Settings                            | ui          |
 
@@ -3536,3 +3537,12 @@ the notified set are wired.
 - **Why**: the sheet was already one list (D-188, D-190).
 - **Evidence**: `MangaReaderImageSettingsTest`, `DisplaySettingChangeTest`. Not run on a device.
 - **Risk**: a phone without a cutout shows two rows that change nothing.
+
+### D-341 The two first-use tips of the library are not shown
+
+- **J2K**: the category selector starts at a random side until it has been dragged once
+  (`shown_hopper_swipe`), and the first fold of a category shows a tooltip about the long press on
+  its title.
+- **Tachi**: the selector starts at its saved side and no tooltip shows. Both gestures work.
+- **Why**: one-time hints; the gestures matter more than the hint.
+- **Risk**: a new reader may not find the drag or the long press.

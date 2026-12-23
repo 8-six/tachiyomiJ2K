@@ -35,15 +35,15 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
         BrowseScreen(
             viewModel = viewModel { (graph as BrowseGraph).browseViewModel },
             onSourceClick = { source, isLatest ->
-                backStack.add(SourceRoute(sourceId = source.id, name = source.name, isLatest = isLatest))
+                backStack.push(SourceRoute(sourceId = source.id, name = source.name, isLatest = isLatest))
             },
-            onFilterClick = { backStack.add(SourcesFilterRoute) },
+            onFilterClick = { backStack.push(SourcesFilterRoute) },
             modifier = Modifier.fillMaxSize(),
-            onLocalFoldersClick = { backStack.add(LocalFoldersRoute) },
+            onLocalFoldersClick = { backStack.push(LocalFoldersRoute) },
             onSourceSettingsClick = { source ->
-                backStack.add(SourceSettingsRoute(sourceId = source.id, name = source.name))
+                backStack.push(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
-            onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+            onGlobalSearch = { query -> backStack.push(GlobalSearchRoute(query)) },
             sheetPage = { page -> BrowseSheetContent(page = page, graph = graph, backStack = backStack) },
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
@@ -92,9 +92,9 @@ private fun BrowseSheetContent(
         BrowseSheetPage.EXTENSIONS -> {
             ExtensionsPane(
                 viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
-                onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
-                onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
-                onWebsiteClick = { url, title -> backStack.add(WebViewRoute(url = url, title = title)) },
+                onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
+                onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
+                onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
             )
         }
 
@@ -106,7 +106,7 @@ private fun BrowseSheetContent(
             MigrationSourcesScreen(
                 viewModel = viewModel { (graph as MigrationGraph).migrationViewModelFactory.createSources() },
                 onBack = {},
-                onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
+                onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::push) },
                 isEmbedded = true,
             )
         }
@@ -122,12 +122,12 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
         ExtensionsScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
             onBack = { backStack.removeLastOrNull() },
-            onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
-            onReposClick = { backStack.add(ReposRoute()) },
+            onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
+            onReposClick = { backStack.push(ReposRoute()) },
             isUpdateAllRequested = route.isUpdateAllRequested,
-            onWebsiteClick = { url, title -> backStack.add(WebViewRoute(url = url, title = title)) },
+            onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
             modifier = Modifier.fillMaxSize(),
-            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
+            onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
         )
     }
 
@@ -144,7 +144,7 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
         ExtensionDetailsScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).extensionDetailsViewModelFactory.create(route.id) },
             onBack = { backStack.removeLastOrNull() },
-            onSourceSettingsClick = { sourceId, name -> backStack.add(SourceSettingsRoute(sourceId, name)) },
+            onSourceSettingsClick = { sourceId, name -> backStack.push(SourceSettingsRoute(sourceId, name)) },
             modifier = Modifier.fillMaxSize(),
         )
     }
@@ -173,13 +173,13 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                         .flatMap { row -> (row.status as? GlobalSearchRowStatus.Results)?.entries.orEmpty() }
                         .firstOrNull { entry -> entry.item.key == key }
 
-                backStack.add(entryRoute(key = key, found = found))
+                backStack.push(entryRoute(key = key, found = found))
             },
             onSourceClick = { source, search ->
-                backStack.add(SourceRoute(sourceId = source.id, name = source.name, search = search))
+                backStack.push(SourceRoute(sourceId = source.id, name = source.name, search = search))
             },
             onWebViewClick = { source, url ->
-                backStack.add(WebViewRoute(url = url, sourceId = source.id, title = source.name))
+                backStack.push(WebViewRoute(url = url, sourceId = source.id, title = source.name))
             },
             modifier = Modifier.fillMaxSize(),
         )
@@ -205,11 +205,11 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                     sourceViewModel.state.value.entries
                         .firstOrNull { entry -> entry.item.key == key }
 
-                backStack.add(entryRoute(key = key, found = found))
+                backStack.push(entryRoute(key = key, found = found))
             },
-            onSettingsClick = { backStack.add(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
+            onSettingsClick = { backStack.push(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
             onWebViewClick = { url ->
-                backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = route.name))
+                backStack.push(WebViewRoute(url = url, sourceId = route.sourceId, title = route.name))
             },
             modifier = Modifier.fillMaxSize(),
         )

@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Extensions: an extension still to install has J2K's WebView button for its website, and the
   untrusted dialog offers to uninstall.
 - Extensions: opening the app checks for extension updates when the last check is six hours old, as

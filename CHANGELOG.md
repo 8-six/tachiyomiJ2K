@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
+- AMOLED: the search field of Library, Browse and Recents shows again on pure black.
+- Library filters: the series type buttons have the height and shape of the other filters.
+- Library: the category name field fills its dialog.
 - Library display options: the rows follow J2K's order, "Always show current category" is off limits
   while one category shows, the grid size slider names both orientations while it moves, the
   staggered grid is marked beta, and the sheet opened from Settings has no category button.

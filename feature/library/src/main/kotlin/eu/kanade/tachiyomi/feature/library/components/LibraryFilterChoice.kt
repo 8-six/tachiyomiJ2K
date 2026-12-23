@@ -37,20 +37,12 @@ internal fun LibraryFilterChoice(
             if (!isPicked || choice == index) {
                 val isChecked = choice == index
 
-                OutlinedToggleButton(
-                    checked = isChecked,
+                FilterToggle(
+                    label = label,
+                    isChecked = isChecked,
                     onCheckedChange = { checked -> onChoice(if (checked) index else NO_FILTER_CHOICE) },
                     shapes = choiceShapes(index = index, isAlone = isPicked),
-                    // An unset filter is an outlined, empty pill, so only a picked one reads as filled.
-                    colors =
-                        ToggleButtonDefaults.colors(
-                            containerColor = Color.Transparent,
-                            checkedContainerColor = MaterialTheme.colorScheme.primary,
-                            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelLarge)
-                }
+                )
             }
         }
     }
@@ -64,11 +56,7 @@ private fun choiceShapes(
 ): ToggleButtonShapes =
     when {
         isAlone -> {
-            ToggleButtonShapes(
-                shape = ButtonGroupDefaults.connectedButtonCheckedShape,
-                pressedShape = ToggleButtonDefaults.pressedShape,
-                checkedShape = ButtonGroupDefaults.connectedButtonCheckedShape,
-            )
+            loneFilterShapes()
         }
 
         index == 0 -> {
@@ -79,3 +67,37 @@ private fun choiceShapes(
             ButtonGroupDefaults.connectedTrailingButtonShapes()
         }
     }
+
+/** The shape of a filter that stands alone: a pill. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun loneFilterShapes(): ToggleButtonShapes =
+    ToggleButtonShapes(
+        shape = ButtonGroupDefaults.connectedButtonCheckedShape,
+        pressedShape = ToggleButtonDefaults.pressedShape,
+        checkedShape = ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
+
+/** One filter button. An unset one is an outlined, empty pill, so only a picked one reads as filled. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun FilterToggle(
+    label: String,
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    shapes: ToggleButtonShapes,
+) {
+    OutlinedToggleButton(
+        checked = isChecked,
+        onCheckedChange = onCheckedChange,
+        shapes = shapes,
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = Color.Transparent,
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}

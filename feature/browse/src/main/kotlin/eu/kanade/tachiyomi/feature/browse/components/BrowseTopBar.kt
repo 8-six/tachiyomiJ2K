@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardColor
 import eu.kanade.tachiyomi.feature.browse.R
 
 const val BROWSE_SEARCH_TAG = "browse_search"
@@ -94,7 +95,7 @@ private fun BrowseSearchCard(
     Surface(
         modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
         shape = SearchCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = tachiSearchCardColor(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(

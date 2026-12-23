@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -76,7 +77,7 @@ internal fun CategoryEditDialog(
                         isEdited = true
                     },
                     onDone = { if (isSavable) onConfirm(name.trim(), edited, details) },
-                    modifier = Modifier.focusRequester(focus),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
                 CategoryFlagBoxes(
                     flags = edited,

@@ -113,6 +113,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
+| D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
+| D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
@@ -3548,3 +3550,18 @@ the notified set are wired.
   meant to open the menu removed the tag.
 - **Evidence**: `EditWorkSheetTest`. Not run on a device.
 - **Risk**: removing a tag takes two taps.
+### D-343 The search card is lighter than the background on pure black
+
+- **J2K**: the AMOLED theme paints `colorSurfaceContainer` black, the search card's color, so the
+  card has no edge on the black background.
+- **Tachi**: on pure black the card of Library, Browse and Recents uses `surfaceContainerHighest`.
+- **Why**: without a container the field reads as a caption (QA-04).
+- **Risk**: none found.
+
+### D-344 The header actions stay in the search card
+
+- **J2K**: while the big title shows, the filter and overflow buttons sit on the toolbar row above
+  it; they join the search card once the card floats alone.
+- **Tachi**: they are in the card at every scroll position, on Library as on Browse and Recents.
+- **Why**: one compact header on the three tabs (QA-05).
+- **Risk**: less room for the search hint.

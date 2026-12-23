@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -162,6 +164,15 @@ class MainSideRailTest {
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(280.dp)
         composeRule.onNodeWithText(string(R.string.history)).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun `a phone in landscape keeps the narrow rail and reaches its last item`() {
+        show(MainUiState(isNovelAvailable = true, isSideNavExpanded = true))
+
+        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(96.dp)
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.SETTINGS)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

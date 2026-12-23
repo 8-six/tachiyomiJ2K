@@ -62,6 +62,12 @@ class MainContentScreenshotTest {
         capture(dark = false, nightMode = ThemeNightMode.LIGHT, fontScale = 2f)
     }
 
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun `phone in landscape keeps the narrow rail`() {
+        capture(dark = false, nightMode = ThemeNightMode.LIGHT)
+    }
+
     @Suppress("LongParameterList") // Each capture groups the theme parameters of a named UI scenario.
     private fun capture(
         dark: Boolean,

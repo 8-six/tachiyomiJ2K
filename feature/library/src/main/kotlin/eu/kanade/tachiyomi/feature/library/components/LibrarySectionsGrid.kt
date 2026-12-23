@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -17,17 +19,23 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -64,17 +72,22 @@ internal fun LibrarySectionsGrid(
     contentPadding: PaddingValues = PaddingValues(GridPadding),
     onSortClick: ((LibrarySection) -> Unit)? = null,
 ) {
-    val display = model.display
     val reorder = rememberLibraryReorderState(scroller)
-    val gridModifier = modifier.testTag(LIBRARY_GRID_TAG).libraryReorderIf(model.isReorderable, reorder, onEvent)
+    val gridModifier =
+        modifier
+            .testTag(LIBRARY_GRID_TAG)
+            .onSizeChanged { size -> scroller.gridWidthPx = size.width }
+            .libraryReorderIf(model.isReorderable, reorder, onEvent)
+    val isResizing = isGridResizing(model.display.gridSize)
     val items =
-        remember(model, onEntryClick, onEvent, onSortClick, reorder) {
+        remember(model, onEntryClick, onEvent, onSortClick, reorder, isResizing) {
             LibraryGridItems(
                 model = model,
                 onEntryClick = onEntryClick,
                 onEvent = onEvent,
                 onSortClick = onSortClick,
                 reorder = reorder,
+                isResizing = isResizing,
             )
         }
 
@@ -95,40 +108,22 @@ internal fun LibrarySectionsGrid(
         transitionSpec = { tachiFadeThrough(isReduced) },
         label = "library layout",
     ) { currentKind ->
-        when (currentKind) {
-            LibraryScrollKind.LIST -> {
-                LazyColumn(modifier = gridModifier, state = scroller.list, contentPadding = contentPadding) {
-                    items.listContent(this)
-                }
-            }
-
-            LibraryScrollKind.STAGGERED -> {
-                val columns = remember(display.gridSize) { LibraryStaggeredCells(display.gridSize) }
-
-                LazyVerticalStaggeredGrid(
-                    columns = columns,
-                    modifier = gridModifier,
-                    state = scroller.staggered,
-                    contentPadding = contentPadding,
-                ) {
-                    items.staggeredContent(this)
-                }
-            }
-
-            LibraryScrollKind.GRID -> {
-                val columns = remember(display.gridSize) { LibraryGridCells(display.gridSize) }
-
-                LazyVerticalGrid(
-                    columns = columns,
-                    modifier = gridModifier,
-                    state = scroller.grid,
-                    contentPadding = contentPadding,
-                ) {
-                    items.gridContent(this)
-                }
-            }
-        }
+        items.Layout(kind = currentKind, scroller = scroller, contentPadding = contentPadding, modifier = gridModifier)
     }
+}
+
+// True from the composition that changes the grid size until the grid has been laid out with it.
+@Composable
+private fun isGridResizing(gridSize: Float): Boolean {
+    var settledSize by remember { mutableFloatStateOf(gridSize) }
+
+    LaunchedEffect(gridSize) {
+        withFrameNanos { }
+        withFrameNanos { }
+        settledSize = gridSize
+    }
+
+    return settledSize != gridSize
 }
 
 private fun Modifier.libraryReorderIf(
@@ -143,6 +138,8 @@ private class LibraryGridItems(
     private val onEvent: (LibraryEvent) -> Unit,
     private val onSortClick: ((LibrarySection) -> Unit)?,
     private val reorder: LibraryReorderState,
+    // While the grid changes its columns the covers jump to their places instead of flying over each other.
+    private val isResizing: Boolean,
 ) {
     private val display = model.display
 
@@ -152,6 +149,56 @@ private class LibraryGridItems(
         get() = MaterialTheme.motionScheme
 
     val dragTargets: Map<Any, LibraryDragTarget> = if (model.isReorderable) model.dragTargets() else emptyMap()
+
+    @Composable
+    fun Layout(
+        kind: LibraryScrollKind,
+        scroller: LibraryScroller,
+        contentPadding: PaddingValues,
+        modifier: Modifier = Modifier,
+    ) {
+        val direction = LocalLayoutDirection.current
+        val sidePadding =
+            contentPadding.calculateStartPadding(direction) + contentPadding.calculateEndPadding(direction)
+
+        CompositionLocalProvider(LocalCoverSizeKey provides display.gridSize) {
+            when (kind) {
+                LibraryScrollKind.LIST -> {
+                    LazyColumn(modifier = modifier, state = scroller.list, contentPadding = contentPadding) {
+                        listContent(this)
+                    }
+                }
+
+                LibraryScrollKind.STAGGERED -> {
+                    val columns =
+                        remember(display.gridSize, sidePadding) { LibraryStaggeredCells(display.gridSize, sidePadding) }
+
+                    LazyVerticalStaggeredGrid(
+                        columns = columns,
+                        modifier = modifier,
+                        state = scroller.staggered,
+                        contentPadding = contentPadding,
+                    ) {
+                        staggeredContent(this)
+                    }
+                }
+
+                LibraryScrollKind.GRID -> {
+                    val columns =
+                        remember(display.gridSize, sidePadding) { LibraryGridCells(display.gridSize, sidePadding) }
+
+                    LazyVerticalGrid(
+                        columns = columns,
+                        modifier = modifier,
+                        state = scroller.grid,
+                        contentPadding = contentPadding,
+                    ) {
+                        gridContent(this)
+                    }
+                }
+            }
+        }
+    }
 
     fun listContent(scope: LazyListScope) {
         model.sections.forEach { section ->
@@ -323,11 +370,11 @@ private class LibraryGridItems(
 
     // Other entries slide to their new places fast during a drag; the dragged one follows the finger.
     @Composable
-    private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset> =
-        if (reorder.isDragging && !reorder.isDragged(itemKey)) {
-            motion.fastSpatialSpec()
-        } else {
-            motion.defaultSpatialSpec()
+    private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset>? =
+        when {
+            isResizing -> null
+            reorder.isDragging && !reorder.isDragged(itemKey) -> motion.fastSpatialSpec()
+            else -> motion.defaultSpatialSpec()
         }
 
     @Composable

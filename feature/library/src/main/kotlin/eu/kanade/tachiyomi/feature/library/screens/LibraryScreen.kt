@@ -341,6 +341,7 @@ fun LibraryContent(
             searchEraser.insert(field = searchField, insert = insert)
             searchRequest++
         },
+        gridWidthPx = scroller.gridWidthPx,
     )
     LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)

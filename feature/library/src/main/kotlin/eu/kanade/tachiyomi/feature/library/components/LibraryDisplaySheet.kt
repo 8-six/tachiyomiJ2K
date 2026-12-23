@@ -36,10 +36,12 @@ internal data class LibraryDisplaySheetState(
     val display: LibraryDisplaySettings,
     val badges: LibraryBadgeSettings,
     val sections: List<LibrarySection> = emptyList(),
+    /** The width of the grid behind the sheet; 0 when there is none, as over the settings. */
+    val gridWidthPx: Int = 0,
 )
 
-internal fun LibraryUiState.displaySheetState(): LibraryDisplaySheetState =
-    LibraryDisplaySheetState(display = display, badges = badgeSettings, sections = sections)
+internal fun LibraryUiState.displaySheetState(gridWidthPx: Int = 0): LibraryDisplaySheetState =
+    LibraryDisplaySheetState(display = display, badges = badgeSettings, sections = sections, gridWidthPx = gridWidthPx)
 
 /** The J2K `Display options`, with a group each for the display, the badges and the categories. */
 @Suppress("LongParameterList") // The state, its two change callbacks, the categories action and the layout inputs.
@@ -78,6 +80,7 @@ internal fun LibraryDisplaySheetContent(
             display = state.display,
             onDisplayChange = onDisplayChange,
             sections = state.sections,
+            gridWidthPx = state.gridWidthPx,
         )
         LibraryBadgesTab(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
         LibraryCategoriesTab(

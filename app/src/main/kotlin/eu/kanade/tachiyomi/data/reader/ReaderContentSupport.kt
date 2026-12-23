@@ -25,10 +25,18 @@ internal fun decodePageBitmap(bytes: ByteArray): ChapterContentResult<ImageBitma
     return if (bitmap == null) failed(ChapterContentFailure.UNREADABLE) else readyPage(bitmap)
 }
 
-// Decoding runs off the main thread; starting the upload to the GPU here too keeps the first frame that draws a
-// page, in the middle of a page turn, from waiting for it.
+// A very tall page would take much of the GPU's texture memory before anyone sees it, and may not fit a texture.
+private const val MAX_UPLOADED_SIDE = 4096
+
+internal fun isUploadedAhead(
+    width: Int,
+    height: Int,
+): Boolean = width <= MAX_UPLOADED_SIDE && height <= MAX_UPLOADED_SIDE
+
+// Pages are decoded ahead of the turn that shows them, off the main thread; starting the upload to the GPU here too
+// keeps that turn's first frame from waiting for it.
 internal fun readyPage(bitmap: Bitmap): ChapterContentResult<ImageBitmap> {
-    bitmap.prepareToDraw()
+    if (isUploadedAhead(width = bitmap.width, height = bitmap.height)) bitmap.prepareToDraw()
 
     return ChapterContentResult.Ready(bitmap.asImageBitmap())
 }

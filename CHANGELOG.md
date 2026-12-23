@@ -1040,6 +1040,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except
+  for very tall pages.
 - The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
   settings ahead of use instead of while you scroll.
 - Details: the chapter list is prepared off the main thread, so a long series opens without that

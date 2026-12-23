@@ -202,7 +202,7 @@ internal fun ChapterFastScroller(
         val track = Modifier.matchParentSize().padding(top = topInset)
 
         Box(modifier = track.onSizeChanged { size -> heightPx = size.height }) {
-            if (isScrollable && labels.items.isNotEmpty() && heightPx > 0) {
+            if (isScrollable && heightPx > 0) {
                 val thumbTop = {
                     val maxTop = (heightPx - handleSizePx).coerceAtLeast(0f)
 

@@ -14,12 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
+import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterTip
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
@@ -41,6 +43,7 @@ internal fun LibraryScreenBody(
     callbacks: LibraryBodyCallbacks,
     drawer: LibraryDrawerStage,
     modifier: Modifier = Modifier,
+    drawerBack: LibraryDrawerBackState = remember { LibraryDrawerBackState() },
     isFilterTipShown: Boolean = false,
     onFilterTipDismiss: () -> Unit = {},
 ) {
@@ -91,6 +94,7 @@ internal fun LibraryScreenBody(
 
             LibraryFilterDrawerHost(
                 stage = drawer,
+                back = drawerBack,
                 state = state,
                 onEvent = callbacks.onEvent,
                 onStageChange = callbacks.onStageChange,

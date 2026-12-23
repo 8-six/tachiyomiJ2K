@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryGlobalSearchRow
@@ -152,7 +153,8 @@ fun LibraryContent(
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: ((String) -> Unit)? = null,
 ) {
-    var drawer by rememberLibraryDrawerStage(reselectEvents)
+    val drawerBack = remember { LibraryDrawerBackState() }
+    var drawer by rememberLibraryDrawerStage(reselectEvents = reselectEvents, back = drawerBack)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
     var hasOpenedFilters by rememberSaveable { mutableStateOf(false) }
     var isFilterTipOpen by rememberSaveable { mutableStateOf(false) }
@@ -310,6 +312,7 @@ fun LibraryContent(
                     onGlobalSearch = onGlobalSearch,
                 ),
             drawer = drawer,
+            drawerBack = drawerBack,
             isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
             onFilterTipDismiss = {
                 isFilterTipOpen = false

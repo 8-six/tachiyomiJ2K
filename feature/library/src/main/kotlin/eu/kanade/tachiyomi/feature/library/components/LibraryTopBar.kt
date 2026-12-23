@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
@@ -376,7 +375,7 @@ private fun SearchField(
 
 // The hint over an empty field and, until it is focused, the category line under it.
 @Composable
-private fun SearchHint(
+internal fun SearchHint(
     hint: String,
     subtitle: String?,
     isFocused: Boolean,
@@ -388,7 +387,10 @@ private fun SearchHint(
     val grow = if (isReduced) snap() else motion.fastSpatialSpec<IntSize>()
 
     Column {
-        Crossfade(targetState = hint, animationSpec = fade, label = "search hint") { text ->
+        // One hint leaves before the next one comes: drawn over each other they cannot be read.
+        val swap = tachiFadeThrough(isReduced)
+
+        AnimatedContent(targetState = hint, transitionSpec = { swap }, label = "search hint") { text ->
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,

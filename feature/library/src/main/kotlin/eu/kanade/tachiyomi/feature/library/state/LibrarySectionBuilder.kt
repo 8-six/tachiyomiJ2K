@@ -281,9 +281,11 @@ private fun withEmptyCategorySections(
     selectedCategoryId: Long?,
     visibleTabs: List<LibraryCategoryTab>,
 ): List<LibrarySection> {
+    // A search lists only the categories it found something in, as J2K does; the option is about filters.
     val isShowingEmpty =
         current.grouping == LibraryGrouping.CATEGORY &&
             current.isFilterActive &&
+            current.searchQuery.isBlank() &&
             current.display.isShowingEmptyCategoriesWhileFiltering
 
     if (!isShowingEmpty) {

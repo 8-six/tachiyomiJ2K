@@ -24,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -78,16 +77,23 @@ internal fun LibrarySectionsGrid(
             .testTag(LIBRARY_GRID_TAG)
             .onSizeChanged { size -> scroller.gridWidthPx = size.width }
             .libraryReorderIf(model.isReorderable, reorder, onEvent)
-    val isResizing = isGridResizing(model.display.gridSize)
+    val isRearranging =
+        isGridRearranging(
+            gridSize = model.display.gridSize,
+            folded =
+                model.sections
+                    .filter { section -> section.isCollapsed }
+                    .joinToString { section -> section.sectionId() },
+        )
     val items =
-        remember(model, onEntryClick, onEvent, onSortClick, reorder, isResizing) {
+        remember(model, onEntryClick, onEvent, onSortClick, reorder, isRearranging) {
             LibraryGridItems(
                 model = model,
                 onEntryClick = onEntryClick,
                 onEvent = onEvent,
                 onSortClick = onSortClick,
                 reorder = reorder,
-                isResizing = isResizing,
+                isRearranging = isRearranging,
             )
         }
 
@@ -112,18 +118,22 @@ internal fun LibrarySectionsGrid(
     }
 }
 
-// True from the composition that changes the grid size until the grid has been laid out with it.
+// True from the composition that changes the columns or the folded categories until the grid has laid them out.
 @Composable
-private fun isGridResizing(gridSize: Float): Boolean {
-    var settledSize by remember { mutableFloatStateOf(gridSize) }
+private fun isGridRearranging(
+    gridSize: Float,
+    folded: String,
+): Boolean {
+    val arrangement = gridSize to folded
+    var settled by remember { mutableStateOf(arrangement) }
 
-    LaunchedEffect(gridSize) {
+    LaunchedEffect(arrangement) {
         withFrameNanos { }
         withFrameNanos { }
-        settledSize = gridSize
+        settled = arrangement
     }
 
-    return settledSize != gridSize
+    return settled != arrangement
 }
 
 private fun Modifier.libraryReorderIf(
@@ -138,8 +148,9 @@ private class LibraryGridItems(
     private val onEvent: (LibraryEvent) -> Unit,
     private val onSortClick: ((LibrarySection) -> Unit)?,
     private val reorder: LibraryReorderState,
-    // While the grid changes its columns the covers jump to their places instead of flying over each other.
-    private val isResizing: Boolean,
+    // While the grid changes its columns or a category folds, everything jumps to its place at once, as J2K's
+    // list does: covers that slide would fly over each other, or under a header that does not slide with them.
+    private val isRearranging: Boolean,
 ) {
     private val display = model.display
 
@@ -218,8 +229,9 @@ private class LibraryGridItems(
 
                     val placed =
                         Modifier.animateItem(
-                            fadeInSpec = motion.defaultEffectsSpec(),
-                            fadeOutSpec = motion.defaultEffectsSpec(),
+                            fadeInSpec = fadeIn(),
+                            // A removed cover leaves at once: fading, it would lie under what takes its place.
+                            fadeOutSpec = null,
                             placementSpec = placement(itemKey),
                         )
 
@@ -253,8 +265,9 @@ private class LibraryGridItems(
                     val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
                     val placed =
                         Modifier.animateItem(
-                            fadeInSpec = motion.defaultEffectsSpec(),
-                            fadeOutSpec = motion.defaultEffectsSpec(),
+                            fadeInSpec = fadeIn(),
+                            // A removed cover leaves at once: fading, it would lie under what takes its place.
+                            fadeOutSpec = null,
                             placementSpec = placement(itemKey),
                         )
 
@@ -293,8 +306,9 @@ private class LibraryGridItems(
                         itemKey = itemKey,
                         modifier =
                             Modifier.animateItem(
-                                fadeInSpec = motion.defaultEffectsSpec(),
-                                fadeOutSpec = motion.defaultEffectsSpec(),
+                                fadeInSpec = fadeIn(),
+                                // A removed cover leaves at once: fading, it would lie under what takes its place.
+                                fadeOutSpec = null,
                                 placementSpec = placement(itemKey),
                             ),
                     )
@@ -368,11 +382,15 @@ private class LibraryGridItems(
         }
     }
 
+    @ReadOnlyComposable
+    @Composable
+    private fun fadeIn(): FiniteAnimationSpec<Float>? = if (isRearranging) null else motion.defaultEffectsSpec()
+
     // Other entries slide to their new places fast during a drag; the dragged one follows the finger.
     @Composable
     private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset>? =
         when {
-            isResizing -> null
+            isRearranging -> null
             reorder.isDragging && !reorder.isDragged(itemKey) -> motion.fastSpatialSpec()
             else -> motion.defaultSpatialSpec()
         }

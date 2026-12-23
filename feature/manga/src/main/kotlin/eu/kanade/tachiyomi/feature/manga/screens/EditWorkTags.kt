@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -13,14 +15,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 
@@ -32,26 +33,38 @@ internal fun WorkEditFields.withTags(typed: String): WorkEditFields {
 }
 
 /**
- * J2K's tags: each one removable, those the source does not have highlighted, a field that takes several split by
- * commas, and the source tags left out. A tag still being typed is saved too, as J2K does.
+ * J2K's tags in one card: each one removable, those the source does not have highlighted, then the source's own that
+ * were left out, and the field that takes several split by commas. A tag still being typed is saved too, as J2K does.
  */
 @Composable
-internal fun TagsCard(
+internal fun TagsRow(
     form: WorkEditForm,
     source: WorkEditFields,
 ) {
     val tags = form.genres
     val unused = source.genres.filter { genre -> tags.none { it.equals(genre, ignoreCase = true) } }
-    val name = stringResource(R.string.entry_edit_tags)
 
-    EditCard(
-        title = name,
-        actions = {
+    Column(modifier = Modifier.tachiCard().padding(start = 16.dp, end = 4.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LabeledTextField(
+                state = form.tag,
+                label = stringResource(R.string.entry_edit_add_tag),
+                onDone = { form.addTypedTags() },
+                modifier = Modifier.weight(1f).padding(vertical = 6.dp),
+            )
+
             if (tags != source.genres) {
-                ResetButton(name = name, onClick = { form.genres = source.genres })
+                ResetButton(
+                    name = stringResource(R.string.entry_edit_tags),
+                    onClick = { form.genres = source.genres },
+                )
             }
-        },
-    ) {
+
+            IconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
+            }
+        }
+
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tags.forEach { tag ->
                 TagChip(
@@ -60,29 +73,8 @@ internal fun TagsCard(
                     onRemove = { form.genres = tags - tag },
                 )
             }
-        }
 
-        CompactTextField(
-            state = form.tag,
-            label = stringResource(R.string.entry_edit_add_tag),
-            trailingIcon = {
-                IconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
-                }
-            },
-            supportingText = { Text(stringResource(R.string.entry_edit_tags_hint)) },
-            keyboardOptions =
-                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            onKeyboardAction = { form.addTypedTags() },
-        )
-
-        if (unused.isNotEmpty()) {
-            Text(text = stringResource(R.string.entry_edit_unused_tags), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                unused.forEach { tag ->
-                    UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag })
-                }
-            }
+            unused.forEach { tag -> UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag }) }
         }
     }
 }

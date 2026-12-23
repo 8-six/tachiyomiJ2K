@@ -146,7 +146,8 @@ class EditWorkSheetTest {
     fun `reset cover is offered only when a custom cover is stored or picked`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(hasCustomCover = true)))
 
-        composeRule.onNodeWithContentDescription("Reset cover").performClick()
+        openCoverMenu()
+        composeRule.onNodeWithText("Reset cover").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverReset), events)
     }
@@ -155,7 +156,8 @@ class EditWorkSheetTest {
     fun `reset cover is off without a custom cover`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(cover = CoverChange.Remove, hasCustomCover = true)))
 
-        composeRule.onNodeWithContentDescription("Reset cover").assertDoesNotExist()
+        openCoverMenu()
+        composeRule.onNodeWithText("Reset cover").assertDoesNotExist()
     }
 
     @Test
@@ -172,7 +174,7 @@ class EditWorkSheetTest {
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
 
         composeRule.onNodeWithText("Volume 1").performClick()
-        composeRule.onNodeWithContentDescription("Fill in from trackers").performClick()
+        composeRule.onNodeWithText("Fill in").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
         assertTrue(EntryEditEvent.CoverChosen("cover://1") in events)
@@ -189,6 +191,17 @@ class EditWorkSheetTest {
 
         composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertDoesNotExist()
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverChosen("cover://2")), events)
+    }
+
+    @Test
+    fun `the status is picked from its row and can go back to the source's`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithText("Ongoing").performScrollTo().performClick()
+        composeRule.onNodeWithText("Completed").performClick()
+        composeRule.onNodeWithText("Original: Ongoing", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription("Reset Status").performClick()
+        composeRule.onNodeWithText("Original: Ongoing", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -249,13 +262,13 @@ class EditWorkSheetTest {
     fun `cancel leaves at once without changes and asks with them`() {
         show(EntryUiState(isLoading = false, edit = edit))
         composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
-        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithContentDescription("Cancel").performClick()
 
         assertEquals(emptyList<EntryEditEvent>(), events)
 
         composeRule.onNodeWithText("Keep editing").performClick()
         composeRule.onNodeWithText("Discard changes?").assertDoesNotExist()
-        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithContentDescription("Cancel").performClick()
         composeRule.onNodeWithText("Discard").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Dismissed), events)
@@ -264,7 +277,7 @@ class EditWorkSheetTest {
     @Test
     fun `cancel without changes just closes`() {
         show(EntryUiState(isLoading = false, edit = edit))
-        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithContentDescription("Cancel").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Dismissed), events)
     }
@@ -289,7 +302,7 @@ class EditWorkSheetTest {
             )
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup(offers = listOf(offer)))))
-        composeRule.onNodeWithContentDescription("Compare with a service").performClick()
+        composeRule.onNodeWithText("Compare").performClick()
         composeRule.onNodeWithText("Yamaguchi T.").performClick()
         composeRule.onNodeWithText("Apply").performClick()
         composeRule.onNodeWithText("Save").performClick()
@@ -309,7 +322,8 @@ class EditWorkSheetTest {
             .getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(clip)
         show(EntryUiState(isLoading = false, edit = edit))
-        composeRule.onNodeWithContentDescription("Paste cover").performClick()
+        openCoverMenu()
+        composeRule.onNodeWithText("Paste cover").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverPicked("content://clip/cover")), events)
     }
@@ -318,7 +332,8 @@ class EditWorkSheetTest {
     fun `paste is not offered without a picture in the clipboard`() {
         show(EntryUiState(isLoading = false, edit = edit))
 
-        composeRule.onNodeWithContentDescription("Paste cover").assertDoesNotExist()
+        openCoverMenu()
+        composeRule.onNodeWithText("Paste cover").assertDoesNotExist()
     }
 
     @Test
@@ -435,6 +450,10 @@ class EditWorkSheetTest {
                 }
             }
         }
+    }
+
+    private fun openCoverMenu() {
+        composeRule.onNodeWithContentDescription("Change cover").performClick()
     }
 
     // The cell ends a lazy row, so it is not there until the row reaches it.

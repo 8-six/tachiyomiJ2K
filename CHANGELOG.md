@@ -126,6 +126,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Edit details is a shorter sheet in the app's own design: the cover sits beside the title, author
+  and artist, the services' covers are a strip of small pictures, and the other fields and the tags
+  are grouped rows without borders.
 - The narrow side rail has one Recents item, as in J2K, so Browse and Settings show without
   scrolling on a phone in landscape. The expanded rail still lists every view.
 - Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names

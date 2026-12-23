@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Novel reader: theme swatches that looked alike now have their names under them.
 - Manga reader: the "Reading long strip" notice covered the bottom bar; it now sits above it.
 - Extensions: the repositories help text named Tachiyomi instead of Tachi.
 - Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say there

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Tachi</string>
     <string name="library">Library</string>
     <string name="novels">Novels</string>
@@ -100,7 +100,8 @@
     <string name="backup_created">Backup created</string>
     <string name="backup_failed">Backup failed</string>
     <string name="restore_completed">Restore completed</string>
-    <string name="restore_duration">%1$02d min, %2$02d sec</string>
+    <!-- Abbreviated units: they read the same for every number. -->
+    <string name="restore_duration" tools:ignore="PluralsCandidate">%1$02d min, %2$02d sec</string>
     <string name="restore_stop">Stop</string>
     <string name="restore_stopped">Canceled restore</string>
     <string name="restore_open_log">Open log</string>

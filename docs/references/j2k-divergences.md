@@ -115,9 +115,12 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
 | D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
+| D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
 | D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
+| D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
+| D-363 | core:ui              | Library and chapter selection share one rounded bar                                          | ui          |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 | D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 
@@ -3568,6 +3571,13 @@ the notified set are wired.
 - **Why**: one compact header on the three tabs (QA-05).
 - **Risk**: less room for the search hint.
 
+### D-345 Safe Browsing stays on for pages opened in the app
+
+- **J2K**: its manifest turns WebView's Safe Browsing off.
+- **Tachi**: it keeps the system's default, on, so a page known to be harmful shows a warning first.
+- **Why**: sources open pages the user does not pick; the usage metrics are off, as in J2K.
+- **Risk**: a source's site that Google lists as harmful shows the warning before it opens.
+
 ### D-350 A spread's two pages keep clear of a fold
 
 - **J2K**: only the details screen reads the hinge; the pager draws two pages meeting at the middle.
@@ -3576,3 +3586,24 @@ the notified set are wired.
 - **Why**: a hinge would hide the inner edge of both pages.
 - **Evidence**: `MangaReaderContentTest`, with a fold the test provides. Not run on a device.
 - **Risk**: single pages, long strips and a horizontal fold are drawn as before.
+
+### D-362 Every empty state shows an icon, and every confirmation dialog a title and a verb
+
+- **J2K**: empty views take a different drawable per screen. Mark as read, trust, clear database and
+  job confirmations have no title, and clearing the database is confirmed with "OK".
+- **Tachi**: one centred empty state with an icon (a search glass for searches, an information mark
+  where the screen has none of its own). Those dialogs have a title that names the action, with the
+  count where there is one, and the database is confirmed with "Clear".
+- **Why**: QA-06 and QA-09: one form across the app, and a button that says what it does.
+- **Evidence**: `LibrarySelectionModeTest`, `ClearDatabaseScreenTest`, the recorded screenshots.
+- **Risk**: none beyond the wording.
+
+### D-363 Library and chapter selection share one rounded bar
+
+- **J2K**: both use the toolbar's action mode; chapters are picked as a start and end range only.
+- **Tachi**: one inset rounded bar (`TachiSelectionBar`) for both, with close, the count and the
+  actions. The chapter bulk actions stay on the floating toolbar of D-181.
+- **Why**: QA-10: selection looked like two apps. Seven chapter actions do not fit the bar of a
+  phone.
+- **Evidence**: `LibrarySelectionModeTest`, `EntrySelectionContentTest`, the recorded screenshots.
+- **Risk**: the two selections keep their actions in different places.

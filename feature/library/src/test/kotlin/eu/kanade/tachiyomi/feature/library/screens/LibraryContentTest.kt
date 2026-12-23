@@ -40,6 +40,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -158,7 +159,7 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false), onBrowseClick = { browseClicks++ })
 
         composeRule
-            .onNodeWithText("Your library is empty, add series to your library from the browse tab.")
+            .onNodeWithText("Your library is empty. Add series from Browse.")
             .assertExists()
         composeRule.onNodeWithText("Browse").performClick()
 
@@ -171,7 +172,7 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false))
 
         composeRule
-            .onNodeWithText("Sua biblioteca está vazia, adicione séries à sua biblioteca na aba Navegar.")
+            .onNodeWithText("Sua biblioteca está vazia. Adicione séries pela aba Navegar.")
             .assertExists()
         composeRule.onNodeWithText("Navegar").assertExists()
     }
@@ -571,6 +572,7 @@ class LibraryContentTest {
     @Test
     fun libraryLoading() {
         show(LibraryUiState())
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS + 1)
         composeRule.onRoot().captureRoboImage()
     }
 

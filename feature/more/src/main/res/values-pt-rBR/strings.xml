@@ -34,7 +34,7 @@
 
     <string name="stats_loading">Carregando estatísticas</string>
     <string name="stats_load_failed">Não foi possível carregar as estatísticas</string>
-    <string name="stats_retry">Tentar de novo</string>
+    <string name="stats_retry">Tentar novamente</string>
     <string name="stats_empty">Adicione obras à biblioteca para ver estatísticas</string>
     <string name="stats_works">Títulos na biblioteca</string>
     <string name="stats_chapters">Total de capítulos</string>

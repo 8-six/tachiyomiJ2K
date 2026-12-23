@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
@@ -92,7 +92,7 @@ private fun LazyListScope.headerRows(
 ) {
     if (header != null) item(key = "header", contentType = "header") { header() }
 
-    if (isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
+    if (isLoading) item(key = "loading", contentType = "loading") { DelayedLoadingState() }
 }
 
 // As J2K, the count and its filter sit right above the chapters they are about.

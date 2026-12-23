@@ -2,7 +2,7 @@
 <resources>
     <string name="library_title">Biblioteca</string>
     <string name="library_import_backup">Importar backup</string>
-    <string name="library_empty">Sua biblioteca está vazia, adicione séries à sua biblioteca na aba Navegar.</string>
+    <string name="library_empty">Sua biblioteca está vazia. Adicione séries pela aba Navegar.</string>
     <string name="library_dismiss">Dispensar</string>
     <!-- %1$s: número de entradas. %2$s: número de capítulos. %3$d: número de itens ignorados. -->
     <string name="library_import_done">Restaurado %1$s e %2$s. Itens ignorados: %3$d.</string>
@@ -326,4 +326,19 @@
     <string name="library_display_portrait">Retrato</string>
     <string name="library_display_landscape">Paisagem</string>
     <string name="library_display_both_orientations">%1$s: %2$d • %3$s: %4$d</string>
+    <plurals name="library_mark_read_title">
+        <item quantity="one">Marcar %d série como lida?</item>
+        <item quantity="many">Marcar %d séries como lidas?</item>
+        <item quantity="other">Marcar %d séries como lidas?</item>
+    </plurals>
+    <plurals name="library_mark_unread_title">
+        <item quantity="one">Marcar %d série como não lida?</item>
+        <item quantity="many">Marcar %d séries como não lidas?</item>
+        <item quantity="other">Marcar %d séries como não lidas?</item>
+    </plurals>
+    <plurals name="library_remove_title">
+        <item quantity="one">Remover %d série?</item>
+        <item quantity="many">Remover %d séries?</item>
+        <item quantity="other">Remover %d séries?</item>
+    </plurals>
 </resources>

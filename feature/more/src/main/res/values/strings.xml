@@ -35,7 +35,7 @@
     <string name="about_copied_to_clipboard">%1$s copied to clipboard</string>
 
     <string name="stats_loading">Loading statistics</string>
-    <string name="stats_load_failed">Couldn\'t load statistics</string>
+    <string name="stats_load_failed">Could not load statistics</string>
     <string name="stats_retry">Retry</string>
     <string name="stats_empty">Add works to your library to see statistics</string>
     <string name="stats_works">Titles in library</string>

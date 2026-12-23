@@ -10,8 +10,22 @@ All notable changes to Tachi are recorded here. The format follows
 - Foldables: the two-pane details and the double page reader keep clear of a separating hinge or a
   half-opened fold.
 
+### Changed
+
+- Picking chapters shows the same rounded selection bar as picking series in the library.
+- Empty screens look alike: an icon, a title and what to do, centred.
+- Confirmation dialogs name the action and, where there is one, the count; clearing the database is
+  confirmed with "Clear" instead of "OK".
+
 ### Fixed
 
+- Extensions: an extension installed on the system can be uninstalled again; the button did nothing.
+- Edit details: "Fill in" and "Compare" leave when no service has details to offer.
+- Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger
+  memory limit for very tall pages.
+- The empty library message is two sentences and names the Browse tab; in Portuguese the extension
+  uninstall dialog calls that tab "Navegar" too.
+- One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
 - Icon buttons ignored the alignment their screen gave them, as the full cover's close button did.
 - Source search: the clear button was drawn over the typed words, the bar had two X at once, and a
   tag search raised the keyboard over its results.
@@ -31,6 +45,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say
   there are none while the repositories are still being read.
 - Browse, Recents and Downloads: rows flashed their swipe icon as the screen appeared.
+- Recents, Library, Downloads and details: a short load shows no indicator, and the screen no longer
+  goes blank before the content appears.
 - Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
 - Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.

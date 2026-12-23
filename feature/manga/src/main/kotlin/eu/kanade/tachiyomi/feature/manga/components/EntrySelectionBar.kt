@@ -1,29 +1,28 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.screens.EntryBarHeight
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.core.ui.R as UiR
+
+private val BarInset = 10.dp
 
 /**
  * J2K's action mode over the chapter list: close, the count, select all and invert. Back ends the selection, as the
@@ -41,34 +40,30 @@ internal fun EntrySelectionBar(
     /** The menu of the one picked chapter. */
     chapterMenu: (@Composable () -> Unit)? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-
     BackHandler { onEvent(EntrySelectionEvent.Cleared) }
 
-    TopAppBar(
-        modifier = modifier,
-        expandedHeight = EntryBarHeight,
-        navigationIcon = {
-            TachiIconButton(
-                icon = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.entry_selection_close),
-                onClick = { onEvent(EntrySelectionEvent.Cleared) },
-            )
-        },
-        title = {
-            Text(
-                text =
-                    if (rangeHint != null) {
-                        stringResource(rangeHint)
-                    } else {
-                        pluralStringResource(R.plurals.entry_selected_count, count, count)
-                    },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        },
-        actions = {
+    // The library's bar in the top bar's place, on the surface so chapters don't show around it.
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface)
+                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                .padding(horizontal = BarInset),
+    ) {
+        TachiSelectionBar(
+            count = count,
+            label = { picked ->
+                if (rangeHint != null) {
+                    stringResource(rangeHint)
+                } else {
+                    pluralStringResource(id = R.plurals.entry_selected_count, count = picked, picked)
+                }
+            },
+            closeDescription = stringResource(R.string.entry_selection_close),
+            onClose = { onEvent(EntrySelectionEvent.Cleared) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             onExportEpub?.let { onClick ->
                 IconButton(onClick = onClick) {
                     Icon(
@@ -93,13 +88,6 @@ internal fun EntrySelectionBar(
             }
 
             chapterMenu?.invoke()
-        },
-        colors =
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = colors.secondaryContainer,
-                navigationIconContentColor = colors.onSecondaryContainer,
-                titleContentColor = colors.onSecondaryContainer,
-                actionIconContentColor = colors.onSecondaryContainer,
-            ),
-    )
+        }
+    }
 }

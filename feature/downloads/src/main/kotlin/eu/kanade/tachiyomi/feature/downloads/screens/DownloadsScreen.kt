@@ -25,9 +25,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadsTopBar
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
@@ -99,7 +99,7 @@ fun DownloadsContent(
     ) { padding ->
         when {
             state.isLoading -> {
-                LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+                DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
             }
 
             state.isLoadFailed -> {

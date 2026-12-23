@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
@@ -209,11 +210,10 @@ private fun SettingsSearchResults(
     val results = remember(index, query) { index.entries.search(query) }
 
     if (query.isNotBlank() && results.isEmpty()) {
-        Text(
-            text = stringResource(R.string.no_results_found),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier.padding(LocalTachiSpacing.current.large),
+        EmptyState(
+            title = stringResource(R.string.no_results_found),
+            modifier = modifier,
+            icon = Icons.Default.Search,
         )
 
         return

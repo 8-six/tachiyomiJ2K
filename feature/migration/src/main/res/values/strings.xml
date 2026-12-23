@@ -8,7 +8,7 @@
     <string name="migration_online_heading">Online</string>
     <string name="migration_online_searching">Searching installed sources…</string>
     <string name="migration_online_failed">Could not search the installed sources.</string>
-    <string name="migration_online_retry">Try again</string>
+    <string name="migration_online_retry">Retry</string>
     <string name="migration_online_no_candidates">No matching work in the installed sources.</string>
     <string name="migration_select_destination">Choose a destination to see the merge plan.</string>
     <string name="migration_mode_heading">Mode</string>

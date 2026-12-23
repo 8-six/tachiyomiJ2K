@@ -55,7 +55,7 @@
     <string name="extensions_obsolete_warning">Nenhum repositório oferece mais esta extensão. Ela pode parar de funcionar e causar problemas no app, então é recomendado desinstalá-la.</string>
     <string name="extensions_untrusted_warning">Esta extensão foi assinada com um certificado em que você ainda não confiou, então ela não foi carregada. Uma extensão maliciosa pode ler os logins salvos no app ou executar qualquer código. Confie nela só se aceitar esse risco.</string>
     <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
-    <string name="extensions_uninstall_message">As fontes dela saem do Explorar. As obras delas continuam na sua biblioteca.</string>
+    <string name="extensions_uninstall_message">As fontes dela saem da aba Navegar. As obras delas continuam na sua biblioteca.</string>
     <string name="extensions_cancel">Cancelar</string>
     <string name="repos_title">Lojas de extensões</string>
     <string name="repos_tab_extensions">Extensões</string>
@@ -116,4 +116,5 @@
     <string name="extensions_trust_warning">Extensões maliciosas podem ler credenciais de login salvas ou executar código arbitrário.\n\nAo confiar nesta extensão, você aceita esses riscos.</string>
     <string name="extensions_update_all_notice">Algumas extensões podem solicitar sua confirmação para serem instaladas.</string>
     <string name="extensions_open_webview">Abrir no WebView</string>
+    <string name="extensions_trust_title">Confiar nesta extensão?</string>
 </resources>

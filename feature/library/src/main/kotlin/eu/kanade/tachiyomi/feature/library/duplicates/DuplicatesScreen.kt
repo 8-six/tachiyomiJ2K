@@ -34,8 +34,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.library.R
@@ -92,7 +92,7 @@ fun DuplicatesContent(
     ) { padding ->
         when {
             state.isLoading -> {
-                LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+                DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
             }
 
             state.groups.isEmpty() -> {

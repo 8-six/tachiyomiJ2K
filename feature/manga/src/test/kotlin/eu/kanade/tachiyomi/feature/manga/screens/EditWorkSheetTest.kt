@@ -185,6 +185,15 @@ class EditWorkSheetTest {
     }
 
     @Test
+    fun `the service buttons leave when no service has anything to offer`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup())))
+
+        composeRule.onNodeWithText("Fill in").assertDoesNotExist()
+        composeRule.onNodeWithText("Compare").assertDoesNotExist()
+        composeRule.onNodeWithText("Save").assertExists()
+    }
+
+    @Test
     fun `see all opens every cover by tracker, and picking one goes back`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
 
@@ -337,8 +346,8 @@ class EditWorkSheetTest {
     fun `a service that failed is named and can be asked again while the fields work`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup(failures = listOf("MangaBaka")))))
 
-        composeRule.onNodeWithText("Couldn't reach MangaBaka").assertIsDisplayed()
-        composeRule.onNodeWithText("Try again").performClick()
+        composeRule.onNodeWithText("Could not reach MangaBaka").assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
         assertEquals(listOf(EntryEditEvent.LookupRetried, EntryEditEvent.Saved(edit.current)), events)

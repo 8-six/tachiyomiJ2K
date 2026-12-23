@@ -249,7 +249,8 @@ class LibraryContentTest {
     @Test
     fun librarySearchHistory() {
         show(loaded.copy(searchHistory = listOf("blue period", "isekai, -harem", "Frieren")))
-        composeRule.onNodeWithText("Search title, tags, source").performClick()
+        // A click without a touch: the ripple would be drawn at a random moment of the capture.
+        composeRule.onNodeWithText("Search title, tags, source").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()
 
         composeRule.onRoot().captureRoboImage()

@@ -457,7 +457,7 @@
     <string name="warning">Aviso</string>
     <string name="warning_enroll_into_beta">Versões betas podem ser instáveis e pode acontecer de ser preciso limpar os dados do app.</string>
     <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
-    <string name="ext_revoke_trust_confirm">As extensões desconhecidas em que você confiou vão pedir sua confiança de novo. As extensões já carregadas continuam funcionando até o app reiniciar.</string>
+    <string name="ext_revoke_trust_confirm">As extensões desconhecidas em que você confiou vão pedir sua confiança novamente. As extensões já carregadas continuam funcionando até o app reiniciar.</string>
     <string name="revoke">Revogar</string>
     <string name="display_options">Opções de exibição</string>
     <string name="display_options_summary">Layout, selos e categorias da biblioteca</string>
@@ -465,7 +465,7 @@
     <string name="find_duplicates_summary">Séries adicionadas à biblioteca mais de uma vez</string>
     <string name="clear_webview_data">Limpar dados do WebView</string>
     <string name="clear_webview_data_summary">Apagar os cookies e o armazenamento de sites do WebView</string>
-    <string name="clear_webview_data_confirm">Isso desconecta você de todos os sites e das verificações do Cloudflare feitas no WebView. Fontes que exigem login pedirão de novo.</string>
+    <string name="clear_webview_data_confirm">Isso desconecta você de todos os sites e das verificações do Cloudflare feitas no WebView. Fontes que exigem login pedirão novamente.</string>
     <string name="webview_data_deleted">Dados do WebView limpos</string>
     <string name="webview_data_delete_failed">Não foi possível limpar os dados do WebView</string>
     <string name="clear_chapter_cache">Limpar cache de capítulo</string>
@@ -584,7 +584,7 @@
     <string name="refresh_tracking_metadata">Atualizar metadados do rastreamento</string>
     <string name="updates_tracking_details">Atualiza estado, avaliação e último capítulo lido dos serviços de rastreamento</string>
     <string name="clear_cover_cache">Limpar cache de capas</string>
-    <string name="clear_cover_cache_summary">Exclui as capas em cache; elas são baixadas de novo quando aparecem</string>
+    <string name="clear_cover_cache_summary">Exclui as capas em cache; elas são baixadas novamente quando aparecem</string>
     <string name="cover_cache_cleared">Cache de capas limpo</string>
     <string name="source_migration">Migração de fonte</string>
     <string name="migration">Migração</string>

@@ -9,6 +9,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Bottom sheets open with a small title in one style: display options, chapter filter and sort,
   source filter, sort, group and the reader lists.
+- Portuguese: retrying reads "Tentar novamente" and "novamente" everywhere, no longer "de novo".
+- Library: the mark as read confirmation asks once, in its title, over the picked covers.
 - Picking chapters shows the same rounded selection bar as picking series in the library.
 - Empty screens look alike: an icon, a title and what to do, centred.
 - Confirmation dialogs name the action and, where there is one, the count; clearing the database is

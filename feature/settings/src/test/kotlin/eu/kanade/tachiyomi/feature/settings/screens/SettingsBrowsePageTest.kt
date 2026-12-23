@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsMigrationSourcesUndo
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -37,6 +38,27 @@ class SettingsBrowsePageTest {
 
     private val events = mutableListOf<SettingsEvent>()
     private val opened = mutableListOf<String>()
+
+    @Test
+    fun `the source category rows open their dialogs and name the global search category`() {
+        show(SettingsUiState(), sourceCategories = categories(active = "Favorites"))
+
+        composeRule.onNodeWithText("Favorites").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.source_categories)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.global_search_source_category)).performScrollTo().performClick()
+
+        assertEquals(listOf("manage", "pick"), opened)
+    }
+
+    @Test
+    fun `without a category the global search row reads none`() {
+        show(SettingsUiState(), sourceCategories = categories(active = ""))
+
+        composeRule.onNodeWithText(string(R.string.none)).performScrollTo().assertIsDisplayed()
+    }
+
+    private fun categories(active: String) =
+        SettingsSourceCategories(active = active, onManage = { opened += "manage" }, onPick = { opened += "pick" })
 
     @Test
     fun `installer row shows the stored mode and sends the picked one`() {
@@ -202,7 +224,10 @@ class SettingsBrowsePageTest {
         composeRule.onNodeWithText("Padrão").assertIsDisplayed()
     }
 
-    private fun show(state: SettingsUiState) {
+    private fun show(
+        state: SettingsUiState,
+        sourceCategories: SettingsSourceCategories = SettingsSourceCategories(),
+    ) {
         val uriHandler =
             object : UriHandler {
                 override fun openUri(uri: String) {
@@ -213,7 +238,12 @@ class SettingsBrowsePageTest {
         composeRule.setContent {
             CompositionLocalProvider(LocalUriHandler provides uriHandler) {
                 TachiTheme(dynamicColor = false) {
-                    SettingsSourcesContent(state = state, onEvent = { events += it }, onBack = {})
+                    SettingsSourcesContent(
+                        state = state,
+                        onEvent = { events += it },
+                        onBack = {},
+                        sourceCategories = sourceCategories,
+                    )
                 }
             }
         }

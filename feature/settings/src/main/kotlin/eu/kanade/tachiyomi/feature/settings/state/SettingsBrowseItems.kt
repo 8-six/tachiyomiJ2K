@@ -61,6 +61,22 @@ object SettingsBrowseItems {
             categoryRes = R.string.label_global_search,
         )
 
+    // J2K's two KMK rows: the source category manager and the category of the global search.
+    val sourceCategories =
+        item(
+            key = "source_categories",
+            titleRes = R.string.source_categories,
+            summaryRes = R.string.source_categories_summary,
+            categoryRes = R.string.label_global_search,
+        )
+
+    val globalSearchSourceCategory =
+        item(
+            key = "global_search_source_category",
+            titleRes = R.string.global_search_source_category,
+            categoryRes = R.string.label_global_search,
+        )
+
     val showMangaSuggestions =
         suggestion(
             key = "manga_suggestions",

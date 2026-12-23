@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 
 private val TAB_TITLES = SettingsSourcesTab.entries.map { tab -> tab.titleRes }
@@ -42,6 +43,7 @@ fun SettingsSourcesContent(
     modifier: Modifier = Modifier,
     highlightKey: String? = null,
     initialTab: SettingsSourcesTab = SettingsSourcesTab.holding(highlightKey),
+    sourceCategories: SettingsSourceCategories = SettingsSourceCategories(),
 ) {
     val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
     val snackbars = remember { SnackbarHostState() }
@@ -69,6 +71,7 @@ fun SettingsSourcesContent(
                         onEvent = onEvent,
                         marks = marks,
                         modifier = Modifier.weight(1f),
+                        sourceCategories = sourceCategories,
                     )
                 }
 

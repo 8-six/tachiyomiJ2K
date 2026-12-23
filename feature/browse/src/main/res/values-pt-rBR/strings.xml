@@ -66,7 +66,7 @@
     <string name="source_unavailable">Esta fonte não está instalada</string>
     <string name="source_load_failed">Não foi possível carregar esta fonte</string>
     <string name="source_page_failed">Não foi possível carregar a próxima página</string>
-    <string name="source_retry">Tentar de novo</string>
+    <string name="source_retry">Tentar novamente</string>
     <string name="source_open_in_webview">Abrir no WebView</string>
     <string name="source_error_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela.</string>
     <string name="source_error_login">O site pede que você entre na conta. Abra no WebView para entrar.</string>

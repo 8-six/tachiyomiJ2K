@@ -271,7 +271,7 @@ class DownloadsContentTest {
     @Test
     fun `a queue that cannot be read offers to try again`() {
         show(DownloadsUiState(isLoading = false, isLoadFailed = true))
-        composeRule.onNodeWithText("Try again").performClick()
+        composeRule.onNodeWithText("Retry").performClick()
 
         assertEquals(DownloadsEvent.Reloaded, events.single())
     }

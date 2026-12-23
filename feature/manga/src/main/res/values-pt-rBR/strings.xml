@@ -154,7 +154,7 @@
     <string name="entry_delete">Apagar</string>
     <string name="entry_suggestions">Sugestões</string>
     <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente de novo.</string>
-    <string name="entry_suggestions_retry">Tentar de novo</string>
+    <string name="entry_suggestions_retry">Tentar novamente</string>
     <string name="entry_suggestions_show_all">Mostrar todas as sugestões</string>
     <string name="entry_suggestions_switch">Mostrar sugestões na página de detalhes</string>
     <string name="entry_related">Relacionados</string>
@@ -283,7 +283,7 @@
     <string name="entry_edit_compare_none">Os serviços não têm nada diferente para esta obra.</string>
     <string name="entry_edit_lookup_failed">Não foi possível pesquisar os serviços</string>
     <string name="entry_edit_lookup_unreached">Não foi possível acessar %1$s</string>
-    <string name="entry_edit_retry">Tentar de novo</string>
+    <string name="entry_edit_retry">Tentar novamente</string>
     <string name="entry_edit_cover_not_loaded">Não foi possível carregar esta capa. Tente de novo ou escolha outra.</string>
     <string name="entry_edit_discard_title">Descartar alterações?</string>
     <string name="entry_edit_discard_message">O que você mudou ainda não foi salvo.</string>

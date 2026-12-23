@@ -89,9 +89,9 @@
     <string name="entry_ok">OK</string>
     <string name="entry_source_unavailable">The source of this entry isn\'t installed.</string>
     <string name="entry_link_unavailable">This source has no web page for it.</string>
-    <string name="entry_refresh_failed">Couldn\'t refresh this entry.</string>
+    <string name="entry_refresh_failed">Could not refresh this entry.</string>
     <!-- %1$s: the error the source gave. -->
-    <string name="entry_refresh_failed_reason">Couldn\'t refresh this entry: %1$s</string>
+    <string name="entry_refresh_failed_reason">Could not refresh this entry: %1$s</string>
     <string name="entry_refresh_failed_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it, then the entry refreshes.</string>
     <string name="entry_refresh_failed_login">The site asks you to log in. Open it in WebView to log in, then the entry refreshes.</string>
     <string name="entry_color_red">Red</string>
@@ -255,7 +255,7 @@
     <string name="entry_sync_done">Details synced</string>
     <string name="entry_sync_unchanged">Details were already up to date</string>
     <string name="entry_sync_no_sources">No tracker has details for this entry</string>
-    <string name="entry_sync_failed">Couldn\'t sync the details</string>
+    <string name="entry_sync_failed">Could not sync the details</string>
     <string name="entry_preferred_default">Order from settings</string>
     <string name="entry_menu_back">Back to the menu</string>
     <string name="entry_edit_sheet_title">Edit details</string>
@@ -281,15 +281,15 @@
     <string name="entry_edit_compare_all">All from %1$s</string>
     <string name="entry_edit_compare_apply">Apply</string>
     <string name="entry_edit_compare_none">The services have nothing different for this entry.</string>
-    <string name="entry_edit_lookup_failed">Couldn\'t search the services</string>
-    <string name="entry_edit_lookup_unreached">Couldn\'t reach %1$s</string>
-    <string name="entry_edit_retry">Try again</string>
+    <string name="entry_edit_lookup_failed">Could not search the services</string>
+    <string name="entry_edit_lookup_unreached">Could not reach %1$s</string>
+    <string name="entry_edit_retry">Retry</string>
     <string name="entry_edit_cover_not_loaded">This cover couldn\'t be loaded. Try again or pick another.</string>
     <string name="entry_edit_discard_title">Discard changes?</string>
     <string name="entry_edit_discard_message">What you changed is not saved yet.</string>
     <string name="entry_edit_discard">Discard</string>
     <string name="entry_edit_keep">Keep editing</string>
-    <string name="entry_tracking_refresh_failed">Couldn\'t refresh tracking</string>
+    <string name="entry_tracking_refresh_failed">Could not refresh tracking</string>
     <string name="entry_asking_trackers">Asking the trackers</string>
     <string name="entry_cover_not_saved">Details saved, but the cover couldn\'t be loaded</string>
     <string name="entry_sort_ascending">Ascending</string>

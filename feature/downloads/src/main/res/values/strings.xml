@@ -52,7 +52,7 @@
     <string name="downloads_load_failed">Can\'t read the download queue</string>
     <string name="downloads_load_failed_message">Try again. If it keeps failing, restart the app.</string>
     <string name="downloads_action_failed">Can\'t update the download queue. Try again.</string>
-    <string name="downloads_try_again">Try again</string>
+    <string name="downloads_try_again">Retry</string>
     <string name="storage_title">Download storage</string>
     <string name="storage_folder">Download folder</string>
     <string name="storage_folder_internal">App storage (internal)</string>

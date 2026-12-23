@@ -182,7 +182,7 @@ class MigrationContentTest {
         val events = mutableListOf<MigrationEvent>()
 
         show(loaded.copy(hasOnlineSearchFailed = true), onEvent = { events += it })
-        composeRule.onNodeWithText("Try again").performClick()
+        composeRule.onNodeWithText("Retry").performClick()
 
         assertEquals(listOf<MigrationEvent>(MigrationEvent.OnlineSearchRequested), events)
     }

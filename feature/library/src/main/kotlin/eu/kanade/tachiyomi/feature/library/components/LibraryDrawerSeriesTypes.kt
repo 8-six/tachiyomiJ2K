@@ -1,9 +1,8 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -14,7 +13,10 @@ import eu.kanade.tachiyomi.feature.library.R
 
 private val SeriesGap = 8.dp
 
-/** J2K's series type filter: one type at a time, picked again to clear it. */
+/**
+ * J2K's series type filter: one type at a time, picked again to clear it. Each type is the same 40 dp pill as the
+ * other filters, so the groups line up.
+ */
 @Suppress("UnstableCollections") // The types come from the library state and change with it.
 @Composable
 internal fun DrawerSeriesTypes(
@@ -23,13 +25,14 @@ internal fun DrawerSeriesTypes(
     onFilterChange: (LibraryFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(SeriesGap)) {
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(SeriesGap)) {
         seriesTypes.forEach { type ->
             SeriesTypeChip(type = type, filter = filter, onFilterChange = onFilterChange)
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SeriesTypeChip(
     type: SeriesType,
@@ -38,10 +41,11 @@ internal fun SeriesTypeChip(
 ) {
     val isPicked = filter.seriesType == type
 
-    FilterChip(
-        selected = isPicked,
-        onClick = { onFilterChange(filter.copy(seriesType = type.takeUnless { isPicked })) },
-        label = { Text(stringResource(seriesTypeLabel(type))) },
+    FilterToggle(
+        label = stringResource(seriesTypeLabel(type)),
+        isChecked = isPicked,
+        onCheckedChange = { onFilterChange(filter.copy(seriesType = type.takeUnless { isPicked })) },
+        shapes = loneFilterShapes(),
     )
 }
 

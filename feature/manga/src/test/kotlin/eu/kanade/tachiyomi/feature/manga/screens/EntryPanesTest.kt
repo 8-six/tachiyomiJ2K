@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -175,6 +177,18 @@ class EntryPanesTest {
         assertTrue("$chapters starts on the hinge", chapters.left >= 450.dp)
     }
 
+    @Test
+    @Config(qualifiers = "w841dp-h701dp-land-mdpi")
+    fun `a hinge parts the panes of a right to left layout`() {
+        show(fold = FoldArea(left = 420, right = 450), direction = LayoutDirection.Rtl)
+
+        val header = composeRule.onNodeWithTag(ENTRY_HEADER_PANE_TAG).getUnclippedBoundsInRoot()
+        val chapters = composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).getUnclippedBoundsInRoot()
+
+        assertEquals(450.dp, header.left)
+        assertTrue("$chapters ends on the hinge", chapters.right <= 420.dp)
+    }
+
     // The inner screen of a foldable: the narrowest window that takes two panes.
     @Test
     @Config(qualifiers = "w841dp-h701dp-land-mdpi")
@@ -188,9 +202,10 @@ class EntryPanesTest {
         actions: EntryActions = EntryActions(tracking = EntryTracking(linkedCount = 1)),
         darkTheme: Boolean = false,
         fold: FoldArea? = null,
+        direction: LayoutDirection = LayoutDirection.Ltr,
     ) {
         composeRule.setContent {
-            CompositionLocalProvider(LocalFoldArea provides fold) {
+            CompositionLocalProvider(LocalFoldArea provides fold, LocalLayoutDirection provides direction) {
                 EntryWithCover(
                     state = state,
                     actions = actions,

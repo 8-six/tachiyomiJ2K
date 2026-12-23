@@ -405,6 +405,65 @@ class SourceViewModelTest {
         }
 
     @Test
+    fun `a work added again while undo shows keeps its downloads`() =
+        withViewModel { fixture, viewModel ->
+            val item =
+                viewModel.state.value.entries
+                    .first()
+                    .item
+            val press = {
+                viewModel.onEvent(SourceEvent.EntryLongClicked(item))
+                advanceUntilIdle()
+            }
+
+            press()
+            press()
+            viewModel.onEvent(SourceEvent.RemovalConfirmed)
+            advanceUntilIdle()
+            press()
+            viewModel.onEvent(SourceEvent.NoticeShown)
+
+            assertEquals(emptyList<WorkKey>(), fixture.deletedDownloads)
+            assertTrue(
+                viewModel.state.value.entries
+                    .first()
+                    .isInLibrary,
+            )
+        }
+
+    @Test
+    fun `a second removal settles the first and gives its own undo, as J2K`() =
+        withViewModel { fixture, viewModel ->
+            val (first, second) =
+                viewModel.state.value.entries
+                    .take(2)
+                    .map { entry -> entry.item }
+
+            listOf(first, second).forEach { item ->
+                viewModel.onEvent(SourceEvent.EntryLongClicked(item))
+                advanceUntilIdle()
+                viewModel.onEvent(SourceEvent.EntryLongClicked(item))
+                viewModel.onEvent(SourceEvent.RemovalConfirmed)
+                advanceUntilIdle()
+            }
+
+            assertEquals(listOf(first.key), fixture.deletedDownloads)
+            assertEquals(2, viewModel.state.value.removals)
+
+            viewModel.onEvent(SourceEvent.RemovalUndone)
+            viewModel.onEvent(SourceEvent.NoticeShown)
+            advanceUntilIdle()
+
+            assertEquals(listOf(first.key), fixture.deletedDownloads)
+            assertEquals(
+                listOf(false, true),
+                viewModel.state.value.entries
+                    .take(2)
+                    .map { entry -> entry.isInLibrary },
+            )
+        }
+
+    @Test
     fun `when the default category asks, the picked categories take the work`() =
         withViewModel { fixture, viewModel ->
             fixture.editing.createCategory(name = "Reading", kind = MediaKind.MANGA)

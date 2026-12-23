@@ -3542,6 +3542,15 @@ the notified set are wired.
 - **Why**: the parent is stored by name, so a later category with the same name would adopt it.
 - **Risk**: none found.
 
+### D-371 A tag chip in Edit details is one target; Remove is in its menu
+
+- **J2K**: a tag chip opens a menu with the moves and Remove, and its cross removes the tag at once.
+- **Tachi**: no cross; the chip is one target that opens the same menu.
+- **Why**: in Compose the cross's 48 dp touch area covered the middle of a short chip, so a tap
+  meant to open the menu removed the tag.
+- **Evidence**: `EditWorkSheetTest`. Not run on a device.
+- **Risk**: removing a tag takes two taps.
+
 ### D-343 The search card is lighter than the background on pure black
 
 - **J2K**: the AMOLED theme paints `colorSurfaceContainer` black, the search card's color, so the
@@ -3557,12 +3566,3 @@ the notified set are wired.
 - **Tachi**: they are in the card at every scroll position, on Library as on Browse and Recents.
 - **Why**: one compact header on the three tabs (QA-05).
 - **Risk**: less room for the search hint.
-
-### D-371 A tag chip in Edit details is one target; Remove is in its menu
-
-- **J2K**: a tag chip opens a menu with the moves and Remove, and its cross removes the tag at once.
-- **Tachi**: no cross; the chip is one target that opens the same menu.
-- **Why**: in Compose the cross's 48 dp touch area covered the middle of a short chip, so a tap
-  meant to open the menu removed the tag.
-- **Evidence**: `EditWorkSheetTest`. Not run on a device.
-- **Risk**: removing a tag takes two taps.

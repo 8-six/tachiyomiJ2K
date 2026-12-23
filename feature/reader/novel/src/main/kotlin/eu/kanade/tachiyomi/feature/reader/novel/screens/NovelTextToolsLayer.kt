@@ -58,13 +58,7 @@ internal fun BoxScope.NovelTextToolsLayer(
     var isNoteOpen by remember { mutableStateOf(false) }
     val copy = rememberCopy()
 
-    if (tools.search.isOpen) {
-        NovelSearchBar(
-            search = tools.search,
-            onEvent = onEvent,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing),
-        )
-    }
+    SearchLayer(state = state, onEvent = onEvent)
 
     val selection = tools.selection
     val chapterText =
@@ -114,6 +108,27 @@ internal fun BoxScope.NovelTextToolsLayer(
     HighlightEditor(state = state, onEvent = onEvent)
     ToolSheet(state = state, onEvent = onEvent)
     PopupSlot(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun BoxScope.SearchLayer(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+) {
+    val search = state.tools.search
+
+    if (search.isOpen) {
+        NovelSearchBar(
+            search = search,
+            text =
+                state.chapters
+                    .firstOrNull { it.path == search.chapterPath }
+                    ?.text
+                    .orEmpty(),
+            onEvent = onEvent,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing),
+        )
+    }
 }
 
 // The footnote, link or illustration a tap opened, and what came of saving or sharing the illustration.

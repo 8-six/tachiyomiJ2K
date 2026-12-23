@@ -340,4 +340,5 @@
     <string name="entry_edit_tag_first">Move to start</string>
     <string name="entry_edit_tag_earlier">Move earlier</string>
     <string name="entry_edit_tag_later">Move later</string>
+    <string name="entry_chapter_last_read">Read %1$s</string>
 </resources>

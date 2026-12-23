@@ -312,6 +312,8 @@ class SourceViewModel(
             launchSafely {
                 val names = services.library.add(event.item)
 
+                if (names == null) removal.forget(event.item.key)
+
                 _state.update { state ->
                     if (names == null) {
                         state.copy(notice = SourceNotice.ADDED)
@@ -329,7 +331,7 @@ class SourceViewModel(
         _state.update { it.copy(removal = null) }
         launchSafely {
             removal.remove(item.key)
-            _state.update { it.copy(notice = SourceNotice.REMOVED) }
+            _state.update { it.copy(notice = SourceNotice.REMOVED, removals = it.removals + 1) }
         }
     }
 
@@ -339,6 +341,7 @@ class SourceViewModel(
         _state.update { it.copy(categoryPick = null) }
         launchSafely {
             services.library.addTo(item = pick.item, names = names)
+            removal.forget(pick.item.key)
             _state.update { it.copy(notice = SourceNotice.ADDED) }
         }
     }

@@ -62,6 +62,25 @@ class LibraryRepositoryTest {
         }
 
     @Test
+    fun `read times give each chapter in the history, leaving out ones never read`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+
+                queries.insertWorkRow(WorkSeed(sourceId = 5L, path = "/work", title = "Work"))
+                val workId = queries.workByKey(source_id = 5L, path = "/work").executeAsOne().id
+
+                queries.insertHistory(work_id = workId, chapter_path = "/c1", last_read = 100L, read_duration = 0L)
+                queries.insertHistory(work_id = workId, chapter_path = "/c2", last_read = 0L, read_duration = 0L)
+
+                assertEquals(mapOf("/c1" to 100L), LibraryRepository(database, dispatcher).readTimes(key))
+            }
+        }
+
+    @Test
     fun `update work metadata persists v4 fields and genres atomically`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

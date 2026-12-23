@@ -49,6 +49,7 @@ internal class NovelTextTools(
             is NovelReaderToolEvent.SearchQueryChanged,
             NovelReaderToolEvent.SearchNext,
             NovelReaderToolEvent.SearchPrevious,
+            is NovelReaderToolEvent.SearchResultPicked,
             is NovelReaderToolEvent.ImageTapped,
             is NovelReaderToolEvent.ImageExportRequested,
             is NovelReaderToolEvent.ImageExported,

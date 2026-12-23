@@ -71,6 +71,11 @@ sealed interface NovelReaderToolEvent : NovelReaderEvent {
 
     data object SearchPrevious : NovelSearchEvent
 
+    /** A match picked from the list of all of them. */
+    data class SearchResultPicked(
+        val index: Int,
+    ) : NovelSearchEvent
+
     /** Opens the chapter from the contents at its start. */
     data class ContentsEntrySelected(
         val chapterPath: String,

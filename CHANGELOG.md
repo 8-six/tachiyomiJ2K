@@ -12,6 +12,10 @@ All notable changes to Tachi are recorded here. The format follows
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
+- Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
+- Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
+- Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
+- Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Library display options: the rows follow J2K's order, "Always show current category" is off limits
   while one category shows, the grid size slider names both orientations while it moves, the
   staggered grid is marked beta, and the sheet opened from Settings has no category button.
@@ -49,7 +53,8 @@ All notable changes to Tachi are recorded here. The format follows
   on, chapter transition, vertical seekbar, page animation, pan, double page zoom and cutout rows
   again; they could only be changed in the app's settings. The sheet has J2K's General, viewer and
   Filter tabs.
-- Details: the chapter menu names the chapter, its date and its scanlator at the top, as J2K's does.
+- Details: the chapter menu names the chapter, its date, its scanlator and when it was last read at
+  the top, as J2K's does.
 - Manga reader: the page between chapters marks a chapter ahead as downloaded or not when that
   differs from the one being left, as in J2K.
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
@@ -57,7 +62,11 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: a tap on the title opens the work's details, as in J2K.
 - Manga reader: a tap on the title opens the work's details too.
 - Details: the full cover can be zoomed again, by pinch or double tap, as in J2K.
+- Details: a long press on the full cover offers copy and paste again.
 - Novel reader: a highlight's editor copies its passage again, as in J2K.
+- Novel reader: the search has J2K's list of every match, and the contents show each chapter's date,
+  scanlator, read state and bookmark.
+- Novel reader: the highlights list shows each chapter's name once, over its highlights, as in J2K.
 - Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
   again, and the menu has "Reload chapter".
 - Library: with one category shown, a tap on its header opens the category picker, as in J2K,

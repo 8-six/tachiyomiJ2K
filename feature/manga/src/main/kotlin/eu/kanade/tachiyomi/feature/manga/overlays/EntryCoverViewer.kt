@@ -19,9 +19,11 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,8 @@ import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.components.CoverMenu
+import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import kotlinx.coroutines.launch
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
@@ -56,10 +61,14 @@ internal fun EntryCoverViewer(
     onDismiss: () -> Unit,
     /** Picks another picture for the cover; null for a work outside the library. */
     onReplace: (() -> Unit)? = null,
+    actions: EntryCoverActions = EntryCoverActions(),
 ) {
     // As J2K's full cover, it zooms; a single tap on it still closes.
     val zoom = remember(model) { mutableStateOf(ImageZoom()) }
     val zoomLabel = stringResource(R.string.entry_cover_zoom_level, (zoom.value.scale * PERCENT).toInt())
+
+    var isMenuOpen by remember { mutableStateOf(false) }
+    val optionsLabel = stringResource(R.string.entry_cover_options)
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -83,9 +92,20 @@ internal fun EntryCoverViewer(
                         .fillMaxSize()
                         .safeDrawingPadding()
                         .padding(16.dp)
-                        .semantics { stateDescription = zoomLabel }
-                        .zoomable(zoom = zoom, onTap = onDismiss),
+                        .zoomable(zoom = zoom, onTap = onDismiss, onLongPress = { isMenuOpen = true })
+                        .semantics {
+                            stateDescription = zoomLabel
+                            onLongClick(label = optionsLabel) {
+                                isMenuOpen = true
+                                true
+                            }
+                        },
             )
+
+            // J2K's long press on the full cover: copy, and paste for a library work.
+            Box(modifier = Modifier.align(Alignment.Center)) {
+                CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })
+            }
 
             CoverActions(
                 model = model,

@@ -310,11 +310,16 @@ class EntryContentTest {
     fun theChapterMenuNamesItsDateAndScanlator() {
         val chapters =
             loaded.chapters.map { row ->
-                if (row.path == "/3") row.copy(uploadDate = "12/01/26", scanlator = "Night Owl") else row
+                if (row.path == "/3") {
+                    row.copy(uploadDate = "12/01/26", scanlator = "Night Owl", readAt = 1L)
+                } else {
+                    row
+                }
             }
 
         show(loaded.copy(chapters = chapters, selection = EntrySelection(paths = setOf("/3"))))
         composeRule.onNodeWithContentDescription("Chapter options").performClick()
+        composeRule.onNodeWithText("Read ", substring = true, useUnmergedTree = true).assertExists()
 
         // The row and the menu's header both show it.
         composeRule.onAllNodesWithText("12/01/26 • Night Owl").assertCountEquals(2)

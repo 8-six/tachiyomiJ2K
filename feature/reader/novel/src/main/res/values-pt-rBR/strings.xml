@@ -113,4 +113,11 @@
     <string name="novel_reader_reload">Recarregar capítulo</string>
     <string name="novel_reader_open_entry">Abrir detalhes</string>
     <string name="novel_reader_more_settings">Mais configurações do leitor</string>
+    <string name="novel_reader_bookmarked">Marcado</string>
+    <string name="novel_reader_search_list">Todos os resultados</string>
+    <plurals name="novel_reader_search_results">
+        <item quantity="one">%d resultado</item>
+        <item quantity="many">%d de resultados</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
 </resources>

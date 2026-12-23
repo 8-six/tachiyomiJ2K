@@ -13,7 +13,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceNotice
 
 /**
  * Shows [notice] in [snackbar]; a removal offers J2K's Undo. [onShow] comes once it is gone: the caller then drops the
- * notice, which ends this effect and would take the snackbar with it.
+ * notice, which ends this effect and would take the snackbar with it. A new [removals] count shows the message again.
  */
 @Composable
 internal fun SourceNoticeEffect(
@@ -21,12 +21,13 @@ internal fun SourceNoticeEffect(
     snackbar: SnackbarHostState,
     onShow: () -> Unit,
     onUndo: () -> Unit,
+    removals: Int = 0,
 ) {
     val resources = LocalResources.current
     val latestOnShow by rememberUpdatedState(onShow)
     val latestOnUndo by rememberUpdatedState(onUndo)
 
-    LaunchedEffect(notice) {
+    LaunchedEffect(notice, removals) {
         val message =
             when (notice) {
                 SourceNotice.ADDED -> R.string.source_added

@@ -18,6 +18,11 @@ sealed interface MainEvent {
         val isVisible: Boolean,
     ) : Navigation
 
+    /** A view picked on the Recents page, which J2K opens again the next time. */
+    data class RecentsViewPicked(
+        val destination: MainDestination,
+    ) : Preferences
+
     data class StartingTabChanged(
         val value: Int,
     ) : Preferences

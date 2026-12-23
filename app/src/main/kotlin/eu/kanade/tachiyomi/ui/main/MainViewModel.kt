@@ -47,6 +47,8 @@ class MainViewModel(
 
         if (event is MainEvent.DestinationShown) {
             event.destination?.let(::trackStartingTab)
+        } else if (event is MainEvent.RecentsViewPicked) {
+            event.destination.recentsViewType?.let { preferences.recentsViewType().set(it) }
         } else if (event is MainEvent.SideNavExpandedChanged) {
             persistSideNavExpanded(event.isExpanded)
         }
@@ -58,6 +60,7 @@ class MainViewModel(
 
         return MainUiState(
             startingTab = startingTab,
+            recentsDestination = recentsDestinationFor(preferences.recentsViewType().get()),
             isBackToStart = preferences.backReturnsToStart().get(),
             novelsTab = novelsTab,
             navLabels = preferences.navLabels().get(),

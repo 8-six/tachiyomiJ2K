@@ -7,6 +7,8 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 @Immutable
 data class MainUiState(
     val startingTab: Int = 0,
+    /** J2K's `recents_view_type`: the view the Recents tab opens. */
+    val recentsDestination: MainDestination = MainDestination.RECENTS_GROUPED,
     val isBackToStart: Boolean = true,
     val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isNovelAvailable: Boolean? = null,
@@ -25,7 +27,11 @@ data class MainUiState(
 }
 
 val MainUiState.startDestination: MainDestination
-    get() = startDestinationFor(startingTab)
+    get() {
+        val destination = startDestinationFor(startingTab)
+
+        return if (destination == MainDestination.RECENTS_GROUPED) recentsDestination else destination
+    }
 
 fun MainUiState.backDecision(current: MainDestination): MainBackDecision =
     if (isBackToStart && current != startDestination) {
@@ -74,6 +80,10 @@ private fun MainUiState.reduceNavigation(event: MainEvent.Navigation): MainUiSta
 
 private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiState =
     when (event) {
+        is MainEvent.RecentsViewPicked -> {
+            if (event.destination.recentsViewType == null) this else copy(recentsDestination = event.destination)
+        }
+
         is MainEvent.StartingTabChanged -> {
             copy(startingTab = event.value)
         }

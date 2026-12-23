@@ -72,6 +72,7 @@ internal fun MainBottomBar(
     style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
+    recentsDestination: MainDestination = MainDestination.RECENTS_GROUPED,
 ) {
     val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
 
@@ -115,7 +116,9 @@ internal fun MainBottomBar(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
                     navLabels = style.navLabels,
-                    onDestinationSelect = onDestinationSelect,
+                    onDestinationSelect = { picked ->
+                        onDestinationSelect(if (item == BottomDestination.RECENTS) recentsDestination else picked)
+                    },
                 )
             }
         }

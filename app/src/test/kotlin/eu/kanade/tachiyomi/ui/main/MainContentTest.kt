@@ -92,6 +92,20 @@ class MainContentTest {
     }
 
     @Test
+    fun `the recents tab opens the view picked last`() {
+        val selected = mutableListOf<MainDestination>()
+
+        show(
+            state = MainUiState(recentsDestination = MainDestination.HISTORY),
+            destination = MainDestination.LIBRARY,
+            onDestinationSelect = { selected += it },
+        )
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+
+        assertEquals(listOf(MainDestination.HISTORY), selected)
+    }
+
+    @Test
     fun `stateful selection updates the selected item and content`() {
         composeRule.setContent {
             var destination by remember { mutableStateOf(MainDestination.LIBRARY) }

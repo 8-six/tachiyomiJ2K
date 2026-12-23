@@ -177,6 +177,30 @@ class MainViewModelTest {
         }
 
     @Test
+    fun `the recents view picked on the page is what the tab opens next`() =
+        runTest(dispatcher) {
+            preferences.recentsViewType().set(2)
+
+            val viewModel = createViewModel()
+
+            advanceUntilIdle()
+            assertEquals(MainDestination.HISTORY, viewModel.state.value.recentsDestination)
+
+            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPDATES))
+            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsDestination)
+            assertEquals(3, preferences.recentsViewType().get())
+
+            // The upcoming calendar is not a J2K view, and a view only shown, as by a shortcut, is not kept.
+            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPCOMING))
+            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS_ALL))
+            assertEquals(3, preferences.recentsViewType().get())
+
+            preferences.startingTab().set(-2)
+            advanceUntilIdle()
+            assertEquals(MainDestination.UPDATES, viewModel.state.value.startDestination)
+        }
+
+    @Test
     fun `destination shown resets bottom nav visibility and updates the last used starting tab`() =
         runTest(dispatcher) {
             val viewModel = createViewModel()

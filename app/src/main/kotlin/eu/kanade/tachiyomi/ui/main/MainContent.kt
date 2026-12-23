@@ -128,6 +128,7 @@ private fun MainBottomScaffold(
                         isNovelTabVisible = state.isNovelTabVisible,
                         style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
                         onDestinationSelect = onDestinationSelect,
+                        recentsDestination = state.recentsDestination,
                     )
                 }
             }

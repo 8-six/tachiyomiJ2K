@@ -114,7 +114,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
-| D-370 | feature:reader:manga | The reader sheet is one list and leaves the tap zones to Settings                            | ui          |
+| D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 
 ## core:extension
 
@@ -2690,8 +2690,8 @@ the notified set are wired.
 ### D-188 Manga reader colour filter lists all blend modes
 
 - **J2K**: the colour filter sheet offers three blend modes, in a separate filter tab.
-- **Tachi**: all six blend modes are listed, the filter is a section of the single reader sheet, and
-  the page number is drawn above the overlay.
+- **Tachi**: all six blend modes are listed, the filter is the reader sheet's last tab, and the page
+  number is drawn above the overlay.
 - **Risk**: none known; the stored values are the same.
 
 ### D-189 Tracker details relevance steps
@@ -2704,9 +2704,9 @@ the notified set are wired.
 
 - **J2K**: any touch stops auto-scroll, its settings open in a dialog from the menu, and the end of
   a long strip moves through the viewer.
-- **Tachi**: only a touch on the page stops it, the settings are a section of the reader sheet, the
-  end of a long strip opens the next chapter after the flip interval, and a message shows only when
-  it stops by itself.
+- **Tachi**: only a touch on the page stops it, the settings are on the reader sheet's General tab,
+  the end of a long strip opens the next chapter after the flip interval, and a message shows only
+  when it stops by itself.
 - **Risk**: low; the end-of-strip step is not checked on a device yet.
 
 ### D-191 Novel reader rich blocks
@@ -3527,12 +3527,12 @@ the notified set are wired.
 - **Evidence**: `NotificationPermissionTest`. The system prompt was not seen on a device.
 - **Risk**: with an empty library the prompt waits for the first work, download or interval change.
 
-### D-370 The reader sheet is one list and leaves the tap zones to Settings
+### D-370 The reader sheet leaves the tap zones to Settings
 
 - **J2K**: the reader sheet has General, viewer and Filter tabs, with the tap zone layout and its
   inversion on the viewer tab, and the cutout rows only on a phone that has a cutout.
-- **Tachi**: the same rows are sections of one list. Tap zones and their inversion are chosen in
-  Settings, under Reader. The cutout rows show whenever fullscreen is on.
-- **Why**: the sheet was already one list (D-188, D-190).
+- **Tachi**: the same three tabs. Tap zones and their inversion are chosen in Settings, under
+  Reader. The cutout rows show whenever fullscreen is on.
+- **Why**: the tap zones have their own block of work and a full page in Settings.
 - **Evidence**: `MangaReaderImageSettingsTest`, `DisplaySettingChangeTest`. Not run on a device.
 - **Risk**: a phone without a cutout shows two rows that change nothing.

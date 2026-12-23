@@ -6,4 +6,6 @@ data class ChapterTransition(
     val fromTitle: String,
     val toTitle: String?,
     val missingChapters: Int,
+    /** Whether the chapter ahead is saved on the device, when that differs from the one being left; else null. */
+    val isTargetDownloaded: Boolean? = null,
 )

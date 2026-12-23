@@ -20,4 +20,10 @@ interface ReaderDownloads {
     ) {
         // Nothing to queue unless the app downloads ahead.
     }
+
+    /** Which of [chapterPaths] of [key] are saved on the device, for the marks J2K's transition page shows. */
+    suspend fun downloadedChapters(
+        key: WorkKey,
+        chapterPaths: Set<String>,
+    ): Set<String> = emptySet()
 }

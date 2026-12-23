@@ -44,8 +44,7 @@ internal fun GeneralSettings(
 ) {
     val onChange = { change: DisplaySettingChange -> onEvent(MangaReaderEvent.DisplaySettingChanged(change)) }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
-        SheetHeading(text = stringResource(R.string.manga_reader_general), isTitle = true)
+    Column(modifier = modifier) {
         SheetHeading(text = stringResource(R.string.manga_reader_background))
         Column(modifier = Modifier.selectableGroup()) {
             BACKGROUNDS.forEach { option ->
@@ -90,7 +89,7 @@ private fun SeekbarSettings(
     val locale = LocalConfiguration.current.locales[0]
     val percent = stringResource(R.string.manga_reader_percent)
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
+    Column(modifier = modifier) {
         SheetHeading(text = stringResource(R.string.manga_reader_vertical_seekbar))
         FlowRow(
             modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.large),
@@ -139,7 +138,7 @@ internal fun ViewerDisplaySettings(
     val onChange = { change: DisplaySettingChange -> onEvent(MangaReaderEvent.DisplaySettingChanged(change)) }
     val isPaged = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode).isPaged
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
+    Column(modifier = modifier) {
         SwitchRow(
             label = stringResource(R.string.manga_reader_page_transitions),
             isChecked = settings.isPageTransitionAnimated,
@@ -156,7 +155,7 @@ private fun PagedDisplaySettings(
     onChange: (DisplaySettingChange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
+    Column(modifier = modifier) {
         SwitchRow(
             label = stringResource(R.string.manga_reader_navigate_pan),
             isChecked = settings.isPanNavigated,

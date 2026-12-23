@@ -1,13 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.preferences.FlashColor
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.AUTOMATION_DURATION_RANGE
@@ -29,7 +27,7 @@ internal fun ReaderAutomationSettings(
     onChange: (AutomationSettingChange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
+    Column(modifier = modifier) {
         SheetHeading(text = stringResource(R.string.manga_reader_automation), isTitle = true)
         LabeledSlider(
             spec =

@@ -5,4 +5,5 @@ data class LibraryQuery(
     val search: LibrarySearch = LibrarySearch(),
     val sorting: LibrarySorting = LibrarySorting(),
     val grouping: LibraryGrouping = LibraryGrouping.UNGROUPED,
+    val defaultOrder: LibraryDefaultOrder = LibraryDefaultOrder(),
 )

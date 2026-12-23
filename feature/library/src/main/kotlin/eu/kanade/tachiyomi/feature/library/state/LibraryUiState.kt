@@ -32,6 +32,8 @@ data class LibraryUiState(
     val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
     val isFilterTutorialShown: Boolean = false,
     val sorting: LibrarySorting = LibrarySorting(),
+    /** The default category's own sort or dragged order, as J2K stores it. */
+    val defaultCategoryOrder: String = "",
     val grouping: LibraryGrouping = LibraryGrouping.CATEGORY,
     val badgeSettings: LibraryBadgeSettings = LibraryBadgeSettings(),
     val collapsedCategoryIds: Set<Long> = emptySet(),
@@ -216,6 +218,7 @@ private fun LibraryUiState.applySnapshot(
         filterOrder = snapshot.filterOrder,
         isFilterTutorialShown = snapshot.isFilterTutorialShown,
         sorting = snapshot.sorting,
+        defaultCategoryOrder = snapshot.defaultCategoryOrder,
         grouping = if (scope != null && content != null) grouping else snapshot.grouping,
         badgeSettings = snapshot.badgeSettings,
         collapsedCategoryIds = if (scope == null) snapshot.collapsedCategoryIds else emptySet(),

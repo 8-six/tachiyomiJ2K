@@ -67,6 +67,7 @@ internal class LibraryPreferencesAdapter(
             kind = kind,
             filter = readFilter(),
             sorting = readSorting(),
+            defaultCategoryOrder = preferences.defaultMangaOrder().get(),
             grouping = groupingFromStored(groupingPreference(kind).get()),
             badgeSettings = readBadgeSettings(),
             display = display,
@@ -139,6 +140,7 @@ internal class LibraryPreferencesAdapter(
             preferences.librarySortingMode(),
             preferences.librarySortingAscending(),
             preferences.removeArticles(),
+            preferences.defaultMangaOrder(),
             preferences.smartScanlatorMerge(),
             preferences.useLargeToolbar(),
             preferences.hideHopper(),
@@ -191,6 +193,11 @@ internal class LibraryPreferencesAdapter(
         library.librarySortingMode().set(sortingToStored(sorting.sort))
         library.librarySortingAscending().set(sorting.isAscending)
         preferences.removeArticles().set(sorting.isTitleArticlesRemoved)
+    }
+
+    /** J2K's `default_manga_order`: a category sort letter, or the dragged works' ids joined by slashes. */
+    fun setDefaultCategoryOrder(stored: String) {
+        preferences.defaultMangaOrder().set(stored)
     }
 
     fun setSearchSuggestion(suggestion: String?) {

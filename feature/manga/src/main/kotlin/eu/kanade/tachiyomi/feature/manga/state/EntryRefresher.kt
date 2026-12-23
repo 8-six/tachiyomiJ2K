@@ -20,7 +20,10 @@ class EntryRefresher(
 
     /** Returns null when the work was refreshed, or what to tell the user. */
     @Suppress("TooGenericExceptionCaught") // An extension can throw anything; the user sees its message.
-    suspend fun refresh(key: WorkKey): EntryMessage? {
+    suspend fun refresh(
+        key: WorkKey,
+        onRemoved: (List<String>) -> Unit = {},
+    ): EntryMessage? {
         if (!source.isAvailable(key.sourceId)) return EntryMessage.SourceUnavailable
 
         return try {
@@ -28,7 +31,10 @@ class EntryRefresher(
             val chapters = source.chapters(key)
 
             chapterSync.updateDetails(key = key, details = details, refreshCover = true)
-            chapterSync.syncChapters(key = key, chapters = chapters, fetchedAt = System.currentTimeMillis())
+            val synced =
+                chapterSync.syncChapters(key = key, chapters = chapters, fetchedAt = System.currentTimeMillis())
+
+            synced?.let { result -> onRemoved(result.removed) }
             null
         } catch (error: CancellationException) {
             throw error

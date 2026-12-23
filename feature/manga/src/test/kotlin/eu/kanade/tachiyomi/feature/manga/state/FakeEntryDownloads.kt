@@ -9,6 +9,15 @@ internal class FakeEntryDownloads : EntryDownloads {
     val states = MutableStateFlow<Map<String, EntryChapterDownload>>(emptyMap())
     val runs = mutableListOf<Pair<List<String>, EntryDownloadAction>>()
 
+    val removed = mutableListOf<List<String>>()
+
+    override suspend fun deleteRemoved(
+        key: WorkKey,
+        chapterPaths: List<String>,
+    ) {
+        removed += chapterPaths
+    }
+
     override fun states(
         key: WorkKey,
         chapterPaths: Set<String>,

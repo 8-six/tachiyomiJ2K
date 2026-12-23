@@ -66,6 +66,9 @@ class EntryViewModel(
 
     val state: StateFlow<EntryUiState> = _state.asStateFlow()
 
+    private val removedDownloadsRule =
+        RemovedDownloadsRule(key = key, preferences = services.preferences, downloads = services.downloads)
+
     init {
         load(isOpening = true)
     }
@@ -110,7 +113,7 @@ class EntryViewModel(
                 }
             }
 
-            EntryWorkEvent.Refreshed, EntryWorkEvent.RefreshWebViewOpened -> {
+            is EntryRefreshEvent -> {
                 onRefreshEvent(event)
             }
 
@@ -341,12 +344,20 @@ class EntryViewModel(
     }
 
     // A failed refresh may open the work's page in the WebView; the screen's return then refreshes once.
-    private fun onRefreshEvent(event: EntryWorkEvent) {
-        if (event == EntryWorkEvent.RefreshWebViewOpened) {
-            webViewRetry.onOpened()
-            workLink(isShare = false)
-        } else {
-            refresh()
+    private fun onRefreshEvent(event: EntryRefreshEvent) {
+        when (event) {
+            EntryWorkEvent.RefreshWebViewOpened -> {
+                webViewRetry.onOpened()
+                workLink(isShare = false)
+            }
+
+            is EntryWorkEvent.RemovedDownloadsAnswered -> {
+                answerRemovedDownloads(event)
+            }
+
+            EntryWorkEvent.Refreshed -> {
+                refresh()
+            }
         }
     }
 
@@ -355,10 +366,28 @@ class EntryViewModel(
 
         onEvent(EntryEvent.RefreshStarted)
         viewModelScope.launch {
-            val message = services.refresher.refresh(key)
+            val shown = _state.value
+            var removed = emptyList<String>()
+            val message = services.refresher.refresh(key) { paths -> removed = paths }
 
             onEvent(EntryEvent.RefreshFinished(message))
             load()
+            removedDownloadsRule.onRemoved(downloadedAmong(shown, removed))?.let { question ->
+                onEvent(EntryEvent.RemovedDownloadsAsked(question))
+            }
+        }
+    }
+
+    private fun answerRemovedDownloads(event: EntryWorkEvent.RemovedDownloadsAnswered) {
+        val question = _state.value.removedDownloads ?: return
+
+        onEvent(EntryEvent.RemovedDownloadsAsked(null))
+        viewModelScope.launch {
+            removedDownloadsRule.answer(
+                removed = question,
+                isDeleted = event.isDeleted,
+                isRemembered = event.isRemembered,
+            )
         }
     }
 

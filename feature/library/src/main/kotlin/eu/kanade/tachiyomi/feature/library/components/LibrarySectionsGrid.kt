@@ -2,8 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +22,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -174,7 +173,7 @@ private class LibraryGridItems(
                         Modifier.animateItem(
                             fadeInSpec = motion.defaultEffectsSpec(),
                             fadeOutSpec = motion.defaultEffectsSpec(),
-                            placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                            placementSpec = placement(itemKey),
                         )
 
                     ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
@@ -209,7 +208,7 @@ private class LibraryGridItems(
                         Modifier.animateItem(
                             fadeInSpec = motion.defaultEffectsSpec(),
                             fadeOutSpec = motion.defaultEffectsSpec(),
-                            placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                            placementSpec = placement(itemKey),
                         )
 
                     if (layout == LibraryLayout.LIST) {
@@ -249,7 +248,7 @@ private class LibraryGridItems(
                             Modifier.animateItem(
                                 fadeInSpec = motion.defaultEffectsSpec(),
                                 fadeOutSpec = motion.defaultEffectsSpec(),
-                                placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                                placementSpec = placement(itemKey),
                             ),
                     )
                 }
@@ -322,14 +321,13 @@ private class LibraryGridItems(
         }
     }
 
-    // Other entries slide to their new places during a drag; the dragged one follows the finger.
-    private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset>? =
-        if (reorder.isDragging &&
-            !reorder.isDragged(itemKey)
-        ) {
-            spring(visibilityThreshold = IntOffset.VisibilityThreshold)
+    // Other entries slide to their new places fast during a drag; the dragged one follows the finger.
+    @Composable
+    private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset> =
+        if (reorder.isDragging && !reorder.isDragged(itemKey)) {
+            motion.fastSpatialSpec()
         } else {
-            null
+            motion.defaultSpatialSpec()
         }
 
     @Composable
@@ -339,13 +337,15 @@ private class LibraryGridItems(
         modifier: Modifier = Modifier,
     ) {
         val haptics = LocalHapticFeedback.current
+        // The callbacks read the holder when they run, so a new model does not by itself recompose every entry.
+        val items by rememberUpdatedState(this)
 
         LibraryListItem(
             entry = entry,
-            onClick = { click(entry.key) },
+            onClick = { items.click(entry.key) },
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                longClick(entry.key)
+                items.longClick(entry.key)
             },
             isOutlined = display.isOutlineOnCovers,
             isSourceBadgeShown = display.isSourceBadgeShown,
@@ -369,14 +369,15 @@ private class LibraryGridItems(
     ) {
         val ratio = entry.id?.let(model.coverRatios::get)
         val haptics = LocalHapticFeedback.current
+        val items by rememberUpdatedState(this)
 
         LibraryGridItem(
             entry = entry,
             layout = layout,
-            onClick = { click(entry.key) },
+            onClick = { items.click(entry.key) },
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                longClick(entry.key)
+                items.longClick(entry.key)
             },
             modifier =
                 modifier.libraryDraggedItem(
@@ -391,7 +392,7 @@ private class LibraryGridItems(
             isAuthorShown = display.isCompactGridAuthors,
             isSelected = entry.key in model.selectedKeys,
             isStartReadingShown = !display.isStartReadingHidden && !model.isSelecting,
-            onStartReading = { onEvent(LibraryEvent.StartReadingClicked(entry.key)) },
+            onStartReading = { items.onEvent(LibraryEvent.StartReadingClicked(entry.key)) },
         )
     }
 

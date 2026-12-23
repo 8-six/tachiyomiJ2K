@@ -958,6 +958,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Controls and lists move with less bounce: the app uses Material's standard motion, as the compact
+  style asks. The animation speed setting still applies.
 - Bottom sheets open with a small title in one style: display options, chapter filter and sort,
   source filter, sort, group and the reader lists.
 - Portuguese: retrying reads "Tentar novamente" and "novamente" everywhere, no longer "de novo".
@@ -1040,6 +1042,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: during a library update it is read at most twice a second, not without pause.
+- Library: it was read again in the background at every page the reader saved. It now waits until
+  its screen is shown.
+- Library: the preferences are no longer parsed on the main thread at each reload.
+- Library: opening it rebuilt the page once for each of 52 preferences; it now loads them once.
+- Library: picking more series redraws only the covers that changed.
+- Manga reader: opening a sheet or flashing the screen no longer redraws the pages.
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except
+  for very tall pages.
 - The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
   settings ahead of use instead of while you scroll.
 - Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except

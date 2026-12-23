@@ -70,6 +70,8 @@ fun FilteredLibraryScreen(
 
     SideEffect(scope, query) { viewModel.onEvent(LibraryEvent.ScopeOpened(scope = scope, query = query)) }
 
+    LibraryShownEffect(viewModel.visibility)
+
     LifecycleResumeEffect(Unit) {
         viewModel.onEvent(LibraryEvent.Resumed)
         onPauseOrDispose {}

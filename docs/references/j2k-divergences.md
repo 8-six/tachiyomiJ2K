@@ -125,6 +125,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
 | D-363 | core:ui              | Library and chapter selection share one rounded bar                                          | ui          |
 | D-364 | core:ui              | Every bottom sheet opens with a title or a tab row                                           | ui          |
+| D-365 | core:designsystem    | Component motion uses the Material standard scheme                                           | ui          |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 | D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 
@@ -3652,3 +3653,12 @@ the notified set are wired.
 - **Evidence**: `EntryLoadOrderTest`, `EntryContentTest`, with a source answering on demand. Not run
   against a real source.
 - **Risk**: when only the details fail, the new chapters are kept and the old details stay.
+
+### D-365 Component motion uses the Material standard scheme
+
+- **J2K**: View animations with fixed durations and Motion easings.
+- **Tachi**: springs of `MotionScheme.standard()`, at the animation speed setting. Page, sheet and
+  navigation bar moves keep J2K's easings and durations (D-253).
+- **Why**: the compact style of the `material3-expressive` skill: quick and flat, without bounce.
+- **Evidence**: `TachiMotionTest`.
+- **Risk**: not seen on a device.

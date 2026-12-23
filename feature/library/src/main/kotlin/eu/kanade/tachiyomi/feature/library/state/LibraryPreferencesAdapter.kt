@@ -17,8 +17,10 @@ import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 
 /**
  * Reads and writes the existing J2K preference keys for the Library screen.
@@ -91,11 +93,16 @@ internal class LibraryPreferencesAdapter(
         )
     }
 
+    /**
+     * Once when collected, then once per change. Each preference replays its value to a new collector, which made the
+     * library rebuild once per preference at every start.
+     */
     @OptIn(ExperimentalCoroutinesApi::class) // Unlimited concurrency subscribes to every preference flow.
     fun changes(): Flow<Unit> =
         preferenceFlows()
             .asFlow()
-            .flatMapMerge(concurrency = Int.MAX_VALUE) { flow -> flow }
+            .flatMapMerge(concurrency = Int.MAX_VALUE) { flow -> flow.drop(1) }
+            .onStart { emit(Unit) }
 
     private fun preferenceFlows(): List<Flow<Unit>> =
         listOf(

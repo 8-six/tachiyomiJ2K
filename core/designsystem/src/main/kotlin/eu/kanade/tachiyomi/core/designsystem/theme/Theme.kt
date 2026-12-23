@@ -83,7 +83,7 @@ fun TachiTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            motionScheme = motionSchemeFor(isEffectiveReduceMotion, animationSpeed),
+            motionScheme = motionSchemeFor(animationSpeed),
             typography = typography,
             shapes = shapes,
             content = content,
@@ -91,12 +91,10 @@ fun TachiTheme(
     }
 }
 
-// Expressive spring motion as in Material 3 Expressive; reduced motion keeps the calmer standard scheme.
-internal fun motionSchemeFor(
-    reduceMotion: Boolean,
-    speed: Float = 1f,
-): MotionScheme {
-    val scheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive()
+// The standard scheme of the compact style: springs that barely overshoot, as J2K's quick motion does. Reduced motion
+// is handled where something moves, through `LocalReduceMotion`.
+internal fun motionSchemeFor(speed: Float = 1f): MotionScheme {
+    val scheme = MotionScheme.standard()
 
     return if (speed == 1f) scheme else ScaledMotionScheme(base = scheme, speed = speed)
 }

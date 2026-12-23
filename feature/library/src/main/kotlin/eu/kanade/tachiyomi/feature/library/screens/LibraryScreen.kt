@@ -107,6 +107,8 @@ fun LibraryScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    LibraryShownEffect(viewModel.visibility)
+
     LifecycleResumeEffect(Unit) {
         viewModel.onEvent(LibraryEvent.Resumed)
         onPauseOrDispose {}

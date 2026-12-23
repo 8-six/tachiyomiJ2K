@@ -183,7 +183,7 @@ private fun LibraryGrouping.labelRes(hasCategories: Boolean): Int =
         LibraryGrouping.UNGROUPED -> R.string.library_group_by_none
     }
 
-private fun LibraryGrouping.iconRes(): Int =
+internal fun LibraryGrouping.iconRes(): Int =
     when (this) {
         LibraryGrouping.CATEGORY -> R.drawable.ic_label_outline_24dp
         LibraryGrouping.TAG -> R.drawable.ic_style_24dp

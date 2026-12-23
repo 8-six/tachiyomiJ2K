@@ -65,8 +65,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Biblioteca
 
-- [ ] **Search filter builder (AND/OR, optional, field/value dropdowns, date picker/range, score)**
-      (falta): whole builder sheet and token insertion
+- [x] **Search filter builder (AND/OR, optional, field/value dropdowns, date picker/range, score)**
+      (done: D-312)
 - [x] **Series-type options derived from library / manga always offered** (parcial): Tachi always
       shows all five types, no library detection
 - [x] **Filter order customization / reorder** (falta): reorder dialog and use of saved
@@ -75,10 +75,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut
 - [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh;
       inventory error): drawer refresh action
-- [ ] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
-      year, length, categories)** (falta): whole filtered-library screen
-- [ ] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (falta):
-      part of filtered library
+- [x] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
+      year, length, categories)** (done: opens from the detailed statistics, D-311; the calls from
+      the details page, `localSearch` in J2K, still open the library)
+- [x] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (done)
 - [x] **Library settings shortcut in display sheet** (done): settings shortcut icon/action
 - [x] **Source badge: toggle and rendering** (parcial): toggle exists, no source icon rendered
 - [x] **Start-reading play button opens first unread chapter in reader** (parcial): play button
@@ -262,10 +262,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (entry screen does)
 - [x] **Pull-to-refresh updates the library on Recents/All/History** (parcial): Recents and History
       screens have no pull-to-refresh
-- [ ] **Queue grouping: source headers vs status sections** (parcial): Tachi groups by status
-      section and work; J2K source headers are not shown
-- [ ] **Drag reorder in queue** (falta): No drag-and-drop reorder; only move to top/bottom and
-      chapter reorder commands
+- [x] **Queue grouping: source headers vs status sections** (done: source headers inside the status
+      sections, D-310)
+- [x] **Drag reorder in queue** (done: chapters inside their source, and whole sources; not run on a
+      device)
 - [x] **Sort queue by upload date (newest/oldest)** (falta): Upload-date sort (and upload date in
       the queue model) is absent
 - [x] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number

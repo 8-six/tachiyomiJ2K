@@ -45,6 +45,7 @@ Rotas prescritas:
 | `MoreRoute`                                                                     | Mais                                       | F                      |
 | `AboutRoute`                                                                    | Sobre/atualizações                         | F                      |
 | `StatsRoute` / `StatsDetailsRoute(workId?)`                                     | Estatísticas                               | F                      |
+| `FilteredLibraryRoute(title, …)`                                                | Biblioteca filtrada                        | F                      |
 | `WebViewRoute(url, originSourceId?, pluginId?, flow)`                           | Login/Cloudflare/WebView manual            | D (existente ampliado) |
 
 ### Shell principal (§2.2)

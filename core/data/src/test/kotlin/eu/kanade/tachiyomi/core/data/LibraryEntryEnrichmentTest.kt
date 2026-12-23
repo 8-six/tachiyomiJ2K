@@ -61,6 +61,7 @@ class LibraryEntryEnrichmentTest {
                 assertEquals(1500L, entry.details.activity.lastUpdatedAt)
                 assertEquals(800L, entry.details.activity.lastFetchedAt)
                 assertEquals(999L, entry.details.activity.lastReadAt)
+                assertEquals(999L, entry.details.activity.firstReadAt)
                 assertEquals(2, entry.details.activity.downloadedChapters)
                 assertEquals(setOf(1L, 2L), entry.details.activity.tracking.trackedBy)
                 assertEquals(8.25f, entry.details.activity.tracking.score)

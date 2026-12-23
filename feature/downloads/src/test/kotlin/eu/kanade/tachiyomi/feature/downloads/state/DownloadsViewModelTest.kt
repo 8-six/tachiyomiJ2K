@@ -105,15 +105,38 @@ class DownloadsViewModelTest {
         }
 
     @Test
-    fun `move to top and bottom reorder the whole queue`() =
+    fun `move to top and bottom reorder the chapter inside its source`() =
         withViewModel { viewModel ->
-            viewModel.onEvent(DownloadsEvent.MoveToTop(narutoQueued.key))
+            viewModel.onEvent(DownloadsEvent.MoveToTop(queued.key))
             advanceUntilIdle()
-            assertEquals(listOf(narutoQueued, downloading, queued, narutoFailed, completed).keys(), queue.reordered)
+            assertEquals(listOf(queued, downloading, narutoQueued, narutoFailed, completed).keys(), queue.reordered)
 
-            viewModel.onEvent(DownloadsEvent.MoveToBottom(downloading.key))
+            viewModel.onEvent(DownloadsEvent.MoveToBottom(narutoQueued.key))
             advanceUntilIdle()
-            assertEquals(listOf(queued, narutoQueued, narutoFailed, completed, downloading).keys(), queue.reordered)
+            assertEquals(listOf(downloading, queued, narutoFailed, narutoQueued, completed).keys(), queue.reordered)
+        }
+
+    @Test
+    fun `a drop shows its order before the queue confirms it`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(DownloadsEvent.Rearranged(listOf(narutoQueued.key, queued.key)))
+
+            assertEquals(listOf("Bato.to", "MangaDex"), viewModel.queuedSources())
+
+            advanceUntilIdle()
+
+            assertEquals(listOf(downloading, narutoQueued, queued, narutoFailed, completed).keys(), queue.reordered)
+        }
+
+    @Test
+    fun `a drop the queue refuses goes back`() =
+        withViewModel { viewModel ->
+            queue.failure = IOException("disk full")
+            viewModel.onEvent(DownloadsEvent.Rearranged(listOf(narutoQueued.key, queued.key)))
+            advanceUntilIdle()
+
+            assertEquals(listOf("MangaDex", "Bato.to"), viewModel.queuedSources())
+            assertTrue(viewModel.state.value.isActionFailed)
         }
 
     @Test
@@ -251,6 +274,12 @@ class DownloadsViewModelTest {
             assertFalse(viewModel.state.value.isLoadFailed)
             assertEquals(1, viewModel.state.value.sections.size)
         }
+
+    private fun DownloadsViewModel.queuedSources(): List<String> {
+        val queued = state.value.sections.first { section -> section.kind == DownloadSectionKind.QUEUED }
+
+        return queued.sources.map { source -> source.name }
+    }
 
     private fun List<DownloadItem>.keys(): List<DownloadItemKey> = map { item -> item.key }
 

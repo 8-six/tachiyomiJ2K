@@ -29,6 +29,7 @@ internal fun SwipeableDownloadRow(
     kind: DownloadSectionKind,
     onEvent: (DownloadsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     val swipeState = rememberSwipeToDismissBoxState()
 
@@ -62,6 +63,7 @@ internal fun SwipeableDownloadRow(
             kind = kind,
             onEvent = onEvent,
             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+            handle = handle,
         )
     }
 }

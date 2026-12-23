@@ -16,6 +16,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
+  as in J2K there is no dimming.
 - Extensions: an extension installed on the system can be uninstalled again; the button did nothing.
 - Edit details: "Fill in" and "Compare" leave when no service has details to offer.
 - Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger

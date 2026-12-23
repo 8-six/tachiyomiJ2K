@@ -14,6 +14,10 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: theme swatches that looked alike now have their names under them.
 - Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it
   now sits clear of both.
+- Details: "In library" no longer wraps under the other actions on a narrow screen with large text.
+- Details: the chapters no longer jump up when the suggestions search fails.
+- Details: the chapter count and its filter sit right above the chapters again, below the related
+  works and suggestions, as in J2K.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.

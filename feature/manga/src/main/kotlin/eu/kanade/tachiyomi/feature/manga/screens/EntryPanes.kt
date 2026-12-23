@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
@@ -66,7 +65,6 @@ internal fun EntryPanes(
             isBodyShown = stage >= REVEAL_ROWS,
             isPane = isTwoPane,
             topInset = barHeight,
-            onFilter = onFilter,
         )
     }
 
@@ -91,9 +89,8 @@ internal fun EntryPanes(
                 barHeight = barHeight,
                 modifier = Modifier.weight(1f - HEADER_PANE_WEIGHT),
                 contentPadding = PaddingValues(top = barHeight, end = ScrollerGutter, bottom = ReadButtonClearance),
-            ) {
-                if (stage >= REVEAL_ROWS) ChapterCountRow(state = state, onFilter = onFilter)
-            }
+                onFilter = onFilter,
+            )
         }
     } else {
         ChapterList(
@@ -105,6 +102,7 @@ internal fun EntryPanes(
             stage = stage,
             barHeight = barHeight,
             header = header,
+            onFilter = onFilter,
         )
     }
 }

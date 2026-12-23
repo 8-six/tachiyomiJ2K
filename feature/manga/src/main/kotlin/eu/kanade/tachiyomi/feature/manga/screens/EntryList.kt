@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
@@ -44,16 +45,19 @@ internal fun ChapterList(
     query: String?,
     stage: Int,
     barHeight: Dp,
+    onFilter: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(bottom = ReadButtonClearance),
-    header: @Composable () -> Unit,
+    /** Null when the header has its own pane. */
+    header: (@Composable () -> Unit)? = null,
 ) {
     val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
     val mode = remember(state.chapters) { scrollMode(state.chapters) }
     val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ALL }
     val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
     val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL) 1 else 0
-    val leadingItems = 1 + rollingItems + emptyItems
+    // The header, when it is in this list, and the chapter count.
+    val leadingItems = (if (header != null) 2 else 1) + rollingItems + emptyItems
     val bubbles =
         remember(chapters, mode, leadingItems) {
             EntryScrollLabels(scrollBubbles(chapters, mode, leadingItems))
@@ -66,18 +70,39 @@ internal fun ChapterList(
             modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
             contentPadding = contentPadding,
         ) {
-            item(key = "header", contentType = "header") { header() }
-
-            if (state.isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
+            headerRows(header = header, isLoading = state.isLoading)
 
             if (shownSuggestions != null) {
                 suggestionRows(title = state.title, suggestions = shownSuggestions, actions = actions)
             }
 
+            countRow(state = state, isShown = stage >= REVEAL_ROWS, onFilter = onFilter)
+
             if (emptyItems > 0) item(key = "empty", contentType = "empty") { NoChapters() }
 
             chapterRows(state = state, actions = actions, chapters = chapters)
         }
+    }
+}
+
+// The header, when it shows in this list, and the spinner under it while the work loads.
+private fun LazyListScope.headerRows(
+    header: (@Composable () -> Unit)?,
+    isLoading: Boolean,
+) {
+    if (header != null) item(key = "header", contentType = "header") { header() }
+
+    if (isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
+}
+
+// As J2K, the count and its filter sit right above the chapters they are about.
+private fun LazyListScope.countRow(
+    state: EntryUiState,
+    isShown: Boolean,
+    onFilter: () -> Unit,
+) {
+    item(key = "count", contentType = "count") {
+        if (isShown) ChapterCountRow(state = state, onFilter = onFilter)
     }
 }
 
@@ -87,6 +112,10 @@ internal fun LazyListScope.suggestionRows(
     actions: EntryActions,
 ) {
     val open = { item: EntrySuggestion -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) }
+
+    item(key = "relations", contentType = "relations") {
+        EntryRelationsRow(suggestions = suggestions, onClick = open)
+    }
 
     // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
     item(key = "suggestions", contentType = "suggestions") {
@@ -98,10 +127,6 @@ internal fun LazyListScope.suggestionRows(
             onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
             onShowAll = actions.onSuggestionsOpen,
         )
-    }
-
-    item(key = "relations", contentType = "relations") {
-        EntryRelationsRow(suggestions = suggestions, onClick = open)
     }
 }
 

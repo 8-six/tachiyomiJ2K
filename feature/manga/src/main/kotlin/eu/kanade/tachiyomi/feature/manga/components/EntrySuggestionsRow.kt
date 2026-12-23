@@ -62,22 +62,20 @@ fun EntrySuggestionsRow(
             onShowAll = onShowAll.takeIf { suggestions.status == EntrySuggestions.Status.LOADED },
         )
 
-        when (suggestions.status) {
-            EntrySuggestions.Status.LOADING -> {
-                Box(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = SuggestionRowHeight),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
+        // The search, its failure and its cards take the same room, so the chapters under them don't move.
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = SuggestionRowHeight)) {
+            when (suggestions.status) {
+                EntrySuggestions.Status.LOADING -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-            }
 
-            EntrySuggestions.Status.FAILED -> {
-                FailedSuggestions(onRetry = onRetry)
-            }
+                EntrySuggestions.Status.FAILED -> {
+                    FailedSuggestions(onRetry = onRetry)
+                }
 
-            EntrySuggestions.Status.LOADED, EntrySuggestions.Status.HIDDEN -> {
-                SuggestionCards(cards = SuggestionCardItems(suggestions.items), onClick = onClick)
+                EntrySuggestions.Status.LOADED, EntrySuggestions.Status.HIDDEN -> {
+                    SuggestionCards(cards = SuggestionCardItems(suggestions.items), onClick = onClick)
+                }
             }
         }
     }

@@ -35,9 +35,12 @@ class ReadingProgressRecorder(
         if (!isProgressKept()) return saved
 
         val now = clock()
-        // A chapter marked unread while this session is open must not stay frozen on a stale read snapshot.
+
+        // A chapter marked unread while this session is open must not stay frozen on a stale read snapshot. Within the
+        // debounce a read chapter is taken as still read, so scrolling one does not ask the database at every line.
+        val isAskedAgain = isAtChapterEnd || isForced || now - lastSaveAt >= policy.debounceMillis
         val currentSaved =
-            if (saved.isRead) {
+            if (saved.isRead && isAskedAgain) {
                 library.chapterProgress(key = key, chapterPath = candidate.chapterPath) ?: saved
             } else {
                 saved

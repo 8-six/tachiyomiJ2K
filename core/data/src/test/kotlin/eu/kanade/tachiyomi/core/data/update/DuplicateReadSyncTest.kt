@@ -8,8 +8,8 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.ChapterSyncResult
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -21,9 +21,11 @@ class DuplicateReadSyncTest {
     @Test
     fun `a new chapter with a read number arrives read and is not reported as new`() =
         runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
             withDatabase { database ->
-                val workId = seed(database)
-                val result = sync(database, isMarked = true)
+                val workId = seed(database, dispatcher)
+                val result = sync(database, dispatcher, isMarked = true)
 
                 assertEquals(ChapterSyncResult(added = listOf("/b3", "/b2", "/side"), updated = 0), result)
                 assertEquals(setOf("/a1", "/extra", "/b1"), readPaths(database, workId))
@@ -33,9 +35,11 @@ class DuplicateReadSyncTest {
     @Test
     fun `with the setting off a duplicate stays unread and is reported`() =
         runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
             withDatabase { database ->
-                val workId = seed(database)
-                val result = sync(database, isMarked = false)
+                val workId = seed(database, dispatcher)
+                val result = sync(database, dispatcher, isMarked = false)
 
                 assertEquals(listOf("/b3", "/b2", "/b1", "/side"), result?.added)
                 assertEquals(setOf("/a1", "/extra"), readPaths(database, workId))
@@ -43,11 +47,14 @@ class DuplicateReadSyncTest {
         }
 
     // Chapter 1 is read and chapter 2 is not; the read chapter without a number says nothing about other ones.
-    private suspend fun TestScope.seed(database: TachiDatabase): Long {
+    private suspend fun seed(
+        database: TachiDatabase,
+        dispatcher: CoroutineDispatcher,
+    ): Long {
         val workId = database.libraryQueries.insertWorkRow(WorkSeed())
-        val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+        val library = LibraryRepository(database, dispatcher)
 
-        SourceChapterSync(database, StandardTestDispatcher(testScheduler)).syncChapters(
+        SourceChapterSync(database, dispatcher).syncChapters(
             key = key,
             chapters = STORED,
             fetchedAt = 1L,
@@ -58,11 +65,12 @@ class DuplicateReadSyncTest {
         return workId
     }
 
-    private suspend fun TestScope.sync(
+    private suspend fun sync(
         database: TachiDatabase,
+        dispatcher: CoroutineDispatcher,
         isMarked: Boolean,
     ): ChapterSyncResult? =
-        SourceChapterSync(database, StandardTestDispatcher(testScheduler)) { isMarked }.syncChapters(
+        SourceChapterSync(database, dispatcher) { isMarked }.syncChapters(
             key = key,
             chapters =
                 STORED +

@@ -22,9 +22,9 @@ class NovelPaperTest {
 
     @Test
     fun `contrast follows wcag and does not depend on the order`() {
-        assertEquals(21f, contrastRatio(Color.Black, Color.White), 0.01f)
-        assertEquals(21f, contrastRatio(Color.White, Color.Black), 0.01f)
-        assertEquals(1f, contrastRatio(Color.Red, Color.Red), 0.01f)
+        assertEquals(21f, contrastRatio(first = Color.Black, second = Color.White), 0.01f)
+        assertEquals(21f, contrastRatio(first = Color.White, second = Color.Black), 0.01f)
+        assertEquals(1f, contrastRatio(first = Color.Red, second = Color.Red), 0.01f)
     }
 
     @Test

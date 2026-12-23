@@ -7,6 +7,9 @@ interface LibraryUpdateSource {
     /** Whether the source behind [sourceId] is installed and can be asked. */
     fun isAvailable(sourceId: Long): Boolean
 
+    /** Whether asking the source much may get the user blocked; false for J2K's `UnmeteredSource` servers. */
+    fun isMetered(sourceId: Long): Boolean = true
+
     /** The source's name for messages, or null when it is missing. */
     fun sourceName(sourceId: Long): String?
 

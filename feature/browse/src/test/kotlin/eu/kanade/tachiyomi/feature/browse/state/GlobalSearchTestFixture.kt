@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -27,6 +28,8 @@ internal class GlobalSearchTestFixture(
     val sources = FakeBrowseSources(initial = sources, packages = sources.associate { it.id to "pkg.${it.id}" })
     val catalogs = sources.associate { source -> source.id to GatedSourceCatalog(sourceId = source.id) }
 
+    val deletedDownloads = mutableListOf<WorkKey>()
+
     val services =
         SourceServices(
             catalogs = { sourceId -> catalogs[sourceId] },
@@ -36,6 +39,7 @@ internal class GlobalSearchTestFixture(
                     editing = editing,
                     categories = CategoryRepository(database, dispatcher),
                     preferences = preferences,
+                    downloads = { key -> deletedDownloads += key },
                 ),
             history = history,
             preferences = preferences,

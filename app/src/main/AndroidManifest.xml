@@ -82,6 +82,18 @@
                     android:host="add-repo"
                     android:scheme="tachiyomi" />
             </intent-filter>
+            <!-- J2K's cubari.moe chapter links, which the Cubari extension opens. The site is not ours to verify. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="cubari.moe"
+                    android:pathPrefix="/read/"
+                    android:scheme="https" />
+            </intent-filter>
             <intent-filter android:label="@string/global_search_title">
                 <action android:name="android.intent.action.SEND" />
 

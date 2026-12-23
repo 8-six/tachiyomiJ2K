@@ -11,7 +11,10 @@ import androidx.compose.ui.platform.LocalResources
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceNotice
 
-/** Shows [notice] once in [snackbar]; a removal offers J2K's Undo. */
+/**
+ * Shows [notice] in [snackbar]; a removal offers J2K's Undo. [onShow] comes once it is gone: the caller then drops the
+ * notice, which ends this effect and would take the snackbar with it.
+ */
 @Composable
 internal fun SourceNoticeEffect(
     notice: SourceNotice,
@@ -24,8 +27,6 @@ internal fun SourceNoticeEffect(
     val latestOnUndo by rememberUpdatedState(onUndo)
 
     LaunchedEffect(notice) {
-        latestOnShow()
-
         val message =
             when (notice) {
                 SourceNotice.ADDED -> R.string.source_added
@@ -43,5 +44,7 @@ internal fun SourceNoticeEffect(
             )
 
         if (result == SnackbarResult.ActionPerformed) latestOnUndo()
+
+        latestOnShow()
     }
 }

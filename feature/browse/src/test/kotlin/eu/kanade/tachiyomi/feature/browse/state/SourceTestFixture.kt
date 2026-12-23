@@ -33,6 +33,8 @@ internal class SourceTestFixture(
     val source: FakeSourceCatalog
         get() = checkNotNull(catalog)
 
+    val deletedDownloads = mutableListOf<WorkKey>()
+
     val services =
         SourceServices(
             catalogs = { sourceId -> catalog?.takeIf { sourceId == FakeSourceCatalog.SOURCE_ID } },
@@ -42,6 +44,7 @@ internal class SourceTestFixture(
                     editing = editing,
                     categories = CategoryRepository(database, dispatcher),
                     preferences = preferences,
+                    downloads = { key -> deletedDownloads += key },
                 ),
             history = history,
             preferences = preferences,

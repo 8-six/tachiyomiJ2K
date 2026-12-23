@@ -85,7 +85,7 @@ class LibraryUpdaterTest {
                 ),
                 report.failures,
             )
-            assertEquals(LibraryUpdateProgress(done = 3, total = 3), progress.last())
+            assertEquals(LibraryUpdateProgress(done = 3, total = 3, largestMeteredQueue = 3), progress.last())
         }
 
     @Test
@@ -99,10 +99,10 @@ class LibraryUpdaterTest {
 
             assertEquals(
                 listOf(
-                    LibraryUpdateProgress(done = 0, total = 2, current = listOf(first)),
-                    LibraryUpdateProgress(done = 1, total = 2),
-                    LibraryUpdateProgress(done = 1, total = 2, current = listOf(second)),
-                    LibraryUpdateProgress(done = 2, total = 2),
+                    LibraryUpdateProgress(done = 0, total = 2, current = listOf(first), largestMeteredQueue = 2),
+                    LibraryUpdateProgress(done = 1, total = 2, largestMeteredQueue = 2),
+                    LibraryUpdateProgress(done = 1, total = 2, current = listOf(second), largestMeteredQueue = 2),
+                    LibraryUpdateProgress(done = 2, total = 2, largestMeteredQueue = 2),
                 ),
                 progress,
             )
@@ -254,6 +254,19 @@ class LibraryUpdaterTest {
             assertTrue(result.isCancelled)
             assertEquals(listOf(first), slowSync.written)
             assertEquals(listOf(first), result.newChapters.map { entry -> entry.work.key })
+        }
+
+    @Test
+    fun `an unmetered source never counts toward the large update warning`() =
+        runTest {
+            library.work(UpdateWorkSeed(path = "/a"))
+            val source = FakeUpdateSource()
+            val progress = mutableListOf<LibraryUpdateProgress>()
+
+            source.isUnmetered = true
+            updater(source).run(LibraryUpdateRequest(), settings) { step -> progress += step }
+
+            assertEquals(listOf(0, 0), progress.map { step -> step.largestMeteredQueue })
         }
 
     private fun TestScope.updater(

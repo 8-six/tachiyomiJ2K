@@ -145,8 +145,11 @@ private fun globalSearchRequest(intent: DeepLinkIntent): MainRequest? =
         MainRequest(MainDestination.BROWSE, listOf(route))
     }
 
-/** The text J2K offers to the installed extensions before it searches: shared, or typed into a system search. */
+/**
+ * The text J2K offers to the installed extensions before it searches: shared, typed into a system search, or a
+ * cubari.moe link that was opened.
+ */
 fun DeepLinkIntent.textForExtensions(): String? =
     query?.run { trim() }.takeIf { text ->
-        !text.isNullOrEmpty() && action in setOf(ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION)
+        !text.isNullOrEmpty() && action in setOf(ACTION_SEARCH, ACTION_SEND, ACTION_VIEW, GOOGLE_SEARCH_ACTION)
     }

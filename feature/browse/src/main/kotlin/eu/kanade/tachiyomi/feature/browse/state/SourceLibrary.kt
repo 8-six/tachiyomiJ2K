@@ -26,6 +26,7 @@ class SourceLibrary(
     private val editing: LibraryEditingRepository,
     private val categories: CategoryRepository,
     private val preferences: Preferences,
+    private val downloads: BrowseDownloads,
 ) {
     /** The library works of [sourceId]. */
     fun keys(sourceId: Long): Flow<Set<WorkKey>> =
@@ -89,6 +90,11 @@ class SourceLibrary(
 
     /** Removes [key] from the library; the snapshot puts it back with its categories. */
     suspend fun remove(key: WorkKey): MembershipSnapshot = editing.bulk.removeWorks(setOf(key))
+
+    /** J2K's `confirmDeletion`: the files of a removed work go with it. */
+    fun deleteRemovedDownloads(key: WorkKey) {
+        downloads.deleteRemoved(key)
+    }
 
     suspend fun restore(snapshot: MembershipSnapshot) {
         editing.bulk.restoreWorks(snapshot)

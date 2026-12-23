@@ -374,6 +374,37 @@ class SourceViewModelTest {
         }
 
     @Test
+    fun `a removal deletes the downloads only once undo is no longer offered`() =
+        withViewModel { fixture, viewModel ->
+            val item =
+                viewModel.state.value.entries
+                    .first()
+                    .item
+            val remove = {
+                viewModel.onEvent(SourceEvent.EntryLongClicked(item))
+                advanceUntilIdle()
+                viewModel.onEvent(SourceEvent.EntryLongClicked(item))
+                viewModel.onEvent(SourceEvent.RemovalConfirmed)
+                advanceUntilIdle()
+            }
+
+            remove()
+            assertEquals(emptyList<WorkKey>(), fixture.deletedDownloads)
+
+            viewModel.onEvent(SourceEvent.RemovalUndone)
+            viewModel.onEvent(SourceEvent.NoticeShown)
+            advanceUntilIdle()
+            assertEquals(emptyList<WorkKey>(), fixture.deletedDownloads)
+
+            viewModel.onEvent(SourceEvent.EntryLongClicked(item))
+            viewModel.onEvent(SourceEvent.RemovalConfirmed)
+            advanceUntilIdle()
+            viewModel.onEvent(SourceEvent.NoticeShown)
+
+            assertEquals(listOf(item.key), fixture.deletedDownloads)
+        }
+
+    @Test
     fun `when the default category asks, the picked categories take the work`() =
         withViewModel { fixture, viewModel ->
             fixture.editing.createCategory(name = "Reading", kind = MediaKind.MANGA)

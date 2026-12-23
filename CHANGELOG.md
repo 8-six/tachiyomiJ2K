@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at
+  once. A work removed there loses its downloads when Undo is no longer offered, as in J2K.
+- Extensions: leaving the list cancelled installs and updates, "Update all" included. They now go
+  on, as in J2K, and the list shows them again.
+- Library: the categories screen of the novel library says so in its title, as in J2K.
 - Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
   to learn what is typed.
 - Library: J2K's two swipes are back. With one category shown, a sideways swipe over the list
@@ -56,6 +61,8 @@ All notable changes to Tachi are recorded here. The format follows
   Edit details, as the setting allows.
 - A library update says which works it skipped and why, and both that notification and the one of
   failed works have J2K's "Open log".
+- A library update that asks one source for more than 60 works warns about it, as J2K does.
+- `cubari.moe` chapter links can open in the app again, through the Cubari extension.
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Manga reader: a series opened for the first time reads as a webtoon or left to right when its tags
   or source say so, as in J2K, not always in the default mode.

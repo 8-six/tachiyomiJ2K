@@ -93,7 +93,13 @@ class LibraryUpdater(
 
         val (available, missing) = plan.works.partition { work -> source.isAvailable(work.key.sourceId) }
 
-        collector.begin(plan = plan, total = available.size)
+        collector.begin(
+            plan = plan,
+            total = available.size,
+            // J2K warns about a chapter update only.
+            largestMeteredQueue =
+                if (request.target == LibraryUpdateTarget.CHAPTERS) largestMeteredQueue(available) else 0,
+        )
         missing.forEach { work -> collector.fail(work, SOURCE_NOT_INSTALLED) }
 
         bySource(available, collector, onProgress) { work ->
@@ -116,6 +122,14 @@ class LibraryUpdater(
             }
         }
     }
+
+    private fun largestMeteredQueue(works: List<LibraryUpdateWork>): Int =
+        works
+            .filter { work -> source.isMetered(work.key.sourceId) }
+            .groupingBy { work -> work.key.sourceId }
+            .eachCount()
+            .values
+            .fold(0) { largest, count -> largest.coerceAtLeast(count) }
 
     private suspend fun bySource(
         works: List<LibraryUpdateWork>,

@@ -80,6 +80,9 @@ Nada foi visto rodando num aparelho.
 - Notificações no Android 13 ou mais novo: o pedido de permissão e os botões de capítulo novo,
   downloads, versão nova e modo anônimo.
 - Movimento e toque, com o jank do Moto G53 (tech-debt, item 23) e a capa sobre a lista.
+- Gestos novos: toque longo e segundo toque nas abas, deslizar entre categorias, arrastar o seletor
+  de categorias e a folha do leitor com o celular deitado.
+- Tela de falha (crash) e os avisos de atualização da biblioteca, com "Abrir registro".
 - Teclado em modo anônimo: não aprender depende do teclado instalado.
 - Dobráveis: a divisão em dois painéis não segue a dobra (tech-debt, item 25).
 

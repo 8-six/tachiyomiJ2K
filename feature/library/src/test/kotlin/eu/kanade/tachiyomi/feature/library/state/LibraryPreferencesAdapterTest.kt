@@ -39,6 +39,22 @@ class LibraryPreferencesAdapterTest {
     }
 
     @Test
+    fun `the first-use tips are pending until j2k's keys say they were shown`() {
+        val store = FakePreferenceStore()
+        val adapter = adapter(store)
+        val before = adapter.read(MediaKind.MANGA).display
+
+        adapter.setDisplay(before.copy(hopperGravity = 2, isHopperTipPending = false, isLongPressTipPending = false))
+        val after = adapter.read(MediaKind.MANGA).display
+
+        assertTrue(before.isHopperTipPending)
+        assertTrue(before.isLongPressTipPending)
+        assertFalse(after.isHopperTipPending)
+        assertFalse(after.isLongPressTipPending)
+        assertEquals(2, after.hopperGravity)
+    }
+
+    @Test
     fun `reads existing j2k keys including per kind category grouping and selection`() {
         val store = FakePreferenceStore()
 

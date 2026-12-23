@@ -113,7 +113,6 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-312 | feature:library      | The search builder is a bottom sheet with a labeled Optional chip                            | feature     |
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
-| D-341 | feature:library      | The two first-use tips of the library are not shown                                          | ui          |
 | D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
@@ -3548,15 +3547,6 @@ the notified set are wired.
 - **Why**: Tachi has no built-in copy of a source; the extension owns the site.
 - **Evidence**: `DeepLinkRequestsTest`. Not run with the extension on a device.
 - **Risk**: the series opens, not the exact chapter.
-
-### D-341 The two first-use tips of the library are not shown
-
-- **J2K**: the category selector starts at a random side until it has been dragged once
-  (`shown_hopper_swipe`), and the first fold of a category shows a tooltip about the long press on
-  its title.
-- **Tachi**: the selector starts at its saved side and no tooltip shows. Both gestures work.
-- **Why**: one-time hints; the gestures matter more than the hint.
-- **Risk**: a new reader may not find the drag or the long press.
 
 ### D-342 Deleting a parent category clears its subcategories' parent
 

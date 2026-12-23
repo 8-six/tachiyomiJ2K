@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: J2K's two first-use tips are back. The category selector starts at a random side and
+  slides until it is dragged once, and the first fold of a category tells about the long press.
 - Library: a subcategory's header reads "Parent › Child" and Edit categories indents the tree, as in
   J2K. Deleting a parent moves its subcategories to the top level.
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at

@@ -34,6 +34,9 @@ data class LibraryDisplaySettings(
     val hopperLongPress: HopperLongPress = HopperLongPress.SEARCH,
     // J2K's `hopper_gravity`: 0 start, 1 center, 2 end.
     val hopperGravity: Int = 1,
+    // J2K's first-use tips, until `shown_hopper_swipe` and `shown_long_press_category` are set.
+    val isHopperTipPending: Boolean = false,
+    val isLongPressTipPending: Boolean = false,
 )
 
 /** The layout [sectionId] is drawn with: its own when each category keeps one, else the shared layout. */

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
@@ -169,7 +171,8 @@ class LibrarySelectionModeTest {
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
-        composeRule.onNodeWithContentDescription("Move to categories").performClick()
+        // A click without a touch: the ripple would be drawn at a random moment of the capture.
+        composeRule.onNodeWithContentDescription("Move to categories").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Reading") and isToggleable()).performClick()
         composeRule.onNode(hasText("Planned") and isToggleable()).performClick()
@@ -195,7 +198,8 @@ class LibrarySelectionModeTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
-        composeRule.onNodeWithContentDescription("Remove").performClick()
+        // A click without a touch: the ripple would be drawn at a random moment of the capture.
+        composeRule.onNodeWithContentDescription("Remove").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Remove downloads") and isToggleable()).assertIsOn().assertIsNotEnabled()

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryCategoryPick
@@ -35,7 +36,11 @@ internal fun EntryCategoryDialog(
     pick: EntryCategoryPick,
     onPick: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
+    onCreate: (String) -> Unit = {},
 ) {
+    // Categories made here: not there when the dialog opened, and ticked at once, as J2K does.
+    var created by rememberSaveable(pick.names, stateSaver = NameSetSaver) { mutableStateOf(emptySet<String>()) }
+    val names = pick.names + created
     var selected by rememberSaveable(pick.names, stateSaver = NameSetSaver) { mutableStateOf(pick.selected) }
 
     TachiAlertDialog(
@@ -52,7 +57,7 @@ internal fun EntryCategoryDialog(
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                pick.names.forEach { name ->
+                names.forEach { name ->
                     val isChecked = name in selected
 
                     Row(
@@ -73,6 +78,15 @@ internal fun EntryCategoryDialog(
                         Text(text = name, modifier = Modifier.padding(start = 16.dp))
                     }
                 }
+
+                NewCategoryButton(
+                    taken = names,
+                    onCreate = { name ->
+                        created = created + name
+                        selected = selected + name
+                        onCreate(name)
+                    },
+                )
             }
         },
     )

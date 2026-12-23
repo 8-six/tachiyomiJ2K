@@ -117,6 +117,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
 | D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
 | D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
+| D-346 | core:ui              | "New category" in the category dialogs asks only for a name                                  | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-362 | core:ui              | Every empty state shows an icon, and every confirmation dialog a title and a verb            | ui          |
@@ -3578,6 +3579,14 @@ the notified set are wired.
 - **Tachi**: it keeps the system's default, on, so a page known to be harmful shows a warning first.
 - **Why**: sources open pages the user does not pick; the usage metrics are off, as in J2K.
 - **Risk**: a source's site that Google lists as harmful shows the warning before it opens.
+
+### D-346 "New category" in the category dialogs asks only for a name
+
+- **J2K**: the category sheet's `New category` opens the whole `Manage category` dialog.
+- **Tachi**: it asks for the name; parent, tracker status, schedule and the download and update
+  boxes are set afterwards in Edit categories.
+- **Why**: the dialog is shared by the library and the details page, which can't reach each other.
+- **Risk**: a second visit to set the other options.
 
 ### D-362 Every empty state shows an icon, and every confirmation dialog a title and a verb
 

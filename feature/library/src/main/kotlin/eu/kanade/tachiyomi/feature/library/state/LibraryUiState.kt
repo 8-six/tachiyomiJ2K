@@ -115,6 +115,7 @@ private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): Librar
     when (event) {
         is LibraryEvent.SelectionMarkedRead,
         is LibraryEvent.SelectionCategoriesSet,
+        is LibraryEvent.CategoryCreated,
         is LibraryEvent.SelectionRemoved,
         LibraryEvent.SelectionDownloaded,
         -> this

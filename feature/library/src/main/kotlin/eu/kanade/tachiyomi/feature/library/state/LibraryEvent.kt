@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.WorkBulkEdit
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -104,6 +105,11 @@ sealed interface LibraryEvent {
     data class SelectionCategoriesSet(
         val change: LibraryCategoryChange,
         val movedTo: String?,
+    ) : ActionEvent
+
+    /** J2K's "New category" on its category sheet; it is saved at once, whatever the sheet does after. */
+    data class CategoryCreated(
+        val key: CategoryKey,
     ) : ActionEvent
 
     /** J2K's "Remove": the downloads always, and the works too when [isFromLibrary]. */

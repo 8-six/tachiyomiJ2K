@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -11,15 +13,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -31,6 +38,8 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTocEntry
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTocTitle
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
 
+private const val READ_ALPHA = 0.6f
+private const val TITLE_LINES = 2
 private val ENTRY_MIN_HEIGHT = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,27 +103,52 @@ private fun ContentsEntry(
     val title = remember(entry) { NovelTocTitle.resolve(entry) }
     val typography = MaterialTheme.typography
 
-    Column(
+    val names = MaterialTheme.colorScheme
+    // J2K dims what was read; the chapter being read stands out.
+    val color =
+        when {
+            isCurrent -> names.primary
+            entry.isRead -> names.onSurfaceVariant.copy(alpha = READ_ALPHA)
+            else -> names.onSurface
+        }
+
+    val released =
+        entry.dateUpload.takeIf { it > 0 }?.let { millis -> DateUtils.getRelativeTimeSpanString(millis).toString() }
+
+    val details = listOfNotNull(released, entry.scanlator?.ifBlank { null }).joinToString(" • ")
+
+    Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = ENTRY_MIN_HEIGHT)
                 .semantics(mergeDescendants = true) { selected = isCurrent }
                 .clickable(onClick = onClick)
-                .padding(horizontal = spacing.large, vertical = spacing.medium),
-        verticalArrangement = Arrangement.Center,
+                .padding(horizontal = spacing.large, vertical = spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
     ) {
-        Text(
-            text = title.title ?: stringResource(R.string.novel_reader_contents_chapter, number),
-            style = typography.bodyLarge,
-            fontWeight = if (isCurrent) FontWeight.Bold else null,
-            color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-        )
-        title.supporting?.let { supporting ->
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = supporting,
-                style = typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title.title ?: stringResource(R.string.novel_reader_contents_chapter, number),
+                style = typography.bodyLarge,
+                fontWeight = if (isCurrent) FontWeight.Bold else null,
+                color = color,
+                maxLines = TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            title.supporting?.let { supporting ->
+                Text(text = supporting, style = typography.bodyMedium, color = color)
+            }
+
+            if (details.isNotEmpty()) Text(text = details, style = typography.bodySmall, color = color)
+        }
+
+        if (entry.isBookmarked) {
+            Icon(
+                painter = painterResource(R.drawable.ic_novel_bookmark_24dp),
+                contentDescription = stringResource(R.string.novel_reader_bookmarked),
+                tint = if (entry.bookmarkColor == 0) names.primary else Color(entry.bookmarkColor),
             )
         }
     }

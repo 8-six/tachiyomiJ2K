@@ -182,6 +182,22 @@ class EntryHeaderTest {
         composeRule.onNodeWithTag(ENTRY_COVER_VIEWER_TAG).assertDoesNotExist()
     }
 
+    @Test
+    fun `a long press on the whole cover offers to copy it`() {
+        show(headerState())
+        composeRule.onNodeWithTag(ENTRY_COVER_TAG).performClick()
+        val picture =
+            composeRule.onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription) and
+                    hasAnyAncestor(hasTestTag(ENTRY_COVER_VIEWER_TAG)),
+                useUnmergedTree = true,
+            )
+
+        picture.performTouchInput { longClick() }
+
+        composeRule.onNodeWithText("Copy cover").assertExists()
+    }
+
     private fun show(state: EntryUiState) {
         composeRule.setContent {
             EntryWithCover(state = state, actions = EntryActions(onWorkEvent = { event -> events += event }))

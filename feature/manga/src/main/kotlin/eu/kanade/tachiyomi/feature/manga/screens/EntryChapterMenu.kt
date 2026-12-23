@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -162,6 +163,16 @@ private fun ChapterMenuHeader(
             if (details.isNotEmpty()) {
                 Text(
                     text = details.joinToString(" • "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (chapter.readAt > 0) {
+                val ago = DateUtils.getRelativeTimeSpanString(chapter.readAt).toString()
+
+                Text(
+                    text = stringResource(R.string.entry_chapter_last_read, ago),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

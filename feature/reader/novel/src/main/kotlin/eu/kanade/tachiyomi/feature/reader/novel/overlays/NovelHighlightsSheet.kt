@@ -5,15 +5,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,12 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
@@ -36,6 +42,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
 
+private const val NOTE_LINES = 2
 private const val PASSAGE_LINES = 4
 private val COLOR_BAR_WIDTH = 4.dp
 private val ROW_MIN_HEIGHT = 56.dp
@@ -56,7 +63,7 @@ internal fun NovelHighlightsSheet(
     }
 }
 
-/** The work's highlights by chapter, each opening its passage; a tap on its note area edits it. */
+/** J2K's list: the work's highlights under their chapters' names, each opening its passage. */
 @Composable
 internal fun NovelHighlightsPanel(
     tools: NovelTextToolsState,
@@ -65,7 +72,6 @@ internal fun NovelHighlightsPanel(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val names = tools.contents.associate { entry -> entry.chapterPath to entry.title }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -90,21 +96,53 @@ internal fun NovelHighlightsPanel(
                 modifier = Modifier.padding(spacing.large),
             )
         } else {
-            LazyColumn(
-                contentPadding =
-                    androidx.compose.foundation.layout
-                        .PaddingValues(bottom = spacing.large),
-            ) {
-                items(items = tools.highlights, key = { highlight ->
-                    highlight.id ?: highlight.start.toLong()
-                }) { highlight ->
-                    HighlightRow(
-                        highlight = highlight,
-                        chapterName = names[highlight.chapterPath] ?: highlight.chapterPath,
-                        onOpen = { highlight.id?.let { id -> onEvent(NovelReaderToolEvent.HighlightOpened(id)) } },
-                        onEdit = { highlight.id?.let { id -> onEvent(NovelReaderToolEvent.HighlightTapped(id)) } },
-                    )
-                }
+            ChapterHighlights(tools = tools, onEvent = onEvent)
+        }
+    }
+}
+
+// J2K's order: the book's chapters, each name once over its highlights.
+@Composable
+private fun ChapterHighlights(
+    tools: NovelTextToolsState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+    val names = tools.contents.associate { entry -> entry.chapterPath to entry.title }
+    // A chapter the contents don't name yet goes last.
+    val order = tools.contents.withIndex().associate { (index, entry) -> entry.chapterPath to index }
+    val chapters =
+        tools.highlights
+            .groupBy { highlight -> highlight.chapterPath }
+            .toList()
+            .sortedBy { (path, _) -> order[path] ?: Int.MAX_VALUE }
+
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = spacing.large),
+    ) {
+        chapters.forEach { (path, highlights) ->
+            item(key = path, contentType = "chapter") {
+                Text(
+                    text = names[path] ?: path,
+                    modifier =
+                        Modifier
+                            .padding(start = spacing.large, top = spacing.medium, end = spacing.large)
+                            .semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            items(items = highlights, key = { highlight -> highlight.id ?: "$path:${highlight.start}" }) { highlight ->
+                HighlightRow(
+                    highlight = highlight,
+                    onOpen = { highlight.id?.let { id -> onEvent(NovelReaderToolEvent.HighlightOpened(id)) } },
+                    onEdit = { highlight.id?.let { id -> onEvent(NovelReaderToolEvent.HighlightTapped(id)) } },
+                )
             }
         }
     }
@@ -113,7 +151,6 @@ internal fun NovelHighlightsPanel(
 @Composable
 private fun HighlightRow(
     highlight: HighlightRecord,
-    chapterName: String,
     onOpen: () -> Unit,
     onEdit: () -> Unit,
 ) {
@@ -125,38 +162,42 @@ private fun HighlightRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = ROW_MIN_HEIGHT)
+                .height(IntrinsicSize.Min)
                 .clickable(onClick = onOpen)
-                .padding(horizontal = spacing.large, vertical = spacing.medium),
+                .padding(start = spacing.large, top = spacing.small, end = spacing.small, bottom = spacing.small),
         horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier =
                 Modifier
                     .width(COLOR_BAR_WIDTH)
-                    .heightIn(min = ROW_MIN_HEIGHT - spacing.medium)
                     .fillMaxHeight()
                     .background(Color(NovelHighlightColor.fromIndex(highlight.color).argb), MaterialTheme.shapes.small),
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.extraSmall)) {
             Text(
-                text = chapterName,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
                 text = highlight.text,
-                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = PASSAGE_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
-            TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+
+            if (!note.isNullOrBlank()) {
                 Text(
-                    text = note ?: stringResource(R.string.novel_reader_add_note),
+                    text = note,
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = PASSAGE_LINES,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = NOTE_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+
+        TachiIconButton(
+            icon = Icons.Filled.Edit,
+            contentDescription = stringResource(R.string.novel_reader_edit_highlight),
+            onClick = onEdit,
+        )
     }
 }

@@ -140,7 +140,7 @@ private fun CoverCard(
 
 // J2K's long press: copy always, paste for a library work while the clipboard holds a picture.
 @Composable
-private fun CoverMenu(
+internal fun CoverMenu(
     isOpen: Boolean,
     actions: EntryCoverActions,
     onDismiss: () -> Unit,

@@ -124,6 +124,10 @@ private fun NovelReaderUiState.reduceSearch(event: NovelSearchEvent): NovelReade
         NovelReaderToolEvent.SearchPrevious -> {
             withTools { copy(search = search.previous()) }.atSearchMatch()
         }
+
+        is NovelReaderToolEvent.SearchResultPicked -> {
+            withTools { copy(search = search.copy(index = event.index)) }.atSearchMatch()
+        }
     }
 
 private fun NovelReaderUiState.reduceContents(event: NovelContentsEvent): NovelReaderUiState =

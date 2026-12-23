@@ -8,4 +8,10 @@ data class NovelTocEntry(
     val chapterPath: String,
     val title: String,
     val heading: String? = null,
+    /** What J2K's contents row shows of the chapter besides its name. */
+    val scanlator: String? = null,
+    val dateUpload: Long = 0,
+    val isRead: Boolean = false,
+    val isBookmarked: Boolean = false,
+    val bookmarkColor: Int = 0,
 )

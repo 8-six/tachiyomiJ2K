@@ -123,4 +123,10 @@
     <string name="novel_reader_reload">Reload chapter</string>
     <string name="novel_reader_open_entry">Open details</string>
     <string name="novel_reader_more_settings">More reader settings</string>
+    <string name="novel_reader_bookmarked">Bookmarked</string>
+    <string name="novel_reader_search_list">All matches</string>
+    <plurals name="novel_reader_search_results">
+        <item quantity="one">%d match</item>
+        <item quantity="other">%d matches</item>
+    </plurals>
 </resources>

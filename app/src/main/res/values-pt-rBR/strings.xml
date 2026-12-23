@@ -182,4 +182,5 @@
         <item quantity="many">%d atualizações puladas</item>
         <item quantity="other">%d atualizações puladas</item>
     </plurals>
+    <string name="library_update_large_warning">Atualizações grandes podem deixar as fontes mais lentas ou bloquear o aplicativo.</string>
 </resources>

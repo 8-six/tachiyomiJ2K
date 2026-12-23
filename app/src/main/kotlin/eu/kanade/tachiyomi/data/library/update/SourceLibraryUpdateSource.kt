@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
@@ -43,6 +44,9 @@ class SourceLibraryUpdateSource(
     }
 
     override fun isAvailable(sourceId: Long): Boolean = sourceId == LocalSource.ID || registry.get(sourceId) != null
+
+    override fun isMetered(sourceId: Long): Boolean =
+        sourceId != LocalSource.ID && registry.get(sourceId) !is UnmeteredSource
 
     override fun sourceName(sourceId: Long): String? =
         if (sourceId == LocalSource.ID) localSource.name else registry.get(sourceId)?.name

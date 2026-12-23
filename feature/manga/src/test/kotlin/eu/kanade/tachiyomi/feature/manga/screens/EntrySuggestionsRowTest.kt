@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,6 +19,7 @@ import eu.kanade.tachiyomi.feature.manga.components.ENTRY_RELATIONS_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_ALL_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_RETRY_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_TAG
+import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionTarget
@@ -67,6 +72,23 @@ class EntrySuggestionsRowTest {
 
         composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).assertIsDisplayed()
         composeRule.onNodeWithText("Chapter 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failed search takes the room the search took, so the rows under it stay`() {
+        var suggestions by mutableStateOf(EntrySuggestions(status = EntrySuggestions.Status.LOADING))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntrySuggestionsRow(suggestions = suggestions, onClick = {}, onRetry = {})
+            }
+        }
+
+        val loading = composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).getBoundsInRoot()
+
+        suggestions = EntrySuggestions(status = EntrySuggestions.Status.FAILED)
+
+        assertEquals(loading.bottom, composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).getBoundsInRoot().bottom)
     }
 
     @Test

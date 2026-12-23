@@ -27,6 +27,9 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: the font, "Import font" and "Save theme" buttons are as compact as the other chips.
 - Novel reader: theme swatches that looked alike now have their names under them.
 - Manga reader: the "Reading long strip" notice covered the bottom bar; it now sits above it.
+- Details: chapter rows no longer flash the swipe colour while they fade in.
+- Details: "In library" no longer wraps under the other actions on a narrow screen with large text.
+- Details: the chapters no longer jump up when the suggestions search fails.
 - Details: the chapter count and its filter sit right above the chapters again, below the related
   works and suggestions, as in J2K.
 - Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it

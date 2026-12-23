@@ -12,8 +12,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
 - Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
-- Browse: a second removal while "Removed" still showed kept the first message and its time to
-  undo.
+- Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
 - Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Library display options: the rows follow J2K's order, "Always show current category" is off limits
@@ -23,8 +22,6 @@ All notable changes to Tachi are recorded here. The format follows
   slides until it is dragged once, and the first fold of a category tells about the long press.
 - Library: a subcategory's header reads "Parent › Child" and Edit categories indents the tree, as in
   J2K. Deleting a parent moves its subcategories to the top level.
-- Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
-- Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Extensions: an extension still to install has J2K's WebView button for its website, and the
   untrusted dialog offers to uninstall.
 - Extensions: opening the app checks for extension updates when the last check is six hours old, as

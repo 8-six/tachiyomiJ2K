@@ -3550,6 +3550,7 @@ the notified set are wired.
   meant to open the menu removed the tag.
 - **Evidence**: `EditWorkSheetTest`. Not run on a device.
 - **Risk**: removing a tag takes two taps.
+
 ### D-343 The search card is lighter than the background on pure black
 
 - **J2K**: the AMOLED theme paints `colorSurfaceContainer` black, the search card's color, so the

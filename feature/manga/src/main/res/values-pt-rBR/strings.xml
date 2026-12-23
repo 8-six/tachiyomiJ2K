@@ -336,4 +336,14 @@
         <item quantity="many">%d de capas</item>
         <item quantity="other">%d capas</item>
     </plurals>
+    <string name="entry_edit_series_type">Tipo de série</string>
+    <string name="entry_edit_series_type_resets">Mudar isto redefinirá o modo de leitura para esta série</string>
+    <string name="entry_edit_type_manga">Mangá</string>
+    <string name="entry_edit_type_manhwa">Manhwa</string>
+    <string name="entry_edit_type_manhua">Manhua</string>
+    <string name="entry_edit_type_comic">HQ</string>
+    <string name="entry_edit_type_webtoon">Webtoon</string>
+    <string name="entry_edit_tag_first">Mover para o início</string>
+    <string name="entry_edit_tag_earlier">Mover para antes</string>
+    <string name="entry_edit_tag_later">Mover para depois</string>
 </resources>

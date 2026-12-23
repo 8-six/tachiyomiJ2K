@@ -158,6 +158,7 @@ private fun DetailsCard(
             source = state.source.status,
             onSelect = { status -> form.status = status },
         )
+        SeriesTypeField(state = state, form = form)
     }
 
     if (isComparing && lookup != null) {

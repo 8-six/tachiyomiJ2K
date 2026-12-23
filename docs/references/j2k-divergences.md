@@ -117,6 +117,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
+| D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 
 ## core:extension
 
@@ -3556,3 +3557,12 @@ the notified set are wired.
 - **Tachi**: the selector starts at its saved side and no tooltip shows. Both gestures work.
 - **Why**: one-time hints; the gestures matter more than the hint.
 - **Risk**: a new reader may not find the drag or the long press.
+
+### D-371 A tag chip in Edit details is one target; Remove is in its menu
+
+- **J2K**: a tag chip opens a menu with the moves and Remove, and its cross removes the tag at once.
+- **Tachi**: no cross; the chip is one target that opens the same menu.
+- **Why**: in Compose the cross's 48 dp touch area covered the middle of a short chip, so a tap
+  meant to open the menu removed the tag.
+- **Evidence**: `EditWorkSheetTest`. Not run on a device.
+- **Risk**: removing a tag takes two taps.

@@ -15,6 +15,8 @@ data class WorkEditState(
     val current: WorkEditFields,
     val source: WorkEditFields,
     val thumbnailUrl: String? = null,
+    /** The source's name, which with the tags tells the series type. */
+    val sourceName: String? = null,
     val hasCustomCover: Boolean = false,
     val coverRevision: Long = 0L,
     val cover: CoverChange = CoverChange.Keep,

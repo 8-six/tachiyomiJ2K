@@ -134,7 +134,8 @@ class EditWorkSheetTest {
             .performScrollTo()
             .performTextInput("Slice of life")
         composeRule.onNodeWithContentDescription("Add tag").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("Remove Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Remove Art").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
         val expected = source.copy(title = "Ao", genres = listOf("Drama", "Slice of life"))
@@ -208,6 +209,31 @@ class EditWorkSheetTest {
 
         composeRule.waitForIdle()
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverSizeNeeded("cover://1")), events)
+    }
+
+    @Test
+    fun `picking a series type swaps the type tag and warns about the reading mode`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNode(!hasSetTextAction() and hasText("Series type")).performScrollTo().performClick()
+        composeRule.onNodeWithText("Manhwa").performClick()
+        composeRule
+            .onNodeWithText("Changing this will reset the reading mode for this series", useUnmergedTree = true)
+            .assertExists()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Drama", "Art", "Manhwa"), (events.last() as EntryEditEvent.Saved).fields.genres)
+    }
+
+    @Test
+    fun `a tag's menu moves it to the start`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithText("Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Move to start").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Art", "Drama"), (events.single() as EntryEditEvent.Saved).fields.genres)
     }
 
     @Test

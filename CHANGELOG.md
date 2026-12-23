@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Edit details: J2K's series type is back, which swaps the type tag and resets the reading mode, and
+  a tap on a tag moves it earlier, later or to the start.
 - Edit details: the trackers' covers have J2K's "See all" grid again, sort by your cover languages
   and by volume as J2K does, and show the size of covers a tracker doesn't describe.
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at

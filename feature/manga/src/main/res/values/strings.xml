@@ -333,4 +333,14 @@
         <item quantity="one">%d cover</item>
         <item quantity="other">%d covers</item>
     </plurals>
+    <string name="entry_edit_series_type">Series type</string>
+    <string name="entry_edit_series_type_resets">Changing this will reset the reading mode for this series</string>
+    <string name="entry_edit_type_manga">Manga</string>
+    <string name="entry_edit_type_manhwa">Manhwa</string>
+    <string name="entry_edit_type_manhua">Manhua</string>
+    <string name="entry_edit_type_comic">Comic</string>
+    <string name="entry_edit_type_webtoon">Webtoon</string>
+    <string name="entry_edit_tag_first">Move to start</string>
+    <string name="entry_edit_tag_earlier">Move earlier</string>
+    <string name="entry_edit_tag_later">Move later</string>
 </resources>

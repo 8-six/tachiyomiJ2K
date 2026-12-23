@@ -75,7 +75,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
-| D-105 | feature:library      | Header sort saves on categories and the default category follows the library sort            | correctness |
+| D-105 | feature:library      | The header sort sheet has four more sorts                                                    | correctness |
 | D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
 | D-107 | feature:library      | Library drag reorders real categories only; default category keeps its sort                  | feature     |
 | D-108 | feature:recents      | History swipe removes the read date with Undo instead of marking the chapter read            | feature     |
@@ -1941,7 +1941,7 @@ the notified set are wired.
 - **Risk**: users look for those options here until they land; the library settings screen still
   holds the preferences.
 
-### D-105 Header sort saves on categories and the default category follows the library sort
+### D-105 The header sort sheet has four more sorts
 
 - **J2K**: the sort label on a category header opens `Sort by` and saves the choice in the
   category's `mangaSort`. The default category (id 0) saves it in its own `defaultMangaOrder`
@@ -1949,15 +1949,14 @@ the notified set are wired.
   direction, other sorts start ascending, and drag and drop reads `Category` in dynamic groups.
 - **Tachi**: the same label, arrow and sheet, with the four added sorts (author, artist, source,
   random, D-82) at the end. A real category saves on its row, which also clears its manual positions
-  as before; the default category, dynamic groups and `All` change the library sort. The header also
-  has no refresh button yet.
-- **Why**: the default category has no category row to hold a sort, and a second preference only for
-  it would split one setting in two. Refresh needs the library update job, which the new
-  architecture does not have yet.
+  as before; the default category saves in `default_manga_order`, as J2K does, and dynamic groups
+  and `All` change the library sort.
+- **Why**: the added sorts are the owner's (D-82).
 - **Evidence**: `LibrarySortChoiceTest`, `LibrarySortSheetTest` (order, direction, dynamic label,
   two screenshots), `LibrarySectionHeaderTest`, `LibraryContentTest`, and
   `LibraryViewModelLibraryTest` (the saved sort reorders only its section). No device run.
-- **Risk**: users who sorted the default category on its own in J2K see it follow the library sort.
+- **Risk**: the manga and novel libraries share `default_manga_order`, as in J2K; a sort picked in
+  one applies to the other's default category.
 
 ### D-106 Library search shows recent searches and avoids J2K tag-pair hint hang
 

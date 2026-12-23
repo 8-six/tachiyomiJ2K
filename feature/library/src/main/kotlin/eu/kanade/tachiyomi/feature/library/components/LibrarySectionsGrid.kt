@@ -408,13 +408,14 @@ internal fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
 
 private fun headerKey(sectionId: String): String = "h:$sectionId"
 
-// Only real categories keep a manual order; the default one has no category row to hold it.
+// Categories keep a manual order; the dynamic groups do not.
 private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
     buildMap {
         for (section in sections) {
-            val categoryId = (section.key as? LibraryGroupKey.Category)?.category?.id
+            val categoryId =
+                (section.key as? LibraryGroupKey.Category)?.let { key -> key.category?.id ?: UNCATEGORIZED_CATEGORY_ID }
 
-            if (categoryId != null && categoryId != UNCATEGORIZED_CATEGORY_ID && !section.isCollapsed) {
+            if (categoryId != null && !section.isCollapsed) {
                 val sectionId = section.sectionId()
                 val reorderSection =
                     LibraryDragTarget.Section(sectionId = sectionId, categoryId = categoryId, entries = section.entries)

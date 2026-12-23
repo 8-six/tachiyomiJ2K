@@ -49,7 +49,9 @@ internal fun rememberLibraryMoveEvents(
 
             if (event is LibraryEvent.EntryMovedToCategory) {
                 val categories = currentState.currentCategories
-                val name = categories.firstOrNull { tab -> tab.id == event.toCategoryId }?.name.orEmpty()
+                val name =
+                    categories.firstOrNull { tab -> tab.id == event.toCategoryId }?.name
+                        ?: resources.getString(R.string.library_category_default)
 
                 scope.launch {
                     host.currentSnackbarData?.dismiss()

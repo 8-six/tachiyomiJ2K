@@ -8,6 +8,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -18,6 +19,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsCatalog
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.map
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
+@Suppress("LongParameterList", "TooManyFunctions") // The two managers behind one list, and its running installs.
 class AppExtensionsCatalog(
     private val application: Application,
     private val manager: ExtensionManager,
@@ -39,7 +42,10 @@ class AppExtensionsCatalog(
     private val plugins: NovelPluginManager,
     private val reader: RepoReader,
     @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    @ApplicationScope scope: CoroutineScope,
 ) : ExtensionsCatalog {
+    private val running = RunningInstalls(scope)
+
     override val extensions: Flow<List<ExtensionInfo>> =
         combine(
             flow = manager.installed,
@@ -58,7 +64,15 @@ class AppExtensionsCatalog(
             apks + novels
         }.flowOn(ioDispatcher)
 
-    override fun install(id: String): Flow<InstallStep> {
+    override fun install(id: String): Flow<InstallStep> = running.follow(id) { start(id) }
+
+    override fun runningInstalls(): Set<String> = running.ids
+
+    override fun cancelInstall(id: String) {
+        running.cancel(id)
+    }
+
+    private fun start(id: String): Flow<InstallStep> {
         val pluginId = id.removePrefix(PLUGIN_PREFIX)
         val extension =
             manager.available.value

@@ -23,7 +23,16 @@ internal class FakeExtensionsCatalog(
     var stuck: Set<String> = emptySet()
     val cancelled = mutableListOf<String>()
 
+    var running: Set<String> = emptySet()
+    val stopped = mutableListOf<String>()
+
     override val extensions: Flow<List<ExtensionInfo>> = list
+
+    override fun runningInstalls(): Set<String> = running
+
+    override fun cancelInstall(id: String) {
+        stopped += id
+    }
 
     override fun install(id: String): Flow<InstallStep> =
         flow {

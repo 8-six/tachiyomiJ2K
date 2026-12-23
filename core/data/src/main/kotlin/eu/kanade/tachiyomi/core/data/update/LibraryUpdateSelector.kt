@@ -33,6 +33,7 @@ internal object LibraryUpdateSelector {
             picked.mapNotNull { candidate ->
                 reasons[candidate]?.let { reason -> LibraryUpdateSkip(work = candidate.work, reason = reason) }
             }
+
         val skippedWorks = skips.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { skip -> skip.work.title })
 
         return LibraryUpdatePlan(

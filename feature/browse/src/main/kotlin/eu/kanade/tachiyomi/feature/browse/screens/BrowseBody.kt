@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSectionHeader
@@ -34,7 +34,7 @@ internal fun BrowseBody(
 ) {
     when {
         state.isLoading -> {
-            LoadingState(modifier = modifier.fillMaxSize())
+            DelayedLoadingState(modifier = modifier.fillMaxSize())
         }
 
         state.hasError -> {

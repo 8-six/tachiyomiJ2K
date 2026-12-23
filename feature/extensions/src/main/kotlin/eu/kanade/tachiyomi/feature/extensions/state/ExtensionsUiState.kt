@@ -27,6 +27,14 @@ data class ExtensionsUiState(
 ) {
     val isEmpty: Boolean get() = !isLoading && sections.isEmpty()
 
+    /** True while there is nothing to show yet: an empty list is not an empty one before the repositories answer. */
+    val isAwaited: Boolean
+        get() {
+            val isStillEmpty = isEmpty && isRefreshing
+
+            return isLoading || isStillEmpty
+        }
+
     /** True once the list is shown and the repositories were read, which is when the updates are known. */
     val isRead: Boolean get() = !isLoading && !isRefreshing
 

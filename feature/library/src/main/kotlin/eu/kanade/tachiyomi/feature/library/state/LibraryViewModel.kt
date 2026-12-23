@@ -654,11 +654,14 @@ class LibraryViewModel(
 
     private suspend fun readPreferences(kind: MediaKind): PreferenceRead? =
         try {
-            PreferenceRead(
-                snapshot = adapter.read(kind),
-                mangaCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.MANGA),
-                novelCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.NOVEL),
-            )
+            // Off the main thread: the stored sets are parsed here on every reload.
+            withContext(defaultDispatcher) {
+                PreferenceRead(
+                    snapshot = adapter.read(kind),
+                    mangaCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.MANGA),
+                    novelCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.NOVEL),
+                )
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {

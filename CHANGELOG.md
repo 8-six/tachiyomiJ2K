@@ -1040,6 +1040,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: the preferences are no longer parsed on the main thread at each reload.
 - Library: opening it rebuilt the page once for each of 52 preferences; it now loads them once.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.

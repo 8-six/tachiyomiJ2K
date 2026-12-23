@@ -68,11 +68,7 @@ private fun withSections(
     val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
     val mangaTabs = tabs(content.mangaCategories, matched.filter { entry -> entry.kind == MediaKind.MANGA }, current)
     val novelTabs = tabs(content.novelCategories, matched.filter { entry -> entry.kind == MediaKind.NOVEL }, current)
-    val currentTabs =
-        when (current.selectedKind) {
-            MediaKind.MANGA -> mangaTabs
-            MediaKind.NOVEL -> novelTabs
-        }
+    val currentTabs = if (current.selectedKind == MediaKind.MANGA) mangaTabs else novelTabs
 
     val selectedManga = current.selectedMangaCategoryId?.takeIf { id -> mangaTabs.holds(id) }
     val selectedNovel = current.selectedNovelCategoryId?.takeIf { id -> novelTabs.holds(id) }
@@ -83,21 +79,17 @@ private fun withSections(
         }
 
     val matching = matched.filter { entry -> entry.kind == current.selectedKind }
-    // J2K narrows the list to one category only with every category hidden and grouped by category; a search looks
-    // in all of them, folded ones too, when the reader asked for it. The selection otherwise marks the selector.
+    // J2K narrows to one category only with every category hidden and grouped by category; a search looks in all of
+    // them when the reader asked for it.
     val isByCategory = current.isOneCategoryShown()
     val isSearchingAll = isByCategory && current.searchQuery.isNotBlank() && current.display.isSearchAcrossCategories
     val switcher =
-        if (isByCategory && !isSearchingAll) {
-            categorySwitcher(
-                tabs = currentTabs,
-                matching = matching,
-                hasUncategorized = content.hasUncategorized(current),
-                selectedId = selectedCategoryId,
-            )
-        } else {
-            null
-        }
+        categorySwitcher(
+            tabs = currentTabs,
+            matching = matching,
+            hasUncategorized = content.hasUncategorized(current),
+            selectedId = selectedCategoryId,
+        ).takeIf { isByCategory && !isSearchingAll }
 
     val arranged =
         arrangeSections(
@@ -109,9 +101,23 @@ private fun withSections(
         )
     val sections =
         when {
-            isSearchingAll -> arranged.map { section -> section.copy(isCollapsed = false) }
-            switcher != null && arranged.isEmpty() -> listOf(emptyCategorySection(current, currentTabs, switcher))
-            else -> arranged
+            // J2K unfolds everything for a search that looks in every category.
+            isSearchingAll -> {
+                arranged.unfolded()
+            }
+
+            switcher != null -> {
+                shownCategory(
+                    current = current,
+                    tabs = currentTabs,
+                    switcher = switcher,
+                    arranged = arranged,
+                )
+            }
+
+            else -> {
+                arranged
+            }
         }
 
     return current.copy(
@@ -163,6 +169,16 @@ private fun categorySwitcher(
     return LibraryCategorySwitcher(choices = choices, current = current)
 }
 
+private fun List<LibrarySection>.unfolded(): List<LibrarySection> = map { section -> section.copy(isCollapsed = false) }
+
+// A header here picks a category instead of folding it, so the one shown is never left folded, nor without a header.
+private fun shownCategory(
+    current: LibraryUiState,
+    tabs: List<LibraryCategoryTab>,
+    switcher: LibraryCategorySwitcher,
+    arranged: List<LibrarySection>,
+): List<LibrarySection> = arranged.ifEmpty { listOf(emptyCategorySection(current, tabs, switcher)) }.unfolded()
+
 private fun emptyCategorySection(
     current: LibraryUiState,
     tabs: List<LibraryCategoryTab>,
@@ -178,7 +194,6 @@ private fun emptyCategorySection(
         key = LibraryGroupKey.Category(category),
         title = category?.name,
         collapseKey = switcher.currentId.toString(),
-        isCollapsed = switcher.currentId in current.collapsedCategoryIds,
         sorting = category?.sorting(current.sorting) ?: current.sorting,
     )
 }

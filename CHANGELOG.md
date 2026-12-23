@@ -9,6 +9,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
   Recents while downloads wait in the queue.
+- Novel reader: a tap on the title opens the work's details, as in J2K.
+- Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
+  again, and the menu has "Reload chapter".
+- Library: with one category shown, a tap on its header opens the category picker, as in J2K,
+  instead of folding the only category away.
 - Recents opens on the view picked last (`recents_view_type`), as in J2K. A view opened by a
   shortcut is not kept, and back returns from it to the picked one.
 - Notifications: on Android 13 and later the app never asked for the permission, so none showed. It

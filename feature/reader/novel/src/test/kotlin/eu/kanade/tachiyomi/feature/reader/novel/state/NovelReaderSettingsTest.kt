@@ -66,6 +66,17 @@ class NovelReaderSettingsTest {
     }
 
     @Test
+    fun `the text and scroll controls of the sheet are stored`() {
+        val preferences = testPreferences(FakePreferenceStore(), NovelReadingMode.CONTINUOUS)
+
+        NovelReaderSettings(isHyphenated = false, isBionic = true, autoScrollSpeed = 7).write(preferences, seriesKey)
+
+        assertEquals(false, preferences.novelHyphenation().get())
+        assertEquals(true, preferences.novelBionicReading().get())
+        assertEquals(7, preferences.novelAutoScrollSpeed().get())
+    }
+
+    @Test
     fun `the default series mode deletes the series key`() {
         val store = FakePreferenceStore()
         val preferences = testPreferences(store, NovelReadingMode.CHAPTER)

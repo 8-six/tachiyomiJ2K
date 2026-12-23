@@ -298,18 +298,21 @@ private fun RailExpandedItem(
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
+    val press =
+        Modifier.navigationItemPress(
+            isSelected = isSelected,
+            longPressLabel = longPressLabel(destination),
+            onLongPress = { style.onLongPress(destination) },
+            onClick = onClick,
+        )
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .navigationItemPress(
-                    isSelected = isSelected,
-                    longPressLabel = longPressLabel(destination),
-                    onLongPress = { style.onLongPress(destination) },
-                    onClick = onClick,
-                ).testTag(sideNavItemTag(destination))
+                .then(press)
+                .testTag(sideNavItemTag(destination))
                 .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -342,18 +345,21 @@ private fun RailCollapsedItem(
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
+    val press =
+        Modifier.navigationItemPress(
+            isSelected = isSelected,
+            longPressLabel = longPressLabel(destination),
+            onLongPress = { style.onLongPress(destination) },
+            onClick = onClick,
+        )
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .navigationItemPress(
-                    isSelected = isSelected,
-                    longPressLabel = longPressLabel(destination),
-                    onLongPress = { style.onLongPress(destination) },
-                    onClick = onClick,
-                ).testTag(sideNavItemTag(destination))
+                .then(press)
+                .testTag(sideNavItemTag(destination))
                 .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

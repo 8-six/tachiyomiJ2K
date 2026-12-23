@@ -67,6 +67,20 @@ class NovelReaderSettingsExtrasPanelTest {
     }
 
     @Test
+    fun hyphenationBionicReadingAndTheScrollSpeedChange() {
+        show()
+        composeRule.onNodeWithText("Hyphenation").performScrollTo().performClick()
+        composeRule.onNodeWithText("Bionic reading").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Auto-scroll speed").performScrollTo().performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) { setProgress -> check(setProgress(7f)) }
+
+        assertEquals(false, changed[0].isHyphenated)
+        assertEquals(true, changed[1].isBionic)
+        assertEquals(7, changed.last().autoScrollSpeed)
+    }
+
+    @Test
     fun fullscreenAndTheSeriesRotationChange() {
         show()
         composeRule.onNodeWithText("Fullscreen").performScrollTo().performClick()

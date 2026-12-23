@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -81,7 +84,17 @@ internal fun NovelReaderTopBar(
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         TopAppBar(
             title = {
-                Column {
+                // As in J2K, the title opens the work's details.
+                val label = stringResource(R.string.novel_reader_open_entry)
+                val open =
+                    Modifier.clickable(onClickLabel = label, role = Role.Button) {
+                        onEvent(NovelReaderEvent.EntryClicked)
+                    }
+
+                Column(
+                    modifier = open.heightIn(min = TachiTokens.TouchTarget),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Text(
                         text = state.title,
                         style = MaterialTheme.typography.titleMedium,
@@ -341,7 +354,7 @@ private fun ReadingModeShortcut(
     }
 }
 
-// J2K's toolbar menu: bookmark the chapter, go back to its start, open it in WebView.
+// J2K's toolbar menu: bookmark the chapter, go back to its start, reload it, open it in WebView.
 @Composable
 private fun NovelReaderOverflow(
     state: NovelReaderUiState,
@@ -383,6 +396,11 @@ private fun NovelReaderOverflow(
                         onEvent(NovelReaderEvent.MenuToggled)
                     }
                 },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.novel_reader_reload)) },
+                enabled = state.isReady,
+                onClick = { pick { onEvent(NovelReaderEvent.ReloadRequested) } },
             )
             onOpenInWebView?.let { open ->
                 DropdownMenuItem(

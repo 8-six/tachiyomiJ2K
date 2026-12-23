@@ -139,12 +139,7 @@ private fun MainBottomScaffold(
                     MainBottomBar(
                         destination = shownDestination,
                         isNovelTabVisible = state.isNovelTabVisible,
-                        style =
-                            BottomBarStyle(
-                                navLabels = state.navLabels,
-                                isFloating = state.theme.isFloatingNavBar,
-                                badges = state.badges,
-                            ),
+                        style = state.bottomBarStyle(),
                         onDestinationSelect = onDestinationSelect,
                         onLongPress = onTabLongPress,
                     )
@@ -170,6 +165,9 @@ private fun MainBottomScaffold(
         }
     }
 }
+
+private fun MainUiState.bottomBarStyle(): BottomBarStyle =
+    BottomBarStyle(navLabels = navLabels, isFloating = theme.isFloatingNavBar, badges = badges)
 
 private fun MainDestination.isBottomBarDestination(): Boolean =
     when (this) {

@@ -114,6 +114,7 @@ internal fun rememberLibraryGridModel(
         state.selectedKeys,
         state.runningUpdate,
         state.scope,
+        state.categorySwitcher,
     ) {
         LibraryGridModel(
             sections = shown,
@@ -124,6 +125,7 @@ internal fun rememberLibraryGridModel(
             selectedKeys = state.selectedKeys,
             isScoped = state.scope != null,
             runningUpdate = state.runningUpdate,
+            switcher = state.categorySwitcher,
         )
     }
 

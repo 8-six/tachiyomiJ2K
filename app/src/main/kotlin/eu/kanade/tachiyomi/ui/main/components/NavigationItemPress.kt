@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.main.MainDestination
-import eu.kanade.tachiyomi.ui.main.isRecents
 
 /** What a long press on [destination]'s navigation item does in J2K, or null where it does nothing. */
 @Composable

@@ -15,6 +15,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names
+  its series. The series actions moved into the chapter menu, and "Move to top" and "Move to bottom"
+  act inside the source.
 - Recents: the view chips change only the list, which cross-fades; the title, search, chips and
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
@@ -24,6 +27,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Downloads: queued chapters can be dragged into a new order inside their source, and sources past
+  each other; screen readers get "Move up" and "Move down".
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
   the days their last chapters came out, with a list by day.

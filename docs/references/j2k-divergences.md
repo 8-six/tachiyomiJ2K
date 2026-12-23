@@ -92,6 +92,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
+| D-310 | feature:downloads    | The queue groups by source inside its status sections                                        | feature     |
 
 ## core:extension
 
@@ -3211,3 +3212,15 @@ WorkManager, notifications and the notified set are wired.
   Not run on a device.
 - **Risk**: up to four ViewModels follow the database while Recents is open. The heaviest, Upcoming,
   reads only while it shows.
+
+### D-310 The queue groups by source inside its status sections
+
+- **J2K**: `DownloadBottomPresenter.getItems` makes one header per source, with every chapter of the
+  source under it whatever its state. Each row and each header has a drag handle.
+- **Tachi**: the sections Downloading, Queued, Failed and Recently completed stay, and each one has
+  J2K's source headers. Only the queued chapters and sources have a handle; a source has one when
+  there is another to trade places with. Screen readers get "Move up" and "Move down" instead.
+- **Why**: the queue keeps failed and completed chapters (D-50), which have no order to change.
+- **Evidence**: `DownloadsContentTest`, `DownloadQueueOrderTest`, `DownloadsViewModelTest`. Not run
+  on a device.
+- **Risk**: a source shows up once in each section it has chapters in.

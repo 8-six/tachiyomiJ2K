@@ -261,10 +261,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (entry screen does)
 - [x] **Pull-to-refresh updates the library on Recents/All/History** (parcial): Recents and History
       screens have no pull-to-refresh
-- [ ] **Queue grouping: source headers vs status sections** (parcial): Tachi groups by status
-      section and work; J2K source headers are not shown
-- [ ] **Drag reorder in queue** (falta): No drag-and-drop reorder; only move to top/bottom and
-      chapter reorder commands
+- [x] **Queue grouping: source headers vs status sections** (done: source headers inside the status
+      sections, D-310)
+- [x] **Drag reorder in queue** (done: chapters inside their source, and whole sources; not run on a
+      device)
 - [x] **Sort queue by upload date (newest/oldest)** (falta): Upload-date sort (and upload date in
       the queue model) is absent
 - [x] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number

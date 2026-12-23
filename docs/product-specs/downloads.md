@@ -21,6 +21,10 @@ Referência: `feat/novel-support:data/download/*`, `feat/novel-support:ui/downlo
   obra/capítulo, progresso, ações pausar/retomar, cancelar, tentar novamente, remover, mover para
   frente/fim, limpar concluídos; pull-to-refresh não é necessário; estado vazio com orientação;
   swipe para cancelar com tutorial quando a fila está vazia.
+- **Agrupamento e ordem:** dentro de cada seção, um cabeçalho por fonte com a contagem, como no J2K
+  (D-310). Na fila, arrastar a alça muda a ordem dos capítulos dentro da fonte, ou das fontes entre
+  si; leitores de tela têm "Mover para cima" e "Mover para baixo". Mover um capítulo para o topo ou
+  o fim age dentro da fonte dele.
 - **Origem das ações:** botões de download em Detalhes, Biblioteca (seleção em massa), cartão de
   capítulo e leitor; baixar automático de capítulos novos conforme preferências (`download_new`,
   `pref_download_only_over_wifi_key`, `remove_after_read_slots`, `delete_removed_chapters`,

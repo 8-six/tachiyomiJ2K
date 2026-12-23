@@ -15,8 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.downloads.R
@@ -25,35 +26,55 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadSectionKind
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
 
-/** A chapter of the queue: its name, its state or page progress, and its menu. */
+/**
+ * A chapter of the queue as J2K shows it: the [handle] when it can be dragged, the work, the chapter and the menu.
+ * The section names the state; a line of its own adds the page progress or the error.
+ */
 @Composable
 internal fun DownloadChapterRow(
     item: DownloadItem,
     kind: DownloadSectionKind,
     onEvent: (DownloadsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     val actions = DownloadChapterAction.forSection(kind)
+    val status = statusText(item)
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
-                .padding(start = TachiTokens.ListHorizontalMargin, end = TachiTokens.Spacing),
+                .padding(
+                    start = if (handle == null) TachiTokens.ListHorizontalMargin else TachiTokens.Spacing,
+                    end = TachiTokens.Spacing,
+                ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        handle?.invoke()
+
         Column(
-            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(vertical = LocalTachiSpacing.current.extraSmall)
+                    .semantics(mergeDescendants = true) { stateDescription = status },
         ) {
             Text(
-                text = item.chapterTitle,
+                text = item.workTitle,
                 style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = item.chapterTitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            DownloadChapterStatus(item = item)
+            DownloadChapterStatus(item = item, status = status)
         }
 
         DownloadOverflowMenu(
@@ -68,27 +89,23 @@ internal fun DownloadChapterRow(
 @Composable
 private fun DownloadChapterStatus(
     item: DownloadItem,
+    status: String,
     modifier: Modifier = Modifier,
 ) {
-    val isError = item.status == DownloadItemStatus.ERROR
-    val text =
-        when (item.status) {
-            DownloadItemStatus.QUEUED -> stringResource(R.string.downloads_status_queued)
-            DownloadItemStatus.DOWNLOADING -> progressText(item)
-            DownloadItemStatus.ERROR -> item.error ?: stringResource(R.string.downloads_status_failed)
-            DownloadItemStatus.DOWNLOADED -> stringResource(R.string.downloads_status_completed)
-        }
+    val isDownloading = item.status == DownloadItemStatus.DOWNLOADING
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    if (!isDownloading && item.status != DownloadItemStatus.ERROR) return
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TachiTokens.Spacing)) {
         Text(
-            text = text,
+            text = status,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isDownloading) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
 
-        if (item.status == DownloadItemStatus.DOWNLOADING) {
+        if (isDownloading) {
             if (item.totalPages == 0) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             } else {
@@ -97,6 +114,16 @@ private fun DownloadChapterStatus(
         }
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun statusText(item: DownloadItem): String =
+    when (item.status) {
+        DownloadItemStatus.QUEUED -> stringResource(R.string.downloads_status_queued)
+        DownloadItemStatus.DOWNLOADING -> progressText(item)
+        DownloadItemStatus.ERROR -> item.error ?: stringResource(R.string.downloads_status_failed)
+        DownloadItemStatus.DOWNLOADED -> stringResource(R.string.downloads_status_completed)
+    }
 
 @Composable
 @ReadOnlyComposable

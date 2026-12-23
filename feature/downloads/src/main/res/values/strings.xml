@@ -34,8 +34,9 @@
     <string name="downloads_status_completed">Downloaded</string>
     <!-- Content description of a chapter row's menu button; the argument is the chapter name. -->
     <string name="downloads_chapter_actions">Actions for %1$s</string>
-    <!-- Content description of a work header's menu button; the argument is the work title. -->
-    <string name="downloads_work_actions">Actions for %1$s</string>
+    <string name="downloads_drag_handle">Drag to reorder</string>
+    <string name="downloads_move_up">Move up</string>
+    <string name="downloads_move_down">Move down</string>
     <string name="downloads_move_to_top">Move to top</string>
     <string name="downloads_move_to_bottom">Move to bottom</string>
     <string name="downloads_move_series_to_top">Move series to top</string>

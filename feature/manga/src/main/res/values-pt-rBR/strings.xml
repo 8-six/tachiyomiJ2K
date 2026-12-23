@@ -56,7 +56,7 @@
     <string name="entry_download_start_now">Baixar agora</string>
     <string name="entry_download_cancel">Cancelar download</string>
     <string name="entry_download_delete">Apagar download</string>
-    <string name="entry_download_retry">Tentar baixar de novo</string>
+    <string name="entry_download_retry">Tentar baixar novamente</string>
     <string name="entry_downloaded">Baixado</string>
     <string name="entry_download_queued">Na fila</string>
     <string name="entry_download_error">Falha no download</string>
@@ -153,7 +153,7 @@
     </plurals>
     <string name="entry_delete">Apagar</string>
     <string name="entry_suggestions">Sugestões</string>
-    <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente de novo.</string>
+    <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente novamente.</string>
     <string name="entry_suggestions_retry">Tentar novamente</string>
     <string name="entry_suggestions_show_all">Mostrar todas as sugestões</string>
     <string name="entry_suggestions_switch">Mostrar sugestões na página de detalhes</string>
@@ -202,7 +202,7 @@
         <item quantity="many">%d capítulos não estavam baixados e foram pulados</item>
         <item quantity="other">%d capítulos não estavam baixados e foram pulados</item>
     </plurals>
-    <string name="entry_read_again">Ler de novo</string>
+    <string name="entry_read_again">Ler novamente</string>
     <string name="entry_reread_title">Recomeçar?</string>
     <string name="entry_reread_message">Todos os capítulos estão lidos. Marcar todos como não lidos e começar do primeiro?</string>
     <string name="entry_reread_reset">Marcar não lidos</string>
@@ -284,7 +284,7 @@
     <string name="entry_edit_lookup_failed">Não foi possível pesquisar os serviços</string>
     <string name="entry_edit_lookup_unreached">Não foi possível acessar %1$s</string>
     <string name="entry_edit_retry">Tentar novamente</string>
-    <string name="entry_edit_cover_not_loaded">Não foi possível carregar esta capa. Tente de novo ou escolha outra.</string>
+    <string name="entry_edit_cover_not_loaded">Não foi possível carregar esta capa. Tente novamente ou escolha outra.</string>
     <string name="entry_edit_discard_title">Descartar alterações?</string>
     <string name="entry_edit_discard_message">O que você mudou ainda não foi salvo.</string>
     <string name="entry_edit_discard">Descartar</string>

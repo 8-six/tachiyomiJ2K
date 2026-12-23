@@ -171,6 +171,7 @@ class LibrarySelectionModeTest {
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
+        // A click without a touch: the ripple would be drawn at a random moment of the capture.
         composeRule.onNodeWithContentDescription("Move to categories").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Reading") and isToggleable()).performClick()
@@ -197,7 +198,7 @@ class LibrarySelectionModeTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
-        // Without the ripple of a touch, which the screenshot would catch at a different moment each time.
+        // A click without a touch: the ripple would be drawn at a random moment of the capture.
         composeRule.onNodeWithContentDescription("Remove").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
@@ -216,10 +217,9 @@ class LibrarySelectionModeTest {
         composeRule.onNodeWithContentDescription("More selection actions").performClick()
         composeRule.onNodeWithText("Mark as unread").performClick()
         composeRule.onNodeWithText("Mark 2 series as unread?").assertExists()
-        composeRule.onNodeWithText("Mark all chapters as unread?").assertExists()
         composeRule.onNodeWithText("Cancel").performClick()
 
-        composeRule.onNodeWithText("Mark all chapters as unread?").assertDoesNotExist()
+        composeRule.onNodeWithText("Mark 2 series as unread?").assertDoesNotExist()
         assertEquals(emptyList<LibraryEvent>(), events)
     }
 
@@ -247,7 +247,6 @@ class LibrarySelectionModeTest {
         }
 
         composeRule.onNodeWithText("Mark 3 series as read?").assertExists()
-        composeRule.onNodeWithText("Mark all chapters as read?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 

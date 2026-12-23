@@ -129,15 +129,15 @@ Measured on a 4-core, 16 GB cloud machine, with other builds running beside it.
 
 Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkReleaseApkSize`.
 
-| Date       | Commit    | Universal | arm64-v8a | Budget    | Notes                                               |
-| ---------- | --------- | --------- | --------- | --------- | --------------------------------------------------- |
-| 2026-12-23 | work/audit-a| 50773 KiB | 26289 KiB | 65536 KiB | `androidx.window` declared, ADR 0018: same size     |
-| 2026-12-22 | next      | 50110 KiB | 25626 KiB | 65536 KiB | Release, R8, unsigned. `imagedecoder` 18, ADR 0017  |
-| 2026-12-22 | ed96b7dd3 | 24478 KiB | 19562 KiB | 65536 KiB | Published nightly, before `imagedecoder`            |
-| 2026-12-17 | 8f5cee901 | 20104 KiB | 15189 KiB | 65536 KiB | Release, R8, unsigned. Budget raised, reason below  |
-| 2026-12-17 | d4319910e | 17431 KiB | 12516 KiB | 19456 KiB | Release, R8, unsigned. Budget raised, reason below  |
-| 2026-12-14 | next      | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |
-| 2026-12-13 | bootstrap | 2473 KiB  | 2424 KiB  | 3072 KiB  | Release, R8 full mode, resource shrinking, unsigned |
+| Date       | Commit       | Universal | arm64-v8a | Budget    | Notes                                               |
+| ---------- | ------------ | --------- | --------- | --------- | --------------------------------------------------- |
+| 2026-12-23 | work/audit-a | 50773 KiB | 26289 KiB | 65536 KiB | `androidx.window` declared, ADR 0018: same size     |
+| 2026-12-22 | next         | 50110 KiB | 25626 KiB | 65536 KiB | Release, R8, unsigned. `imagedecoder` 18, ADR 0017  |
+| 2026-12-22 | ed96b7dd3    | 24478 KiB | 19562 KiB | 65536 KiB | Published nightly, before `imagedecoder`            |
+| 2026-12-17 | 8f5cee901    | 20104 KiB | 15189 KiB | 65536 KiB | Release, R8, unsigned. Budget raised, reason below  |
+| 2026-12-17 | d4319910e    | 17431 KiB | 12516 KiB | 19456 KiB | Release, R8, unsigned. Budget raised, reason below  |
+| 2026-12-14 | next         | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |
+| 2026-12-13 | bootstrap    | 2473 KiB  | 2424 KiB  | 3072 KiB  | Release, R8 full mode, resource shrinking, unsigned |
 
 Why the budget rose from 3072 KiB to 17408 KiB: extensions load against the app's own classes, so
 the keep rules in `app/proguard-rules.pro` and `source-api/consumer-rules.pro` stop R8 from removing

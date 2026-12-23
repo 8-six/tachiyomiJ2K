@@ -102,15 +102,16 @@ class EntryViewModel(
                 }
             }
 
+            is EntryWorkEvent.CategoryCreated -> {
+                withWork { work -> favorites.create(work = work, name = event.name) }
+            }
+
             EntryWorkEvent.CategoryPickDismissed -> {
                 onEvent(EntryEvent.CategoryPickClosed)
             }
 
             EntryWorkEvent.RemovalUndone -> {
-                withWork {
-                    favorites.undoRemoval()
-                    null
-                }
+                withWork { favorites.undoRemoval() }
             }
 
             is EntryRefreshEvent -> {

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,11 +24,14 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
@@ -36,13 +41,14 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 const val SOURCE_FILTER_SHEET_TAG = "source_filter_sheet"
 const val SOURCE_FILTER_APPLY_TAG = "source_filter_apply"
 const val SOURCE_FILTER_RESET_TAG = "source_filter_reset"
+const val SOURCE_FILTER_SAVED_TAG = "source_filter_saved"
 const val SOURCE_FILTER_SAVE_TAG = "source_filter_save"
 
 private val FooterPadding = 8.dp
 
 /**
- * J2K's SourceFilterSheet: the source's filters, with Reset, Save search and Filter in a footer that stays put.
- * Closing the sheet runs the filters when they changed, as J2K does.
+ * J2K's SourceFilterSheet: the way to the saved searches when there are any, then the source's filters, with Reset,
+ * Save search and Filter in a footer that stays put. Closing the sheet runs the filters when they changed, as J2K does.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +68,12 @@ internal fun SourceFilterSheet(
             ),
     ) {
         LazyColumn(modifier = Modifier.weight(weight = 1f, fill = false)) {
+            if (state.history.saved.isNotEmpty()) {
+                item(key = SOURCE_FILTER_SAVED_TAG) {
+                    SavedSearchesRow(onClick = { onEvent(SourceEvent.SavedSearchesOpened) })
+                }
+            }
+
             itemsIndexed(items = state.draftFilters.orEmpty()) { index, filter ->
                 SourceFilterRow(filter = filter, path = SourceFilterPath(index = index), onEvent = onEvent)
             }
@@ -69,6 +81,23 @@ internal fun SourceFilterSheet(
 
         HorizontalDivider()
         FilterFooter(onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun SavedSearchesRow(onClick: () -> Unit) {
+    TachiListItem(
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).testTag(SOURCE_FILTER_SAVED_TAG),
+        leadingContent = {
+            Icon(
+                painter = painterResource(R.drawable.ic_bookmark_outline_24dp),
+                contentDescription = null,
+                modifier = Modifier.size(TachiTokens.Icon),
+            )
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    ) {
+        Text(text = stringResource(R.string.source_history_saved))
     }
 }
 

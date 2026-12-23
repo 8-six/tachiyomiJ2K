@@ -222,6 +222,20 @@ class BatchMigrationContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun batchOptionsDark() {
+        show(options, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun batchOptionsLargeFont() {
+        show(options)
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun item(
         key: WorkKey,
         title: String,

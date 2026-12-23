@@ -36,11 +36,14 @@ import eu.kanade.tachiyomi.feature.extensions.state.InstalledOrder
 const val EXTENSIONS_UPDATE_ALL_TAG = "extensions_update_all"
 const val EXTENSIONS_SORT_TAG = "extensions_sort"
 
-/** J2K's group header: the update count with Update all, Installed with its sort menu, or the language. */
+/** J2K's group header: the update count with Update all or Cancel, Installed with its sort menu, or the language. */
+@Suppress("LongParameterList") // The group, whether it updates, and the actions of its two controls.
 @Composable
 internal fun ExtensionSectionHeader(
     section: ExtensionSection,
+    isUpdating: Boolean,
     onUpdateAll: () -> Unit,
+    onUpdatesCancel: () -> Unit,
     onOrderPick: (InstalledOrder) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -61,8 +64,16 @@ internal fun ExtensionSectionHeader(
 
         when (section) {
             is ExtensionSection.Updates -> {
-                TextButton(onClick = onUpdateAll, modifier = Modifier.testTag(EXTENSIONS_UPDATE_ALL_TAG)) {
-                    Text(text = stringResource(R.string.extensions_update_all))
+                TextButton(
+                    onClick = if (isUpdating) onUpdatesCancel else onUpdateAll,
+                    modifier = Modifier.testTag(EXTENSIONS_UPDATE_ALL_TAG),
+                ) {
+                    Text(
+                        text =
+                            stringResource(
+                                if (isUpdating) R.string.extensions_cancel else R.string.extensions_update_all,
+                            ),
+                    )
                 }
             }
 

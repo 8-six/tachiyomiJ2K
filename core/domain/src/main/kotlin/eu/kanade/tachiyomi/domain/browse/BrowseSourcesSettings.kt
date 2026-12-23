@@ -10,4 +10,6 @@ data class BrowseSourcesSettings(
     val lastUsedId: Long? = null,
     val grouping: BrowseGrouping = BrowseGrouping.LANGUAGE,
     val query: String = "",
+    /** The sources of the active source category; null when the list is not limited to one. */
+    val categoryIds: Set<Long>? = null,
 )

@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 class LibraryEditingRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
+    workFiles: WorkFiles? = null,
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val categoryEditor = CategoryEditor(queries)
@@ -22,7 +23,7 @@ class LibraryEditingRepository(
     val bulk = LibraryBulkEditing(queries = queries, ioDispatcher = ioDispatcher)
 
     /** The user's edits of a work's metadata and cover over what the source gives. */
-    val custom = WorkCustomEditing(queries = queries, ioDispatcher = ioDispatcher)
+    val custom = WorkCustomEditing(queries = queries, ioDispatcher = ioDispatcher, files = workFiles)
 
     /** Repairs of a work's stored kind, such as a local book saved as a manga. */
     val kinds = WorkKindEditing(queries = queries, ioDispatcher = ioDispatcher)

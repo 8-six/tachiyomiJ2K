@@ -11,6 +11,8 @@ sealed interface ExtensionDetailsEvent {
 
     data object UpdateClicked : ExtensionDetailsEvent
 
+    data object UpdateCancelled : ExtensionDetailsEvent
+
     data object TrustClicked : ExtensionDetailsEvent
 
     data object EnableAllClicked : ExtensionDetailsEvent

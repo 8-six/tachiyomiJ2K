@@ -50,8 +50,9 @@ class ExtensionMigrationSource(
 
     override suspend fun search(request: MigrationOnlineSearchRequest): MigrationOnlineSearchResult {
         val picked = request.sourceIds
+        val excluded = if (request.isOwnSourceSearched) NO_SOURCE else request.excludedSourceId
         val sources =
-            eligibleSources(kind = request.kind, excludedSourceId = request.excludedSourceId).filter { source ->
+            eligibleSources(kind = request.kind, excludedSourceId = excluded).filter { source ->
                 picked == null || source.id in picked
             }
 

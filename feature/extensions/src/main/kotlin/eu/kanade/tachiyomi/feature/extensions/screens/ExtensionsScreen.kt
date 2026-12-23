@@ -257,7 +257,9 @@ private fun ExtensionsList(
             item(key = section.key, contentType = "header") {
                 ExtensionSectionHeader(
                     section = section,
+                    isUpdating = state.isUpdating,
                     onUpdateAll = { onEvent(ExtensionsEvent.UpdateAll) },
+                    onUpdatesCancel = { onEvent(ExtensionsEvent.CancelUpdates) },
                     onOrderPick = { onEvent(ExtensionsEvent.OrderPicked(it)) },
                 )
             }
@@ -272,6 +274,8 @@ private fun ExtensionsList(
                     step = state.steps[extension.id],
                     onInstall = { onEvent(ExtensionsEvent.Install(extension)) },
                     onTrust = { onEvent(ExtensionsEvent.Trust(extension)) },
+                    onCancel = { onEvent(ExtensionsEvent.CancelInstall(extension)) },
+                    isInstallingPrivately = state.isInstallingPrivately,
                     modifier = Modifier.animateItem(),
                     // J2K opens the details of what is on the device; an extension still to install has none.
                     onClick =

@@ -16,7 +16,8 @@ import java.io.File
  * as untrusted, and a private install sends no broadcast at all.
  *
  * The downloaded file is deleted on every exit. The last state is [InstallState.Installed] or [InstallState.Error],
- * except when the collector is cancelled, which stops the install without a final state.
+ * except when the collector is cancelled, which stops the install without a final state. An extension that is already
+ * installed when the cancel arrives is still trusted and loaded.
  */
 class ExtensionInstallCoordinator(
     private val downloader: InstallerDownloader,
@@ -84,8 +85,11 @@ class ExtensionInstallCoordinator(
         val failure = installer.install(file, extension)
 
         return if (failure == null) {
-            trust.isTrusted(extension, isInstalledByApp = true)
-            onInstalled(extension.pkgName)
+            withContext(NonCancellable) {
+                trust.isTrusted(extension, isInstalledByApp = true)
+                onInstalled(extension.pkgName)
+            }
+
             InstallState.Installed
         } else {
             InstallState.Error(failure)

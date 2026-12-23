@@ -22,6 +22,23 @@ internal class WorkCustomEditor(
                 ?.let { row -> mapCustomInfo(queries = queries, workId = row.id, includeCovers = withCover) }
         }
 
+    /** The details of the work as they show, for the files of a local title; null when the work is missing. */
+    fun shownDetails(key: WorkKey): WorkFileDetails? =
+        queries.transactionWithResult {
+            queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()?.let { row ->
+                val custom = mapCustomInfo(queries = queries, workId = row.id, includeCovers = false)
+
+                WorkFileDetails(
+                    title = custom?.title ?: row.title,
+                    author = custom?.author ?: row.author,
+                    artist = custom?.artist ?: row.artist,
+                    description = custom?.description ?: row.description,
+                    genres = custom?.genres ?: queries.genresByWork(row.id).executeAsList(),
+                    status = custom?.status ?: row.status.toInt(),
+                )
+            }
+        }
+
     fun edit(
         key: WorkKey,
         info: WorkCustomInfo,

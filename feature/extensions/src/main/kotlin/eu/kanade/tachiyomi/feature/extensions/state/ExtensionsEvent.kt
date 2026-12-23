@@ -19,7 +19,15 @@ sealed interface ExtensionsEvent {
         val extension: ExtensionInfo,
     ) : ExtensionsEvent
 
+    /** Stops a running install or update; the row goes back to its action. */
+    data class CancelInstall(
+        val extension: ExtensionInfo,
+    ) : ExtensionsEvent
+
     data object UpdateAll : ExtensionsEvent
+
+    /** Stops every running update of the updates group. */
+    data object CancelUpdates : ExtensionsEvent
 
     data class Trust(
         val extension: ExtensionInfo,

@@ -19,14 +19,21 @@ import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchUiState
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 
 const val GLOBAL_SEARCH_PINNED_TAG = "global_search_pinned"
+const val GLOBAL_SEARCH_CATEGORY_TAG = "global_search_category"
+const val GLOBAL_SEARCH_EXTENSION_TAG = "global_search_extension"
 const val GLOBAL_SEARCH_HAS_RESULTS_TAG = "global_search_has_results"
 
 private val ChipSpacing = 8.dp
 private val DividerHeight = 24.dp
 
-/** J2K's filter header: Pinned only and Has results, then Browse's All | Manga | Novel row when it has a choice. */
+/**
+ * J2K's filter header: Pinned only and Has results, the source category, then Browse's All | Manga | Novel row when it
+ * has a choice. A search limited to one extension shows only that extension, whose tap searches every source, and Has
+ * results.
+ */
 @Composable
 internal fun GlobalSearchFilterChips(
     state: GlobalSearchUiState,
@@ -42,18 +49,46 @@ internal fun GlobalSearchFilterChips(
         horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TachiFilterChip(
-            label = stringResource(R.string.global_search_pinned_only),
-            selected = state.isPinnedOnly,
-            onClick = { onEvent(GlobalSearchEvent.PinnedOnlyToggled) },
-            modifier = Modifier.testTag(GLOBAL_SEARCH_PINNED_TAG),
-        )
+        val extensionName = state.extensionName
+
+        when {
+            extensionName != null -> {
+                TachiFilterChip(
+                    label = stringResource(R.string.global_search_only_extension, extensionName),
+                    selected = true,
+                    onClick = { onEvent(GlobalSearchEvent.ExtensionFilterCleared) },
+                    modifier = Modifier.testTag(GLOBAL_SEARCH_EXTENSION_TAG),
+                )
+            }
+
+            // A category asks its own sources, whatever is pinned.
+            state.category.active.isEmpty() -> {
+                TachiFilterChip(
+                    label = stringResource(R.string.global_search_pinned_only),
+                    selected = state.isPinnedOnly,
+                    onClick = { onEvent(GlobalSearchEvent.PinnedOnlyToggled) },
+                    modifier = Modifier.testTag(GLOBAL_SEARCH_PINNED_TAG),
+                )
+            }
+
+            else -> {}
+        }
+
         TachiFilterChip(
             label = stringResource(R.string.global_search_has_results),
             selected = state.isOnlyWithResults,
             onClick = { onEvent(GlobalSearchEvent.OnlyWithResultsToggled) },
             modifier = Modifier.testTag(GLOBAL_SEARCH_HAS_RESULTS_TAG),
         )
+
+        if (extensionName == null) {
+            TachiFilterChip(
+                label = state.category.active.ifEmpty { stringResource(R.string.source_category_title) },
+                selected = state.category.active.isNotEmpty(),
+                onClick = { onEvent(GlobalSearchEvent.Category(SourceCategoryEvent.PickerOpened)) },
+                modifier = Modifier.testTag(GLOBAL_SEARCH_CATEGORY_TAG),
+            )
+        }
 
         if (state.isShowingContentTypeFilter) {
             VerticalDivider(modifier = Modifier.height(DividerHeight).padding(horizontal = 4.dp))

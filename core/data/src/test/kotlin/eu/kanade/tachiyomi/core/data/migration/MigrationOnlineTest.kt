@@ -36,7 +36,7 @@ class MigrationOnlineTest {
     private val existingKey = WorkKey(sourceId = 4L, path = "/existing")
 
     @Test
-    fun `online candidates rank matches and drop existing keys and other kinds`() =
+    fun `online candidates list every result of the kind with the best title first`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
             val first = onlineCandidate(key = onlineKey, sourceName = "Source Two")
@@ -65,11 +65,11 @@ class MigrationOnlineTest {
                 assertEquals("Obra", candidates.sourceTitle)
                 assertEquals(MediaKind.MANGA, candidates.sourceKind)
                 assertEquals(
-                    listOf(onlineKey, second.key),
+                    listOf(onlineKey, second.key, existingKey, unrelated.key),
                     candidates.candidates.map { scored -> scored.candidate.key },
                 )
                 assertEquals(
-                    listOf("Source Two", "Source Three"),
+                    listOf("Source Two", "Source Three", "Existing", "Far"),
                     candidates.candidates.map { scored -> scored.candidate.sourceName },
                 )
                 assertEquals(2, candidates.failedSources)
@@ -77,6 +77,31 @@ class MigrationOnlineTest {
                 assertEquals("Ana", online.lastAuthor)
                 assertEquals(MediaKind.MANGA, online.lastKind)
                 assertEquals(1L, online.lastExcludedSourceId)
+            }
+        }
+
+    @Test
+    fun `the results of the own source come first`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val moved = onlineCandidate(key = WorkKey(1L, "/moved"), sourceName = "Own").copy(title = "Obra nova")
+            val other = onlineCandidate(key = onlineKey, sourceName = "Source Two")
+            val online =
+                FakeOnlineSource(
+                    searchResult = MigrationOnlineSearchResult(candidates = listOf(other, moved), failedSources = 0),
+                )
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+
+                LibraryRepository(database, dispatcher).restore(seedState())
+                val candidates =
+                    checkNotNull(MigrationRepository(database, dispatcher, online).onlineCandidates(sourceKey))
+
+                assertEquals(
+                    listOf(moved.key, onlineKey),
+                    candidates.candidates.map { scored -> scored.candidate.key },
+                )
             }
         }
 

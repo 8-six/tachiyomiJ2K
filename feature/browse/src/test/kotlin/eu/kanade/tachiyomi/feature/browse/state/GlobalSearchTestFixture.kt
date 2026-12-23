@@ -44,12 +44,16 @@ internal class GlobalSearchTestFixture(
 
     fun catalog(source: BrowseSource): GatedSourceCatalog = catalogs.getValue(source.id)
 
-    fun viewModel(query: String): GlobalSearchViewModel =
+    fun viewModel(
+        query: String,
+        extensionFilter: String? = null,
+    ): GlobalSearchViewModel =
         GlobalSearchViewModel(
             initialQuery = query,
             services = services,
             coordinator = GlobalSearchCoordinator(dispatcher),
             clock = BrowseClock { 1_000L },
+            extensionFilter = extensionFilter,
         )
 
     override fun close() {

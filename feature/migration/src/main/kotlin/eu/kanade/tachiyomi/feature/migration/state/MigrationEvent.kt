@@ -30,6 +30,12 @@ sealed interface MigrationEvent {
     /** "Search manually": the typed text replaces the title in the online search. */
     data object QuerySubmitted : Online
 
+    /** The end of J2K's pre-migration step: searches the picked sources and picks the best match. */
+    data object StartClicked : Online
+
+    /** Opens the pre-migration step again, the only way to it once it is skipped. */
+    data object OptionsRequested : MigrationEvent
+
     data class QueryChanged(
         val query: String,
     ) : MigrationEvent

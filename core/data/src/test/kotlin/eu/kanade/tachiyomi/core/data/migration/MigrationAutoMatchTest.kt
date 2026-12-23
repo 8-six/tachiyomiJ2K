@@ -41,9 +41,9 @@ class MigrationAutoMatchTest {
 
                 assertEquals(onThree.key, found.destination.key)
                 assertEquals(2, found.chapterCount)
-                assertEquals(setOf(onThree.key, onTwo.key), found.alternatives.map { it.key }.toSet())
+                assertEquals(listOf(onThree.key), found.alternatives.map { it.key })
                 assertEquals(listOf("/f3"), online.fetched)
-                assertEquals(listOf(3L, 2L), online.requests.single().sourceIds)
+                assertEquals(listOf(3L), online.requests.single().sourceIds)
                 assertEquals(1L, online.requests.single().excludedSourceId)
                 assertEquals(true, onThree.key in stored)
                 assertFalse(onTwo.key in stored)
@@ -92,6 +92,64 @@ class MigrationAutoMatchTest {
         }
 
     @Test
+    fun `the only result of a source is taken whatever its title`() =
+        runTest {
+            val translated = candidate(sourceId = 2L, path = "/sousou", title = "Beyond Journey's End")
+            val online =
+                ScriptedOnlineSource(
+                    results = mapOf("Frieren" to listOf(translated)),
+                    destinations = mapOf("/sousou" to destination("sousou", chapters = 1)),
+                )
+
+            withRepository(testScheduler, online) { repository, _ ->
+                val match = repository.autoMatch(frieren, MigrationSearchOptions())
+
+                assertEquals(
+                    translated.key,
+                    assertInstanceOf(MigrationAutoMatch.Found::class.java, match).destination.key,
+                )
+            }
+        }
+
+    @Test
+    fun `the own source is asked only when it is the only one picked`() =
+        runTest {
+            val moved = candidate(sourceId = 1L, path = "/moved", title = "Frieren")
+            val online =
+                ScriptedOnlineSource(
+                    results = mapOf("Frieren" to listOf(moved, onTwo)),
+                    destinations = mapOf("/moved" to destination("moved", 3), "/f2" to destination("f2", 3)),
+                )
+
+            withRepository(testScheduler, online) { repository, _ ->
+                val several = repository.autoMatch(frieren, MigrationSearchOptions(sourceIds = listOf(1L, 2L)))
+                val alone = repository.autoMatch(frieren, MigrationSearchOptions(sourceIds = listOf(1L)))
+
+                assertEquals(onTwo.key, assertInstanceOf(MigrationAutoMatch.Found::class.java, several).destination.key)
+                assertEquals(moved.key, assertInstanceOf(MigrationAutoMatch.Found::class.java, alone).destination.key)
+            }
+        }
+
+    @Test
+    fun `the extra search parameter is added to the title but not compared`() =
+        runTest {
+            val query = "Frieren language:english"
+            val online =
+                ScriptedOnlineSource(
+                    results = mapOf(query to listOf(onTwo, unrelated)),
+                    destinations = mapOf("/f2" to destination("f2", chapters = 2)),
+                )
+
+            withRepository(testScheduler, online) { repository, _ ->
+                val match =
+                    repository.autoMatch(frieren, MigrationSearchOptions(extraSearchParams = " language:english "))
+
+                assertEquals(onTwo.key, assertInstanceOf(MigrationAutoMatch.Found::class.java, match).destination.key)
+                assertEquals(query, online.requests.first().query)
+            }
+        }
+
+    @Test
     fun `a manual query replaces the title`() =
         runTest {
             val manual = candidate(sourceId = 2L, path = "/sousou", title = "Sousou no Frieren")
@@ -112,14 +170,14 @@ class MigrationAutoMatchTest {
     @Test
     fun `nothing found keeps the alternatives and failed sources and an unknown work is missing`() =
         runTest {
-            val online = ScriptedOnlineSource(results = mapOf("Frieren" to listOf(onTwo)), failedSources = 2)
+            val online = ScriptedOnlineSource(results = mapOf("Frieren" to listOf(onTwo)), failedSources = 1)
 
             withRepository(testScheduler, online) { repository, _ ->
                 val match = repository.autoMatch(frieren, MigrationSearchOptions())
                 val notFound = assertInstanceOf(MigrationAutoMatch.NotFound::class.java, match)
 
                 assertEquals(listOf(onTwo.key), notFound.alternatives.map { it.key })
-                assertEquals(2, notFound.failedSources)
+                assertEquals(1, notFound.failedSources)
                 assertEquals(
                     MigrationAutoMatch.Missing,
                     repository.autoMatch(WorkKey(1L, "/unknown"), MigrationSearchOptions()),

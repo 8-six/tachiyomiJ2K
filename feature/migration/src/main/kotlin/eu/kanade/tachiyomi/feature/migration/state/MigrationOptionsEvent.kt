@@ -9,6 +9,14 @@ sealed interface MigrationOptionsEvent {
         val id: Long,
     ) : MigrationOptionsEvent
 
+    data class SourcesMatched(
+        val match: MigrationSourceMatch,
+    ) : MigrationOptionsEvent
+
+    data class ExtraSearchChanged(
+        val text: String,
+    ) : MigrationOptionsEvent
+
     data class MostChaptersSelected(
         val isMostChapters: Boolean,
     ) : MigrationOptionsEvent

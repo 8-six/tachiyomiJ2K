@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.ui.main
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
@@ -35,6 +37,13 @@ class MainActivity : FragmentActivity() {
         graph.settingsUnlockPrompt.attach(this)
 
         // A recreated activity keeps its back stack; only a fresh start follows the intent.
+        if (savedInstanceState == null && isOpenedByExtension(intent)) {
+            // The extension opens the app again with its own search, so this empty start leaves.
+            finish()
+
+            return
+        }
+
         if (savedInstanceState == null) handleIntent(intent)
 
         // Collected for the whole life of the activity so the flag is set before the recents thumbnail is taken.
@@ -70,7 +79,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntent(intent)
+
+        if (!isOpenedByExtension(intent)) handleIntent(intent)
     }
 
     private fun promptUnlock() {
@@ -86,11 +96,31 @@ class MainActivity : FragmentActivity() {
         )
     }
 
+    private fun isOpenedByExtension(intent: Intent): Boolean {
+        val links = (application as App).graph.extensionLinks
+        val link = intent.toDeepLinkIntent().textForExtensions()?.let(links::intentFor)
+
+        return try {
+            link?.let(::startActivity)
+            link != null
+        } catch (error: ActivityNotFoundException) {
+            Log.w(TAG, "The extension that handles the shared link is gone", error)
+            false
+        } catch (error: SecurityException) {
+            Log.w(TAG, "The extension refused the shared link", error)
+            false
+        }
+    }
+
     private fun handleIntent(intent: Intent) {
         val link = intent.toDeepLinkIntent()
         val requests = (application as App).graph.deepLinkRequests
 
         // A series shortcut reads the database for its next chapter; the shell shows the request once it is ready.
         lifecycleScope.launch { requests.resolve(link)?.let(destinationRequests::request) }
+    }
+
+    private companion object {
+        const val TAG = "MainActivity"
     }
 }

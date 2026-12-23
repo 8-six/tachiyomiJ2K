@@ -2,8 +2,11 @@
 
 package eu.kanade.tachiyomi.extension
 
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
@@ -117,6 +120,28 @@ class ExtensionInstallCoordinatorTest {
             run()
 
             assertEquals(listOf(TEST_PACKAGE to true), calls)
+        }
+
+    @Test
+    fun `a cancel right after the install still trusts and loads the extension`() =
+        runTest {
+            val loaded = mutableListOf<String>()
+            val job =
+                launch(start = CoroutineStart.LAZY) {
+                    run()
+                }
+
+            onInstallerRan = { job.cancel() }
+            onInstalled = { pkgName ->
+                yield()
+                loaded += pkgName
+            }
+
+            job.join()
+
+            assertTrue(job.isCancelled)
+            assertEquals(listOf(TEST_PACKAGE), loaded)
+            assertEquals(emptyList<String>(), downloaded())
         }
 
     @Test

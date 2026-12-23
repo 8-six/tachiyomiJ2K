@@ -46,7 +46,8 @@ README, as of December 2026.
 - Robolectric, Compose UI and Roborazzi tests MUST use JUnit 4 (`org.junit.Test`,
   `@RunWith(RobolectricTestRunner::class)`). The vintage engine runs them.
 - A test class MUST NOT mix JUnit 4 and JUnit Jupiter annotations.
-- Robolectric MUST run SDK 36 (`src/test/resources/robolectric.properties`) until Robolectric supports 37.
+- A feature module MUST NOT pin an SDK. It runs on SDK 37 with the shared `config/robolectric`, which
+  keeps screenshots from coming out blank. `:app` and `core` run SDK 36.
 
 ## Structure and names
 

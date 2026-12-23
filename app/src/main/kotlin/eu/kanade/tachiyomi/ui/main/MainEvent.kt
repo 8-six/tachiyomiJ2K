@@ -23,6 +23,10 @@ sealed interface MainEvent {
         val destination: MainDestination,
     ) : Preferences
 
+    data class IncognitoChanged(
+        val isIncognito: Boolean,
+    ) : Preferences
+
     data class BadgesChanged(
         val badges: MainBadges,
     ) : Preferences

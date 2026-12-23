@@ -20,6 +20,7 @@ data class MainUiState(
     val sideNavIconAlignment: Int = 1,
     val isSideNavExpanded: Boolean = true,
     val badges: MainBadges = MainBadges(),
+    val isIncognito: Boolean = false,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val theme: MainThemeState = MainThemeState(),
 ) {
@@ -98,6 +99,10 @@ private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiS
     when (event) {
         is MainEvent.RecentsViewPicked -> {
             copy(recentsView = event.destination)
+        }
+
+        is MainEvent.IncognitoChanged -> {
+            copy(isIncognito = event.isIncognito)
         }
 
         is MainEvent.BadgesChanged -> {

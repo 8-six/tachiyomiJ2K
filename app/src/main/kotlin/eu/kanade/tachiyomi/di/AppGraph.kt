@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
 import eu.kanade.tachiyomi.data.notification.IncognitoNotification
 import eu.kanade.tachiyomi.data.notification.NotificationPermission
 import eu.kanade.tachiyomi.data.shortcut.AppShortcuts
+import eu.kanade.tachiyomi.data.track.EnhancedAutoTracker
 import eu.kanade.tachiyomi.data.updater.AppUpdateCheck
 import eu.kanade.tachiyomi.data.updater.AppUpdateScheduler
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
@@ -126,6 +127,8 @@ interface AppGraph {
     val notificationPermission: NotificationPermission
 
     val incognitoNotification: IncognitoNotification
+
+    val enhancedAutoTracker: EnhancedAutoTracker
 
     val preferences: Preferences
 

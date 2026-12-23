@@ -23,4 +23,5 @@
     <string name="ui_color_invalid">Use the format #RRGGBB</string>
     <string name="ui_color_sample">Sample of the text on the page</string>
     <string name="ui_low_contrast">Low contrast: this text may be hard to read</string>
+    <string name="ui_incognito_on">Incognito mode is on</string>
 </resources>

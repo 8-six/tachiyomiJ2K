@@ -2857,7 +2857,8 @@ the notified set are wired.
 ### D-211 WebView menu and data clearing
 
 - **J2K**: the overflow has Share and open in app; clearing data is app-wide in Advanced.
-- **Tachi**: Copy link instead of Share; clearing is per site from the WebView menu.
+- **Tachi**: Copy link instead of Share; clearing is per site from the WebView menu. Open in app is
+  there as in J2K.
 - **Risk**: no global clear yet (block N4b).
 
 ### D-212 Details button label

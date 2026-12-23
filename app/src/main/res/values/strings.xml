@@ -158,4 +158,5 @@
     <string name="open_download_queue">Open the download queue</string>
     <string name="open_extensions">Open extensions</string>
     <string name="update_library">Update the library</string>
+    <string name="extension_update_all">Update all</string>
 </resources>

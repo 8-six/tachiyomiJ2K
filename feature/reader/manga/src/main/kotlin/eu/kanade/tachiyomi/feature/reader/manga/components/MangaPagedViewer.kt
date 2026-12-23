@@ -107,17 +107,52 @@ internal fun MangaPagedViewer(
             .testTag(MANGA_READER_PAGER_TAG)
 
     CompositionLocalProvider(LocalFoldSides provides fold.sides) {
+        PagerPages(
+            state = state,
+            pagerState = pagerState,
+            pageColorFilter = pageColorFilter,
+            onEvent = onEvent,
+            modifier = modifier.then(pageModifier),
+        )
+    }
+}
+
+// J2K's ViewPager never mirrors: the reading mode alone decides which way the pages turn. Only the words of a
+// transition follow the system's direction.
+@Composable
+private fun PagerPages(
+    state: MangaReaderUiState,
+    pagerState: PagerState,
+    pageColorFilter: ColorFilter?,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val systemDirection = LocalLayoutDirection.current
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (state.readingMode == ReadingMode.VERTICAL) {
-            VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
-                PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+            VerticalPager(state = pagerState, modifier = modifier) { item ->
+                PagerItem(
+                    state = state,
+                    item = item,
+                    pageColorFilter = pageColorFilter,
+                    onEvent = onEvent,
+                    textDirection = systemDirection,
+                )
             }
         } else {
             HorizontalPager(
                 state = pagerState,
-                modifier = modifier.then(pageModifier),
+                modifier = modifier,
                 reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
             ) { item ->
-                PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+                PagerItem(
+                    state = state,
+                    item = item,
+                    pageColorFilter = pageColorFilter,
+                    onEvent = onEvent,
+                    textDirection = systemDirection,
+                )
             }
         }
     }
@@ -133,28 +168,32 @@ private fun PagerItem(
     item: Int,
     pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
+    textDirection: LayoutDirection,
 ) {
     Box(
-        modifier = modifier.fillMaxSize().background(rememberSmartBackground(state = state, item = item)),
+        modifier = Modifier.fillMaxSize().background(rememberSmartBackground(state = state, item = item)),
         contentAlignment = Alignment.Center,
     ) {
         when (item) {
             0 -> {
                 state.previousTransition?.let { transition ->
-                    ChapterTransitionPage(
-                        transition = transition,
-                        onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                        ChapterTransitionPage(
+                            transition = transition,
+                            onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                        )
+                    }
                 }
             }
 
             state.lastItem -> {
                 state.nextTransition?.let { transition ->
-                    ChapterTransitionPage(
-                        transition = transition,
-                        onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                        ChapterTransitionPage(
+                            transition = transition,
+                            onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
+                        )
+                    }
                 }
             }
 
@@ -270,23 +309,20 @@ private fun PageBody(
             // The two pages meet at the spine, J2K's look for a spread; a fold there is the spine.
             val fold = LocalFoldSides.current
 
-            // Left and right are the book's sides, so a right to left system language must not mirror them.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    ReaderPage(
-                        state = state,
-                        page = page.left,
-                        drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
-                        modifier = (fold?.let { Modifier.width(it.first) } ?: Modifier.weight(1f)).fillMaxHeight(),
-                    )
-                    fold?.let { Spacer(modifier = Modifier.width(it.gap)) }
-                    ReaderPage(
-                        state = state,
-                        page = page.right,
-                        drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
+            Row(modifier = Modifier.fillMaxSize()) {
+                ReaderPage(
+                    state = state,
+                    page = page.left,
+                    drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
+                    modifier = (fold?.let { Modifier.width(it.first) } ?: Modifier.weight(1f)).fillMaxHeight(),
+                )
+                fold?.let { Spacer(modifier = Modifier.width(it.gap)) }
+                ReaderPage(
+                    state = state,
+                    page = page.right,
+                    drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
             }
         }
     }

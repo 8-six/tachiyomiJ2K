@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -26,7 +27,6 @@ import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
 import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
@@ -42,20 +42,6 @@ const val SETTINGS_DOH_KEY = "doh_provider"
 const val SETTINGS_USER_AGENT_KEY = "default_user_agent"
 const val SETTINGS_USER_AGENT_FIELD_TAG = "settings_user_agent_field"
 const val SETTINGS_USER_AGENT_SAVE_TAG = "settings_user_agent_save"
-
-// J2K's persisted integers, in its order: off, then core:network's PREF_DOH_* 1..8.
-private val DOH_PROVIDERS =
-    listOf(
-        SETTINGS_DOH_DISABLED to R.string.disabled,
-        1 to R.string.cloudflare,
-        2 to R.string.google,
-        3 to R.string.ad_guard,
-        4 to R.string.quad9,
-        5 to R.string.aliDNS,
-        6 to R.string.dnsPod,
-        7 to R.string.dns_360,
-        8 to R.string.quad_101,
-    )
 
 /**
  * J2K's Network category: the DoH provider and the user agent, each with its restore button when changed.
@@ -89,10 +75,6 @@ internal fun SettingsAdvancedNetworkRows(
             )
         }
 
-    val options = DOH_PROVIDERS.map { (_, label) -> stringResource(label) }
-    // A value J2K never wrote shows as off, which is what the client does with it.
-    val selected = DOH_PROVIDERS.indexOfFirst { (value, _) -> value == state.dohProvider }.coerceAtLeast(0)
-
     SettingsCategory(titleRes = R.string.network)
     SettingsActionRow(
         item = SettingsAdvancedItems.clearCookies,
@@ -101,7 +83,7 @@ internal fun SettingsAdvancedNetworkRows(
     )
     SettingsChoiceRow(
         item = SettingsAdvancedItems.doh,
-        choice = SettingsChoice(options = options, selectedIndex = selected, defaultIndex = 0),
+        choice = state.dohChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsAdvancedEvent.DohProviderChanged(DOH_PROVIDERS[index].first)) },
         marks = marks,
     )

@@ -125,6 +125,7 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         is SettingsEvent.Security -> copy(security = security.reduce(event))
 
         is SettingsEvent.RestoreDefault,
+        is SettingsEvent.NovelFontFile,
         SettingsEvent.ManageNotifications,
         SettingsEvent.CategoriesRequested,
         SettingsEvent.EditCategories,

@@ -27,18 +27,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.feature.reader.novel.components.importedFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontProblem
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImportedFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
-import java.io.File
 
 const val NOVEL_READER_IMPORT_FONT_TAG = "novel_reader_import_font"
 const val NOVEL_READER_REMOVE_FONT_TAG = "novel_reader_remove_font"
@@ -124,8 +123,8 @@ private fun ImportedFontChip(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    // A missing file would make the system loader throw, so its chip shows the name in the default family.
-    val family = remember(font.path) { File(font.path).takeIf(File::isFile)?.let { file -> FontFamily(Font(file)) } }
+    // A missing or broken file shows its name in the default family, so it can still be picked and removed.
+    val family = remember(font.path) { importedFontFamily(font.path) }
 
     FilterChip(
         selected = isSelected,

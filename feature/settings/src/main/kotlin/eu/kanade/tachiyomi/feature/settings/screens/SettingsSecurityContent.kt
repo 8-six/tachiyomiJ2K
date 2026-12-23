@@ -6,8 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
@@ -15,7 +14,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
@@ -94,23 +92,9 @@ private fun AppLockRows(
     )
 
     if (state.security.isAppLockEnabled) {
-        val options =
-            LOCK_AFTER_MINUTES.map { minutes ->
-                when (minutes) {
-                    0 -> stringResource(R.string.always)
-                    -1 -> stringResource(R.string.never)
-                    else -> pluralStringResource(id = R.plurals.after_minutes, count = minutes, minutes)
-                }
-            }
-
         SettingsChoiceRow(
             item = SettingsSecurityItems.lockAfter,
-            choice =
-                SettingsChoice(
-                    options = options,
-                    selectedIndex = LOCK_AFTER_MINUTES.indexOf(state.security.lockAfterMinutes).coerceAtLeast(0),
-                    defaultIndex = 0,
-                ),
+            choice = state.lockAfterChoice(LocalResources.current),
             onSelect = { index -> onEvent(SettingsEvent.LockAfterChanged(LOCK_AFTER_MINUTES[index])) },
             marks = marks,
         )
@@ -127,29 +111,7 @@ private fun SecureScreenRow(
 
     SettingsChoiceRow(
         item = SettingsSecurityItems.secureScreen,
-        choice =
-            SettingsChoice(
-                options =
-                    modes.map { mode ->
-                        when (mode) {
-                            PreferenceValues.SecureScreenMode.ALWAYS -> {
-                                stringResource(R.string.always)
-                            }
-
-                            PreferenceValues.SecureScreenMode.INCOGNITO -> {
-                                stringResource(
-                                    R.string.secure_screen_incognito,
-                                )
-                            }
-
-                            PreferenceValues.SecureScreenMode.NEVER -> {
-                                stringResource(R.string.never)
-                            }
-                        }
-                    },
-                selectedIndex = modes.indexOf(state.security.secureScreen),
-                defaultIndex = modes.indexOf(PreferenceValues.SecureScreenMode.INCOGNITO),
-            ),
+        choice = state.secureScreenChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.SecureScreenChanged(modes[index])) },
         marks = marks,
     )

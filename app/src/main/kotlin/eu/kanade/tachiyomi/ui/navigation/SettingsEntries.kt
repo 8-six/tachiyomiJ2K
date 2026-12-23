@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -13,6 +16,7 @@ import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.duplicates.DuplicatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackerDetailsScreen
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
@@ -32,7 +36,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         SettingsScreen(
             section = route.section,
             viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
-            onSectionSelect = { section, key -> backStack.add(SettingsRoute(section = section, highlightKey = key)) },
+            onSectionSelect = { section, key -> backStack.add(settingsSearchRoute(section = section, key = key)) },
             onImportLegacy = onImportLegacy,
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
@@ -67,6 +71,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             onAdvancedEvent = advancedViewModel::onEvent,
             onClearDatabase = { backStack.add(ClearDatabaseRoute) },
             onDebugInfo = { backStack.add(DebugInfoRoute) },
+            otherSearchEntries = { searchedTracking(graph) },
         )
     }
 
@@ -74,6 +79,14 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
     debugEntries(graph = graph, backStack = backStack, onBack = onBack)
 
     settingsToolEntries(graph = graph, backStack = backStack, onBack = onBack)
+}
+
+@Composable
+private fun searchedTracking(graph: AppGraph): SettingsSearchEntries {
+    val trackers by viewModel { (graph as TrackingGraph).trackersViewModel }.state.collectAsStateWithLifecycle()
+    val resources = LocalResources.current
+
+    return remember(resources, trackers) { trackingSearchEntries(resources = resources, state = trackers) }
 }
 
 // The pages that a settings row opens and that belong to other features.

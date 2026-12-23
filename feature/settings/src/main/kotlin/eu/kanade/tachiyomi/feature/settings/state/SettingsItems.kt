@@ -413,7 +413,7 @@ object SettingsItems {
             SettingsBrowseItems.matchPinnedSources.key,
             SettingsBrowseItems.matchEnabledSources.key,
             SettingsReaderItems.lut.key,
-        ) + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
+        ) + SettingsNovelItems.actionKeys + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
 
     private fun appearance(
         key: String,

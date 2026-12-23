@@ -38,8 +38,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -52,6 +50,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelScrollViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.appPaper
+import eu.kanade.tachiyomi.feature.reader.novel.components.importedFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.components.novelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.paper
 import eu.kanade.tachiyomi.feature.reader.novel.components.textStyle
@@ -65,7 +64,6 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
 import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
-import java.io.File
 import android.view.KeyEvent as AndroidKeyEvent
 
 const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
@@ -185,12 +183,8 @@ private fun rememberNovelTextStyle(
     paper: NovelPaper,
 ): TextStyle {
     val importedPath = state.importedFont?.path
-    // One family per file, so the paged layouts keyed by style keep matching while other settings change. A file
-    // that went missing would make the system loader throw, so the text falls back to the bundled font instead.
-    val importedFamily =
-        remember(importedPath) {
-            importedPath?.let(::File)?.takeIf(File::isFile)?.let { file -> FontFamily(Font(file)) }
-        }
+    // One family per file, so the paged layouts keyed by style keep matching while other settings change.
+    val importedFamily = remember(importedPath) { importedPath?.let(::importedFontFamily) }
 
     return remember(state.settings, paper, importedFamily) {
         state.settings.textStyle(color = paper.text, fontFamily = importedFamily)

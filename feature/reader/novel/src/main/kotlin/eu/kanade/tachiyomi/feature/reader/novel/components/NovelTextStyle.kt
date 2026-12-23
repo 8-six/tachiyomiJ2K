@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextAlign
+import eu.kanade.tachiyomi.feature.reader.novel.state.customTheme
 import eu.kanade.tachiyomi.core.designsystem.R as DesignR
 
 private const val TENTHS = 10f
@@ -54,14 +55,19 @@ internal fun NovelReaderSettings.paper(app: NovelPaper): NovelPaper =
         }
 
         NovelReaderTheme.CUSTOM -> {
-            val background = Color(customBackground)
-
-            NovelPaper(
-                background = background,
-                text = if (customText == 0) NovelPapers.textFor(background) else Color(customText),
-            )
+            customPaper()
         }
     }
+
+/** The custom theme's page, opaque as J2K stores its background, whether or not it is the chosen theme. */
+internal fun NovelReaderSettings.customPaper(): NovelPaper {
+    val background = Color(customTheme.background)
+
+    return NovelPaper(
+        background = background,
+        text = if (customText == 0) NovelPapers.textFor(background) else Color(customText),
+    )
+}
 
 internal fun NovelFont.family(): FontFamily =
     when (this) {

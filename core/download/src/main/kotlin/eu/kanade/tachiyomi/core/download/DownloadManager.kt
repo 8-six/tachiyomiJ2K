@@ -393,6 +393,31 @@ class DownloadManager(
             }
         }
 
+    /**
+     * J2K's "Refresh the download cache": reads the folders of [works] again, for files that were added or deleted
+     * outside the app. Returns how many chapters are there, or null when the download folder cannot be reached, which
+     * leaves the index as it was. Nothing on the disk changes.
+     */
+    suspend fun refreshIndex(works: List<DownloadWork>): Int? =
+        withActionLock {
+            withContext(ioDispatcher) {
+                indexStore.withLockedIndex { index ->
+                    val before = index.snapshot()
+
+                    // A folder nothing was downloaded to yet may not exist; with an index, it is gone or unreadable.
+                    if (before.isNotEmpty() && !storage.isDirectory(layout.root)) {
+                        null
+                    } else {
+                        index.refresh(works = works, storage = storage, layout = layout)
+
+                        if (index.snapshot() != before) saveIndexLocked()
+
+                        works.sumOf(index::getDownloadCount)
+                    }
+                }
+            }
+        }
+
     private suspend fun restoreQueue() {
         var starts = emptyList<Job>()
 

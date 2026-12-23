@@ -17,8 +17,9 @@ import kotlinx.coroutines.launch
 import java.util.logging.Level
 import java.util.logging.Logger
 
+// The preferences and each app service a settings page reads or runs, and the work each one does.
 @Inject
-@Suppress("LongParameterList") // The preferences and each app service a settings page reads or runs.
+@Suppress("LongParameterList", "TooManyFunctions")
 class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
@@ -28,11 +29,13 @@ class SettingsViewModel(
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
     private val downloadUsage: SettingsDownloadUsage = SettingsDownloadUsage { 0L },
     private val lutImporter: SettingsLutImporter = SettingsLutImporter { null },
+    novelFonts: SettingsNovelFonts = SettingsNovelFonts.None,
     private val catalogueSources: SettingsCatalogueSources = SettingsCatalogueSources { emptyList() },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
     private val mutableState = MutableStateFlow(bindings.load())
+    private val novelFontActions = SettingsNovelFontActions(novelFonts, viewModelScope, ::change)
     private var authentication: Job? = null
     private val logger = Logger.getLogger(SettingsViewModel::class.java.name)
 
@@ -63,6 +66,8 @@ class SettingsViewModel(
             loadCategories()
         } else if (applied == SettingsEvent.DownloadUsageRequested) {
             loadDownloadUsage()
+        } else if (applied is SettingsEvent.NovelFontFile) {
+            novelFontActions.run(applied)
         } else if (applied is SettingsEvent.ReaderLutFileChosen) {
             change(applied)
             importLut(applied.uri)
@@ -73,6 +78,7 @@ class SettingsViewModel(
             matchMigrationSources(isPinned = applied == SettingsEvent.MatchPinnedSourcesRequested)
         } else {
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
+            if (applied == SettingsEvent.SearchOpened) loadSearchedValues()
             change(applied)
         }
     }
@@ -117,6 +123,13 @@ class SettingsViewModel(
             }
 
         change(SettingsEvent.MigrationSourcesMatched(sources = sources, previous = previous))
+    }
+
+    // Search shows the values that the other pages load as they open. The size of the downloads is left out: it walks
+    // the whole folder, and the row has a summary without it.
+    private fun loadSearchedValues() {
+        loadCategories()
+        novelFontActions.run(SettingsEvent.NovelFontsRequested)
     }
 
     private fun loadCategories() {
@@ -176,6 +189,11 @@ class SettingsViewModel(
                 isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,
                 appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
                 dateSampleMillis = current.dateSampleMillis,
+                novel =
+                    loaded.novel.copy(
+                        importedFonts = current.novel.importedFonts,
+                        fontStatus = current.novel.fontStatus,
+                    ),
                 reader = loaded.reader.copy(lutStatus = current.reader.lutStatus),
                 browse = loaded.browse.copy(migrationSourcesUndo = current.browse.migrationSourcesUndo),
                 extensionStoreCount = current.extensionStoreCount,

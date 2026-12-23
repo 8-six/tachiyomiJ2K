@@ -72,7 +72,9 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginSessions
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerSources
+import eu.kanade.tachiyomi.feature.tracking.state.TrackersViewModel
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetViewModelFactory
 import eu.kanade.tachiyomi.feature.tracking.state.WorkTracking
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
@@ -84,6 +86,7 @@ import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
 import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -461,11 +464,31 @@ private fun otherMember(
     name: String,
     sources: List<BrowseSource>,
 ): Any? =
-    if (name == "getAppUpdateViewModel") {
-        idleAppUpdateViewModel()
-    } else {
-        browseMember(name = name, sources = sources)
+    when (name) {
+        "getAppUpdateViewModel" -> idleAppUpdateViewModel()
+        "getTrackersViewModel" -> noTrackersViewModel()
+        else -> browseMember(name = name, sources = sources)
     }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun noTrackersViewModel(): TrackersViewModel {
+    val dispatcher = UnconfinedTestDispatcher()
+    val noSources =
+        object : TrackerSources {
+            override fun className(sourceId: Long): String? = null
+
+            override fun installedClassNames(): Set<String> = emptySet()
+        }
+
+    val catalog = TrackerCatalog(services = emptyList(), sources = noSources)
+
+    return TrackersViewModel(
+        preferences = morePreferences(),
+        catalog = catalog,
+        sessions = TrackerLoginSessions(catalog, CoroutineScope(dispatcher), dispatcher),
+        ioDispatcher = dispatcher,
+    )
+}
 
 private fun morePreferences(): Preferences {
     val context = RuntimeEnvironment.getApplication()

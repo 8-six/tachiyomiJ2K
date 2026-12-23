@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSavedTheme
@@ -92,7 +93,7 @@ private fun SavedThemeSwatch(
 ) {
     val background = Color(saved.background)
 
-    Swatch(
+    TachiSwatch(
         color = background,
         label = stringResource(R.string.novel_reader_saved_theme, NovelSavedTheme.hex(saved.background)),
         isSelected = isSelected,

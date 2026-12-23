@@ -10,9 +10,12 @@ private val WHITESPACE = Regex("\\s+")
 
 /**
  * The sections of the main page and every row of [SettingsItems], with the breadcrumb J2K shows under a hit
- * ("General > App shortcuts").
+ * ("General > App shortcuts"). [live] holds what the rows show right now.
  */
-fun settingsSearchIndex(resources: Resources): List<SettingsSearchEntry> {
+fun settingsSearchIndex(
+    resources: Resources,
+    live: SettingsLiveTexts = SettingsLiveTexts(),
+): List<SettingsSearchEntry> {
     val sections = SETTINGS_SECTION_GROUPS.flatten()
     val sectionTitles = sections.associate { entry -> entry.section to resources.getString(entry.titleRes) }
     val sectionEntries =
@@ -33,9 +36,10 @@ fun settingsSearchIndex(resources: Resources): List<SettingsSearchEntry> {
             SettingsSearchEntry(
                 section = item.section,
                 key = item.key,
-                title = resources.getString(item.titleRes),
+                title = live.titles[item.key] ?: resources.getString(item.titleRes),
                 summary = item.summaryRes?.let(resources::getString).orEmpty(),
                 breadcrumb = breadcrumb(resources = resources, sectionTitle = sectionTitle, item = item),
+                value = live.values[item.key].orEmpty(),
             )
         }
 
@@ -59,8 +63,8 @@ private fun breadcrumb(
 }
 
 /**
- * Entries whose title, summary or breadcrumb hold every word of [query], ignoring case and accents, titles first.
- * A blank query finds nothing.
+ * Entries whose title, summary, value or breadcrumb hold every word of [query], ignoring case and accents, titles
+ * first. A blank query finds nothing.
  */
 fun List<SettingsSearchEntry>.search(query: String): List<SettingsSearchEntry> {
     val words = normalize(query).split(WHITESPACE).filter { it.isNotEmpty() }
@@ -70,7 +74,7 @@ fun List<SettingsSearchEntry>.search(query: String): List<SettingsSearchEntry> {
     }
 
     return filter { entry ->
-        val text = normalize("${entry.title} ${entry.summary} ${entry.breadcrumb}")
+        val text = normalize("${entry.title} ${entry.summary} ${entry.value} ${entry.breadcrumb}")
 
         words.all { word -> word in text }
     }.sortedBy { entry ->

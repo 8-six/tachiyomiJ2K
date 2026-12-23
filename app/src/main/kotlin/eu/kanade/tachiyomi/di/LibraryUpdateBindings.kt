@@ -14,6 +14,8 @@ import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
 import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.preferences.MARK_DUPLICATE_CHAPTER_READ_NEW
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.library.update.SourceLibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
@@ -42,8 +44,15 @@ object LibraryUpdateBindings {
     fun provideMergedSource(
         database: TachiDatabase,
         sources: SourceLibraryUpdateSource,
+        preferences: Preferences,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): MergedSource = MergedSource(database = database, sources = sources, ioDispatcher = ioDispatcher)
+    ): MergedSource =
+        MergedSource(
+            database = database,
+            sources = sources,
+            ioDispatcher = ioDispatcher,
+            isDuplicateReadMarked = { preferences.isNewDuplicateReadMarked() },
+        )
 
     @Provides
     @SingleIn(AppScope::class)
@@ -62,8 +71,14 @@ object LibraryUpdateBindings {
     @SingleIn(AppScope::class)
     fun provideLibraryChapterSync(
         database: TachiDatabase,
+        preferences: Preferences,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): LibraryChapterSync = SourceChapterSync(database = database, ioDispatcher = ioDispatcher)
+    ): LibraryChapterSync =
+        SourceChapterSync(
+            database = database,
+            ioDispatcher = ioDispatcher,
+            isDuplicateReadMarked = { preferences.isNewDuplicateReadMarked() },
+        )
 
     @Provides
     @SingleIn(AppScope::class)
@@ -83,3 +98,7 @@ object LibraryUpdateBindings {
             ioDispatcher = ioDispatcher,
         )
 }
+
+// J2K's "After fetching new chapter" choice of "Mark duplicate read chapter as read".
+private fun Preferences.isNewDuplicateReadMarked(): Boolean =
+    MARK_DUPLICATE_CHAPTER_READ_NEW in markDuplicateReadChapterAsRead().get()

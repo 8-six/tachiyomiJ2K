@@ -6,8 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -15,7 +14,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
@@ -27,9 +25,6 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
-
-private val DEFAULTS = SettingsLibraryState()
-private val UPDATE_INTERVALS = listOf(0, 12, 24, 48, 72, 168)
 
 /** What the library holds, how it updates, and what a work's own page shows. */
 @Composable
@@ -107,33 +102,13 @@ private fun ChaptersSection(
     SettingsCategory(titleRes = R.string.chapters)
     SettingsChoiceRow(
         item = SettingsItems.chapterNames,
-        choice =
-            indexChoice(
-                labels =
-                    listOf(
-                        stringResource(R.string.chapter_names_source),
-                        stringResource(R.string.chapter_names_number_and_title),
-                        stringResource(R.string.chapter_names_consistent),
-                    ),
-                selected = library.chapterNameFormat,
-                default = DEFAULTS.chapterNameFormat,
-            ),
+        choice = library.chapterNamesChoice(LocalResources.current),
         onSelect = { onEvent(SettingsEvent.ChapterNameFormatChanged(it)) },
         marks = marks,
     )
     SettingsChoiceRow(
         item = SettingsItems.autoReread,
-        choice =
-            indexChoice(
-                labels =
-                    listOf(
-                        stringResource(R.string.disabled),
-                        stringResource(R.string.always_ask),
-                        stringResource(R.string.reset_automatically),
-                    ),
-                selected = library.autoReread,
-                default = DEFAULTS.autoReread,
-            ),
+        choice = library.autoRereadChoice(LocalResources.current),
         onSelect = { onEvent(SettingsEvent.AutoRereadChanged(it)) },
         marks = marks,
     )
@@ -152,15 +127,15 @@ private fun CategoriesSection(
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    val count = library.categories.size
+    val resources = LocalResources.current
 
     SettingsCategory(titleRes = R.string.categories)
     SettingsActionRow(
         item = SettingsItems.editCategories,
         onClick = { onEvent(SettingsEvent.EditCategories) },
         marks = marks,
-        summary = if (count > 0) pluralStringResource(R.plurals.category_plural, count, count) else null,
-        title = stringResource(if (count > 0) R.string.edit_categories else R.string.add_categories),
+        summary = library.categoryCount(resources),
+        title = library.editCategoriesTitle(resources),
     )
 
     if (library.hasSubcategories) {
@@ -184,20 +159,7 @@ private fun UpdatesSection(
     SettingsCategory(titleRes = R.string.global_updates)
     SettingsChoiceRow(
         item = SettingsItems.updateInterval,
-        choice =
-            SettingsChoice(
-                options =
-                    listOf(
-                        R.string.manual,
-                        R.string.every_12_hours,
-                        R.string.daily,
-                        R.string.every_2_days,
-                        R.string.every_3_days,
-                        R.string.weekly,
-                    ).map { label -> stringResource(label) },
-                selectedIndex = UPDATE_INTERVALS.indexOf(library.updateInterval).coerceAtLeast(0),
-                defaultIndex = UPDATE_INTERVALS.indexOf(DEFAULTS.updateInterval),
-            ),
+        choice = library.updateIntervalChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.UpdateIntervalChanged(UPDATE_INTERVALS[index])) },
         marks = marks,
     )
@@ -253,17 +215,6 @@ private fun DetailsPageSection(
         marks = marks,
     )
 }
-
-// Plain functions, not composables: the label lists would make a composable's parameters unstable.
-private fun indexChoice(
-    labels: List<String>,
-    selected: Int,
-    default: Int,
-) = SettingsChoice(
-    options = labels,
-    selectedIndex = selected.coerceIn(minimumValue = 0, maximumValue = labels.lastIndex),
-    defaultIndex = default,
-)
 
 @Preview
 @Composable

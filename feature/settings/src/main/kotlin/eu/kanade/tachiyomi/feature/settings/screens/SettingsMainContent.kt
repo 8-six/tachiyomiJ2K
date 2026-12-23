@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -64,7 +65,9 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_SECTION_GROUPS
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntry
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.search
@@ -74,8 +77,11 @@ private val SearchPillHeight = 48.dp
 
 /**
  * J2K's main settings page: the sections in groups, and a search over every section and row. A hit opens its
- * section with the row's key, so the section can scroll to the row and flash it.
+ * section with the row's key, so the section can scroll to the row and flash it. [advanced] holds the values of the
+ * Advanced rows, and [otherEntries] reads the rows of the pages this module does not draw,
+ * only while the search is open.
  */
+@Suppress("LongParameterList") // The two states search reads, with the page's usual callbacks.
 @Composable
 fun SettingsMainContent(
     state: SettingsUiState,
@@ -83,6 +89,8 @@ fun SettingsMainContent(
     onSectionSelect: (SettingsSection, String?) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    advanced: SettingsAdvancedUiState = SettingsAdvancedUiState(),
+    otherEntries: @Composable () -> SettingsSearchEntries = { SettingsSearchEntries() },
 ) {
     BackHandler(enabled = state.isSearchOpen) { onEvent(SettingsEvent.SearchClosed) }
 
@@ -97,6 +105,7 @@ fun SettingsMainContent(
         ) { padding ->
             SettingsSearchResults(
                 query = state.searchQuery,
+                index = rememberSearchIndex(state = state, advanced = advanced, otherEntries = otherEntries()),
                 onOpen = { entry -> onSectionSelect(entry.section, entry.key) },
                 modifier = contentModifier(padding),
             )
@@ -171,16 +180,33 @@ private fun SettingsSearchBar(
     )
 }
 
+// The labels of every row are read once per change of the settings, not once per typed letter.
+@Composable
+private fun rememberSearchIndex(
+    state: SettingsUiState,
+    advanced: SettingsAdvancedUiState,
+    otherEntries: SettingsSearchEntries,
+): SettingsSearchEntries {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val resources = LocalResources.current
+    val settings = state.copy(searchQuery = "")
+
+    return remember(context, configuration, resources, settings, advanced, otherEntries) {
+        val live = settingsLiveTexts(context = context, resources = resources, state = settings, advanced = advanced)
+
+        SettingsSearchEntries(settingsSearchIndex(resources = resources, live = live) + otherEntries.entries)
+    }
+}
+
 @Composable
 private fun SettingsSearchResults(
     query: String,
+    index: SettingsSearchEntries,
     onOpen: (SettingsSearchEntry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val configuration = LocalConfiguration.current
-    val resources = LocalResources.current
-    val index = remember(configuration, resources) { settingsSearchIndex(resources) }
-    val results = remember(index, query) { index.search(query) }
+    val results = remember(index, query) { index.entries.search(query) }
 
     if (query.isNotBlank() && results.isEmpty()) {
         Text(
@@ -200,6 +226,10 @@ private fun SettingsSearchResults(
                     Column {
                         if (entry.summary.isNotBlank()) {
                             Text(text = entry.summary)
+                        }
+
+                        if (entry.value.isNotBlank()) {
+                            Text(text = entry.value)
                         }
 
                         Text(

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
 /**
@@ -30,7 +31,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
  * The backup page shows [backup], the manual backup and
  * database export that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with
  * [backupFileName] and [databaseFileName]. [about] should show [SettingsAppUpdateSection], where search finds the
- * update rows.
+ * update rows. [otherSearchEntries] adds the rows of the app's own pages, such as tracking, to the search.
  */
 @Suppress("LongParameterList", "LongMethod") // Section, state, navigation, search hit, app pages; one branch each.
 @Composable
@@ -57,6 +58,7 @@ fun SettingsScreen(
     onAdvancedEvent: (SettingsAdvancedEvent) -> Unit = {},
     onClearDatabase: () -> Unit = {},
     onDebugInfo: () -> Unit = {},
+    otherSearchEntries: @Composable () -> SettingsSearchEntries = { SettingsSearchEntries() },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent =
@@ -77,6 +79,8 @@ fun SettingsScreen(
                 onSectionSelect = onSectionSelect,
                 onBack = onBack,
                 modifier = modifier,
+                advanced = advanced,
+                otherEntries = otherSearchEntries,
             )
         }
 

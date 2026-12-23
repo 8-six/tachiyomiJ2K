@@ -33,6 +33,8 @@ internal fun SettingsAdvancedResultEffects(
                     SettingsAdvancedNotice.LOGS_FAILED -> R.string.failed_to_get_logs
                     SettingsAdvancedNotice.COOKIES_CLEARED -> R.string.cookies_cleared
                     SettingsAdvancedNotice.COVERS_CLEARED -> R.string.cover_cache_cleared
+                    SettingsAdvancedNotice.FINDING_DOWNLOADS -> R.string.finding_downloads
+                    SettingsAdvancedNotice.DOWNLOADS_UNREADABLE -> R.string.downloads_unreadable
                 }
 
             currentOnEvent(SettingsAdvancedEvent.NoticeShown)
@@ -69,8 +71,32 @@ internal fun SettingsAdvancedResultEffects(
         }
     }
 
+    DownloadsFoundEffect(found = state.foundDownloads, snackbars = snackbars, onEvent = onEvent)
     ChapterCacheResultEffect(clearedFiles = state.clearedCacheFiles, snackbars = snackbars, onEvent = onEvent)
     DebugLogShareEffect(sharedLog = state.sharedLog, onEvent = onEvent)
+}
+
+// Says once how many downloads the refresh found, in place of the "Finding downloads" that started it.
+@Composable
+private fun DownloadsFoundEffect(
+    found: Int?,
+    snackbars: SnackbarHostState,
+    onEvent: (SettingsAdvancedEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(found) {
+        found?.let { chapters ->
+            snackbars.currentSnackbarData?.dismiss()
+            currentOnEvent(SettingsAdvancedEvent.DownloadsFoundShown)
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(
+                    resources.getQuantityString(R.plurals.downloads_found, chapters, chapters),
+                )
+            }
+        }
+    }
 }
 
 // Shows J2K's "Cache cleared" count, or its error, once.

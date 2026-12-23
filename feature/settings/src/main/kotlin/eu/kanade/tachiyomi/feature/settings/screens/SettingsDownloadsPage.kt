@@ -4,20 +4,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdates
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdatesRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
-import eu.kanade.tachiyomi.feature.settings.components.SettingsMultiChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMultiChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.titleRes
@@ -67,18 +63,8 @@ private fun AutomaticRemovalSection(
 ) {
     SettingsCategory(titleRes = R.string.automatic_removal)
     ChoiceRow(
-        choice =
-            downloadChoice(
-                choice = SettingsDownloadChoice.DELETE_REMOVED,
-                labels =
-                    listOf(
-                        stringResource(R.string.ask_on_chapters_page),
-                        stringResource(R.string.always_keep),
-                        stringResource(R.string.always_delete),
-                    ),
-                downloads = downloads,
-            ),
         row = SettingsDownloadChoice.DELETE_REMOVED,
+        downloads = downloads,
         onEvent = onEvent,
         marks = marks,
     )
@@ -99,45 +85,23 @@ private fun RemoveSection(
         marks = marks,
     )
     ChoiceRow(
-        choice =
-            downloadChoice(
-                choice = SettingsDownloadChoice.REMOVE_AFTER_READ,
-                labels =
-                    listOf(
-                        R.string.never,
-                        R.string.last_read_chapter,
-                        R.string.second_to_last,
-                        R.string.third_to_last,
-                        R.string.fourth_to_last,
-                        R.string.fifth_to_last,
-                    ).map { label -> stringResource(label) },
-                downloads = downloads,
-            ),
         row = SettingsDownloadChoice.REMOVE_AFTER_READ,
+        downloads = downloads,
         onEvent = onEvent,
         marks = marks,
     )
 
     // J2K lists the excluded categories only while chapters are removed after reading.
     if (downloads.value(SettingsDownloadChoice.REMOVE_AFTER_READ) != NEVER_REMOVE) {
-        val options = categoryOptions(library)
+        val resources = LocalResources.current
 
         SettingsMultiChoiceRow(
             item = SettingsDownloadItems.removeExcludedCategories,
-            choice =
-                SettingsMultiChoice(
-                    options = options.map { (_, name) -> name },
-                    selectedIndices =
-                        options.indices.filterTo(mutableSetOf()) { index ->
-                            options[index].first in downloads.removeExcludedCategories
-                        },
-                    defaultIndices = emptySet(),
-                    noneLabel = stringResource(R.string.none),
-                ),
+            choice = downloads.removeExcludedChoice(resources = resources, library = library),
             onConfirm = { indices ->
-                onEvent(
-                    SettingsEvent.RemoveExcludedCategoriesChanged(indices.mapTo(mutableSetOf()) { options[it].first }),
-                )
+                val ids = library.categoryOptions(resources).map { (id, _) -> id }
+
+                onEvent(SettingsEvent.RemoveExcludedCategoriesChanged(ids.valuesAt(indices)))
             },
             marks = marks,
         )
@@ -169,12 +133,7 @@ private fun DownloadNewSection(
     if (downloads.isOn(SettingsDownloadToggle.DOWNLOAD_NEW)) {
         SettingsCategoryUpdatesRow(
             item = SettingsDownloadItems.downloadNewCategories,
-            updates =
-                SettingsCategoryUpdates(
-                    categories = categoryOptions(library),
-                    included = downloads.downloadNewCategories,
-                    excluded = downloads.downloadNewCategoriesExcluded,
-                ),
+            updates = downloads.newChapterCategories(resources = LocalResources.current, library = library),
             onConfirm = { included, excluded ->
                 onEvent(SettingsEvent.DownloadNewCategoriesChanged(included = included, excluded = excluded))
             },
@@ -189,19 +148,10 @@ private fun DownloadAheadSection(
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    val counts = SettingsDownloadChoice.DOWNLOAD_AHEAD.values.drop(1)
-
     SettingsCategory(titleRes = R.string.download_ahead)
     ChoiceRow(
-        choice =
-            downloadChoice(
-                choice = SettingsDownloadChoice.DOWNLOAD_AHEAD,
-                labels =
-                    listOf(stringResource(R.string.never)) +
-                        counts.map { count -> pluralStringResource(R.plurals.next_unread_chapters, count, count) },
-                downloads = downloads,
-            ),
         row = SettingsDownloadChoice.DOWNLOAD_AHEAD,
+        downloads = downloads,
         onEvent = onEvent,
         marks = marks,
     )
@@ -225,29 +175,17 @@ internal fun DownloadToggleRow(
 
 @Composable
 private fun ChoiceRow(
-    choice: SettingsChoice,
     row: SettingsDownloadChoice,
+    downloads: SettingsDownloadState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
     SettingsChoiceRow(
         item = row.item,
-        choice = choice,
+        choice = downloads.choice(row = row, resources = LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.DownloadChoiceChanged(row, row.values[index])) },
         marks = marks,
     )
 }
-
-// A plain function, not a composable: the label list would make a composable's parameters unstable.
-private fun downloadChoice(
-    choice: SettingsDownloadChoice,
-    labels: List<String>,
-    downloads: SettingsDownloadState,
-) = SettingsChoice(
-    options = labels,
-    // A value J2K never offers falls back to the first entry, as its list summary does.
-    selectedIndex = choice.values.indexOf(downloads.value(choice)).coerceAtLeast(0),
-    defaultIndex = choice.values.indexOf(choice.default),
-)
 
 private const val NEVER_REMOVE = -1

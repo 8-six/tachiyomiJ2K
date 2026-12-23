@@ -3,7 +3,7 @@ id: j2k-parity-inventory
 type: reference
 status: active
 scope: repo
-updated: 2026-12-19
+updated: 2026-12-23
 ---
 
 # Inventário de paridade com o J2K
@@ -893,32 +893,32 @@ Baseline notes:
 
 The tables follow the J2K pages. Tachi groups the same rows in other sections (D-270).
 
-| Item                                                                                                                                    | J2K evidence (file:line)                                             | Tachi evidence (file)                                     | Status  | Missing part                                 |
-| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- | ------- | -------------------------------------------- |
-| Main section rows (General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup, Security, Advanced, About) with summaries | `SettingsMainController.kt:36-110`                                   | `SettingsMainContent.kt`, `SettingsSectionEntry.kt`       | DONE    | —                                            |
-| Settings main Help toolbar action                                                                                                       | `SettingsMainController.kt:123-128`                                  | `SettingsMainContent.kt:103-116` (search/back only)       | MISSING | URL_HELP action                              |
-| Settings search entry, query, clear button, no-results state                                                                            | `search/SettingsSearchController.kt:138-234`                         | `SettingsMainContent.kt:119-158`, `SettingsSearch.kt`     | DONE    | —                                            |
-| Search result breadcrumbs, open section and highlight/flash target row                                                                  | `search/SettingsSearchHelper.kt:84-120`                              | `SettingsSearch.kt:44-60`, `SettingsMainContent.kt:84-90` | DONE    | —                                            |
-| Search covers runtime preference labels/summaries                                                                                       | `search/SettingsSearchHelper.kt:52-66,107-120` (builds live screens) | `SettingsSearch.kt:15-42` (static index)                  | PARTIAL | static titles/summaries only, no live values |
-| Search covers Tracking and Tracker details rows                                                                                         | `search/SettingsSearchHelper.kt:44-45`                               | `SettingsSearch.kt:15-42`, `SettingsItems.kt:289-336`     | MISSING | tracking rows not in index                   |
-| Labeled settings search field                                                                                                           | `SettingsMainController.kt:114-121`                                  | `SettingsMainContent.kt:133-140`                          | PARTIAL | placeholder only, no label (tech-debt #20)   |
-| Rows grouped into cards on all settings screens                                                                                         | `SettingsController.kt:120-127`                                      | `SettingsMainContent.kt`, `screens/Settings*Content.kt`   | MISSING | grouped cards deferred (tech-debt #20/#24)   |
+| Item                                                                                                                                    | J2K evidence (file:line)                                             | Tachi evidence (file)                                     | Status  | Missing part                               |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- | ------- | ------------------------------------------ |
+| Main section rows (General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup, Security, Advanced, About) with summaries | `SettingsMainController.kt:36-110`                                   | `SettingsMainContent.kt`, `SettingsSectionEntry.kt`       | DONE    | —                                          |
+| Settings main Help toolbar action                                                                                                       | `SettingsMainController.kt:123-128`                                  | `SettingsMainContent.kt:103-116` (search/back only)       | MISSING | URL_HELP action                            |
+| Settings search entry, query, clear button, no-results state                                                                            | `search/SettingsSearchController.kt:138-234`                         | `SettingsMainContent.kt:119-158`, `SettingsSearch.kt`     | DONE    | —                                          |
+| Search result breadcrumbs, open section and highlight/flash target row                                                                  | `search/SettingsSearchHelper.kt:84-120`                              | `SettingsSearch.kt:44-60`, `SettingsMainContent.kt:84-90` | DONE    | —                                          |
+| Search covers runtime preference labels/summaries                                                                                       | `search/SettingsSearchHelper.kt:52-66,107-120` (builds live screens) | `SettingsLiveValues.kt`, `SettingsSearch.kt`              | DONE    | D-322                                      |
+| Search covers Tracking and Tracker details rows                                                                                         | `search/SettingsSearchHelper.kt:44-45`                               | `TrackingSearchEntries.kt` (app)                          | DONE    | D-322                                      |
+| Labeled settings search field                                                                                                           | `SettingsMainController.kt:114-121`                                  | `SettingsMainContent.kt:133-140`                          | PARTIAL | placeholder only, no label (tech-debt #20) |
+| Rows grouped into cards on all settings screens                                                                                         | `SettingsController.kt:120-127`                                      | `SettingsMainContent.kt`, `screens/Settings*Content.kt`   | MISSING | grouped cards deferred (tech-debt #20/#24) |
 
 ### General
 
-| Item                                     | J2K evidence (file:line)               | Tachi evidence (file)                                      | Status  | Missing part                            |
-| ---------------------------------------- | -------------------------------------- | ---------------------------------------------------------- | ------- | --------------------------------------- |
-| Starting tab                             | `SettingsGeneralController.kt:36-54`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:11`         | DONE    | —                                       |
-| Back to start                            | `SettingsGeneralController.kt:79-83`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:13-19`      | DONE    | —                                       |
-| Manage notifications                     | `SettingsGeneralController.kt:86-95`   | `SettingsSecurityContent.kt`, `SettingsItems.kt:21`        | DONE    | —                                       |
-| App shortcuts: show recent series        | `SettingsGeneralController.kt:100-104` | `SettingsNavigationRows.kt`, `SettingsItems.kt:23-29`      | DONE    | —                                       |
-| App shortcuts: show recent sources       | `SettingsGeneralController.kt:107-110` | `SettingsNavigationRows.kt`, `SettingsItems.kt:31-36`      | DONE    | —                                       |
-| App shortcuts: series opens new chapters | `SettingsGeneralController.kt:113-117` | `SettingsNavigationRows.kt`, `SettingsItems.kt:38-44`      | PARTIAL | next-chapter shortcut not wired (D-221) |
-| Auto update app (any network/WiFi/never) | `SettingsGeneralController.kt:127-132` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE    | —                                       |
-| Update to nightly                        | `SettingsGeneralController.kt:135-144` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE    | —                                       |
-| Check for beta releases (with warning)   | `SettingsGeneralController.kt:146-160` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE    | —                                       |
-| Date format                              | `SettingsGeneralController.kt:176-189` | `SettingsLanguageRows.kt`, `DateFormatSamples.kt`          | DONE    | —                                       |
-| App language                             | `SettingsGeneralController.kt:191-199` | `SettingsLanguageRows.kt`, `SettingsItems.kt:48`           | DONE    | —                                       |
+| Item                                     | J2K evidence (file:line)               | Tachi evidence (file)                                      | Status | Missing part |
+| ---------------------------------------- | -------------------------------------- | ---------------------------------------------------------- | ------ | ------------ |
+| Starting tab                             | `SettingsGeneralController.kt:36-54`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:11`         | DONE   | —            |
+| Back to start                            | `SettingsGeneralController.kt:79-83`   | `SettingsNavigationRows.kt`, `SettingsItems.kt:13-19`      | DONE   | —            |
+| Manage notifications                     | `SettingsGeneralController.kt:86-95`   | `SettingsSecurityContent.kt`, `SettingsItems.kt:21`        | DONE   | —            |
+| App shortcuts: show recent series        | `SettingsGeneralController.kt:100-104` | `SettingsNavigationRows.kt`, `SettingsItems.kt:23-29`      | DONE   | —            |
+| App shortcuts: show recent sources       | `SettingsGeneralController.kt:107-110` | `SettingsNavigationRows.kt`, `SettingsItems.kt:31-36`      | DONE   | —            |
+| App shortcuts: series opens new chapters | `SettingsGeneralController.kt:113-117` | `DeepLinkRequests.kt`, `ShortcutChapter.kt` (app)          | DONE   | —            |
+| Auto update app (any network/WiFi/never) | `SettingsGeneralController.kt:127-132` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE   | —            |
+| Update to nightly                        | `SettingsGeneralController.kt:135-144` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE   | —            |
+| Check for beta releases (with warning)   | `SettingsGeneralController.kt:146-160` | `SettingsAppUpdateSection.kt`, `SettingsAppUpdateItems.kt` | DONE   | —            |
+| Date format                              | `SettingsGeneralController.kt:176-189` | `SettingsLanguageRows.kt`, `DateFormatSamples.kt`          | DONE   | —            |
+| App language                             | `SettingsGeneralController.kt:191-199` | `SettingsLanguageRows.kt`, `SettingsItems.kt:48`           | DONE   | —            |
 
 ### Appearance
 
@@ -953,7 +953,7 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 | Smart scanlator merge                       | `SettingsLibraryController.kt:69-72`   | `SettingsLibraryContent.kt:116-120`                                  | DONE             | —                                             |
 | Library search suggestions                  | `SettingsLibraryController.kt:76-93`   | `SettingsLibraryContent.kt:122-126`                                  | DONE             | —                                             |
 | Display options row                         | `SettingsLibraryController.kt:94-99`   | `LibraryFilterSheet.kt:125`, `LibraryFilterDrawer.kt:401`            | DIVERGENCE D-244 | moved to library filter/display sheet (D-250) |
-| Mark duplicate read chapters (existing/new) | `SettingsLibraryController.kt:105-115` | `SettingsLibraryRows.kt:71-88`                                       | PARTIAL          | new-chapter option absent (tech-debt #24)     |
+| Mark duplicate read chapters (existing/new) | `SettingsLibraryController.kt:105-115` | `SettingsLibraryChoices.kt`, `ChapterListWriter.kt`                  | DONE             | —                                             |
 | Find duplicates                             | `SettingsLibraryController.kt:117-131` | `SettingsLibraryContent.kt:130-135`                                  | DONE             | —                                             |
 | Edit categories                             | `SettingsLibraryController.kt:138-147` | `SettingsLibraryContent.kt:145-153`                                  | DONE             | —                                             |
 | Include subcategory manga                   | `SettingsLibraryController.kt:152-155` | `SettingsLibraryContent.kt:154-160`                                  | DONE             | —                                             |
@@ -1023,30 +1023,30 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 
 ### Reader — Novel tab
 
-| Item                           | J2K evidence (file:line)              | Tachi evidence (file)                                 | Status  | Missing part |
-| ------------------------------ | ------------------------------------- | ----------------------------------------------------- | ------- | ------------ |
-| Reading mode                   | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE    | —            |
-| Page animation (paged only)    | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE    | —            |
-| Keep screen on                 | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE    | —            |
-| Theme                          | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE    | —            |
-| Custom background color picker | `SettingsReaderController.kt:668-699` | prefs only (`novel_custom_background`)                | MISSING | no row       |
-| Custom text color picker       | `SettingsReaderController.kt:668-699` | prefs only (`novel_custom_text`)                      | MISSING | no row       |
-| Font selection (built-ins)     | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE    | —            |
-| Import font                    | `SettingsReaderController.kt:722-735` | `SettingsNovelReaderPage.kt`                          | MISSING | no row       |
-| Imported font list/delete      | `SettingsReaderController.kt:722-735` | `SettingsNovelReaderPage.kt`                          | MISSING | no UI        |
-| Text size                      | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Line height                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Letter spacing                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Text alignment                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Hyphenation                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Bionic reading                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Paragraph spacing              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Paragraph indent               | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Horizontal margin              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Vertical margin                | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Auto scroll speed              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Volume keys                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
-| Invert volume keys             | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE    | —            |
+| Item                           | J2K evidence (file:line)              | Tachi evidence (file)                                 | Status | Missing part |
+| ------------------------------ | ------------------------------------- | ----------------------------------------------------- | ------ | ------------ |
+| Reading mode                   | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE   | —            |
+| Page animation (paged only)    | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE   | —            |
+| Keep screen on                 | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt:45-214`                   | DONE   | —            |
+| Theme                          | `SettingsReaderController.kt:641-814` | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE   | —            |
+| Custom background color picker | `SettingsReaderController.kt:668-699` | `SettingsNovelColorRows.kt`, `NovelColorDialog.kt`    | DONE   | —            |
+| Custom text color picker       | `SettingsReaderController.kt:668-699` | `SettingsNovelColorRows.kt`, `NovelColorDialog.kt`    | DONE   | —            |
+| Font selection (built-ins)     | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`, `SettingsNovelItems.kt` | DONE   | —            |
+| Import font                    | `SettingsReaderController.kt:722-735` | `SettingsNovelFontRows.kt`                            | DONE   | —            |
+| Imported font list/delete      | `SettingsReaderController.kt:722-735` | `SettingsNovelFontRows.kt`                            | DONE   | —            |
+| Text size                      | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Line height                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Letter spacing                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Text alignment                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Hyphenation                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Bionic reading                 | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Paragraph spacing              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Paragraph indent               | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Horizontal margin              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Vertical margin                | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Auto scroll speed              | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Volume keys                    | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
+| Invert volume keys             | `SettingsReaderController.kt`         | `SettingsNovelReaderPage.kt`                          | DONE   | —            |
 
 ### Downloads
 
@@ -1198,7 +1198,7 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 | Disable battery optimization                                  | `SettingsAdvancedController.kt:110-130` | `SettingsAdvancedBattery.kt`, `SettingsAdvancedItems.kt:17-23`          | DIVERGENCE D-227 | opens system list instead of direct request |
 | Don't kill my app                                             | `SettingsAdvancedController.kt:131-139` | `SettingsAdvancedBattery.kt:156-158`                                    | DONE             | —                                           |
 | Clear chapter cache                                           | `SettingsAdvancedController.kt:144-150` | `SettingsAdvancedItems.kt:33`, `SettingsAdvancedDataRows.kt`            | DONE             | size summary + count snackbar               |
-| Force download cache refresh                                  | `SettingsAdvancedController.kt:152-158` | no row                                                                  | MISSING          | row absent                                  |
+| Force download cache refresh                                  | `SettingsAdvancedController.kt:152-158` | `SettingsStorageSection.kt`, `DownloadManager.kt`                       | DONE             | D-323                                       |
 | Clean up cached covers                                        | `SettingsAdvancedController.kt:161-175` | no row                                                                  | MISSING          | row absent                                  |
 | Clear cached covers not in library                            | `SettingsAdvancedController.kt:177-191` | no row                                                                  | MISSING          | row absent                                  |
 | Clean up downloaded chapters (read/non-favorite multi-choice) | `SettingsAdvancedController.kt:193-221` | no row                                                                  | MISSING          | row + dialog absent                         |
@@ -1287,17 +1287,13 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
    updates, library update and periodic backup; Tachi restores data only. Effort M. Needs
    cross-module contract between backup runner and extension/library/backup job schedulers; no DB
    schema change.
-2. **Settings search misses Tracking/Tracker details rows and live values; search field unlabeled**
-   — Users cannot find tracker rows from settings search; runtime labels (backup path, data values)
-   are not indexed. Effort S-M. Needs feature/tracking to expose searchable rows and a shared
-   search-item contract; no DB schema change.
+2. **Settings search: Tracking/Tracker details rows and live values** — Done (D-322). A tracking hit
+   opens its page without scrolling to the row.
 3. **No grouped cards on any settings screen (13 screens)** — J2K groups every settings screen in
    cards; Tachi shows flat category headers. Effort L. Needs shared design-system grouped-card
    component contract and golden updates (tech-debt #24); no DB schema change.
-4. **Advanced data-management rows and refresh tracking metadata missing** — Force download cache
-   refresh, clean cached covers, clear non-library covers, clean downloaded chapters, clear cookies,
-   refresh tracking metadata absent. Effort M. Needs module contracts for download/cache/cover
-   stores and a `TRACKING` library-refresh target; no new DB schema (existing DB queries).
+4. **Data-management rows and refresh tracking metadata** — Done; the download cache refresh is
+   D-323.
 5. **Tracking sheet lacks refresh on open/after browser, manual sync, Unified tracker sheet,
    per-tracker fields UI** — Stale tracker values until manual edit; per-tracker metadata fields
    have no UI (tech-debt #7, #8). Effort M. Needs tracking sync/refresh contract and core/track
@@ -1310,9 +1306,8 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
 7. **Library webhook rows missing despite prefs** — `webhook_enabled` and private `webhook_url`
    exist but have no UI rows. Effort S. Needs existing general-preferences contract only; no DB
    schema change.
-8. **Novel reader custom background/text pickers and font import missing** — Prefs exist but
-   rows/imported-font list are absent. Effort M. Needs novel reader font/theme settings contract and
-   font file storage; no DB schema change.
+8. **Novel reader custom background/text pickers and font import** — Done, in Settings and in the
+   reader sheet (D-320, D-321).
 9. **Backup notifications lack actions and restore dialogs differ (D-206)** — No share backup, stop
    restore, open error log, hide-content or duration/error summary; MIUI warning missing. Effort
    S-M. Needs app notification receiver + backup job contract; no DB schema change.

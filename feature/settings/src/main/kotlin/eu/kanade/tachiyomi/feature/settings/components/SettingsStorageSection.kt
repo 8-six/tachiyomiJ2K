@@ -44,6 +44,11 @@ internal fun SettingsStorageSection(
         marks = marks,
         summary = storageUsageSummary(downloads.usedBytes),
     )
+    SettingsActionRow(
+        item = SettingsBackupItems.refreshDownloads,
+        onClick = { onAdvancedEvent(SettingsAdvancedEvent.RefreshDownloadsRequested) },
+        marks = marks,
+    )
     SettingsCleanupDownloadRow(onEvent = onAdvancedEvent, marks = marks)
     SettingsActionRow(
         item = SettingsBackupItems.clearChapterCache,

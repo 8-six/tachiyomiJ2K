@@ -5,8 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeColorSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
@@ -14,7 +13,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsExpandableHeader
 import eu.kanade.tachiyomi.feature.settings.components.SettingsExpandableRow
@@ -24,9 +22,7 @@ import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
-import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
-private val DEFAULTS = SettingsUiState()
 private val ADVANCED_KEYS = SettingsItems.advancedAppearance.map { item -> item.key }.toSet()
 
 /** The color and shape rows most people never touch, folded under one header until it is tapped or searched for. */
@@ -84,19 +80,7 @@ private fun ContrastRow(
 
     SettingsChoiceRow(
         item = SettingsItems.contrast,
-        choice =
-            SettingsChoice(
-                options =
-                    contrasts.map { contrast ->
-                        when (contrast) {
-                            ThemeContrast.STANDARD -> stringResource(DesignSystemR.string.contrast_standard)
-                            ThemeContrast.MEDIUM -> stringResource(DesignSystemR.string.contrast_medium)
-                            ThemeContrast.HIGH -> stringResource(DesignSystemR.string.contrast_high)
-                        }
-                    },
-                selectedIndex = contrasts.indexOf(state.contrast),
-                defaultIndex = contrasts.indexOf(DEFAULTS.contrast),
-            ),
+        choice = state.contrastChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.ContrastChanged(contrasts[index])) },
         marks = marks,
     )
@@ -112,13 +96,7 @@ private fun PaletteRow(
 
     SettingsChoiceRow(
         item = SettingsItems.paletteStyle,
-        choice =
-            SettingsChoice(
-                options =
-                    stringArrayResource(R.array.palette_styles).toList(),
-                selectedIndex = styles.indexOf(state.paletteStyle),
-                defaultIndex = styles.indexOf(DEFAULTS.paletteStyle),
-            ),
+        choice = state.paletteChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.PaletteStyleChanged(styles[index])) },
         marks = marks,
     )
@@ -134,12 +112,7 @@ private fun ColorSpecRow(
 
     SettingsChoiceRow(
         item = SettingsItems.colorSpec,
-        choice =
-            SettingsChoice(
-                options = listOf("Spec 2021", "Spec 2025"),
-                selectedIndex = specs.indexOf(state.colorSpec),
-                defaultIndex = specs.indexOf(DEFAULTS.colorSpec),
-            ),
+        choice = state.colorSpecChoice(),
         onSelect = { index -> onEvent(SettingsEvent.ColorSpecChanged(specs[index])) },
         marks = marks,
     )
@@ -155,19 +128,7 @@ private fun CornersRow(
 
     SettingsChoiceRow(
         item = SettingsItems.corners,
-        choice =
-            SettingsChoice(
-                options =
-                    corners.map { corner ->
-                        when (corner) {
-                            ThemeCorners.ROUNDED -> stringResource(DesignSystemR.string.corners_rounded)
-                            ThemeCorners.MORE_ROUNDED -> stringResource(DesignSystemR.string.corners_more_rounded)
-                            ThemeCorners.SQUARE -> stringResource(DesignSystemR.string.corners_square)
-                        }
-                    },
-                selectedIndex = corners.indexOf(state.corners),
-                defaultIndex = corners.indexOf(DEFAULTS.corners),
-            ),
+        choice = state.cornersChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.CornersChanged(corners[index])) },
         marks = marks,
     )
@@ -183,19 +144,7 @@ private fun DensityRow(
 
     SettingsChoiceRow(
         item = SettingsItems.density,
-        choice =
-            SettingsChoice(
-                options =
-                    densities.map { density ->
-                        when (density) {
-                            ThemeDensity.SPACIOUS -> stringResource(DesignSystemR.string.ui_density_spacious)
-                            ThemeDensity.COMFORTABLE -> stringResource(DesignSystemR.string.ui_density_comfortable)
-                            ThemeDensity.COMPACT -> stringResource(DesignSystemR.string.ui_density_compact)
-                        }
-                    },
-                selectedIndex = densities.indexOf(state.density),
-                defaultIndex = densities.indexOf(DEFAULTS.density),
-            ),
+        choice = state.densityChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.DensityChanged(densities[index])) },
         marks = marks,
     )

@@ -24,15 +24,16 @@ import kotlinx.coroutines.withContext
 /**
  * J2K's `MergedSource`: a source with no network of its own. A work of [MERGED_SOURCE_ID] is made of member works of
  * other sources; its chapters are the members' chapters combined by [MergedChapters], and its details follow the info
- * member. [sources] reaches the members' own sources.
+ * member. [sources] reaches the members' own sources. [isDuplicateReadMarked] is read on every refresh.
  */
 class MergedSource(
     database: TachiDatabase,
     private val sources: LibraryUpdateSource,
     private val ioDispatcher: CoroutineDispatcher,
+    isDuplicateReadMarked: () -> Boolean = { false },
 ) {
     private val queries: LibraryQueries = database.libraryQueries
-    private val writer = ChapterListWriter(queries)
+    private val writer = ChapterListWriter(queries, isDuplicateReadMarked)
     private val progress = MergedReadProgress(queries)
 
     /** The combined chapters from what the members have stored; reads no network. */

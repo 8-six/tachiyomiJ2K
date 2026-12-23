@@ -110,6 +110,19 @@ class SettingsStorageSectionTest {
     }
 
     @Test
+    fun `refresh the download cache sends its event and shows what it found once`() {
+        val events = show(SettingsAdvancedUiState(foundDownloads = 12))
+
+        composeRule.onNodeWithText("12 downloaded chapters found").assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.force_download_cache_refresh)).performScrollTo().performClick()
+
+        assertEquals(
+            listOf(SettingsAdvancedEvent.DownloadsFoundShown, SettingsAdvancedEvent.RefreshDownloadsRequested),
+            events,
+        )
+    }
+
+    @Test
     fun `a finished cleanup shows the removed folder count once`() {
         val events = show(SettingsAdvancedUiState(cleanedDownloadFolders = 3))
 

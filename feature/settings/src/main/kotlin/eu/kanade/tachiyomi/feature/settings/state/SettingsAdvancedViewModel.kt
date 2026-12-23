@@ -26,6 +26,7 @@ class SettingsAdvancedViewModel(
     private val crashLogs: CrashLogDumper,
     private val dataCleaner: AdvancedDataCleaner,
     private val downloadedChapters: DownloadedChaptersCleaner,
+    private val downloadIndex: DownloadIndexRefresher,
 ) : ViewModel() {
     private val dohPreference = preferences.dohProvider()
     private val userAgentPreference = preferences.defaultUserAgent()
@@ -70,6 +71,7 @@ class SettingsAdvancedViewModel(
             SettingsAdvancedEvent.ChapterCacheResultShown,
             SettingsAdvancedEvent.LogShared,
             SettingsAdvancedEvent.DownloadCleanupResultShown,
+            SettingsAdvancedEvent.DownloadsFoundShown,
             -> {
                 _state.update { state -> state.consumed(event) }
             }
@@ -111,6 +113,10 @@ class SettingsAdvancedViewModel(
 
             is SettingsAdvancedEvent.LibraryRefreshRequested -> {
                 libraryRefresh.start(event.target)
+            }
+
+            SettingsAdvancedEvent.RefreshDownloadsRequested -> {
+                refreshDownloads()
             }
 
             is SettingsAdvancedEvent.CleanDownloadedChaptersRequested -> {
@@ -176,6 +182,27 @@ class SettingsAdvancedViewModel(
         }
     }
 
+    // A second tap while the folder is read would only read it twice.
+    private fun refreshDownloads() {
+        if (_state.value.isFindingDownloads) return
+
+        _state.update { state ->
+            state.copy(isFindingDownloads = true, notice = SettingsAdvancedNotice.FINDING_DOWNLOADS)
+        }
+
+        viewModelScope.launch {
+            val found = downloadIndex.refresh()
+
+            _state.update { state ->
+                state.copy(
+                    isFindingDownloads = false,
+                    foundDownloads = found,
+                    notice = if (found == null) SettingsAdvancedNotice.DOWNLOADS_UNREADABLE else state.notice,
+                )
+            }
+        }
+    }
+
     private fun cleanDownloadedChapters(
         deleteRead: Boolean,
         deleteNonFavorite: Boolean,
@@ -228,6 +255,8 @@ private fun SettingsAdvancedUiState.consumed(event: SettingsAdvancedEvent): Sett
         copy(clearedCacheFiles = null)
     } else if (event == SettingsAdvancedEvent.DownloadCleanupResultShown) {
         copy(cleanedDownloadFolders = null)
+    } else if (event == SettingsAdvancedEvent.DownloadsFoundShown) {
+        copy(foundDownloads = null)
     } else {
         copy(sharedLog = null)
     }

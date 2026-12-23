@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-
-private const val LIGHT_LUMINANCE = 0.5f
 
 object NovelPapers {
     val Light = NovelPaper(background = Color(0xFFFFFFFF), text = Color(0xFF1F1F1F))
@@ -35,6 +32,7 @@ object NovelPapers {
             Color(0xFFB8D8B0),
         )
 
-    /** The text color that keeps contrast on [background] when the custom theme has no text color. */
-    fun textFor(background: Color): Color = if (background.luminance() > LIGHT_LUMINANCE) Light.text else Dark.text
+    /** The text color that reads best on [background], as J2K picks it when the custom theme has no text color. */
+    fun textFor(background: Color): Color =
+        listOf(Light.text, Dark.text).maxBy { text -> contrastRatio(first = text, second = background) }
 }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -30,7 +31,6 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedResultEff
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackupCreateDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackupFailedDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsExportDatabaseRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsExportMessages
@@ -56,7 +56,6 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isAutomatic
-import eu.kanade.tachiyomi.feature.settings.state.value
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -152,20 +151,7 @@ private fun AutomaticSection(
     SettingsCategory(titleRes = R.string.automatic_backups)
     ChoiceRow(
         row = SettingsBackupChoice.INTERVAL,
-        choice =
-            backupChoice(
-                row = SettingsBackupChoice.INTERVAL,
-                labels =
-                    listOf(
-                        R.string.manual,
-                        R.string.every_6_hours,
-                        R.string.every_12_hours,
-                        R.string.daily,
-                        R.string.every_2_days,
-                        R.string.weekly,
-                    ).map { label -> stringResource(label) },
-                backup = backup,
-            ),
+        backup = backup,
         onEvent = onEvent,
         marks = marks,
     )
@@ -178,19 +164,14 @@ private fun AutomaticSection(
             marks = marks,
             summary =
                 if (backup.isFileLocation) {
-                    "${backup.location}/$AUTOMATIC_FOLDER\n${stringResource(R.string.backup_location_fallback)}"
+                    "${backup.folder}\n${stringResource(R.string.backup_location_fallback)}"
                 } else {
-                    "${backup.location}/$AUTOMATIC_FOLDER"
+                    backup.folder
                 },
         )
         ChoiceRow(
             row = SettingsBackupChoice.SLOTS,
-            choice =
-                backupChoice(
-                    row = SettingsBackupChoice.SLOTS,
-                    labels = SettingsBackupChoice.SLOTS.values.map(Int::toString),
-                    backup = backup,
-                ),
+            backup = backup,
             onEvent = onEvent,
             marks = marks,
         )
@@ -200,29 +181,17 @@ private fun AutomaticSection(
 @Composable
 private fun ChoiceRow(
     row: SettingsBackupChoice,
-    choice: SettingsChoice,
+    backup: SettingsBackupState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
     SettingsChoiceRow(
         item = row.item,
-        choice = choice,
+        choice = backup.choice(row = row, resources = LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.BackupChoiceChanged(row, row.values[index])) },
         marks = marks,
     )
 }
-
-// A plain function, not a composable: the label list would make a composable's parameters unstable.
-private fun backupChoice(
-    row: SettingsBackupChoice,
-    labels: List<String>,
-    backup: SettingsBackupState,
-) = SettingsChoice(
-    options = labels,
-    // A value J2K never offers falls back to the first entry, as its list summary does.
-    selectedIndex = row.values.indexOf(backup.value(row)).coerceAtLeast(0),
-    defaultIndex = row.values.indexOf(row.default),
-)
 
 @Composable
 private fun BackupDialogs(
@@ -331,8 +300,6 @@ private fun Context.keepAccess(uri: Uri) {
         // A provider that grants no lasting access still allows the write that follows the pick.
     }
 }
-
-private const val AUTOMATIC_FOLDER = "automatic"
 
 @Preview
 @Composable

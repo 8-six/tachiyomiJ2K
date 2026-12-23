@@ -8,12 +8,22 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.NOVEL_COLOR_CONFIRM_TAG
+import eu.kanade.tachiyomi.core.ui.components.NOVEL_COLOR_FIELD_TAG
+import eu.kanade.tachiyomi.core.ui.components.NOVEL_LOW_CONTRAST_TAG
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelChoice
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelColor
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFont
+import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFontStatus
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelToggle
@@ -110,6 +120,101 @@ class SettingsNovelReaderContentTest {
         )
     }
 
+    @Test
+    fun `the theme row stores the reader's own values`() {
+        show(highlightKey = SettingsNovelItems.theme.key)
+
+        composeRule.onNodeWithText("App theme").performScrollTo().performClick()
+        composeRule.onNodeWithText("Custom").performScrollTo().performClick()
+
+        // NovelReaderTheme.CUSTOM of the novel reader.
+        assertEquals(SettingsEvent.NovelChoiceChanged(SettingsNovelChoice.THEME, value = 5), events.last())
+    }
+
+    @Test
+    fun `the custom colors show only for the custom theme`() {
+        show(highlightKey = SettingsNovelItems.theme.key)
+
+        composeRule.onAllNodesWithText("Background color").assertCountEquals(0)
+
+        show(highlightKey = SettingsNovelItems.theme.key, novel = custom())
+
+        composeRule.onNodeWithText("Background color").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("#F4ECD8").assertIsDisplayed()
+        composeRule.onNodeWithText("Automatic").assertIsDisplayed()
+        composeRule.onNodeWithTag(NOVEL_LOW_CONTRAST_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a background is typed as a hex code and stored opaque`() {
+        show(highlightKey = SettingsNovelItems.theme.key, novel = custom())
+
+        composeRule.onNodeWithText("Background color").performScrollTo().performClick()
+        composeRule.onNodeWithTag(NOVEL_COLOR_FIELD_TAG).performTextReplacement("102030")
+        composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).performClick()
+
+        assertEquals(
+            SettingsEvent.NovelColorChanged(SettingsNovelColor.BACKGROUND, value = 0xFF102030.toInt()),
+            events.last(),
+        )
+    }
+
+    @Test
+    fun `a text color is warned about when it is hard to read and automatic stores zero`() {
+        show(highlightKey = SettingsNovelItems.theme.key, novel = custom(text = 0xFFF2E6C9.toInt()))
+
+        composeRule.onNodeWithTag(NOVEL_LOW_CONTRAST_TAG, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Text color").performClick()
+        composeRule.onNodeWithText("Automatic").performClick()
+        composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).performClick()
+
+        assertEquals(SettingsEvent.NovelColorChanged(SettingsNovelColor.TEXT, value = 0), events.last())
+    }
+
+    @Test
+    fun `an imported font is offered with the bundled ones`() {
+        show(highlightKey = SettingsNovelItems.font.key, novel = SettingsNovelState(importedFonts = listOf(BOOK)))
+
+        composeRule.onNodeWithText("System").performScrollTo().performClick()
+        composeRule.onAllNodesWithText("Book Face").onLast().performClick()
+
+        assertEquals(SettingsEvent.NovelFontChanged("file:Book_Face.ttf"), events.last())
+    }
+
+    @Test
+    fun `an imported font is deleted from the list after confirming`() {
+        show(highlightKey = SettingsNovelItems.font.key, novel = SettingsNovelState(importedFonts = listOf(BOOK)))
+
+        composeRule.onNodeWithText("Imported fonts").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Delete Book Face").performClick()
+        composeRule.onNodeWithText("Delete Book Face?").assertIsDisplayed()
+        composeRule.onNodeWithText("Delete").performClick()
+
+        assertEquals(SettingsEvent.NovelFontDeleteRequested("Book_Face.ttf"), events.last())
+    }
+
+    @Test
+    fun `the import result shows under its row and the list only with a font`() {
+        show(
+            highlightKey = SettingsNovelItems.font.key,
+            novel = SettingsNovelState(fontStatus = SettingsNovelFontStatus.NOT_A_FONT),
+        )
+
+        composeRule
+            .onNodeWithText("Could not import the font: the file is not a usable font")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithText("Imported fonts").assertCountEquals(0)
+        assertEquals(SettingsEvent.NovelFontsRequested, events.first())
+    }
+
+    private fun custom(text: Int = 0) =
+        SettingsNovelState(
+            choices =
+                SettingsNovelChoice.entries.associateWith { it.default } + (SettingsNovelChoice.THEME to 5),
+            colors = SettingsNovelColor.entries.associateWith { it.default } + (SettingsNovelColor.TEXT to text),
+        )
+
     private fun show(
         highlightKey: String? = null,
         novel: SettingsNovelState = SettingsNovelState(),
@@ -128,5 +233,9 @@ class SettingsNovelReaderContentTest {
                 SettingsReaderContent(state = state, onEvent = events::add, onBack = {}, highlightKey = highlightKey)
             }
         }
+    }
+
+    private companion object {
+        val BOOK = SettingsNovelFont(name = "Book_Face.ttf", label = "Book Face")
     }
 }

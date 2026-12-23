@@ -41,6 +41,12 @@ class BrowseViewModel(
     @param:BrowseDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val _state = MutableStateFlow(BrowseUiState())
+    private val categories =
+        SourceCategoryEditor(
+            preferences = preferences,
+            active = preferences.browseSourceCategory(),
+            sources = sources,
+        )
     private val retries = MutableStateFlow(0)
     private val logger: Logger = Logger.getLogger(BrowseViewModel::class.java.name)
 
@@ -61,6 +67,12 @@ class BrowseViewModel(
                     )
                 }
             }
+        }
+
+        viewModelScope.launch {
+            categories.state
+                .catch { error -> logger.log(Level.WARNING, "Source categories failed to load", error) }
+                .collect { category -> _state.update { state -> state.copy(category = category) } }
         }
     }
 
@@ -94,6 +106,10 @@ class BrowseViewModel(
                 preferences.recordSourceUse(source = event.source, sources = sources, nowMillis = clock.now())
             }
 
+            is BrowseEvent.Category -> {
+                categories.onEvent(event.event)
+            }
+
             BrowseEvent.Retried -> {
                 retries.update { count -> count + 1 }
             }
@@ -109,7 +125,10 @@ class BrowseViewModel(
 
         return combine(
             flow = sources.sources,
-            flow2 = preferences.browseSettings(),
+            flow2 =
+                combine(flow = preferences.browseSettings(), flow2 = categories.activeIds) { settings, ids ->
+                    settings.copy(categoryIds = ids)
+                },
             flow3 = input.distinctUntilChanged(),
             flow4 = icons.icons,
         ) { list, settings, screen, iconUrls ->

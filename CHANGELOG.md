@@ -7,10 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
-- Migration: the automatic search found nothing for a work whose destination had been opened in Browse,
-  credited another author, was listed under another title as the only result, or when the saved sources
-  were no longer installed. It also asked every installed source at once; it now asks the picked ones in
-  order, as J2K does.
+- Migration: the automatic search found nothing for a work whose destination had been opened in
+  Browse, credited another author, was listed under another title as the only result, or when the
+  saved sources were no longer installed. It also asked every installed source at once; it now asks
+  the picked ones in order, as J2K does.
 
 - Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
   `index.pb` is read instead, also for a list that still holds the old address, and extensions get
@@ -29,13 +29,20 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Browse and global search: sources can be grouped into categories, and each list limited to one, as
+  in J2K. Browse's menu and a chip of the global search open the picker, which also edits the
+  categories.
+- Source: the filter sheet starts with a way to the saved searches when there are any.
+- Links: a shared link that an installed extension handles opens in that extension, and a search the
+  extension sends back asks only its sources until the "Only ..." chip is cleared. A search intent
+  that names a source by id runs in that source.
 - Extensions: a running install or update can be cancelled from its row or its details page, and all
-  running updates from the group header. The install button says "Add" while the private installer is
-  on, as J2K does.
-- Migration: one work gets J2K's pre-migration step and picks the best match by itself. The step lists the
-  sources with checkboxes and a menu to select all, none, the enabled or the pinned ones, and takes an
-  extra search parameter. A work can be left out with "Don't migrate", and the source list links to the
-  migration guide.
+  running updates from the group header. The install button says "Add" while the private installer
+  is on, as J2K does.
+- Migration: one work gets J2K's pre-migration step and picks the best match by itself. The step
+  lists the sources with checkboxes and a menu to select all, none, the enabled or the pinned ones,
+  and takes an extra search parameter. A work can be left out with "Don't migrate", and the source
+  list links to the migration guide.
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
   the days their last chapters came out, with a list by day.

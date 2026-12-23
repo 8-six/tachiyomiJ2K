@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogState
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_SAVED_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_PAGE_RETRY_TAG
@@ -200,6 +201,23 @@ class SourceContentTest {
         composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Show as list").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Settings").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the filter sheet leads to the saved searches only when there are any`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(HISTORY.copy(isSearchOpen = false, draftFilters = FILTERS), onEvent = { events += it })
+        composeRule.onNodeWithTag(SOURCE_FILTER_SAVED_TAG).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.SavedSearchesOpened), events)
+    }
+
+    @Test
+    fun `the filter sheet has no saved searches row without one`() {
+        show(LOADED.copy(draftFilters = FILTERS))
+
+        composeRule.onNodeWithTag(SOURCE_FILTER_SAVED_TAG).assertDoesNotExist()
     }
 
     private fun show(

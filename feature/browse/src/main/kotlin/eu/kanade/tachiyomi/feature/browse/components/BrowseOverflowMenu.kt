@@ -22,18 +22,21 @@ import eu.kanade.tachiyomi.feature.browse.R
 
 const val BROWSE_MORE_TAG = "browse_more_action"
 const val BROWSE_GROUPING_TAG = "browse_grouping_action"
+const val BROWSE_CATEGORY_TAG = "browse_category_action"
 const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
 
 /**
- * The overflow at the end of the search pill: grouping and local folders, then the app's [overflowItems] (J2K's
- * incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮ opens the same main menu as Library and
- * Recents. Extensions, repositories and migration are the tabs of the Browse sheet.
+ * The overflow at the end of the search pill: grouping, J2K's source category and local folders, then the app's
+ * [overflowItems] (J2K's incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮ opens the same main
+ * menu as Library and Recents. Extensions, repositories and migration are the tabs of the Browse sheet.
  */
 @Suppress("LongParameterList") // One callback per menu entry.
 @Composable
 internal fun BrowseOverflowMenu(
     isGroupedByRepository: Boolean,
+    isCategoryActive: Boolean,
     onGroupingClick: () -> Unit,
+    onCategoryClick: () -> Unit,
     onLocalFoldersClick: (() -> Unit)?,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
@@ -62,6 +65,21 @@ internal fun BrowseOverflowMenu(
                     onGroupingClick()
                 },
                 modifier = Modifier.testTag(BROWSE_GROUPING_TAG),
+            )
+
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.source_category_title)) },
+                trailingIcon =
+                    if (isCategoryActive) {
+                        { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
+                onClick = {
+                    isExpanded = false
+                    onCategoryClick()
+                },
+                modifier = Modifier.testTag(BROWSE_CATEGORY_TAG),
             )
 
             if (onLocalFoldersClick != null) {

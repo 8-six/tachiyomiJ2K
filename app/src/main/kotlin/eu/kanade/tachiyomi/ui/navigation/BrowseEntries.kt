@@ -154,7 +154,13 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
 ) {
     entry<GlobalSearchRoute> { route ->
         GlobalSearchScreen(
-            viewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) },
+            viewModel =
+                viewModel {
+                    (graph as BrowseGraph).globalSearchViewModelFactory.create(
+                        query = route.query,
+                        extensionFilter = route.extensionFilter,
+                    )
+                },
             onBack = { backStack.removeLastOrNull() },
             onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onSourceClick = { source, search ->

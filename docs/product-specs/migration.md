@@ -26,9 +26,9 @@ Cobre o antigo §6.4 (Migração e merge de fontes). As ações de merge na tela
 
 - **Pré-migração (J2K `PreMigrationController`):** uma obra ou várias passam pela mesma etapa: dados
   a mover, "primeira fonte" ou "mais capítulos", parâmetro de busca extra (vale só para a migração
-  atual) e a lista de fontes dos idiomas ativos com caixas de seleção. O menu seleciona todas, nenhuma,
-  as ativadas ou as fixadas. "Pular esta etapa" inicia a busca direto; na migração de uma obra o botão
-  "Fontes" reabre a etapa. Uma fonte salva que não está mais instalada é ignorada.
+  atual) e a lista de fontes dos idiomas ativos com caixas de seleção. O menu seleciona todas,
+  nenhuma, as ativadas ou as fixadas. "Pular esta etapa" inicia a busca direto; na migração de uma
+  obra o botão "Fontes" reabre a etapa. Uma fonte salva que não está mais instalada é ignorada.
 - **Busca automática:** pergunta às fontes marcadas na ordem, aceita o único resultado de uma fonte
   mesmo com outro título e deixa a fonte da própria obra de fora, exceto se for a única marcada.
 

@@ -22,6 +22,9 @@ const val SHORTCUT_MANGA_BACK = "eu.kanade.tachiyomi.SHOW_MANGA_BACK"
 const val SHORTCUT_SOURCE = "eu.kanade.tachiyomi.SHOW_SOURCE"
 const val INTENT_SEARCH = "eu.kanade.tachiyomi.SEARCH"
 const val INTENT_SEARCH_QUERY = "query"
+
+/** The package of the extension that opened the app for one of its own links. */
+const val INTENT_SEARCH_FILTER = "filter"
 const val GOOGLE_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION"
 
 /** J2K's extra of BrowseSourceController and of the source search. */
@@ -71,7 +74,9 @@ fun requestFor(
 
         SHORTCUT_SOURCE -> sourceRequest(intent, sourceName)
 
-        INTENT_SEARCH, ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION -> globalSearchRequest(intent.query)
+        INTENT_SEARCH -> sourceSearchRequest(intent, sourceName) ?: globalSearchRequest(intent)
+
+        ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION -> globalSearchRequest(intent)
 
         else -> null
     }
@@ -112,7 +117,25 @@ private fun sourceRequest(
     }
 }
 
-private fun globalSearchRequest(query: String?): MainRequest? =
-    query?.trim()?.takeIf(String::isNotEmpty)?.let { text ->
-        MainRequest(MainDestination.BROWSE, listOf(GlobalSearchRoute(text)))
+// A search that names an installed source runs there; one without a query is no search.
+private fun sourceSearchRequest(
+    intent: DeepLinkIntent,
+    sourceName: (Long) -> String?,
+): MainRequest? {
+    val isInstalled = intent.sourceId?.let(sourceName) != null
+
+    return if (isInstalled && !intent.query.isNullOrBlank()) sourceRequest(intent, sourceName) else null
+}
+
+private fun globalSearchRequest(intent: DeepLinkIntent): MainRequest? =
+    intent.query?.trim()?.takeIf(String::isNotEmpty)?.let { text ->
+        val route = GlobalSearchRoute(query = text, extensionFilter = intent.extensionFilter)
+
+        MainRequest(MainDestination.BROWSE, listOf(route))
+    }
+
+/** The text J2K offers to the installed extensions before it searches: shared, or typed into a system search. */
+fun DeepLinkIntent.textForExtensions(): String? =
+    query?.trim()?.takeIf { text ->
+        text.isNotEmpty() && action in setOf(ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION)
     }

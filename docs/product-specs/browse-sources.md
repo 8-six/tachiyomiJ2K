@@ -35,6 +35,17 @@ Referência: `feat/novel-support:ui/source/*`, `master:ui/source/*`,
   paralelo por fonte com cancelamento e resultado parcial, filtra por tipo Mangá/Novel/Todos, agrupa
   resultados por fonte, estado vazio/erro por fonte com retry, favoritar e abrir detalhes; fonte sem
   resultado é omitida conforme `onlySearchWithResults`.
+- **Categorias de fontes (J2K `SourceCategories`):** grupos de fontes com nome, guardados em
+  `source_categories`. Navegar (`browse_source_category`) e a busca global
+  (`global_search_source_category`) limitam cada um a sua lista a uma categoria; na busca global a
+  categoria vale mais que "Somente fixadas". O seletor abre pelo menu de Navegar ou pelo chip da
+  busca e leva à edição (criar, marcar fontes, excluir). Excluir a categoria ativa volta a mostrar
+  todas.
+- **Busca limitada a uma extensão:** o extra `filter` do intent `eu.kanade.tachiyomi.SEARCH` traz o
+  pacote da extensão; a busca global pergunta só às fontes dela, com um chip que remove o limite.
+  Sem a extensão instalada, busca em todas.
+- **Buscas salvas na folha de filtros:** a primeira linha da folha abre o histórico de buscas,
+  quando há alguma salva para a fonte.
 - **Pastas locais:** tela `LocalFoldersRoute` abre `ACTION_OPEN_DOCUMENT_TREE` via SAF, persiste
   permissão de leitura/escrita, lista pastas adicionadas com tamanho/caminho e permite remover; o
   LocalSource lê `files/local` interno como fallback e as árvores SAF persistidas como raízes

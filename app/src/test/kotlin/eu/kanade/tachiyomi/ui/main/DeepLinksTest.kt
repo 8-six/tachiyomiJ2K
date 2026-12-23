@@ -84,6 +84,41 @@ class DeepLinksTest {
     }
 
     @Test
+    fun `a search that names an installed source runs in it, else in every source`() {
+        val link = DeepLinkIntent(INTENT_SEARCH, query = "one", sourceId = 3L, sourceName = "Kept")
+        val search = SearchHistoryEntry(id = 0, query = "one", sourceId = 3L, name = "Kept")
+
+        assertEquals(
+            MainRequest(
+                MainDestination.BROWSE,
+                listOf(SourceRoute(sourceId = 3L, name = "Kept", search = search)),
+            ),
+            requestFor(link) { "Registry" },
+        )
+        assertEquals(MainRequest(MainDestination.BROWSE, listOf(GlobalSearchRoute("one"))), requestFor(link))
+        assertNull(requestFor(link.copy(query = " ")) { "Registry" })
+    }
+
+    @Test
+    fun `the filter extra limits the global search to one extension`() {
+        val link = DeepLinkIntent(INTENT_SEARCH, query = "id:7", extensionFilter = "pkg.mangadex")
+        val route = GlobalSearchRoute(query = "id:7", extensionFilter = "pkg.mangadex")
+
+        assertEquals(MainRequest(MainDestination.BROWSE, listOf(route)), requestFor(link))
+    }
+
+    @Test
+    fun `only shared text and system searches are offered to extensions`() {
+        assertEquals(
+            "https://a.b/1",
+            DeepLinkIntent("android.intent.action.SEND", " https://a.b/1 ").textForExtensions(),
+        )
+        assertEquals("one", DeepLinkIntent(GOOGLE_SEARCH_ACTION, "one").textForExtensions())
+        assertNull(DeepLinkIntent(INTENT_SEARCH, "one").textForExtensions())
+        assertNull(DeepLinkIntent("android.intent.action.SEND", " ").textForExtensions())
+    }
+
+    @Test
     fun `an intent that names no screen opens nothing`() {
         assertNull(requestFor(DeepLinkIntent("android.intent.action.MAIN")))
         assertNull(requestFor(DeepLinkIntent(null)))

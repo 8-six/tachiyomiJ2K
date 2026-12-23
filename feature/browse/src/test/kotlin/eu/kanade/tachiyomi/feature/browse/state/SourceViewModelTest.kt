@@ -227,6 +227,19 @@ class SourceViewModelTest {
         }
 
     @Test
+    fun `the saved searches row closes the sheet and shows the history`() =
+        withViewModel { _, viewModel ->
+            viewModel.onEvent(SourceEvent.FilterSheetOpened)
+            viewModel.onEvent(SourceEvent.SaveSearchOpened)
+            viewModel.onEvent(SourceEvent.SearchSaved(name = "Finished", isOnAllSources = false))
+            advanceUntilIdle()
+            viewModel.onEvent(SourceEvent.SavedSearchesOpened)
+
+            assertEquals(null, viewModel.state.value.draftFilters)
+            assertTrue(viewModel.state.value.isHistoryShown)
+        }
+
+    @Test
     fun `a saved search runs its query and filters`() =
         withViewModel { fixture, viewModel ->
             viewModel.onEvent(SourceEvent.FilterSheetOpened)

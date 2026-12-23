@@ -28,15 +28,7 @@ object BrowseSourceListBuilder {
         sources: List<BrowseSource>,
         settings: BrowseSourcesSettings,
     ): BrowseSourceList {
-        val enabled =
-            sources
-                .asSequence()
-                .filter { it.language in settings.enabledLanguages || it.isLocal }
-                .filterNot { it.id.toString() in settings.hiddenIds }
-                .filter { settings.isShowingNsfw || !it.isNsfw }
-                .sortedBy { "(${it.language}) ${it.name}" }
-                .toList()
-
+        val enabled = enabledSources(sources = sources, settings = settings)
         val isShowingContentTypeFilter = enabled.count { it.kind == MediaKind.NOVEL } in 1 until enabled.size
         val contentType = if (isShowingContentTypeFilter) settings.contentType else SourceContentType.ALL
         val query = settings.query.trim()
@@ -94,6 +86,19 @@ object BrowseSourceListBuilder {
 
         return isMultilingualAllExtension || isAllAmongOthers || source.language !in enabledLanguages
     }
+
+    private fun enabledSources(
+        sources: List<BrowseSource>,
+        settings: BrowseSourcesSettings,
+    ): List<BrowseSource> =
+        sources
+            .sortedBy { source -> "(${source.language}) ${source.name}" }
+            .filter { source ->
+                (source.language in settings.enabledLanguages || source.isLocal) &&
+                    source.id.toString() !in settings.hiddenIds &&
+                    (settings.isShowingNsfw || !source.isNsfw) &&
+                    (settings.categoryIds == null || source.id in settings.categoryIds)
+            }
 
     private fun languageGroups(
         sources: List<BrowseSource>,

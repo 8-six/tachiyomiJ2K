@@ -92,6 +92,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
+| D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
 
 ## core:extension
 
@@ -967,13 +968,13 @@ WorkManager, notifications and the notified set are wired.
   `networkToLocalManga`.
 - **Tachi**: the automatic search follows J2K: the picked sources one at a time, or three at a time
   for "most chapters" (`MigrationAutoMatcher`). A manual search asks every picked source at the same
-  time under one `supervisorScope`, with 15 s per source; a failing or timed-out source is counted in
-  `failedSources` and does not fail the search, and novels are searched through `NovelPluginSource`.
-  `MigrationRepository` orders the manual results with `MigrationCandidateRanker` (title 0.8, author
-  0.2), the work's own source first, and caps the list at 30. Selecting a row calls
-  `MigrationOnlineSource.fetch`, which runs `getMangaUpdate` once with a 30 s limit, and
-  `MigrationDestinationImporter` writes work, genres and missing chapters in one transaction with
-  `favorite = false`; existing chapters are not overwritten. A failed fetch shows
+  time under one `supervisorScope`, with 15 s per source; a failing or timed-out source is counted
+  in `failedSources` and does not fail the search, and novels are searched through
+  `NovelPluginSource`. `MigrationRepository` orders the manual results with
+  `MigrationCandidateRanker` (title 0.8, author 0.2), the work's own source first, and caps the list
+  at 30. Selecting a row calls `MigrationOnlineSource.fetch`, which runs `getMangaUpdate` once with
+  a 30 s limit, and `MigrationDestinationImporter` writes work, genres and missing chapters in one
+  transaction with `favorite = false`; existing chapters are not overwritten. A failed fetch shows
   `DESTINATION_FETCH_FAILED` and builds no plan.
 - **Why**: every installed source of the kind is already known locally, and a slow or broken
   extension must not hide the results of the others; a destination found online must exist in the
@@ -2464,7 +2465,7 @@ WorkManager, notifications and the notified set are wired.
   (`SourcePresenter`).
 - **Tachi**: a name query, trimmed and case-insensitive, filters every section, Pinned and Last used
   included. An optional grouping puts sources under their extension or plugin repository, then an
-  unknown repository section, then Local. KMK source categories are not ported.
+  unknown repository section, then Local. Source categories limit the list as in J2K.
 - **Why**: §4.6 asks for source search and grouping by repository.
 - **Evidence**: `BrowseSourceListBuilderTest`.
 - **Risk**: global search from Browse arrives with D3.
@@ -3211,3 +3212,16 @@ WorkManager, notifications and the notified set are wired.
   Not run on a device.
 - **Risk**: up to four ViewModels follow the database while Recents is open. The heaviest, Upcoming,
   reads only while it shows.
+
+### D-300 A limited global search says so, and a search intent can name a source
+
+- **J2K**: `GlobalSearchPresenter` applies the `filter` extra without showing it, and
+  `SearchActivity` ignores `sourceId`, `sourceName` and `searchQuery` on `INTENT_SEARCH`. The source
+  category picker has no way to the category manager once a category exists.
+- **Tachi**: a search limited to one extension shows an "Only ..." chip that clears the limit; an
+  `INTENT_SEARCH` with the id of an installed source runs in it; the picker leads to the manager.
+- **Why**: a hidden limit looks like a search that finds little, and the manager would need a
+  settings row to be reached.
+- **Evidence**: `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `DeepLinksTest`,
+  `SourceCategoryDialogsTest`. Not run on a device.
+- **Risk**: none.

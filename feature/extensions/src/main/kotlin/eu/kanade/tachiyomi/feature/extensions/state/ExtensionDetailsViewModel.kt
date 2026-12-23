@@ -36,6 +36,9 @@ class ExtensionDetailsViewModel(
 
     init {
         watch()
+
+        // An update started before this screen was left still runs.
+        if (id in catalog.runningInstalls()) update()
     }
 
     @Suppress("CyclomaticComplexMethod") // One flat branch per event; each action has its own handler.

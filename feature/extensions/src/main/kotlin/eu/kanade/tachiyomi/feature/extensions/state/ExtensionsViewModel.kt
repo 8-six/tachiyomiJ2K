@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.logging.Level
@@ -40,6 +41,7 @@ class ExtensionsViewModel(
     init {
         watch()
         refresh()
+        catalog.runningInstalls().forEach { id -> install(id = id, name = null) }
     }
 
     @Suppress("CyclomaticComplexMethod") // One flat branch per event; each action has its own handler.
@@ -60,7 +62,7 @@ class ExtensionsViewModel(
             }
 
             is ExtensionsEvent.Install -> {
-                install(event.extension)
+                install(id = event.extension.id, name = event.extension.name)
             }
 
             is ExtensionsEvent.CancelInstall -> {
@@ -68,7 +70,7 @@ class ExtensionsViewModel(
             }
 
             ExtensionsEvent.UpdateAll -> {
-                updates().forEach(::install)
+                updates().forEach { update -> install(id = update.id, name = update.name) }
             }
 
             ExtensionsEvent.CancelUpdates -> {
@@ -178,43 +180,54 @@ class ExtensionsViewModel(
     }
 
     // A second tap while one runs does nothing; a failed install keeps its error until it is tried again.
-    private fun install(extension: ExtensionInfo) {
-        if (_state.value.steps[extension.id]?.isWorking == true) return
+    private fun install(
+        id: String,
+        name: String?,
+    ) {
+        if (_state.value.steps[id]?.isWorking == true) return
 
-        setStep(id = extension.id, step = InstallStep.PENDING)
+        setStep(id = id, step = InstallStep.PENDING)
 
-        installs[extension.id] = launchInstall(extension)
+        installs[id] = launchInstall(id = id, name = name)
     }
 
-    private fun launchInstall(extension: ExtensionInfo): Job =
+    private fun launchInstall(
+        id: String,
+        name: String?,
+    ): Job =
         viewModelScope.launch {
             var last: InstallStep = InstallStep.PENDING
 
             try {
-                catalog.install(extension.id).collect { step ->
+                catalog.install(id).collect { step ->
                     last = step
-                    setStep(id = extension.id, step = step)
+                    setStep(id = id, step = step)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logger.log(Level.WARNING, "Installing ${extension.id} failed", e)
+                logger.log(Level.WARNING, "Installing $id failed", e)
                 last = InstallStep.ERROR
             }
 
             if (last == InstallStep.INSTALLED) {
-                setStep(id = extension.id, step = null)
+                setStep(id = id, step = null)
             } else {
-                setStep(id = extension.id, step = InstallStep.ERROR)
-                _state.update { state -> state.copy(message = ExtensionsMessage.InstallFailed(extension.name)) }
+                setStep(id = id, step = InstallStep.ERROR)
+                // A followed install has no row yet to take the name from.
+                val listed = catalog.extensions.first().firstOrNull { extension -> extension.id == id }
+                val shown = name ?: listed?.name ?: id
+
+                _state.update { state -> state.copy(message = ExtensionsMessage.InstallFailed(shown)) }
             }
         }
 
-    // Cancelling the collector stops the download and abandons the install session.
+    // The catalog stops the download and abandons the install session.
     private fun cancelInstall(extension: ExtensionInfo) {
         if (_state.value.steps[extension.id]?.isWorking != true) return
 
         installs.remove(extension.id)?.cancel()
+        catalog.cancelInstall(extension.id)
         setStep(id = extension.id, step = null)
     }
 

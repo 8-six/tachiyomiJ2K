@@ -103,6 +103,23 @@ class ExtensionsViewModelTest {
         }
 
     @Test
+    fun `an install still running is followed again, and only cancel stops it`() {
+        catalog.running = setOf(webtoons.id)
+        catalog.stuck = setOf(webtoons.id)
+
+        withViewModel { viewModel ->
+            assertEquals(InstallStep.DOWNLOADING, viewModel.state.value.steps[webtoons.id])
+            assertTrue(catalog.stopped.isEmpty())
+
+            viewModel.onEvent(ExtensionsEvent.CancelInstall(webtoons))
+            advanceUntilIdle()
+
+            assertEquals(listOf(webtoons.id), catalog.stopped)
+            assertNull(viewModel.state.value.steps[webtoons.id])
+        }
+    }
+
+    @Test
     fun `a failed install keeps its error and reports it`() =
         withViewModel { viewModel ->
             catalog.steps = listOf(InstallStep.DOWNLOADING, InstallStep.ERROR)

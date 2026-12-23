@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Extensions: leaving the list cancelled installs and updates, "Update all" included. They now go
+  on, as in J2K, and the list shows them again.
 - Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
   to learn what is typed.
 - Library: J2K's two swipes are back. With one category shown, a sideways swipe over the list

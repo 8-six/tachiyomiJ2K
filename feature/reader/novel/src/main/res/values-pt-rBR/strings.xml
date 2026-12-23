@@ -26,6 +26,7 @@
     <string name="novel_reader_background">Fundo</string>
     <string name="novel_reader_text_color">Cor do texto</string>
     <string name="novel_reader_text_color_auto">Automática</string>
+    <string name="novel_reader_custom_color">Cor personalizada</string>
     <string name="novel_reader_color">Cor %1$d</string>
     <string name="novel_reader_font">Fonte</string>
     <string name="novel_reader_font_system">Sistema</string>

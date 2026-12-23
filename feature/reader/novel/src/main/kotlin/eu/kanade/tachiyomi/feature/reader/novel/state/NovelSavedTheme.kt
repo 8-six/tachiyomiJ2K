@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import eu.kanade.tachiyomi.core.designsystem.theme.parseHexColor
+import eu.kanade.tachiyomi.core.designsystem.theme.toHex
 
 /**
  * A custom color pair kept in J2K's `novel_saved_themes` as "#RRGGBB:text", where text is the ARGB text color and 0
@@ -19,15 +23,11 @@ data class NovelSavedTheme(
         const val MAX_SAVED = 24
 
         private const val SEPARATOR = ':'
-        private const val RGB_MASK = 0xFFFFFF
-        private const val OPAQUE = 0xFF000000.toInt()
-        private const val HEX_DIGITS = 6
-        private const val HEX_RADIX = 16
 
         /** An entry J2K wrote, or null when it is malformed. */
         fun fromPreference(value: String): NovelSavedTheme? {
             val parts = value.split(SEPARATOR, limit = 2)
-            val background = parseHex(parts.first())
+            val background = parseHexColor(parts.first())?.toArgb()
             val text = parts.getOrNull(1)?.run { trim().toIntOrNull() }
 
             return if (background != null &&
@@ -48,17 +48,7 @@ data class NovelSavedTheme(
                 .distinctBy { theme -> theme.preferenceValue }
                 .toList()
 
-        fun hex(color: Int): String =
-            "#" + (color and RGB_MASK).toString(HEX_RADIX).uppercase().padStart(HEX_DIGITS, '0')
-
-        private fun parseHex(text: String): Int? {
-            val value = text.trim().removePrefix("#")
-
-            return value
-                .takeIf { it.length == HEX_DIGITS }
-                ?.toIntOrNull(HEX_RADIX)
-                ?.let { rgb -> rgb or OPAQUE }
-        }
+        fun hex(color: Int): String = Color(color).toHex()
     }
 }
 

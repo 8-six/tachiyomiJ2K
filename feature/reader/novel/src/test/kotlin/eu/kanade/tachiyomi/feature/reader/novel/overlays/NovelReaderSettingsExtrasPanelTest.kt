@@ -5,6 +5,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -12,7 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.NOVEL_COLOR_CONFIRM_TAG
+import eu.kanade.tachiyomi.core.ui.components.NOVEL_COLOR_FIELD_TAG
+import eu.kanade.tachiyomi.core.ui.components.NOVEL_LOW_CONTRAST_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontProblem
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontsState
@@ -69,6 +74,37 @@ class NovelReaderSettingsExtrasPanelTest {
 
         assertEquals(false, changed[0].isFullscreen)
         assertEquals(ReaderOrientation.LOCKED_PORTRAIT, changed[1].seriesOrientation)
+    }
+
+    @Test
+    fun anyBackgroundIsPickedAsAHexCode() {
+        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
+        composeRule.onNodeWithTag(NOVEL_READER_PICK_BACKGROUND_TAG).performScrollTo().performClick()
+        composeRule.onNodeWithTag(NOVEL_COLOR_FIELD_TAG).performTextReplacement("#102030")
+        composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).performClick()
+
+        assertEquals(0xFF102030.toInt(), changed.single().customBackground)
+    }
+
+    @Test
+    fun aHardToReadTextColorIsKeptWithAWarning() {
+        show(
+            NovelReaderSettings(
+                theme = NovelReaderTheme.CUSTOM,
+                customBackground = 0xFFFFFFFF.toInt(),
+                customText = 0xFFEEEEEE.toInt(),
+            ),
+        )
+        composeRule.onNodeWithTag(NOVEL_LOW_CONTRAST_TAG).performScrollTo().assertExists()
+        composeRule
+            .onNodeWithTag(NOVEL_READER_PICK_TEXT_TAG)
+            .performScrollTo()
+            .assertIsSelected()
+            .performClick()
+        composeRule.onNodeWithTag(NOVEL_COLOR_FIELD_TAG).performTextReplacement("#EEEEE0")
+        composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).performClick()
+
+        assertEquals(0xFFEEEEE0.toInt(), changed.single().customText)
     }
 
     @Test

@@ -7,6 +7,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Reading settings, Novel: the theme list was one place off, so "Light" stored the app theme and
+  "Custom" stored Black. It now has every reading theme, and the text size goes up to 36 sp as in
+  the reader.
+- Novel reader: a font file that is cut short no longer stops an import with a crash, and text falls
+  back to the default font when a stored font breaks.
+- Novel reader: the automatic text color is the one that reads best on the page, as in J2K, also on
+  a mid-tone background.
 - Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
   `index.pb` is read instead, also for a list that still holds the old address, and extensions get
   the app's version.
@@ -38,6 +45,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Novel reader: any background and text color as a hex code, from the reader sheet and from
+  Settings, with a sample of the page and a warning when the text would be hard to read.
+- Reading settings, Novel: import a font, see the imported ones and delete one, as the reader sheet
+  does.
 - Details: copy and paste the cover with a long press, replace it from the full cover, compare each
   detail with the trackers' in the editor, and add a source from the merged sources sheet.
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.

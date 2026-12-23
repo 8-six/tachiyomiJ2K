@@ -3,7 +3,7 @@ id: j2k-divergences
 type: reference
 status: active
 scope: repo
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Divergences from J2K
@@ -98,6 +98,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-274 | feature:settings     | App update settings are on the About page                                                    | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
+| D-320 | core:ui              | The novel color dialog shows the page and warns about low contrast                           | feature     |
+| D-321 | feature:settings     | Imported novel fonts are listed and deleted in Settings too                                  | feature     |
 
 ## core:extension
 
@@ -3306,3 +3308,26 @@ WorkManager, notifications and the notified set are wired.
   Not run on a device.
 - **Risk**: up to four ViewModels follow the database while Recents is open. The heaviest, Upcoming,
   reads only while it shows.
+
+### D-320 The novel color dialog shows the page and warns about low contrast
+
+- **J2K**: `NovelColorDialog` has swatches and a hex field; it says nothing about a pair that cannot
+  be read, and offers 15 swatches for each color.
+- **Tachi**: the same dialog also draws a sample of the page and warns when the contrast is under
+  4.5:1 (WCAG AA). The color can still be picked. It offers the reader sheet's 8 backgrounds and 6
+  text colors; any other one is a hex code.
+- **Why**: a wrong pair leaves a blank looking page, and the setting is far from the text it
+  changes.
+- **Evidence**: `NovelColorDialogTest`, `NovelPaperTest`, `SettingsNovelReaderContentTest`. Not run
+  on a device.
+- **Risk**: none; keys and stored values are J2K's.
+
+### D-321 Imported novel fonts are listed and deleted in Settings too
+
+- **J2K**: Settings imports a font; only a long press on its chip in the reader sheet deletes it.
+- **Tachi**: Settings also has an "Imported fonts" row that lists them and deletes one after asking.
+  The reader sheet has a "Remove font" button for the chosen one instead of the long press.
+- **Why**: a long press is hard to find.
+- **Evidence**: `SettingsNovelReaderViewModelTest`, `SettingsNovelReaderContentTest`,
+  `NovelFontStoreTest`. Not run on a device.
+- **Risk**: none.

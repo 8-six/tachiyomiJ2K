@@ -28,6 +28,7 @@
     <string name="novel_reader_background">Background</string>
     <string name="novel_reader_text_color">Text color</string>
     <string name="novel_reader_text_color_auto">Automatic</string>
+    <string name="novel_reader_custom_color">Custom color</string>
     <!-- %1$d: position of the color in the list, from 1. -->
     <string name="novel_reader_color">Color %1$d</string>
     <string name="novel_reader_font">Font</string>

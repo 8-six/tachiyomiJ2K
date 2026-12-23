@@ -20,4 +20,9 @@
     <string name="ui_badge_novel">Novel</string>
     <string name="settings_menu_expanded">Expandido</string>
     <string name="settings_menu_collapsed">Recolhido</string>
+    <string name="ui_color_automatic">Automática</string>
+    <string name="ui_color_hex">Cor em hexadecimal</string>
+    <string name="ui_color_invalid">Use o formato #RRGGBB</string>
+    <string name="ui_color_sample">Amostra do texto na página</string>
+    <string name="ui_low_contrast">Contraste baixo: pode ser difícil ler o texto</string>
 </resources>

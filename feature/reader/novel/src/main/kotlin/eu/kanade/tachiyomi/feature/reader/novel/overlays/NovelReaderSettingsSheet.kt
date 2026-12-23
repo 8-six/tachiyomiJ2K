@@ -16,15 +16,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.appPaper
 import eu.kanade.tachiyomi.feature.reader.novel.components.family
@@ -151,7 +150,7 @@ private fun ThemeSection(
             NovelReaderTheme.entries.forEach { theme ->
                 val paper = settings.copy(theme = theme).paper(app)
 
-                Swatch(
+                TachiSwatch(
                     color = paper.background,
                     label = stringResource(theme.labelRes()),
                     isSelected = settings.theme == theme,
@@ -167,49 +166,9 @@ private fun ThemeSection(
             }
         }
 
-        if (settings.theme == NovelReaderTheme.CUSTOM) CustomColors(settings = settings, onChange = onChange)
+        if (settings.theme == NovelReaderTheme.CUSTOM) NovelCustomColors(settings = settings, onChange = onChange)
 
         NovelSavedThemesRow(settings = settings, onChange = onChange)
-    }
-}
-
-@Composable
-private fun CustomColors(
-    settings: NovelReaderSettings,
-    onChange: (NovelReaderSettings) -> Unit,
-) {
-    val spacing = LocalTachiSpacing.current
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-        SheetLabel(text = stringResource(R.string.novel_reader_background))
-        SwatchRow {
-            NovelPapers.CustomBackgrounds.forEachIndexed { index, color ->
-                ColorSwatch(
-                    color = color,
-                    label = stringResource(R.string.novel_reader_color, index + 1),
-                    isSelected = settings.customBackground == color.toArgb(),
-                    onClick = { onChange(settings.copy(customBackground = color.toArgb())) },
-                )
-            }
-        }
-
-        SheetLabel(text = stringResource(R.string.novel_reader_text_color))
-        SwatchRow {
-            TachiFilterChip(
-                label = stringResource(R.string.novel_reader_text_color_auto),
-                selected = settings.customText == 0,
-                onClick = { onChange(settings.copy(customText = 0)) },
-                modifier = Modifier.padding(end = spacing.small),
-            )
-            NovelPapers.CustomTexts.forEachIndexed { index, color ->
-                ColorSwatch(
-                    color = color,
-                    label = stringResource(R.string.novel_reader_color, index + 1),
-                    isSelected = settings.customText == color.toArgb(),
-                    onClick = { onChange(settings.copy(customText = color.toArgb())) },
-                )
-            }
-        }
     }
 }
 

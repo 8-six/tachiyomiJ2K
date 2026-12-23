@@ -36,7 +36,7 @@
     <string name="entry_more">More options</string>
     <string name="entry_refresh">Refresh</string>
     <string name="entry_share">Share</string>
-    <string name="entry_open_in_browser">Open in browser</string>
+    <string name="entry_open_in_browser">Open in WebView</string>
     <string name="entry_scanlators">Scanlators</string>
     <string name="entry_filter_and_sort">Filter and sort</string>
     <string name="entry_start_reading">Start reading</string>

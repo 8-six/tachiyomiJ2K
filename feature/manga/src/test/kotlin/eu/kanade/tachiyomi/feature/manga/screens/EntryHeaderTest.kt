@@ -3,6 +3,10 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -158,6 +162,26 @@ class EntryHeaderTest {
         composeRule.onNodeWithTag(ENTRY_COVER_VIEWER_TAG).assertDoesNotExist()
     }
 
+    @Test
+    fun `a double tap zooms the whole cover and a single tap closes it`() {
+        show(headerState())
+        composeRule.onNodeWithTag(ENTRY_COVER_TAG).performClick()
+        val picture =
+            composeRule.onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription) and
+                    hasAnyAncestor(hasTestTag(ENTRY_COVER_VIEWER_TAG)),
+                useUnmergedTree = true,
+            )
+
+        picture.performTouchInput { doubleClick() }
+
+        picture.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zoom 250%"))
+        composeRule.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MILLIS)
+        picture.performTouchInput { click() }
+        composeRule.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MILLIS)
+        composeRule.onNodeWithTag(ENTRY_COVER_VIEWER_TAG).assertDoesNotExist()
+    }
+
     private fun show(state: EntryUiState) {
         composeRule.setContent {
             EntryWithCover(state = state, actions = EntryActions(onWorkEvent = { event -> events += event }))
@@ -180,3 +204,5 @@ internal fun sampleHeader(description: String = "An art student finds painting."
         description = EntryDescription(text = description),
         hasCategories = true,
     )
+
+private const val DOUBLE_TAP_WAIT_MILLIS = 1_000L

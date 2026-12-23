@@ -29,6 +29,7 @@ All notable changes to Tachi are recorded here. The format follows
   Recents while downloads wait in the queue.
 - Novel reader: a tap on the title opens the work's details, as in J2K.
 - Manga reader: a tap on the title opens the work's details too.
+- Details: the full cover can be zoomed again, by pinch or double tap, as in J2K.
 - Novel reader: the settings sheet has J2K's hyphenation, bionic reading and auto-scroll speed
   again, and the menu has "Reload chapter".
 - Library: with one category shown, a tap on its header opens the category picker, as in J2K,

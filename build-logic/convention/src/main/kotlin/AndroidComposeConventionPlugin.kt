@@ -20,6 +20,12 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             android.buildFeatures.compose = true
             android.testOptions.unitTests.isIncludeAndroidResources = true
 
+            // The shared Robolectric setup is a package config, so a module's own robolectric.properties adds to it.
+            val robolectric = isolated.rootProject.projectDirectory.dir("config/robolectric")
+            val unitTest = android.sourceSets.getByName("test")
+            unitTest.java.directories.add(robolectric.dir("java").asFile.path)
+            unitTest.resources.directories.add(robolectric.dir("resources").asFile.path)
+
             val reports = layout.buildDirectory.dir("compose/reports")
             val metrics = layout.buildDirectory.dir("compose/metrics")
             val reportsEnabled = providers.gradleProperty("tachi.composeReports").orNull == "true"

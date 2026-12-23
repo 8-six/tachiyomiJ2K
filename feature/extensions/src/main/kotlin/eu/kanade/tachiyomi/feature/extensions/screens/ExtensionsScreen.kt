@@ -63,9 +63,9 @@ fun ExtensionsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var isUpdateAllDone by rememberSaveable { mutableStateOf(false) }
 
-    // The "update all" link waits for the list, then presses the button once.
-    SideEffect(state.isLoading) {
-        if (isUpdateAllRequested && !isUpdateAllDone && !state.isLoading) {
+    // The "update all" link waits for the repositories, which say what has an update, then presses the button once.
+    SideEffect(key1 = state.isRead) {
+        if (isUpdateAllRequested && !isUpdateAllDone && state.isRead) {
             isUpdateAllDone = true
             viewModel.onEvent(ExtensionsEvent.UpdateAll)
         }
@@ -230,6 +230,8 @@ private fun ExtensionsDialogs(
         UninstallExtensionDialog(extension = extension, onEvent = onEvent)
     }
 
+    if (state.isAskingUpdateAll) UpdateAllDialog(onEvent = onEvent)
+
     if (state.isPickingLanguages) {
         ExtensionLanguageDialog(
             state = state,
@@ -294,6 +296,20 @@ private fun ExtensionsList(
             }
         }
     }
+}
+
+@Composable
+private fun UpdateAllDialog(onEvent: (ExtensionsEvent) -> Unit) {
+    TachiAlertDialog(
+        onDismissRequest = { onEvent(ExtensionsEvent.UpdateAllDismissed) },
+        title = { Text(text = stringResource(R.string.extensions_update_all)) },
+        text = { Text(text = stringResource(R.string.extensions_update_all_notice)) },
+        confirmButton = {
+            TextButton(onClick = { onEvent(ExtensionsEvent.UpdateAllConfirmed) }) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+    )
 }
 
 @Composable

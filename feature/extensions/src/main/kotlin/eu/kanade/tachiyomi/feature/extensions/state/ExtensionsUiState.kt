@@ -22,8 +22,13 @@ data class ExtensionsUiState(
     val isPickingLanguages: Boolean = false,
     val confirmingUninstall: ExtensionInfo? = null,
     val message: ExtensionsMessage? = null,
+    /** J2K's one-time notice that some updates may still ask to be installed. */
+    val isAskingUpdateAll: Boolean = false,
 ) {
     val isEmpty: Boolean get() = !isLoading && sections.isEmpty()
+
+    /** True once the list is shown and the repositories were read, which is when the updates are known. */
+    val isRead: Boolean get() = !isLoading && !isRefreshing
 
     /** True while one of the listed updates runs; the group then offers Cancel in place of Update all. */
     val isUpdating: Boolean

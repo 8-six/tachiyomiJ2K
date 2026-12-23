@@ -44,7 +44,7 @@ class ExtensionsViewModel(
         catalog.runningInstalls().forEach { id -> install(id = id, name = null) }
     }
 
-    @Suppress("CyclomaticComplexMethod") // One flat branch per event; each action has its own handler.
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // One flat branch per event; each action has its own handler.
     fun onEvent(event: ExtensionsEvent) {
         when (event) {
             is ExtensionsEvent.QueryChanged -> {
@@ -69,8 +69,22 @@ class ExtensionsViewModel(
                 cancelInstall(event.extension)
             }
 
-            ExtensionsEvent.UpdateAll -> {
-                updates().forEach { update -> install(id = update.id, name = update.name) }
+            ExtensionsEvent.UpdateAll, ExtensionsEvent.UpdateAllConfirmed -> {
+                // J2K asks once before the first "Update all"; with Shizuku nothing prompts.
+                val isNoticeDue =
+                    event == ExtensionsEvent.UpdateAll &&
+                        !preferences.hasPromptedBeforeUpdateAll().get() &&
+                        preferences.extensionInstaller().get() != SHIZUKU_INSTALLER
+
+                if (event == ExtensionsEvent.UpdateAllConfirmed) preferences.hasPromptedBeforeUpdateAll().set(true)
+
+                _state.update { state -> state.copy(isAskingUpdateAll = isNoticeDue && updates().isNotEmpty()) }
+
+                if (!isNoticeDue) updates().forEach { update -> install(id = update.id, name = update.name) }
+            }
+
+            ExtensionsEvent.UpdateAllDismissed -> {
+                _state.update { state -> state.copy(isAskingUpdateAll = false) }
             }
 
             ExtensionsEvent.CancelUpdates -> {
@@ -322,7 +336,8 @@ class ExtensionsViewModel(
     private companion object {
         const val OTHER_LANGUAGE = "other"
 
-        // J2K's `extension_installer` value for a private install.
+        // J2K's `extension_installer` values for Shizuku and a private install.
+        const val SHIZUKU_INSTALLER = 1
         const val PRIVATE_INSTALLER = 2
 
         // J2K puts the languages on show first; "All" leads and "Other" closes the multi-language and unknown groups.

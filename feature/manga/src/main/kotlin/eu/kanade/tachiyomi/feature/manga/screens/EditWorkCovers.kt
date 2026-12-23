@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -28,21 +29,25 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,75 +60,67 @@ import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
+import eu.kanade.tachiyomi.feature.manga.state.CoverSort
 import eu.kanade.tachiyomi.feature.manga.state.EntryCoverChoice
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.coverModel
 import eu.kanade.tachiyomi.feature.manga.state.isCoverResettable
+import eu.kanade.tachiyomi.feature.manga.state.sortedBy
 
 private val CoverWidth = 92.dp
 private const val COVER_RATIO = 2f / 3f
 
-internal enum class CoverSort(
-    val label: Int,
-) {
-    VOLUME(R.string.entry_edit_cover_sort_volume),
-    LANGUAGE(R.string.entry_edit_cover_sort_language),
-    SOURCE(R.string.entry_edit_cover_sort_source),
-}
+private const val SEE_ALL_ABOVE = 3
 
-// The series cover, which has no type, stays first; "Source" keeps the trackers' own order.
-internal fun List<EntryCoverChoice>.sortedBy(sort: CoverSort): List<EntryCoverChoice> {
-    val byVolume =
-        compareBy<EntryCoverChoice>(
-            { it.type != null },
-            { it.index?.toDoubleOrNull() ?: Double.MAX_VALUE },
-            { it.language.orEmpty() },
-        )
+const val COVER_ROW_TAG = "cover_row"
 
-    return when (sort) {
-        CoverSort.VOLUME -> sortedWith(byVolume)
-        CoverSort.LANGUAGE -> sortedWith(compareBy<EntryCoverChoice> { it.language.orEmpty() }.then(byVolume))
-        CoverSort.SOURCE -> this
-    }
-}
+internal val CoverSort.label: Int
+    get() =
+        when (this) {
+            CoverSort.VOLUME -> R.string.entry_edit_cover_sort_volume
+            CoverSort.LANGUAGE -> R.string.entry_edit_cover_sort_language
+            CoverSort.SOURCE -> R.string.entry_edit_cover_sort_source
+        }
 
 /** The cover card: the current cover and the trackers' covers in one row, with a sort, paste and the gallery picker. */
 @Composable
 internal fun EditCovers(
     state: WorkEditState,
+    picker: CoverPickerState,
     onPickCover: () -> Unit,
     onEvent: (EntryEditEvent) -> Unit,
 ) {
-    var sort by rememberSaveable { mutableStateOf(CoverSort.VOLUME) }
     val lookup = state.lookup
-    val covers = remember(lookup, sort) { lookup?.covers.orEmpty().sortedBy(sort) }
+    val sort = picker.sort
+    val covers = remember(lookup, sort) { lookup?.covers.orEmpty().sortedBy(sort, lookup?.coverLanguages.orEmpty()) }
 
     EditCard(
         title = stringResource(R.string.entry_edit_cover),
         contentPadding = PaddingValues(),
         actions = {
-            if (covers.size > 1) SortButton(sort = sort, onSort = { sort = it })
+            if (covers.size > 1) SortButton(sort = sort, onSort = { picker.sort = it })
             CoverButtons(onPickCover = onPickCover, onPaste = { uri -> onEvent(EntryEditEvent.CoverPicked(uri)) })
         },
     ) {
         LazyRow(
+            modifier = Modifier.testTag(COVER_ROW_TAG),
             contentPadding = PaddingValues(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "current") { CurrentCover(state = state, onReset = { onEvent(EntryEditEvent.CoverReset) }) }
             items(covers, key = { cover -> cover.url }) { cover ->
-                CoverCell(
-                    model = cover.url,
-                    label = coverLabel(cover),
-                    info = coverInfo(cover),
-                    detail = listOfNotNull(cover.service.ifEmpty { null }, cover.note).joinToString(" · "),
-                    isSelected = state.pickedCoverUrl == cover.url,
-                    isLoading = state.loadingCoverUrl == cover.url,
-                    onClick = { onEvent(EntryEditEvent.CoverChosen(cover.url)) },
-                    modifier = Modifier.animateItem(),
+                OfferedCoverCell(
+                    state = state,
+                    cover = cover,
+                    onEvent = onEvent,
+                    modifier = Modifier.animateItem().width(CoverWidth),
                 )
+            }
+
+            if (covers.size > SEE_ALL_ABOVE) {
+                item(key = "see_all") { SeeAllCell(count = covers.size, onClick = { picker.isGalleryOpen = true }) }
             }
 
             if (lookup == null) item(key = "loading") { LoadingCell() }
@@ -216,7 +213,7 @@ private fun RowScope.CoverButtons(
 }
 
 @Composable
-private fun SortButton(
+internal fun SortButton(
     sort: CoverSort,
     onSort: (CoverSort) -> Unit,
 ) {
@@ -276,6 +273,7 @@ private fun CurrentCover(
             isSelected = state.pickedCoverUrl == null,
             isLoading = false,
             onClick = null,
+            modifier = Modifier.width(CoverWidth),
         )
 
         if (state.isCoverResettable) {
@@ -287,6 +285,65 @@ private fun CurrentCover(
                 )
             }
         }
+    }
+}
+
+/** One of the trackers' covers, in the row or in the gallery; [onPick] runs after it was chosen. */
+@Composable
+internal fun OfferedCoverCell(
+    state: WorkEditState,
+    cover: EntryCoverChoice,
+    onEvent: (EntryEditEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onPick: () -> Unit = {},
+) {
+    // As J2K, a size the service leaves out is read from the picture once it shows.
+    val report by rememberUpdatedState(onEvent)
+
+    SideEffect(cover.url) {
+        if (cover.width == null) report(EntryEditEvent.CoverSizeNeeded(cover.url))
+    }
+
+    CoverCell(
+        model = cover.url,
+        label = coverLabel(cover),
+        info = coverInfo(cover),
+        detail = listOfNotNull(cover.service.ifEmpty { null }, cover.note).joinToString(" · "),
+        isSelected = state.pickedCoverUrl == cover.url,
+        isLoading = state.loadingCoverUrl == cover.url,
+        onClick = {
+            onEvent(EntryEditEvent.CoverChosen(cover.url))
+            onPick()
+        },
+        modifier = modifier,
+    )
+}
+
+// The row's last cell, as big as a cover: every tracker cover in a grid.
+@Composable
+private fun SeeAllCell(
+    count: Int,
+    onClick: () -> Unit,
+) {
+    Column(modifier = Modifier.width(CoverWidth), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Surface(
+            onClick = onClick,
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth().aspectRatio(COVER_RATIO),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                Text(stringResource(R.string.entry_edit_cover_see_all), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+
+        Text(
+            text = pluralStringResource(R.plurals.entry_edit_cover_count, count, count),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -314,7 +371,6 @@ private fun CoverCell(
     Column(
         modifier =
             modifier
-                .width(CoverWidth)
                 .semantics { selected = isSelected }
                 .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -363,8 +419,16 @@ private fun coverLabel(cover: EntryCoverChoice): String {
     }
 }
 
+@Composable
+@ReadOnlyComposable
 private fun coverInfo(cover: EntryCoverChoice): String {
-    val size = if (cover.width != null && cover.height != null) "${cover.width}×${cover.height}" else null
+    val width = cover.width
+    val size =
+        when {
+            width == null -> "…"
+            width == 0 -> stringResource(R.string.entry_edit_cover_size_unknown)
+            else -> "$width×${cover.height ?: width}"
+        }
 
     return listOfNotNull(cover.language?.uppercase(), size).joinToString(" · ")
 }

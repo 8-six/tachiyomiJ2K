@@ -7,6 +7,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -14,9 +16,12 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
@@ -24,7 +29,9 @@ import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -39,6 +46,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +54,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
@@ -166,8 +175,39 @@ class EditWorkSheetTest {
         composeRule.onNodeWithContentDescription("Fill in from trackers").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
-        assertEquals(EntryEditEvent.CoverChosen("cover://1"), events.first())
+        assertTrue(EntryEditEvent.CoverChosen("cover://1") in events)
         assertEquals("Found", (events.last() as EntryEditEvent.Saved).fields.author)
+    }
+
+    @Test
+    fun `see all opens every cover by tracker, and picking one goes back`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
+
+        scrollToSeeAll().performClick()
+        composeRule.onNodeWithText("MangaBaka · 4 covers").assertExists()
+        composeRule.onNodeWithText("Volume 2").performClick()
+
+        composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertDoesNotExist()
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverChosen("cover://2")), events)
+    }
+
+    @Test
+    fun editWorkCoverGallery() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
+
+        scrollToSeeAll().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertExists()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun `a cover without a size asks for it`() {
+        val lookup = EntryLookup(covers = listOf(EntryCoverChoice(url = "cover://1", service = "AniList")))
+
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
+
+        composeRule.waitForIdle()
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverSizeNeeded("cover://1")), events)
     }
 
     @Test
@@ -395,6 +435,13 @@ class EditWorkSheetTest {
                 }
             }
         }
+    }
+
+    // The cell ends a lazy row, so it is not there until the row reaches it.
+    private fun scrollToSeeAll(): SemanticsNodeInteraction {
+        composeRule.onNodeWithTag(COVER_ROW_TAG).performScrollTo().performScrollToNode(hasText("See all"))
+
+        return composeRule.onNodeWithText("See all")
     }
 
     private fun show(state: EntryUiState) {

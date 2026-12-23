@@ -328,4 +328,12 @@
         <item quantity="other">%1$d capítulos baixados não estão mais na fonte: %2$s. Excluir os downloads?</item>
     </plurals>
     <string name="entry_cover_zoom_level">Zoom de %d%%</string>
+    <string name="entry_edit_cover_see_all">Ver todas</string>
+    <string name="entry_edit_cover_gallery">Capas dos serviços</string>
+    <string name="entry_edit_cover_size_unknown">Tamanho desconhecido</string>
+    <plurals name="entry_edit_cover_count">
+        <item quantity="one">%d capa</item>
+        <item quantity="many">%d de capas</item>
+        <item quantity="other">%d capas</item>
+    </plurals>
 </resources>

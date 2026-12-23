@@ -11,6 +11,11 @@ All notable changes to Tachi are recorded here. The format follows
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
+- Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
+- Browse: a second removal while "Removed" still showed kept the first message and its time to
+  undo.
+- Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
+- Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Library display options: the rows follow J2K's order, "Always show current category" is off limits
   while one category shows, the grid size slider names both orientations while it moves, the
   staggered grid is marked beta, and the sheet opened from Settings has no category button.

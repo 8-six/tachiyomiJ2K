@@ -31,6 +31,8 @@ data class GlobalSearchUiState(
     /** The library work whose removal waits for a confirmation. */
     val removal: CatalogItem? = null,
     val notice: SourceNotice? = null,
+    /** Counts the removals, so each one gets a message of its own with its own time to undo. */
+    val removals: Int = 0,
     /** A work stored and ready to open; the screen navigates once and reports [GlobalSearchEvent.EntryOpened]. */
     val openedEntry: WorkKey? = null,
     /** J2K's `browse_hide_in_library_items`. */

@@ -292,6 +292,11 @@ private fun noEntryDownloads(): EntryDownloads =
             chapterPaths: List<String>,
             action: EntryDownloadAction,
         ) = Unit
+
+        override suspend fun deleteRemoved(
+            key: WorkKey,
+            chapterPaths: List<String>,
+        ) = Unit
     }
 
 private fun noEntryLinks(): EntryLinks =

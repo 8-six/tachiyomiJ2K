@@ -471,6 +471,10 @@ private fun EntryDialogs(
 
     state.servicePick?.let { pick -> EntryServiceDialog(pick = pick, onWorkEvent = actions.onWorkEvent) }
 
+    state.removedDownloads?.let { removed ->
+        EntryRemovedDownloadsDialog(removed = removed, onWorkEvent = actions.onWorkEvent)
+    }
+
     state.categoryPick?.let { pick ->
         EntryCategoryDialog(
             pick = pick,

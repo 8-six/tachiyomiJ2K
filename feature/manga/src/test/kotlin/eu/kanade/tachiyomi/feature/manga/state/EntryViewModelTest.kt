@@ -79,6 +79,50 @@ class EntryViewModelTest {
         }
 
     @Test
+    fun `a refresh that drops a downloaded chapter asks, and the remembered answer is used next time`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                seeded()
+                downloads.states.value =
+                    mapOf(
+                        "/2" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED),
+                        "/1" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED),
+                    )
+                val viewModel = viewModel()
+
+                source.chapters =
+                    listOf(
+                        SourceChapter(path = "/3", title = "Chapter 3", chapterNumber = 3.0),
+                        SourceChapter(path = "/1", title = "Chapter 1", chapterNumber = 1.0),
+                    )
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf("/2"),
+                    viewModel.state.value.removedDownloads
+                        ?.paths,
+                )
+                assertTrue(downloads.removed.isEmpty())
+
+                viewModel.onWorkEvent(
+                    EntryWorkEvent.RemovedDownloadsAnswered(isDeleted = true, isRemembered = true),
+                )
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.removedDownloads)
+                assertEquals(listOf(listOf("/2")), downloads.removed)
+
+                source.chapters = listOf(SourceChapter(path = "/3", title = "Chapter 3", chapterNumber = 3.0))
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.removedDownloads)
+                assertEquals(listOf(listOf("/2"), listOf("/1")), downloads.removed)
+            }
+        }
+
+    @Test
     fun `read marks cover one chapter or every one before it`() =
         runTest(main.testDispatcher) {
             withFixture(this) {

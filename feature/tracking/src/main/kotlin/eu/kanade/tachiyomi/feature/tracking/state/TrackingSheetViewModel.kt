@@ -116,9 +116,13 @@ class TrackingSheetViewModel(
                     }
                 } else if (services.isNotEmpty()) {
                     _state.update { it.copy(isRefreshing = true) }
-                    services.map { service -> run(service) { refresher.refresh(key, service.id) } }.joinAll()
-                    withContext(ioDispatcher) { refresher.syncDetails(key) }
-                    _state.update { it.copy(isRefreshing = false) }
+
+                    try {
+                        services.map { service -> run(service) { refresher.refresh(key, service.id) } }.joinAll()
+                        withContext(ioDispatcher) { refresher.syncDetails(key) }
+                    } finally {
+                        _state.update { it.copy(isRefreshing = false) }
+                    }
                 }
             }
     }

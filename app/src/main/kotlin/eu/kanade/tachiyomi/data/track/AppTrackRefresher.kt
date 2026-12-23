@@ -5,9 +5,9 @@ import eu.kanade.tachiyomi.core.track.metadata.TrackMetadataSync
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncConditions
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.feature.tracking.state.TrackRefresher
-import java.io.IOException
 import java.util.logging.Level
 import java.util.logging.Logger
+import kotlin.coroutines.cancellation.CancellationException
 
 /** The tracking sheet's refresh, over the app's one [TrackSyncer] so it never races a reader's or library's update. */
 internal class AppTrackRefresher(
@@ -27,10 +27,14 @@ internal class AppTrackRefresher(
         syncer.refresh(key, syncId)
     }
 
+    // The trackers were already read: whatever goes wrong with the details must not fail the refresh.
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun syncDetails(key: WorkKey) {
         try {
             metadata.syncOnRefresh(key)
-        } catch (error: IOException) {
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
             logger.log(Level.WARNING, "Syncing details after a refresh failed", error)
         }
     }

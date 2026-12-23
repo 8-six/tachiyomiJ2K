@@ -6,8 +6,10 @@ import eu.kanade.tachiyomi.core.track.TrackService
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.logging.Level
+import java.util.logging.Logger
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Finds a work on trackers that give details without an account, by its title. Only an exact title match is taken,
@@ -15,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
  * does; a failed search is tried again next time.
  */
 internal class AnonymousTrackerSearch {
+    private val logger = Logger.getLogger(AnonymousTrackerSearch::class.java.name)
     private val matches = ConcurrentHashMap<String, Match>()
 
     /** The entry of each of [services] whose title is one of [titles], searched by [query]. */
@@ -54,6 +57,8 @@ internal class AnonymousTrackerSearch {
         }
     }
 
+    // A tracker's parser may throw anything for a reply it doesn't expect; one tracker must not stop the others.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun search(
         id: String,
         service: TrackService,
@@ -69,7 +74,10 @@ internal class AnonymousTrackerSearch {
 
             matches[id] = Match(found)
             found
-        } catch (_: IOException) {
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            logger.log(Level.WARNING, "Tracker ${service.id} could not be searched for details", error)
             null
         }
 

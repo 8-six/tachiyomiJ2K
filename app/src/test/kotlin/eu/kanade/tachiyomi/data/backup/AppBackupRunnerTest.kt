@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.backup
 
+import android.Manifest
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
@@ -66,7 +67,7 @@ class AppBackupRunnerTest {
 
     @Before
     fun setUp() {
-        shadowOf(application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         WorkManagerTestInitHelper.initializeTestWorkManager(
             application,
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),

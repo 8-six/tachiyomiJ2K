@@ -15,6 +15,9 @@ interface TrackRefresher {
         syncId: Int,
     )
 
-    /** J2K's "Keep details in sync", after the trackers were read. Does nothing unless the user turned it on. */
+    /**
+     * J2K's "Keep details in sync", after the trackers were read. Does nothing unless the user turned it on, and a
+     * failure never reaches the caller.
+     */
     suspend fun syncDetails(key: WorkKey)
 }

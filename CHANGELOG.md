@@ -19,6 +19,8 @@ All notable changes to Tachi are recorded here. The format follows
   only when the older signature flag is asked for too.
 - Tracking: two quick edits of the same tracker could undo each other, since the second one started
   from the values before the first.
+- Tracker details: a malformed answer from a tracker searched without an account is skipped, and no
+  longer stops the details sync of a library update.
 - Backup: the extension update check followed a restored setting only after the app was opened
   again.
 

@@ -154,4 +154,5 @@
     <string name="incognito_notification_text">Tap to turn incognito mode off</string>
     <string name="incognito_notification_title">Incognito mode</string>
     <string name="app_update_release_page">Release page</string>
+    <string name="downloads_in_queue">Downloads in the queue</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -60,6 +61,9 @@ private val FloatingShadow = 4.dp
 private val BottomBarIndicatorWidth = 64.dp
 private val BottomBarIndicatorHeight = 32.dp
 private val BottomBarIconSize = 24.dp
+
+// From the middle of the pill to the icon's upper corner.
+internal val NavigationBadgeOffset = 14.dp
 private val BottomBarLabelMinFontSize = 10.sp
 private val BottomBarLabelMaxFontSize = 12.sp
 
@@ -114,7 +118,7 @@ internal fun MainBottomBar(
                 BottomBarItem(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
-                    navLabels = style.navLabels,
+                    style = style,
                     onDestinationSelect = onDestinationSelect,
                 )
             }
@@ -146,7 +150,7 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
 private fun RowScope.BottomBarItem(
     item: BottomDestination,
     isSelected: Boolean,
-    navLabels: Int,
+    style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
@@ -174,14 +178,21 @@ private fun RowScope.BottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BottomBarIcon(
-            item = item,
-            isSelected = isSelected,
-            colors = colors,
-            interactionSource = interactionSource,
-        )
+        Box {
+            BottomBarIcon(
+                item = item,
+                isSelected = isSelected,
+                colors = colors,
+                interactionSource = interactionSource,
+            )
+            MainNavigationBadge(
+                destination = item.destination,
+                badges = style.badges,
+                modifier = Modifier.align(Alignment.TopCenter).offset(x = NavigationBadgeOffset),
+            )
+        }
 
-        if (showsNavLabel(navLabels = navLabels, isSelected = isSelected)) {
+        if (showsNavLabel(navLabels = style.navLabels, isSelected = isSelected)) {
             BottomBarLabel(
                 item = item,
                 isSelected = isSelected,

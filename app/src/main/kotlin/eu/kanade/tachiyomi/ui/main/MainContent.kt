@@ -134,7 +134,12 @@ private fun MainBottomScaffold(
                     MainBottomBar(
                         destination = shownDestination,
                         isNovelTabVisible = state.isNovelTabVisible,
-                        style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
+                        style =
+                            BottomBarStyle(
+                                navLabels = state.navLabels,
+                                isFloating = state.theme.isFloatingNavBar,
+                                badges = state.badges,
+                            ),
                         onDestinationSelect = onDestinationSelect,
                     )
                 }

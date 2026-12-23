@@ -38,6 +38,7 @@ class MainViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private lateinit var preferences: Preferences
     private lateinit var availability: MutableStateFlow<Boolean?>
+    private val badges = MutableStateFlow(MainBadges())
 
     @Before
     fun setUp() {
@@ -329,9 +330,21 @@ class MainViewModelTest {
             assertEquals(3, preferences.recentsViewType().get())
         }
 
+    @Test
+    fun `follows the marks of the navigation items`() =
+        runTest(dispatcher) {
+            val viewModel = createViewModel()
+
+            badges.value = MainBadges(extensionUpdates = 3, hasDownloadQueue = true)
+            advanceUntilIdle()
+
+            assertEquals(badges.value, viewModel.state.value.badges)
+        }
+
     private fun createViewModel(): MainViewModel =
         MainViewModel(
             preferences = preferences,
+            navigationBadges = { badges },
             novelAvailability =
                 object : NovelAvailability {
                     override val available: Flow<Boolean?> = availability

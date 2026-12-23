@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.WorkFiles
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseImport
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseSource
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
@@ -76,7 +77,9 @@ object DatabaseBindings {
     fun provideLibraryEditing(
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): LibraryEditingRepository = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher)
+        workFiles: WorkFiles,
+    ): LibraryEditingRepository =
+        LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher, workFiles = workFiles)
 
     @Provides
     @SingleIn(AppScope::class)

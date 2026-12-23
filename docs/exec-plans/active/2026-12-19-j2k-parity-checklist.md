@@ -225,7 +225,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       skip / don't-migrate; no skipped-count dialog (batch has per-item skip only)
 - [x] **Migration guide link** (falta): Migration guide menu/browser link
       (`BrowseController.HELP_URL`)
-- [ ] **Local metadata/cover write wired to app UI** (parcial): Write helpers exist, but no
+- [x] **Local metadata/cover write wired to app UI** (parcial): Write helpers exist, but no
       app/screen caller was found; J2K updates local cover/info from manga details
 - [x] **Local source help guide** (falta): Local-source help menu/link (`LocalSource.HELP_URL`)
 - [x] **Source-scoped extras on search intents (`sourceId`, `sourceName`, `searchQuery`)**

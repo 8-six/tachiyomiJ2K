@@ -29,6 +29,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Local source: an edit of a local title, and a new cover, are also written to its folder, as J2K
+  does.
 - Browse and global search: sources can be grouped into categories, and each list limited to one, as
   in J2K. Browse's menu and a chip of the global search open the picker, which also edits the
   categories.

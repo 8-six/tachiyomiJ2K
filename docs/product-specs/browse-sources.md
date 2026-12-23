@@ -52,6 +52,9 @@ Referência: `feat/novel-support:ui/source/*`, `master:ui/source/*`,
   locais, detectando diretórios de mangá/EPUB/CBZ/ZIP/RAR, capas, metadados e EPUB como
   livro/quadrinho (§6.1). Não pede `MANAGE_EXTERNAL_STORAGE`; guia de ajuda do J2K é adaptado para
   orientar pastas locais.
+- **Edição de obra local:** salvar a edição grava também o arquivo de detalhes e a capa na pasta da
+  obra (ou na pasta local do app, quando a obra vem de uma pasta escolhida, que só é lida). O banco
+  continua a mostrar a edição (D-301).
 - **Configuração de fonte:** tela Compose gerada a partir de
   `ConfigurableSource.getSourcePreferences()`/preferências XML expostas pela ABI da extensão, com
   suporte a tipos do J2K (`Text`, `Switch`, `Select`, lista, checkbox, etc.) via ponte

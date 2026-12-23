@@ -93,6 +93,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 | D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
+| D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
 
 ## core:extension
 
@@ -3225,3 +3226,15 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `DeepLinksTest`,
   `SourceCategoryDialogsTest`. Not run on a device.
 - **Risk**: none.
+
+### D-301 An edit of a local title is kept in the database and copied to its files
+
+- **J2K**: `MangaDetailsPresenter.updateManga` writes a local title's edit to its details file and
+  to the work itself, with no way back to the old values.
+- **Tachi**: the edit stays an override in the database, as for any source, and the details file and
+  `cover.jpg` get a copy. A failed write is logged and the edit stays. Removing the custom cover
+  leaves `cover.jpg` as it is, as J2K does.
+- **Why**: backup, reset per field and undo work the same for every work.
+- **Evidence**: `LocalWorkFilesTest`, `WorkCustomEditingTest`. Not run on a device.
+- **Risk**: a details file changed by hand after an edit in the app does not show until the edited
+  field is reset.

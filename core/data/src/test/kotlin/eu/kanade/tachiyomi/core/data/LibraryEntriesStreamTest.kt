@@ -150,6 +150,48 @@ class LibraryEntriesStreamTest {
         }
 
     @Test
+    fun `writes within the gap are read together, after it`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val seeded = seedStreamLibrary(database)
+                val library =
+                    LibraryRepository(
+                        database = database,
+                        ioDispatcher = dispatcher,
+                        sourceProvider = { LibrarySource(name = "Source") },
+                        downloadedChapters = { 0 },
+                        reloadGapMillis = 500L,
+                    )
+                val emissions = mutableListOf<List<LibraryEntry>>()
+
+                backgroundScope.launch {
+                    library.getLibraryEntriesStream().collect { entries -> emissions += entries }
+                }
+
+                testScheduler.runCurrent()
+                queries.insertChapterRow(workId = seeded.workId, seed = ChapterSeed(path = "/ch2"))
+                testScheduler.runCurrent()
+                queries.insertChapterRow(workId = seeded.workId, seed = ChapterSeed(path = "/ch3"))
+                testScheduler.runCurrent()
+                val within = emissions.size
+
+                testScheduler.advanceTimeBy(501L)
+                testScheduler.runCurrent()
+
+                val sizes = emissions.map { entries -> entries.single().chapterCount() }
+
+                assertEquals(1, within)
+                assertEquals(listOf(1, 3), sizes)
+            }
+        }
+
+    private fun LibraryEntry.chapterCount(): Int = chapters.size
+
+    @Test
     fun `stream executes a constant number of queries per emission`() =
         runTest {
             val measurements =

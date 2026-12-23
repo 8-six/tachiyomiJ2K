@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 import eu.kanade.tachiyomi.core.database.FavoriteDisplayMetadata as MetadataRow
@@ -29,6 +28,8 @@ class LibraryRepository(
     private val ioDispatcher: CoroutineDispatcher,
     sourceProvider: (Long) -> LibrarySource,
     downloadedChapters: (WorkKey) -> Int,
+    /** The least time between two reads of the library stream. */
+    private val reloadGapMillis: Long = 0L,
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(queries)
@@ -58,7 +59,7 @@ class LibraryRepository(
             .libraryEntriesTrigger()
             .asFlow()
             .conflate()
-            .map { entryReader.entries(includeSubcategories) }
+            .readSpacedOut(reloadGapMillis) { entryReader.entries(includeSubcategories) }
             .distinctUntilChanged()
             .flowOn(ioDispatcher)
 

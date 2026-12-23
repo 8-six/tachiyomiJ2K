@@ -1040,6 +1040,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.
 - Library: the preferences are no longer parsed on the main thread at each reload.

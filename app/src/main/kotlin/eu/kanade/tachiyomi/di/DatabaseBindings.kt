@@ -38,6 +38,9 @@ import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
 
+// A library update writes work after work; reading the whole library for each would never pause.
+private const val LIBRARY_RELOAD_GAP_MILLIS = 500L
+
 @BindingContainer
 @ContributesTo(AppScope::class)
 object DatabaseBindings {
@@ -94,6 +97,7 @@ object DatabaseBindings {
             database = database,
             ioDispatcher = ioDispatcher,
             sourceProvider = { sourceId -> librarySource(sourceRegistry, sourceId, localStrings.sourceName) },
+            reloadGapMillis = LIBRARY_RELOAD_GAP_MILLIS,
             downloadedChapters = { key ->
                 downloadIndex.getDownloadCount(
                     DownloadWork(

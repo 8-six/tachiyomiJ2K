@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
 import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -211,6 +212,15 @@ internal fun graphWithLibrary(
         trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
     )
 }
+
+// Off, so opening a work asks no tracker.
+private fun noCoverChoicePrefetch(): CoverChoicePrefetch =
+    CoverChoicePrefetch(
+        metadata = noEntryMetadata(),
+        preferences = morePreferences().apply { precacheCoverChoices().set(0) },
+        network = { false },
+        download = {},
+    )
 
 private fun noEntryMetadata(): EntryMetadata =
     object : EntryMetadata {
@@ -473,6 +483,7 @@ private fun otherMember(
     when (name) {
         "getAppUpdateViewModel" -> idleAppUpdateViewModel()
         "getTrackersViewModel" -> noTrackersViewModel()
+        "getCoverChoicePrefetch" -> noCoverChoicePrefetch()
         else -> browseMember(name = name, sources = sources)
     }
 

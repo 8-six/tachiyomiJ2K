@@ -66,6 +66,7 @@ class LibraryUpdateRunner(
             notifier.showNewChapters(report.newChapters)
             webhook.notifyNewChapters(report.newChapters)
             notifier.showFailures(report.failures)
+            notifier.showSkipped(report.skippedWorks)
             followUpDownloads(report)
             refreshWidgets()
         }

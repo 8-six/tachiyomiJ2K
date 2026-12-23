@@ -12,6 +12,7 @@ import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.tachiyomi.core.ui.cover.CoverImageLoader
 import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
 import eu.kanade.tachiyomi.di.AppGraph
+import kotlinx.coroutines.launch
 
 private const val CRASH_PROCESS_SUFFIX = ":error_handler"
 
@@ -36,9 +37,14 @@ class App :
 
         graph.extensionStartup.start()
         graph.downloadCoordinator.start()
-        graph.libraryUpdateScheduler.startScheduling()
-        graph.backupScheduler.startScheduling()
-        graph.appUpdateScheduler.startScheduling()
+        // Scheduling builds WorkManager, its database and every worker's dependencies: none of it is needed for the
+        // first frame.
+        graph.applicationScope.launch {
+            graph.libraryUpdateScheduler.startScheduling()
+            graph.backupScheduler.startScheduling()
+            graph.appUpdateScheduler.startScheduling()
+        }
+
         graph.localNovelKindRepair.start()
         graph.updatesWidgetLockSync.start()
         graph.incognitoNotification.start()

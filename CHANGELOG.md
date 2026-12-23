@@ -1045,6 +1045,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Library: folding or unfolding a category moves everything at once, with no header drawn over
   fading covers and no gap left behind.
+- Starting the app does less before the first screen: the background jobs are scheduled and the
+  launcher shortcuts are published off the main thread.
 - Library: the grid size text matches the columns on screen, covers no longer fly over each other
   when the columns change, and large covers are sharp.
 - Novel reader: progress is saved at most once a second while scrolling, not at every line.

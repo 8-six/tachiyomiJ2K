@@ -58,7 +58,8 @@ class ExtensionStartup(
         // Registered first, so a package that changes during the first load is read again afterwards.
         receiver.register(application)
 
-        scheduleExtensionUpdateCheck(WorkManager.getInstance(application), updateSettings)
+        // Off the main thread, with the other schedules: building WorkManager is not needed for the first frame.
+        scope.launch { scheduleExtensionUpdateCheck(WorkManager.getInstance(application), updateSettings) }
 
         scope.launch {
             reloadExtensions()

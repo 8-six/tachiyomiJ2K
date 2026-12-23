@@ -69,13 +69,13 @@ private fun TapRegion.directional(isRightToLeft: Boolean): TapRegion =
     when (this) {
         TapRegion.LEFT -> if (isRightToLeft) TapRegion.NEXT else TapRegion.PREVIOUS
         TapRegion.RIGHT -> if (isRightToLeft) TapRegion.PREVIOUS else TapRegion.NEXT
-        else -> this
+        TapRegion.MENU, TapRegion.PREVIOUS, TapRegion.NEXT -> this
     }
 
 @Composable
 private fun ZoneLabel(
     region: TapRegion,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val (container: Color, content: Color) =
@@ -84,7 +84,9 @@ private fun ZoneLabel(
         } else {
             colors.primaryContainer to colors.onPrimaryContainer
         }
-    val label = if (region == TapRegion.PREVIOUS) R.string.manga_reader_zone_previous else R.string.manga_reader_zone_next
+
+    val isPrevious = region == TapRegion.PREVIOUS
+    val label = if (isPrevious) R.string.manga_reader_zone_previous else R.string.manga_reader_zone_next
 
     Box(modifier = modifier.background(container.copy(alpha = ZONE_ALPHA)), contentAlignment = Alignment.Center) {
         Text(stringResource(label), color = content, style = MaterialTheme.typography.titleLarge)

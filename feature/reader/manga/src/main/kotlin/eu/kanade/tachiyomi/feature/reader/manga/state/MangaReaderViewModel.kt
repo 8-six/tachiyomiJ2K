@@ -330,7 +330,12 @@ class MangaReaderViewModel(
 
             val all = entry?.chapters.orEmpty()
             val chapters =
-                all.shownOnly(metadata, services.preferences, startChapterPath, settings.isFilteredSkipped) { chapter ->
+                all.shownOnly(
+                    metadata = metadata,
+                    preferences = services.preferences,
+                    keep = startChapterPath,
+                    isFilterSkipped = settings.isFilteredSkipped,
+                ) { chapter ->
                     content.isChapterDownloaded(key = key, chapterPath = chapter.path)
                 }
 

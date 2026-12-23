@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
  * The chapters the reader moves between, as J2K picks them: never a hidden chapter, a hidden scanlator's or a smart
  * merge duplicate, and with `skip_filtered` also none the entry's read, download and bookmark filters hide.
  */
+@Suppress("LongParameterList") // What the list reads, and whether its filters count.
 internal suspend fun chaptersShownInList(
     chapters: List<Chapter>,
     metadata: WorkMetadata?,
@@ -30,6 +31,7 @@ internal suspend fun chaptersShownInList(
         } else {
             ChapterListSettings()
         }
+
     // Only a download filter needs to know which chapters are saved.
     val saved =
         if (settings.downloaded == ChapterTriState.ANY) {

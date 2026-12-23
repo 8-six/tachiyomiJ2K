@@ -85,6 +85,7 @@ fun MainContent(
     }
 }
 
+@Suppress("LongParameterList") // The shell's state, events and content.
 @Composable
 private fun MainBottomScaffold(
     state: MainUiState,

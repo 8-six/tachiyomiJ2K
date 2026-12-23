@@ -66,6 +66,7 @@ private val BottomBarLabelMaxFontSize = 12.sp
 
 fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${destination.name.lowercase()}"
 
+@Suppress("LongParameterList") // The bar's state and its two gestures.
 @Composable
 internal fun MainBottomBar(
     destination: MainDestination,
@@ -119,20 +120,39 @@ internal fun MainBottomBar(
                     isSelected = item.isSelected(destination = destination),
                     navLabels = style.navLabels,
                     onDestinationSelect = { picked ->
-                        onDestinationSelect(if (item == BottomDestination.RECENTS) recentsDestination else picked)
+                        onDestinationSelect(item.opened(picked, recentsDestination))
                     },
-                    // J2K's long press: Recents opens the download queue and Browse the extensions.
-                    onLongPress =
-                        when (item) {
-                            BottomDestination.RECENTS -> ({ onTabLongPress(recentsDestination) })
-                            BottomDestination.BROWSE -> ({ onTabLongPress(item.destination) })
-                            BottomDestination.LIBRARY, BottomDestination.NOVELS -> null
-                        },
+                    onLongPress = item.longPress(recentsDestination, onTabLongPress),
                 )
             }
         }
     }
 }
+
+// J2K's Recents tab opens the view picked last.
+private fun BottomDestination.opened(
+    picked: MainDestination,
+    recentsDestination: MainDestination,
+): MainDestination = if (this == BottomDestination.RECENTS) recentsDestination else picked
+
+// J2K's long press: Recents opens the download queue and Browse the extensions.
+private fun BottomDestination.longPress(
+    recentsDestination: MainDestination,
+    onTabLongPress: (MainDestination) -> Unit,
+): (() -> Unit)? =
+    when (this) {
+        BottomDestination.RECENTS -> {
+            { onTabLongPress(recentsDestination) }
+        }
+
+        BottomDestination.BROWSE -> {
+            { onTabLongPress(destination) }
+        }
+
+        BottomDestination.LIBRARY, BottomDestination.NOVELS -> {
+            null
+        }
+    }
 
 private fun BottomDestination.longPressLabel(): Int? =
     when (this) {
@@ -177,6 +197,7 @@ private fun RowScope.BottomBarItem(
     val itemModifier =
         Modifier
             .weight(1f)
+            .semantics { selected = isSelected }
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -184,7 +205,7 @@ private fun RowScope.BottomBarItem(
                 onLongClick = onLongPress,
                 onClick = { onDestinationSelect(item.destination) },
                 role = Role.Tab,
-            ).semantics { selected = isSelected }
+            )
 
     Column(
         modifier =

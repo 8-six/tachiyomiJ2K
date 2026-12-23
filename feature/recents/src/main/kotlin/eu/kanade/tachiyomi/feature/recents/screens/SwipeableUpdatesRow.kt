@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowAction
@@ -26,6 +27,8 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
+
+internal const val UPDATES_SWIPE_BACKGROUND_TAG = "updates_swipe_background"
 
 @Suppress("LongParameterList") // The date line and download states differ per row, so they are not in the style.
 @Composable
@@ -49,16 +52,23 @@ internal fun SwipeableUpdatesRow(
         enableDismissFromStartToEnd = false,
         onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) actions.onSwipe(item) },
         backgroundContent = {
-            Box(
-                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    imageVector = if (item.chapter.isRead) Icons.Default.Close else Icons.Default.Done,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(end = 24.dp),
-                )
+            // Only a row off its place shows it: at rest it would show through while the row fades in.
+            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                Box(
+                    modifier =
+                        Modifier
+                            .testTag(UPDATES_SWIPE_BACKGROUND_TAG)
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(
+                        imageVector = if (item.chapter.isRead) Icons.Default.Close else Icons.Default.Done,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(end = 24.dp),
+                    )
+                }
             }
         },
     ) {

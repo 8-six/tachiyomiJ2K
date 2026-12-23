@@ -384,7 +384,6 @@ private fun FilterRow(
         FlowRow(
             modifier = padding,
             horizontalArrangement = Arrangement.spacedBy(ChipGap),
-            verticalArrangement = Arrangement.spacedBy(ChipGap),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             chips()

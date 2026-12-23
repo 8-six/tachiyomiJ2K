@@ -5,14 +5,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
@@ -60,6 +64,18 @@ class NovelReaderSettingsPanelTest {
 
             assertTrue(name, label.top >= swatch.bottom)
         }
+    }
+
+    @Test
+    fun theFontAndThemeButtonsAreAsCompactAsTheOtherChips() {
+        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
+
+        listOf(
+            composeRule.onNodeWithText("Continuous"),
+            composeRule.onNodeWithText("Serif"),
+            composeRule.onNodeWithTag(NOVEL_READER_IMPORT_FONT_TAG),
+            composeRule.onNodeWithTag(NOVEL_READER_SAVE_THEME_TAG),
+        ).forEach { button -> button.assertHeightIsEqualTo(32.dp).assertTouchHeightIsEqualTo(48.dp) }
     }
 
     @Test

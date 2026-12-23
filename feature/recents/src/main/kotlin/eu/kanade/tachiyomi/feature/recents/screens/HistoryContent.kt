@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -103,6 +106,7 @@ private fun HistoryBody(
                         if (state.query.isBlank()) R.string.recents_no_history else R.string.recents_no_results,
                     ),
                 modifier = faded.fillMaxSize(),
+                icon = if (state.query.isBlank()) Icons.Outlined.Info else Icons.Default.Search,
             )
         }
 

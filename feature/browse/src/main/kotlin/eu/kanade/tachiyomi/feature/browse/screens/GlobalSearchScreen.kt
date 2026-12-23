@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -232,7 +234,11 @@ private fun GlobalSearchBody(
         }
 
         state.isEmptyOfResults -> {
-            EmptyState(title = stringResource(R.string.source_no_results), modifier = Modifier.fillMaxSize())
+            EmptyState(
+                title = stringResource(R.string.source_no_results),
+                modifier = Modifier.fillMaxSize(),
+                icon = Icons.Default.Search,
+            )
         }
 
         else -> {

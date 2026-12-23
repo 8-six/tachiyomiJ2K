@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.feature.library.R
 
 private val DragElevation = 6.dp
@@ -53,12 +54,7 @@ internal fun CategoriesList(
 
         if (order.rows.isEmpty()) {
             item(key = EMPTY_KEY) {
-                Text(
-                    text = stringResource(R.string.library_no_categories_yet),
-                    modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 24.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                EmptyState(title = stringResource(R.string.library_no_categories_yet))
             }
         }
 

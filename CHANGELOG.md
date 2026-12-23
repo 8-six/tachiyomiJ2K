@@ -5,6 +5,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- Empty screens look alike: an icon, a title and what to do, centred.
+
 ### Fixed
 
 - Browse and global search: "Added" and "Removed", with its Undo, stay on screen; they were gone at

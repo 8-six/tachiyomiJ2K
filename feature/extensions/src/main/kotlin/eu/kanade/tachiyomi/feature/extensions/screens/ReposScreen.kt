@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -244,12 +245,7 @@ private fun ReposNote(kind: RepoKind) {
 private fun ReposEmpty(kind: RepoKind) {
     val text = if (kind == RepoKind.PLUGIN) R.string.repos_empty_plugins else R.string.repos_empty
 
-    Text(
-        text = stringResource(text),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 24.dp),
-    )
+    EmptyState(title = stringResource(text))
 }
 
 // The 8-six J2K fork shows the stores as one Material 3 grouped list, like Edit categories.

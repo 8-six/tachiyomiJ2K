@@ -43,6 +43,7 @@ class EnhancedAutoTracker(
                     val added = known?.let { before -> keys - before }.orEmpty()
 
                     known = keys
+
                     if (added.size <= MAX_ADDED_AT_ONCE) added.forEach { key -> launch { track(key) } }
                 }
         }

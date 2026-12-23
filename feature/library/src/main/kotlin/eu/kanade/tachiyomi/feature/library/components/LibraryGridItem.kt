@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -245,6 +247,10 @@ private fun ComfortableText(
     }
 }
 
+/** Changes when the grid's cells change size, so covers are decoded again for the new one. */
+@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage") // Saves threading it to every cover.
+internal val LocalCoverSizeKey = compositionLocalOf { 0f }
+
 @Suppress("LongParameterList") // The grid and the list share this cover with different parts shown.
 @Composable
 internal fun LibraryCover(
@@ -291,12 +297,15 @@ internal fun LibraryCover(
             val cover = coverModel(entry)
 
             if (cover != null) {
-                AsyncImage(
-                    model = cover,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                // Coil takes the size to decode from the first layout, so a resized grid asks again.
+                key(LocalCoverSizeKey.current) {
+                    AsyncImage(
+                        model = cover,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
 
             overlay()

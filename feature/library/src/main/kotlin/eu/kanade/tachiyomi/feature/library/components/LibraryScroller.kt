@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,6 +29,9 @@ internal class LibraryScroller(
     val staggered: LazyStaggeredGridState,
 ) {
     var kind by mutableStateOf(LibraryScrollKind.GRID)
+
+    /** The width the grid takes on screen, for the display options to say how many columns it has; 0 until measured. */
+    var gridWidthPx by mutableIntStateOf(0)
 
     val firstVisibleItemIndex: Int
         get() =

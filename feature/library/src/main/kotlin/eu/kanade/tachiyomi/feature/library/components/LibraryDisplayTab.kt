@@ -1,13 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
@@ -47,8 +41,6 @@ private const val GRID_STEPS = 7
 private const val GRID_STEP_DEFAULT = 3f
 private const val GRID_STEP_SCALE = 2f
 private const val GRID_STEP_OFFSET = 0.5f
-private val TallScreen = 720.dp
-private val Toolbar = 72.dp
 
 internal fun gridSizeToStep(gridSize: Float): Float =
     ((gridSize + GRID_STEP_OFFSET) * GRID_STEP_SCALE)
@@ -66,6 +58,7 @@ internal fun LibraryDisplayTab(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
     sections: List<LibrarySection> = emptyList(),
+    gridWidthPx: Int = 0,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         TachiSettingsSection(title = stringResource(R.string.library_display_tab))
@@ -74,6 +67,7 @@ internal fun LibraryDisplayTab(
 
         GridSizeRow(
             gridSize = display.gridSize,
+            gridWidthPx = gridWidthPx,
             onGridSizeChange = { size -> onDisplayChange(display.copy(gridSize = size)) },
         )
 
@@ -207,6 +201,7 @@ private fun displaySwitches(
 @Composable
 private fun GridSizeRow(
     gridSize: Float,
+    gridWidthPx: Int,
     onGridSizeChange: (Float) -> Unit,
 ) {
     // The slider moves freely and the grid only changes when the finger lifts, as in J2K.
@@ -216,9 +211,6 @@ private fun GridSizeRow(
         }
 
     val step = slider.value
-    val touches = remember { MutableInteractionSource() }
-    val isPressed by touches.collectIsPressedAsState()
-    val isDragged by touches.collectIsDraggedAsState()
 
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -228,7 +220,7 @@ private fun GridSizeRow(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text = gridSizeSummary(gridSize = gridStepToSize(step), isSliding = isPressed || isDragged),
+                    text = gridSizeSummary(gridSize = gridStepToSize(step), gridWidthPx = gridWidthPx),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -246,41 +238,21 @@ private fun GridSizeRow(
             state = slider,
             onValueChange = { value -> slider.value = value },
             onValueChangeFinished = { onGridSizeChange(gridStepToSize(slider.value)) },
-            interactionSource = touches,
         )
     }
 }
 
-// J2K shows the columns of this orientation, and while the slider moves those of the other one too.
+// The columns the grid has now, counted from its own width; without a grid on screen, from the window's.
 @Composable
 private fun gridSizeSummary(
     gridSize: Float,
-    isSliding: Boolean,
+    gridWidthPx: Int,
 ): String {
-    val density = LocalDensity.current
-    val window = LocalWindowInfo.current.containerSize
-    val (widthDp, heightDp) = with(density) { window.width.toDp() to window.height.toDp() }
+    val widthPx = gridWidthPx.takeIf { width -> width > 0 } ?: LocalWindowInfo.current.containerSize.width
+    val widthDp = with(LocalDensity.current) { widthPx.toDp() }
     val columns = libraryGridColumns(widthDp = widthDp.value, gridSize = gridSize)
 
-    if (!isSliding) {
-        return pluralStringResource(id = R.plurals.library_display_per_row, count = columns, columns)
-    }
-
-    // J2K measures the turned screen by its height, less the toolbar on tall screens and the cutouts.
-    val cutout = WindowInsets.displayCutout.asPaddingValues()
-    val toolbar = if (heightDp >= TallScreen) Toolbar else 0.dp
-    val turnedDp = heightDp - toolbar - cutout.calculateTopPadding() - cutout.calculateBottomPadding()
-    val portrait = stringResource(R.string.library_display_portrait)
-    val landscape = stringResource(R.string.library_display_landscape)
-    val isLandscape = widthDp > heightDp
-
-    return stringResource(
-        R.string.library_display_both_orientations,
-        if (isLandscape) landscape else portrait,
-        columns,
-        if (isLandscape) portrait else landscape,
-        libraryGridColumns(widthDp = turnedDp.value, gridSize = gridSize),
-    )
+    return pluralStringResource(id = R.plurals.library_display_per_row, count = columns, columns)
 }
 
 internal fun LibraryLayout.labelRes(): Int =

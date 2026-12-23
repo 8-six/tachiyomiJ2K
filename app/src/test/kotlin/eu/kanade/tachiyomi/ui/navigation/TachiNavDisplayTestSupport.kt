@@ -473,7 +473,13 @@ private fun otherMember(
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun noTrackersViewModel(): TrackersViewModel {
     val dispatcher = UnconfinedTestDispatcher()
-    val catalog = TrackerCatalog(services = emptyList(), sources = NoTrackerSources)
+    val noSources =
+        object : TrackerSources {
+            override fun className(sourceId: Long): String? = null
+
+            override fun installedClassNames(): Set<String> = emptySet()
+        }
+    val catalog = TrackerCatalog(services = emptyList(), sources = noSources)
 
     return TrackersViewModel(
         preferences = morePreferences(),
@@ -565,12 +571,6 @@ private fun browsePreferences(): Preferences {
             .getSharedPreferences("nav-browse-${System.nanoTime()}", Context.MODE_PRIVATE)
 
     return Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
-}
-
-private object NoTrackerSources : TrackerSources {
-    override fun className(sourceId: Long): String? = null
-
-    override fun installedClassNames(): Set<String> = emptySet()
 }
 
 private object UnusedLibraryDownloads : LibraryDownloads {

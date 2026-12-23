@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
@@ -175,10 +176,8 @@ private fun BoxScope.GridCoverOverlay(
         CompactTitle(
             title = entry.title,
             author = author,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(end = if (isPlayShown) StartReadingClearance else 0.dp),
+            endClearance = if (isPlayShown) StartReadingClearance else 0.dp,
+            modifier = Modifier.align(Alignment.BottomStart),
         )
     }
 
@@ -329,10 +328,12 @@ private fun BoxScope.CoverSourceBadge(sourceName: String) {
     }
 }
 
+// The scrim spans the cover; only the text keeps the [endClearance] free for the play button.
 @Composable
 private fun CompactTitle(
     title: String,
     author: String?,
+    endClearance: Dp,
     modifier: Modifier = Modifier,
 ) {
     val text =
@@ -364,7 +365,7 @@ private fun CompactTitle(
                 .background(TachiCoverOverlay.Scrim)
                 .padding(
                     start = CompactTitlePadding,
-                    end = CompactTitlePadding,
+                    end = CompactTitlePadding + endClearance,
                     bottom = CompactTitlePadding,
                     top = ScrimTopPadding,
                 ),

@@ -24,6 +24,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Backup: the extension update check followed a restored setting only after the app was opened
   again.
 
+- Library: the shade behind a compact title spans the whole cover, also under the play button.
 - Details: search and download no longer leave the top bar while chapters load or are missing.
 - Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
   the editor names it and offers another try.

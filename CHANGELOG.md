@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Browse: a second removal while "Removed" still showed kept the first message and its time to
+  undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
 - Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Library display options: the rows follow J2K's order, "Always show current category" is off limits

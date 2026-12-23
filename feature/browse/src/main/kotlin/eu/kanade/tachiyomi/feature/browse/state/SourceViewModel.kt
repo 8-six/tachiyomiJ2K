@@ -329,7 +329,7 @@ class SourceViewModel(
         _state.update { it.copy(removal = null) }
         launchSafely {
             removal.remove(item.key)
-            _state.update { it.copy(notice = SourceNotice.REMOVED) }
+            _state.update { it.copy(notice = SourceNotice.REMOVED, removals = it.removals + 1) }
         }
     }
 

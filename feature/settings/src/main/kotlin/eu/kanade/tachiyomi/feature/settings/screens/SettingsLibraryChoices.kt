@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.preferences.MANGA_HAS_UNREAD
 import eu.kanade.tachiyomi.core.preferences.MANGA_NON_COMPLETED
 import eu.kanade.tachiyomi.core.preferences.MANGA_NON_READ
 import eu.kanade.tachiyomi.core.preferences.MARK_DUPLICATE_CHAPTER_READ_EXISTING
+import eu.kanade.tachiyomi.core.preferences.MARK_DUPLICATE_CHAPTER_READ_NEW
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdates
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
@@ -26,8 +27,7 @@ internal val UPDATE_INTERVALS = listOf(0, 12, 24, 48, 72, 168)
 internal val DEVICE_RESTRICTIONS = listOf(DEVICE_ONLY_ON_WIFI, DEVICE_CHARGING, DEVICE_BATTERY_NOT_LOW)
 internal val ENTRY_RESTRICTIONS = listOf(MANGA_HAS_UNREAD, MANGA_NON_READ, MANGA_NON_COMPLETED)
 
-// Only the "after reading" choice acts so far; "after fetching" waits for the library update to use it.
-internal val DUPLICATE_READ = listOf(MARK_DUPLICATE_CHAPTER_READ_EXISTING)
+internal val DUPLICATE_READ = listOf(MARK_DUPLICATE_CHAPTER_READ_EXISTING, MARK_DUPLICATE_CHAPTER_READ_NEW)
 
 // J2K's id of the default category, the one every entry without a category sits in.
 private const val DEFAULT_CATEGORY_ID = 0L
@@ -86,7 +86,11 @@ internal fun SettingsLibraryState.defaultCategoryChoice(resources: Resources): S
 internal fun SettingsLibraryState.markDuplicateReadChoice(resources: Resources): SettingsMultiChoice =
     setChoice(
         values = DUPLICATE_READ,
-        labels = listOf(resources.getString(R.string.pref_mark_duplicate_read_chapter_read_existing)),
+        labels =
+            listOf(
+                R.string.pref_mark_duplicate_read_chapter_read_existing,
+                R.string.pref_mark_duplicate_read_chapter_read_new,
+            ).map(resources::getString),
         selection = markDuplicateRead to DEFAULTS.markDuplicateRead,
         noneLabel = resources.getString(R.string.never),
     )

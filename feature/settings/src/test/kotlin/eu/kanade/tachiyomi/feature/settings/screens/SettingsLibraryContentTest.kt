@@ -46,6 +46,18 @@ class SettingsLibraryContentTest {
     private val events = mutableListOf<SettingsEvent>()
 
     @Test
+    fun `mark duplicate read offers j2k's two moments`() {
+        show(library = SettingsLibraryState())
+
+        composeRule.onNodeWithText("Mark duplicate read chapter as read").performScrollTo().performClick()
+        composeRule.onNodeWithText("After reading a chapter").assertIsDisplayed()
+        composeRule.onNodeWithText("After fetching new chapter").performClick()
+        composeRule.onNodeWithText("OK").performClick()
+
+        assertEquals(SettingsEvent.MarkDuplicateReadChanged(setOf("new")), events.last())
+    }
+
+    @Test
     fun `a tap cycles a category through included, excluded and not set`() {
         show(SettingsLibraryState(categories = listOf(SettingsLibraryCategory(id = 7, name = "Reading"))))
 

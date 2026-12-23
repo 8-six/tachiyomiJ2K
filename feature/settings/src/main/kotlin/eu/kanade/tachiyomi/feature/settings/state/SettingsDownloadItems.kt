@@ -5,19 +5,8 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The rows of Settings > Downloads, in J2K's page order. */
+/** The rows of the Downloads tab of Settings > Sources and downloads, in J2K's order. */
 object SettingsDownloadItems {
-    // An action: it opens the download storage page, which picks the folder and moves nothing by itself.
-    val location = item(PreferenceKeys.DOWNLOADS_DIRECTORY, R.string.download_location)
-
-    // An action as well: it opens the same storage page, where the usage of each work folder is listed.
-    val storageUsage =
-        item(
-            key = "pref_storage_usage",
-            titleRes = R.string.storage_usage,
-            summaryRes = R.string.storage_usage_summary,
-        )
-
     val onlyOverWifi = item(PreferenceKeys.DOWNLOAD_ONLY_OVER_WIFI, R.string.only_download_over_wifi)
 
     val saveAsCbz = item("save_chapter_as_cbz", R.string.save_chapters_as_cbz)
@@ -102,8 +91,6 @@ object SettingsDownloadItems {
 
     val all: List<SettingsItem> =
         listOf(
-            location,
-            storageUsage,
             onlyOverWifi,
             saveAsCbz,
             splitTallImages,
@@ -119,6 +106,9 @@ object SettingsDownloadItems {
             deleteRemoved,
         )
 
+    /** Tells which tab a search hit opens. */
+    internal val keys: Set<String> = all.map { item -> item.key }.toSet()
+
     private fun item(
         key: String,
         @StringRes titleRes: Int,
@@ -126,9 +116,10 @@ object SettingsDownloadItems {
         @StringRes categoryRes: Int? = null,
     ) = SettingsItem(
         key = key,
-        section = SettingsSection.DOWNLOADS,
+        section = SettingsSection.SOURCES,
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = categoryRes,
+        tabRes = R.string.downloads,
     )
 }

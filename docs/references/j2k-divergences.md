@@ -90,8 +90,16 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-28  | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
 | D-260 | core:extension       | A removed repo.json or legacy index falls back to index.pb                                   | correctness |
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
+| D-262 | core:designsystem    | A compact scale under Material's own sizes                                                   | feature     |
+| D-270 | feature:settings     | Settings sections follow what belongs together, not the J2K order                            | feature     |
+| D-271 | feature:settings     | One theme picker sets the light and the dark theme together                                  | feature     |
+| D-272 | feature:settings     | Contrast, palette, corners and density are folded under Advanced appearance                  | feature     |
+| D-273 | feature:settings     | Browse and Downloads settings are one page with two tabs                                     | feature     |
+| D-274 | feature:settings     | App update settings are on the About page                                                    | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
+| D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
+| D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
 
 ## core:extension
 
@@ -958,22 +966,22 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: a destination that no installed source offers cannot be chosen; enhanced tracking and
   custom cover/info are not connected yet.
 
-### D-62 Migration searches every installed source in parallel and imports the destination first
+### D-62 A manual migration search is parallel and imports the destination first
 
 - **J2K**: `MigrationListController.kt:164-270` fills the migration list through
   `SmartSearchEngine.normalSearch`, which searches one source per candidate (up to three sources in
   the "source with more chapters" mode) and picks with `NormalizedLevenshtein` at a 0.4 threshold.
   Selecting a result copies the details of the source entry, and the found manga is inserted by
   `networkToLocalManga`.
-- **Tachi**: `MigrationOnlineSource` searches every installed source of the same media kind at the
-  same time under one `supervisorScope`, skipping the entry's own source, with 15 s per source; a
-  failing or timed-out source is counted in `failedSources` and does not fail the search, and novels
-  are searched through `NovelPluginSource`. `MigrationRepository` ranks the results with
-  `MigrationCandidateRanker` (title 0.8, author 0.2, threshold 0.4), removes the entry itself and
-  keys already in the library, and caps the list at 30. Selecting a row calls
-  `MigrationOnlineSource.fetch`, which runs `getMangaUpdate` once with a 30 s limit, and
-  `MigrationDestinationImporter` writes work, genres and missing chapters in one transaction with
-  `favorite = false`; existing chapters are not overwritten. A failed fetch shows
+- **Tachi**: the automatic search follows J2K: the picked sources one at a time, or three at a time
+  for "most chapters" (`MigrationAutoMatcher`). A manual search asks every picked source at the same
+  time under one `supervisorScope`, with 15 s per source; a failing or timed-out source is counted
+  in `failedSources` and does not fail the search, and novels are searched through
+  `NovelPluginSource`. `MigrationRepository` orders the manual results with
+  `MigrationCandidateRanker` (title 0.8, author 0.2), the work's own source first, and caps the list
+  at 30. Selecting a row calls `MigrationOnlineSource.fetch`, which runs `getMangaUpdate` once with
+  a 30 s limit, and `MigrationDestinationImporter` writes work, genres and missing chapters in one
+  transaction with `favorite = false`; existing chapters are not overwritten. A failed fetch shows
   `DESTINATION_FETCH_FAILED` and builds no plan.
 - **Why**: every installed source of the kind is already known locally, and a slow or broken
   extension must not hide the results of the others; a destination found online must exist in the
@@ -1561,7 +1569,7 @@ WorkManager, notifications and the notified set are wired.
   returns to the foreground; API 33+ keeps no previous or last-applied language state in Compose. On
   API 29-32 behavior is unchanged: `MainActivity` wraps `attachBaseContext` with the stored locale
   and `AppLocale.apply` recreates the Activity on change. `res/xml/locales_config.xml` declares `en`
-  and `pt-BR`, the manifest sets `android:localeConfig`, and `SettingsGeneralContent` shows the
+  and `pt-BR`, the manifest sets `android:localeConfig`, and `SettingsLanguageRows` shows the
   language restart hint only below API 33.
 - **Why**: AppCompat is not part of the Tachi stack and the app supports only English and pt-BR; the
   platform APIs cover both API ranges without adding AppCompat. Android 13's per-app language
@@ -2464,7 +2472,7 @@ WorkManager, notifications and the notified set are wired.
   (`SourcePresenter`).
 - **Tachi**: a name query, trimmed and case-insensitive, filters every section, Pinned and Last used
   included. An optional grouping puts sources under their extension or plugin repository, then an
-  unknown repository section, then Local. KMK source categories are not ported.
+  unknown repository section, then Local. Source categories limit the list as in J2K.
 - **Why**: §4.6 asks for source search and grouping by repository.
 - **Evidence**: `BrowseSourceListBuilderTest`.
 - **Risk**: global search from Browse arrives with D3.
@@ -3239,6 +3247,59 @@ WorkManager, notifications and the notified set are wired.
   run on a device.
 - **Risk**: touch areas of neighbouring small controls can meet; the nearer one takes the touch.
 
+### D-270 Settings sections follow what belongs together
+
+- **J2K**: General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup and restore,
+  Security and privacy, Advanced, About.
+- **Tachi**: Appearance, Library, Reading, Sources and downloads, Tracking, Backup and storage,
+  Security, Advanced, About. General is gone: start screen, shortcuts, language and date format are
+  in Appearance, notifications in Security. Details page options and suggestions are in Library, and
+  the download folder, its usage and the cache cleanups are in Backup and storage. In Reading, the
+  group J2K calls General is named after its rows: "Reading mode and buttons" for manga, "Reading
+  mode and screen" for novels.
+- **Why**: the owner asked for groups by subject.
+- **Evidence**: `SettingsReachTest` checks that every earlier row is still indexed and that its
+  section shows it. Not run on a device.
+- **Risk**: a J2K user looks for a row in its old place; search finds it.
+
+### D-271 One theme picker sets the light and the dark theme together
+
+- **J2K**: a light and a dark theme row, and picking a theme switches to its mode unless the app
+  follows the system.
+- **Tachi**: one row of cards, each half light and half dark, plus Auto, Light and Dark. A pick
+  writes `light_theme` and `dark_theme` and leaves `night_mode` alone. Yotsuba has no dark half, so
+  it stores the default theme as the dark one. Two themes picked apart, or restored from a J2K
+  backup, stay in use as a "Current" card until another theme is picked.
+- **Why**: the owner asked for one picker that follows the system by default.
+- **Evidence**: `SettingsViewModelTest`, `SettingsScreenTest`, `SettingsSectionsScreenshotTest`.
+- **Risk**: a new mix of two different themes can no longer be made in the app.
+
+### D-272 Contrast, palette, corners and density are folded away
+
+- **J2K**: contrast, corners, density, the expanded toolbar and settings icons are plain rows.
+- **Tachi**: they sit under "Advanced appearance", folded until it is tapped or a search opens one
+  of them. The header is marked while one of them differs from its default.
+- **Why**: the owner found the page crowded with rows that few people change.
+- **Evidence**: `SettingsScreenTest`, `SettingsReachTest`.
+- **Risk**: none; no key or default changes.
+
+### D-273 Browse and Downloads settings are one page
+
+- **J2K**: two sections.
+- **Tachi**: Sources and downloads has a Sources and a Downloads tab. A search hit opens its tab.
+- **Why**: the owner asked for one section.
+- **Evidence**: `SettingsBrowsePageTest`, `SettingsDownloadsPageTest`, `SettingsReachTest`.
+- **Risk**: none.
+
+### D-274 App update settings are on the About page
+
+- **J2K**: automatic updates, nightly and beta are in General.
+- **Tachi**: they are on the About page, under the update check. The page opened from the overflow
+  menu has them too.
+- **Why**: they belong with the version and the update check.
+- **Evidence**: `SettingsAppUpdateSectionTest`, `SettingsReachTest`, `AppAboutPageTest`.
+- **Risk**: none.
+
 ### D-275 Recents has a calendar of predicted releases
 
 - **J2K**: has no release calendar and no predicted date. Not re-checked beyond the Recents views.
@@ -3262,3 +3323,28 @@ WorkManager, notifications and the notified set are wired.
   Not run on a device.
 - **Risk**: up to four ViewModels follow the database while Recents is open. The heaviest, Upcoming,
   reads only while it shows.
+
+### D-300 A limited global search says so, and a search intent can name a source
+
+- **J2K**: `GlobalSearchPresenter` applies the `filter` extra without showing it, and
+  `SearchActivity` ignores `sourceId`, `sourceName` and `searchQuery` on `INTENT_SEARCH`. The source
+  category picker has no way to the category manager once a category exists.
+- **Tachi**: a search limited to one extension shows an "Only ..." chip that clears the limit; an
+  `INTENT_SEARCH` with the id of an installed source runs in it; the picker leads to the manager.
+- **Why**: a hidden limit looks like a search that finds little, and the manager would need a
+  settings row to be reached.
+- **Evidence**: `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `DeepLinksTest`,
+  `SourceCategoryDialogsTest`. Not run on a device.
+- **Risk**: none.
+
+### D-301 An edit of a local title is kept in the database and copied to its files
+
+- **J2K**: `MangaDetailsPresenter.updateManga` writes a local title's edit to its details file and
+  to the work itself, with no way back to the old values.
+- **Tachi**: the edit stays an override in the database, as for any source, and the details file and
+  `cover.jpg` get a copy. A failed write is logged and the edit stays. Removing the custom cover
+  leaves `cover.jpg` as it is, as J2K does.
+- **Why**: backup, reset per field and undo work the same for every work.
+- **Evidence**: `LocalWorkFilesTest`, `WorkCustomEditingTest`. Not run on a device.
+- **Risk**: a details file changed by hand after an edit in the app does not show until the edited
+  field is reset.

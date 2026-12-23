@@ -71,6 +71,17 @@ data class SettingsUiState(
     /** [SettingsItem.key]s whose stored value differs from the default. */
     val modifiedKeys: Set<String> = emptySet(),
 ) {
+    // Like J2K, Monet is offered only where dynamic color works, and it is then the default theme.
+    val themeChoices: List<Themes>
+        get() = Themes.entries.filter { theme -> theme != Themes.MONET || isDynamicColorAvailable }
+
+    val defaultTheme: Themes
+        get() = if (isDynamicColorAvailable) Themes.MONET else Themes.DEFAULT
+
+    /** The theme the picker marks; null while the stored light and dark themes are not one choice of it. */
+    val pickedTheme: Themes?
+        get() = lightTheme.takeIf { theme -> theme in themeChoices && darkTheme == darkThemeFor(theme) }
+
     // Below Android 12 only Shizuku and private installs update extensions without a prompt, as J2K explains there.
     val isSilentInstallNoteVisible: Boolean
         get() = isBelowAndroid12 && extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
@@ -79,6 +90,9 @@ data class SettingsUiState(
     val isAutoUpdateAvailable: Boolean
         get() = !isBelowAndroid12 || extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
 }
+
+/** The dark half of [theme]: J2K has no dark Yotsuba, so that one takes the default theme at night. */
+fun SettingsUiState.darkThemeFor(theme: Themes): Themes = if (theme.isFollowingSystem) theme else defaultTheme
 
 // One flat branch per event family; each family reduces in its own function.
 @Suppress("CyclomaticComplexMethod")
@@ -177,21 +191,12 @@ private fun SettingsUiState.reduceAppearance(event: SettingsEvent.Appearance): S
             reduceComfort(event)
         }
 
-        // J2K's picker: a theme picked while the app does not follow the system also switches to its mode.
-        is SettingsEvent.LightThemeChanged -> {
-            copy(lightTheme = event.theme, nightMode = pickedMode(ThemeNightMode.LIGHT))
-        }
-
-        is SettingsEvent.DarkThemeChanged -> {
-            copy(darkTheme = event.theme, nightMode = pickedMode(ThemeNightMode.DARK))
+        is SettingsEvent.ThemeChanged -> {
+            copy(lightTheme = event.theme, darkTheme = darkThemeFor(event.theme))
         }
 
         is SettingsEvent.NightModeChanged -> {
             copy(nightMode = event.mode)
-        }
-
-        is SettingsEvent.FollowSystemThemeChanged -> {
-            copy(nightMode = followSystemMode(event))
         }
 
         is SettingsEvent.AmoledChanged -> {
@@ -225,16 +230,6 @@ private fun SettingsUiState.reduceAppearance(event: SettingsEvent.Appearance): S
         is SettingsEvent.SettingsIconsChanged -> {
             copy(isSettingsIconsVisible = event.isEnabled)
         }
-    }
-
-private fun SettingsUiState.pickedMode(mode: ThemeNightMode): ThemeNightMode =
-    if (nightMode == ThemeNightMode.FOLLOW_SYSTEM) ThemeNightMode.FOLLOW_SYSTEM else mode
-
-private fun followSystemMode(event: SettingsEvent.FollowSystemThemeChanged): ThemeNightMode =
-    when {
-        event.isEnabled -> ThemeNightMode.FOLLOW_SYSTEM
-        event.isSystemDark -> ThemeNightMode.DARK
-        else -> ThemeNightMode.LIGHT
     }
 
 private fun SettingsUiState.reduceDetailsPage(event: SettingsEvent.DetailsPage): SettingsUiState =

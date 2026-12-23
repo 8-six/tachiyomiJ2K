@@ -163,38 +163,30 @@ class MigrationRepository(
                     ),
                 )
             val byKey = found.candidates.associateBy { candidate -> candidate.key }
-            val existingKeys = snapshot.works.mapTo(mutableSetOf()) { other -> other.work.key }
-            val pool =
-                found.candidates.map { candidate ->
-                    MigrationCandidate(
-                        key = candidate.key,
-                        title = candidate.title,
-                        author = candidate.author,
-                        kind = candidate.kind,
-                        chapterCount = 0,
-                    )
-                }
-
-            val matched = mutableListOf<ScoredMigrationOnlineCandidate>()
+            // J2K lists every result here: the user judges the title, and a work seen in Browse is still a target.
             val scoredCandidates =
                 MigrationCandidateRanker.rank(
                     queryTitle = query,
                     queryAuthor = record.metadata.author,
                     kind = record.work.kind,
-                    candidates = pool,
+                    candidates = found.candidates.map(MigrationOnlineCandidate::toCandidate),
+                    minTitleScore = 0.0,
                 )
 
-            for (scored in scoredCandidates) {
-                val key = scored.candidate.key
-                val isAllowed = key != source && key !in existingKeys
-                val candidate = if (isAllowed) byKey[key] else null
+            val matched =
+                scoredCandidates.mapNotNull { scored ->
+                    val key = scored.candidate.key
 
-                if (candidate != null) {
-                    matched += ScoredMigrationOnlineCandidate(candidate = candidate, score = scored.score)
+                    byKey[key]
+                        ?.takeIf { key != source }
+                        ?.let { candidate ->
+                            ScoredMigrationOnlineCandidate(candidate = candidate, score = scored.score)
+                        }
                 }
-            }
 
-            val ranked = matched.take(MAX_ONLINE_CANDIDATES)
+            // J2K puts the work's own source first; the sort keeps the ranking inside each half.
+            val ownFirst = matched.sortedByDescending { scored -> scored.candidate.key.sourceId == source.sourceId }
+            val ranked = ownFirst.take(MAX_ONLINE_CANDIDATES)
 
             MigrationOnlineCandidates(
                 sourceTitle = record.work.title,

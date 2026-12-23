@@ -118,4 +118,16 @@
     <string name="browse_migration">Migration</string>
     <string name="browse_repositories">Repositories</string>
     <string name="source_local_help_guide">Local source guide</string>
+    <string name="source_category_title">Source category</string>
+    <string name="source_categories">Source categories</string>
+    <string name="source_categories_summary">Group sources to limit Browse or the global search to a group.</string>
+    <string name="source_category_none">None</string>
+    <string name="source_category_edit">Edit categories</string>
+    <string name="source_category_new">New category</string>
+    <string name="source_category_next">Next</string>
+    <string name="source_category_taken">A category with this name already exists</string>
+    <string name="source_category_delete">Delete</string>
+    <string name="source_category_delete_title">Delete category?</string>
+    <string name="source_category_empty">No enabled source is in the category %1$s.</string>
+    <string name="global_search_only_extension">Only %1$s</string>
 </resources>

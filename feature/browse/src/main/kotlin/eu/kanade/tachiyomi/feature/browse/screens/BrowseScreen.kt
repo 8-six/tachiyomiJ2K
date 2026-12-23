@@ -35,10 +35,12 @@ import eu.kanade.tachiyomi.feature.browse.components.BrowseSheet
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPeekHeight
 import eu.kanade.tachiyomi.feature.browse.components.BrowseTopBar
+import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
 import eu.kanade.tachiyomi.feature.browse.components.rememberBrowseSearchField
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 
 const val BROWSE_SCREEN_TAG = "browse_screen"
 const val BROWSE_FILTER_TAG = "browse_filter_action"
@@ -124,15 +126,10 @@ fun BrowseContent(
                 scrollBehavior = topBarScroll,
                 onGlobalSearch = onGlobalSearch,
                 actions = {
-                    TachiIconButton(
-                        icon = ImageVector.vectorResource(R.drawable.ic_rule_24dp),
-                        contentDescription = stringResource(R.string.browse_filter),
-                        onClick = onFilterClick,
-                        modifier = Modifier.testTag(BROWSE_FILTER_TAG),
-                    )
-                    BrowseOverflowMenu(
-                        isGroupedByRepository = state.grouping == BrowseGrouping.REPOSITORY,
-                        onGroupingClick = { onEvent(BrowseEvent.GroupingToggled) },
+                    BrowseTopBarActions(
+                        state = state,
+                        onEvent = onEvent,
+                        onFilterClick = onFilterClick,
                         onLocalFoldersClick = onLocalFoldersClick,
                         overflowItems = overflowItems,
                     )
@@ -154,6 +151,32 @@ fun BrowseContent(
             BrowseBody(state = state, actions = actions, modifier = Modifier.weight(1f))
         }
     }
+
+    SourceCategoryDialogs(state = state.category, onEvent = { event -> onEvent(BrowseEvent.Category(event)) })
+}
+
+@Composable
+private fun BrowseTopBarActions(
+    state: BrowseUiState,
+    onEvent: (BrowseEvent) -> Unit,
+    onFilterClick: () -> Unit,
+    onLocalFoldersClick: (() -> Unit)?,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)?,
+) {
+    TachiIconButton(
+        icon = ImageVector.vectorResource(R.drawable.ic_rule_24dp),
+        contentDescription = stringResource(R.string.browse_filter),
+        onClick = onFilterClick,
+        modifier = Modifier.testTag(BROWSE_FILTER_TAG),
+    )
+    BrowseOverflowMenu(
+        isGroupedByRepository = state.grouping == BrowseGrouping.REPOSITORY,
+        isCategoryActive = state.category.active.isNotEmpty(),
+        onGroupingClick = { onEvent(BrowseEvent.GroupingToggled) },
+        onCategoryClick = { onEvent(BrowseEvent.Category(SourceCategoryEvent.PickerOpened)) },
+        onLocalFoldersClick = onLocalFoldersClick,
+        overflowItems = overflowItems,
+    )
 }
 
 @Preview

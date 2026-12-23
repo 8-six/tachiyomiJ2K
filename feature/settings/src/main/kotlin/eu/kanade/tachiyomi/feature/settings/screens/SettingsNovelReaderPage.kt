@@ -70,7 +70,7 @@ internal fun SettingsNovelReaderPage(
     modifier: Modifier = Modifier,
 ) {
     TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
-        NovelGeneralSection(novel = novel, onEvent = onEvent, marks = marks)
+        NovelModeSection(novel = novel, onEvent = onEvent, marks = marks)
         SettingsCategory(titleRes = R.string.novel_theme)
         NovelChoiceRow(
             choice = SettingsNovelChoice.THEME,
@@ -108,12 +108,12 @@ internal fun SettingsNovelReaderPage(
 }
 
 @Composable
-private fun NovelGeneralSection(
+private fun NovelModeSection(
     novel: SettingsNovelState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    SettingsCategory(titleRes = R.string.settings_general)
+    SettingsCategory(titleRes = R.string.reader_mode_and_screen)
     NovelChoiceRow(
         choice = SettingsNovelChoice.READING_MODE,
         options = labeledOptions(READING_MODES),

@@ -93,7 +93,7 @@ private fun BrowseSheetContent(
             ExtensionsPane(
                 viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
                 onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
-                onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
+                onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
             )
         }
 
@@ -125,7 +125,7 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
             onReposClick = { backStack.add(ReposRoute()) },
             isUpdateAllRequested = route.isUpdateAllRequested,
             modifier = Modifier.fillMaxSize(),
-            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
+            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
         )
     }
 
@@ -154,7 +154,13 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
     backStack: NavBackStack<NavKey>,
 ) {
     entry<GlobalSearchRoute> { route ->
-        val searchViewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) }
+        val searchViewModel =
+            viewModel {
+                (graph as BrowseGraph).globalSearchViewModelFactory.create(
+                    query = route.query,
+                    extensionFilter = route.extensionFilter,
+                )
+            }
 
         GlobalSearchScreen(
             viewModel = searchViewModel,

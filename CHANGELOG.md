@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Migration: the automatic search found nothing for a work whose destination had been opened in
+  Browse, credited another author, was listed under another title as the only result, or when the
+  saved sources were no longer installed. It also asked every installed source at once; it now asks
+  the picked ones in order, as J2K does.
+
 - Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
   `index.pb` is read instead, also for a list that still holds the old address, and extensions get
   the app's version.
@@ -27,11 +32,34 @@ All notable changes to Tachi are recorded here. The format follows
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
+- Settings are grouped by subject: Appearance, Library, Reading, Sources and downloads, Tracking,
+  Backup and storage, Security, Advanced and About. General is gone; its rows moved to Appearance,
+  Security and About, and no setting was removed.
+- Appearance: one theme picker shows each theme half light and half dark and sets both, with Auto,
+  Light and Dark below it. Two different themes picked before stay until you pick another.
+- Appearance: contrast, palette, corners, density, toolbar and settings icons are folded under
+  "Advanced appearance".
 - Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
   search fields, page titles and bottom bar. Controls still answer a touch in 48 dp.
 
 ### Added
 
+- Local source: an edit of a local title, and a new cover, are also written to its folder, as J2K
+  does.
+- Browse and global search: sources can be grouped into categories, and each list limited to one, as
+  in J2K. Browse's menu and a chip of the global search open the picker, which also edits the
+  categories.
+- Source: the filter sheet starts with a way to the saved searches when there are any.
+- Links: a shared link that an installed extension handles opens in that extension, and a search the
+  extension sends back asks only its sources until the "Only ..." chip is cleared. A search intent
+  that names a source by id runs in that source.
+- Extensions: a running install or update can be cancelled from its row or its details page, and all
+  running updates from the group header. The install button says "Add" while the private installer
+  is on, as J2K does.
+- Migration: one work gets J2K's pre-migration step and picks the best match by itself. The step
+  lists the sources with checkboxes and a menu to select all, none, the enabled or the pinned ones,
+  and takes an extra search parameter. A work can be left out with "Don't migrate", and the source
+  list links to the migration guide.
 - Details: copy and paste the cover with a long press, replace it from the full cover, compare each
   detail with the trackers' in the editor, and add a source from the merged sources sheet.
 - Details: a picked or pasted cover can be moved and zoomed in a cover-shaped frame, by gesture or

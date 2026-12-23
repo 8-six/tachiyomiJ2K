@@ -14,7 +14,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import android.R as AndroidR
 
@@ -47,12 +45,11 @@ internal fun SettingsMultiChoiceRow(
     val isModified = item.key in marks.modifiedKeys
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        ListItem(
-            colors = tachiItemColors(),
+        SettingsListItem(
             supportingContent = {
                 Text(
                     text = choice.label(choice.selectedIndices),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
             },

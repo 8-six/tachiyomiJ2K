@@ -129,8 +129,8 @@
     <string name="entry_count_with_missing">%1$s · %2$s</string>
     <string name="entry_genre_search">Pesquisar na fonte</string>
     <string name="entry_genre_search_all">Pesquisar em todas as fontes</string>
-    <string name="entry_tracking">Monitoramento</string>
-    <string name="entry_tracked">Monitorado</string>
+    <string name="entry_tracking">Rastreamento</string>
+    <string name="entry_tracked">Rastreado</string>
     <plurals name="entry_tracked_count">
         <item quantity="one">Vinculado a %1$d serviço</item>
         <item quantity="many">Vinculado a %1$d serviços</item>
@@ -249,9 +249,9 @@
     <string name="entry_text_library_search">Pesquisar na biblioteca</string>
     <string name="entry_tracking_edit_all">Editar todos os serviços</string>
     <string name="entry_tracking_preferred">Serviço preferido para detalhes</string>
-    <string name="entry_tracking_sync">Sincronizar detalhes do monitoramento</string>
-    <string name="entry_tracking_refresh">Atualizar monitoramento</string>
-    <string name="entry_tracking_refreshed">Monitoramento atualizado</string>
+    <string name="entry_tracking_sync">Sincronizar detalhes do rastreamento</string>
+    <string name="entry_tracking_refresh">Atualizar rastreamento</string>
+    <string name="entry_tracking_refreshed">Rastreamento atualizado</string>
     <string name="entry_sync_done">Detalhes sincronizados</string>
     <string name="entry_sync_unchanged">Os detalhes já estavam atualizados</string>
     <string name="entry_sync_no_sources">Nenhum serviço tem detalhes desta obra</string>
@@ -292,7 +292,7 @@
     <string name="entry_edit_discard_message">O que você mudou ainda não foi salvo.</string>
     <string name="entry_edit_discard">Descartar</string>
     <string name="entry_edit_keep">Continuar editando</string>
-    <string name="entry_tracking_refresh_failed">Não foi possível atualizar o monitoramento</string>
+    <string name="entry_tracking_refresh_failed">Não foi possível atualizar o rastreamento</string>
     <string name="entry_asking_trackers">Consultando os serviços</string>
     <string name="entry_cover_not_saved">Detalhes salvos, mas não foi possível carregar a capa</string>
     <string name="entry_sort_ascending">Crescente</string>

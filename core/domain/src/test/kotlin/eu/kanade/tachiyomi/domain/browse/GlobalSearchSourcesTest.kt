@@ -41,6 +41,28 @@ class GlobalSearchSourcesTest {
     }
 
     @Test
+    fun `a source category asks its enabled sources, whatever is pinned`() {
+        val limited = settings.copy(pinnedIds = setOf("3"), hiddenIds = setOf("2"), categoryIds = setOf(1L, 2L))
+
+        assertEquals(listOf(beta), pick(limited, isPinnedOnly = true).sources)
+    }
+
+    @Test
+    fun `an extension filter asks its sources in the enabled languages, hidden or not`() {
+        val picked =
+            GlobalSearchSources.ofExtension(
+                sources = all,
+                settings =
+                    settings
+                        .copy(enabledLanguages = setOf("en"), hiddenIds = setOf("1"), categoryIds = setOf(5L)),
+                extensionSourceIds = setOf(1L, 2L, 3L),
+            )
+
+        assertEquals(listOf(alpha, beta), picked.sources)
+        assertFalse(picked.isShowingContentTypeFilter)
+    }
+
+    @Test
     fun `the content type picks manga or novel sources when both kinds are there`() {
         assertEquals(listOf(novel), pick(settings.copy(contentType = SourceContentType.NOVEL)).sources)
         assertFalse(novel in pick(settings.copy(contentType = SourceContentType.MANGA)).sources)

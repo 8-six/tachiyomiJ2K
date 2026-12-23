@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,23 +33,28 @@ import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 const val EXTENSION_ACTION_TAG = "extension_action"
 const val EXTENSION_TRUST_CONFIRM_TAG = "extension_trust_confirm"
 
+private val RingSize = 36.dp
+
 /**
  * J2K's trailing control: the install or update button, Trust for an untrusted extension, Retry after a failed
- * install, and the step with a spinner while one runs.
+ * install, and the step while one runs, with a ring around the button that cancels it.
  */
+@Suppress("LongParameterList") // The extension, its step, the button's three actions and its private label.
 @Composable
 internal fun ExtensionAction(
     extension: ExtensionInfo,
     step: InstallStep?,
     onInstall: () -> Unit,
     onTrust: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    isInstallingPrivately: Boolean = false,
 ) {
     val tagged = modifier.testTag(EXTENSION_ACTION_TAG)
 
     when {
         step != null && step.isWorking -> {
-            StepProgress(step = step, modifier = tagged)
+            StepProgress(step = step, onCancel = onCancel, modifier = tagged)
         }
 
         step == InstallStep.ERROR -> {
@@ -71,7 +79,10 @@ internal fun ExtensionAction(
         extension.state == ExtensionState.AVAILABLE -> {
             TachiIconButton(
                 icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
-                contentDescription = stringResource(R.string.extensions_install),
+                contentDescription =
+                    stringResource(
+                        if (isInstallingPrivately) R.string.extensions_add else R.string.extensions_install,
+                    ),
                 onClick = onInstall,
                 modifier = tagged,
             )
@@ -120,10 +131,11 @@ private fun TrustButton(
 @Composable
 private fun StepProgress(
     step: InstallStep,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
@@ -132,7 +144,15 @@ private fun StepProgress(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(modifier = Modifier.size(RingSize), strokeWidth = 2.dp)
+            TachiIconButton(
+                icon = Icons.Filled.Close,
+                contentDescription = stringResource(R.string.extensions_cancel),
+                onClick = onCancel,
+            )
+        }
     }
 }
 

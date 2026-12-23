@@ -211,6 +211,64 @@ class BrowseViewModelTest {
             assertEquals(listOf(MANGADEX.id), viewModel.state.value.sourceIds())
         }
 
+    @Test
+    fun `a new category is named, filled and then limits the list`() =
+        withViewModel { preferences, viewModel ->
+            val send = { event: SourceCategoryEvent -> viewModel.onEvent(BrowseEvent.Category(event)) }
+
+            send(SourceCategoryEvent.PickerOpened)
+            advanceUntilIdle()
+            assertEquals(SourceCategoryPage.Manager, viewModel.state.value.category.page)
+
+            send(SourceCategoryEvent.NewClicked)
+            send(SourceCategoryEvent.Named(" Fast "))
+            send(SourceCategoryEvent.MemberToggled(BATO.id))
+            send(SourceCategoryEvent.Saved)
+            send(SourceCategoryEvent.Picked("Fast"))
+            advanceUntilIdle()
+
+            assertEquals("Fast", preferences.browseSourceCategory().get())
+            assertEquals("", preferences.globalSearchSourceCategory().get())
+            assertEquals(listOf(BATO.id), viewModel.state.value.sourceIds())
+            assertEquals("Fast", viewModel.state.value.category.active)
+        }
+
+    @Test
+    fun `deleting the active category shows every source again`() =
+        withViewModel { preferences, viewModel ->
+            val send = { event: SourceCategoryEvent -> viewModel.onEvent(BrowseEvent.Category(event)) }
+
+            SourceCategories(preferences).save(mapOf("Fast" to setOf(BATO.id)))
+            preferences.browseSourceCategory().set("Fast")
+            send(SourceCategoryEvent.EditClicked("Fast"))
+            send(SourceCategoryEvent.DeleteClicked)
+            advanceUntilIdle()
+            assertEquals(SourceCategoryPage.Deleting("Fast"), viewModel.state.value.category.page)
+
+            send(SourceCategoryEvent.DeleteConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(
+                2,
+                viewModel.state.value
+                    .sourceIds()
+                    .size,
+            )
+            assertEquals("", viewModel.state.value.category.active)
+        }
+
+    @Test
+    fun `a taken or blank category name goes nowhere`() =
+        withViewModel { preferences, viewModel ->
+            SourceCategories(preferences).save(mapOf("Fast" to setOf(BATO.id)))
+            viewModel.onEvent(BrowseEvent.Category(SourceCategoryEvent.NewClicked))
+            viewModel.onEvent(BrowseEvent.Category(SourceCategoryEvent.Named("Fast")))
+            viewModel.onEvent(BrowseEvent.Category(SourceCategoryEvent.Named("  ")))
+            advanceUntilIdle()
+
+            assertEquals(SourceCategoryPage.Naming, viewModel.state.value.category.page)
+        }
+
     private fun BrowseUiState.sourceIds(): List<Long> = groups.flatMap { group -> group.rows.map { it.source.id } }
 
     private fun withViewModel(

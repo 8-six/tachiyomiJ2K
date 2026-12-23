@@ -9,6 +9,8 @@ data class DeepLinkIntent(
     val query: String? = null,
     val sourceId: Long? = null,
     val sourceName: String? = null,
+    /** The package of the only extension a search asks. */
+    val extensionFilter: String? = null,
     val entryPath: String? = null,
     /** The repository an "add repository" link names. */
     val repoUrl: String? = null,

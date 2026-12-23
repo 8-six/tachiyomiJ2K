@@ -9,107 +9,109 @@ import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 /** Every row of the settings pages this module draws, in page order. Search indexes them from here. */
 object SettingsItems {
-    val startingTab = general(PreferenceKeys.STARTING_TAB, R.string.starting_screen)
+    val startingTab = navigation(PreferenceKeys.STARTING_TAB, R.string.starting_screen)
 
     val backToStart =
-        general(
+        navigation(
             key = PreferenceKeys.BACK_TO_START,
             titleRes = R.string.back_to_start,
             summaryRes = R.string.pressing_back_to_start,
         )
 
     // An action, not a preference: it opens the system notification settings of the app.
-    val manageNotifications = general("pref_manage_notifications", R.string.pref_manage_notifications)
+    val manageNotifications =
+        SettingsItem(
+            key = "pref_manage_notifications",
+            section = SettingsSection.SECURITY,
+            titleRes = R.string.pref_manage_notifications,
+            categoryRes = R.string.notifications,
+        )
 
     val seriesShortcuts =
-        general(
+        shortcut(
             key = PreferenceKeys.SHOW_SERIES_IN_SHORTCUTS,
             titleRes = R.string.show_recent_series,
             summaryRes = R.string.includes_recently_read_updated_added,
-            categoryRes = R.string.app_shortcuts,
         )
 
     val sourcesShortcuts =
-        general(
+        shortcut(
             key = PreferenceKeys.SHOW_SOURCES_IN_SHORTCUTS,
             titleRes = R.string.show_recent_sources,
-            categoryRes = R.string.app_shortcuts,
         )
 
     val chapterShortcuts =
-        general(
+        shortcut(
             key = PreferenceKeys.OPEN_CHAPTER_IN_SHORTCUTS,
             titleRes = R.string.series_opens_new_chapters,
             summaryRes = R.string.no_new_chapters_open_details,
-            categoryRes = R.string.app_shortcuts,
         )
 
-    val dateFormat = general(PreferenceKeys.DATE_FORMAT, R.string.date_format, categoryRes = R.string.locale)
+    val dateFormat = locale(PreferenceKeys.DATE_FORMAT, R.string.date_format)
 
-    val appLanguage = general(PreferenceKeys.APP_LANGUAGE, R.string.language, categoryRes = R.string.locale)
+    val appLanguage = locale(PreferenceKeys.APP_LANGUAGE, R.string.language)
 
-    val lightTheme = theme(PreferenceKeys.LIGHT_THEME, DesignSystemR.string.light_theme)
+    // The picker writes J2K's light and dark theme together, so this row marks and restores `dark_theme` as well.
+    val colorTheme = theme(PreferenceKeys.LIGHT_THEME, R.string.color_theme)
 
-    val darkTheme = theme(PreferenceKeys.DARK_THEME, DesignSystemR.string.dark_theme)
-
-    val followSystemTheme = theme(PreferenceKeys.NIGHT_MODE, DesignSystemR.string.follow_system_theme)
+    val nightMode = theme(PreferenceKeys.NIGHT_MODE, R.string.theme_mode)
 
     val amoled = theme(PreferenceKeys.THEME_DARK_AMOLED, R.string.pure_black_dark_mode)
 
-    val contrast = theme("ui_color_contrast", DesignSystemR.string.color_contrast)
+    val contrast = advancedLook("ui_color_contrast", DesignSystemR.string.color_contrast)
 
-    val paletteStyle = theme(key = "ui_palette_style", titleRes = R.string.palette_style)
+    val paletteStyle = advancedLook(key = "ui_palette_style", titleRes = R.string.palette_style)
 
-    val colorSpec = theme(key = "ui_color_spec", titleRes = R.string.color_spec)
+    val colorSpec = advancedLook(key = "ui_color_spec", titleRes = R.string.color_spec)
 
-    val corners = style("ui_corner_style", DesignSystemR.string.corner_style)
+    val corners = advancedLook("ui_corner_style", DesignSystemR.string.corner_style)
 
     val font =
-        style(
+        sizeAndMotion(
             key = "ui_app_font",
             titleRes = DesignSystemR.string.app_font,
             summaryRes = DesignSystemR.string.app_font_summary,
         )
 
     val largeToolbar =
-        style(
+        advancedLook(
             key = "use_large_toolbar",
             titleRes = R.string.expanded_toolbar,
             summaryRes = R.string.show_larger_toolbar,
         )
 
-    val density = style("ui_density", DesignSystemR.string.ui_density)
+    val density = advancedLook("ui_density", DesignSystemR.string.ui_density)
 
     val reduceMotion =
-        style(
+        sizeAndMotion(
             key = "ui_reduce_motion",
             titleRes = DesignSystemR.string.reduce_motion,
             summaryRes = DesignSystemR.string.reduce_motion_summary,
         )
 
     val animationSpeed =
-        style(
+        sizeAndMotion(
             key = "ui_animation_speed",
             titleRes = R.string.animation_speed,
             summaryRes = R.string.animation_speed_summary,
         )
 
     val displayScale =
-        style(
+        sizeAndMotion(
             key = "ui_display_scale",
             titleRes = R.string.display_scale,
             summaryRes = R.string.display_scale_summary,
         )
 
     val floatingNavBar =
-        style(
+        navigation(
             key = "ui_floating_nav_bar",
             titleRes = R.string.floating_nav_bar,
             summaryRes = R.string.floating_nav_bar_summary,
         )
 
     val settingsIcons =
-        style(
+        advancedLook(
             key = "ui_settings_icons",
             titleRes = R.string.settings_icons,
             summaryRes = R.string.settings_icons_summary,
@@ -163,17 +165,17 @@ object SettingsItems {
             key = PreferenceKeys.REMOVE_ARTICLES,
             titleRes = R.string.sort_by_ignoring_articles,
             summaryRes = R.string.when_sorting_ignore_articles,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.organization,
         )
 
-    val chapterNames = library("chapter_name_format", R.string.chapter_names, categoryRes = R.string.settings_general)
+    val chapterNames = library("chapter_name_format", R.string.chapter_names, categoryRes = R.string.chapters)
 
     val autoReread =
         library(
             key = "auto_reread",
             titleRes = R.string.auto_reread,
             summaryRes = R.string.auto_reread_summary,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.chapters,
         )
 
     val smartScanlatorMerge =
@@ -181,7 +183,7 @@ object SettingsItems {
             key = "smart_scanlator_merge",
             titleRes = R.string.smart_scanlator_merge,
             summaryRes = R.string.smart_scanlator_merge_summary,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.chapters,
         )
 
     val searchSuggestions =
@@ -189,14 +191,14 @@ object SettingsItems {
             key = PreferenceKeys.SHOW_LIBRARY_SEARCH_SUGGESTIONS,
             titleRes = R.string.search_suggestions,
             summaryRes = R.string.search_tips_show_periodically,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.organization,
         )
 
     val markDuplicateRead =
         library(
             key = "mark_duplicate_read_chapter_read",
             titleRes = R.string.pref_mark_duplicate_read_chapter_read,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.chapters,
         )
 
     // An action, not a preference: it opens the duplicates page, under J2K's key.
@@ -205,7 +207,7 @@ object SettingsItems {
             key = "find_duplicates",
             titleRes = R.string.find_duplicates,
             summaryRes = R.string.find_duplicates_summary,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.organization,
         )
 
     // An action, not a preference: it opens Edit categories.
@@ -276,9 +278,10 @@ object SettingsItems {
     val extensionInstaller =
         SettingsItem(
             key = "extension_installer",
-            section = SettingsSection.BROWSE,
+            section = SettingsSection.SOURCES,
             titleRes = R.string.ext_installer_pref,
             categoryRes = R.string.settings_extensions,
+            tabRes = R.string.sources,
         )
 
     val hideNotificationContent =
@@ -287,6 +290,7 @@ object SettingsItems {
             section = SettingsSection.SECURITY,
             titleRes = R.string.hide_notification_content,
             summaryRes = R.string.hide_notification_content_summary,
+            categoryRes = R.string.notifications,
         )
 
     // Search opens the Advanced page for it; that page does not highlight rows.
@@ -298,98 +302,100 @@ object SettingsItems {
             summaryRes = R.string.settings_import_legacy_summary,
         )
 
-    // J2K's Browse order: library, extensions with installer, global search, suggestions, history, migration, NSFW.
-    private val browseItems: List<SettingsItem>
+    /** The rows the page folds away under one header; a change to any of them marks the header. */
+    internal val advancedAppearance: List<SettingsItem> =
+        listOf(contrast, paletteStyle, colorSpec, corners, density, largeToolbar, settingsIcons)
+
+    private val appearanceItems: List<SettingsItem> =
+        listOf(
+            colorTheme,
+            nightMode,
+            amoled,
+            font,
+            displayScale,
+            animationSpeed,
+            reduceMotion,
+            startingTab,
+            backToStart,
+            novelsTab,
+            navLabels,
+            floatingNavBar,
+            hideBottomNav,
+            sideNavMode,
+            sideNavExpanded,
+            sideNavIconAlignment,
+            seriesShortcuts,
+            sourcesShortcuts,
+            chapterShortcuts,
+            appLanguage,
+            dateFormat,
+        ) + advancedAppearance
+
+    private val libraryItems: List<SettingsItem>
+        get() =
+            listOf(
+                editCategories,
+                includeSubcategories,
+                defaultCategory,
+                removeArticles,
+                searchSuggestions,
+                findDuplicates,
+                chapterNames,
+                autoReread,
+                smartScanlatorMerge,
+                markDuplicateRead,
+                updateInterval,
+                updateDeviceRestrictions,
+                updateEntryRestrictions,
+                updateCategories,
+                refreshCovers,
+                webhook,
+                webhookUrl,
+                mangaDetailsTheme,
+                descriptionImages,
+                chapterMissingWarnings,
+                SettingsBrowseItems.showMangaSuggestions,
+                SettingsBrowseItems.mangaSuggestionsSource,
+                SettingsBrowseItems.precacheCoverChoices,
+                SettingsBrowseItems.showRelatedManga,
+            )
+
+    private val sourceItems: List<SettingsItem>
         get() =
             with(SettingsBrowseItems) {
                 listOf(
-                    hideInLibrary,
-                    showDuplicates,
                     checkExtensionUpdates,
                     extensionRepos,
                     autoUpdateExtensions,
                     extensionInstaller,
                     revokeTrust,
+                    showNsfw,
+                    hideInLibrary,
+                    showDuplicates,
                     onlySearchPinned,
-                    showMangaSuggestions,
-                    mangaSuggestionsSource,
-                    precacheCoverChoices,
-                    showRelatedManga,
                     showSearchHistory,
                     clearSearchHistory,
                     sourceMigration,
                     skipPreMigration,
                     matchPinnedSources,
                     matchEnabledSources,
-                    showNsfw,
                 )
             }
 
-    // J2K's Security page order: the lock rows, notifications, then the secure screen.
     private val securityItems: List<SettingsItem>
         get() =
             listOf(
                 SettingsSecurityItems.useBiometrics,
                 SettingsSecurityItems.lockAfter,
-                hideNotificationContent,
                 SettingsSecurityItems.secureScreen,
+                manageNotifications,
+                hideNotificationContent,
             )
 
     val all: List<SettingsItem> =
-        listOf(
-            startingTab,
-            backToStart,
-            manageNotifications,
-            seriesShortcuts,
-            sourcesShortcuts,
-            chapterShortcuts,
-            dateFormat,
-            appLanguage,
-            lightTheme,
-            darkTheme,
-            followSystemTheme,
-            amoled,
-            contrast,
-            paletteStyle,
-            colorSpec,
-            corners,
-            font,
-            largeToolbar,
-            density,
-            reduceMotion,
-            animationSpeed,
-            displayScale,
-            floatingNavBar,
-            settingsIcons,
-            mangaDetailsTheme,
-            descriptionImages,
-            chapterMissingWarnings,
-            hideBottomNav,
-            navLabels,
-            novelsTab,
-            sideNavIconAlignment,
-            sideNavMode,
-            sideNavExpanded,
-            removeArticles,
-            chapterNames,
-            autoReread,
-            smartScanlatorMerge,
-            searchSuggestions,
-            markDuplicateRead,
-            editCategories,
-            includeSubcategories,
-            defaultCategory,
-            updateInterval,
-            updateDeviceRestrictions,
-            updateEntryRestrictions,
-            updateCategories,
-            refreshCovers,
-            webhook,
-            webhookUrl,
-            findDuplicates,
-        ) + SettingsAppUpdateItems.all + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all +
-            browseItems +
-            securityItems + SettingsBackupItems.all + importLegacy + SettingsAdvancedItems.all
+        appearanceItems + libraryItems + SettingsReaderItems.all + SettingsNovelItems.all + sourceItems +
+            SettingsDownloadItems.all + SettingsBackupItems.all + securityItems + importLegacy +
+            SettingsAdvancedItems.all + SettingsAppUpdateItems.all
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> =
@@ -398,8 +404,8 @@ object SettingsItems {
             editCategories.key,
             findDuplicates.key,
             importLegacy.key,
-            SettingsDownloadItems.location.key,
-            SettingsDownloadItems.storageUsage.key,
+            SettingsBackupItems.downloadLocation.key,
+            SettingsBackupItems.storageUsage.key,
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
             SettingsBrowseItems.clearSearchHistory.key,
@@ -409,14 +415,14 @@ object SettingsItems {
             SettingsReaderItems.lut.key,
         ) + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
 
-    private fun general(
+    private fun appearance(
         key: String,
         @StringRes titleRes: Int,
+        @StringRes categoryRes: Int,
         @StringRes summaryRes: Int? = null,
-        @StringRes categoryRes: Int? = null,
     ) = SettingsItem(
         key = key,
-        section = SettingsSection.GENERAL,
+        section = SettingsSection.APPEARANCE,
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = categoryRes,
@@ -425,48 +431,42 @@ object SettingsItems {
     private fun theme(
         key: String,
         @StringRes titleRes: Int,
-    ) = SettingsItem(
-        key = key,
-        section = SettingsSection.APPEARANCE,
-        titleRes = titleRes,
-        categoryRes = R.string.app_theme,
-    )
+    ) = appearance(key = key, titleRes = titleRes, categoryRes = R.string.app_theme)
 
-    private fun style(
+    private fun sizeAndMotion(
         key: String,
         @StringRes titleRes: Int,
         @StringRes summaryRes: Int? = null,
-    ) = SettingsItem(
-        key = key,
-        section = SettingsSection.APPEARANCE,
-        titleRes = titleRes,
-        summaryRes = summaryRes,
-        categoryRes = R.string.appearance_style,
-    )
-
-    private fun details(
-        key: String,
-        @StringRes titleRes: Int,
-        @StringRes summaryRes: Int? = null,
-    ) = SettingsItem(
-        key = key,
-        section = SettingsSection.APPEARANCE,
-        titleRes = titleRes,
-        summaryRes = summaryRes,
-        categoryRes = R.string.details_page,
-    )
+    ) = appearance(key = key, titleRes = titleRes, categoryRes = R.string.size_and_motion, summaryRes = summaryRes)
 
     private fun navigation(
         key: String,
         @StringRes titleRes: Int,
         @StringRes summaryRes: Int? = null,
-    ) = SettingsItem(
-        key = key,
-        section = SettingsSection.APPEARANCE,
-        titleRes = titleRes,
-        summaryRes = summaryRes,
-        categoryRes = R.string.navigation,
-    )
+    ) = appearance(key = key, titleRes = titleRes, categoryRes = R.string.navigation, summaryRes = summaryRes)
+
+    private fun shortcut(
+        key: String,
+        @StringRes titleRes: Int,
+        @StringRes summaryRes: Int? = null,
+    ) = appearance(key = key, titleRes = titleRes, categoryRes = R.string.app_shortcuts, summaryRes = summaryRes)
+
+    private fun locale(
+        key: String,
+        @StringRes titleRes: Int,
+    ) = appearance(key = key, titleRes = titleRes, categoryRes = R.string.language_and_date)
+
+    private fun advancedLook(
+        key: String,
+        @StringRes titleRes: Int,
+        @StringRes summaryRes: Int? = null,
+    ) = appearance(key = key, titleRes = titleRes, categoryRes = R.string.advanced_appearance, summaryRes = summaryRes)
+
+    private fun details(
+        key: String,
+        @StringRes titleRes: Int,
+        @StringRes summaryRes: Int? = null,
+    ) = library(key = key, titleRes = titleRes, summaryRes = summaryRes, categoryRes = R.string.details_page)
 
     private fun library(
         key: String,

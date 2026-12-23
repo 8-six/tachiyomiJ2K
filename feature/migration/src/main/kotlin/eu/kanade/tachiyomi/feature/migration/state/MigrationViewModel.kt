@@ -2,16 +2,13 @@ package eu.kanade.tachiyomi.feature.migration.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
+import eu.kanade.tachiyomi.core.data.migration.MigrationAutoMatch
 import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.domain.migration.MigrationChapterNumber
-import eu.kanade.tachiyomi.domain.migration.MigrationConflict
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
-import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +31,9 @@ class MigrationViewModel(
     private var onlineJob: Job? = null
     private var onlineByKey: Map<WorkKey, MigrationOnlineCandidate> = emptyMap()
 
+    // Destinations already read from their source: a new mode or box only builds the plan again.
+    private val preparedKeys = mutableSetOf<WorkKey>()
+
     init {
         load()
     }
@@ -48,6 +48,10 @@ class MigrationViewModel(
 
             is MigrationEvent.ModeSelected -> {
                 if (_state.value.selectedDestination != null) schedulePlan()
+            }
+
+            MigrationEvent.StartClicked -> {
+                if (_state.value.isSearchingOnline) runAutomaticSearch()
             }
 
             MigrationEvent.OnlineSearchRequested,
@@ -76,6 +80,7 @@ class MigrationViewModel(
             is MigrationEvent.OptionsLoaded,
             MigrationEvent.ConfirmRequested,
             MigrationEvent.ConfirmDismissed,
+            MigrationEvent.OptionsRequested,
             -> {}
         }
     }
@@ -88,10 +93,9 @@ class MigrationViewModel(
                 if (_state.value.selectedDestination != null) schedulePlan()
             }
 
-            is MigrationOptionsEvent.SourceToggled -> {
-                onEvent(MigrationEvent.OnlineSearchRequested)
-            }
-
+            is MigrationOptionsEvent.SourceToggled,
+            is MigrationOptionsEvent.SourcesMatched,
+            is MigrationOptionsEvent.ExtraSearchChanged,
             is MigrationOptionsEvent.MostChaptersSelected,
             is MigrationOptionsEvent.SkipPreMigrationToggled,
             -> {}
@@ -120,20 +124,74 @@ class MigrationViewModel(
                             },
                     ),
                 )
-                onEvent(
-                    MigrationEvent.OptionsLoaded(
-                        MigrationOptions(
-                            values = settings.read(),
-                            sources =
-                                store.sources(candidates.sourceKind).map { option ->
-                                    MigrationSourceRow(id = option.id, name = option.name, language = option.language)
-                                },
-                        ),
-                    ),
-                )
-                onEvent(MigrationEvent.OnlineSearchRequested)
+                val sources =
+                    store.sources(candidates.sourceKind).map { option ->
+                        MigrationSourceRow(id = option.id, name = option.name, language = option.language)
+                    }
+
+                val options =
+                    migrationOptions(values = settings.read(), sources = sources, browse = settings.browseChoices())
+
+                onEvent(MigrationEvent.OptionsLoaded(options))
+
+                if (options.values.isPreMigrationSkipped) onEvent(MigrationEvent.StartClicked)
             }
         }
+    }
+
+    private fun runAutomaticSearch() {
+        onlineJob?.cancel()
+        planJob?.cancel()
+        plan = null
+        onlineJob =
+            viewModelScope.launch {
+                when (val match = store.autoMatch(source, _state.value.options.search())) {
+                    is MigrationAutoMatch.Found -> {
+                        val others = match.alternatives.filter { candidate -> candidate.key != match.destination.key }
+
+                        preparedKeys += match.destination.key
+                        showOnline(candidates = listOf(match.destination) + others, failedSources = match.failedSources)
+
+                        if (_state.value.selectedDestination == null) {
+                            onEvent(MigrationEvent.DestinationSelected(match.destination.key))
+                        }
+                    }
+
+                    is MigrationAutoMatch.NotFound -> {
+                        showOnline(candidates = match.alternatives, failedSources = match.failedSources)
+                    }
+
+                    MigrationAutoMatch.Missing -> {
+                        showOnlineFailure()
+                    }
+                }
+            }
+    }
+
+    private fun showOnline(
+        candidates: List<MigrationOnlineCandidate>,
+        failedSources: Int,
+    ) {
+        onlineByKey = candidates.associateBy { candidate -> candidate.key }
+        onEvent(
+            MigrationEvent.OnlineLoaded(
+                candidates =
+                    candidates.map { candidate ->
+                        MigrationCandidateRow(
+                            key = candidate.key,
+                            title = candidate.title,
+                            author = candidate.author,
+                            sourceName = candidate.sourceName,
+                        )
+                    },
+                failedSources = failedSources,
+            ),
+        )
+    }
+
+    private fun showOnlineFailure() {
+        onlineByKey = emptyMap()
+        onEvent(MigrationEvent.OnlineFailed)
     }
 
     private fun runOnlineSearch() {
@@ -144,23 +202,11 @@ class MigrationViewModel(
                 val result = store.onlineCandidates(source, current.options.search(current.query.ifBlank { null }))
 
                 if (result == null) {
-                    onlineByKey = emptyMap()
-                    onEvent(MigrationEvent.OnlineFailed)
+                    showOnlineFailure()
                 } else {
-                    onlineByKey = result.candidates.associate { scored -> scored.candidate.key to scored.candidate }
-                    onEvent(
-                        MigrationEvent.OnlineLoaded(
-                            candidates =
-                                result.candidates.map { scored ->
-                                    MigrationCandidateRow(
-                                        key = scored.candidate.key,
-                                        title = scored.candidate.title,
-                                        author = scored.candidate.author,
-                                        sourceName = scored.candidate.sourceName,
-                                    )
-                                },
-                            failedSources = result.failedSources,
-                        ),
+                    showOnline(
+                        candidates = result.candidates.map { scored -> scored.candidate },
+                        failedSources = result.failedSources,
                     )
                 }
             }
@@ -176,9 +222,7 @@ class MigrationViewModel(
         planJob?.cancel()
         planJob =
             viewModelScope.launch {
-                val isReady =
-                    online == null ||
-                        store.prepareOnlineDestination(online) == MigrationDestinationPrepareOutcome.Ready
+                val isReady = online == null || destination in preparedKeys || prepare(online)
 
                 if (!isReady) {
                     onEvent(MigrationEvent.PlanRejected(MigrationError.DESTINATION_FETCH_FAILED))
@@ -210,6 +254,14 @@ class MigrationViewModel(
             }
     }
 
+    private suspend fun prepare(candidate: MigrationOnlineCandidate): Boolean {
+        val isReady = store.prepareOnlineDestination(candidate) == MigrationDestinationPrepareOutcome.Ready
+
+        if (isReady) preparedKeys += candidate.key
+
+        return isReady
+    }
+
     private fun applyPlan() {
         val current = plan ?: return
 
@@ -224,93 +276,5 @@ class MigrationViewModel(
                 },
             )
         }
-    }
-
-    private fun MigrationPlan.toSummary(): MigrationPlanSummary =
-        MigrationPlanSummary(
-            destinationTitle = destination.title,
-            chapters = chapters.size,
-            history = history.size,
-            categories = categories,
-            tracking = tracking.size,
-            downloads = downloads.size,
-            unmatchedChapters = unmatched.sourceChapters.size,
-            conflicts = conflicts.map(::conflictRow),
-            unmatchedTitles = unmatched.sourceChapterTitles,
-        )
-
-    private fun MigrationPlanningResult.Rejection.toError(): MigrationError =
-        when (this) {
-            is MigrationPlanningResult.Rejection.FormatMismatch -> MigrationError.FORMAT_MISMATCH
-            is MigrationPlanningResult.Rejection.SameWork -> MigrationError.SAME_WORK
-        }
-
-    private fun MigrationApplyReport.toSummary(destinationTitle: String): MigrationApplySummary =
-        MigrationApplySummary(
-            destinationTitle = destinationTitle,
-            writtenChapters = writtenChapters,
-            writtenHistoryEntries = writtenHistoryEntries,
-            linkedCategories = linkedCategories,
-            writtenTracking = writtenTracking,
-            downloadsReassociated = downloadRelocation.reassociatedOrExisting,
-            downloadsFailed = downloadRelocation.failed,
-        )
-
-    private companion object {
-        const val FRACTION_DIGITS = 3
-
-        fun conflictRow(conflict: MigrationConflict): MigrationConflictRow =
-            when (conflict) {
-                is MigrationConflict.DuplicateChapterNumber -> {
-                    MigrationConflictRow(
-                        kind = MigrationConflictKind.DUPLICATE_DESTINATION_NUMBER,
-                        number = chapterNumber(conflict.number),
-                        count = conflict.destinationPaths.size,
-                    )
-                }
-
-                is MigrationConflict.DuplicateChapterTitle -> {
-                    MigrationConflictRow(
-                        kind = MigrationConflictKind.DUPLICATE_DESTINATION_TITLE,
-                        target = conflict.normalizedTitle,
-                        count = conflict.destinationPaths.size,
-                    )
-                }
-
-                is MigrationConflict.DuplicateSourceChapterNumber -> {
-                    MigrationConflictRow(
-                        kind = MigrationConflictKind.DUPLICATE_SOURCE_NUMBER,
-                        number = chapterNumber(conflict.number),
-                        count = conflict.sourcePaths.size,
-                    )
-                }
-
-                is MigrationConflict.ExistingChapterState -> {
-                    MigrationConflictRow(
-                        kind = MigrationConflictKind.EXISTING_CHAPTER_STATE,
-                        target = conflict.destinationPath,
-                    )
-                }
-
-                is MigrationConflict.ExistingHistory -> {
-                    MigrationConflictRow(
-                        kind = MigrationConflictKind.EXISTING_HISTORY,
-                        target = conflict.destinationPath,
-                    )
-                }
-            }
-
-        fun chapterNumber(number: MigrationChapterNumber): String =
-            if (number.fraction == 0) {
-                number.whole.toString()
-            } else {
-                val fraction =
-                    number.fraction
-                        .toString()
-                        .padStart(FRACTION_DIGITS, '0')
-                        .trimEnd('0')
-
-                "${number.whole}.$fraction"
-            }
     }
 }

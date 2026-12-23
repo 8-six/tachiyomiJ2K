@@ -6,21 +6,15 @@ import org.junit.jupiter.api.Test
 
 class SettingsSectionEntryTest {
     @Test
-    fun `main page lists the sections in J2K's order and groups`() {
+    fun `main page groups the sections by what belongs together`() {
         val groups = SETTINGS_SECTION_GROUPS.map { group -> group.map(SettingsSectionEntry::section) }
 
         assertEquals(
             listOf(
-                listOf(SettingsSection.GENERAL, SettingsSection.APPEARANCE),
-                listOf(
-                    SettingsSection.LIBRARY,
-                    SettingsSection.READER,
-                    SettingsSection.DOWNLOADS,
-                    SettingsSection.BROWSE,
-                    SettingsSection.TRACKING,
-                ),
-                listOf(SettingsSection.BACKUP, SettingsSection.SECURITY, SettingsSection.ADVANCED),
-                listOf(SettingsSection.ABOUT),
+                listOf(SettingsSection.APPEARANCE, SettingsSection.LIBRARY, SettingsSection.READER),
+                listOf(SettingsSection.SOURCES, SettingsSection.TRACKING),
+                listOf(SettingsSection.BACKUP, SettingsSection.SECURITY),
+                listOf(SettingsSection.ADVANCED, SettingsSection.ABOUT),
             ),
             groups,
         )

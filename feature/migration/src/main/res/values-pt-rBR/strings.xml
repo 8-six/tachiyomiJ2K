@@ -40,7 +40,7 @@
     <string name="migration_flag_chapters">Capítulos</string>
     <string name="migration_flag_history">Histórico</string>
     <string name="migration_flag_categories">Categorias</string>
-    <string name="migration_flag_tracking">Monitoramento</string>
+    <string name="migration_flag_tracking">Rastreamento</string>
     <string name="migration_flag_custom_info">Informações personalizadas</string>
     <string name="migration_flag_downloads">Downloads</string>
     <string name="migration_sources_heading">Fontes</string>
@@ -50,8 +50,8 @@
     <string name="migration_unmatched_heading">Capítulos sem correspondência</string>
     <string name="migration_confirm_dialog_move">Mover para %1$s?</string>
     <string name="migration_confirm_dialog_copy">Copiar para %1$s?</string>
-    <string name="migration_confirm_dialog_move_text">A origem sai da biblioteca. O progresso de leitura, as categorias e o monitoramento vão para o destino.</string>
-    <string name="migration_confirm_dialog_copy_text">A origem continua na biblioteca. O progresso de leitura, as categorias e o monitoramento são copiados para o destino.</string>
+    <string name="migration_confirm_dialog_move_text">A origem sai da biblioteca. O progresso de leitura, as categorias e o rastreamento vão para o destino.</string>
+    <string name="migration_confirm_dialog_copy_text">A origem continua na biblioteca. O progresso de leitura, as categorias e o rastreamento são copiados para o destino.</string>
     <string name="migration_batch_title">Migração</string>
     <string name="migration_batch_title_progress">Migração (%1$d/%2$d)</string>
     <string name="migration_options_heading">Opções</string>
@@ -125,9 +125,9 @@
         <item quantity="other">%1$d categorias a vincular</item>
     </plurals>
     <plurals name="migration_plan_tracking">
-        <item quantity="one">%1$d monitoramento a mesclar</item>
-        <item quantity="many">%1$d monitoramentos a mesclar</item>
-        <item quantity="other">%1$d monitoramentos a mesclar</item>
+        <item quantity="one">%1$d rastreamento a mesclar</item>
+        <item quantity="many">%1$d rastreamentos a mesclar</item>
+        <item quantity="other">%1$d rastreamentos a mesclar</item>
     </plurals>
     <plurals name="migration_plan_downloads">
         <item quantity="one">%1$d capítulo baixado a reassociar</item>
@@ -155,9 +155,9 @@
         <item quantity="other">%1$d categorias vinculadas</item>
     </plurals>
     <plurals name="migration_result_tracking">
-        <item quantity="one">%1$d monitoramento gravado</item>
-        <item quantity="many">%1$d monitoramentos gravados</item>
-        <item quantity="other">%1$d monitoramentos gravados</item>
+        <item quantity="one">%1$d rastreamento gravado</item>
+        <item quantity="many">%1$d rastreamentos gravados</item>
+        <item quantity="other">%1$d rastreamentos gravados</item>
     </plurals>
     <plurals name="migration_result_downloads">
         <item quantity="one">%1$d capítulo baixado vinculado ao destino</item>
@@ -215,4 +215,14 @@
     <string name="migration_sort_alphabetically">Alfabeticamente</string>
     <string name="migration_sort_most_entries">Mais entradas</string>
     <string name="migration_sort_obsolete">Obsoletas</string>
+    <string name="migration_choose_sources">Fontes</string>
+    <string name="migration_pick_sources">Escolher fontes</string>
+    <string name="migration_match_none">Selecionar nenhuma</string>
+    <string name="migration_match_all">Selecionar todas</string>
+    <string name="migration_match_enabled">Usar as fontes ativadas</string>
+    <string name="migration_match_pinned">Usar as fontes fixadas</string>
+    <string name="migration_sources_none">Nenhuma fonte instalada para este tipo de obra.</string>
+    <string name="migration_extra_search">Parâmetro de busca extra</string>
+    <string name="migration_extra_search_example">ex.: language:english</string>
+    <string name="migration_guide">Guia de migração de fontes</string>
 </resources>

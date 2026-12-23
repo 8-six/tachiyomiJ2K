@@ -5,4 +5,6 @@ interface MigrationSettings {
     fun read(): MigrationSettingsValues
 
     fun write(values: MigrationSettingsValues)
+
+    fun browseChoices(): MigrationBrowseChoices
 }

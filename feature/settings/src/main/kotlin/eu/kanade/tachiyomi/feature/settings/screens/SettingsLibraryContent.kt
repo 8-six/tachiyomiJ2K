@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
+import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
@@ -30,7 +31,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 private val DEFAULTS = SettingsLibraryState()
 private val UPDATE_INTERVALS = listOf(0, 12, 24, 48, 72, 168)
 
-/** J2K's Settings > Library, without the rows of screens Tachi has not ported (display sheet, duplicates). */
+/** What the library holds, how it updates, and what a work's own page shows. */
 @Composable
 fun SettingsLibraryContent(
     state: SettingsUiState,
@@ -61,26 +62,49 @@ fun SettingsLibraryContent(
                     .padding(padding)
                     .verticalScroll(rememberScrollState()),
         ) {
-            GeneralSection(library = library, onEvent = onEvent, marks = marks)
             CategoriesSection(library = library, onEvent = onEvent, marks = marks)
+            OrganizationSection(library = library, onEvent = onEvent, marks = marks)
+            ChaptersSection(library = library, onEvent = onEvent, marks = marks)
             UpdatesSection(library = library, onEvent = onEvent, marks = marks)
+            DetailsPageSection(state = state, onEvent = onEvent, marks = marks)
+            SuggestionsSection(state = state, onEvent = onEvent, marks = marks)
         }
     }
 }
 
 @Composable
-private fun GeneralSection(
+private fun OrganizationSection(
     library: SettingsLibraryState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    SettingsCategory(titleRes = R.string.settings_general)
+    SettingsCategory(titleRes = R.string.organization)
     SettingsSwitchRow(
         item = SettingsItems.removeArticles,
         checked = library.isRemovingArticles,
         onCheckedChange = { onEvent(SettingsEvent.RemoveArticlesChanged(it)) },
         marks = marks,
     )
+    SettingsSwitchRow(
+        item = SettingsItems.searchSuggestions,
+        checked = library.isSearchSuggestionsShown,
+        onCheckedChange = { onEvent(SettingsEvent.SearchSuggestionsChanged(it)) },
+        marks = marks,
+    )
+    SettingsActionRow(
+        item = SettingsItems.findDuplicates,
+        onClick = { onEvent(SettingsEvent.FindDuplicatesRequested) },
+        marks = marks,
+    )
+}
+
+@Composable
+private fun ChaptersSection(
+    library: SettingsLibraryState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.chapters)
     SettingsChoiceRow(
         item = SettingsItems.chapterNames,
         choice =
@@ -119,18 +143,7 @@ private fun GeneralSection(
         onCheckedChange = { onEvent(SettingsEvent.SmartScanlatorMergeChanged(it)) },
         marks = marks,
     )
-    SettingsSwitchRow(
-        item = SettingsItems.searchSuggestions,
-        checked = library.isSearchSuggestionsShown,
-        onCheckedChange = { onEvent(SettingsEvent.SearchSuggestionsChanged(it)) },
-        marks = marks,
-    )
     MarkDuplicateReadRow(library = library, onEvent = onEvent, marks = marks)
-    SettingsActionRow(
-        item = SettingsItems.findDuplicates,
-        onClick = { onEvent(SettingsEvent.FindDuplicatesRequested) },
-        marks = marks,
-    )
 }
 
 @Composable
@@ -212,6 +225,33 @@ private fun UpdatesSection(
     if (library.isWebhookEnabled) {
         WebhookUrlRow(library = library, onEvent = onEvent, marks = marks)
     }
+}
+
+@Composable
+private fun DetailsPageSection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.details_page)
+    SettingsSwitchRow(
+        item = SettingsItems.mangaDetailsTheme,
+        checked = state.isMangaDetailsThemed,
+        onCheckedChange = { onEvent(SettingsEvent.MangaDetailsThemeChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.descriptionImages,
+        checked = state.isDescriptionImagesRendered,
+        onCheckedChange = { onEvent(SettingsEvent.DescriptionImagesChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.chapterMissingWarnings,
+        checked = state.isChapterMissingWarningShown,
+        onCheckedChange = { onEvent(SettingsEvent.ChapterMissingWarningsChanged(it)) },
+        marks = marks,
+    )
 }
 
 // Plain functions, not composables: the label lists would make a composable's parameters unstable.

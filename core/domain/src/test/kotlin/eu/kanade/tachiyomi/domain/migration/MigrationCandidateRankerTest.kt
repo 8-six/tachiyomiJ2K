@@ -89,6 +89,21 @@ class MigrationCandidateRankerTest {
     }
 
     @Test
+    fun `a different author does not hide a title above the threshold`() {
+        val credited = candidate(sourceId = 1, path = "/one", title = "Abxyz", author = "Studio Zed")
+
+        val best =
+            MigrationCandidateRanker.best(
+                queryTitle = "Abcde",
+                queryAuthor = "Ana Silva",
+                kind = MediaKind.MANGA,
+                candidates = listOf(credited),
+            )
+
+        assertEquals(credited, best?.candidate)
+    }
+
+    @Test
     fun `ties are ordered by key`() {
         val second = candidate(sourceId = 2, path = "/b", title = "Obra", author = null)
         val first = candidate(sourceId = 1, path = "/a", title = "Obra", author = null)

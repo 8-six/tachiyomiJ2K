@@ -127,8 +127,46 @@ class WorkCustomEditingTest {
             }
         }
 
+    @Test
+    fun `an edit of a work kept in files is copied there once it changes something`() =
+        runTest {
+            val files = RecordingWorkFiles(isKept = true)
+
+            withEditing(scope = this, files = files) { _, editing ->
+                editing.edit(key = key, info = WorkCustomInfo(title = "Edited", genres = listOf("Drama")))
+                editing.edit(key = key, info = WorkCustomInfo(title = "Edited", genres = listOf("Drama")))
+                editing.edit(key = key, info = WorkCustomInfo(), cover = CoverChange.Replace(byteArrayOf(1)))
+                editing.setCover(key = key, bytes = byteArrayOf(2))
+
+                assertEquals(listOf("Edited", "Source"), files.details.map { details -> details.title })
+                assertEquals(listOf("Drama"), files.details.first().genres)
+                assertEquals("Source Author", files.details.first().author)
+                assertEquals(listOf(1, 2), files.covers.map { bytes -> bytes.single().toInt() })
+            }
+        }
+
+    @Test
+    fun `a refused edit and a work of another source write no file`() =
+        runTest {
+            val kept = RecordingWorkFiles(isKept = true)
+            val other = RecordingWorkFiles(isKept = false)
+            val tooLarge = CoverChange.Replace(ByteArray(WorkCustomCover.MAX_BYTES + 1))
+
+            withEditing(scope = this, files = kept) { _, editing ->
+                editing.edit(key = key, info = WorkCustomInfo(title = "Edited"), cover = tooLarge)
+            }
+
+            withEditing(scope = this, files = other) { _, editing ->
+                editing.edit(key = key, info = WorkCustomInfo(title = "Edited"))
+            }
+
+            assertTrue(kept.details.isEmpty() && kept.covers.isEmpty())
+            assertTrue(other.details.isEmpty())
+        }
+
     private suspend fun withEditing(
         scope: TestScope,
+        files: WorkFiles? = null,
         block: suspend (TachiDatabase, WorkCustomEditing) -> Unit,
     ) {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -140,7 +178,37 @@ class WorkCustomEditingTest {
                 )
 
             queries.insertGenreRow(workId = workId, position = 0L, name = "Romance")
-            block(database, LibraryEditingRepository(database, StandardTestDispatcher(scope.testScheduler)).custom)
+            val editing =
+                LibraryEditingRepository(
+                    database = database,
+                    ioDispatcher = StandardTestDispatcher(scope.testScheduler),
+                    workFiles = files,
+                )
+
+            block(database, editing.custom)
+        }
+    }
+
+    private class RecordingWorkFiles(
+        private val isKept: Boolean,
+    ) : WorkFiles {
+        val details = mutableListOf<WorkFileDetails>()
+        val covers = mutableListOf<ByteArray>()
+
+        override fun isKeptInFiles(key: WorkKey): Boolean = isKept
+
+        override suspend fun saveDetails(
+            key: WorkKey,
+            details: WorkFileDetails,
+        ) {
+            this.details += details
+        }
+
+        override suspend fun saveCover(
+            key: WorkKey,
+            bytes: ByteArray,
+        ) {
+            covers += bytes
         }
     }
 }

@@ -109,6 +109,20 @@ class ExtensionDetailsViewModelTest {
         }
 
     @Test
+    fun `cancelling a running update clears its step without an error`() =
+        withViewModel { viewModel ->
+            catalog.stuck = setOf(mangaDex.id)
+            viewModel.onEvent(ExtensionDetailsEvent.UpdateClicked)
+            advanceUntilIdle()
+            viewModel.onEvent(ExtensionDetailsEvent.UpdateCancelled)
+            advanceUntilIdle()
+
+            assertEquals(listOf(mangaDex.id), catalog.cancelled)
+            assertNull(viewModel.state.value.step)
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
     fun `a failed update keeps the error step and shows a message`() =
         withViewModel { viewModel ->
             catalog.steps = listOf(InstallStep.DOWNLOADING, InstallStep.ERROR)

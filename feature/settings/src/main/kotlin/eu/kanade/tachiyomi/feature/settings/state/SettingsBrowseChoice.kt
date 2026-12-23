@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
-/** The list rows of Settings > Browse > Suggestions, with J2K's stored default of each. */
+/** The list rows of Settings > Library > Suggestions, with J2K's stored default of each. */
 enum class SettingsBrowseChoice(
     val item: SettingsItem,
     val default: Int,

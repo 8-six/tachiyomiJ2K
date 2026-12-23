@@ -45,6 +45,14 @@ internal fun BrowseBody(
             )
         }
 
+        state.groups.isEmpty() && state.query.isBlank() && state.category.active.isNotEmpty() -> {
+            EmptyState(
+                title = stringResource(R.string.browse_no_sources),
+                message = stringResource(R.string.source_category_empty, state.category.active),
+                modifier = modifier.fillMaxSize(),
+            )
+        }
+
         state.groups.isEmpty() && state.query.isBlank() -> {
             EmptyState(
                 title = stringResource(R.string.browse_no_sources),

@@ -10,11 +10,14 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -252,6 +255,7 @@ private fun Modifier.stopAutoScrollOnTouch(
         this
     }
 
+@OptIn(ExperimentalLayoutApi::class) // The insets of hidden system bars.
 @Composable
 private fun NovelReaderBody(
     state: NovelReaderUiState,
@@ -279,7 +283,11 @@ private fun NovelReaderBody(
         }
 
         else -> {
-            val viewerModifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+            // The room of the system bars is kept while they are hidden, so showing them does not move the text.
+            val viewerModifier =
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
 
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
             key(mode) {

@@ -14,7 +14,8 @@ private const val MEDIUM_WEIGHT = 500
 private const val BOLD_WEIGHT = 700
 private val TightLetterSpacing = 0.1.sp
 
-private val RoundedFamily by lazy {
+/** Nunito with its weight axis set: a variable font read without it draws at the axis default, extra light. */
+val NunitoFontFamily by lazy {
     FontFamily(
         Font(
             R.font.nunito_variable,
@@ -57,7 +58,7 @@ internal fun tachiTypography(font: ThemeFont): Typography =
         }
 
         ThemeFont.ROUNDED -> {
-            TachiTypography.withFamily(RoundedFamily)
+            TachiTypography.withFamily(NunitoFontFamily)
         }
 
         ThemeFont.SERIF -> {

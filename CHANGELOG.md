@@ -1042,6 +1042,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Novel reader: Nunito drew extra light; it has its regular and bold weights now.
+- Novel reader: the text no longer moves when the system bars show or hide.
 - Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.

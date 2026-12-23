@@ -25,8 +25,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -54,6 +56,7 @@ class LibraryViewModel(
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
     private val subcategories = preferences.includeSubcategoryManga()
+    internal val visibility = LibraryVisibility()
     private val bulk = LibraryBulkActions(editing = editing, downloads = downloads, tracking = tracking)
     private val _state = MutableStateFlow(LibraryUiState())
     private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
@@ -114,8 +117,14 @@ class LibraryViewModel(
                     // The rows come from a different read when J2K's subcategory option changes.
                     val inclusion =
                         subcategories.changes().onStart { emit(subcategories.get()) }.distinctUntilChanged()
+                    // Null while no screen shows the library, which stops the stream.
                     val entries =
-                        inclusion.flatMapLatest { library.getLibraryEntriesStream(includeSubcategories = it) }
+                        combine(flow = inclusion, flow2 = visibility.shown) { included, isShown ->
+                            included.takeIf { isShown }
+                        }.flatMapLatest { included ->
+                            included?.let { library.getLibraryEntriesStream(includeSubcategories = it) }
+                                ?: emptyFlow()
+                        }
 
                     entries.collect { loaded -> events.send(LibraryEvent.StreamEntries(loaded)) }
                 } catch (cancellation: CancellationException) {

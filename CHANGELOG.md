@@ -1040,6 +1040,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: it was read again in the background at every page the reader saved. It now waits until
+  its screen is shown.
 - Library: the preferences are no longer parsed on the main thread at each reload.
 - Library: opening it rebuilt the page once for each of 52 preferences; it now loads them once.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the

@@ -14,6 +14,10 @@ All notable changes to Tachi are recorded here. The format follows
   slides until it is dragged once, and the first fold of a category tells about the long press.
 - Library: a subcategory's header reads "Parent › Child" and Edit categories indents the tree, as in
   J2K. Deleting a parent moves its subcategories to the top level.
+- Extensions: an extension still to install has J2K's WebView button for its website, and the
+  untrusted dialog offers to uninstall.
+- Extensions: opening the app checks for extension updates when the last check is six hours old, as
+  in J2K, so the Browse badge does not wait for the periodic check.
 - Extensions: the first "Update all" says some may still prompt, as in J2K, and the notification's
   "Update all" waits for the repositories instead of finding nothing after a cold start.
 - Edit details: J2K's series type is back, which swaps the type tag and resets the reading mode, and

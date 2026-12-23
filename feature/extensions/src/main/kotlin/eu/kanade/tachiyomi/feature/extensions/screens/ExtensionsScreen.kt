@@ -59,6 +59,7 @@ fun ExtensionsScreen(
     modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit = {},
     isUpdateAllRequested: Boolean = false,
+    onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var isUpdateAllDone by rememberSaveable { mutableStateOf(false) }
@@ -73,7 +74,7 @@ fun ExtensionsScreen(
 
     ExtensionsContent(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event -> viewModel.route(event = event, onWebsiteClick = onWebsiteClick) },
         onBack = onBack,
         onExtensionClick = onExtensionClick,
         onReposClick = onReposClick,
@@ -124,12 +125,13 @@ fun ExtensionsPane(
     onExtensionClick: (String) -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     ExtensionsPaneContent(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event -> viewModel.route(event = event, onWebsiteClick = onWebsiteClick) },
         onExtensionClick = onExtensionClick,
         onSettingsClick = onSettingsClick,
         modifier = modifier,
@@ -221,6 +223,14 @@ private fun ExtensionsBody(
     }
 }
 
+// Opening a page is navigation, which the screen does; everything else is the view model's.
+private fun ExtensionsViewModel.route(
+    event: ExtensionsEvent,
+    onWebsiteClick: (url: String, title: String) -> Unit,
+) {
+    if (event is ExtensionsEvent.WebsiteClicked) onWebsiteClick(event.url, event.title) else onEvent(event)
+}
+
 @Composable
 private fun ExtensionsDialogs(
     state: ExtensionsUiState,
@@ -279,6 +289,11 @@ private fun ExtensionsList(
                     onCancel = { onEvent(ExtensionsEvent.CancelInstall(extension)) },
                     isInstallingPrivately = state.isInstallingPrivately,
                     modifier = Modifier.animateItem(),
+                    onUninstall = { onEvent(ExtensionsEvent.UninstallClicked(extension)) },
+                    onWebsiteClick =
+                        extension.websiteUrl?.let { url ->
+                            { onEvent(ExtensionsEvent.WebsiteClicked(url = url, title = extension.name)) }
+                        },
                     // J2K opens the details of what is on the device; an extension still to install has none.
                     onClick =
                         if (extension.state == ExtensionState.AVAILABLE) {

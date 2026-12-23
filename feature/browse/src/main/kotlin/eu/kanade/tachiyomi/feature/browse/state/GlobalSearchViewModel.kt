@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
+import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.domain.browse.BrowseSourcesSettings
 import eu.kanade.tachiyomi.domain.browse.GlobalSearchSources
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.BrowseClock
@@ -35,7 +37,15 @@ class GlobalSearchViewModel(
     private val services: SourceServices,
     private val coordinator: GlobalSearchCoordinator,
     private val clock: BrowseClock,
+    extensionFilter: String? = null,
 ) : ViewModel() {
+    private val extension = MutableStateFlow(extensionFilter?.takeIf { filter -> filter.isNotBlank() })
+    private val categories =
+        SourceCategoryEditor(
+            preferences = services.preferences,
+            active = services.preferences.globalSearchSourceCategory(),
+            sources = services.sources,
+        )
     private val _state =
         MutableStateFlow(
             GlobalSearchUiState(
@@ -88,6 +98,7 @@ class GlobalSearchViewModel(
     private fun isFailed(sourceId: Long): Boolean =
         _state.value.rows.any { row -> row.source.id == sourceId && row.status is GlobalSearchRowStatus.Failed }
 
+    @Suppress("CyclomaticComplexMethod") // One flat branch per event; each action has its own handler.
     private fun onSearchEvent(event: GlobalSearchEvent.Search) {
         val preferences = services.preferences
 
@@ -110,6 +121,14 @@ class GlobalSearchViewModel(
 
             GlobalSearchEvent.OnlyWithResultsToggled -> {
                 preferences.onlySearchWithResults().run { set(!get()) }
+            }
+
+            is GlobalSearchEvent.Category -> {
+                categories.onEvent(event.event)
+            }
+
+            GlobalSearchEvent.ExtensionFilterCleared -> {
+                extension.value = null
             }
 
             is GlobalSearchEvent.ContentTypeSelected -> {
@@ -327,14 +346,24 @@ class GlobalSearchViewModel(
                 flow = services.sources.sources,
                 flow2 = preferences.browseSettings(),
                 flow3 = preferences.onlySearchPinned().changes(),
-            ) { sources, settings, isPinnedOnly ->
+                flow4 = categories.activeIds,
+                flow5 = extension,
+            ) { sources, settings, isPinnedOnly, categoryIds, pkgName ->
+                val limited = settings.copy(categoryIds = categoryIds)
+                // J2K asks every enabled source when the extension is not installed.
+                val own = pkgName?.let { name -> ofExtension(sources = sources, settings = settings, pkgName = name) }
+
                 Picked(
                     sources =
-                        GlobalSearchSources
-                            .pick(sources = sources, settings = settings, isPinnedOnly = isPinnedOnly),
+                        if (own != null && own.sources.isNotEmpty()) {
+                            own
+                        } else {
+                            GlobalSearchSources.pick(sources = sources, settings = limited, isPinnedOnly = isPinnedOnly)
+                        },
                     pinnedIds = settings.pinnedIds,
                     isPinnedOnly = isPinnedOnly,
                     contentType = settings.contentType,
+                    extensionName = own?.sources?.firstOrNull()?.name,
                 )
             }.distinctUntilChanged()
                 .catch { error ->
@@ -344,6 +373,20 @@ class GlobalSearchViewModel(
 
         viewModelScope.launch { picked.collect { sources -> onPicked(sources) } }
     }
+
+    private fun ofExtension(
+        sources: List<BrowseSource>,
+        settings: BrowseSourcesSettings,
+        pkgName: String,
+    ): GlobalSearchSources =
+        GlobalSearchSources.ofExtension(
+            sources = sources,
+            settings = settings,
+            extensionSourceIds =
+                sources
+                    .map { source -> source.id }
+                    .filterTo(mutableSetOf()) { id -> services.sources.packageOf(id) == pkgName },
+        )
 
     private fun onPicked(picked: Picked) {
         val previousIds = targets.map { target -> target.source.id }
@@ -365,6 +408,7 @@ class GlobalSearchViewModel(
                 isPinnedOnly = picked.isPinnedOnly,
                 contentType = picked.contentType,
                 isShowingContentTypeFilter = picked.sources.isShowingContentTypeFilter,
+                extensionName = picked.extensionName,
             )
         }
 
@@ -382,6 +426,12 @@ class GlobalSearchViewModel(
 
     private fun watchSettings() {
         val preferences = services.preferences
+
+        viewModelScope.launch {
+            categories.state
+                .catch { error -> logger.log(Level.WARNING, "Source categories failed to load", error) }
+                .collect { category -> _state.update { it.copy(category = category) } }
+        }
 
         viewModelScope.launch {
             combine(
@@ -435,5 +485,6 @@ class GlobalSearchViewModel(
         val pinnedIds: Set<String> = emptySet(),
         val isPinnedOnly: Boolean = false,
         val contentType: SourceContentType = SourceContentType.ALL,
+        val extensionName: String? = null,
     )
 }

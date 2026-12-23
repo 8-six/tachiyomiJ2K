@@ -97,6 +97,10 @@ class SourceViewModel(
                 _state.update { it.copy(draftFilters = it.appliedFilters) }
             }
 
+            SourceEvent.SavedSearchesOpened -> {
+                _state.update { it.copy(draftFilters = null, isSearchOpen = true, searchText = "") }
+            }
+
             is SourceEvent.FilterChanged -> {
                 _state.update {
                     it.copy(draftFilters = it.draftFilters?.replaced(event.path, event.filter))

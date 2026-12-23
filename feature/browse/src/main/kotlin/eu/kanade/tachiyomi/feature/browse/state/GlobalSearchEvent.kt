@@ -28,6 +28,13 @@ sealed interface GlobalSearchEvent {
 
     data object OnlyWithResultsToggled : Search
 
+    data class Category(
+        val event: SourceCategoryEvent,
+    ) : Search
+
+    /** Searches every source again instead of the one extension an intent named. */
+    data object ExtensionFilterCleared : Search
+
     data class ContentTypeSelected(
         val contentType: SourceContentType,
     ) : Search

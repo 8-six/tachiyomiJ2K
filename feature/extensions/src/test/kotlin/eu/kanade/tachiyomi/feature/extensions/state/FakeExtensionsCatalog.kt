@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
@@ -18,6 +19,10 @@ internal class FakeExtensionsCatalog(
     var isUninstallFailing = false
     var refreshes = 0
 
+    // Installs of these ids stay at their first step until they are cancelled.
+    var stuck: Set<String> = emptySet()
+    val cancelled = mutableListOf<String>()
+
     override val extensions: Flow<List<ExtensionInfo>> = list
 
     override fun install(id: String): Flow<InstallStep> =
@@ -25,6 +30,17 @@ internal class FakeExtensionsCatalog(
             installed += id
 
             if (isInstallThrowing) error("no network")
+
+            if (id in stuck) {
+                emit(InstallStep.DOWNLOADING)
+
+                try {
+                    awaitCancellation()
+                } finally {
+                    cancelled += id
+                }
+            }
+
             steps.forEach { step -> emit(step) }
         }
 

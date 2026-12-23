@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
-import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
 
 internal fun LazyListScope.onlineItems(
@@ -22,15 +21,6 @@ internal fun LazyListScope.onlineItems(
     onEvent: (MigrationEvent) -> Unit,
 ) {
     item(key = "online_heading") { SectionTitle(stringResource(R.string.migration_online_heading)) }
-
-    if (state.options.sources.isNotEmpty()) {
-        item(key = "sources") {
-            MigrationSourceChips(
-                options = state.options,
-                onToggle = { id -> onEvent(MigrationEvent.Options(MigrationOptionsEvent.SourceToggled(id))) },
-            )
-        }
-    }
 
     item(key = "query") {
         MigrationQueryField(

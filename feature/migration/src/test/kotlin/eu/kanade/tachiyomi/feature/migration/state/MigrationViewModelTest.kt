@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.migration.state
 
 import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
+import eu.kanade.tachiyomi.core.data.migration.MigrationAutoMatch
 import eu.kanade.tachiyomi.core.data.migration.MigrationCandidates
 import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocation
@@ -14,6 +15,7 @@ import eu.kanade.tachiyomi.domain.migration.MigrationCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
+import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
 import eu.kanade.tachiyomi.domain.migration.ScoredMigrationCandidate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -44,7 +46,7 @@ class MigrationViewModelTest {
                     candidatesResult = candidates(),
                     planOutcome = MigrationPlanOutcome.Planned(plan),
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
             advanceUntilIdle()
 
@@ -66,7 +68,7 @@ class MigrationViewModelTest {
                     candidatesResult = candidates(),
                     planOutcome = MigrationPlanOutcome.Planned(plan),
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
             advanceUntilIdle()
 
@@ -126,7 +128,7 @@ class MigrationViewModelTest {
                             ),
                         ),
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
             advanceUntilIdle()
             viewModel.onEvent(MigrationEvent.DestinationSelected(destinationKey))
@@ -156,7 +158,7 @@ class MigrationViewModelTest {
     fun `a missing source marks the state missing`() =
         runTest(main.testDispatcher) {
             val store = FakeMigrationStore(candidatesResult = null)
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
             advanceUntilIdle()
 
@@ -172,7 +174,7 @@ class MigrationViewModelTest {
                     candidatesResult = candidates(),
                     planOutcome = MigrationPlanOutcome.Rejected(MigrationPlanningResult.Rejection.SameWork(sourceKey)),
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
             advanceUntilIdle()
 
@@ -210,8 +212,10 @@ class MigrationViewModelTest {
                             failedSources = 1,
                         ),
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
+            advanceUntilIdle()
+            viewModel.onEvent(MigrationEvent.QuerySubmitted)
             advanceUntilIdle()
 
             assertEquals(
@@ -256,8 +260,10 @@ class MigrationViewModelTest {
                         ),
                     prepareOutcome = MigrationDestinationPrepareOutcome.Failed,
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
+            advanceUntilIdle()
+            viewModel.onEvent(MigrationEvent.QuerySubmitted)
             advanceUntilIdle()
             viewModel.onEvent(MigrationEvent.DestinationSelected(destinationKey))
             advanceUntilIdle()
@@ -277,7 +283,7 @@ class MigrationViewModelTest {
                     candidatesResult = candidates(),
                     onlineResult = null,
                 )
-            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+            val viewModel = viewModel(store)
 
             advanceUntilIdle()
 
@@ -299,6 +305,86 @@ class MigrationViewModelTest {
                 viewModel.state.value.onlineCandidates
                     .isEmpty(),
             )
+        }
+
+    @Test
+    fun `the pre-migration step waits for start and the match is picked with its plan`() =
+        runTest(main.testDispatcher) {
+            val store = matchingStore()
+            val viewModel = viewModel(store = store, isSkipping = false)
+
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isChoosingOptions)
+            assertEquals(emptyList<WorkKey>(), store.matchRequests)
+
+            viewModel.onEvent(MigrationEvent.StartClicked)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.isChoosingOptions)
+            assertEquals(listOf(sourceKey), store.matchRequests)
+            assertEquals(destinationKey, viewModel.state.value.selectedDestination)
+            assertNotNull(viewModel.state.value.plan)
+            // The match already read the destination.
+            assertEquals(emptyList<MigrationOnlineCandidate>(), store.prepared)
+        }
+
+    @Test
+    fun `a skipped pre-migration step searches at once and can be opened again`() =
+        runTest(main.testDispatcher) {
+            val store = matchingStore()
+            val viewModel = viewModel(store)
+
+            advanceUntilIdle()
+
+            assertEquals(listOf(sourceKey), store.matchRequests)
+            assertFalse(viewModel.state.value.isChoosingOptions)
+
+            viewModel.onEvent(MigrationEvent.OptionsRequested)
+
+            assertTrue(viewModel.state.value.isChoosingOptions)
+        }
+
+    @Test
+    fun `a manual search asks the picked sources with the typed text`() =
+        runTest(main.testDispatcher) {
+            val store = FakeMigrationStore(candidatesResult = candidates())
+
+            store.sourceOptions += MigrationSourceOption(id = 7L, name = "MangaDex", language = "en")
+            val viewModel = viewModel(store)
+
+            advanceUntilIdle()
+            viewModel.onEvent(MigrationEvent.QueryChanged("Obra nova"))
+            viewModel.onEvent(MigrationEvent.QuerySubmitted)
+            advanceUntilIdle()
+
+            assertEquals("Obra nova", store.searches.single().query)
+            assertEquals(listOf(7L), store.searches.single().sourceIds)
+        }
+
+    private fun viewModel(
+        store: FakeMigrationStore,
+        isSkipping: Boolean = true,
+    ): MigrationViewModel =
+        MigrationViewModel(
+            source = sourceKey,
+            store = store,
+            clock = { 900L },
+            settings = InMemoryMigrationSettings(MigrationSettingsValues(isPreMigrationSkipped = isSkipping)),
+        )
+
+    private fun matchingStore(): FakeMigrationStore =
+        FakeMigrationStore(
+            candidatesResult = candidates(),
+            planOutcome = MigrationPlanOutcome.Planned(plan),
+        ).apply {
+            matches[sourceKey] =
+                MigrationAutoMatch.Found(
+                    destination = onlineCandidate(),
+                    chapterCount = 3,
+                    alternatives = listOf(onlineCandidate()),
+                    failedSources = 0,
+                )
         }
 
     private fun onlineCandidate(): MigrationOnlineCandidate =

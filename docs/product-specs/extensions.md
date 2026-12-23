@@ -36,6 +36,9 @@ Referência: `feat/novel-support:ui/extension/*`, `feat/novel-support:ui/source/
   notificação quando o Android exigir; cache de download/verificação de assinatura,
   rollback/recovery; modos PackageInstaller, Privado e Shizuku (§5.2); instalação de plugin LNReader
   em `files/novel-plugins/...` com limites de tamanho e avisos do D-68.
+- **Cancelar:** o passo em andamento mostra um anel em volta do botão de cancelar, na linha e nos
+  detalhes; o cabeçalho das atualizações troca "Atualizar tudo" por "Cancelar" enquanto uma delas
+  roda. Uma extensão que já foi instalada quando o cancelamento chega é carregada mesmo assim.
 - **Atualizações:** checagem manual e agendada pelo worker existente (`ExtensionUpdateScheduler`),
   notificação de updates e preferências de atualização automática; plugins LNReader usam o mesmo
   agendamento/fluxo e registro `lnreader:<id>`.

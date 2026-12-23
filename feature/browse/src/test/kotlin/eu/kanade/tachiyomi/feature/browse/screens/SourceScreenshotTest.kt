@@ -111,7 +111,7 @@ class SourceScreenshotTest {
     @OptIn(ExperimentalRoborazziApi::class)
     @Test
     fun sourceFilterSheet() {
-        show(SourceContentTest.LOADED.copy(draftFilters = SourceContentTest.FILTERS))
+        show(SAVED_FILTERS)
         captureScreenRoboImage()
     }
 
@@ -119,7 +119,7 @@ class SourceScreenshotTest {
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceFilterSheetDark() {
-        show(SourceContentTest.LOADED.copy(draftFilters = SourceContentTest.FILTERS), darkTheme = true)
+        show(SAVED_FILTERS, darkTheme = true)
         captureScreenRoboImage()
     }
 
@@ -132,5 +132,10 @@ class SourceScreenshotTest {
                 SourceContent(state = state, onEvent = {}, onBack = {}, onSettingsClick = {})
             }
         }
+    }
+
+    private companion object {
+        val SAVED_FILTERS =
+            SourceContentTest.HISTORY.copy(isSearchOpen = false, draftFilters = SourceContentTest.FILTERS)
     }
 }

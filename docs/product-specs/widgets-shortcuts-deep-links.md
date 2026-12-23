@@ -28,6 +28,11 @@ Cobre o antigo §4.14 (Widgets, atalhos e deep links, em `:app`) e a parte de wi
   (`eu.kanade.tachiyomi`), leitura de fonte externa e atalhos, resolvendo para
   `EntryRoute`/`SourceRoute`/`Reader` ou mostrando erro sem crash.
 
+- **Busca por intent:** `eu.kanade.tachiyomi.SEARCH` aceita `query`, `filter` (pacote da extensão) e
+  `sourceId`/`sourceName`/`searchQuery`; com uma fonte instalada a busca roda nela. Texto ou link
+  compartilhado que uma extensão instalada (não privada) sabe abrir vai para ela, como no J2K, e ela
+  devolve uma busca com `filter`; o resto vai para a busca global.
+
 ### Widgets: dados (§6.7)
 
 - Widgets/atalhos consultam dados via repositórios/`DownloadManager` e agendam atualização por

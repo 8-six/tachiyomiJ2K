@@ -133,4 +133,14 @@ class MigrationUiStateTest {
 
         assertEquals(state, state.reduce(MigrationEvent.ApplyRequested))
     }
+
+    @Test
+    fun `start leaves the options step and clears an earlier pick`() {
+        val picked = MigrationUiState(isLoading = false, isChoosingOptions = true, selectedDestination = destination)
+        val started = picked.reduce(MigrationEvent.StartClicked)
+
+        assertFalse(started.isChoosingOptions)
+        assertTrue(started.isSearchingOnline)
+        assertNull(started.selectedDestination)
+    }
 }

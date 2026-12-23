@@ -57,7 +57,7 @@ class BatchMigrationViewModel(
             }
 
             BatchMigrationEvent.StartClicked -> {
-                if (before.phase == BatchMigrationPhase.OPTIONS) runSearches()
+                if (before.phase != _state.value.phase) runSearches()
             }
 
             is BatchMigrationEvent.MigrateNowClicked -> {
@@ -109,7 +109,7 @@ class BatchMigrationViewModel(
                     .map { option -> option.toSourceRow() }
                     .toList()
 
-            val options = MigrationOptions(values = settings.read(), sources = rows)
+            val options = migrationOptions(values = settings.read(), sources = rows, browse = settings.browseChoices())
 
             onEvent(
                 BatchMigrationEvent.Loaded(

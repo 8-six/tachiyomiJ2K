@@ -25,7 +25,7 @@ class SettingsRouteTest {
 
         assertEquals(
             removed.map { SettingsRoute() },
-            removed.map { name -> restore(savedState { putString("section_name", name) }) },
+            removed.map { name -> restore(savedState { putString(key = "section_name", value = name) }) },
         )
     }
 

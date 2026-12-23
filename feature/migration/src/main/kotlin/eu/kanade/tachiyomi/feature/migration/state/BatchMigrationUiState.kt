@@ -35,7 +35,7 @@ fun BatchMigrationUiState.reduce(event: BatchMigrationEvent): BatchMigrationUiSt
         is BatchMigrationEvent.Internal -> reduceInternal(event)
         is BatchMigrationEvent.Manual -> reduceManual(event)
         is BatchMigrationEvent.Options -> copy(options = options.reduce(event.event))
-        BatchMigrationEvent.StartClicked -> if (phase == BatchMigrationPhase.OPTIONS) startSearch() else this
+        BatchMigrationEvent.StartClicked -> startSearch()
         is BatchMigrationEvent.SkipClicked -> withItem(event.key) { item -> skip(item) }
         is BatchMigrationEvent.MigrateNowClicked -> this
         is BatchMigrationEvent.ApplyAllClicked -> copy(confirmingMode = event.mode.takeIf { isApplyAvailable })
@@ -45,7 +45,12 @@ fun BatchMigrationUiState.reduce(event: BatchMigrationEvent): BatchMigrationUiSt
         BatchMigrationEvent.StopDismissed -> copy(isStopConfirming = false)
     }
 
-internal fun BatchMigrationUiState.startSearch(): BatchMigrationUiState = copy(phase = BatchMigrationPhase.REVIEW)
+private fun BatchMigrationUiState.startSearch(): BatchMigrationUiState =
+    if (phase == BatchMigrationPhase.OPTIONS && options.isStartAvailable) {
+        copy(phase = BatchMigrationPhase.REVIEW)
+    } else {
+        this
+    }
 
 private fun BatchMigrationUiState.applyConfirmed(): BatchMigrationUiState =
     if (confirmingMode == null || !isApplyAvailable) {

@@ -5,10 +5,14 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-/** J2K's "Edit" of a work: title, credits, description, status, genres and a custom cover. */
+/**
+ * J2K's "Edit" of a work: title, credits, description, status, genres and a custom cover. An edit of a work that lives
+ * in [files] is written there too, after the database, which stays the one that shows.
+ */
 class WorkCustomEditing internal constructor(
     private val queries: LibraryQueries,
     private val ioDispatcher: CoroutineDispatcher,
+    private val files: WorkFiles? = null,
 ) {
     private val editor = WorkCustomEditor(queries)
 
@@ -40,7 +44,18 @@ class WorkCustomEditing internal constructor(
         cover: CoverChange = CoverChange.Keep,
     ): WorkEditResult =
         withContext(ioDispatcher) {
-            editor.edit(key = key, info = info, cover = cover)
+            val kept = files?.takeIf { it.isKeptInFiles(key) }
+            val before = kept?.let { editor.shownDetails(key) }
+            val result = editor.edit(key = key, info = info, cover = cover)
+
+            if (kept != null && result == WorkEditResult.SAVED) {
+                val after = editor.shownDetails(key)
+
+                if (after != null && after != before) kept.saveDetails(key = key, details = after)
+                if (cover is CoverChange.Replace) kept.saveCover(key = key, bytes = cover.bytes)
+            }
+
+            result
         }
 
     /**
@@ -52,6 +67,12 @@ class WorkCustomEditing internal constructor(
         bytes: ByteArray,
     ): WorkCoverResult =
         withContext(ioDispatcher) {
-            editor.setCover(key = key, bytes = bytes)
+            val result = editor.setCover(key = key, bytes = bytes)
+
+            if (result == WorkCoverResult.SAVED && files?.isKeptInFiles(key) == true) {
+                files.saveCover(key = key, bytes = bytes)
+            }
+
+            result
         }
 }

@@ -17,6 +17,8 @@ data class BrowseUiState(
     val grouping: BrowseGrouping = BrowseGrouping.LANGUAGE,
     val enabledLanguages: Set<String> = emptySet(),
     val icons: Map<Long, String> = emptyMap(),
+    /** J2K's `browse_source_category`: the category that limits the list. */
+    val category: SourceCategoryState = SourceCategoryState(),
 )
 
 /** The events that only change what this screen holds; the others write preferences. */
@@ -45,6 +47,7 @@ fun BrowseUiState.reduce(event: BrowseEvent): BrowseUiState =
         is BrowseEvent.SourceHidden,
         is BrowseEvent.SourceUnhidden,
         is BrowseEvent.SourceOpened,
+        is BrowseEvent.Category,
         -> {
             this
         }

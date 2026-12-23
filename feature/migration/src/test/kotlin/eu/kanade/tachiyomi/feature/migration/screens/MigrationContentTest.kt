@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -21,8 +23,13 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictKind
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictRow
 import eu.kanade.tachiyomi.feature.migration.state.MigrationError
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
+import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
+import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationPlanSummary
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceMatch
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceRow
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
+import eu.kanade.tachiyomi.feature.migration.state.reduce
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -83,6 +90,15 @@ class MigrationContentTest {
             selectedDestination = destination,
             mode = MigrationMode.MOVE,
             plan = plan,
+        )
+    private val noSources = MigrationOptionsEvent.SourcesMatched(MigrationSourceMatch.NONE)
+    private val choosing =
+        loaded.copy(
+            isChoosingOptions = true,
+            options =
+                MigrationOptions(
+                    sources = listOf(MigrationSourceRow(id = 2L, name = "MangaDex", language = "en")),
+                ),
         )
     private val result =
         MigrationApplySummary(
@@ -243,6 +259,52 @@ class MigrationContentTest {
     }
 
     @Test
+    fun dontMigrateLeavesWithoutApplying() {
+        val events = mutableListOf<MigrationEvent>()
+        var backs = 0
+
+        show(planned, onEvent = { events += it }, onBack = { backs += 1 })
+        scrollTo("Don't migrate")
+        composeRule.onNodeWithText("Don't migrate").performClick()
+
+        assertEquals(1, backs)
+        assertEquals(emptyList<MigrationEvent>(), events)
+    }
+
+    @Test
+    fun theSourcesActionOpensThePreMigrationStep() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(loaded.copy(options = choosing.options), onEvent = { events += it })
+        composeRule.onNodeWithText("Sources").performClick()
+
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.OptionsRequested), events)
+    }
+
+    @Test
+    fun thePreMigrationMenuMatchesPinnedSources() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(choosing, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Pick sources").performClick()
+        composeRule.onNodeWithText("Match pinned sources").performClick()
+
+        assertEquals(
+            listOf<MigrationEvent>(
+                MigrationEvent.Options(MigrationOptionsEvent.SourcesMatched(MigrationSourceMatch.PINNED)),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun startNeedsAPickedSource() {
+        show(choosing.copy(options = choosing.options.reduce(noSources)))
+
+        composeRule.onNodeWithText("Start").assertIsNotEnabled()
+    }
+
+    @Test
     fun migrationLoading() {
         show(MigrationUiState())
         composeRule.onRoot().captureRoboImage()
@@ -301,10 +363,11 @@ class MigrationContentTest {
         darkTheme: Boolean = false,
         onEvent: (MigrationEvent) -> Unit = {},
         onDone: () -> Unit = {},
+        onBack: () -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                MigrationContent(state = state, onEvent = onEvent, onDone = onDone)
+                MigrationContent(state = state, onEvent = onEvent, onDone = onDone, onBack = onBack)
             }
         }
     }

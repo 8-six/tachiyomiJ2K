@@ -12,11 +12,16 @@ class GlobalSearchViewModelFactory(
     private val clock: BrowseClock,
     @param:BrowseDefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
-    fun create(query: String): GlobalSearchViewModel =
+    /** [extensionFilter] is the package of the only extension to ask, as J2K's `filter` extra names it. */
+    fun create(
+        query: String,
+        extensionFilter: String? = null,
+    ): GlobalSearchViewModel =
         GlobalSearchViewModel(
             initialQuery = query,
             services = services,
             coordinator = GlobalSearchCoordinator(dispatcher),
             clock = clock,
+            extensionFilter = extensionFilter,
         )
 }

@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -114,6 +117,34 @@ class MigrationSourcesContentTest {
         composeRule.onNodeWithText("Most entries").performClick()
 
         assertEquals(listOf(MigrationSourcesEvent.OrderSelected(MigrationSourceOrder.MostEntries)), events)
+    }
+
+    @Test
+    fun `the guide button opens the J2K migration guide`() {
+        val opened = mutableListOf<String>()
+        val uriHandler =
+            object : UriHandler {
+                override fun openUri(uri: String) {
+                    opened += uri
+                }
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+                TachiTheme(dynamicColor = false) {
+                    MigrationSourcesContent(
+                        state = MigrationSourcesUiState(isLoading = false),
+                        onEvent = {},
+                        onBack = {},
+                        onMigrate = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Source migration guide").performClick()
+
+        assertEquals(listOf("https://mihon.app/docs/guides/source-migration"), opened)
     }
 
     @Test

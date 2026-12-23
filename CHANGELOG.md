@@ -5,8 +5,19 @@ All notable changes to Tachi are recorded here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- Picking chapters shows the same rounded selection bar as picking series in the library.
+- Empty screens look alike: an icon, a title and what to do, centred.
+- Confirmation dialogs name the action and, where there is one, the count; clearing the database is
+  confirmed with "Clear" instead of "OK".
+
 ### Fixed
 
+- Extensions: an extension installed on the system can be uninstalled again; the button did nothing.
+- Edit details: "Fill in" and "Compare" leave when no service has details to offer.
+- Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger
+  memory limit for very tall pages.
 - The category dialogs of the library selection and of the details page have J2K's "New category",
   so moving to categories is no longer a dead end without any.
 - Library filters: the filter buttons are J2K's 32 dp high with less side padding, so more fit in a
@@ -16,6 +27,13 @@ All notable changes to Tachi are recorded here. The format follows
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension
   uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
+- Icon buttons ignored the alignment their screen gave them, as the full cover's close button did.
+- Source search: the clear button was drawn over the typed words, the bar had two X at once, and a
+  tag search raised the keyboard over its results.
+- Novel reader: theme swatches that looked alike now have their names under them.
+- Manga reader: the "Reading long strip" notice covered the bottom bar; it now sits above it.
+- Details: the chapter count and its filter sit right above the chapters again, below the related
+  works and suggestions, as in J2K.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
@@ -24,6 +42,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say
   there are none while the repositories are still being read.
 - Browse, Recents and Downloads: rows flashed their swipe icon as the screen appeared.
+- Recents, Library, Downloads and details: a short load shows no indicator, and the screen no longer
+  goes blank before the content appears.
 - Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
 - Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.

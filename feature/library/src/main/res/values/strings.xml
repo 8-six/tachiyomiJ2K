@@ -317,4 +317,16 @@
     <string name="library_display_portrait">Portrait</string>
     <string name="library_display_landscape">Landscape</string>
     <string name="library_display_both_orientations">%1$s: %2$d • %3$s: %4$d</string>
+    <plurals name="library_mark_read_title">
+        <item quantity="one">Mark %d series as read?</item>
+        <item quantity="other">Mark %d series as read?</item>
+    </plurals>
+    <plurals name="library_mark_unread_title">
+        <item quantity="one">Mark %d series as unread?</item>
+        <item quantity="other">Mark %d series as unread?</item>
+    </plurals>
+    <plurals name="library_remove_title">
+        <item quantity="one">Remove %d series?</item>
+        <item quantity="other">Remove %d series?</item>
+    </plurals>
 </resources>

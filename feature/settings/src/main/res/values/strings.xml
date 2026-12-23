@@ -479,7 +479,7 @@
         <item quantity="one">%1$d non-library entry in database</item>
         <item quantity="other">%1$d non-library entries in database</item>
     </plurals>
-    <string name="clear_database_confirmation">Are you sure? Read chapters and progress of non-library entries will be lost</string>
+    <string name="clear_database_confirmation">Read chapters and progress of non-library entries will be lost.</string>
     <string name="clear_db_exclude_read">Keep entries with read chapters</string>
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Database clean</string>
@@ -685,4 +685,10 @@
     <string name="source_categories">Source categories</string>
     <string name="source_categories_summary">Group sources to limit Browse or the global search to a group.</string>
     <string name="global_search_source_category">Global search category</string>
+    <string name="worker_run_title">Run job now?</string>
+    <string name="worker_cancel_title">Cancel job?</string>
+    <plurals name="clear_database_title">
+        <item quantity="one">Clear data of %d source?</item>
+        <item quantity="other">Clear data of %d sources?</item>
+    </plurals>
 </resources>

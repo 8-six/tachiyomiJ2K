@@ -10,7 +10,9 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -158,7 +160,7 @@ fun MangaReaderContent(
     val focusRequester = remember { FocusRequester() }
     val currentState by rememberUpdatedState(state)
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val isChromeVisible = state.isMenuVisible || state.error != null
+    val bottomBar = remember { ReaderBarSize() }
 
     // Focus can only move to the reader once it is laid out, a frame after it enters the composition.
     LaunchedEffect(focusRequester) {
@@ -208,10 +210,10 @@ fun MangaReaderContent(
 
         ReaderChrome(
             state = state,
-            isVisible = isChromeVisible,
             onEvent = onEvent,
             onBack = onBack,
             onOpenInWebView = onOpenInWebView,
+            bottomBar = bottomBar,
         )
 
         ChapterListSlot(state = state, onEvent = onEvent)
@@ -225,15 +227,7 @@ fun MangaReaderContent(
             )
         }
 
-        PageActionsHost(
-            state = state.pageActions,
-            onEvent = onEvent,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            seriesMode =
-                ReadingMode.fromFlag(state.viewerFlags)?.takeIf { mode ->
-                    !state.isLoading && mode.flagValue != state.settings.defaultReadingMode
-                },
-        )
+        ReaderNotices(state = state, bottomBarHeight = bottomBar.height, onEvent = onEvent)
     }
 }
 
@@ -275,19 +269,19 @@ private fun ReaderPages(
 @Composable
 private fun BoxScope.ReaderChrome(
     state: MangaReaderUiState,
-    isVisible: Boolean,
     onEvent: (MangaReaderEvent) -> Unit,
     onBack: () -> Unit,
     onOpenInWebView: (() -> Unit)?,
+    bottomBar: ReaderBarSize,
 ) {
+    val isVisible = state.isChromeVisible
     val isPageNumberVisible =
         !isVisible && state.settings.isPageNumberShown && state.pages.isNotEmpty() && state.shownTransition == null
     val density = LocalDensity.current
     var topBarHeight by remember { mutableIntStateOf(0) }
-    var bottomBarHeight by remember { mutableIntStateOf(0) }
     // The space J2K gives the vertical bar: between the toolbar and the bottom bar, less a small gap.
     val barSpace =
-        with(density) { (LocalWindowInfo.current.containerSize.height - topBarHeight - bottomBarHeight).toDp() } -
+        with(density) { (LocalWindowInfo.current.containerSize.height - topBarHeight - bottomBar.height).toDp() } -
             LocalTachiSpacing.current.medium
     val isVerticalBar = state.isVerticalSeekbar && barSpace > VERTICAL_BAR_MIN_SPACE
 
@@ -310,7 +304,7 @@ private fun BoxScope.ReaderChrome(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .onSizeChanged { size -> bottomBarHeight = size.height },
+                .onSizeChanged { size -> bottomBar.height = size.height },
         enter = slideInVertically { height -> height } + fadeIn(),
         exit = slideOutVertically { height -> height } + fadeOut(),
     ) {
@@ -325,7 +319,7 @@ private fun BoxScope.ReaderChrome(
     VerticalBarSlot(
         state = state,
         isVisible = isVisible && isVerticalBar,
-        bottomBarHeight = with(density) { bottomBarHeight.toDp() },
+        bottomBarHeight = with(density) { bottomBar.height.toDp() },
         space = barSpace,
         onEvent = onEvent,
     )
@@ -340,6 +334,33 @@ private fun BoxScope.ReaderChrome(
                     .padding(LocalTachiSpacing.current.small),
         )
     }
+}
+
+private val MangaReaderUiState.isChromeVisible: Boolean
+    get() = isMenuVisible || error != null
+
+// The page actions and their notices, which stay clear of the bottom bar. The bar already covers the navigation bar.
+@Composable
+private fun BoxScope.ReaderNotices(
+    state: MangaReaderUiState,
+    bottomBarHeight: Int,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    val barPadding = with(LocalDensity.current) { if (state.isChromeVisible) bottomBarHeight.toDp() else 0.dp }
+
+    PageActionsHost(
+        state = state.pageActions,
+        onEvent = onEvent,
+        modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .consumeWindowInsets(PaddingValues(bottom = barPadding))
+                .padding(bottom = barPadding),
+        seriesMode =
+            ReadingMode.fromFlag(state.viewerFlags)?.takeIf { mode ->
+                !state.isLoading && mode.flagValue != state.settings.defaultReadingMode
+            },
+    )
 }
 
 // J2K's vertical seekbar, on the side the settings pick, just above the bottom bar.

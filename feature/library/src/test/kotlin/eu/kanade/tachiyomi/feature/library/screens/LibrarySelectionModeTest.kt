@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
@@ -169,7 +171,7 @@ class LibrarySelectionModeTest {
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
-        composeRule.onNodeWithContentDescription("Move to categories").performClick()
+        composeRule.onNodeWithContentDescription("Move to categories").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Reading") and isToggleable()).performClick()
         composeRule.onNode(hasText("Planned") and isToggleable()).performClick()
@@ -195,7 +197,9 @@ class LibrarySelectionModeTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
-        composeRule.onNodeWithContentDescription("Remove").performClick()
+        // Without the ripple of a touch, which the screenshot would catch at a different moment each time.
+        composeRule.onNodeWithContentDescription("Remove").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Remove downloads") and isToggleable()).assertIsOn().assertIsNotEnabled()
         composeRule.onNode(hasText("Remove from library") and isToggleable()).performClick()
@@ -211,6 +215,7 @@ class LibrarySelectionModeTest {
         show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))), onEvent = events::add)
         composeRule.onNodeWithContentDescription("More selection actions").performClick()
         composeRule.onNodeWithText("Mark as unread").performClick()
+        composeRule.onNodeWithText("Mark 2 series as unread?").assertExists()
         composeRule.onNodeWithText("Mark all chapters as unread?").assertExists()
         composeRule.onNodeWithText("Cancel").performClick()
 
@@ -233,6 +238,7 @@ class LibrarySelectionModeTest {
                     LibraryMarkReadDialog(
                         isRead = true,
                         covers = LibraryCovers(listOf("Blue Period", "Frieren", "Dandadan").map(::entry)),
+                        count = 3,
                         onConfirm = {},
                         onDismiss = {},
                     )
@@ -240,6 +246,7 @@ class LibrarySelectionModeTest {
             }
         }
 
+        composeRule.onNodeWithText("Mark 3 series as read?").assertExists()
         composeRule.onNodeWithText("Mark all chapters as read?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
     }

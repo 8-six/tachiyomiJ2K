@@ -38,9 +38,9 @@ main user journeys.
 - New screens get baselines in light, dark, font scale 1.3 and pt-BR. Look at the PNGs you record.
 - Never set `forkEvery` on a module: each fork pays a cold Robolectric start. Isolate the one class
   that needs it.
-- `:app` and the `core` modules run Robolectric on SDK 36 (`src/test/resources/robolectric.properties`).
-  The feature modules have no such file and run on SDK 37. Do not add one: on SDK 36 a test that
-  types in a dialog's text field never gets idle.
+- `:app` and the `core` modules run Robolectric on SDK 36
+  (`src/test/resources/robolectric.properties`). The feature modules have no such file and run on
+  SDK 37. Do not add one: on SDK 36 a test that types in a dialog's text field never gets idle.
 - On SDK 37 Robolectric copies the last frame a window presented, so a screenshot could come out
   blank. `config/robolectric` holds a shadow that draws the window again before each copy; the
   Compose convention plugin gives it to every module without its own `robolectric.properties`. Do

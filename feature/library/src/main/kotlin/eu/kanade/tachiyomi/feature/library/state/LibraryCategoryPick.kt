@@ -46,7 +46,9 @@ internal fun LibraryUiState.categoryPicks(): LibraryCategoryPicks {
             }
         }
 
-    return LibraryCategoryPicks(items = picks)
+    val kinds = MediaKind.entries.filter { kind -> memberships.any { entries -> entries.first().kind == kind } }
+
+    return LibraryCategoryPicks(items = picks, kinds = kinds)
 }
 
 /**

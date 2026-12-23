@@ -505,6 +505,7 @@ private fun EntryDialogs(
             pick = pick,
             onPick = { names -> actions.onWorkEvent(EntryWorkEvent.CategoriesPicked(names)) },
             onDismiss = { actions.onWorkEvent(EntryWorkEvent.CategoryPickDismissed) },
+            onCreate = { name -> actions.onWorkEvent(EntryWorkEvent.CategoryCreated(name)) },
         )
     }
 }

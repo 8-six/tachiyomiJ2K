@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -34,6 +35,7 @@ import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryPick
@@ -75,13 +77,14 @@ internal fun LibraryMoveToCategoriesAction(
                 )
             },
             onDismiss = { isOpen = false },
+            onCreate = { key -> onEvent(LibraryEvent.CategoryCreated(key)) },
         )
     }
 }
 
 /**
  * J2K's "Move to categories": a checkbox per category of the picked works' kinds, partly checked
- * when only some of them are in it. Kinds get a heading only when the picks mix them.
+ * when only some of them are in it, and "New category". Kinds get a heading only when the picks mix them.
  */
 @Composable
 internal fun LibraryCategoryPickerDialog(
@@ -89,7 +92,12 @@ internal fun LibraryCategoryPickerDialog(
     onConfirm: (Map<CategoryKey, ToggleableState>, LibraryCategoryPicks) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onCreate: (CategoryKey) -> Unit = {},
 ) {
+    // Categories made here: not there when the dialog opened, and ticked at once, as J2K does.
+    var created by remember(picks) { mutableStateOf(emptyList<CategoryKey>()) }
+    val rows = picks.items + created.map { key -> LibraryCategoryPick(key = key, state = ToggleableState.Off) }
+    val kinds = picks.kinds.ifEmpty { picks.items.map { pick -> pick.key.kind }.distinct() }
     val states =
         remember(picks) {
             mutableStateMapOf<CategoryKey, ToggleableState>().apply {
@@ -97,39 +105,27 @@ internal fun LibraryCategoryPickerDialog(
             }
         }
 
-    val isMixed =
-        picks.items
-            .map { pick -> pick.key.kind }
-            .distinct()
-            .size > 1
-
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
         title = { Text(text = stringResource(R.string.library_move_to_categories)) },
         text = {
-            if (picks.items.isEmpty()) {
-                Text(text = stringResource(R.string.library_no_categories))
-            } else {
-                LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
-                    picks.items.groupBy { pick -> pick.key.kind }.forEach { (kind, kindPicks) ->
-                        if (isMixed) item(key = kind) { KindHeading(kind) }
-                        items(items = kindPicks, key = { pick -> pick.key.toString() }) { pick ->
-                            CategoryPickRow(
-                                name = pick.key.name,
-                                state = states[pick.key] ?: pick.state,
-                                onClick = {
-                                    states[pick.key] =
-                                        nextPickState(current = states[pick.key] ?: pick.state, initial = pick.state)
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+            CategoryPickList(
+                rows = rows,
+                kinds = kinds,
+                states = states,
+                onCreate = { key ->
+                    created = created + key
+                    states[key] = ToggleableState.On
+                    onCreate(key)
+                },
+            )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(states.toMap(), picks) }, enabled = picks.items.isNotEmpty()) {
+            TextButton(
+                onClick = { onConfirm(states.toMap(), picks.copy(items = rows)) },
+                enabled = rows.isNotEmpty(),
+            ) {
                 Text(text = stringResource(R.string.library_move))
             }
         },
@@ -139,6 +135,44 @@ internal fun LibraryCategoryPickerDialog(
             }
         },
     )
+}
+
+@Suppress("UnstableCollections") // Built for each dialog recomposition.
+@Composable
+private fun CategoryPickList(
+    rows: List<LibraryCategoryPick>,
+    kinds: List<MediaKind>,
+    states: SnapshotStateMap<CategoryKey, ToggleableState>,
+    onCreate: (CategoryKey) -> Unit,
+) {
+    LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
+        if (rows.isEmpty()) {
+            item { Text(text = stringResource(R.string.library_no_categories)) }
+        }
+
+        kinds.forEach { kind ->
+            val kindRows = rows.filter { pick -> pick.key.kind == kind }
+
+            if (kinds.size > 1) item(key = kind) { KindHeading(kind) }
+            items(items = kindRows, key = { pick -> pick.key.toString() }) { pick ->
+                CategoryPickRow(
+                    name = pick.key.name,
+                    state = states[pick.key] ?: pick.state,
+                    onClick = {
+                        states[pick.key] =
+                            nextPickState(current = states[pick.key] ?: pick.state, initial = pick.state)
+                    },
+                )
+            }
+
+            item(key = "new-$kind") {
+                NewCategoryButton(
+                    taken = kindRows.map { pick -> pick.key.name },
+                    onCreate = { name -> onCreate(CategoryKey(kind = kind, name = name)) },
+                )
+            }
+        }
+    }
 }
 
 @Composable

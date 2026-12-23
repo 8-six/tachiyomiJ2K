@@ -3,13 +3,16 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +31,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
+import eu.kanade.tachiyomi.core.ui.components.LocalFoldSides
+import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.LongPressedPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -90,19 +95,28 @@ internal fun MangaPagedViewer(
     ReaderAutomationEffect(state = state, onEvent = onEvent)
 
     val swipeThrough = rememberSwipeThrough(shownTransition = state.shownTransition, onEvent = onEvent)
-    val pageModifier = Modifier.fillMaxSize().nestedScroll(swipeThrough).testTag(MANGA_READER_PAGER_TAG)
+    // Measured on the pager, which stays put while its pages slide.
+    val fold = rememberFold()
+    val pageModifier =
+        Modifier
+            .fillMaxSize()
+            .then(fold.modifier)
+            .nestedScroll(swipeThrough)
+            .testTag(MANGA_READER_PAGER_TAG)
 
-    if (state.readingMode == ReadingMode.VERTICAL) {
-        VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
-            PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
-        }
-    } else {
-        HorizontalPager(
-            state = pagerState,
-            modifier = modifier.then(pageModifier),
-            reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
-        ) { item ->
-            PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+    CompositionLocalProvider(LocalFoldSides provides fold.sides) {
+        if (state.readingMode == ReadingMode.VERTICAL) {
+            VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
+                PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+            }
+        } else {
+            HorizontalPager(
+                state = pagerState,
+                modifier = modifier.then(pageModifier),
+                reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
+            ) { item ->
+                PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+            }
         }
     }
 }
@@ -251,14 +265,17 @@ private fun PageBody(
         }
 
         is ViewerPage.Double -> {
-            // The two pages meet at the spine, J2K's look for a spread.
+            // The two pages meet at the spine, J2K's look for a spread; a fold there is the spine.
+            val fold = LocalFoldSides.current
+
             Row(modifier = Modifier.fillMaxSize()) {
                 ReaderPage(
                     state = state,
                     page = page.left,
                     drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = (fold?.let { Modifier.width(it.first) } ?: Modifier.weight(1f)).fillMaxHeight(),
                 )
+                fold?.let { Spacer(modifier = Modifier.width(it.gap)) }
                 ReaderPage(
                     state = state,
                     page = page.right,

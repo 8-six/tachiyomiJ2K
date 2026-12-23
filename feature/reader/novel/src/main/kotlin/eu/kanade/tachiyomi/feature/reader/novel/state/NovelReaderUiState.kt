@@ -98,6 +98,7 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
         NovelReaderEvent.RetryRequested,
         NovelReaderEvent.ReloadRequested,
         NovelReaderEvent.EntryClicked,
+        NovelReaderEvent.ReaderSettingsClicked,
         NovelReaderEvent.BookmarkToggled,
         is NovelReaderWebViewEvent,
         -> {

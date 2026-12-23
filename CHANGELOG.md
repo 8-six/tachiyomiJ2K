@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Novel reader: the settings sheet has J2K's button to the reader settings.
 - Library: while picking entries, a tap on a category's title picks the whole category, as in J2K.
 - Library: a long press or left swipe on a category header opens that category's dialog, as in J2K,
   instead of the whole category list.

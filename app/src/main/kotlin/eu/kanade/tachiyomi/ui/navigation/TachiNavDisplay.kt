@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
+import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderDestination
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.source.local.LocalSource
@@ -396,7 +397,12 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
-            onOpenEntry = { backStack.openEntryFromReader(key) },
+            onLeave = { destination ->
+                when (destination) {
+                    NovelReaderDestination.ENTRY -> backStack.openEntryFromReader(key)
+                    NovelReaderDestination.SETTINGS -> backStack.add(SettingsRoute(section = SettingsSection.READER))
+                }
+            },
         )
     }
 }

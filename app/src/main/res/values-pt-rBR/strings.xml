@@ -160,4 +160,5 @@
     <string name="incognito_notification_text">Toque para desativar o modo anônimo</string>
     <string name="incognito_notification_title">Modo anônimo</string>
     <string name="app_update_release_page">Página da versão</string>
+    <string name="extension_update_all">Atualizar tudo</string>
 </resources>

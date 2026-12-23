@@ -25,6 +25,7 @@ private val StackSpacing = 16.dp
  * J2K's confirmation before a selection read mark: the picked covers stacked over "Mark all chapters
  * as read?". The mark itself still offers Undo afterwards.
  */
+@Suppress("LongParameterList") // What is marked, its covers and count, and the two answers.
 @Composable
 internal fun LibraryMarkReadDialog(
     isRead: Boolean,

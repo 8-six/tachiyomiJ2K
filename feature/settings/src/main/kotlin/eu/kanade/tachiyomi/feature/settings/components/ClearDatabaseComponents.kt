@@ -116,7 +116,9 @@ internal fun ClearDatabaseConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = { onEvent(ClearDatabaseEvent.ClearDismissed) },
-        title = { Text(text = pluralStringResource(R.plurals.clear_database_title, sourceCount, sourceCount)) },
+        title = {
+            Text(text = pluralStringResource(id = R.plurals.clear_database_title, count = sourceCount, sourceCount))
+        },
         text = {
             Column {
                 Text(text = stringResource(R.string.clear_database_confirmation))

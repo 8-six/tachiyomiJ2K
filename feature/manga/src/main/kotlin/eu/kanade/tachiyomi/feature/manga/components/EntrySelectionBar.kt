@@ -57,7 +57,7 @@ internal fun EntrySelectionBar(
                 if (rangeHint != null) {
                     stringResource(rangeHint)
                 } else {
-                    pluralStringResource(R.plurals.entry_selected_count, picked, picked)
+                    pluralStringResource(id = R.plurals.entry_selected_count, count = picked, picked)
                 }
             },
             closeDescription = stringResource(R.string.entry_selection_close),

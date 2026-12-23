@@ -27,11 +27,19 @@ internal fun WorkerActionDialog(
     val (titleRes, messageRes, confirmRes) =
         when (action.type) {
             WorkerActionType.RUN -> {
-                Triple(R.string.worker_run_title, R.string.worker_run_confirm, R.string.worker_run)
+                Triple(
+                    first = R.string.worker_run_title,
+                    second = R.string.worker_run_confirm,
+                    third = R.string.worker_run,
+                )
             }
 
             WorkerActionType.CANCEL -> {
-                Triple(R.string.worker_cancel_title, R.string.worker_cancel_confirm, R.string.worker_cancel)
+                Triple(
+                    first = R.string.worker_cancel_title,
+                    second = R.string.worker_cancel_confirm,
+                    third = R.string.worker_cancel,
+                )
             }
         }
 

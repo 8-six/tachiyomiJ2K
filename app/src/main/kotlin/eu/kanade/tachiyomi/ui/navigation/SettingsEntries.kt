@@ -90,7 +90,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         SourceCategorySettingsDialogs(viewModel = categoriesViewModel)
 
         if (isDisplayShown) {
-            SettingsLibraryDisplay(graph = graph, backStack = backStack, onDismiss = { isDisplayShown = false })
+            SettingsLibraryDisplay(graph = graph, onDismiss = { isDisplayShown = false })
         }
     }
 
@@ -118,12 +118,10 @@ private fun TrackersPage(
 @Composable
 private fun SettingsLibraryDisplay(
     graph: AppGraph,
-    backStack: NavBackStack<NavKey>,
     onDismiss: () -> Unit,
 ) {
     LibraryDisplayOptions(
         viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
-        onEditCategories = { backStack.add(CategoriesRoute()) },
         onDismiss = onDismiss,
     )
 }

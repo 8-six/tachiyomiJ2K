@@ -74,7 +74,6 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-101 | feature:library      | Library badge has no flag for five languages                                                 | limitation  |
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
-| D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
 | D-105 | feature:library      | The header sort sheet has four more sorts                                                    | correctness |
 | D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
 | D-107 | feature:library      | Library drag reorders real categories only; default category keeps its sort                  | feature     |
@@ -1923,26 +1922,6 @@ the notified set are wired.
   screenshots), `LibraryFilterSheetTest` and `LibraryContentTest`. No device run.
 - **Risk**: closing the grouping sheet does not bring the filter sheet back, and a user with no
   tracker can group by tracking status and see every entry under `Not tracked`.
-
-### D-104 Display options lack the settings shortcut and the hopper, title and start-reading options
-
-- **J2K**: `TabbedLibraryDisplaySheet` has `Display`, `Badges` and `Categories` tabs and a gear that
-  opens the library settings. `Badges` also has `Hide start reading button`; `Categories` also has
-  `Always show current category`, `Show all categories`, the hopper visibility and long-press
-  spinners, and `Add or edit categories`.
-- **Tachi**: `Display options` in the filter sheet opens a Material 3 modal sheet with the same
-  three tabs, swipeable, on the sheet's surface. `Display` has the four layouts, the grid size
-  slider with its per-row count and `Reset`, uniform covers, staggered grid (off and explained while
-  covers are uniform), cover outline and compact-grid authors. `Badges` has the unread badge choice
-  and the language, source, download and item-count switches. `Categories` has the dynamic-to-bottom
-  and empty-categories switches.
-- **Why**: the left-out options change library behavior that the Compose screen does not have yet
-  (single-category view, hopper hiding and long press, title category, start-reading button, the
-  category editor route). Each is added with its behavior, not as a switch that does nothing.
-- **Evidence**: `LibraryDisplaySheetTest` (grid steps, layouts, staggered rule, reset, badges and
-  categories tabs, three screenshots), `LibraryContentTest`. No device run.
-- **Risk**: users look for those options here until they land; the library settings screen still
-  holds the preferences.
 
 ### D-105 The header sort sheet has four more sorts
 

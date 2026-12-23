@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -467,6 +468,41 @@ class EntryContentTest {
     fun entryLoading() {
         show(EntryUiState())
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun aFirstFetchShowsLoadingAndSearchesNoSuggestions() {
+        val events = mutableListOf<EntrySuggestionsEvent>()
+
+        showWaiting(EntryUiState(isLoading = false, isRefreshing = true, title = "Blue Period"), events)
+        composeRule.mainClock.advanceTimeBy(1_000L)
+
+        composeRule.onNodeWithText("0 chapters").assertDoesNotExist()
+        composeRule.onNodeWithText("No chapters").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Loading…").assertExists()
+        assertEquals(emptyList<EntrySuggestionsEvent>(), events)
+    }
+
+    @Test
+    fun aFetchThatEndedWithoutChaptersSaysSoAndSearches() {
+        val events = mutableListOf<EntrySuggestionsEvent>()
+
+        showWaiting(EntryUiState(isLoading = false, title = "Blue Period"), events)
+        composeRule.mainClock.advanceTimeBy(1_000L)
+
+        composeRule.onNodeWithText("0 chapters").assertExists()
+        assertEquals(listOf<EntrySuggestionsEvent>(EntrySuggestionsEvent.Shown("Blue Period")), events.distinct())
+    }
+
+    private fun showWaiting(
+        state: EntryUiState,
+        events: MutableList<EntrySuggestionsEvent>,
+    ) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryContent(state = state, actions = EntryActions(onSuggestionsEvent = { events += it }))
+            }
+        }
     }
 
     private fun show(

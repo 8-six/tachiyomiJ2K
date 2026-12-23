@@ -223,48 +223,50 @@ class EntryViewModel(
     }
 
     private fun load(isOpening: Boolean = false) {
-        viewModelScope.launch {
-            val entry = library.getWork(key)
-            val metadata = library.getWorkMetadata(key)
+        viewModelScope.launch { read(isOpening) }
+    }
 
-            if (entry == null || metadata == null) {
-                onEvent(EntryEvent.Missing)
-            } else {
-                val preferences = services.preferences
-                val custom = editing.custom.info(key = key, withCover = false)
-                val source =
-                    EntrySource(
-                        entry = entry,
-                        readTimes = library.readTimes(key),
-                        title = custom?.title,
-                        chapterFlags = metadata.chapterFlags,
-                        scanlators =
-                            ScanlatorSettings.fromStored(
-                                hidden = metadata.filteredScanlators,
-                                priority = metadata.scanlatorPriority,
-                                mergeMode = metadata.smartMergeMode,
-                            ),
-                        defaults = preferences.chapterDefaults(),
-                        isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
-                        dateFormat = preferences.dateFormatPreference().get(),
-                        autoReread = preferences.autoReread().get(),
-                        nameFormat = preferences.chapterNameFormat().get(),
-                        isMissingShown = preferences.showChapterMissingWarnings().get(),
-                        isHiddenShown = preferences.showHiddenChapters().get(),
-                        header =
-                            buildHeader(
-                                key = key,
-                                metadata = metadata,
-                                inputs = headerInputs(kind = entry.work.kind, custom = custom),
-                            ),
-                    )
+    private suspend fun read(isOpening: Boolean = false) {
+        val entry = library.getWork(key)
+        val metadata = library.getWorkMetadata(key)
 
-                onEvent(EntryEvent.Loaded(source))
-                watchDownloads(entry.chapters.mapTo(mutableSetOf()) { chapter -> chapter.path })
+        if (entry == null || metadata == null) {
+            onEvent(EntryEvent.Missing)
+        } else {
+            val preferences = services.preferences
+            val custom = editing.custom.info(key = key, withCover = false)
+            val source =
+                EntrySource(
+                    entry = entry,
+                    readTimes = library.readTimes(key),
+                    title = custom?.title,
+                    chapterFlags = metadata.chapterFlags,
+                    scanlators =
+                        ScanlatorSettings.fromStored(
+                            hidden = metadata.filteredScanlators,
+                            priority = metadata.scanlatorPriority,
+                            mergeMode = metadata.smartMergeMode,
+                        ),
+                    defaults = preferences.chapterDefaults(),
+                    isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
+                    dateFormat = preferences.dateFormatPreference().get(),
+                    autoReread = preferences.autoReread().get(),
+                    nameFormat = preferences.chapterNameFormat().get(),
+                    isMissingShown = preferences.showChapterMissingWarnings().get(),
+                    isHiddenShown = preferences.showHiddenChapters().get(),
+                    header =
+                        buildHeader(
+                            key = key,
+                            metadata = metadata,
+                            inputs = headerInputs(kind = entry.work.kind, custom = custom),
+                        ),
+                )
 
-                // J2K fetches a work it has never fetched when its page opens.
-                if (isOpening && (!metadata.isInitialized || entry.chapters.isEmpty())) refresh()
-            }
+            onEvent(EntryEvent.Loaded(source))
+            watchDownloads(entry.chapters.mapTo(mutableSetOf()) { chapter -> chapter.path })
+
+            // J2K fetches a work it has never fetched when its page opens.
+            if (isOpening && (!metadata.isInitialized || entry.chapters.isEmpty())) refresh()
         }
     }
 
@@ -370,7 +372,13 @@ class EntryViewModel(
         viewModelScope.launch {
             val shown = _state.value
             var removed = emptyList<String>()
-            val message = services.refresher.refresh(key) { paths -> removed = paths }
+            val message =
+                services.refresher.refresh(
+                    key = key,
+                    onRemoved = { paths -> removed = paths },
+                    // The list shows while the details are still on their way.
+                    onChaptersStored = { read() },
+                )
 
             onEvent(EntryEvent.RefreshFinished(message))
             load()

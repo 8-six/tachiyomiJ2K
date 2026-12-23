@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
 sealed interface MergedSourcesEvent {
+    data object Opened : MergedSourcesEvent
+
     data class Moved(
         val key: WorkKey,
         val isUp: Boolean,

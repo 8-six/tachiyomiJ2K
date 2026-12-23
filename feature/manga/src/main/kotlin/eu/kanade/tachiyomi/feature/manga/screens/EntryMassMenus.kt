@@ -28,7 +28,6 @@ private const val NEXT_FIVE = 5
 
 /** What J2K's toolbar offers for many chapters at once, from what the list holds now. */
 internal data class EntryMassChoices(
-    val isDownloadable: Boolean,
     val hasDownloads: Boolean,
     val hasBookmarks: Boolean,
     val hasUnread: Boolean,
@@ -38,7 +37,6 @@ internal data class EntryMassChoices(
 internal val EntryUiState.massChoices: EntryMassChoices
     get() =
         EntryMassChoices(
-            isDownloadable = !header.isLocal && chapters.isNotEmpty(),
             hasDownloads = !header.isLocal && downloads.values.any { it.status == EntryDownloadStatus.DOWNLOADED },
             hasBookmarks = chapters.any { row -> row.isBookmarked },
             hasUnread = chapters.any { row -> !row.isRead },
@@ -48,6 +46,7 @@ internal val EntryUiState.massChoices: EntryMassChoices
 /** J2K's download icon: next, next 5, a custom range, every unread chapter or every chapter. */
 @Composable
 internal fun EntryDownloadMenuButton(
+    isEnabled: Boolean,
     onAction: (EntryMassAction) -> Unit,
     onSelectionEvent: (EntrySelectionEvent) -> Unit,
 ) {
@@ -58,7 +57,7 @@ internal fun EntryDownloadMenuButton(
     }
 
     Box {
-        IconButton(onClick = { isOpen = true }) {
+        IconButton(onClick = { isOpen = true }, enabled = isEnabled) {
             Icon(
                 painter = painterResource(UiR.drawable.ic_file_download_24dp),
                 contentDescription = stringResource(R.string.entry_download),
@@ -66,23 +65,28 @@ internal fun EntryDownloadMenuButton(
         }
 
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            MassEntry(stringResource(R.string.entry_download_next)) {
+            MassEntry(stringResource(R.string.entry_download_next), R.drawable.ic_arrow_downward_24dp) {
                 pick { onAction(EntryMassAction.DOWNLOAD_NEXT) }
             }
 
-            MassEntry(pluralStringResource(id = R.plurals.entry_download_next_count, count = NEXT_FIVE, NEXT_FIVE)) {
+            MassEntry(
+                label = pluralStringResource(id = R.plurals.entry_download_next_count, count = NEXT_FIVE, NEXT_FIVE),
+                icon = R.drawable.ic_arrow_downward_24dp,
+            ) {
                 pick { onAction(EntryMassAction.DOWNLOAD_NEXT_5) }
             }
 
-            MassEntry(stringResource(R.string.entry_download_custom_range)) {
+            MassEntry(stringResource(R.string.entry_download_custom_range), R.drawable.ic_select_all_24dp) {
                 pick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DOWNLOAD)) }
             }
 
-            MassEntry(stringResource(R.string.entry_download_unread)) {
+            MassEntry(stringResource(R.string.entry_download_unread), R.drawable.ic_eye_down_24dp) {
                 pick { onAction(EntryMassAction.DOWNLOAD_UNREAD) }
             }
 
-            MassEntry(stringResource(R.string.entry_download_all)) { pick { onAction(EntryMassAction.DOWNLOAD_ALL) } }
+            MassEntry(stringResource(R.string.entry_download_all), R.drawable.ic_file_download_24dp) {
+                pick { onAction(EntryMassAction.DOWNLOAD_ALL) }
+            }
         }
     }
 }
@@ -134,7 +138,12 @@ internal fun EntryMassConfirmDialog(
 @Composable
 private fun MassEntry(
     label: String,
+    icon: Int,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(text = { Text(label) }, onClick = onClick)
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+        onClick = onClick,
+    )
 }

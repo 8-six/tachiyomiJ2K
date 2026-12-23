@@ -9,17 +9,17 @@ import eu.kanade.tachiyomi.feature.settings.SettingsSection
  * change in either place shows in the other.
  */
 object SettingsNovelItems {
-    val readingMode = general("novel_reading_mode", R.string.default_reading_mode)
+    val readingMode = mode("novel_reading_mode", R.string.default_reading_mode)
 
     val pageAnimation =
         item(
             key = "novel_page_animation",
             titleRes = R.string.novel_page_animation,
-            categoryRes = R.string.settings_general,
+            categoryRes = R.string.reader_mode_and_screen,
             summaryRes = R.string.novel_page_animation_summary,
         )
 
-    val keepScreenOn = general("novel_keep_screen_on", R.string.keep_screen_on)
+    val keepScreenOn = mode("novel_keep_screen_on", R.string.keep_screen_on)
 
     val theme = item(key = "novel_theme", titleRes = R.string.novel_theme, categoryRes = R.string.novel_theme)
 
@@ -93,10 +93,10 @@ object SettingsNovelItems {
     /** The keys of this tab, so a search hit on one opens the page on the Novel tab. */
     val keys: Set<String> = all.mapTo(mutableSetOf()) { item -> item.key }
 
-    private fun general(
+    private fun mode(
         key: String,
         @StringRes titleRes: Int,
-    ) = item(key = key, titleRes = titleRes, categoryRes = R.string.settings_general)
+    ) = item(key = key, titleRes = titleRes, categoryRes = R.string.reader_mode_and_screen)
 
     private fun text(
         key: String,

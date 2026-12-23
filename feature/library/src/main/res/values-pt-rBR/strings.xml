@@ -86,12 +86,12 @@
     <string name="library_filter_ongoing">Em andamento</string>
     <string name="library_filter_bookmarked">Com marcador</string>
     <string name="library_filter_not_bookmarked">Sem marcador</string>
-    <string name="library_filter_tracked">Monitorado</string>
-    <string name="library_filter_not_tracked">Não monitorado</string>
+    <string name="library_filter_tracked">Rastreado</string>
+    <string name="library_filter_not_tracked">Não rastreado</string>
     <string name="library_filter_read_progress">Progresso de leitura</string>
     <string name="library_filter_status">Estado</string>
     <string name="library_filter_bookmarked_title">Favorito</string>
-    <string name="library_filter_tracking">Monitoramento</string>
+    <string name="library_filter_tracking">Rastreamento</string>
     <string name="library_reorder_filters">Reordenar filtros</string>
     <string name="library_reorder">Reordenar</string>
     <string name="library_filter_tip">Toque no ícone da Biblioteca para mostrar os filtros</string>
@@ -102,7 +102,7 @@
     <string name="library_group_by_tag">Tag</string>
     <string name="library_group_by_source">Fontes</string>
     <string name="library_group_by_status">Estado</string>
-    <string name="library_group_by_tracking">Estado de monitoramento</string>
+    <string name="library_group_by_tracking">Estado de rastreamento</string>
     <string name="library_group_by_author">Autor</string>
     <string name="library_group_by_language">Idioma</string>
     <string name="library_group_by_none">Desagrupado</string>
@@ -274,7 +274,7 @@
     <string name="library_badge_unread_title">Selo de não lido</string>
     <string name="library_category_parent">Categoria pai</string>
     <string name="library_category_parent_none">Nenhuma (nível superior)</string>
-    <string name="library_category_status">Estado no monitoramento</string>
+    <string name="library_category_status">Estado no rastreamento</string>
     <string name="library_category_status_none">Nenhum</string>
     <string name="library_category_status_reading">Lendo</string>
     <string name="library_category_status_completed">Concluído</string>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings">Configurações</string>
-    <string name="settings_general">Geral</string>
+    <string name="reader_mode_and_buttons">Modo de leitura e botões</string>
+    <string name="reader_mode_and_screen">Modo de leitura e tela</string>
     <string name="settings_appearance">Aparência</string>
-    <string name="settings_general_summary">Tela inicial, atalhos, idioma, atualizações</string>
-    <string name="settings_appearance_summary">Tema, estilo, página de mangá, navegação</string>
+    <string name="settings_appearance_summary">Tema, tamanho, navegação, idioma</string>
     <string name="settings_advanced">Avançado</string>
-    <string name="settings_advanced_summary">Importação legada</string>
+    <string name="settings_advanced_summary">Depuração, rede, dados, importação legada</string>
     <string name="settings_import_legacy">Importar do TachiyomiJ2K</string>
     <string name="settings_import_legacy_summary">Importar obras, capítulos e categorias do tachiyomi.db</string>
     <string name="back">Voltar</string>
@@ -17,7 +17,6 @@
     <string name="browse">Navegar</string>
     <string name="back_to_start">Voltar ao início</string>
     <string name="pressing_back_to_start">Pressionando voltar para a tela inicial</string>
-    <string name="locale">Localidade</string>
     <string name="language">Idioma</string>
     <string name="system_default">Padrão do sistema</string>
     <string name="language_english">English</string>
@@ -25,7 +24,6 @@
     <string name="language_requires_app_restart">Algumas línguas podem necessitar que o aplicativo seja reiniciado para serem visualizadas corretamente</string>
     <string name="app_theme">Tema do aplicativo</string>
     <string name="pure_black_dark_mode">Modo Escuro com preto absoluto</string>
-    <string name="appearance_style">Estilo</string>
     <string name="navigation">Navegação</string>
     <string name="hide_bottom_nav">Ocultar navegação inferior automaticamente</string>
     <string name="hides_on_scroll">Ocultar ao deslizar</string>
@@ -42,9 +40,8 @@
     <string name="bottom">Inferior</string>
     <string name="by_default_side_nav_info">Por padrão, a navegação lateral é utilizada para certos celulares e pequenos tablets quando em modo panorama, e sempre ativa em tablets maiores</string>
     <string name="expand_side_navigation">Expandir navegação lateral</string>
-    <string name="settings_tracking">Monitoramento</string>
+    <string name="settings_tracking">Rastreamento</string>
     <string name="settings_tracking_summary">Serviços, sincronização do progresso de leitura</string>
-    <string name="settings_browse_summary">Extensões, pesquisa global, fontes NSFW</string>
     <string name="settings_extensions">Extensões</string>
     <string name="ext_installer_pref">Instalador</string>
     <string name="ext_installer_default">Padrão</string>
@@ -82,7 +79,7 @@
     <string name="restore_default">Restaurar padrão</string>
     <string name="restore_default_">Restaurar padrão: %1$s</string>
     <string name="setting_modified_">%1$s, alterado</string>
-    <string name="settings_library_summary">Categorias, atualizações globais, nomes dos capítulos</string>
+    <string name="settings_library_summary">Categorias, atualizações globais, página de detalhes</string>
     <string name="sort_by_ignoring_articles">Ordenar ignorando artigos</string>
     <string name="when_sorting_ignore_articles">Ao ordenar em ordem alfabética, ignore artigos (a, an, the) no início dos títulos das obras</string>
     <string name="chapter_names">Nomes dos capítulos</string>
@@ -141,7 +138,6 @@
     <string name="category_neutral">não definida</string>
     <string name="auto_refresh_covers">Atualizar capas automaticamente</string>
     <string name="auto_refresh_covers_summary">Atualiza as capas enquanto atualiza a biblioteca</string>
-    <string name="reader">Leitor</string>
     <string name="default_reading_mode">Modo de leitura padrão</string>
     <string name="left_to_right_viewer">Esquerda para direita</string>
     <string name="right_to_left_viewer">Direita para esquerda</string>
@@ -237,7 +233,6 @@
     <string name="amount_of_pages_to_preload">A quantidade de páginas para pré-carregar enquanto se lê. Valores maiores resultarão em uma experiência de leitura melhor, ao custo de maior uso do cache e da rede.</string>
     <string name="actions">Ações</string>
     <string name="show_on_long_press">Mostrar no toque longo</string>
-    <string name="settings_reader_summary">Modo de leitura, exibição, navegação, e-ink</string>
     <string name="milliseconds_value">%1$d ms</string>
     <string name="percent_value">%1$d%%</string>
     <string name="dp_value">%1$d dp</string>
@@ -297,7 +292,6 @@
     <string name="times_value">%1$.1f×</string>
     <string name="em_value">%1$.1f em</string>
     <string name="em_fine_value">%1$.2f em</string>
-    <string name="settings_downloads_summary">Pasta, downloads automáticos, exclusão</string>
     <string name="downloads">Downloads</string>
     <string name="download_location">Pasta de download</string>
     <string name="storage_usage">Uso de armazenamento</string>
@@ -365,8 +359,8 @@
     <string name="show_in_sources_and_extensions">Mostrar nas listas de fontes e extensões</string>
     <string name="requires_app_restart">Requer o reinício do aplicativo para ter efeito</string>
     <string name="does_not_prevent_unofficial_nsfw">Isso não impede que extensões não oficiais ou sinalizadas de maneira incorreta apresentem conteúdo NSFW (+18) no aplicativo.</string>
-    <string name="settings_security">Segurança e privacidade</string>
-    <string name="settings_security_summary">Bloqueio do app, conteúdo das notificações, tela segura</string>
+    <string name="settings_security">Segurança</string>
+    <string name="settings_security_summary">Bloqueio do app, tela segura, notificações</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_about_summary">Versão, atualizações, licenças</string>
     <string name="lock_with_biometrics">Exige desbloqueio</string>
@@ -382,8 +376,7 @@
     <string name="hide_notification_content">Esconder o conteúdo das notificações</string>
     <string name="hide_notification_content_summary">Esconde os nomes das obras e capítulos nas notificações de atualização e download</string>
     <!-- Backup e restauração -->
-    <string name="backup_and_restore">Backup e restauração</string>
-    <string name="settings_backup_summary">Criar, restaurar, backups automáticos</string>
+    <string name="settings_backup_summary">Backups, pasta de downloads, caches</string>
     <string name="create_backup">Criar backup</string>
     <string name="can_be_used_to_restore">Pode ser usado para restaurar a biblioteca atual</string>
     <string name="restore_backup">Restaurar backup</string>
@@ -399,7 +392,7 @@
     <string name="what_should_restore">O que você quer restaurar?</string>
     <string name="library_entries">Itens da biblioteca</string>
     <string name="chapters">Capítulos</string>
-    <string name="tracking">Monitoramento</string>
+    <string name="tracking">Rastreamento</string>
     <string name="history">Histórico</string>
     <string name="custom_manga_info">Informações personalizadas das séries</string>
     <string name="all_read_manga">Todas as séries lidas</string>
@@ -411,13 +404,13 @@
         <item quantity="many">%d lojas</item>
         <item quantity="other">%d lojas</item>
     </plurals>
-    <string name="private_settings">Incluir configurações sensíveis (ex.: tokens de login dos serviços de monitoramento)</string>
-    <string name="private_settings_warning">Quem tiver este arquivo pode entrar nos seus serviços de monitoramento. Mantenha-o em sigilo.</string>
+    <string name="private_settings">Incluir configurações sensíveis (ex.: tokens de login dos serviços de rastreamento)</string>
+    <string name="private_settings_warning">Quem tiver este arquivo pode entrar nos seus serviços de rastreamento. Mantenha-o em sigilo.</string>
     <string name="create">Criar</string>
     <string name="restore">Restaurar</string>
-    <string name="restore_content_full">Os dados do arquivo de backup serão restaurados.\n\nDepois, você precisará instalar as extensões que faltarem e entrar nos serviços de monitoramento para usá-los.</string>
+    <string name="restore_content_full">Os dados do arquivo de backup serão restaurados.\n\nDepois, você precisará instalar as extensões que faltarem e entrar nos serviços de rastreamento para usá-los.</string>
     <string name="restore_missing_sources">Fontes faltando:</string>
-    <string name="restore_missing_trackers">Serviços de monitoramento sem login:</string>
+    <string name="restore_missing_trackers">Serviços de rastreamento sem login:</string>
     <string name="restore_missing_item">- %1$s</string>
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
     <string name="backup_has_no_manga">O backup não contém nenhuma obra.</string>
@@ -570,8 +563,8 @@
     <string name="create_folders_by_manga_title">Cria pastas de acordo com o título do mangá</string>
     <string name="clear_cookies">Excluir cookies</string>
     <string name="cookies_cleared">Cookies limpos</string>
-    <string name="refresh_tracking_metadata">Atualizar metadados do monitoramento</string>
-    <string name="updates_tracking_details">Atualiza estado, avaliação e último capítulo lido dos serviços de monitoramento</string>
+    <string name="refresh_tracking_metadata">Atualizar metadados do rastreamento</string>
+    <string name="updates_tracking_details">Atualiza estado, avaliação e último capítulo lido dos serviços de rastreamento</string>
     <string name="clear_cover_cache">Limpar cache de capas</string>
     <string name="clear_cover_cache_summary">Exclui as capas em cache; elas são baixadas de novo quando aparecem</string>
     <string name="cover_cache_cleared">Cache de capas limpo</string>
@@ -599,7 +592,7 @@
     <string name="webhook_summary">Envia os novos capítulos encontrados nas atualizações da biblioteca para um webhook (webhooks do Discord são suportados)</string>
     <string name="webhook_url">URL do webhook</string>
     <string name="clean_up_downloaded_chapters">Limpar capítulos baixados</string>
-    <string name="delete_unused_chapters">Excluir arquivos inexistentes, parcialmente baixados, e lê as pastas dos capítulos</string>
+    <string name="delete_unused_chapters">Exclui pastas de capítulos inexistentes, incompletos ou já lidos</string>
     <string name="clean_orphaned_downloads">Limpar capítulos órfãos</string>
     <string name="clean_read_downloads">Limpar capítulos lidos</string>
     <string name="clean_read_manga_not_in_library">Limpar ítens que não estão na biblioteca</string>
@@ -636,4 +629,32 @@
         <item>Fidelity</item>
         <item>Content</item>
     </string-array>
+    <string name="settings_reading">Leitura</string>
+    <string name="settings_reading_summary">Mangás e novels: modo, exibição, texto, navegação</string>
+    <string name="settings_sources">Fontes e downloads</string>
+    <string name="settings_sources_summary">Extensões, pesquisa, migração, downloads</string>
+    <string name="sources">Fontes</string>
+    <string name="settings_backup">Backup e armazenamento</string>
+    <string name="notifications">Notificações</string>
+    <string name="storage">Armazenamento</string>
+    <string name="organization">Organização</string>
+    <string name="browsing_a_source">Navegação nas fontes</string>
+    <string name="size_and_motion">Tamanho e movimento</string>
+    <string name="language_and_date">Idioma e data</string>
+    <string name="advanced_appearance">Aparência avançada</string>
+    <string name="advanced_appearance_summary">Contraste, paleta, cantos, densidade, barra superior</string>
+    <string name="color_theme">Tema de cores</string>
+    <string name="theme_pair_names">%1$s / %2$s</string>
+    <string name="theme_current">Atual</string>
+    <string name="theme_mode">Tema claro ou escuro</string>
+    <string name="theme_mode_auto">Auto</string>
+    <string name="theme_mode_light">Claro</string>
+    <string name="theme_mode_dark">Escuro</string>
+    <string name="theme_dynamic">Dinâmico</string>
+    <string name="theme_spring">Primavera</string>
+    <string name="theme_strawberry">Morango</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_tokyo">Tóquio</string>
+    <string name="theme_yin_yang">Yin Yang</string>
+    <string name="theme_lime">Limão</string>
 </resources>

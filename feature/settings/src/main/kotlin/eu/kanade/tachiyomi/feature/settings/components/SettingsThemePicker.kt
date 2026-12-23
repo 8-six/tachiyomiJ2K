@@ -1,5 +1,13 @@
 package eu.kanade.tachiyomi.feature.settings.components
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -7,7 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,224 +36,241 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
+import eu.kanade.tachiyomi.feature.settings.state.darkThemeFor
 
-private val CARD_WIDTH = 88.dp
-private val PREVIEW_HEIGHT = 136.dp
-private val PREVIEW_SHAPE = RoundedCornerShape(12.dp)
-private val SELECTED_BORDER = 3.dp
-private val UNSELECTED_BORDER = 1.dp
-private val CHECK_SIZE = 20.dp
-private val BAR_HEIGHT = 18.dp
-private val LINE_HEIGHT = 6.dp
-private val COVER_WIDTH = 24.dp
-private val COVER_HEIGHT = 34.dp
-private val NAV_DOT = 8.dp
-private const val DIMMED_ALPHA = 0.5f
+private val CardWidth = 96.dp
+private const val CARD_ASPECT = 0.8f
+private const val MAX_CARD_GROWTH = 1.5f
+private val CardCorner = 16.dp
+private val PreviewInset = 10.dp
+private val PreviewGap = 6.dp
+private val BlockCorner = 4.dp
+private val LineHeight = 5.dp
+private val PillHeight = 10.dp
+private val CheckSize = 22.dp
+private val CardGap = 8.dp
+private const val LINE_FRACTION = 0.8f
+private const val SHORT_LINE_FRACTION = 0.5f
+private const val COVER_ALPHA = 0.35f
+private const val LINE_ALPHA = 0.6f
 
-/** Test tags of the light and dark rows, whose cards are keyed by [Themes.name]. */
-const val SETTINGS_LIGHT_THEMES_TAG = "settings_light_themes"
-const val SETTINGS_DARK_THEMES_TAG = "settings_dark_themes"
+/** The carousel. Its cards are keyed by [Themes.name], and a mix of two themes by [SETTINGS_CURRENT_THEME_KEY]. */
+const val SETTINGS_THEMES_TAG = "settings_themes"
+const val SETTINGS_CURRENT_THEME_KEY = "current"
 
-/** A horizontal row of small app previews, one per theme, like J2K's theme picker. */
+/** The one name of a theme that has a J2K name for each of its halves. */
+@get:StringRes
+internal val Themes.pairNameRes: Int
+    get() =
+        when (this) {
+            Themes.MONET -> R.string.theme_dynamic
+            Themes.DEFAULT -> R.string.default_value
+            Themes.SPRING_AND_DUSK -> R.string.theme_spring
+            Themes.STRAWBERRIES -> R.string.theme_strawberry
+            Themes.TEAL_AND_SAPPHIRE -> R.string.theme_ocean
+            Themes.TOKYO_NIGHT -> R.string.theme_tokyo
+            Themes.YIN_AND_YANG -> R.string.theme_yin_yang
+            Themes.LIME -> R.string.theme_lime
+            Themes.LAVENDER, Themes.TAKO, Themes.YOTSUBA -> nameRes
+        }
+
+/**
+ * One row of themes in the proportions of the library's layout picker, each card half light and half dark. A light
+ * and a dark theme that were picked apart, as J2K allows, show as one more card until a theme is picked here.
+ */
 @Composable
 internal fun SettingsThemePicker(
-    row: SettingsThemeRow,
+    state: SettingsUiState,
     onSelect: (Themes) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val selectedIndex = row.selected?.let(row.themes::indexOf) ?: 0
+    val picked = state.pickedTheme
+    val pickedIndex = picked?.let(state.themeChoices::indexOf) ?: 0
     // J2K scrolls so the selected theme shows with one neighbour before it.
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 1).coerceAtLeast(0))
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (pickedIndex - 1).coerceAtLeast(0))
+    // The cards grow with the font, so the names keep fitting under them.
+    val cardWidth =
+        CardWidth * LocalDensity.current.fontScale.coerceIn(minimumValue = 1f, maximumValue = MAX_CARD_GROWTH)
 
     LazyRow(
         state = listState,
-        contentPadding = PaddingValues(horizontal = spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(spacing.small),
+        contentPadding = PaddingValues(horizontal = TachiTokens.ListHorizontalMargin),
+        horizontalArrangement = Arrangement.spacedBy(CardGap),
         modifier =
             modifier
                 .fillMaxWidth()
                 .tachiCard()
+                .selectableGroup()
                 .padding(vertical = spacing.small)
-                .testTag(if (row.isDark) SETTINGS_DARK_THEMES_TAG else SETTINGS_LIGHT_THEMES_TAG),
+                .testTag(SETTINGS_THEMES_TAG),
     ) {
-        items(items = row.themes, key = { theme -> theme.name }) { theme ->
+        if (picked == null) {
+            item(key = SETTINGS_CURRENT_THEME_KEY) {
+                ThemeCard(
+                    light = state.lightTheme,
+                    dark = state.darkTheme,
+                    name = stringResource(R.string.theme_current),
+                    isAmoled = state.isAmoled,
+                    isSelected = true,
+                    onClick = {},
+                    modifier = Modifier.width(cardWidth).animateItem(),
+                )
+            }
+        }
+
+        items(items = state.themeChoices, key = { theme -> theme.name }) { theme ->
             ThemeCard(
-                theme = theme,
-                row = row,
+                light = theme,
+                dark = state.darkThemeFor(theme),
+                name = stringResource(theme.pairNameRes),
+                isAmoled = state.isAmoled,
+                isSelected = theme == picked,
                 onClick = { onSelect(theme) },
+                modifier = Modifier.width(cardWidth).animateItem(),
             )
         }
     }
 }
 
+@Suppress("LongParameterList") // The two halves, the name, the pure black look and the selection of one card.
 @Composable
 private fun ThemeCard(
-    theme: Themes,
-    row: SettingsThemeRow,
+    light: Themes,
+    dark: Themes,
+    name: String,
+    isAmoled: Boolean,
+    isSelected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val isSelected = theme == row.selected
+    val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
+    val borderWidth by animateDpAsState(
+        targetValue = if (isSelected) 3.dp else 1.dp,
+        animationSpec = motion.fastSpatialSpec(),
+        label = "theme frame width",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) colors.primary else colors.outlineVariant,
+        animationSpec = motion.fastEffectsSpec(),
+        label = "theme frame color",
+    )
+    val shape = RoundedCornerShape(CardCorner)
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
-            Modifier
-                .width(CARD_WIDTH)
-                .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-                .padding(vertical = LocalTachiSpacing.current.extraSmall),
+            modifier
+                .clip(shape)
+                .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(PreviewGap),
     ) {
-        ThemeCardPreview(theme = theme, row = row, isSelected = isSelected)
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(CARD_ASPECT)
+                    .clip(shape)
+                    .border(borderWidth, borderColor, shape),
+        ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                TachiTheme(theme = light, nightMode = ThemeNightMode.LIGHT) {
+                    ThemeHalf(modifier = Modifier.weight(1f))
+                }
+
+                TachiTheme(theme = dark, nightMode = ThemeNightMode.DARK, amoled = isAmoled) {
+                    ThemeHalf(modifier = Modifier.weight(1f))
+                }
+            }
+
+            SelectedCheck(isSelected = isSelected, modifier = Modifier.align(Alignment.TopEnd).padding(PreviewGap))
+        }
 
         Text(
-            // A zero-width space after each hyphen gives the device's line breaker a place to wrap
-            // "Aurora-da-noite" between its parts; without it the phone split the name inside a part.
-            text =
-                stringResource(if (row.isDark) theme.darkNameRes else theme.nameRes)
-                    .replace(oldValue = "-", newValue = "-\u200B"),
-            style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.None),
+            text = name,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (isSelected) colors.primary else colors.onSurface,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = LocalTachiSpacing.current.extraSmall),
+            modifier = Modifier.padding(bottom = PreviewGap),
         )
     }
 }
 
-// The app drawn in [theme], with J2K's border and check on the selected one, faded while the other mode shows.
 @Composable
-private fun ThemeCardPreview(
-    theme: Themes,
-    row: SettingsThemeRow,
+private fun SelectedCheck(
     isSelected: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    val markColor = MaterialTheme.colorScheme.primary
-    val markAlpha = if (row.isDimmed) DIMMED_ALPHA else 1f
+    val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
 
-    Box {
+    AnimatedVisibility(
+        visible = isSelected,
+        modifier = modifier,
+        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+    ) {
         Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(PREVIEW_HEIGHT)
-                    .clip(PREVIEW_SHAPE)
-                    .then(
-                        if (isSelected) {
-                            Modifier.border(SELECTED_BORDER, markColor.copy(alpha = markAlpha), PREVIEW_SHAPE)
-                        } else {
-                            // An outline keeps the card apart from the page, as with pure black on pure black.
-                            Modifier.border(UNSELECTED_BORDER, MaterialTheme.colorScheme.outlineVariant, PREVIEW_SHAPE)
-                        },
-                    ),
+            modifier = Modifier.size(CheckSize).background(colors.primary, CircleShape),
+            contentAlignment = Alignment.Center,
         ) {
-            TachiTheme(
-                darkTheme = row.isDark,
-                theme = theme,
-                nightMode = if (row.isDark) ThemeNightMode.DARK else ThemeNightMode.LIGHT,
-                amoled = row.isAmoled,
-            ) {
-                ThemePreview()
-            }
-        }
-
-        if (isSelected) {
             Icon(
-                imageVector = Icons.Filled.Check,
+                imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(LocalTachiSpacing.current.extraSmall)
-                        .size(CHECK_SIZE)
-                        .alpha(markAlpha)
-                        .background(markColor, CircleShape)
-                        .padding(2.dp),
+                tint = colors.onPrimary,
+                modifier = Modifier.size(CheckSize - 6.dp),
             )
         }
     }
 }
 
-// A toolbar, an entry with its cover and button, and the bottom bar, drawn in the theme the card shows.
+// The title, a cover, its line and a button. Both halves draw the same, so only the colors tell them apart. Cover and
+// lines are tints of the text colors, as in the layout picker, so they also show on pure black.
 @Composable
-private fun ThemePreview() {
+private fun ThemeHalf(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
 
-    Column(modifier = Modifier.fillMaxSize().background(colors.background)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(PreviewGap),
+        modifier = modifier.fillMaxHeight().background(colors.background).padding(PreviewInset),
+    ) {
+        PreviewLine(color = colors.onBackground.copy(alpha = LINE_ALPHA), widthFraction = LINE_FRACTION)
         Box(
-            contentAlignment = Alignment.CenterStart,
             modifier =
                 Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .height(BAR_HEIGHT)
-                    .background(colors.surface)
-                    .padding(horizontal = 6.dp),
-        ) {
-            PreviewLine(color = colors.onSurface, widthFraction = 0.5f)
-        }
-
-        Row(modifier = Modifier.padding(6.dp)) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(width = COVER_WIDTH, height = COVER_HEIGHT)
-                        .background(colors.surfaceVariant, RoundedCornerShape(4.dp)),
-            )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(start = 6.dp).fillMaxWidth(),
-            ) {
-                PreviewLine(color = colors.onBackground, widthFraction = 1f)
-                PreviewLine(color = colors.onSurfaceVariant, widthFraction = 0.7f)
-                PreviewLine(color = colors.onSurfaceVariant, widthFraction = 0.5f)
-            }
-        }
-
-        Box(
-            modifier =
-                Modifier
-                    .padding(horizontal = 6.dp)
-                    .fillMaxWidth(fraction = 0.6f)
-                    .height(LINE_HEIGHT * 2)
-                    .background(colors.primary, CircleShape),
+                    .background(
+                        colors.onSurfaceVariant.copy(alpha = COVER_ALPHA),
+                        RoundedCornerShape(BlockCorner),
+                    ),
         )
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(6.dp),
-        ) {
-            PreviewLine(color = colors.onSurfaceVariant, widthFraction = 0.9f)
-            PreviewLine(color = colors.onSurfaceVariant, widthFraction = 0.6f)
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().height(BAR_HEIGHT).background(colors.surfaceContainer),
-        ) {
-            NavDot(color = colors.onSurfaceVariant)
-            NavDot(color = colors.primary)
-            NavDot(color = colors.onSurfaceVariant)
-        }
+        PreviewLine(color = colors.onBackground.copy(alpha = LINE_ALPHA), widthFraction = SHORT_LINE_FRACTION)
+        Box(modifier = Modifier.fillMaxWidth().height(PillHeight).background(colors.primary, CircleShape))
     }
 }
 
@@ -253,16 +279,5 @@ private fun PreviewLine(
     color: Color,
     widthFraction: Float,
 ) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth(widthFraction)
-                .height(LINE_HEIGHT)
-                .background(color, CircleShape),
-    )
-}
-
-@Composable
-private fun NavDot(color: Color) {
-    Box(modifier = Modifier.size(NAV_DOT).fillMaxHeight().background(color, CircleShape))
+    Box(modifier = Modifier.fillMaxWidth(widthFraction).height(LineHeight).background(color, CircleShape))
 }

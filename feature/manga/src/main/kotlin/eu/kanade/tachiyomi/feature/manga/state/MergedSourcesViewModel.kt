@@ -33,6 +33,10 @@ class MergedSourcesViewModel(
 
     fun onEvent(event: MergedSourcesEvent) {
         when (event) {
+            MergedSourcesEvent.Opened -> {
+                viewModelScope.launch { reload() }
+            }
+
             is MergedSourcesEvent.Moved -> {
                 save(moved(key = event.key, isUp = event.isUp))
             }

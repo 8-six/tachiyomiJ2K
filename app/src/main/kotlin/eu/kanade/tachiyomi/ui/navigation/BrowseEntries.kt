@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceSettingsScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
+import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchRowStatus
 import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsPane
@@ -92,7 +93,7 @@ private fun BrowseSheetContent(
             ExtensionsPane(
                 viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
                 onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
-                onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
+                onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
             )
         }
 
@@ -124,7 +125,7 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
             onReposClick = { backStack.add(ReposRoute()) },
             isUpdateAllRequested = route.isUpdateAllRequested,
             modifier = Modifier.fillMaxSize(),
-            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
+            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.SOURCES)) },
         )
     }
 
@@ -153,10 +154,19 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
     backStack: NavBackStack<NavKey>,
 ) {
     entry<GlobalSearchRoute> { route ->
+        val searchViewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) }
+
         GlobalSearchScreen(
-            viewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) },
+            viewModel = searchViewModel,
             onBack = { backStack.removeLastOrNull() },
-            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onEntryClick = { key ->
+                val found =
+                    searchViewModel.state.value.rows
+                        .flatMap { row -> (row.status as? GlobalSearchRowStatus.Results)?.entries.orEmpty() }
+                        .firstOrNull { entry -> entry.item.key == key }
+
+                backStack.add(entryRoute(key = key, found = found))
+            },
             onSourceClick = { source, search ->
                 backStack.add(SourceRoute(sourceId = source.id, name = source.name, search = search))
             },
@@ -170,17 +180,25 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
     entry<MergeSearchRoute> { route -> MergeSearchDestination(graph = graph, route = route, backStack = backStack) }
 
     entry<SourceRoute> { route ->
+        val sourceViewModel =
+            viewModel {
+                (graph as BrowseGraph).sourceViewModelFactory.create(
+                    sourceId = route.sourceId,
+                    isLatest = route.isLatest,
+                    initialSearch = route.search,
+                )
+            }
+
         SourceScreen(
-            viewModel =
-                viewModel {
-                    (graph as BrowseGraph).sourceViewModelFactory.create(
-                        sourceId = route.sourceId,
-                        isLatest = route.isLatest,
-                        initialSearch = route.search,
-                    )
-                },
+            viewModel = sourceViewModel,
             onBack = { backStack.removeLastOrNull() },
-            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onEntryClick = { key ->
+                val found =
+                    sourceViewModel.state.value.entries
+                        .firstOrNull { entry -> entry.item.key == key }
+
+                backStack.add(entryRoute(key = key, found = found))
+            },
             onSettingsClick = { backStack.add(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
             onWebViewClick = { url ->
                 backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = route.name))

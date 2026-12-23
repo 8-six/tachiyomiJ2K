@@ -145,22 +145,13 @@ sealed interface SettingsEvent {
         val value: Int,
     ) : Navigation
 
-    data class LightThemeChanged(
-        val theme: Themes,
-    ) : Appearance
-
-    data class DarkThemeChanged(
+    /** Sets the light and the dark theme together; the mode stays. */
+    data class ThemeChanged(
         val theme: Themes,
     ) : Appearance
 
     data class NightModeChanged(
         val mode: ThemeNightMode,
-    ) : Appearance
-
-    /** Turning it off keeps the mode the app shows now, as J2K does; [isSystemDark] is that mode. */
-    data class FollowSystemThemeChanged(
-        val isEnabled: Boolean,
-        val isSystemDark: Boolean,
     ) : Appearance
 
     data class AmoledChanged(

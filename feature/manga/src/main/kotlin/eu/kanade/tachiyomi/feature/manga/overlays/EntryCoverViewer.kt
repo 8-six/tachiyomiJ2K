@@ -6,7 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -47,6 +47,8 @@ internal fun EntryCoverViewer(
     model: Any,
     title: String,
     onDismiss: () -> Unit,
+    /** Picks another picture for the cover; null for a work outside the library. */
+    onReplace: (() -> Unit)? = null,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -71,6 +73,7 @@ internal fun EntryCoverViewer(
             CoverActions(
                 model = model,
                 title = title,
+                onReplace = onReplace,
                 modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
             )
 
@@ -88,11 +91,12 @@ internal fun EntryCoverViewer(
     }
 }
 
-// J2K's full cover offers save and share; the result shows as a toast since the dialog covers the snackbar.
+// J2K's full cover offers save, share and replace; the result shows as a toast since the dialog covers the snackbar.
 @Composable
 private fun CoverActions(
     model: Any,
     title: String,
+    onReplace: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -100,7 +104,7 @@ private fun CoverActions(
     val saved = stringResource(R.string.entry_cover_saved)
     val failed = stringResource(R.string.entry_cover_save_failed)
 
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
         FilledTonalButton(
             onClick = {
                 scope.launch {
@@ -127,6 +131,14 @@ private fun CoverActions(
             Icon(imageVector = Icons.Filled.Share, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.entry_cover_share))
+        }
+
+        onReplace?.let { replace ->
+            FilledTonalButton(onClick = replace) {
+                Icon(painter = painterResource(R.drawable.ic_add_photo_24dp), contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.entry_cover_replace))
+            }
         }
     }
 }

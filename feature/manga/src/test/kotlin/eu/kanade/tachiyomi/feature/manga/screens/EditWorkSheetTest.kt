@@ -1,12 +1,17 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -28,6 +34,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryCoverChoice
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookupFields
+import eu.kanade.tachiyomi.feature.manga.state.EntryLookupOffer
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
@@ -60,6 +67,41 @@ class EditWorkSheetTest {
             current = source.copy(title = "Blue Period (edited)"),
             source = source,
             thumbnailUrl = "cover://blue",
+        )
+    private val offered =
+        EntryLookup(
+            fields = EntryLookupFields(title = "Blue Period"),
+            covers =
+                (1..4).map { volume ->
+                    EntryCoverChoice(
+                        url = "cover://$volume",
+                        service = "MangaBaka",
+                        width = 1_400,
+                        height = 2_100,
+                        type = "volume",
+                        index = volume.toString(),
+                        language = "ja",
+                    )
+                },
+            offers =
+                listOf(
+                    EntryLookupOffer(
+                        service = "MangaBaka",
+                        fields =
+                            EntryLookupFields(
+                                title = "Blue Period",
+                                author = "Yamaguchi Tsubasa",
+                                description = "Yatora has everything except something he truly wants to do.",
+                                status = PublicationStatus.COMPLETED.ordinal,
+                                genres = listOf("Drama", "Art", "School", "Seinen"),
+                            ),
+                    ),
+                    EntryLookupOffer(
+                        service = "AniList",
+                        fields = EntryLookupFields(title = "Blue Period", author = "Tsubasa Yamaguchi"),
+                    ),
+                ),
+            failures = listOf("Kitsu"),
         )
     private val events = mutableListOf<EntryEditEvent>()
 
@@ -129,10 +171,185 @@ class EditWorkSheetTest {
     }
 
     @Test
+    fun `an edited field names the original and goes back to it`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithText("Original: Blue Period", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription("Reset Title").performClick()
+        composeRule.onNodeWithText("Original: Blue Period", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Saved(source)), events)
+    }
+
+    @Test
+    fun `a tag still being typed is saved`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+        composeRule
+            .onNode(hasSetTextAction() and hasText("Add tag"))
+            .performScrollTo()
+            .performTextInput("Seinen, art")
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Drama", "Art", "Seinen"), (events.single() as EntryEditEvent.Saved).fields.genres)
+    }
+
+    @Test
+    fun `a source tag left out can be used again`() {
+        val trimmed = edit.copy(current = source.copy(genres = listOf("Drama")))
+
+        show(EntryUiState(isLoading = false, edit = trimmed))
+        composeRule.onNodeWithContentDescription("Add Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Drama", "Art"), (events.single() as EntryEditEvent.Saved).fields.genres)
+    }
+
+    @Test
+    fun `cancel leaves at once without changes and asks with them`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+        composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(emptyList<EntryEditEvent>(), events)
+
+        composeRule.onNodeWithText("Keep editing").performClick()
+        composeRule.onNodeWithText("Discard changes?").assertDoesNotExist()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithText("Discard").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Dismissed), events)
+    }
+
+    @Test
+    fun `cancel without changes just closes`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Dismissed), events)
+    }
+
+    @Test
+    fun `a service that failed is named and can be asked again while the fields work`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup(failures = listOf("MangaBaka")))))
+
+        composeRule.onNodeWithText("Couldn't reach MangaBaka").assertIsDisplayed()
+        composeRule.onNodeWithText("Try again").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(EntryEditEvent.LookupRetried, EntryEditEvent.Saved(edit.current)), events)
+    }
+
+    @Test
+    fun `comparing takes only the details picked`() {
+        val offer =
+            EntryLookupOffer(
+                service = "MangaBaka",
+                fields = EntryLookupFields(title = "Blue Period (Baka)", author = "Yamaguchi T."),
+            )
+
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup(offers = listOf(offer)))))
+        composeRule.onNodeWithContentDescription("Compare with a service").performClick()
+        composeRule.onNodeWithText("Yamaguchi T.").performClick()
+        composeRule.onNodeWithText("Apply").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        val saved = (events.single() as EntryEditEvent.Saved).fields
+
+        assertEquals("Yamaguchi T.", saved.author)
+        assertEquals(edit.current.title, saved.title)
+    }
+
+    @Test
+    fun `a picture in the clipboard can be pasted as the cover`() {
+        val clip = ClipData("Cover", arrayOf("image/jpeg"), ClipData.Item(Uri.parse("content://clip/cover")))
+
+        ApplicationProvider
+            .getApplicationContext<Context>()
+            .getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(clip)
+        show(EntryUiState(isLoading = false, edit = edit))
+        composeRule.onNodeWithContentDescription("Paste cover").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverPicked("content://clip/cover")), events)
+    }
+
+    @Test
+    fun `paste is not offered without a picture in the clipboard`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithContentDescription("Paste cover").assertDoesNotExist()
+    }
+
+    @Test
+    fun `what was typed survives a recreated screen`() {
+        val restoration = StateRestorationTester(composeRule)
+
+        restoration.setContent {
+            TachiTheme(dynamicColor = false) {
+                EditWorkSheet(state = edit, onPickCover = {}, onEvent = events::add)
+            }
+        }
+
+        composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
+        composeRule
+            .onNode(hasSetTextAction() and hasText("Add tag"))
+            .performScrollTo()
+            .performTextInput("Seinen")
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.onNodeWithText("Save").performClick()
+
+        val expected = source.copy(title = "Ao", genres = listOf("Drama", "Art", "Seinen"))
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Saved(expected)), events)
+    }
+
+    @Test
     fun `a cover over the limit shows why it was refused`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(coverProblem = CoverProblem.TOO_LARGE)))
 
         composeRule.onNodeWithText("This picture is over 4 MiB.").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 1.3f)
+    fun editWorkSheetPtBrFontScale() {
+        showDialog(darkTheme = false, lookup = offered)
+        composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
+    @Test
+    fun editWorkSheetCovers() {
+        showDialog(darkTheme = false, lookup = offered)
+        composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
+    @Test
+    fun editWorkSheetCompare() {
+        captureComparison(darkTheme = false)
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun editWorkSheetCompareDark() {
+        captureComparison(darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 1.3f)
+    fun editWorkSheetComparePtBrFontScale() {
+        captureComparison(darkTheme = false)
+    }
+
+    // Without the sheet: with two dialogs open, the capture takes the lower one.
+    private fun captureComparison(darkTheme: Boolean) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                EditWorkCompareDialog(lookup = offered, current = edit.current, onApply = {}, onDismiss = {})
+            }
+        }
+
+        composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test
@@ -160,6 +377,7 @@ class EditWorkSheetTest {
     private fun showDialog(
         darkTheme: Boolean,
         problem: CoverProblem? = null,
+        lookup: EntryLookup? = null,
     ) {
         val cover = Bitmap.createBitmap(10, 15, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -170,7 +388,7 @@ class EditWorkSheetTest {
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                     EditWorkSheet(
-                        state = edit.copy(coverProblem = problem),
+                        state = edit.copy(coverProblem = problem, lookup = lookup),
                         onPickCover = {},
                         onEvent = {},
                     )

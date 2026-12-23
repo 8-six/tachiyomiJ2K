@@ -8,7 +8,7 @@ private val SOURCE_COUNTS = (1..10).toList()
 private val PAGE_COUNTS = (1..15).toList()
 private const val DEFAULT_CONCURRENCY = 5
 
-/** The number rows of Settings > Downloads, with the values J2K stores, in its order, and J2K's default. */
+/** The number rows of the Downloads tab, with the values J2K stores, in its order, and J2K's default. */
 enum class SettingsDownloadChoice(
     val item: SettingsItem,
     val values: List<Int>,

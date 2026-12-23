@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -30,12 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 
@@ -110,8 +108,7 @@ private fun SettingsChoiceHeader(
     val isModified = item.key in marks.modifiedKeys
     val value = choice.options.getOrElse(choice.selectedIndex) { "" }.takeIf { isValueShown }
 
-    ListItem(
-        colors = tachiItemColors(),
+    SettingsListItem(
         supportingContent =
             if (item.summaryRes == null && value == null) {
                 null
@@ -119,13 +116,13 @@ private fun SettingsChoiceHeader(
                 {
                     Column {
                         item.summaryRes?.let { summary ->
-                            Text(text = stringResource(summary), style = MaterialTheme.typography.bodyMedium)
+                            Text(text = stringResource(summary))
                         }
 
                         value?.let { selected ->
                             Text(
                                 text = selected,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -144,7 +141,9 @@ private fun SettingsChoiceHeader(
             } else {
                 null
             },
-        modifier = modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget),
+        modifier = modifier.fillMaxWidth(),
+        // Only the row that opens a dialog is a button; the options below the other one are.
+        minHeight = if (isValueShown) LocalTachiSpacing.current.rowHeight else 0.dp,
     ) {
         SettingsTitle(item = item, isModified = isModified)
     }
@@ -225,8 +224,7 @@ internal fun SettingsSwitchRow(
     val isModified = item.key in marks.modifiedKeys
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        ListItem(
-            colors = tachiItemColors(),
+        SettingsListItem(
             supportingContent =
                 item.summaryRes?.let { summary ->
                     { Text(text = stringResource(summary)) }
@@ -271,8 +269,7 @@ internal fun SettingsActionRow(
     title: String = stringResource(item.titleRes),
 ) {
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        ListItem(
-            colors = tachiItemColors(),
+        SettingsListItem(
             supportingContent = summary?.let { text -> { Text(text = text) } },
             modifier =
                 Modifier
@@ -286,31 +283,29 @@ internal fun SettingsActionRow(
 }
 
 /** The title above a control that is not a list row, such as a theme picker, with its mark and restore button. */
+@Suppress("LongParameterList") // The same marks as every row, with the value the control shows.
 @Composable
 internal fun SettingsLabelRow(
     item: SettingsItem,
     defaultLabel: String?,
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
+    value: String? = null,
 ) {
     val isModified = item.key in marks.modifiedKeys
-    val spacing = LocalTachiSpacing.current
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .tachiCard()
-                    .heightIn(min = TachiTokens.TouchTarget)
-                    .padding(start = spacing.medium, end = spacing.small),
+        SettingsListItem(
+            supportingContent =
+                value?.let { text -> { Text(text = text, color = MaterialTheme.colorScheme.primary) } },
+            trailingContent =
+                if (isModified) {
+                    { RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks) }
+                } else {
+                    null
+                },
         ) {
-            SettingsTitle(item = item, isModified = isModified, modifier = Modifier.weight(1f))
-
-            if (isModified) {
-                RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks)
-            }
+            SettingsTitle(item = item, isModified = isModified)
         }
     }
 }

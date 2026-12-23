@@ -55,7 +55,13 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
                 )
             },
             about = { modifier ->
-                AppAboutPage(graph = graph, backStack = backStack, onBack = onBack, modifier = modifier)
+                AppAboutPage(
+                    graph = graph,
+                    backStack = backStack,
+                    onBack = onBack,
+                    modifier = modifier,
+                    highlightKey = route.highlightKey,
+                )
             },
             advanced = advanced,
             onAdvancedEvent = advancedViewModel::onEvent,
@@ -67,6 +73,15 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
     clearDatabaseEntry(graph = graph, onBack = onBack)
     debugEntries(graph = graph, backStack = backStack, onBack = onBack)
 
+    settingsToolEntries(graph = graph, backStack = backStack, onBack = onBack)
+}
+
+// The pages that a settings row opens and that belong to other features.
+private fun EntryProviderScope<NavKey>.settingsToolEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onBack: () -> Unit,
+) {
     entry<DuplicatesRoute> {
         DuplicatesScreen(
             viewModel = viewModel { (graph as LibraryGraph).duplicatesViewModel },

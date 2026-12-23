@@ -12,6 +12,16 @@ class EntryViewModelFactory(
     private val coverReader: CoverFileReader,
     private val services: EntryServices,
 ) {
-    fun create(key: WorkKey): EntryViewModel =
-        EntryViewModel(key = key, library = library, editing = editing, coverReader = coverReader, services = services)
+    fun create(
+        key: WorkKey,
+        preview: EntryPreview? = null,
+    ): EntryViewModel =
+        EntryViewModel(
+            key = key,
+            library = library,
+            editing = editing,
+            coverReader = coverReader,
+            services = services,
+            preview = preview,
+        )
 }

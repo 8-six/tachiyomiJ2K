@@ -32,6 +32,8 @@ data class EntryUiState(
     /** Set while the file creator is to open for an EPUB export. */
     val epubRequest: EntryEpubRequest? = null,
     val isExportingEpub: Boolean = false,
+    /** A tracking refresh, a details sync or the search for services runs; the page shows a progress bar. */
+    val isAskingTrackers: Boolean = false,
 )
 
 @Suppress("CyclomaticComplexMethod") // One flat branch per event; each family has its own reducer.

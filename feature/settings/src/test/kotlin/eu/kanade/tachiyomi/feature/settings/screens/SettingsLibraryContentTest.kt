@@ -1,8 +1,12 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,6 +19,9 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.DEVICE_CHARGING
 import eu.kanade.tachiyomi.core.preferences.DEVICE_ONLY_ON_WIFI
+import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseChoice
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
@@ -25,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -126,6 +134,52 @@ class SettingsLibraryContentTest {
         assertEquals(SettingsEvent.EditCategories, events.last())
     }
 
+    @Test
+    fun `suggestion rows show j2k's choices and send their values`() {
+        show(SettingsLibraryState())
+
+        composeRule.onNodeWithText(string(R.string.suggestions)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.show_manga_suggestions)).performScrollTo().performClick()
+        composeRule.onNode(hasText(string(R.string.always)) and hasAnyAncestor(isDialog())).performClick()
+        composeRule.onNodeWithText(string(R.string.manga_suggestions_source)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.manga_suggestions_from_trackers)).performClick()
+        composeRule.onNodeWithText(string(R.string.show_related_manga)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.manga_suggestions_info)).performScrollTo().assertIsDisplayed()
+
+        assertEquals(
+            listOf(
+                SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.MANGA_SUGGESTIONS, 2),
+                SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.MANGA_SUGGESTIONS_SOURCE, 1),
+            ),
+            events.filterNot { event -> event == SettingsEvent.CategoriesRequested },
+        )
+    }
+
+    @Test
+    fun `show related manga is a switch that sends its new value`() {
+        show(SettingsLibraryState())
+
+        composeRule.onNodeWithText(string(R.string.show_related_manga)).performScrollTo().performClick()
+
+        assertEquals(
+            listOf(SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.SHOW_RELATED_MANGA, false)),
+            events.filterNot { event -> event == SettingsEvent.CategoriesRequested },
+        )
+    }
+
+    @Test
+    fun `precache cover choices lists never, wifi only and always`() {
+        show(SettingsLibraryState())
+
+        composeRule.onNodeWithText(string(R.string.precache_cover_choices)).performScrollTo().performClick()
+        composeRule.onNode(hasText(string(R.string.never)) and hasAnyAncestor(isDialog())).performClick()
+
+        assertEquals(
+            listOf(SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.PRECACHE_COVER_CHOICES, 0)),
+            events.filterNot { event -> event == SettingsEvent.CategoriesRequested },
+        )
+    }
+
     private fun show(
         library: SettingsLibraryState,
         modifiedKeys: Set<String> = emptySet(),
@@ -140,4 +194,8 @@ class SettingsLibraryContentTest {
             }
         }
     }
+
+    private fun string(
+        @StringRes id: Int,
+    ): String = RuntimeEnvironment.getApplication().getString(id)
 }

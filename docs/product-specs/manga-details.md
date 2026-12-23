@@ -34,14 +34,27 @@ Referência: `feat/novel-support:ui/manga/*` (inclui `MangaDetailsController`, `
   disponíveis offline.
 - **Sugestões:** linha de obras relacionadas/recomendadas como J2K (`SuggestionsController`), com
   carregamento assíncrono e estado vazio.
-- **Tela:** barra transparente sobre o fundo (voltar, busca, baixar, menu), ações planas, descrição
-  com fade, contagem com o botão de filtro, capítulos em grupos de cartões com botão de download
-  redondo. As opções de um capítulo ficam na barra de seleção quando só ele está marcado.
+- **Tela:** barra transparente sobre o fundo (voltar, busca, baixar, menu), que ganha cor ao rolar.
+  Os botões aparecem desde o primeiro quadro; busca e baixar ficam desativados até haver capítulos,
+  e uma obra local não tem baixar. Ações planas, descrição com fade, contagem com o botão de filtro,
+  capítulos em grupos de cartões compactos com botão de download redondo. As opções de um capítulo
+  ficam na barra de seleção quando só ele está marcado.
+- **Abertura:** a biblioteca, uma fonte e a pesquisa global passam título e capa; o cabeçalho mostra
+  os dois no primeiro quadro e o resto entra em fade. Das outras telas, o cabeçalho espera o banco.
+- **Capa:** toque abre a capa inteira, com salvar, compartilhar e, na biblioteca, substituir. Toque
+  longo copia, e cola a imagem da área de transferência em uma obra da biblioteca. Substituir e
+  colar abrem o editor com a imagem.
+- **Menus:** um ícone por item; os submenus trocam o conteúdo no lugar, com título e voltar.
+  "Atualizar monitoramento" aparece com um serviço vinculado. Na ordenação, a seta fica na opção
+  ativa, e tocar nela inverte a direção.
 - **Editar:** bottom sheet com Cancelar/Salvar fixos; carrossel com a capa atual e as capas dos
   rastreadores (volumes do MangaBaka, ADR 0016), ordenadas por volume, idioma ou fonte; imagem do
-  aparelho; restaurar por campo; título, autor, artista, descrição, estado; tags com adicionar,
-  remover e as tags da fonte fora de uso; preenchimento pelos rastreadores. Nada é salvo antes de
-  Salvar.
+  aparelho ou colada; título, autor, artista, descrição, estado, cada um com o valor original e
+  restaurar quando mudou; tags com adicionar, remover e as tags da fonte fora de uso; preenchimento
+  pelos rastreadores e comparação campo a campo. Nada é salvo antes de Salvar, e sair com mudanças
+  pergunta antes.
+- **Serviços no editor:** nunca bloqueiam editar ou salvar. O que falhou aparece pelo nome com
+  "Tentar de novo"; salvar com uma capa ainda carregando guarda os campos e aplica a capa depois.
 - **Merge:** seção/ações de fontes mescladas quando existirem (`Merged sources`, adicionar/remover
   fonte, prioridade, detalhes, updates, unmerge) ligadas na fase D.
 

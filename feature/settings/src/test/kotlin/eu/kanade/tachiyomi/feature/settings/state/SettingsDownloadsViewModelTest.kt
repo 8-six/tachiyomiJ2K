@@ -5,7 +5,6 @@ import android.os.Looper
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
-import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,7 +57,7 @@ class SettingsDownloadsViewModelTest {
             assertEquals(deleteRemovedChapters().key(), SettingsDownloadChoice.DELETE_REMOVED.item.key)
             assertEquals(removeExcludeCategories().key(), SettingsDownloadItems.removeExcludedCategories.key)
             assertEquals(downloadNewChaptersInCategories().key(), SettingsDownloadItems.downloadNewCategories.key)
-            assertEquals(downloadsDirectory().key(), SettingsDownloadItems.location.key)
+            assertEquals(downloadsDirectory().key(), SettingsBackupItems.downloadLocation.key)
             assertEquals(
                 numberOfConcurrentSourceDownloads().key(),
                 SettingsDownloadChoice.CONCURRENT_SOURCES.item.key,
@@ -163,7 +162,7 @@ class SettingsDownloadsViewModelTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(0L, viewModel.state.value.downloads.usedBytes)
-        assertTrue(SettingsDownloadItems.storageUsage.key in SettingsItems.actionKeys)
+        assertTrue(SettingsBackupItems.storageUsage.key in SettingsItems.actionKeys)
     }
 
     @Test
@@ -251,8 +250,8 @@ class SettingsDownloadsViewModelTest {
         val viewModel = viewModel()
 
         assertEquals("primary:TachiyomiJ2K/downloads", viewModel.state.value.downloads.location)
-        assertFalse(SettingsDownloadItems.location.key in viewModel.state.value.modifiedKeys)
-        assertTrue(SettingsDownloadItems.location.key in SettingsItems.actionKeys)
+        assertFalse(SettingsBackupItems.downloadLocation.key in viewModel.state.value.modifiedKeys)
+        assertTrue(SettingsBackupItems.downloadLocation.key in SettingsItems.actionKeys)
 
         preferences.downloadsDirectory().set("file:///storage/emulated/0/Tachi/downloads")
         shadowOf(Looper.getMainLooper()).idle()
@@ -267,19 +266,11 @@ class SettingsDownloadsViewModelTest {
         val cbz = index.search("CBZ").first()
         val nsfw = index.search("sources and extensions lists").first()
 
-        assertEquals(SettingsSection.DOWNLOADS, cbz.section)
+        assertEquals(SettingsSection.SOURCES, cbz.section)
         assertEquals(SettingsDownloadItems.saveAsCbz.key, cbz.key)
-        assertEquals(resources.getString(R.string.downloads), cbz.breadcrumb)
-        assertEquals(SettingsSection.BROWSE, nsfw.section)
-        assertEquals(
-            resources.getString(
-                R.string.search_breadcrumb,
-                resources.getString(R.string.browse),
-                resources.getString(R.string.nsfw_sources),
-            ),
-            nsfw.breadcrumb,
-        )
-        assertTrue(index.any { entry -> entry.section == SettingsSection.DOWNLOADS && entry.key == null })
+        assertEquals("Sources and downloads > Downloads", cbz.breadcrumb)
+        assertEquals(SettingsSection.SOURCES, nsfw.section)
+        assertEquals("Sources and downloads > Sources > NSFW (18+) sources", nsfw.breadcrumb)
     }
 
     private fun viewModel() = SettingsViewModel(preferences, ShizukuInstallCheck { true })

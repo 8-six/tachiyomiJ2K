@@ -13,15 +13,29 @@ All notable changes to Tachi are recorded here. The format follows
 - Extensions: a downloaded APK was refused as "not signed" on Android versions that read its signers
   only when the older signature flag is asked for too.
 
+- Details: search and download no longer leave the top bar while chapters load or are missing.
+- Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
+  the editor names it and offers another try.
+
 ### Changed
 
 - Downloads: the queue groups the chapters of each status by source, as J2K does, and each row names
   its series. The series actions moved into the chapter menu, and "Move to top" and "Move to bottom"
   act inside the source.
+- Details: more compact chapter rows, header buttons and editor, closer to J2K. The active sort
+  order carries an arrow that a tap turns, and every menu item has an icon.
+- Details: the cover and title show in the first frame when opened from the library or a source.
 - Recents: the view chips change only the list, which cross-fades; the title, search, chips and
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
+- Settings are grouped by subject: Appearance, Library, Reading, Sources and downloads, Tracking,
+  Backup and storage, Security, Advanced and About. General is gone; its rows moved to Appearance,
+  Security and About, and no setting was removed.
+- Appearance: one theme picker shows each theme half light and half dark and sets both, with Auto,
+  Light and Dark below it. Two different themes picked before stay until you pick another.
+- Appearance: contrast, palette, corners, density, toolbar and settings icons are folded under
+  "Advanced appearance".
 - Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
   search fields, page titles and bottom bar. Controls still answer a touch in 48 dp.
 
@@ -31,6 +45,8 @@ All notable changes to Tachi are recorded here. The format follows
   group and display options, as J2K does.
 - Downloads: queued chapters can be dragged into a new order inside their source, and sources past
   each other; screen readers get "Move up" and "Move down".
+- Details: copy and paste the cover with a long press, replace it from the full cover, compare each
+  detail with the trackers' in the editor, and add a source from the merged sources sheet.
 - Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
   the days their last chapters came out, with a list by day.

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,14 +47,14 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 
 private const val HIGHLIGHT_ALPHA = 0.24f
 private const val HIGHLIGHT_FLASHES = 2
 private const val HIGHLIGHT_FLASH_MILLIS = 500
-private val SECTION_ICON_SIZE = 40.dp
+private val SECTION_ICON_CIRCLE = 36.dp
+private val SECTION_ICON_SIZE = 20.dp
 
 @Composable
 internal fun SettingsBackButton(
@@ -82,14 +81,14 @@ internal fun SettingsCategory(
 
     Text(
         text = stringResource(titleRes),
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
         modifier =
             modifier.layoutId(TACHI_GROUP_BREAK).padding(
-                start = spacing.medium,
-                end = spacing.medium,
-                top = spacing.medium,
-                bottom = spacing.small,
+                start = TachiTokens.ListHorizontalMargin,
+                end = TachiTokens.ListHorizontalMargin,
+                top = spacing.small,
+                bottom = spacing.extraSmall,
             ),
     )
 }
@@ -103,8 +102,7 @@ internal fun SettingsSectionRow(
     modifier: Modifier = Modifier,
     @DrawableRes iconRes: Int? = null,
 ) {
-    ListItem(
-        colors = tachiItemColors(),
+    SettingsListItem(
         leadingContent =
             iconRes?.let { icon ->
                 {
@@ -112,13 +110,14 @@ internal fun SettingsSectionRow(
                         contentAlignment = Alignment.Center,
                         modifier =
                             Modifier
-                                .size(SECTION_ICON_SIZE)
+                                .size(SECTION_ICON_CIRCLE)
                                 .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
                     ) {
                         Icon(
                             painter = painterResource(icon),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(SECTION_ICON_SIZE),
                         )
                     }
                 }
@@ -141,8 +140,15 @@ internal fun SettingsTitle(
     isModified: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val title = stringResource(item.titleRes)
+    SettingsMarkedTitle(title = stringResource(item.titleRes), isModified = isModified, modifier = modifier)
+}
 
+@Composable
+internal fun SettingsMarkedTitle(
+    title: String,
+    isModified: Boolean,
+    modifier: Modifier = Modifier,
+) {
     if (isModified) {
         val description = stringResource(R.string.setting_modified_, title)
         val marker = MaterialTheme.colorScheme.error
@@ -195,16 +201,18 @@ internal fun SettingsInfoText(
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier
                 .tachiCard()
                 .fillMaxWidth()
-                .padding(horizontal = spacing.medium, vertical = spacing.medium),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = spacing.small),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_info_outline_24dp),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(SECTION_ICON_SIZE),
         )
 
         Text(

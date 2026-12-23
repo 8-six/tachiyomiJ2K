@@ -87,6 +87,34 @@ internal val loggedOutItem =
 internal val sheetState =
     TrackingSheetUiState(isLoading = false, items = listOf(linkedItem, unlinkedItem, loggedOutItem))
 
+/** The editor with a long title and status, one tracker without a total and one that keeps no score. */
+internal val editorState =
+    sheetState.copy(
+        isEditing = true,
+        items =
+            listOf(
+                linkedItem,
+                linkedItem.copy(
+                    syncId = TrackerIds.MYANIMELIST,
+                    name = "MyAnimeList",
+                    entry =
+                        linkedEntry.copy(
+                            title = "Blue Period: The Whole Story of a Painter Who Started Late",
+                            status = TrackStatusLabel.CURRENTLY_READING,
+                            lastChapterRead = 1120,
+                            totalChapters = 1180,
+                            score = "10",
+                        ),
+                ),
+                linkedItem.copy(
+                    syncId = TrackerIds.KOMGA,
+                    name = "Komga",
+                    scores = emptyList(),
+                    entry = linkedEntry.copy(status = TrackStatusLabel.UNREAD, lastChapterRead = 0, totalChapters = 0),
+                ),
+            ),
+    )
+
 internal val searchState =
     sheetState.copy(
         search =

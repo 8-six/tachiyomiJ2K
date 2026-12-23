@@ -13,8 +13,17 @@ fun TrackerDetailsUiState.reduce(event: TrackerDetailsEvent): TrackerDetailsUiSt
             copy(dialog = event.dialog)
         }
 
+        // Closing one tracker's details goes back to the list of trackers.
         TrackerDetailsEvent.DialogDismissed -> {
-            copy(dialog = null)
+            if (fieldsTracker != null) copy(fieldsTracker = null) else copy(dialog = null)
+        }
+
+        is TrackerDetailsEvent.TrackerFieldsOpened -> {
+            copy(fieldsTracker = event.syncId)
+        }
+
+        is TrackerDetailsEvent.TrackerFieldsPicked -> {
+            copy(fieldsTracker = null)
         }
 
         // The view model reads these back from the preferences, which normalize them.

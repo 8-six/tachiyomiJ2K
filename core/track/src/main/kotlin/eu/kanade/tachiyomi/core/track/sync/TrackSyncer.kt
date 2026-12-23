@@ -70,6 +70,24 @@ class TrackSyncer(
         sync(key = key, isRefreshingAll = true)
     }
 
+    /**
+     * J2K's refresh of one tracker from the tracking sheet: as [refresh], but a failure reaches the caller, which shows
+     * it. A work the tracker doesn't link is left alone.
+     */
+    suspend fun refresh(
+        key: WorkKey,
+        syncId: Int,
+    ) {
+        mutex.withLock {
+            val track = works.tracks(key).firstOrNull { stored -> stored.syncId == syncId }
+            val service = loggedService(syncId)
+
+            if (track != null && service != null) {
+                pullOrThrow(key = key, service = service, track = track)
+            }
+        }
+    }
+
     override suspend fun syncProgress(key: WorkKey) {
         sync(key = key, isRefreshingAll = false)
     }
@@ -201,7 +219,7 @@ class TrackSyncer(
         mutex.withLock {
             works.tracks(key).forEach { track ->
                 val service = loggedService(track.syncId)
-                val isTwoWay = service is EnhancedTrackService || conditions.isProgressSyncedFromTrackers
+                val isTwoWay = service != null && isTwoWay(service)
 
                 if (service != null && (isRefreshingAll || isTwoWay)) {
                     syncTrack(key = key, service = service, track = track, isTwoWay = isTwoWay)
@@ -219,17 +237,45 @@ class TrackSyncer(
         isTwoWay: Boolean,
     ) {
         try {
-            val remote = service.refresh(track)
-
-            works.save(key, remote)
-
-            if (isTwoWay) syncChapters(key = key, service = service, remote = remote)
+            pull(key = key, service = service, track = track, isTwoWay = isTwoWay)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             logger.log(Level.WARNING, "Tracker ${service.id} could not sync a work", error)
         }
     }
+
+    // The caller handles only IOException, so a reply the tracker's parser chokes on becomes one.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun pullOrThrow(
+        key: WorkKey,
+        service: TrackService,
+        track: Track,
+    ) {
+        try {
+            pull(key = key, service = service, track = track, isTwoWay = isTwoWay(service))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw error as? IOException ?: TrackerException.InvalidResponse(syncId = service.id, cause = error)
+        }
+    }
+
+    private suspend fun pull(
+        key: WorkKey,
+        service: TrackService,
+        track: Track,
+        isTwoWay: Boolean,
+    ) {
+        val remote = service.refresh(track)
+
+        works.save(key, remote)
+
+        if (isTwoWay) syncChapters(key = key, service = service, remote = remote)
+    }
+
+    private fun isTwoWay(service: TrackService): Boolean =
+        service is EnhancedTrackService || conditions.isProgressSyncedFromTrackers
 
     // The tracker moves only forward: it gets the local progress only when that is further along.
     private suspend fun syncChapters(

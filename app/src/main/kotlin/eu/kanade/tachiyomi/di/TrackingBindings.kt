@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.entry.TrackerEntryMetadata
+import eu.kanade.tachiyomi.data.track.AppTrackRefresher
 import eu.kanade.tachiyomi.data.track.AppTrackers
 import eu.kanade.tachiyomi.data.track.MetadataLibraryTrackSync
 import eu.kanade.tachiyomi.data.track.MetadataTrackLinkListener
@@ -37,6 +38,7 @@ import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
 import eu.kanade.tachiyomi.feature.manga.state.EntryMetadata
 import eu.kanade.tachiyomi.feature.tracking.TrackingIoDispatcher
 import eu.kanade.tachiyomi.feature.tracking.state.TrackLinkListener
+import eu.kanade.tachiyomi.feature.tracking.state.TrackRefresher
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsPreferences
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginSessions
@@ -53,6 +55,7 @@ private const val SUGGESTIONS_CACHE = "manga_suggestions"
 
 @BindingContainer
 @ContributesTo(AppScope::class)
+@Suppress("TooManyFunctions") // One provider per tracking collaborator of the graph.
 object TrackingBindings {
     @Provides
     @TrackingIoDispatcher
@@ -192,6 +195,20 @@ object TrackingBindings {
                     workManager = { WorkManager.getInstance(application) },
                 ),
             scope = scope,
+        )
+
+    @Provides
+    fun provideTrackRefresher(
+        syncer: TrackSyncer,
+        metadata: TrackMetadataSync,
+        preferences: Preferences,
+        network: DownloadNetworkStatus,
+        sources: BrowseSources,
+    ): TrackRefresher =
+        AppTrackRefresher(
+            syncer = syncer,
+            metadata = metadata,
+            conditions = PreferenceTrackSyncConditions(preferences = preferences, network = network, sources = sources),
         )
 
     @Provides

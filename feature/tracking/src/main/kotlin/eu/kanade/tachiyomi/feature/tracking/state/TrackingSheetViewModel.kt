@@ -15,10 +15,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * J2K's tracking sheet of one work: which trackers link it, and the calls that link, edit and unlink its entries.
@@ -29,6 +33,7 @@ class TrackingSheetViewModel(
     private val key: WorkKey,
     private val catalog: TrackerCatalog,
     private val tracking: WorkTracking,
+    private val refresher: TrackRefresher,
     private val ioDispatcher: CoroutineDispatcher,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
@@ -37,11 +42,18 @@ class TrackingSheetViewModel(
     private var tracks: List<Track> = emptyList()
     private var results: List<TrackSearch> = emptyList()
     private var searchJob: Job? = null
+    private var refreshJob: Job? = null
+
+    // One call at a time per tracker: an edit made during a refresh waits for it and starts from what it read.
+    private val locks = ConcurrentHashMap<Int, Mutex>()
+
+    // The chapters the editor shows but the tracker doesn't have yet, by tracker.
+    private val steps = ConcurrentHashMap<Int, Int>()
 
     val state: StateFlow<TrackingSheetUiState> = _state.asStateFlow()
 
     init {
-        load()
+        viewModelScope.launch { load() }
     }
 
     fun onEvent(event: TrackingSheetEvent) {
@@ -50,7 +62,7 @@ class TrackingSheetViewModel(
         _state.update { it.reduce(event) }
 
         when (event) {
-            TrackingSheetEvent.Opened -> load()
+            is TrackingSheetEvent.Refresh -> refresh(event)
 
             is TrackingSheetEvent.AddClicked -> add(syncId = event.syncId, isPrivate = event.isPrivate)
 
@@ -69,24 +81,46 @@ class TrackingSheetViewModel(
             is TrackingSheetEvent.Edit -> onEdit(event = event, dialog = dialog)
 
             // The reducer already applied these.
+            is TrackingSheetEvent.EditorToggled,
             is TrackingSheetEvent.QueryChanged,
-            is TrackingSheetEvent.StatusClicked,
-            is TrackingSheetEvent.ScoreClicked,
-            is TrackingSheetEvent.ChaptersClicked,
-            is TrackingSheetEvent.DateEditClicked,
-            is TrackingSheetEvent.RemoveClicked,
+            is TrackingSheetEvent.OpenDialog,
             TrackingSheetEvent.DialogDismissed,
             TrackingSheetEvent.MessageShown,
             -> Unit
         }
     }
 
-    private fun load() {
-        viewModelScope.launch {
-            work = tracking.work(key)
-            tracks = tracking.tracks(key)
-            _state.update { it.copy(isLoading = false, items = items()) }
-        }
+    private suspend fun load() {
+        work = tracking.work(key)
+        tracks = tracking.tracks(key)
+        _state.update { it.copy(isLoading = false, items = items()) }
+    }
+
+    // J2K refreshes in silence when offline, unless the user asked for it.
+    private fun refresh(event: TrackingSheetEvent.Refresh) {
+        val previous = refreshJob
+        val only = (event as? TrackingSheetEvent.BrowserReturned)?.syncId
+
+        refreshJob =
+            viewModelScope.launch {
+                previous?.join()
+                load()
+
+                val services = catalog.services.filter { (only == null || it.id == only) && linked(it) != null }
+
+                if (!refresher.isOnline) {
+                    if (event ==
+                        TrackingSheetEvent.RefreshClicked
+                    ) {
+                        _state.update { it.copy(message = TrackingMessage.Offline) }
+                    }
+                } else if (services.isNotEmpty()) {
+                    _state.update { it.copy(isRefreshing = true) }
+                    services.map { service -> run(service) { refresher.refresh(key, service.id) } }.joinAll()
+                    withContext(ioDispatcher) { refresher.syncDetails(key) }
+                    _state.update { it.copy(isRefreshing = false) }
+                }
+            }
     }
 
     private fun onTitle(syncId: Int) {
@@ -255,6 +289,10 @@ class TrackingSheetViewModel(
                 syncId?.let { edit(it) { _, track -> track.copy(lastChapterRead = event.chapters.toFloat()) } }
             }
 
+            is TrackingSheetEvent.ChaptersStepped -> {
+                step(event)
+            }
+
             is TrackingSheetEvent.DatePicked -> {
                 (dialog as? TrackingDialog.ReadingDate)?.let {
                     setDate(syncId = it.syncId, date = it.date, millis = ReadingDates.fromPicker(event.utcMillis, zone))
@@ -271,6 +309,26 @@ class TrackingSheetViewModel(
 
             is TrackingSheetEvent.PrivateToggled -> {
                 edit(event.syncId) { _, track -> track.copy(isPrivate = !track.isPrivate) }
+            }
+        }
+    }
+
+    private fun step(event: TrackingSheetEvent.ChaptersStepped) {
+        val service = catalog.service(event.syncId) ?: return
+        val entry = _state.value.item(event.syncId)?.entry
+        val chapters = entry?.stepped(event.delta) ?: return
+
+        steps[service.id] = chapters
+        _state.update { it.copy(items = items()) }
+
+        run(service) {
+            // Null when a call before this one already sent the last tap.
+            steps[service.id]?.let { target ->
+                try {
+                    change(service) { track -> track.copy(lastChapterRead = target.toFloat()) }
+                } finally {
+                    steps.remove(service.id, target)
+                }
             }
         }
     }
@@ -318,38 +376,52 @@ class TrackingSheetViewModel(
         change: (TrackService, Track) -> Track,
     ) {
         val service = catalog.service(syncId) ?: return
-        val track = linked(service) ?: return
 
-        run(service) { tracking.save(key, service.update(change(service, track))) }
+        run(service) { change(service) { track -> change(service, track) } }
+    }
+
+    // Reads the track again: a refresh may have changed it while this call waited.
+    private suspend fun change(
+        service: TrackService,
+        edit: (Track) -> Track,
+    ) {
+        tracking
+            .tracks(key)
+            .firstOrNull { it.syncId == service.id }
+            ?.let { track -> tracking.save(key, service.update(edit(track))) }
     }
 
     // A tracker call with J2K's progress over the logo; the list is read again whatever the outcome.
     private fun run(
         service: TrackService,
         call: suspend () -> Unit,
-    ) {
+    ): Job =
         viewModelScope.launch {
-            _state.update { it.copy(busy = it.busy + service.id) }
+            locks.computeIfAbsent(service.id) { Mutex() }.withLock {
+                _state.update { it.copy(busy = it.busy + service.id) }
 
-            val error =
-                try {
-                    withContext(ioDispatcher) { call() }
-                    null
-                } catch (e: IOException) {
-                    e.toTrackingError()
+                val error =
+                    try {
+                        withContext(ioDispatcher) { call() }
+                        null
+                    } catch (e: IOException) {
+                        e.toTrackingError()
+                    }
+
+                tracks = tracking.tracks(key)
+                _state.update { state ->
+                    val items = items()
+
+                    state.copy(
+                        items = items,
+                        isEditing = state.isEditing && items.any { it.isLogged && it.entry != null },
+                        busy = state.busy - service.id,
+                        failed = if (error == null) state.failed - service.id else state.failed + service.id,
+                        message = error?.let { TrackingMessage.Failed(service.name, it) } ?: state.message,
+                    )
                 }
-
-            tracks = tracking.tracks(key)
-            _state.update { state ->
-                state.copy(
-                    items = items(),
-                    busy = state.busy - service.id,
-                    failed = if (error == null) state.failed - service.id else state.failed + service.id,
-                    message = error?.let { TrackingMessage.Failed(service.name, it) } ?: state.message,
-                )
             }
         }
-    }
 
     private fun closeSearch() {
         searchJob?.cancel()
@@ -407,7 +479,7 @@ class TrackingSheetViewModel(
             title = track.title,
             url = track.trackingUrl,
             status = service.statusLabel(track.status),
-            lastChapterRead = track.lastChapterRead.toInt(),
+            lastChapterRead = steps[service.id] ?: track.lastChapterRead.toInt(),
             totalChapters = track.totalChapters,
             score = score.takeIf { track.score != 0f },
             scoreIndex = service.scoreList().indexOf(score).coerceAtLeast(0),

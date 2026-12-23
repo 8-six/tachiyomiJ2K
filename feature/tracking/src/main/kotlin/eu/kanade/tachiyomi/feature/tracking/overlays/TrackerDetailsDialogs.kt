@@ -66,6 +66,10 @@ internal fun TrackerDetailsDialogs(
             )
         }
 
+        TrackerDetailsDialog.TRACKER_FIELDS -> {
+            TrackerFieldsDialog(state = state, onEvent = onEvent)
+        }
+
         TrackerDetailsDialog.TRACKER_ORDER,
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
@@ -143,6 +147,7 @@ private fun MangaBakaDialog(
         // The other pickers are not MangaBaka's.
         TrackerDetailsDialog.FIELDS,
         TrackerDetailsDialog.TRACKER_ORDER,
+        TrackerDetailsDialog.TRACKER_FIELDS,
         TrackerDetailsDialog.COVER_SELECTION,
         TrackerDetailsDialog.TAGS_MODE,
         TrackerDetailsDialog.TITLE_ORDER,
@@ -200,6 +205,7 @@ private fun ChoicesDialog(
         // The other pickers have dialogs of their own.
         TrackerDetailsDialog.FIELDS,
         TrackerDetailsDialog.TRACKER_ORDER,
+        TrackerDetailsDialog.TRACKER_FIELDS,
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_COVER_MODE,
@@ -215,7 +221,7 @@ private fun ChoicesDialog(
 // A list of checkboxes; the callers store every option picked as none, which J2K reads as all.
 @Suppress("UnstableCollections") // The options are built by the dialog that opens this one, once per opening.
 @Composable
-private fun MultiChoiceDialog(
+internal fun MultiChoiceDialog(
     title: String,
     options: List<Pair<String, String>>,
     initial: Set<String>,

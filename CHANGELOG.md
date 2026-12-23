@@ -12,6 +12,8 @@ All notable changes to Tachi are recorded here. The format follows
   the app's version.
 - Extensions: a downloaded APK was refused as "not signed" on Android versions that read its signers
   only when the older signature flag is asked for too.
+- Tracking: two quick edits of the same tracker could undo each other, since the second one started
+  from the values before the first.
 
 ### Changed
 
@@ -22,6 +24,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Tracking: the sheet reads the linked trackers again when it opens and after a visit to the
+  browser, has a refresh button, and "Edit trackers" changes the status, chapters and score of every
+  linked tracker in one list.
+- Tracker details: "Details by tracker" limits which details each tracker may provide.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

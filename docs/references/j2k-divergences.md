@@ -90,6 +90,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-28  | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
 | D-260 | core:extension       | A removed repo.json or legacy index falls back to index.pb                                   | correctness |
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
+| D-290 | feature:tracking     | Trackers are read again when their sheet opens                                               | feature     |
+| D-291 | feature:tracking     | The editor of all trackers opens from the tracking sheet                                     | feature     |
 
 ## core:extension
 
@@ -3185,3 +3187,23 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `ButtonsAndTargetsTest`, `SearchFieldTest` and the baselines of every module. Not
   run on a device.
 - **Risk**: touch areas of neighbouring small controls can meet; the nearer one takes the touch.
+
+### D-290 Trackers are read again when their sheet opens
+
+- **J2K**: `MangaDetailsPresenter.refreshTracking` reads every linked tracker when the details page
+  opens; the details menu has "Refresh tracking".
+- **Tachi**: the tracking sheet reads them when it opens and has the refresh button too. Offline,
+  only the button says so. A failed tracker shows its title in the error color.
+- **Why**: a details page opened only to read sends no tracker request.
+- **Evidence**: `TrackingSheetRefreshTest`, `TrackSyncerTest`. Not run against a real tracker.
+- **Risk**: progress made on another device shows after the sheet opens, not on the details page.
+
+### D-291 The editor of all trackers opens from the tracking sheet
+
+- **J2K**: "Edit trackers" in the details menu opens `UnifiedTrackerSheet`; status and score are
+  dropdowns and every tap on plus or minus sends an update.
+- **Tachi**: the pencil of the tracking sheet turns it into the same list. Status and score open the
+  sheet's own pickers, the chapter number can also be typed, and quick taps send only the last one.
+- **Why**: one sheet for tracking, and fewer requests to services that limit them.
+- **Evidence**: `TrackingSheetRefreshTest`, `TrackingSheetContentTest`, `TrackingScreenshotTest`.
+- **Risk**: one more tap than from the details menu.

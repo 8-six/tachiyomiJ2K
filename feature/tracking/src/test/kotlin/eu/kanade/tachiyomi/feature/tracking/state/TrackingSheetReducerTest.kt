@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.feature.tracking.state
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class TrackingSheetReducerTest {
@@ -40,6 +42,18 @@ class TrackingSheetReducerTest {
         )
         assertEquals(TrackingDialog.Remove(1), state.reduce(TrackingSheetEvent.RemoveClicked(1)).dialog)
         assertSame(state, state.reduce(TrackingSheetEvent.StatusClicked(2)))
+    }
+
+    @Test
+    fun `the editor opens only with a linked tracker and opening the sheet starts on the cards`() {
+        val editing = state.reduce(TrackingSheetEvent.EditorToggled(isOpen = true))
+
+        assertTrue(editing.isEditing)
+        assertFalse(
+            state.copy(items = listOf(unlinked)).reduce(TrackingSheetEvent.EditorToggled(isOpen = true)).isEditing,
+        )
+        assertFalse(editing.reduce(TrackingSheetEvent.EditorToggled(isOpen = false)).isEditing)
+        assertFalse(editing.reduce(TrackingSheetEvent.Opened).isEditing)
     }
 
     @Test

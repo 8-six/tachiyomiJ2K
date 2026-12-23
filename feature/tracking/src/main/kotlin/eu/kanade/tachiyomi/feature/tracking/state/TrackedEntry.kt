@@ -23,3 +23,11 @@ data class TrackedEntry(
     val finishSuggestion: Long? = null,
     val isPrivate: Boolean,
 )
+
+/** The chapters read after [delta] more, or null when that goes under zero or past the tracker's total. */
+internal fun TrackedEntry.stepped(delta: Int): Int? {
+    val chapters = lastChapterRead + delta
+    val isPastEnd = delta > 0 && totalChapters in 1..<chapters
+
+    return chapters.takeUnless { it < 0 || isPastEnd }
+}

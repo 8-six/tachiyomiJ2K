@@ -14,6 +14,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.

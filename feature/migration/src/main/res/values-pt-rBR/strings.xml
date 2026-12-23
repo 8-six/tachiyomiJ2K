@@ -8,7 +8,7 @@
     <string name="migration_online_heading">Online</string>
     <string name="migration_online_searching">Pesquisando nas fontes instaladas…</string>
     <string name="migration_online_failed">Não foi possível pesquisar nas fontes instaladas.</string>
-    <string name="migration_online_retry">Tentar de novo</string>
+    <string name="migration_online_retry">Tentar novamente</string>
     <string name="migration_online_no_candidates">Nenhuma obra correspondente nas fontes instaladas.</string>
     <string name="migration_select_destination">Escolha um destino para ver o plano de mesclagem.</string>
     <string name="migration_mode_heading">Modo</string>

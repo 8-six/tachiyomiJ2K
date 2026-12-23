@@ -4,10 +4,12 @@ import android.graphics.Bitmap
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -116,6 +118,19 @@ class HistoryContentTest {
                     ),
                 ),
         )
+
+    @Test
+    fun `a row at rest draws nothing behind it until it is swiped`() {
+        show(state = loaded)
+
+        composeRule.onNodeWithTag(HISTORY_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Chapter 40").performTouchInput {
+            down(center)
+            moveBy(Offset(x = -width / 3f, y = 0f))
+        }
+
+        composeRule.onAllNodesWithTag(HISTORY_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).onFirst().assertExists()
+    }
 
     @Test
     fun historyLight() {

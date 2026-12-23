@@ -14,6 +14,10 @@ All notable changes to Tachi are recorded here. The format follows
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.
 - Library filters: the series type buttons have the height and shape of the other filters.
 - Library: the category name field fills its dialog.
+- Extensions: the repositories help text named Tachiyomi instead of Tachi.
+- Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say
+  there are none while the repositories are still being read.
+- Browse, Recents and Downloads: rows flashed their swipe icon as the screen appeared.
 - Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
 - Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.

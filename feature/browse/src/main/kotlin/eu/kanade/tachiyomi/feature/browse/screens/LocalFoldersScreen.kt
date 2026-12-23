@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.browse.local.LocalFolderStatus
 import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.feature.browse.R
@@ -117,7 +117,7 @@ fun LocalFoldersContent(
     ) { padding ->
         when {
             state.isLoading -> {
-                LoadingState(modifier = Modifier.padding(padding).fillMaxSize())
+                DelayedLoadingState(modifier = Modifier.padding(padding).fillMaxSize())
             }
 
             state.folders.isEmpty() -> {

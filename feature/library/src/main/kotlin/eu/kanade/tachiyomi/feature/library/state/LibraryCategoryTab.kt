@@ -11,4 +11,8 @@ data class LibraryCategoryTab(
     val itemCount: Int = 0,
     val isCollapsed: Boolean = false,
     val parentName: String? = null,
-)
+) {
+    /** "Parent › Child", as a header names a subcategory. */
+    val displayName: String
+        get() = parentName?.let { parent -> "$parent › $name" } ?: name
+}

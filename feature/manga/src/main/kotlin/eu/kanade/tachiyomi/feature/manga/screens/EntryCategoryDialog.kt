@@ -30,6 +30,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryCategoryPick
 
 const val ENTRY_CATEGORY_DIALOG_TAG = "entry_category_dialog"
 
+private val DepthIndent = 20.dp
+
 /** J2K's category sheet when the default category setting asks where an added work goes. */
 @Composable
 internal fun EntryCategoryDialog(
@@ -63,6 +65,7 @@ internal fun EntryCategoryDialog(
                     Row(
                         modifier =
                             Modifier
+                                .padding(start = DepthIndent * (pick.depths[name] ?: 0))
                                 .fillMaxWidth()
                                 .heightIn(min = LocalTachiSpacing.current.rowHeight)
                                 .toggleable(

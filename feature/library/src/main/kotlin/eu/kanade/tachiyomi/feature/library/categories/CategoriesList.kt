@@ -78,9 +78,11 @@ private fun LazyItemScope.ReorderableCategoryItem(
 
     Surface(
         modifier =
-            placement.moveActions(labels = moveLabels, index = index, lastIndex = order.rows.lastIndex) { to ->
-                reordered(order.move(index = index, to = to))
-            },
+            placement.moveActions(
+                labels = moveLabels,
+                up = order.rows.siblingIndex(index = index, step = -1),
+                down = order.rows.siblingIndex(index = index, step = 1),
+            ) { to -> reordered(order.move(index = index, to = to)) },
         shadowElevation = if (isDragged) DragElevation else 0.dp,
     ) {
         CategoryListItem(
@@ -101,24 +103,28 @@ private fun LazyItemScope.ReorderableCategoryItem(
 private fun Modifier.dragged(reorder: CategoryReorderState): Modifier =
     zIndex(1f).graphicsLayer { translationY = reorder.offset }
 
-// Screen readers move a row one place at a time; the first and last rows offer only the way they can go.
+// Screen readers move a category past one sibling at a time; a row offers only the ways it can go.
 private fun Modifier.moveActions(
     labels: Pair<String, String>,
-    index: Int,
-    lastIndex: Int,
+    up: Int?,
+    down: Int?,
     onMove: (Int) -> Unit,
 ): Modifier =
     semantics {
         customActions =
             listOfNotNull(
-                CustomAccessibilityAction(labels.first) {
-                    onMove(index - 1)
-                    true
-                }.takeIf { index > 0 },
-                CustomAccessibilityAction(labels.second) {
-                    onMove(index + 1)
-                    true
-                }.takeIf { index < lastIndex },
+                up?.let { to ->
+                    CustomAccessibilityAction(labels.first) {
+                        onMove(to)
+                        true
+                    }
+                },
+                down?.let { to ->
+                    CustomAccessibilityAction(labels.second) {
+                        onMove(to)
+                        true
+                    }
+                },
             )
     }
 

@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.feature.library.state.nextPickState
 
 private val ListMaxHeight = 360.dp
 private val RowSpacing = 8.dp
+private val DepthIndent = 20.dp
 
 /** The selection bar's "Move to categories" button; [picks] is read when the dialog opens. */
 @Composable
@@ -158,6 +159,7 @@ private fun CategoryPickList(
                 CategoryPickRow(
                     name = pick.key.name,
                     state = states[pick.key] ?: pick.state,
+                    modifier = Modifier.padding(start = DepthIndent * pick.depth),
                     onClick = {
                         states[pick.key] =
                             nextPickState(current = states[pick.key] ?: pick.state, initial = pick.state)
@@ -195,10 +197,11 @@ private fun CategoryPickRow(
     name: String,
     state: ToggleableState,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
                 .triStateToggleable(state = state, role = Role.Checkbox, onClick = onClick),

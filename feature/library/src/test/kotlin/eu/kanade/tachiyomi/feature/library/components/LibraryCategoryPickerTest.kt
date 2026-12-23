@@ -75,6 +75,18 @@ class LibraryCategoryPickerTest {
         composeRule.onAllNodes(isDialog()).onFirst().captureRoboImage()
     }
 
+    @Test
+    fun categoryPickerTree() {
+        val items =
+            listOf("Reading" to 0, "Weekly" to 1, "Daily" to 2, "Later" to 0).map { (name, depth) ->
+                LibraryCategoryPick(CategoryKey(MediaKind.MANGA, name), ToggleableState.Off, depth = depth)
+            }
+
+        show(LibraryCategoryPicks(items = items, kinds = listOf(MediaKind.MANGA)))
+
+        composeRule.onAllNodes(isDialog()).onFirst().captureRoboImage()
+    }
+
     private fun show(
         picks: LibraryCategoryPicks,
         darkTheme: Boolean = false,

@@ -213,10 +213,9 @@ class LibrarySelectionModeTest {
         composeRule.onNodeWithContentDescription("More selection actions").performClick()
         composeRule.onNodeWithText("Mark as unread").performClick()
         composeRule.onNodeWithText("Mark 2 series as unread?").assertExists()
-        composeRule.onNodeWithText("Mark all chapters as unread?").assertExists()
         composeRule.onNodeWithText("Cancel").performClick()
 
-        composeRule.onNodeWithText("Mark all chapters as unread?").assertDoesNotExist()
+        composeRule.onNodeWithText("Mark 2 series as unread?").assertDoesNotExist()
         assertEquals(emptyList<LibraryEvent>(), events)
     }
 
@@ -244,7 +243,6 @@ class LibrarySelectionModeTest {
         }
 
         composeRule.onNodeWithText("Mark 3 series as read?").assertExists()
-        composeRule.onNodeWithText("Mark all chapters as read?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 

@@ -5,12 +5,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -88,6 +90,19 @@ class BrowseContentTest {
                 ),
             enabledLanguages = setOf("en"),
         )
+
+    @Test
+    fun `a row at rest draws nothing behind it until it is swiped`() {
+        show(loaded)
+
+        composeRule.onNodeWithTag(BROWSE_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag(browseSourceTag(bato.id)).performTouchInput {
+            down(center)
+            moveBy(Offset(x = -width / 3f, y = 0f))
+        }
+
+        composeRule.onAllNodesWithTag(BROWSE_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).onFirst().assertExists()
+    }
 
     @Test
     fun `sources are listed under their section headers`() {

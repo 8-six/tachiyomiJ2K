@@ -18,7 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,9 +48,9 @@ internal fun EntryScanlatorDialog(
     onSave: (ScanlatorEdit) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var mergeMode by remember { mutableStateOf(scanlators.mergeMode) }
-    var hidden by remember { mutableStateOf(scanlators.hidden) }
-    var priority by remember { mutableStateOf<List<String>?>(null) }
+    var mergeMode by rememberSaveable { mutableStateOf(scanlators.mergeMode) }
+    var hidden by rememberSaveable(stateSaver = NameSetSaver) { mutableStateOf(scanlators.hidden) }
+    var priority by rememberSaveable(stateSaver = NameOrderSaver) { mutableStateOf<List<String>?>(null) }
     val order = priority?.takeIf { it.isNotEmpty() } ?: scanlators.order
 
     TachiAlertDialog(

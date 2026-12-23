@@ -14,6 +14,7 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowAction
@@ -24,6 +25,8 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
+
+internal const val HISTORY_SWIPE_BACKGROUND_TAG = "history_swipe_background"
 
 @Suppress("LongParameterList") // The download states change on their own, so they are not part of the shared style.
 @Composable
@@ -43,16 +46,23 @@ internal fun SwipeableHistoryRow(
         enableDismissFromStartToEnd = false,
         onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) actions.onSwipe(item) },
         backgroundContent = {
-            Box(
-                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(end = 24.dp),
-                )
+            // Only a row off its place shows it: at rest it would show through while the row fades in.
+            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                Box(
+                    modifier =
+                        Modifier
+                            .testTag(HISTORY_SWIPE_BACKGROUND_TAG)
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.errorContainer),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(end = 24.dp),
+                    )
+                }
             }
         },
     ) {

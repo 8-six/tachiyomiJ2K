@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
@@ -23,6 +24,8 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.SourceListItem
 import eu.kanade.tachiyomi.feature.browse.components.SourceRowMenu
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
+
+internal const val BROWSE_SWIPE_BACKGROUND_TAG = "browse_swipe_background"
 
 private val SwipeIconPadding = 24.dp
 
@@ -47,16 +50,23 @@ internal fun SwipeableSourceItem(
         enableDismissFromStartToEnd = false,
         onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) actions.onHide(row.source) },
         backgroundContent = {
-            Box(
-                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_visibility_off_24dp),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(end = SwipeIconPadding),
-                )
+            // Only a row off its place shows it: at rest it would show through while the row fades in.
+            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                Box(
+                    modifier =
+                        Modifier
+                            .testTag(BROWSE_SWIPE_BACKGROUND_TAG)
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_visibility_off_24dp),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(end = SwipeIconPadding),
+                    )
+                }
             }
         },
     ) {

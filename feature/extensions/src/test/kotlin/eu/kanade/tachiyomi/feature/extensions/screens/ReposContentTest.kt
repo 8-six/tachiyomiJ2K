@@ -35,6 +35,13 @@ class ReposContentTest {
     private val events = mutableListOf<ReposEvent>()
 
     @Test
+    fun `the help under the stores names the app Tachi`() {
+        show(REPOS_STATE)
+
+        composeRule.onNodeWithText("Add more stores to Tachi.", substring = true).assertExists()
+    }
+
+    @Test
     fun `rows show the name, the URL and the last read`() {
         show(REPOS_STATE)
 

@@ -18,6 +18,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Reduce motion: the details top bar and the library search hint no longer animate.
 - Back on a tab with nowhere left to return to shows the system's back to home preview.
 - Extensions: an extension installed on the system can be uninstalled again; the button did nothing.
 - Edit details: "Fill in" and "Compare" leave when no service has details to offer.

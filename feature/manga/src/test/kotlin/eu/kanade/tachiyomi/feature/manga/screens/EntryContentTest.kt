@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -311,6 +312,32 @@ class EntryContentTest {
     }
 
     @Test
+    fun reducedMotionSwapsTheBarAtOnce() {
+        var state by mutableStateOf(loaded)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false, reduceMotion = true) {
+                EntryContent(state = state, actions = EntryActions())
+            }
+        }
+
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.runOnUiThread {
+            state = loaded.copy(selection = EntrySelection(paths = setOf("/3")))
+            // The clock is stopped, so nothing else publishes the write.
+            Snapshot.sendApplyNotifications()
+        }
+
+        // Two frames with the swap at once; the fade takes over twenty.
+        repeat(FRAMES_TO_SWAP) { composeRule.mainClock.advanceTimeByFrame() }
+
+        composeRule.onNodeWithContentDescription("Close selection").assertExists()
+        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+    }
+
+    @Test
     fun onePickedChapterOffersItsMenu() {
         val chapters = mutableListOf<EntryChapterEvent>()
         val picked = loaded.copy(selection = EntrySelection(paths = setOf("/3")))
@@ -438,6 +465,7 @@ class EntryContentTest {
 
     private companion object {
         const val SETTLE_MILLIS = 1_000L
+        const val FRAMES_TO_SWAP = 4
         const val SCROLLED_INDEX = 20
         const val READ_LABEL = "Continue: chapter 2"
     }

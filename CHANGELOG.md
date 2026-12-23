@@ -73,6 +73,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library: the filter drawer follows the back gesture to the step it would leave it on.
 - Settings, Global search: the source categories manager and the category the global search is
   limited to, as in J2K. Settings search finds both.
 - Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a

@@ -85,6 +85,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
 import kotlinx.coroutines.flow.first
+import kotlin.math.max
 
 const val LIBRARY_FILTER_DRAWER_TAG = "library_filter_drawer"
 
@@ -155,6 +156,7 @@ internal fun LibraryFilterDrawer(
     onStageChange: (LibraryDrawerStage) -> Unit,
     modifier: Modifier = Modifier,
     onHeightChange: (Int) -> Unit = {},
+    back: LibraryDrawerBackState = remember { LibraryDrawerBackState() },
     options: @Composable () -> Unit = {},
 ) {
     val isReduced = LocalReduceMotion.current
@@ -178,12 +180,15 @@ internal fun LibraryFilterDrawer(
 
     if (!isHidden) shown = stage
 
+    SideEffect { back.onStageShown(stage) }
+
     // Once the drawer is away, the options are disposed so they take no part in the list's updates.
     LaunchedEffect(isHidden) {
         if (isHidden) {
             snapshotFlow { hiddenState.value }.first { fraction -> fraction >= 1f }
             shown = LibraryDrawerStage.PEEK
             opening.intValue++
+            back.clear()
         }
     }
 
@@ -199,6 +204,7 @@ internal fun LibraryFilterDrawer(
             isOpen = !isHidden,
             onStageChange = onStageChange,
             onHeightChange = onHeightChange,
+            back = back,
         ) {
             DrawerContent(
                 stage = shown,
@@ -220,6 +226,7 @@ private fun DrawerSurface(
     isOpen: Boolean,
     onStageChange: (LibraryDrawerStage) -> Unit,
     onHeightChange: (Int) -> Unit,
+    back: LibraryDrawerBackState,
     content: @Composable () -> Unit,
 ) {
     var height by remember { mutableIntStateOf(0) }
@@ -236,14 +243,29 @@ private fun DrawerSurface(
             Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
         }
 
+    val measured =
+        Modifier.onSizeChanged { size ->
+            height = size.height
+            back.onMeasured(stage = stage, height = size.height)
+        }
+
+    // Down by the slide that hides the drawer or by the back gesture, whichever took it further.
+    val slide =
+        Modifier.graphicsLayer {
+            val hiddenTravel = size.height + ShadowRoom.toPx()
+            val dragged = back.offset(height = size.height.toInt(), hiddenTravel = hiddenTravel)
+
+            translationY = max(a = hiddenTravel * hiddenFraction(), b = dragged)
+        }
+
     Surface(
         modifier =
             Modifier
                 .padding(top = ShadowRoom)
                 .widthIn(max = LibrarySurfaceMaxWidth)
                 .fillMaxWidth()
-                .onSizeChanged { size -> height = size.height }
-                .graphicsLayer { translationY = (size.height + ShadowRoom.toPx()) * hiddenFraction() }
+                .then(measured)
+                .then(slide)
                 .then(presence)
                 .drawerSwipe(stage = stage, onStageChange = onStageChange)
                 .nestedScroll(flingSwipe),

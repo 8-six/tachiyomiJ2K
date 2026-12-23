@@ -85,7 +85,7 @@ class DeepLinksTest {
 
     @Test
     fun `a search that names an installed source runs in it, else in every source`() {
-        val link = DeepLinkIntent(INTENT_SEARCH, query = "one", sourceId = 3L, sourceName = "Kept")
+        val link = DeepLinkIntent(action = INTENT_SEARCH, query = "one", sourceId = 3L, sourceName = "Kept")
         val search = SearchHistoryEntry(id = 0, query = "one", sourceId = 3L, name = "Kept")
 
         assertEquals(
@@ -109,13 +109,12 @@ class DeepLinksTest {
 
     @Test
     fun `only shared text and system searches are offered to extensions`() {
-        assertEquals(
-            "https://a.b/1",
-            DeepLinkIntent("android.intent.action.SEND", " https://a.b/1 ").textForExtensions(),
-        )
-        assertEquals("one", DeepLinkIntent(GOOGLE_SEARCH_ACTION, "one").textForExtensions())
-        assertNull(DeepLinkIntent(INTENT_SEARCH, "one").textForExtensions())
-        assertNull(DeepLinkIntent("android.intent.action.SEND", " ").textForExtensions())
+        val send = "android.intent.action.SEND"
+
+        assertEquals("https://a.b/1", DeepLinkIntent(send, query = " https://a.b/1 ").textForExtensions())
+        assertEquals("one", DeepLinkIntent(GOOGLE_SEARCH_ACTION, query = "one").textForExtensions())
+        assertNull(DeepLinkIntent(INTENT_SEARCH, query = "one").textForExtensions())
+        assertNull(DeepLinkIntent(send, query = " ").textForExtensions())
     }
 
     @Test

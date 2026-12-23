@@ -121,7 +121,7 @@ class MainContentScreenshotTest {
                         onDestinationSelect = {},
                     ) {
                         // As a page of the display, which leaves the bar's room itself.
-                        Box(modifier = Modifier.bottomBarSpace()) {
+                        Box(modifier = Modifier.navigationSpace()) {
                             PlaceholderScaffold(
                                 titleRes = R.string.library,
                                 messageRes = R.string.recents_placeholder,

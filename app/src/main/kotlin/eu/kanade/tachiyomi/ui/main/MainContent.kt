@@ -3,9 +3,7 @@ package eu.kanade.tachiyomi.ui.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -17,17 +15,23 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarEnter
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarExit
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiSideRailEnter
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiSideRailExit
 import eu.kanade.tachiyomi.ui.main.components.BottomBarStyle
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
 import eu.kanade.tachiyomi.ui.main.components.MainSideRail
+import eu.kanade.tachiyomi.ui.main.components.SideRailCollapsedWidth
+import eu.kanade.tachiyomi.ui.main.components.SideRailExpandedWidth
 
 private val RailExpandMinWidth = 1200.dp
 
@@ -59,22 +63,18 @@ fun MainContent(
             )
         }
 
-        if (isSideNavigation && destination != null) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                MainSideRail(
-                    destination = destination,
-                    state = state,
-                    onEvent = onEvent,
-                    onDestinationSelect = onDestinationSelect,
-                    onRecentsSelect = onRecentsSelect,
-                    onLongPress = onTabLongPress,
-                    canExpand = isRailExpandable,
-                )
-                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    movableContent()
-                }
-            }
-        } else if (!isSideNavigation) {
+        if (isSideNavigation) {
+            MainRailScaffold(
+                state = state,
+                destination = destination,
+                onEvent = onEvent,
+                onDestinationSelect = onDestinationSelect,
+                onRecentsSelect = onRecentsSelect,
+                onTabLongPress = onTabLongPress,
+                isRailExpandable = isRailExpandable,
+                content = movableContent,
+            )
+        } else {
             MainBottomScaffold(
                 state = state,
                 destination = destination,
@@ -85,9 +85,51 @@ fun MainContent(
                 onTabLongPress = onTabLongPress,
                 content = movableContent,
             )
-        } else {
-            Box(modifier = Modifier.fillMaxSize()) {
-                movableContent()
+        }
+    }
+}
+
+// The rail lies over the pages, which leave its room themselves (`navigationSpace`), so no page is resized.
+@Suppress("LongParameterList") // The shell's state, events, rail callbacks and content.
+@Composable
+private fun MainRailScaffold(
+    state: MainUiState,
+    destination: MainDestination?,
+    onEvent: (MainEvent) -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsSelect: () -> Unit,
+    onTabLongPress: (MainDestination) -> Unit,
+    isRailExpandable: Boolean,
+    content: @Composable () -> Unit,
+) {
+    // The rail keeps the last tab lit while it slides out over a screen that has none.
+    val lastDestination = remember { mutableStateOf(destination) }
+
+    if (destination != null) lastDestination.value = destination
+
+    val isReduced = LocalReduceMotion.current
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val width = if (state.isSideNavExpanded && isRailExpandable) SideRailExpandedWidth else SideRailCollapsedWidth
+    val space = NavigationSpace(isPageWithNavigation = destination != null, start = width)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalNavigationSpace provides space) { content() }
+
+        AnimatedVisibility(
+            visible = destination != null,
+            enter = tachiSideRailEnter(isReduced = isReduced, isRightToLeft = isRightToLeft),
+            exit = tachiSideRailExit(isReduced = isReduced, isRightToLeft = isRightToLeft),
+        ) {
+            lastDestination.value?.let { shownDestination ->
+                MainSideRail(
+                    destination = shownDestination,
+                    state = state,
+                    onEvent = onEvent,
+                    onDestinationSelect = onDestinationSelect,
+                    onRecentsSelect = onRecentsSelect,
+                    onLongPress = onTabLongPress,
+                    canExpand = isRailExpandable,
+                )
             }
         }
     }
@@ -151,7 +193,7 @@ private fun MainBottomScaffold(
     ) { padding ->
         if (bottomBarDestination != null) barHeight.value = padding.calculateBottomPadding()
 
-        // Each page leaves the room itself (`bottomBarSpace`), so the bar coming or going resizes none of them.
+        // Each page leaves the room itself (`navigationSpace`), so the bar coming or going resizes none of them.
         Box(
             modifier =
                 Modifier
@@ -164,9 +206,10 @@ private fun MainBottomScaffold(
                         },
                     ),
         ) {
-            val space = BottomBarSpace(isPageWithBar = bottomBarDestination != null, height = barHeight.value)
+            val space =
+                NavigationSpace(isPageWithNavigation = bottomBarDestination != null, bottom = barHeight.value)
 
-            CompositionLocalProvider(LocalBottomBarSpace provides space) { content() }
+            CompositionLocalProvider(LocalNavigationSpace provides space) { content() }
         }
     }
 }

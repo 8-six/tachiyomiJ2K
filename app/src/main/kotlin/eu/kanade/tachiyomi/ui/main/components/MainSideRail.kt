@@ -58,8 +58,8 @@ const val SIDE_NAV_TAG = "side_nav"
 const val SIDE_RAIL_RECENTS_HEADER_TAG = "side_nav_recents_header"
 const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
 
-private val SideRailCollapsedWidth = 96.dp
-private val SideRailExpandedWidth = 280.dp
+internal val SideRailCollapsedWidth = 96.dp
+internal val SideRailExpandedWidth = 280.dp
 private val RailIndicatorWidth = 64.dp
 private val RailIndicatorHeight = 32.dp
 private val RailIconSize = 24.dp

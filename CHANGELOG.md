@@ -1041,7 +1041,8 @@ All notable changes to Tachi are recorded here. The format follows
 ### Fixed
 
 - Library: picking more series redraws only the covers that changed.
-- Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar moves.
+- Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
+  side rail moves.
 - Novel reader: scrolling no longer redraws the whole reader at every line.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.

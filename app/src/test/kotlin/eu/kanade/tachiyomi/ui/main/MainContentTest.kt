@@ -242,10 +242,10 @@ class MainContentTest {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 MainContent(state = MainUiState(), destination = destination, onEvent = {}, onDestinationSelect = {}) {
-                    Box(modifier = Modifier.fillMaxSize().bottomBarSpace().testTag(TAB_PAGE_TAG))
+                    Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(TAB_PAGE_TAG))
 
                     if (destination == null) {
-                        Box(modifier = Modifier.fillMaxSize().bottomBarSpace().testTag(FULL_PAGE_TAG))
+                        Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(FULL_PAGE_TAG))
                     }
                 }
             }
@@ -258,6 +258,33 @@ class MainContentTest {
 
         assertEquals(tabHeight, heightOf(TAB_PAGE_TAG))
         assertTrue(heightOf(FULL_PAGE_TAG) > tabHeight)
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h600dp-mdpi")
+    fun `the side rail leaving or returning resizes no page`() {
+        var destination by mutableStateOf<MainDestination?>(MainDestination.LIBRARY)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(state = MainUiState(), destination = destination, onEvent = {}, onDestinationSelect = {}) {
+                    Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(TAB_PAGE_TAG))
+
+                    if (destination == null) {
+                        Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(FULL_PAGE_TAG))
+                    }
+                }
+            }
+        }
+
+        val tabWidth = widthOf(TAB_PAGE_TAG)
+
+        destination = null
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertDoesNotExist()
+        assertEquals(tabWidth, widthOf(TAB_PAGE_TAG))
+        assertTrue(widthOf(FULL_PAGE_TAG) > tabWidth)
     }
 
     @Test
@@ -280,6 +307,13 @@ class MainContentTest {
             .fetchSemanticsNode()
             .size
             .height
+
+    private fun widthOf(tag: String): Int =
+        composeRule
+            .onNodeWithTag(tag)
+            .fetchSemanticsNode()
+            .size
+            .width
 
     private fun assertTextFits(label: String) {
         val layouts = mutableListOf<TextLayoutResult>()
@@ -348,7 +382,7 @@ class MainContentTest {
 
     @Composable
     private fun ScrollableList() {
-        LazyColumn(modifier = Modifier.fillMaxSize().bottomBarSpace().testTag(LIST_TAG)) {
+        LazyColumn(modifier = Modifier.fillMaxSize().navigationSpace().testTag(LIST_TAG)) {
             items((0 until 100).toList()) { index ->
                 Text(text = "Item $index", modifier = Modifier.testTag("item_$index"))
             }

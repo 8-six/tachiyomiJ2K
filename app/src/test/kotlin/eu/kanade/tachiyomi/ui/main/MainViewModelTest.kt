@@ -331,6 +331,17 @@ class MainViewModelTest {
         }
 
     @Test
+    fun `follows incognito mode`() =
+        runTest(dispatcher) {
+            val viewModel = createViewModel()
+
+            preferences.incognitoMode().set(true)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isIncognito)
+        }
+
+    @Test
     fun `follows the marks of the navigation items`() =
         runTest(dispatcher) {
             val viewModel = createViewModel()

@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Incognito mode shows J2K's glasses on the search card of the tabs again, and asks the keyboard not
+  to learn what is typed.
 - The navigation shows J2K's marks again: the number of extension updates on Browse and a dot on
   Recents while downloads wait in the queue.
 - Novel reader: a tap on the title opens the work's details, as in J2K.

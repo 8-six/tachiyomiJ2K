@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 /**
  * J2K's `autoAddTrack`: a work added to the library from a source that a logged-in enhanced tracker knows (Komga,
  * Kavita, Suwayomi) is tracked without being asked, and its read chapters are synced both ways. It watches the
- * library, so every way of adding reaches it. The works already there when it starts are left as they are.
+ * library, so every way of adding reaches it. The works already there when it starts are left as they are, and so
+ * are the many a restore or an import brings at once: J2K does not track those.
  */
 @Inject
 class EnhancedAutoTracker(
@@ -42,7 +43,8 @@ class EnhancedAutoTracker(
                     val added = known?.let { before -> keys - before }.orEmpty()
 
                     known = keys
-                    added.forEach { key -> launch { track(key) } }
+
+                    if (added.size <= MAX_ADDED_AT_ONCE) added.forEach { key -> launch { track(key) } }
                 }
         }
     }
@@ -82,5 +84,6 @@ class EnhancedAutoTracker(
 
     private companion object {
         const val TAG = "AutoTrack"
+        const val MAX_ADDED_AT_ONCE = 5
     }
 }

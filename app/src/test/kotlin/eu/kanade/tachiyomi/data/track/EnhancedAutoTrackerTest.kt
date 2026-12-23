@@ -78,9 +78,20 @@ class EnhancedAutoTrackerTest {
             assertEquals(listOf(WorkKey(SOURCE_ID, "/added")), synced)
         }
 
-    private suspend fun add(path: String) {
+    @Test
+    fun `the works of a restore are left as they were`() =
+        runTest(dispatcher) {
+            tracker.loginNoop()
+            autoTracker(backgroundScope).start()
+
+            add(*Array(20) { index -> "/restored-$index" })
+
+            assertEquals(emptyList<String>(), tracker.matched)
+        }
+
+    private suspend fun add(vararg paths: String) {
         library.restoreMissing(
-            listOf(
+            paths.map { path ->
                 WorkChapters(
                     work =
                         Work(
@@ -90,8 +101,8 @@ class EnhancedAutoTrackerTest {
                             isFavorite = true,
                         ),
                     chapters = emptyList(),
-                ),
-            ),
+                )
+            },
         )
     }
 

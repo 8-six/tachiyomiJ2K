@@ -498,7 +498,8 @@ class EntryContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
-    private fun firstFetch() = loaded.copy(isRefreshing = true, chapters = emptyList(), readingTarget = null)
+    private fun firstFetch() =
+        loaded.copy(isRefreshing = true, isRefreshQuiet = true, chapters = emptyList(), readingTarget = null)
 
     @Test
     fun aFetchThatEndedWithoutChaptersSaysSoAndSearches() {

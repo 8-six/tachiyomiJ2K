@@ -149,7 +149,7 @@ class EntryUiStateTest {
         val pick = EntryCategoryPick(names = listOf("Reading"))
         val link = EntryLink(url = "https://example.org", isShare = true)
 
-        val refreshing = base.reduce(EntryEvent.RefreshStarted)
+        val refreshing = base.reduce(EntryEvent.RefreshStarted())
 
         assertTrue(refreshing.isRefreshing)
 

@@ -1171,6 +1171,79 @@ class LibraryViewModelLibraryTest {
         }
 
     @Test
+    fun `the default category keeps its own sort across a restart`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+                viewModel.onEvent(
+                    LibraryEvent.CategorySortChanged(
+                        categoryId = 0L,
+                        sorting =
+                            viewModel.state.value.sorting
+                                .copy(sort = LibrarySort.TITLE, isAscending = false),
+                    ),
+                )
+                advanceUntilIdle()
+
+                assertEquals(listOf("Beta", "Alpha"), viewModel.state.value.titles())
+                // The library sort is left alone.
+                assertTrue(viewModel.state.value.sorting.isAscending)
+
+                val restarted = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(listOf("Beta", "Alpha"), restarted.state.value.titles())
+                assertFalse(
+                    restarted.state.value.sections
+                        .single()
+                        .sorting
+                        .isAscending,
+                )
+            }
+        }
+
+    @Test
+    fun `a drag in the default category is kept across a restart`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                val a = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val b = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+                val dragged =
+                    viewModel.state.value.sections
+                        .single()
+                        .entries
+                        .map { item -> item.key }
+                        .reversed()
+
+                viewModel.onEvent(LibraryEvent.CategoryRearranged(categoryId = 0L, keys = dragged))
+                advanceUntilIdle()
+
+                assertEquals("$b/$a", fixture.store.raw()["default_manga_order"])
+
+                val restarted = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(listOf("Beta", "Alpha"), restarted.state.value.titles())
+                assertEquals(
+                    LibrarySort.DRAG_AND_DROP,
+                    restarted.state.value.sections
+                        .single()
+                        .sorting
+                        .sort,
+                )
+            }
+        }
+
+    @Test
     fun `default category order zero selects the matching category when present`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->

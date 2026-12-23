@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibrarySort
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
@@ -543,7 +545,15 @@ class LibraryViewModel(
 
     private suspend fun saveCategorySort(event: LibraryEvent.CategorySortChanged) {
         val state = _state.value
-        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId } ?: return
+
+        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId }
+
+        if (tab == null) {
+            if (event.categoryId == UNCATEGORIZED_CATEGORY_ID) saveDefaultCategorySort(event.sorting)
+
+            return
+        }
+
         val key = CategoryKey(kind = state.selectedKind, name = tab.name)
         val sortValue = event.sorting.sort.categoryValue(event.sorting.isAscending)
 
@@ -558,7 +568,28 @@ class LibraryViewModel(
         }
     }
 
+    // As J2K does, drag and drop keeps the order on screen.
+    private fun saveDefaultCategorySort(sorting: LibrarySorting) {
+        val state = _state.value
+        val stored =
+            if (sorting.sort == LibrarySort.DRAG_AND_DROP) {
+                val shown = state.sections.firstOrNull { section -> section.sortTarget() == UNCATEGORIZED_CATEGORY_ID }
+
+                state.storedDefaultOrder(shown?.entries.orEmpty().map { entry -> entry.key })
+            } else {
+                sorting.sort.categoryValue(sorting.isAscending).toString()
+            }
+
+        adapter.setDefaultCategoryOrder(stored)
+    }
+
     private suspend fun rearrangeCategory(event: LibraryEvent.CategoryRearranged) {
+        if (event.categoryId == UNCATEGORIZED_CATEGORY_ID) {
+            adapter.setDefaultCategoryOrder(_state.value.storedDefaultOrder(event.keys))
+
+            return
+        }
+
         val key = categoryKey(event.categoryId) ?: return
 
         try {
@@ -571,23 +602,41 @@ class LibraryViewModel(
         }
     }
 
-    // J2K keeps the dragged order only in a category that is already in manual order.
+    // J2K keeps the dragged order only in a category that is already in manual order. The default category is no
+    // category row: a move to or from it only adds or removes the other one.
     private suspend fun moveToCategory(event: LibraryEvent.EntryMovedToCategory) {
-        val from = categoryKey(event.fromCategoryId) ?: return
-        val to = categoryKey(event.toCategoryId) ?: return
+        val from = categoryKey(event.fromCategoryId)
+        val to = categoryKey(event.toCategoryId)
+        val isFromMissing = from == null && event.fromCategoryId != UNCATEGORIZED_CATEGORY_ID
+        val isToMissing = to == null && event.toCategoryId != UNCATEGORIZED_CATEGORY_ID
+
+        if (isFromMissing || isToMissing) return
 
         try {
             if (editing.moveWork(key = event.key, from = from, to = to)) {
-                if (categories.getCategory(to)?.mangaSort == null) {
-                    categories.rearrangeCategory(key = to, orderedWorkKeys = event.keys)
-                }
-
+                keepMovedOrder(to = to, keys = event.keys)
                 refreshEntries()
             }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
             logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
+    }
+
+    private suspend fun keepMovedOrder(
+        to: CategoryKey?,
+        keys: List<WorkKey>,
+    ) {
+        if (to == null) {
+            val isManual =
+                _state.value.defaultCategoryOrder
+                    .firstOrNull()
+                    ?.isLetter() != true
+
+            if (isManual) adapter.setDefaultCategoryOrder(_state.value.storedDefaultOrder(keys))
+        } else if (categories.getCategory(to)?.mangaSort == null) {
+            categories.rearrangeCategory(key = to, orderedWorkKeys = keys)
         }
     }
 

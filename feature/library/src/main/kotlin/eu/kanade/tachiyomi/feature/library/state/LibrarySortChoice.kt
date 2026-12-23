@@ -5,27 +5,26 @@ import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 
-/** The sort target of the library sort, which dynamic groups and the default category follow. */
+/** The sort target of the library sort, which dynamic groups follow. */
 const val LIBRARY_SORT_TARGET = -1L
 
 private val InvertedSorts =
     setOf(LibrarySort.LAST_READ, LibrarySort.DATE_ADDED, LibrarySort.LATEST_CHAPTER, LibrarySort.DATE_FETCHED)
 
-/** The sort a header changes: its own category's, or [LIBRARY_SORT_TARGET] for the library sort. */
-fun LibrarySection.sortTarget(): Long {
-    val category = (key as? LibraryGroupKey.Category)?.category
+/** The sort a header changes: its own category's, the default one's too, or [LIBRARY_SORT_TARGET]. */
+fun LibrarySection.sortTarget(): Long = categoryId() ?: LIBRARY_SORT_TARGET
 
-    return if (category != null && category.id != UNCATEGORIZED_CATEGORY_ID) category.id else LIBRARY_SORT_TARGET
+private fun LibrarySection.categoryId(): Long? {
+    val category = key as? LibraryGroupKey.Category ?: return null
+
+    return category.category?.id ?: UNCATEGORIZED_CATEGORY_ID
 }
 
 /** The sort the header sheet of [target] shows. */
 fun LibraryUiState.sortingFor(target: Long): LibrarySorting {
     if (target == LIBRARY_SORT_TARGET) return sorting
 
-    val section =
-        sections.firstOrNull { candidate ->
-            (candidate.key as? LibraryGroupKey.Category)?.category?.id == target
-        }
+    val section = sections.firstOrNull { candidate -> candidate.categoryId() == target }
 
     return section?.sorting ?: sorting
 }

@@ -17,8 +17,9 @@ import kotlinx.coroutines.launch
 import java.util.logging.Level
 import java.util.logging.Logger
 
+// The preferences and each app service a settings page reads or runs, and the work each one does.
 @Inject
-@Suppress("LongParameterList") // The preferences and each app service a settings page reads or runs.
+@Suppress("LongParameterList", "TooManyFunctions")
 class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
@@ -77,6 +78,7 @@ class SettingsViewModel(
             matchMigrationSources(isPinned = applied == SettingsEvent.MatchPinnedSourcesRequested)
         } else {
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
+            if (applied == SettingsEvent.SearchOpened) loadSearchedValues()
             change(applied)
         }
     }
@@ -121,6 +123,13 @@ class SettingsViewModel(
             }
 
         change(SettingsEvent.MigrationSourcesMatched(sources = sources, previous = previous))
+    }
+
+    // Search shows the values that the other pages load as they open. The size of the downloads is left out: it walks
+    // the whole folder, and the row has a summary without it.
+    private fun loadSearchedValues() {
+        loadCategories()
+        novelFontActions.run(SettingsEvent.NovelFontsRequested)
     }
 
     private fun loadCategories() {

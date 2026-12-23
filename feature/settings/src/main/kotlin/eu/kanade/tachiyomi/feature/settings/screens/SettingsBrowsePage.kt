@@ -16,21 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.titleRes
-import eu.kanade.tachiyomi.feature.settings.state.AUTO_UPDATE_EXTENSIONS_WIFI
-import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PACKAGE_INSTALLER
-import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PRIVATE
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_SHIZUKU
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
@@ -46,9 +41,6 @@ const val SETTINGS_REVOKE_TRUST_DIALOG_TAG = "settings_revoke_trust_dialog"
 
 /** J2K's Shizuku download page, which the dialog opens when Shizuku is missing. */
 const val SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download"
-
-private val INSTALLER_VALUES =
-    listOf(EXTENSION_INSTALLER_PACKAGE_INSTALLER, EXTENSION_INSTALLER_SHIZUKU, EXTENSION_INSTALLER_PRIVATE)
 
 /** The Sources tab of Settings > Sources and downloads. */
 @Composable
@@ -97,27 +89,14 @@ private fun ExtensionsSection(
         item = SettingsBrowseItems.extensionRepos,
         onClick = { onEvent(SettingsEvent.ExtensionReposRequested) },
         marks = marks,
-        summary =
-            state.extensionStoreCount
-                .takeIf { count -> count > 0 }
-                ?.let { count -> pluralStringResource(R.plurals.extension_store_count, count, count) },
+        summary = state.extensionStoresSummary(LocalResources.current),
     )
 
     // J2K offers automatic updates only while it checks for them and the installer can update without a prompt.
     if (state.browse.isOn(SettingsBrowseToggle.CHECK_EXTENSION_UPDATES) && state.isAutoUpdateAvailable) {
         SettingsChoiceRow(
             item = SettingsBrowseItems.autoUpdateExtensions,
-            choice =
-                SettingsChoice(
-                    options =
-                        listOf(
-                            stringResource(R.string.over_any_network),
-                            stringResource(R.string.over_wifi_only),
-                            stringResource(R.string.dont_auto_update),
-                        ),
-                    selectedIndex = state.browse.autoUpdateExtensions.coerceIn(minimumValue = 0, maximumValue = 2),
-                    defaultIndex = AUTO_UPDATE_EXTENSIONS_WIFI,
-                ),
+            choice = state.autoUpdateExtensionsChoice(LocalResources.current),
             onSelect = { index -> onEvent(SettingsEvent.AutoUpdateExtensionsChanged(index)) },
             marks = marks,
         )
@@ -151,12 +130,7 @@ private fun SearchSection(
     // J2K's two-button row over a switch: pinned sources only, or every enabled source.
     SettingsChoiceRow(
         item = SettingsBrowseItems.onlySearchPinned,
-        choice =
-            SettingsChoice(
-                options = listOf(stringResource(R.string.all_enabled), stringResource(R.string.pinned_only)),
-                selectedIndex = if (state.browse.isOn(SettingsBrowseToggle.ONLY_SEARCH_PINNED)) 1 else 0,
-                defaultIndex = 0,
-            ),
+        choice = state.sourcesToSearchChoice(LocalResources.current),
         onSelect = { index ->
             onEvent(SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.ONLY_SEARCH_PINNED, index == 1))
         },
@@ -265,22 +239,9 @@ private fun InstallerRow(
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    val options =
-        listOf(
-            stringResource(R.string.ext_installer_default),
-            stringResource(R.string.ext_installer_shizuku),
-            stringResource(R.string.ext_installer_private),
-        )
-    val selectedIndex = INSTALLER_VALUES.indexOf(state.extensionInstaller).takeIf { it >= 0 } ?: 0
-
     SettingsChoiceRow(
         item = SettingsItems.extensionInstaller,
-        choice =
-            SettingsChoice(
-                options = options,
-                selectedIndex = selectedIndex,
-                defaultIndex = INSTALLER_VALUES.indexOf(SettingsUiState().extensionInstaller).coerceAtLeast(0),
-            ),
+        choice = state.installerChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.ExtensionInstallerChanged(INSTALLER_VALUES[index])) },
         marks = marks,
     )

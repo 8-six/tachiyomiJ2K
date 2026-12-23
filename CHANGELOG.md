@@ -50,6 +50,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Settings search looks through what each row shows now, such as a folder, a category or a font, and
+  through the Tracking and Tracker details rows, with each tracker and whether it is logged in.
 - Novel reader: any background and text color as a hex code, from the reader sheet and from
   Settings, with a sample of the page and a warning when the text would be hard to read.
 - Reading settings, Novel: import a font, see the imported ones and delete one, as the reader sheet

@@ -897,16 +897,16 @@ Baseline notes:
 
 The tables follow the J2K pages. Tachi groups the same rows in other sections (D-270).
 
-| Item                                                                                                                                    | J2K evidence (file:line)                                             | Tachi evidence (file)                                     | Status  | Missing part                                 |
-| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- | ------- | -------------------------------------------- |
-| Main section rows (General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup, Security, Advanced, About) with summaries | `SettingsMainController.kt:36-110`                                   | `SettingsMainContent.kt`, `SettingsSectionEntry.kt`       | DONE    | —                                            |
-| Settings main Help toolbar action                                                                                                       | `SettingsMainController.kt:123-128`                                  | `SettingsMainContent.kt:103-116` (search/back only)       | MISSING | URL_HELP action                              |
-| Settings search entry, query, clear button, no-results state                                                                            | `search/SettingsSearchController.kt:138-234`                         | `SettingsMainContent.kt:119-158`, `SettingsSearch.kt`     | DONE    | —                                            |
-| Search result breadcrumbs, open section and highlight/flash target row                                                                  | `search/SettingsSearchHelper.kt:84-120`                              | `SettingsSearch.kt:44-60`, `SettingsMainContent.kt:84-90` | DONE    | —                                            |
-| Search covers runtime preference labels/summaries                                                                                       | `search/SettingsSearchHelper.kt:52-66,107-120` (builds live screens) | `SettingsSearch.kt:15-42` (static index)                  | PARTIAL | static titles/summaries only, no live values |
-| Search covers Tracking and Tracker details rows                                                                                         | `search/SettingsSearchHelper.kt:44-45`                               | `SettingsSearch.kt:15-42`, `SettingsItems.kt:289-336`     | MISSING | tracking rows not in index                   |
-| Labeled settings search field                                                                                                           | `SettingsMainController.kt:114-121`                                  | `SettingsMainContent.kt:133-140`                          | PARTIAL | placeholder only, no label (tech-debt #20)   |
-| Rows grouped into cards on all settings screens                                                                                         | `SettingsController.kt:120-127`                                      | `SettingsMainContent.kt`, `screens/Settings*Content.kt`   | MISSING | grouped cards deferred (tech-debt #20/#24)   |
+| Item                                                                                                                                    | J2K evidence (file:line)                                             | Tachi evidence (file)                                     | Status  | Missing part                               |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- | ------- | ------------------------------------------ |
+| Main section rows (General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup, Security, Advanced, About) with summaries | `SettingsMainController.kt:36-110`                                   | `SettingsMainContent.kt`, `SettingsSectionEntry.kt`       | DONE    | —                                          |
+| Settings main Help toolbar action                                                                                                       | `SettingsMainController.kt:123-128`                                  | `SettingsMainContent.kt:103-116` (search/back only)       | MISSING | URL_HELP action                            |
+| Settings search entry, query, clear button, no-results state                                                                            | `search/SettingsSearchController.kt:138-234`                         | `SettingsMainContent.kt:119-158`, `SettingsSearch.kt`     | DONE    | —                                          |
+| Search result breadcrumbs, open section and highlight/flash target row                                                                  | `search/SettingsSearchHelper.kt:84-120`                              | `SettingsSearch.kt:44-60`, `SettingsMainContent.kt:84-90` | DONE    | —                                          |
+| Search covers runtime preference labels/summaries                                                                                       | `search/SettingsSearchHelper.kt:52-66,107-120` (builds live screens) | `SettingsLiveValues.kt`, `SettingsSearch.kt`              | DONE    | D-322                                      |
+| Search covers Tracking and Tracker details rows                                                                                         | `search/SettingsSearchHelper.kt:44-45`                               | `TrackingSearchEntries.kt` (app)                          | DONE    | D-322                                      |
+| Labeled settings search field                                                                                                           | `SettingsMainController.kt:114-121`                                  | `SettingsMainContent.kt:133-140`                          | PARTIAL | placeholder only, no label (tech-debt #20) |
+| Rows grouped into cards on all settings screens                                                                                         | `SettingsController.kt:120-127`                                      | `SettingsMainContent.kt`, `screens/Settings*Content.kt`   | MISSING | grouped cards deferred (tech-debt #20/#24) |
 
 ### General
 
@@ -1291,10 +1291,8 @@ The tables follow the J2K pages. Tachi groups the same rows in other sections (D
    updates, library update and periodic backup; Tachi restores data only. Effort M. Needs
    cross-module contract between backup runner and extension/library/backup job schedulers; no DB
    schema change.
-2. **Settings search misses Tracking/Tracker details rows and live values; search field unlabeled**
-   — Users cannot find tracker rows from settings search; runtime labels (backup path, data values)
-   are not indexed. Effort S-M. Needs feature/tracking to expose searchable rows and a shared
-   search-item contract; no DB schema change.
+2. **Settings search: Tracking/Tracker details rows and live values** — Done (D-322). A tracking hit
+   opens its page without scrolling to the row.
 3. **No grouped cards on any settings screen (13 screens)** — J2K groups every settings screen in
    cards; Tachi shows flat category headers. Effort L. Needs shared design-system grouped-card
    component contract and golden updates (tech-debt #24); no DB schema change.

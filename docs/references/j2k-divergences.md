@@ -102,6 +102,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-321 | feature:settings     | Imported novel fonts are listed and deleted in Settings too                                  | feature     |
 | D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
 | D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
+| D-322 | feature:settings     | Settings search leaves out the webhook address and the download size                         | security    |
 
 ## core:extension
 
@@ -3358,3 +3359,15 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `LocalWorkFilesTest`, `WorkCustomEditingTest`. Not run on a device.
 - **Risk**: a details file changed by hand after an edit in the app does not show until the edited
   field is reset.
+
+### D-322 Settings search leaves out the webhook address and the download size
+
+- **J2K**: `SettingsSearchHelper` indexes the summary of every row, the webhook address and the
+  storage usage included. A hit on a tracking row scrolls to it and flashes it.
+- **Tachi**: every value is indexed except the webhook address and, until the storage page sized it,
+  the size of the downloads. A hit on a tracking row opens its page without scrolling to the row.
+- **Why**: the address can hold a token, and sizing the downloads walks the whole folder. The
+  tracking pages take no row to highlight yet.
+- **Evidence**: `SettingsLiveValuesTest`, `TrackingSearchEntriesTest`, `AppAboutPageTest`. Not run
+  on a device.
+- **Risk**: on a small screen the row of a tracking hit can be below the fold.

@@ -22,10 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.toHex
@@ -44,7 +44,6 @@ import eu.kanade.tachiyomi.feature.settings.state.color
 
 private val ColorDot = 24.dp
 private val ColorDotBorder = 1.dp
-private const val OPAQUE = 0xFF shl 24
 
 /** J2K's background and text color rows of the custom theme, which the reader sheet edits too. */
 @Composable
@@ -55,7 +54,7 @@ internal fun SettingsNovelColorRows(
 ) {
     val background = novel.color(SettingsNovelColor.BACKGROUND)
     val text = novel.color(SettingsNovelColor.TEXT)
-    val paper = customPaper(background = background, text = text)
+    val paper = novel.customPaper()
 
     NovelColorRow(
         color = SettingsNovelColor.BACKGROUND,
@@ -81,7 +80,7 @@ internal fun SettingsNovelColorRows(
     NovelColorRow(
         color = SettingsNovelColor.TEXT,
         shown = paper.text,
-        value = if (text == 0) stringResource(R.string.automatic) else paper.text.toHex(),
+        value = novel.customTextLabel(LocalResources.current),
         marks = marks,
         isLowContrast = !paper.isReadable,
     ) { onDismiss ->
@@ -154,13 +153,3 @@ private fun NovelColorRow(
 @ReadOnlyComposable
 private fun defaultLabel(color: SettingsNovelColor): String =
     if (color.default == 0) stringResource(R.string.automatic) else Color(color.default).toHex()
-
-// The page the novel reader draws for these stored values.
-private fun customPaper(
-    background: Int,
-    text: Int,
-): NovelPaper {
-    val page = Color(background or OPAQUE)
-
-    return NovelPaper(background = page, text = if (text == 0) NovelPapers.textFor(page) else Color(text))
-}

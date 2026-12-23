@@ -283,9 +283,9 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 ## Rastreamento, backup e configurações
 
 - [x] **Settings main Help toolbar action** (falta): URL_HELP action
-- [ ] **Search covers runtime preference labels/summaries** (parcial): static titles/summaries only,
+- [x] **Search covers runtime preference labels/summaries** (parcial): static titles/summaries only,
       no live values
-- [ ] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
+- [x] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
 - [x] **Labeled settings search field** (done: search pill)
 - [x] **Rows grouped into cards on all settings screens** (done: D-251)
 - [ ] **App shortcuts: series opens new chapters** (parcial): next-chapter shortcut not wired

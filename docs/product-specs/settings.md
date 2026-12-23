@@ -22,10 +22,10 @@ As seções são as do owner, agrupadas pelo que o usuário procura junto, e nã
 
 - **Shell:** tela principal com as seções em quatro cartões (Aparência, Biblioteca, Leitura; Fontes
   e downloads, Rastreamento; Backup e armazenamento, Segurança; Avançado, Sobre) e ícones opcionais
-  (`ui_settings_icons`), busca indexando título/resumo de todas as linhas, indicação de preferência
-  alterada (`*`) e botão de restaurar padrão como no J2K. Um resultado da busca abre a seção, a aba
-  ou a parte recolhida que tem a linha, rola até ela e a destaca. Preferências são lidas/gravadas
-  via `:core:preferences`, nunca direto no composable.
+  (`ui_settings_icons`), busca indexando título, resumo e valor atual de todas as linhas, com as de
+  Rastreamento (D-322), indicação de preferência alterada (`*`) e botão de restaurar padrão como no
+  J2K. Um resultado da busca abre a seção, a aba ou a parte recolhida que tem a linha, rola até ela
+  e a destaca. Preferências são lidas/gravadas via `:core:preferences`, nunca direto no composable.
 - **Linhas:** 48 dp com título e 56 dp com resumo de uma linha, como as do J2K; área de toque de
   pelo menos 48 dp.
 - **Aparência:** nesta ordem:

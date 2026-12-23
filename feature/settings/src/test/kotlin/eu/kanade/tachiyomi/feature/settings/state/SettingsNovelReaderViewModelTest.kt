@@ -149,6 +149,23 @@ class SettingsNovelReaderViewModelTest {
     }
 
     @Test
+    fun `opening the search loads what the other pages load`() {
+        val book = SettingsNovelFont(name = "Book.ttf", label = "Book")
+        val viewModel =
+            SettingsViewModel(preferences, ShizukuInstallCheck { true }, novelFonts = FakeNovelFonts(book)) {
+                listOf(SettingsLibraryCategory(id = 1, name = "Reading"))
+            }
+
+        viewModel.onEvent(SettingsEvent.SearchOpened)
+
+        val state = viewModel.state.value
+
+        assertTrue(state.isSearchOpen)
+        assertEquals(listOf(book), state.novel.importedFonts)
+        assertEquals(listOf("Reading"), state.library.categories.map { it.name })
+    }
+
+    @Test
     fun `a refused file keeps the font and says why`() {
         val viewModel = viewModel(FakeNovelFonts())
 

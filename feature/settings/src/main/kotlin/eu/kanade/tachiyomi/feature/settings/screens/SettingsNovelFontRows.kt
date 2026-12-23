@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,11 +38,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.launchPicker
-import eu.kanade.tachiyomi.feature.settings.state.NOVEL_FONT_NAMES
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFont
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFontStatus
@@ -49,15 +48,6 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelState
 
 const val SETTINGS_FONT_STATUS_TAG = "settings_font_status"
-
-// In the order of NOVEL_FONT_NAMES.
-private val BUNDLED_FONTS =
-    listOf(
-        R.string.novel_font_system,
-        R.string.novel_font_serif,
-        R.string.novel_font_monospace,
-        R.string.novel_font_nunito,
-    )
 
 // Many document providers report no font type; the import checks the file itself, as J2K does.
 private const val ANY_FILE = "*/*"
@@ -76,20 +66,10 @@ internal fun SettingsNovelFontRows(
         onPauseOrDispose {}
     }
 
-    val values = NOVEL_FONT_NAMES + novel.importedFonts.map { font -> font.preferenceValue }
-
     SettingsChoiceRow(
         item = SettingsNovelItems.font,
-        choice =
-            SettingsChoice(
-                options =
-                    BUNDLED_FONTS.map { label -> stringResource(label) } +
-                        novel.importedFonts.map { font -> font.label },
-                // An imported font that is gone reads as the system font, as in the reader.
-                selectedIndex = values.indexOf(novel.font).coerceAtLeast(0),
-                defaultIndex = 0,
-            ),
-        onSelect = { index -> onEvent(SettingsEvent.NovelFontChanged(values[index])) },
+        choice = novel.fontChoice(LocalResources.current),
+        onSelect = { index -> onEvent(SettingsEvent.NovelFontChanged(novel.fontValues[index])) },
         marks = marks,
     )
     ImportFontRow(status = novel.fontStatus, onEvent = onEvent, marks = marks)
@@ -151,10 +131,7 @@ private fun ImportedFontsRow(
         item = SettingsNovelItems.importedFonts,
         onClick = { isListOpen = novel.importedFonts.isNotEmpty() },
         marks = marks,
-        summary =
-            novel.importedFonts
-                .joinToString { font -> font.label }
-                .ifEmpty { stringResource(R.string.none) },
+        summary = novel.importedFontNames.ifEmpty { stringResource(R.string.none) },
     )
 
     if (asked != null) {

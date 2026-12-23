@@ -94,8 +94,9 @@ internal fun LibrarySectionHeader(
     isUpdating: Boolean = false,
     /** The tap opens a category picker, so the row has no folded state to announce. */
     isPicker: Boolean = false,
+    titleTip: EditCategoryTip? = null,
 ) {
-    val title = librarySectionTitle(section.key, section.title)
+    val title = librarySectionHeaderTitle(section.key, section.title)
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
     val toggle =
         Modifier.sectionToggle(
@@ -130,12 +131,13 @@ internal fun LibrarySectionHeader(
             Spacer(modifier = Modifier.size(width = 0.dp, height = TachiTokens.Icon))
         }
 
-        SectionTitle(
-            title = title,
-            itemCount = section.itemCount.takeIf { isItemCountShown },
-            modifier = Modifier.weight(1f),
-            onClick = onSelectClick,
-        )
+        LibraryEditCategoryTip(tip = titleTip, modifier = Modifier.weight(1f)) {
+            SectionTitle(
+                title = title,
+                itemCount = section.itemCount.takeIf { isItemCountShown },
+                onClick = onSelectClick,
+            )
+        }
 
         if (onSelectClick != null) {
             SectionSelectButton(isSelected = isSelected, onClick = onSelectClick)

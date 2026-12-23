@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -112,6 +113,16 @@ class LibraryDisplaySheetTest {
         composeRule.onNodeWithText("Show empty categories while filtering").performScrollTo().performClick()
 
         assertEquals(true, latest.display.isShowingEmptyCategoriesWhileFiltering)
+    }
+
+    @Test
+    fun `the current category is only named while every category shows, as in J2K`() {
+        showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
+
+        composeRule.onNodeWithText("Always show current category").assertIsEnabled()
+        composeRule.onNodeWithText("Show all categories").performScrollTo().performClick()
+
+        composeRule.onNodeWithText("Always show current category").assertIsNotEnabled()
     }
 
     @Test

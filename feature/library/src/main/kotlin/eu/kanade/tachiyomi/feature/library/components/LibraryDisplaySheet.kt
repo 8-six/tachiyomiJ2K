@@ -49,7 +49,7 @@ internal fun LibraryDisplaySheetContent(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
     modifier: Modifier = Modifier,
-    onEditCategories: () -> Unit = {},
+    onEditCategories: (() -> Unit)? = {},
     isScrollable: Boolean = true,
     onOpenSettings: (() -> Unit)? = null,
 ) {
@@ -94,7 +94,7 @@ internal fun LibraryDisplaySheet(
     state: LibraryDisplaySheetState,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
-    onEditCategories: () -> Unit,
+    onEditCategories: (() -> Unit)?,
     onDismiss: () -> Unit,
     onOpenSettings: (() -> Unit)? = null,
 ) {

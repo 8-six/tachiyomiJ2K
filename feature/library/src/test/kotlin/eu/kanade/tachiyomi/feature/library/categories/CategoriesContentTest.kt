@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.data.CategoryDetails
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import org.junit.Assert.assertEquals
@@ -159,6 +160,46 @@ class CategoriesContentTest {
         show(loaded)
 
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun categoriesScreenTree() {
+        val tree =
+            CategoryRows(
+                listOf(
+                    CategoryRow(id = 1L, name = "Shounen"),
+                    CategoryRow(id = 2L, name = "Reading", details = CategoryDetails(parentName = "Shounen")),
+                    CategoryRow(id = 3L, name = "Weekly", details = CategoryDetails(parentName = "Reading")),
+                    CategoryRow(id = 4L, name = "Done"),
+                ),
+            )
+
+        show(loaded.copy(categories = tree.withDepths()))
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `depth counts the parents listed, stops at four and at a cycle`() {
+        val chain =
+            (1..6).map { level ->
+                CategoryRow(
+                    id = level.toLong(),
+                    name = "$level",
+                    details = CategoryDetails(parentName = "${level - 1}".takeIf { level > 1 }),
+                )
+            }
+
+        val cycle =
+            listOf(
+                CategoryRow(id = 7L, name = "a", details = CategoryDetails(parentName = "b")),
+                CategoryRow(id = 8L, name = "b", details = CategoryDetails(parentName = "a")),
+                CategoryRow(id = 9L, name = "c", details = CategoryDetails(parentName = "gone")),
+            )
+
+        val depths = CategoryRows(chain + cycle).withDepths().items.map { row -> row.depth }
+
+        assertEquals(listOf(0, 1, 2, 3, 4, 4, 2, 2, 0), depths)
     }
 
     @Test

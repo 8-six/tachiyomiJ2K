@@ -14,6 +14,9 @@ interface EntryMetadata {
     /** The cover at [url] as a custom cover, or [CoverChange.Keep] when it can't be loaded. */
     suspend fun cover(url: String): CoverChange
 
+    /** The pixel size of the picture at [url], for a service that doesn't say; null when it can't be read. */
+    suspend fun coverSize(url: String): Pair<Int, Int>? = null
+
     /** The trackers details can be taken from, first the preferred one. */
     suspend fun services(key: WorkKey): List<EntryDetailsService>
 

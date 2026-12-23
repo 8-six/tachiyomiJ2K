@@ -12,7 +12,6 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 @Composable
 fun LibraryDisplayOptions(
     viewModel: LibraryViewModel,
-    onEditCategories: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -21,10 +20,8 @@ fun LibraryDisplayOptions(
         state = state.displaySheetState(),
         onDisplayChange = { display -> viewModel.onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
         onBadgesChange = { badges -> viewModel.onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
-        onEditCategories = {
-            onDismiss()
-            onEditCategories()
-        },
+        // As in J2K, the settings have their own way to the categories.
+        onEditCategories = null,
         onDismiss = onDismiss,
     )
 }

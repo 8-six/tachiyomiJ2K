@@ -49,6 +49,13 @@ internal fun librarySectionTitle(
         }
     }
 
+/** J2K's header shows a subcategory with its parent; its menus and lists keep the plain name. */
+@Composable
+internal fun librarySectionHeaderTitle(
+    key: LibraryGroupKey,
+    title: String?,
+): String = (key as? LibraryGroupKey.Category)?.category?.displayName ?: librarySectionTitle(key, title)
+
 internal fun publicationStatusName(status: PublicationStatus): Int =
     when (status) {
         PublicationStatus.UNKNOWN -> R.string.library_status_unknown

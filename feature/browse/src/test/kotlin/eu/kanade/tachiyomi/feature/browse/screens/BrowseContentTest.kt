@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_CATEGORY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GROUPING_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
@@ -38,6 +39,8 @@ import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.browseSheetTabTag
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -302,6 +305,24 @@ class BrowseContentTest {
 
         composeRule.onNodeWithTag(SOURCE_MENU_PIN_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag(SOURCE_MENU_SETTINGS_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the menu opens the source category picker`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_CATEGORY_TAG).performClick()
+
+        assertEquals(listOf<BrowseEvent>(BrowseEvent.Category(SourceCategoryEvent.PickerOpened)), events)
+    }
+
+    @Test
+    fun `an empty category says so`() {
+        show(loaded.copy(groups = emptyList(), category = SourceCategoryState(names = listOf("Fast"), active = "Fast")))
+
+        composeRule.onNodeWithText("No enabled source is in the category Fast.").assertIsDisplayed()
     }
 
     @Test

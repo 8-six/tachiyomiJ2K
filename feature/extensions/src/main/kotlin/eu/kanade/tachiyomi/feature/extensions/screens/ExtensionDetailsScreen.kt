@@ -247,6 +247,7 @@ private fun DetailsList(
                 details = details,
                 step = state.step,
                 onUpdate = { onEvent(ExtensionDetailsEvent.UpdateClicked) },
+                onUpdateCancel = { onEvent(ExtensionDetailsEvent.UpdateCancelled) },
                 onTrust = { onEvent(ExtensionDetailsEvent.TrustClicked) },
                 onUninstall = { onEvent(ExtensionDetailsEvent.UninstallClicked) },
                 onAppInfo = { onEvent(ExtensionDetailsEvent.AppInfoClicked) },

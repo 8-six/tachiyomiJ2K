@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -59,18 +61,37 @@ class ExtensionsContentTest {
 
     @Test
     fun `update all, trust, install and refresh send their events`() {
-        show(EXTENSIONS_STATE)
+        show(EXTENSIONS_STATE.copy(steps = emptyMap()))
 
         composeRule.onNodeWithTag(EXTENSIONS_UPDATE_ALL_TAG).performClick()
         composeRule.onNodeWithText("Trust").performClick()
         composeRule.onNodeWithTag(EXTENSION_TRUST_CONFIRM_TAG).performClick()
-        composeRule.onNodeWithContentDescription("Update").performClick()
+        composeRule.onAllNodesWithContentDescription("Update").onFirst().performClick()
         composeRule.onNodeWithTag(EXTENSIONS_REFRESH_TAG).performClick()
 
         assertEquals(ExtensionsEvent.UpdateAll, events[0])
         assertTrue(events[1] is ExtensionsEvent.Trust)
         assertTrue(events[2] is ExtensionsEvent.Install)
         assertEquals(ExtensionsEvent.Refreshed, events[3])
+    }
+
+    @Test
+    fun `a running update offers cancel on its row and for the group`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithContentDescription("Cancel").performClick()
+        composeRule.onNodeWithTag(EXTENSIONS_UPDATE_ALL_TAG).performClick()
+
+        assertTrue(events[0] is ExtensionsEvent.CancelInstall)
+        assertEquals(ExtensionsEvent.CancelUpdates, events[1])
+    }
+
+    @Test
+    fun `the private installer adds instead of installs`() {
+        show(EXTENSIONS_STATE.copy(isInstallingPrivately = true))
+
+        composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).performScrollToNode(hasText("Webtoons"))
+        composeRule.onAllNodesWithContentDescription("Add").onFirst().assertIsDisplayed()
     }
 
     @Test
@@ -125,7 +146,7 @@ class ExtensionsContentTest {
 
     @Test
     fun `the uninstall dialog confirms and dismisses`() {
-        show(EXTENSIONS_STATE.copy(confirmingUninstall = BATO))
+        show(EXTENSIONS_STATE.copy(confirmingUninstall = BATO, steps = emptyMap()))
 
         composeRule.onNodeWithText("Uninstall Bato.to?").assertIsDisplayed()
         composeRule.onNodeWithTag(EXTENSIONS_UNINSTALL_CONFIRM_TAG).performClick()

@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchRowActions
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchSourceRow
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchTopBar
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialog
+import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryActions
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryList
 import eu.kanade.tachiyomi.feature.browse.components.SourceNoticeEffect
@@ -269,6 +270,11 @@ private fun GlobalSearchOverlays(
             onDismiss = { onEvent(GlobalSearchEvent.RemovalDismissed) },
         )
     }
+
+    SourceCategoryDialogs(
+        state = state.category,
+        onEvent = { event -> onEvent(GlobalSearchEvent.Category(event)) },
+    )
 
     state.categoryPick?.let { pick ->
         SourceCategoryDialog(

@@ -22,6 +22,10 @@ data class GlobalSearchUiState(
     val isOnlyWithResults: Boolean = false,
     val contentType: SourceContentType = SourceContentType.ALL,
     val isShowingContentTypeFilter: Boolean = false,
+    /** J2K's `global_search_source_category`: the category that limits the sources asked. */
+    val category: SourceCategoryState = SourceCategoryState(),
+    /** The extension the search is limited to, by the name of its source; null when it is not. */
+    val extensionName: String? = null,
     val history: SourceSearchLists = SourceSearchLists(),
     val categoryPick: SourceCategoryPick? = null,
     /** The library work whose removal waits for a confirmation. */

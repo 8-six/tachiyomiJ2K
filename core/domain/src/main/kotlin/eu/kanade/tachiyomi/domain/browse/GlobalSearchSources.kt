@@ -11,7 +11,8 @@ data class GlobalSearchSources(
         /**
          * J2K's `GlobalSearchPresenter.getEnabledSources`: enabled languages, not hidden, by "(language) name"; only
          * the pinned ones with `only_search_pinned`, else the pinned ones first. Local is always enabled and NSFW
-         * sources follow `show_nsfw_source` as in Browse; the content type follows Browse's row.
+         * sources follow `show_nsfw_source` as in Browse; the content type follows Browse's row. A source category
+         * asks its own sources, whatever is pinned.
          */
         fun pick(
             sources: List<BrowseSource>,
@@ -32,9 +33,34 @@ data class GlobalSearchSources(
             val contentType = if (isShowingContentTypeFilter) settings.contentType else SourceContentType.ALL
             val ofType = enabled.filter { source -> contentType.matches(source.kind) }
             val isPinned = { source: BrowseSource -> source.id.toString() in settings.pinnedIds }
-            val picked = if (isPinnedOnly) ofType.filter(isPinned) else ofType.sortedBy { source -> !isPinned(source) }
+            val categoryIds = settings.categoryIds
+            val picked =
+                when {
+                    categoryIds != null -> ofType.filter { source -> source.id in categoryIds }
+                    isPinnedOnly -> ofType.filter(isPinned)
+                    else -> ofType.sortedBy { source -> !isPinned(source) }
+                }
 
             return GlobalSearchSources(sources = picked, isShowingContentTypeFilter = isShowingContentTypeFilter)
         }
+
+        /**
+         * J2K's `extensionFilter`: the sources of one extension in the enabled languages, hidden or not. The pins, the
+         * category and the content type do not apply.
+         */
+        fun ofExtension(
+            sources: List<BrowseSource>,
+            settings: BrowseSourcesSettings,
+            extensionSourceIds: Set<Long>,
+        ): GlobalSearchSources =
+            GlobalSearchSources(
+                sources =
+                    sources
+                        .sortedBy { source -> "(${source.language}) ${source.name}" }
+                        .filter { source ->
+                            source.id in extensionSourceIds && source.language in settings.enabledLanguages
+                        },
+                isShowingContentTypeFilter = false,
+            )
     }
 }

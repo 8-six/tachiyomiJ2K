@@ -63,6 +63,43 @@ class GlobalSearchViewModelTest {
         }
 
     @Test
+    fun `the source category asks its own sources, whatever is pinned`() =
+        withViewModel(before = { fixture ->
+            fixture.preferences.pinnedCatalogues().set(setOf(MANGADEX.id.toString()))
+            fixture.preferences.onlySearchPinned().set(true)
+            SourceCategories(fixture.preferences).save(mapOf("Fast" to setOf(BATO.id)))
+        }) { fixture, viewModel ->
+            assertEquals(listOf(MANGADEX.id), viewModel.rowIds())
+
+            viewModel.onEvent(GlobalSearchEvent.Category(SourceCategoryEvent.Picked("Fast")))
+            advanceUntilIdle()
+
+            assertEquals(listOf(BATO.id), viewModel.rowIds())
+            assertEquals("Fast", fixture.preferences.globalSearchSourceCategory().get())
+            assertEquals("", fixture.preferences.browseSourceCategory().get())
+        }
+
+    @Test
+    fun `an extension filter asks only that extension until it is cleared`() =
+        withViewModel(extensionFilter = "pkg.${BATO.id}") { _, viewModel ->
+            assertEquals(listOf(BATO.id), viewModel.rowIds())
+            assertEquals("Bato", viewModel.state.value.extensionName)
+
+            viewModel.onEvent(GlobalSearchEvent.ExtensionFilterCleared)
+            advanceUntilIdle()
+
+            assertEquals(setOf(MANGADEX.id, BATO.id), viewModel.rowIds().toSet())
+            assertEquals(null, viewModel.state.value.extensionName)
+        }
+
+    @Test
+    fun `an extension that is not installed leaves the search on every source`() =
+        withViewModel(extensionFilter = "pkg.gone") { _, viewModel ->
+            assertEquals(2, viewModel.rowIds().size)
+            assertEquals(null, viewModel.state.value.extensionName)
+        }
+
+    @Test
     fun `a new query cancels the sources still asked and is remembered`() =
         withViewModel(before = { fixture ->
             fixture.catalog(BATO).gate = CompletableDeferred()
@@ -330,12 +367,13 @@ class GlobalSearchViewModelTest {
     private fun withViewModel(
         sources: List<BrowseSource> = SOURCES,
         query: String = "blue",
+        extensionFilter: String? = null,
         before: (GlobalSearchTestFixture) -> Unit = {},
         block: suspend TestScope.(GlobalSearchTestFixture, GlobalSearchViewModel) -> Unit,
     ) = runTest(main.testDispatcher) {
         GlobalSearchTestFixture(sources = sources, dispatcher = main.testDispatcher).use { fixture ->
             before(fixture)
-            val viewModel = fixture.viewModel(query)
+            val viewModel = fixture.viewModel(query = query, extensionFilter = extensionFilter)
 
             advanceUntilIdle()
             block(fixture, viewModel)

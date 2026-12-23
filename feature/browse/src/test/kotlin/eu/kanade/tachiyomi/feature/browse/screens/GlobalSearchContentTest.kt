@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_CATEGORY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_HAS_RESULTS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_PINNED_TAG
@@ -33,6 +34,8 @@ import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchRow
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchRowStatus
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchUiState
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
 import eu.kanade.tachiyomi.feature.browse.state.SourceSearchLists
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -175,6 +178,32 @@ class GlobalSearchContentTest {
         show(EMPTY)
 
         composeRule.onNodeWithText("No results found").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the category chip opens the picker and replaces Pinned only`() {
+        val events = mutableListOf<GlobalSearchEvent>()
+        val category = SourceCategoryState(names = listOf("Fast"), active = "Fast")
+
+        show(RESULTS.copy(category = category), onEvent = { events += it })
+        composeRule.onNodeWithTag(GLOBAL_SEARCH_PINNED_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Fast").performClick()
+
+        assertEquals(
+            listOf<GlobalSearchEvent>(GlobalSearchEvent.Category(SourceCategoryEvent.PickerOpened)),
+            events,
+        )
+    }
+
+    @Test
+    fun `an extension filter shows as a chip that clears it`() {
+        val events = mutableListOf<GlobalSearchEvent>()
+
+        show(RESULTS.copy(extensionName = "MangaDex"), onEvent = { events += it })
+        composeRule.onNodeWithTag(GLOBAL_SEARCH_CATEGORY_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Only MangaDex").performClick()
+
+        assertEquals(listOf<GlobalSearchEvent>(GlobalSearchEvent.ExtensionFilterCleared), events)
     }
 
     private fun show(

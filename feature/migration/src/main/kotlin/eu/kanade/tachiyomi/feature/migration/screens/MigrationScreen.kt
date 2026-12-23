@@ -4,17 +4,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -31,9 +35,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictKind
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictRow
@@ -51,29 +57,79 @@ private const val PREVIEW_TITLE = "Blue Period"
 fun MigrationScreen(
     viewModel: MigrationViewModel,
     onDone: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    MigrationContent(state = state, onEvent = viewModel::onEvent, onDone = onDone, modifier = modifier)
+    MigrationContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onDone = onDone,
+        onBack = onBack,
+        modifier = modifier,
+    )
 }
 
+/** J2K's migration of one work: the pre-migration step, then the match it found with the plan to confirm. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MigrationContent(
     state: MigrationUiState,
     onEvent: (MigrationEvent) -> Unit,
     onDone: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.migration_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.migration_title)) },
+                navigationIcon = {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.migration_back),
+                        onClick = onBack,
+                    )
+                },
+                actions = { MigrationActions(state = state, onEvent = onEvent) },
+            )
+        },
     ) { padding ->
-        MigrationBody(state = state, onEvent = onEvent, onDone = onDone, contentPadding = padding)
+        MigrationBody(state = state, onEvent = onEvent, onDone = onDone, onBack = onBack, contentPadding = padding)
     }
 
     MigrationConfirmation(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun MigrationActions(
+    state: MigrationUiState,
+    onEvent: (MigrationEvent) -> Unit,
+) {
+    val isStarted = !state.isLoading && !state.isMissing && state.result == null
+
+    when {
+        !isStarted || state.options.sources.isEmpty() -> {}
+
+        state.isChoosingOptions -> {
+            MigrationSourceMatchMenu(
+                onSelect = { match ->
+                    onEvent(MigrationEvent.Options(MigrationOptionsEvent.SourcesMatched(match)))
+                },
+            )
+        }
+
+        else -> {
+            TextButton(
+                onClick = { onEvent(MigrationEvent.OptionsRequested) },
+                enabled = !state.isApplying,
+            ) {
+                Text(stringResource(R.string.migration_choose_sources))
+            }
+        }
+    }
 }
 
 @Composable
@@ -81,6 +137,7 @@ private fun MigrationBody(
     state: MigrationUiState,
     onEvent: (MigrationEvent) -> Unit,
     onDone: () -> Unit,
+    onBack: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val result = state.result
@@ -111,8 +168,17 @@ private fun MigrationBody(
             }
         }
 
+        state.isChoosingOptions -> {
+            MigrationOptionsPane(
+                options = state.options,
+                onEvent = { event -> onEvent(MigrationEvent.Options(event)) },
+                onStart = { onEvent(MigrationEvent.StartClicked) },
+                contentPadding = contentPadding,
+            )
+        }
+
         else -> {
-            MigrationForm(state = state, onEvent = onEvent, contentPadding = contentPadding)
+            MigrationForm(state = state, onEvent = onEvent, onSkip = onBack, contentPadding = contentPadding)
         }
     }
 }
@@ -121,6 +187,7 @@ private fun MigrationBody(
 private fun MigrationForm(
     state: MigrationUiState,
     onEvent: (MigrationEvent) -> Unit,
+    onSkip: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     LazyColumn(
@@ -171,6 +238,12 @@ private fun MigrationForm(
             }
         } else {
             item(key = "plan") { PlanSection(state = state, onEvent = onEvent) }
+        }
+
+        item(key = "skip") {
+            TextButton(onClick = onSkip, enabled = !state.isApplying, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.migration_dont_migrate))
+            }
         }
     }
 }
@@ -332,6 +405,7 @@ private fun MigrationContentPreview() {
                 ),
             onEvent = {},
             onDone = {},
+            onBack = {},
         )
     }
 }

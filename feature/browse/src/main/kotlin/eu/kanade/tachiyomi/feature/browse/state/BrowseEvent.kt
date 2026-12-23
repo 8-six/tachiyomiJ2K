@@ -32,5 +32,9 @@ sealed interface BrowseEvent {
         val source: BrowseSource,
     ) : BrowseEvent
 
+    data class Category(
+        val event: SourceCategoryEvent,
+    ) : BrowseEvent
+
     data object Retried : BrowseEvent
 }

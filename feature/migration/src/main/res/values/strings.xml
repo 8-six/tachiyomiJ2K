@@ -201,4 +201,14 @@
     <string name="migration_sort_alphabetically">Alphabetically</string>
     <string name="migration_sort_most_entries">Most entries</string>
     <string name="migration_sort_obsolete">Obsolete</string>
+    <string name="migration_choose_sources">Sources</string>
+    <string name="migration_pick_sources">Pick sources</string>
+    <string name="migration_match_none">Select none</string>
+    <string name="migration_match_all">Select all</string>
+    <string name="migration_match_enabled">Match enabled sources</string>
+    <string name="migration_match_pinned">Match pinned sources</string>
+    <string name="migration_sources_none">No source is installed for this kind of work.</string>
+    <string name="migration_extra_search">Extra search parameter</string>
+    <string name="migration_extra_search_example">e.g. language:english</string>
+    <string name="migration_guide">Source migration guide</string>
 </resources>

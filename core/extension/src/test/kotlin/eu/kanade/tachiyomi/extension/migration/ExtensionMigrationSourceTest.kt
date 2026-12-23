@@ -81,6 +81,30 @@ class ExtensionMigrationSourceTest {
         }
 
     @Test
+    fun `the own source is searched when it is the only one picked`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val registry = SourceRegistry()
+            val own = FakeSource(id = 1L, name = "Own", results = listOf("One Piece"))
+
+            registry.replace("one", listOf(own))
+            val source = ExtensionMigrationSource(registry = registry, ioDispatcher = dispatcher)
+
+            val result =
+                source.search(
+                    MigrationOnlineSearchRequest(
+                        query = "One Piece",
+                        author = null,
+                        kind = MediaKind.MANGA,
+                        excludedSourceId = 1L,
+                        sourceIds = listOf(1L),
+                    ),
+                )
+
+            assertEquals(listOf("Own"), result.candidates.map { it.sourceName })
+        }
+
+    @Test
     fun `search for novels ignores manga extensions`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

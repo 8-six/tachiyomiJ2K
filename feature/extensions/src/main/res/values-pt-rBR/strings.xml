@@ -23,6 +23,7 @@
     <string name="extensions_order_recently_installed">Instalado recentemente</string>
     <string name="extensions_order_language">Idioma</string>
     <string name="extensions_install">Instalar</string>
+    <string name="extensions_add">Adicionar</string>
     <string name="extensions_update">Atualizar</string>
     <string name="extensions_trust">Confiar</string>
     <string name="extensions_retry">Tentar novamente</string>

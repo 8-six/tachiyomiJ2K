@@ -42,6 +42,7 @@ internal fun ExtensionDetailsHeader(
     details: ExtensionDetails,
     step: InstallStep?,
     onUpdate: () -> Unit,
+    onUpdateCancel: () -> Unit,
     onTrust: () -> Unit,
     onUninstall: () -> Unit,
     onAppInfo: () -> Unit,
@@ -64,7 +65,13 @@ internal fun ExtensionDetailsHeader(
                 Facts(details = details)
             }
 
-            ExtensionAction(extension = info, step = step, onInstall = onUpdate, onTrust = onTrust)
+            ExtensionAction(
+                extension = info,
+                step = step,
+                onInstall = onUpdate,
+                onTrust = onTrust,
+                onCancel = onUpdateCancel,
+            )
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -25,6 +25,7 @@ data class MigrationUiState(
     val error: MigrationError? = null,
     val options: MigrationOptions = MigrationOptions(),
     val query: String = "",
+    val isChoosingOptions: Boolean = false,
     val isConfirming: Boolean = false,
 )
 
@@ -37,6 +38,7 @@ fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
                 sourceTitle = event.sourceTitle,
                 sourceKind = event.sourceKind,
                 candidates = event.candidates,
+                query = event.sourceTitle,
             )
         }
 
@@ -85,7 +87,11 @@ fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
         }
 
         is MigrationEvent.OptionsLoaded -> {
-            copy(options = event.options)
+            copy(options = event.options, isChoosingOptions = !event.options.values.isPreMigrationSkipped)
+        }
+
+        MigrationEvent.OptionsRequested -> {
+            copy(isChoosingOptions = !isApplying)
         }
 
         is MigrationEvent.Options -> {
@@ -147,14 +153,31 @@ private fun MigrationUiState.reduceOnline(event: MigrationEvent.Online): Migrati
             )
         }
 
+        MigrationEvent.StartClicked -> {
+            if (options.isStartAvailable) {
+                copy(
+                    isChoosingOptions = false,
+                    selectedDestination = null,
+                    plan = null,
+                    isPlanning = false,
+                    error = null,
+                ).searchingOnline()
+            } else {
+                this
+            }
+        }
+
         MigrationEvent.OnlineSearchRequested,
         MigrationEvent.QuerySubmitted,
         -> {
-            copy(
-                onlineCandidates = emptyList(),
-                isSearchingOnline = true,
-                hasOnlineSearchFailed = false,
-                onlineFailedSources = 0,
-            )
+            searchingOnline()
         }
     }
+
+private fun MigrationUiState.searchingOnline(): MigrationUiState =
+    copy(
+        onlineCandidates = emptyList(),
+        isSearchingOnline = true,
+        hasOnlineSearchFailed = false,
+        onlineFailedSources = 0,
+    )

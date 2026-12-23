@@ -183,17 +183,17 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 - [x] **Local source help entry in source screen** (falta): No local-source help menu/link (J2K
       opens `LocalSource.HELP_URL`)
-- [ ] **8SIX source-category filter in Browse (sources grouped/filtered by source category)**
+- [x] **8SIX source-category filter in Browse (sources grouped/filtered by source category)**
       (falta): Category picker, read/apply of `browseSourceCategory`, category-grouped sections;
       pref exists unused
-- [ ] **Saved-search shortcut pinned atop the filter sheet** (parcial): Saved searches reachable
+- [x] **Saved-search shortcut pinned atop the filter sheet** (parcial): Saved searches reachable
       from the search-history overlay (`SourceHistoryList.kt:54-57`), not from a row inside the
       filter sheet
-- [ ] **Extension-only filter (`extensionFilter`: search only selected installed extensions)**
+- [x] **Extension-only filter (`extensionFilter`: search only selected installed extensions)**
       (falta): Filter state/picker, request field, narrowing picked sources to chosen extensions
-- [ ] **8SIX source-category filter in global search** (falta): Category picker + apply to
+- [x] **8SIX source-category filter in global search** (falta): Category picker + apply to
       global-search source picking; pref exists unused
-- [ ] **Update progress and cancel running update / update-all** (parcial): Progress shown, second
+- [x] **Update progress and cancel running update / update-all** (parcial): Progress shown, second
       tap ignored; no cancel action for update or update-all
 - [x] **Trust extension from list** (done: asks before trusting) (parcial): Trust installs directly
       with no confirmation dialog / uninstall option
@@ -206,34 +206,35 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Extension details menu: clear cookies** (falta): Clear-cookies action
 - [x] **Extension details menu: enable all / disable all sources** (falta): Bulk enable-all and
       disable-all actions
-- [ ] **Per-extension private-install choice** (parcial): Global private-installer setting exists;
-      no per-extension private-install action in list/details
-- [ ] **Options: prefer source with most chapters** (parcial): Pref persisted but no visible toggle
+- [x] **Private install label** (done: "Add" instead of "Install"; the inventory read
+      `setCanInstallPrivately` as a per-extension choice, but J2K only has the global installer
+      mode)
+- [x] **Options: prefer source with most chapters** (parcial): Pref persisted but no visible toggle
       found in options UI and not consumed by search logic
-- [ ] **Pre-migration screen: source checkboxes, select all/none, match enabled, match pinned**
+- [x] **Pre-migration screen: source checkboxes, select all/none, match enabled, match pinned**
       (parcial): No separate pre-migration selection screen; no "select all/none", "match enabled
       sources" or "match pinned" actions
-- [ ] **Skip pre-migration option** (parcial): Persists and auto-starts batch search; single
+- [x] **Skip pre-migration option** (parcial): Persists and auto-starts batch search; single
       `MigrationRoute` has no skip / "don't show again" control
-- [ ] **Automatic online search for migration** (parcial): Batch auto-search only when
+- [x] **Automatic online search for migration** (parcial): Batch auto-search only when
       `skipPreMigration` is set; known defect P1 #4 "automatic search finds nothing"; single
       migration requires manual trigger
-- [ ] **Manual search old-source-first ranking / extra search params** (parcial): Candidate rows
+- [x] **Manual search old-source-first ranking / extra search params** (parcial): Candidate rows
       show title + author·sourceName; no old-source-first ordering/filter and no `extraSearchParams`
-- [ ] **Per-entry skip in single migration / skipped-count dialog** (falta): Single migration has no
+- [x] **Per-entry skip in single migration / skipped-count dialog** (falta): Single migration has no
       skip / don't-migrate; no skipped-count dialog (batch has per-item skip only)
-- [ ] **Migration guide link** (falta): Migration guide menu/browser link
+- [x] **Migration guide link** (falta): Migration guide menu/browser link
       (`BrowseController.HELP_URL`)
-- [ ] **Local metadata/cover write wired to app UI** (parcial): Write helpers exist, but no
+- [x] **Local metadata/cover write wired to app UI** (parcial): Write helpers exist, but no
       app/screen caller was found; J2K updates local cover/info from manga details
 - [x] **Local source help guide** (falta): Local-source help menu/link (`LocalSource.HELP_URL`)
-- [ ] **Source-scoped extras on search intents (`sourceId`, `sourceName`, `searchQuery`)**
+- [x] **Source-scoped extras on search intents (`sourceId`, `sourceName`, `searchQuery`)**
       (parcial): Source extras are parsed but dropped for search intents; J2K opens the named
       source's search
-- [ ] **Shared text/URL search dispatched to installed extensions (`extensionIntentForText`)**
+- [x] **Shared text/URL search dispatched to installed extensions (`extensionIntentForText`)**
       (falta): No `ACTION_VIEW`/extension intent resolution; shared text always goes to in-app
       global search
-- [ ] **`INTENT_SEARCH` `filter` extra (global search/extension filter)** (falta): No `filter` extra
+- [x] **`INTENT_SEARCH` `filter` extra (global search/extension filter)** (falta): No `filter` extra
       parsing/application; filter state comes only from local prefs
 - [x] **`APPLICATION_PREFERENCES` deep link** (done) (falta): Manifest intent filter and handler for
       `android.intent.action.APPLICATION_PREFERENCES`

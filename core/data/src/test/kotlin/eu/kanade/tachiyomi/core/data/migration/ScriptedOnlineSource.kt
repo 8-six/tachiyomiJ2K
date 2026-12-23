@@ -12,7 +12,10 @@ import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
 internal class ScriptedOnlineSource(
     private val results: Map<String, List<MigrationOnlineCandidate>> = emptyMap(),
     private val destinations: Map<String, MigrationOnlineDestination> = emptyMap(),
-    private val options: List<MigrationSourceOption> = emptyList(),
+    private val options: List<MigrationSourceOption> =
+        results.values
+            .flatMapTo(mutableSetOf()) { found -> found.map { candidate -> candidate.key.sourceId } }
+            .map { id -> MigrationSourceOption(id = id, name = "Source $id") },
     private val failedSources: Int = 0,
 ) : MigrationOnlineSource {
     val requests = mutableListOf<MigrationOnlineSearchRequest>()
@@ -38,7 +41,7 @@ internal class ScriptedOnlineSource(
         val picked = request.sourceIds
         val found =
             results[request.query].orEmpty().filter { candidate ->
-                candidate.key.sourceId != request.excludedSourceId &&
+                (request.isOwnSourceSearched || candidate.key.sourceId != request.excludedSourceId) &&
                     (picked == null || candidate.key.sourceId in picked)
             }
 

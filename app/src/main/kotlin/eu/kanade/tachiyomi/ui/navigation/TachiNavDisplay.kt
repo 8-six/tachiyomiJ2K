@@ -425,6 +425,7 @@ private fun EntryProviderScope<NavKey>.migrationEntry(
                     backStack.removeLastOrNull()
                 }
             },
+            onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
         )
     }

@@ -45,6 +45,9 @@ sealed interface SourceEvent {
 
     data object FilterSheetOpened : Filters
 
+    /** J2K's row on top of the filters: closes the sheet and shows the search history, saved searches first. */
+    data object SavedSearchesOpened : Filters
+
     data class FilterChanged(
         val path: SourceFilterPath,
         val filter: SourceFilter,

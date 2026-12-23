@@ -79,7 +79,7 @@ class AppAboutPageTest {
         composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.search_settings)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput(title)
-        composeRule.onNode(hasText(title) and hasSetTextAction().not()).performClick()
+        composeRule.onNode(hasText(title) and !hasSetTextAction()).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(string(MoreR.string.about_check_updates)).assertExists()

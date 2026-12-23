@@ -136,6 +136,53 @@ class ExtensionsViewModelTest {
         }
 
     @Test
+    fun `cancelling one update stops it without an error and leaves the other`() =
+        withViewModel { viewModel ->
+            catalog.stuck = setOf(mangaDex.id, komga.id)
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.isUpdating)
+
+            viewModel.onEvent(ExtensionsEvent.CancelInstall(mangaDex))
+            advanceUntilIdle()
+
+            assertEquals(listOf(mangaDex.id), catalog.cancelled)
+            assertEquals(mapOf(komga.id to InstallStep.DOWNLOADING), viewModel.state.value.steps)
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
+    fun `cancelling the updates stops them all and a cancelled one can start again`() =
+        withViewModel { viewModel ->
+            catalog.stuck = setOf(mangaDex.id, komga.id)
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+            advanceUntilIdle()
+            viewModel.onEvent(ExtensionsEvent.CancelUpdates)
+            advanceUntilIdle()
+
+            assertEquals(setOf(mangaDex.id, komga.id), catalog.cancelled.toSet())
+            assertFalse(viewModel.state.value.isUpdating)
+
+            catalog.stuck = emptySet()
+            viewModel.onEvent(ExtensionsEvent.Install(mangaDex))
+            advanceUntilIdle()
+
+            assertEquals(2, catalog.installed.count { id -> id == mangaDex.id })
+            assertEquals(emptyMap<String, InstallStep>(), viewModel.state.value.steps)
+        }
+
+    @Test
+    fun `the private installer mode changes the install label`() =
+        withViewModel { viewModel ->
+            assertFalse(viewModel.state.value.isInstallingPrivately)
+
+            preferences.extensionInstaller().set(2)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isInstallingPrivately)
+        }
+
+    @Test
     fun `trust reaches the catalog and a failure is reported`() =
         withViewModel { viewModel ->
             viewModel.onEvent(ExtensionsEvent.Trust(rogue))

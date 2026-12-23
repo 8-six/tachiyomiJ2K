@@ -56,6 +56,14 @@ class BrowseSourceListBuilderTest {
     }
 
     @Test
+    fun `a source category limits the list, Local included`() {
+        val list = build(BrowseSourcesSettings(enabledLanguages = enabled, categoryIds = setOf(2L, 3L)))
+
+        assertEquals(setOf(2L, 3L), list.sources().map { source -> source.id }.toSet())
+        assertFalse(list.isShowingContentTypeFilter)
+    }
+
+    @Test
     fun `local is always shown even when its language is off`() {
         val list = build(BrowseSourcesSettings(enabledLanguages = emptySet()))
 

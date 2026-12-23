@@ -31,14 +31,16 @@ import java.util.Locale
  * One row of J2K's extension list: icon, name, then language, version and the 18+ mark, a warning line for an
  * obsolete or untrusted extension, and the action at the end.
  */
-@Suppress("LongParameterList") // The row, its two actions, the tap that opens the details and the long press.
+@Suppress("LongParameterList") // The row, its three actions, the tap that opens the details and the long press.
 @Composable
 internal fun ExtensionRow(
     extension: ExtensionInfo,
     step: InstallStep?,
     onInstall: () -> Unit,
     onTrust: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    isInstallingPrivately: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -98,7 +100,14 @@ internal fun ExtensionRow(
             }
         }
 
-        ExtensionAction(extension = extension, step = step, onInstall = onInstall, onTrust = onTrust)
+        ExtensionAction(
+            extension = extension,
+            step = step,
+            onInstall = onInstall,
+            onTrust = onTrust,
+            onCancel = onCancel,
+            isInstallingPrivately = isInstallingPrivately,
+        )
     }
 }
 

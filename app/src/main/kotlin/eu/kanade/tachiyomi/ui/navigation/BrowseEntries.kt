@@ -154,7 +154,13 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
     backStack: NavBackStack<NavKey>,
 ) {
     entry<GlobalSearchRoute> { route ->
-        val searchViewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) }
+        val searchViewModel =
+            viewModel {
+                (graph as BrowseGraph).globalSearchViewModelFactory.create(
+                    query = route.query,
+                    extensionFilter = route.extensionFilter,
+                )
+            }
 
         GlobalSearchScreen(
             viewModel = searchViewModel,

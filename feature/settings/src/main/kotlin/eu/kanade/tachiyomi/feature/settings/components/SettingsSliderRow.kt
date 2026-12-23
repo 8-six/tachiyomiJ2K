@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -20,10 +19,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import kotlin.math.roundToInt
 
@@ -59,12 +56,10 @@ internal fun SettingsSliderRow(
         }
 
     val shown = slider.value.roundToInt()
-    val spacing = LocalTachiSpacing.current
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth().tachiCard()) {
-            ListItem(
-                colors = tachiItemColors(),
+            SettingsListItem(
                 supportingContent =
                     item.summaryRes?.let { summary ->
                         { Text(text = stringResource(summary)) }
@@ -94,7 +89,7 @@ internal fun SettingsSliderRow(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = TachiTokens.TouchTarget)
-                        .padding(horizontal = spacing.medium)
+                        .padding(horizontal = TachiTokens.ListHorizontalMargin)
                         .semantics { contentDescription = title }
                         .testTag(SETTINGS_SLIDER_TAG + item.key),
             )

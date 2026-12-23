@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
-/** The switches of Settings > Browse, with J2K's default of each. Sources to search shows as two choices. */
+/** The switches of J2K's Settings > Browse, with J2K's default of each. Sources to search shows as two choices. */
 enum class SettingsBrowseToggle(
     val item: SettingsItem,
     val isOnByDefault: Boolean,

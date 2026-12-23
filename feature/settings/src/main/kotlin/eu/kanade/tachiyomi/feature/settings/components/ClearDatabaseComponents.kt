@@ -12,7 +12,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -57,7 +56,7 @@ internal fun ClearDatabaseSourceRow(
     val supporting =
         if (source.isInstalled) count else "$count · ${stringResource(R.string.clear_database_uninstalled)}"
 
-    ListItem(
+    SettingsListItem(
         supportingContent = { Text(text = supporting) },
         trailingContent = { Checkbox(checked = isSelected, onCheckedChange = null) },
         modifier =

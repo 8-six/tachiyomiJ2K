@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
-import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
@@ -28,7 +27,8 @@ import kotlinx.coroutines.launch
 
 /**
  * J2K's About screen. Links open in the browser through [onLinkClick]; [onLicensesClick] opens the licenses. The
- * version row copies this build's debug info.
+ * version row copies this build's debug info. [updateSettings] holds the app's update settings, which belong to another
+ * feature.
  */
 @Suppress("LongParameterList") // The update check's action and its running state are two of J2K's rows.
 @Composable
@@ -40,6 +40,7 @@ fun AboutContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     isCheckingForUpdates: Boolean = false,
+    updateSettings: @Composable () -> Unit = {},
 ) {
     val snackbars = remember { SnackbarHostState() }
     val onCopyInfo = rememberCopyAboutInfo(info = info, snackbars = snackbars)
@@ -60,7 +61,12 @@ fun AboutContent(
                         onVersionClick = onCopyInfo,
                         isCheckingForUpdates = isCheckingForUpdates,
                     )
-                    TachiGroupBreak()
+                }
+
+                // One item, so a settings search can scroll to an update row that is still off screen.
+                updateSettings()
+
+                TachiCardGroups {
                     LinkItems(onLinkClick = onLinkClick, onLicensesClick = onLicensesClick)
                 }
             }

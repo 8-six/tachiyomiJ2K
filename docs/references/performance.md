@@ -120,6 +120,10 @@ Measured on a 4-core, 16 GB cloud machine, with other builds running beside it.
   `LibraryContentTest`), so the defaults stay.
 - A test worker with native graphics uses about 1.3 GB. Two Gradle builds with tests side by side
   run out of 16 GB: run one, or use one machine per build.
+- CI on `next`, wall time of the slowest jobs: the single static job took 13 min 16 s and the tests
+  13 min 7 s. With detekt and lint in jobs of their own, the runs on `5e07cfbe`, `c236b5a4` and
+  `06afc5e0` took 7 to 11 min for detekt, 6 to 9 min for lint and stability, and 11 to 13 min for
+  the tests. The tests take about 3 min when the cache holds the untouched modules.
 
 ## APK size
 

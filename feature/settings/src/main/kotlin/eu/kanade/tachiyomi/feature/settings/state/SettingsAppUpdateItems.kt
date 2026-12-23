@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The Auto-updates rows of the General page, in J2K's order. */
+/** The Auto-updates rows of the About page, in J2K's order. */
 object SettingsAppUpdateItems {
     val autoUpdateApp = item(key = PreferenceKeys.SHOULD_AUTO_UPDATE, titleRes = R.string.auto_update_app)
 
@@ -31,7 +31,7 @@ object SettingsAppUpdateItems {
         @StringRes summaryRes: Int? = null,
     ) = SettingsItem(
         key = key,
-        section = SettingsSection.GENERAL,
+        section = SettingsSection.ABOUT,
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = R.string.auto_updates,

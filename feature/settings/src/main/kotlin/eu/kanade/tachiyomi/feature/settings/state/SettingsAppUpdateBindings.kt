@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.feature.settings.state
 import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.Preferences
 
-/** The app update preferences of the General page, which [SettingsPreferenceBindings] binds itself. */
+/** The app update preferences of the About page, which [SettingsPreferenceBindings] binds itself. */
 internal class SettingsAppUpdateBindings(
     preferences: Preferences,
 ) {

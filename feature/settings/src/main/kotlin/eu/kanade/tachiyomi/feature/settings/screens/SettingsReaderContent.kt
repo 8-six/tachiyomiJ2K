@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsReaderOptionSpec
 import eu.kanade.tachiyomi.feature.settings.components.SettingsReaderOptions
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
+import eu.kanade.tachiyomi.feature.settings.components.SettingsTabRow
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderChoice
@@ -143,6 +144,8 @@ private val VERTICAL_SEEKBAR_HEIGHTS = 60..100 step 5
 private val VERTICAL_SEEKBAR_SIDES =
     SettingsReaderOptionSpec(values = listOf(1, 0), labels = listOf(R.string.left, R.string.right))
 
+private val TAB_TITLES = SettingsReaderTab.entries.map { tab -> tab.titleRes }
+
 /**
  * J2K's Settings > Reader, with its Manga and Novel tabs. The manga rows set the defaults that an entry without its
  * own reading mode, orientation or viewer settings starts with; the reader sheet writes the same keys. [initialTab] is
@@ -163,7 +166,7 @@ fun SettingsReaderContent(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
 
     SettingsScaffold(
-        titleRes = R.string.reader,
+        titleRes = R.string.settings_reading,
         onBack = onBack,
         modifier = modifier,
     ) { padding ->
@@ -173,13 +176,17 @@ fun SettingsReaderContent(
                     .fillMaxSize()
                     .padding(padding),
         ) {
-            SettingsReaderTabRow(selected = tab, onSelect = { selected -> tab = selected })
+            SettingsTabRow(
+                titles = TAB_TITLES,
+                selected = tab.ordinal,
+                onSelect = { index -> tab = SettingsReaderTab.entries[index] },
+            )
 
             // Each tab keeps its own scroll position, as J2K's pager does.
             when (tab) {
                 SettingsReaderTab.MANGA -> {
                     TachiCardGroups(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        GeneralSection(reader = reader, onEvent = onEvent, marks = marks)
+                        ModeAndButtonsSection(reader = reader, onEvent = onEvent, marks = marks)
                         DisplaySection(reader = reader, onEvent = onEvent, marks = marks)
                         EInkSection(reader = reader, onEvent = onEvent, marks = marks)
                         AutoScrollSection(reader = reader, onEvent = onEvent, marks = marks)
@@ -204,12 +211,12 @@ fun SettingsReaderContent(
 }
 
 @Composable
-private fun GeneralSection(
+private fun ModeAndButtonsSection(
     reader: SettingsReaderState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    SettingsCategory(titleRes = R.string.settings_general)
+    SettingsCategory(titleRes = R.string.reader_mode_and_buttons)
     ReaderChoiceRow(
         choice = SettingsReaderChoice.READING_MODE,
         options = labeledOptions(READING_MODES),

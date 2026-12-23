@@ -3,7 +3,10 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
-/** What the trackers and public catalogs (MangaBaka among them) offer the details screen. The app implements it. */
+/**
+ * What the trackers and public catalogs (MangaBaka among them) offer the details screen. The app implements it. No call
+ * throws for a service's failure: it is in the answer.
+ */
 interface EntryMetadata {
     /** What they say of the work and every cover they have, without saving anything. */
     suspend fun lookup(key: WorkKey): EntryLookup
@@ -17,6 +20,6 @@ interface EntryMetadata {
     /** J2K's "Sync details from trackers": saves what they say as the user's edits. */
     suspend fun sync(key: WorkKey): EntrySyncResult
 
-    /** J2K's "Refresh tracking". */
-    suspend fun refreshTracking(key: WorkKey)
+    /** J2K's "Refresh tracking"; false when it could not run. */
+    suspend fun refreshTracking(key: WorkKey): Boolean
 }

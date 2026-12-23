@@ -2,11 +2,9 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
-import eu.kanade.tachiyomi.core.data.WorkEditResult
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -23,16 +21,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// One handler per event family; the work itself lives in the Entry*Actions helpers.
-@Suppress("TooManyFunctions")
+// One handler per event family; the work itself lives in the Entry*Actions helpers and the editor.
+@Suppress("TooManyFunctions", "LongParameterList")
 class EntryViewModel(
     private val key: WorkKey,
     private val library: LibraryRepository,
     private val editing: LibraryEditingRepository,
-    private val coverReader: CoverFileReader,
+    coverReader: CoverFileReader,
     private val services: EntryServices,
+    /** What the opening screen already showed of the work, for the first frame. */
+    preview: EntryPreview? = null,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(EntryUiState())
+    private val _state = MutableStateFlow(openingState(key = key, preview = preview))
     private val chapterActions = EntryChapterActions(key = key, services = services)
     private val massActions = EntryMassActions(key = key, services = services, chapterActions = chapterActions)
     private val listActions =
@@ -40,6 +40,20 @@ class EntryViewModel(
     private val favorites =
         EntryFavorites(editing = editing, categories = services.categories, preferences = services.preferences)
     private val epubActions = EntryEpubActions(key = key, export = services.epub)
+    private val editor =
+        EntryEditor(
+            key = key,
+            stores =
+                EntryEditStores(
+                    library = library,
+                    editing = editing,
+                    coverReader = coverReader,
+                    metadata = services.metadata,
+                ),
+            state = _state,
+            scope = viewModelScope,
+            onSaved = ::onEditSaved,
+        )
     private var downloadsJob: Job? = null
 
     // Read once per open: whether Local's files are EPUB books does not change while the page shows.
@@ -147,9 +161,9 @@ class EntryViewModel(
 
     private fun onTrackingEvent(event: EntryTrackingEvent) {
         when (event) {
-            EntryTrackingEvent.Refreshed -> refreshTracking()
-            EntryTrackingEvent.DetailsSyncRequested -> syncDetails()
-            EntryTrackingEvent.PreferredServiceRequested -> openServicePick()
+            EntryTrackingEvent.Refreshed -> askTrackers(::refreshTracking)
+            EntryTrackingEvent.DetailsSyncRequested -> askTrackers(::syncDetails)
+            EntryTrackingEvent.PreferredServiceRequested -> askTrackers(::findServices)
             is EntryTrackingEvent.PreferredServicePicked -> pickService(event.id)
             EntryTrackingEvent.PreferredServiceDismissed -> onEvent(EntryEvent.ServicePickChanged(null))
         }
@@ -201,31 +215,7 @@ class EntryViewModel(
     }
 
     fun onEditEvent(event: EntryEditEvent) {
-        when (event) {
-            EntryEditEvent.Opened -> {
-                viewModelScope.launch { openEditor() }
-            }
-
-            EntryEditEvent.Dismissed -> {
-                _state.update { it.copy(edit = null) }
-            }
-
-            is EntryEditEvent.CoverPicked -> {
-                viewModelScope.launch { pickCover(event.uri) }
-            }
-
-            EntryEditEvent.CoverReset -> {
-                updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
-            }
-
-            is EntryEditEvent.CoverChosen -> {
-                chooseCover(event.url)
-            }
-
-            is EntryEditEvent.Saved -> {
-                viewModelScope.launch { save(event.fields) }
-            }
-        }
+        editor.onEvent(event)
     }
 
     private fun load(isOpening: Boolean = false) {
@@ -400,93 +390,41 @@ class EntryViewModel(
         }
     }
 
-    private suspend fun openEditor() {
-        val work = library.getWork(key)?.work
-        val metadata = library.getWorkMetadata(key)
+    // Trackers answer slowly, so the page shows its progress bar and takes one of these at a time.
+    private fun askTrackers(action: suspend () -> EntryEvent) {
+        if (_state.value.isAskingTrackers) return
 
-        if (work == null || metadata == null) {
-            onEvent(EntryEvent.Missing)
-        } else {
-            val custom = editing.custom.info(key)
-            val source =
-                WorkEditFields(
-                    title = work.title,
-                    author = metadata.author.orEmpty(),
-                    artist = metadata.artist.orEmpty(),
-                    description = metadata.description.orEmpty(),
-                    status = metadata.status,
-                    genres = metadata.genres,
-                )
-
-            _state.update { state ->
-                state.copy(
-                    edit =
-                        WorkEditState(
-                            key = key,
-                            current = source.overriddenBy(custom),
-                            source = source,
-                            thumbnailUrl = metadata.thumbnailUrl,
-                            hasCustomCover = custom?.hasCover == true,
-                            coverRevision = custom?.cover?.run { bytes.size.toLong() } ?: 0L,
-                        ),
-                )
-            }
-
-            lookupDetails()
-        }
-    }
-
-    // The trackers answer after the editor is up; a failure leaves it with the stored details only.
-    private fun lookupDetails() {
+        _state.update { it.copy(isAskingTrackers = true) }
         viewModelScope.launch {
-            val lookup = services.metadata.lookup(key)
+            val event = action()
 
-            updateEdit { it.copy(lookup = lookup) }
-        }
-    }
-
-    private fun chooseCover(url: String) {
-        if (_state.value.edit?.isCoverLoading != false) return
-
-        updateEdit { it.copy(isCoverLoading = true, coverProblem = null) }
-        viewModelScope.launch {
-            val change = services.metadata.cover(url)
-
-            updateEdit { edit ->
-                if (change is CoverChange.Replace) {
-                    edit.copy(cover = change, pickedCoverUrl = url, isCoverLoading = false)
-                } else {
-                    edit.copy(coverProblem = CoverProblem.UNREADABLE, isCoverLoading = false)
-                }
-            }
-        }
-    }
-
-    private fun refreshTracking() {
-        viewModelScope.launch {
-            services.metadata.refreshTracking(key)
-            onEvent(EntryEvent.MessageRaised(EntryMessage.TrackingRefreshed))
+            _state.update { it.copy(isAskingTrackers = false) }
+            onEvent(event)
             load()
         }
     }
 
-    private fun syncDetails() {
-        viewModelScope.launch {
-            val result = services.metadata.sync(key)
+    private suspend fun refreshTracking(): EntryEvent {
+        val isRefreshed = services.metadata.refreshTracking(key)
 
-            coverRevision = null
-            onEvent(EntryEvent.MessageRaised(EntryMessage.DetailsSynced(result)))
-            load()
-        }
+        return EntryEvent.MessageRaised(
+            if (isRefreshed) EntryMessage.TrackingRefreshed else EntryMessage.TrackingRefreshFailed,
+        )
     }
 
-    private fun openServicePick() {
-        viewModelScope.launch {
-            val found = services.metadata.services(key)
-            val selected = library.getWorkMetadata(key)?.preferredTracker ?: 0
+    private suspend fun syncDetails(): EntryEvent {
+        val result = services.metadata.sync(key)
 
-            onEvent(EntryEvent.ServicePickChanged(EntryServicePick(services = found, selected = selected)))
-        }
+        coverRevision = null
+
+        return EntryEvent.MessageRaised(EntryMessage.DetailsSynced(result))
+    }
+
+    private suspend fun findServices(): EntryEvent {
+        val found = services.metadata.services(key)
+        val selected = library.getWorkMetadata(key)?.preferredTracker ?: 0
+
+        return EntryEvent.ServicePickChanged(EntryServicePick(services = found, selected = selected))
     }
 
     private fun pickService(id: Int) {
@@ -496,62 +434,14 @@ class EntryViewModel(
         }
     }
 
-    private suspend fun pickCover(uri: String) {
-        val file = coverReader.read(uri)
-
-        updateEdit { edit ->
-            when (file) {
-                is CoverFile.Read -> {
-                    edit.copy(cover = CoverChange.Replace(file.bytes), coverProblem = null, pickedCoverUrl = null)
-                }
-
-                CoverFile.TooLarge -> {
-                    edit.copy(coverProblem = CoverProblem.TOO_LARGE)
-                }
-
-                CoverFile.Unreadable -> {
-                    edit.copy(coverProblem = CoverProblem.UNREADABLE)
-                }
-            }
+    // The saved edits show at once; a new cover also drops the color and the revision read from the old one.
+    private fun onEditSaved(isCoverChanged: Boolean) {
+        if (isCoverChanged) {
+            coverRevision = null
+            _state.update { it.copy(coverAccent = null) }
         }
-    }
 
-    private suspend fun save(fields: WorkEditFields) {
-        val cover = _state.value.edit?.cover ?: CoverChange.Keep
-        val info =
-            WorkCustomInfo(
-                title = fields.title,
-                author = fields.author,
-                artist = fields.artist,
-                description = fields.description,
-                genres = fields.genres,
-                status = fields.status,
-            )
-
-        when (editing.custom.edit(key = key, info = info, cover = cover)) {
-            WorkEditResult.SAVED -> {
-                val isCoverChanged = cover != CoverChange.Keep
-
-                if (isCoverChanged) coverRevision = null
-                _state.update { state ->
-                    state.copy(edit = null, coverAccent = state.coverAccent.takeUnless { isCoverChanged })
-                }
-
-                load()
-            }
-
-            WorkEditResult.COVER_TOO_LARGE -> {
-                updateEdit { it.copy(coverProblem = CoverProblem.TOO_LARGE) }
-            }
-
-            WorkEditResult.MISSING -> {
-                onEvent(EntryEvent.Missing)
-            }
-        }
-    }
-
-    private fun updateEdit(transform: (WorkEditState) -> WorkEditState) {
-        _state.update { state -> state.edit?.let { state.copy(edit = transform(it)) } ?: state }
+        load()
     }
 }
 
@@ -565,21 +455,6 @@ private fun Preferences.chapterDefaults(): ChapterListSettings =
         bookmarked = ChapterFilterFlags.bookmarked(filterChapterByBookmarked().get()),
         isTitleHidden = hideChapterTitlesByDefault().get(),
     )
-
-// A field the user left at the source value shows the source value, as J2K's dialog fills it.
-private fun WorkEditFields.overriddenBy(custom: WorkCustomInfo?): WorkEditFields =
-    if (custom == null) {
-        this
-    } else {
-        WorkEditFields(
-            title = custom.title ?: title,
-            author = custom.author ?: author,
-            artist = custom.artist ?: artist,
-            description = custom.description ?: description,
-            status = custom.status ?: status,
-            genres = custom.genres ?: genres,
-        )
-    }
 
 // What the reducer hears once the screen has used the link or the message.
 private fun EntryWorkEvent.handled(): EntryEvent =

@@ -104,7 +104,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Detalhes da obra e capítulos
 
-- [ ] **Cover save/share/replace and long-press copy/paste** (parcial: save and share in the full
+- [x] **Cover save/share/replace and long-press copy/paste** (parcial: save and share in the full
       cover; replace is in Edit; no copy/paste): Full-cover Save, Share, Replace; long-press
       Copy/Paste cover.
 - [x] **Title tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
@@ -115,7 +115,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       Biblioteca.
 - [x] **Description selectable text and long-press actions** (parcial): Text is not selectable; no
       long-press copy/action mode.
-- [ ] **Tracking overflow actions: edit trackers, preferred tracker, sync details, refresh
+- [x] **Tracking overflow actions: edit trackers, preferred tracker, sync details, refresh
       tracking** (falta): All four tracking menu actions.
 - [ ] **Cover crop/framing** (falta): Crop/framing dialog for a picked cover.
 - [x] **Show hidden (blacklisted) chapters** (falta): Show hidden toggle; hidden chapters are always
@@ -138,7 +138,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       download submenu and range selection.
 - [x] **Remove downloads submenu: all, all but bookmarked, read, custom range** (falta): Toolbar
       remove-downloads submenu and range selection.
-- [ ] **Add another source from merged sources sheet** (falta): Add-source action on an already
+- [x] **Add another source from merged sources sheet** (falta): Add-source action on an already
       merged work.
 - [x] **Migrate entry in details** (parcial): No J2K canMigrate gate: shown for local, merged,
       unfavorited or offline works. Single-work route matches J2K; batch route exists in

@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -171,13 +172,11 @@ class SettingsViewModelTest {
     fun `appearance events update state and persist preferences`() {
         val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
-        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.LIME))
+        viewModel.onEvent(SettingsEvent.ThemeChanged(Themes.LIME))
         assertEquals(Themes.LIME, viewModel.state.value.lightTheme)
+        assertEquals(Themes.LIME, viewModel.state.value.darkTheme)
         assertEquals(Themes.LIME.name, preferences.lightTheme().get())
-
-        viewModel.onEvent(SettingsEvent.DarkThemeChanged(Themes.TOKYO_NIGHT))
-        assertEquals(Themes.TOKYO_NIGHT, viewModel.state.value.darkTheme)
-        assertEquals(Themes.TOKYO_NIGHT.name, preferences.darkTheme().get())
+        assertEquals(Themes.LIME.name, preferences.darkTheme().get())
 
         viewModel.onEvent(SettingsEvent.NightModeChanged(ThemeNightMode.DARK))
         assertEquals(ThemeNightMode.DARK, viewModel.state.value.nightMode)
@@ -389,43 +388,60 @@ class SettingsViewModelTest {
 
         val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
-        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.followSystemTheme.key))
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.nightMode.key))
 
         assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
         assertFalse(preferences.nightMode().isSet())
     }
 
     @Test
-    fun `picking a theme switches to its mode unless the app follows the system`() {
+    fun `picking a theme keeps the mode and restoring it resets both halves`() {
         preferences.nightMode().set(2)
 
         val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
-        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.LIME))
-        assertEquals(ThemeNightMode.LIGHT, viewModel.state.value.nightMode)
-        assertEquals(1, preferences.nightMode().get())
+        viewModel.onEvent(SettingsEvent.ThemeChanged(Themes.TOKYO_NIGHT))
 
-        viewModel.onEvent(SettingsEvent.DarkThemeChanged(Themes.TOKYO_NIGHT))
         assertEquals(2, preferences.nightMode().get())
+        assertTrue(SettingsItems.colorTheme.key in viewModel.state.value.modifiedKeys)
 
-        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = true, isSystemDark = false))
-        assertEquals(-1, preferences.nightMode().get())
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.colorTheme.key))
 
-        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.DEFAULT))
-        assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
-        assertEquals(-1, preferences.nightMode().get())
+        assertFalse(preferences.lightTheme().isSet())
+        assertFalse(preferences.darkTheme().isSet())
+        assertFalse(SettingsItems.colorTheme.key in viewModel.state.value.modifiedKeys)
+        assertEquals(viewModel.state.value.defaultTheme, viewModel.state.value.pickedTheme)
     }
 
     @Test
-    fun `turning off follow system keeps the mode the app shows`() {
+    fun `a stored light and dark theme that differ stay until a theme is picked`() {
+        preferences.darkTheme().set(Themes.TOKYO_NIGHT.name)
+
         val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
-        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = false, isSystemDark = true))
-        assertEquals(2, preferences.nightMode().get())
+        // The dark theme alone is changed, and the one row marks it.
+        assertTrue(SettingsItems.colorTheme.key in viewModel.state.value.modifiedKeys)
+        assertNull(viewModel.state.value.pickedTheme)
 
-        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = true, isSystemDark = true))
-        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = false, isSystemDark = false))
-        assertEquals(1, preferences.nightMode().get())
+        viewModel.onEvent(SettingsEvent.NightModeChanged(ThemeNightMode.DARK))
+
+        assertFalse(preferences.lightTheme().isSet())
+        assertEquals(Themes.TOKYO_NIGHT.name, preferences.darkTheme().get())
+
+        viewModel.onEvent(SettingsEvent.ThemeChanged(Themes.LAVENDER))
+
+        assertEquals(Themes.LAVENDER, viewModel.state.value.pickedTheme)
+    }
+
+    @Test
+    fun `a theme without a dark half takes the default theme at night`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.ThemeChanged(Themes.YOTSUBA))
+
+        assertEquals(Themes.YOTSUBA, viewModel.state.value.pickedTheme)
+        assertEquals(Themes.YOTSUBA.name, preferences.lightTheme().get())
+        assertEquals(viewModel.state.value.defaultTheme.name, preferences.darkTheme().get())
     }
 
     @Test

@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.screens.EntryBarHeight
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -46,6 +47,7 @@ internal fun EntrySelectionBar(
 
     TopAppBar(
         modifier = modifier,
+        expandedHeight = EntryBarHeight,
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.Filled.Close,

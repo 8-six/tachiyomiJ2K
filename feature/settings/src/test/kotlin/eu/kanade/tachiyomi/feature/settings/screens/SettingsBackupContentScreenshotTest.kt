@@ -10,11 +10,13 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import org.junit.Rule
 import org.junit.Test
@@ -81,6 +83,8 @@ class SettingsBackupContentScreenshotTest {
                         choices = mapOf(SettingsBackupChoice.INTERVAL to 24, SettingsBackupChoice.SLOTS to 2),
                         location = "primary:TachiyomiJ2K/backup",
                     ),
+                downloads =
+                    SettingsDownloadState(location = "primary:TachiyomiJ2K/downloads", usedBytes = 734_003_200L),
                 modifiedKeys = setOf(SettingsBackupItems.interval.key),
             )
         val backup =
@@ -100,7 +104,14 @@ class SettingsBackupContentScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 TachiTheme(darkTheme = isDark, dynamicColor = false) {
-                    SettingsBackupContent(state = state, backup = backup, onEvent = {}, onAction = {}, onBack = {})
+                    SettingsBackupContent(
+                        state = state,
+                        backup = backup,
+                        onEvent = {},
+                        onAction = {},
+                        onBack = {},
+                        advanced = SettingsAdvancedUiState(chapterCacheBytes = 48_234_496L),
+                    )
                 }
             }
         }
@@ -116,4 +127,4 @@ class SettingsBackupContentScreenshotTest {
     }
 }
 
-private const val BACKUP_PAGE = "w452dp-h1000dp-mdpi"
+private const val BACKUP_PAGE = "w452dp-h1100dp-mdpi"

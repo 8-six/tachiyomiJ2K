@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -65,6 +67,10 @@ private const val FADE_END_ALPHA = 0.85f
 private const val COLLAPSED_CHARS = 600
 private val PictureMaxHeight = 360.dp
 
+// The folded text leaves room for its chevron, so the arrow never covers a line.
+private val FoldedSpace = 20.dp
+private val ChevronDrop = 12.dp
+
 /**
  * J2K's description: three folded lines over one scrolling row of genres; unfolded, the whole text with its links and
  * pictures over every genre. A tap on the text or the More and Less button folds and unfolds it.
@@ -83,52 +89,62 @@ internal fun EntryDescriptionBlock(
     val isToggleShown = isExpanded || isCut || description.images.isNotEmpty() || header.genres.isNotEmpty()
 
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize()) {
-        // Folded, the text fades out under the chevron, as J2K's does.
-        Box(modifier = Modifier.fillMaxWidth()) {
+        FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
             DescriptionText(
                 description = description,
                 isExpanded = isExpanded,
                 onToggle = onToggle.takeIf { isToggleShown },
                 onCut = { cut -> isCut = cut },
+                modifier = textModifier,
             )
-
-            if (!isExpanded && isCut) {
-                val background = MaterialTheme.colorScheme.background
-
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    FADE_START to background.copy(alpha = 0f),
-                                    1f to background.copy(alpha = FADE_END_ALPHA),
-                                ),
-                            ),
-                )
-                ToggleButton(
-                    isExpanded = false,
-                    onClick = onToggle,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-            }
         }
 
         if (isExpanded) {
             description.images.forEach { url -> DescriptionPicture(url = url) }
             GenreFlow(header = header, onGenreSearch = onGenreSearch)
         } else {
-            GenreRow(header = header, onGenreSearch = onGenreSearch)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GenreRow(header = header, onGenreSearch = onGenreSearch, modifier = Modifier.weight(1f))
+
+                // A cut text has its chevron over the fade above; only tags or pictures to unfold put it here.
+                if (isToggleShown && !isCut) ToggleButton(isExpanded = false, onClick = onToggle)
+            }
         }
 
-        // A cut text has its chevron over the fade above; only tags or pictures to unfold put it here.
-        val hasMoreToUnfold = isToggleShown && !isCut
-
-        if (isExpanded || hasMoreToUnfold) {
+        if (isExpanded) {
             ToggleButton(
-                isExpanded = isExpanded,
+                isExpanded = true,
                 onClick = onToggle,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
+    }
+}
+
+// Folded, the text fades out under the chevron, as J2K's does.
+@Composable
+private fun FadedDescription(
+    isFaded: Boolean,
+    onToggle: () -> Unit,
+    text: @Composable (Modifier) -> Unit,
+) {
+    val background = MaterialTheme.colorScheme.background
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        text(Modifier.padding(bottom = if (isFaded) FoldedSpace else 0.dp))
+
+        if (isFaded) {
+            val fade =
+                Brush.verticalGradient(
+                    FADE_START to background.copy(alpha = 0f),
+                    1f to background.copy(alpha = FADE_END_ALPHA),
+                )
+
+            Box(modifier = Modifier.matchParentSize().background(fade))
+            ToggleButton(
+                isExpanded = false,
+                onClick = onToggle,
+                modifier = Modifier.align(Alignment.BottomCenter).offset(y = ChevronDrop),
             )
         }
     }
@@ -141,9 +157,11 @@ private fun DescriptionText(
     isExpanded: Boolean,
     onToggle: (() -> Unit)?,
     onCut: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (description.isBlank) {
         Text(
+            modifier = modifier,
             text = stringResource(R.string.entry_no_description),
             style = MaterialTheme.typography.bodyMedium,
             fontStyle = FontStyle.Italic,
@@ -154,7 +172,7 @@ private fun DescriptionText(
         val folded = remember(description) { AnnotatedString(description.collapsed.take(COLLAPSED_CHARS)) }
 
         // As in J2K, the expanded description can be selected and copied with a long press.
-        val text: @Composable () -> Unit = {
+        val text: @Composable (Modifier) -> Unit = { textModifier ->
             Text(
                 text = if (isExpanded) linked(description) else folded,
                 style = MaterialTheme.typography.bodyMedium,
@@ -163,14 +181,14 @@ private fun DescriptionText(
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { layout -> if (!isExpanded) onCut(layout.hasVisualOverflow) },
                 modifier =
-                    Modifier
+                    textModifier
                         .fillMaxWidth()
                         .clickable(enabled = onToggle != null, onClick = { onToggle?.invoke() })
                         .testTag(ENTRY_DESCRIPTION_TAG),
             )
         }
 
-        if (isExpanded) SelectionContainer { text() } else text()
+        if (isExpanded) SelectionContainer(modifier = modifier) { text(Modifier) } else text(modifier)
     }
 }
 
@@ -209,16 +227,15 @@ private fun DescriptionPicture(url: String) {
 private fun GenreRow(
     header: EntryHeader,
     onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val genres = header.genres
-
-    if (genres.isEmpty()) return
 
     // A lazy row composes and measures only the tags on screen; a work with many genres made the
     // scrolling Row lay out every tag in the entry's first frame.
     LazyRow(
-        // Each tag's 48dp touch target already adds 8dp above it.
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        // Each tag's 48dp touch target already spaces it from the text.
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(genres, key = { genre -> genre }, contentType = { "genre" }) { genre ->

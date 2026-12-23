@@ -131,13 +131,22 @@ class SettingsSecurityViewModelTest {
     }
 
     @Test
-    fun `search finds the lock rows on the security page in j2k's order`() {
+    fun `the security page holds the lock rows, then the notification rows`() {
         val keys =
             SettingsItems.all
                 .filter { item -> item.section == SettingsSection.SECURITY }
                 .map { item -> item.key }
 
-        assertEquals(listOf("use_biometrics", "lock_after", "hide_notification_content", "secure_screen_v2"), keys)
+        assertEquals(
+            listOf(
+                "use_biometrics",
+                "lock_after",
+                "secure_screen_v2",
+                "pref_manage_notifications",
+                "hide_notification_content",
+            ),
+            keys,
+        )
     }
 
     private fun viewModel(authenticator: SettingsAuthenticator = SettingsAuthenticator { true }) =

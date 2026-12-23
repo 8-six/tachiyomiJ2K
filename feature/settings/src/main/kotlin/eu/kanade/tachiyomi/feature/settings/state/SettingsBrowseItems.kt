@@ -5,15 +5,24 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The rows of Settings > Browse beside the extension installer, in J2K's page order. */
+/**
+ * The rows of the Sources tab of Settings > Sources and downloads beside the extension installer, and the
+ * suggestions, which show on a work's page and so sit in Settings > Library.
+ */
 object SettingsBrowseItems {
-    val hideInLibrary = item("browse_hide_in_library_items", R.string.hide_in_library_items)
+    val hideInLibrary =
+        item(
+            key = "browse_hide_in_library_items",
+            titleRes = R.string.hide_in_library_items,
+            categoryRes = R.string.browsing_a_source,
+        )
 
     val showDuplicates =
         item(
             key = "browse_show_duplicate_in_library_items",
             titleRes = R.string.show_duplicate_in_library_items,
             summaryRes = R.string.show_duplicate_in_library_items_summary,
+            categoryRes = R.string.browsing_a_source,
         )
 
     val checkExtensionUpdates =
@@ -53,32 +62,28 @@ object SettingsBrowseItems {
         )
 
     val showMangaSuggestions =
-        item(
+        suggestion(
             key = "manga_suggestions",
             titleRes = R.string.show_manga_suggestions,
-            categoryRes = R.string.suggestions,
         )
 
     val mangaSuggestionsSource =
-        item(
+        suggestion(
             key = "manga_suggestions_source",
             titleRes = R.string.manga_suggestions_source,
-            categoryRes = R.string.suggestions,
         )
 
     val precacheCoverChoices =
-        item(
+        suggestion(
             key = "precache_cover_choices",
             titleRes = R.string.precache_cover_choices,
-            categoryRes = R.string.suggestions,
         )
 
     val showRelatedManga =
-        item(
+        suggestion(
             key = "manga_relations",
             titleRes = R.string.show_related_manga,
             summaryRes = R.string.show_related_manga_summary,
-            categoryRes = R.string.suggestions,
         )
 
     val showSearchHistory =
@@ -135,16 +140,29 @@ object SettingsBrowseItems {
             categoryRes = R.string.nsfw_sources,
         )
 
-    private fun item(
+    private fun suggestion(
         key: String,
         @StringRes titleRes: Int,
         @StringRes summaryRes: Int? = null,
-        @StringRes categoryRes: Int? = null,
     ) = SettingsItem(
         key = key,
-        section = SettingsSection.BROWSE,
+        section = SettingsSection.LIBRARY,
+        titleRes = titleRes,
+        summaryRes = summaryRes,
+        categoryRes = R.string.suggestions,
+    )
+
+    private fun item(
+        key: String,
+        @StringRes titleRes: Int,
+        @StringRes categoryRes: Int,
+        @StringRes summaryRes: Int? = null,
+    ) = SettingsItem(
+        key = key,
+        section = SettingsSection.SOURCES,
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = categoryRes,
+        tabRes = R.string.sources,
     )
 }

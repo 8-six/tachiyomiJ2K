@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The empty library message is two sentences and names the Browse tab; in Portuguese the extension
+  uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
 - AMOLED: the search field of Library, Browse and Recents shows again on pure black.

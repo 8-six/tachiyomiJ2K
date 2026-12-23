@@ -2,7 +2,7 @@
 <resources>
     <string name="library_title">Library</string>
     <string name="library_import_backup">Import backup</string>
-    <string name="library_empty">Your library is empty, add series to your library from the browse tab.</string>
+    <string name="library_empty">Your library is empty. Add series from Browse.</string>
     <string name="library_dismiss">Dismiss</string>
     <!-- %1$s: number of entries. %2$s: number of chapters. %3$d: number of skipped items. -->
     <string name="library_import_done">Restored %1$s and %2$s. Skipped items: %3$d.</string>

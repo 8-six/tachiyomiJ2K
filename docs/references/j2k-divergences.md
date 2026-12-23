@@ -3366,10 +3366,10 @@ WorkManager, notifications and the notified set are wired.
   category picker has no way to the category manager once a category exists.
 - **Tachi**: a search limited to one extension shows an "Only ..." chip that clears the limit; an
   `INTENT_SEARCH` with the id of an installed source runs in it; the picker leads to the manager.
-- **Why**: a hidden limit looks like a search that finds little, and the manager would need a
-  settings row to be reached.
+- **Why**: a hidden limit looks like a search that finds little, and the manager should be one tap
+  from the picker. Settings has J2K's two rows as well.
 - **Evidence**: `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `DeepLinksTest`,
-  `SourceCategoryDialogsTest`. Not run on a device.
+  `SourceCategoryDialogsTest`, `SourceCategorySettingsViewModelTest`. Not run on a device.
 - **Risk**: none.
 
 ### D-301 An edit of a local title is kept in the database and copied to its files

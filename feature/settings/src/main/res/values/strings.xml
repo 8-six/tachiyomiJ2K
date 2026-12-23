@@ -680,4 +680,7 @@
     <string name="theme_tokyo">Tokyo</string>
     <string name="theme_yin_yang">Yin Yang</string>
     <string name="theme_lime">Lime</string>
+    <string name="source_categories">Source categories</string>
+    <string name="source_categories_summary">Group sources to limit Browse or the global search to a group.</string>
+    <string name="global_search_source_category">Global search category</string>
 </resources>

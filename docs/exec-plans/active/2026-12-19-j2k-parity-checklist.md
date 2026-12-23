@@ -299,8 +299,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Custom text color picker** (falta): no row
 - [x] **Import font** (falta): no row
 - [x] **Imported font list/delete** (falta): no UI
-- [ ] **Global search: source categories manager** (falta): SourceCategoriesDialog manager
-- [ ] **Global search: source category picker** (falta): no picker row
+- [x] **Global search: source categories manager** (falta): SourceCategoriesDialog manager
+- [x] **Global search: source category picker** (falta): no picker row
 - [x] **Suggestions: show manga suggestions** (falta): no row
 - [x] **Suggestions: manga suggestions source** (falta): no row
 - [x] **Suggestions: precache cover choices** (falta): no row

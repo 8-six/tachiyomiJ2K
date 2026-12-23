@@ -77,6 +77,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Settings, Global search: the source categories manager and the category the global search is
+  limited to, as in J2K. Settings search finds both.
 - Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
   new chapter whose number you already read arrives read and is not announced or downloaded.
 - Backup and storage: "Refresh the download cache" finds the downloads again after files changed

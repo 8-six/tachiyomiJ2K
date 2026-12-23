@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
 import eu.kanade.tachiyomi.feature.browse.state.LocalFolderAccess
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategorySettingsViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsRepository
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
@@ -42,6 +43,13 @@ internal fun testBrowseViewModel(
         clock = BrowseClock { 0L },
         defaultDispatcher = UnconfinedTestDispatcher(),
     )
+
+/** The settings' source category dialogs over [sources]. */
+internal fun testSourceCategorySettingsViewModel(
+    preferences: Preferences,
+    sources: List<BrowseSource> = emptyList(),
+): SourceCategorySettingsViewModel =
+    SourceCategorySettingsViewModel(preferences = preferences, sources = fixedBrowseSources(sources))
 
 /** The sources filter over [sources]. */
 @OptIn(ExperimentalCoroutinesApi::class)

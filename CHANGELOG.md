@@ -1040,6 +1040,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.

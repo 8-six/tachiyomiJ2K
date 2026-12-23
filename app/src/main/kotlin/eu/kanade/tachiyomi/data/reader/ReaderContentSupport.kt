@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.reader
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -21,11 +22,15 @@ internal fun readerChapter(chapterPath: String): SChapter = SChapter.create().ap
 internal fun decodePageBitmap(bytes: ByteArray): ChapterContentResult<ImageBitmap> {
     val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
 
-    return if (bitmap == null) {
-        failed(ChapterContentFailure.UNREADABLE)
-    } else {
-        ChapterContentResult.Ready(bitmap.asImageBitmap())
-    }
+    return if (bitmap == null) failed(ChapterContentFailure.UNREADABLE) else readyPage(bitmap)
+}
+
+// Decoding runs off the main thread; starting the upload to the GPU here too keeps the first frame that draws a
+// page, in the middle of a page turn, from waiting for it.
+internal fun readyPage(bitmap: Bitmap): ChapterContentResult<ImageBitmap> {
+    bitmap.prepareToDraw()
+
+    return ChapterContentResult.Ready(bitmap.asImageBitmap())
 }
 
 @Suppress("TooGenericExceptionCaught") // Extension code may throw any runtime exception on malformed pages.

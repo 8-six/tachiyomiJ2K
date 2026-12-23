@@ -13,12 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -31,7 +34,7 @@ import java.util.Locale
  * One row of J2K's extension list: icon, name, then language, version and the 18+ mark, a warning line for an
  * obsolete or untrusted extension, and the action at the end.
  */
-@Suppress("LongParameterList") // The row, its three actions, the tap that opens the details and the long press.
+@Suppress("LongParameterList", "LongMethod") // One row: its texts, its actions and its two presses.
 @Composable
 internal fun ExtensionRow(
     extension: ExtensionInfo,
@@ -43,6 +46,8 @@ internal fun ExtensionRow(
     isInstallingPrivately: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    onUninstall: (() -> Unit)? = null,
+    onWebsiteClick: (() -> Unit)? = null,
 ) {
     val clickable =
         when {
@@ -100,8 +105,17 @@ internal fun ExtensionRow(
             }
         }
 
+        if (onWebsiteClick != null && step?.isWorking != true) {
+            TachiIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
+                contentDescription = stringResource(R.string.extensions_open_webview),
+                onClick = onWebsiteClick,
+            )
+        }
+
         ExtensionAction(
             extension = extension,
+            onUninstall = onUninstall,
             step = step,
             onInstall = onInstall,
             onTrust = onTrust,

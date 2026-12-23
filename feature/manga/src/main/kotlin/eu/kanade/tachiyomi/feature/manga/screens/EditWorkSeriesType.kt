@@ -1,23 +1,16 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.SeriesTypeClassifier
 import eu.kanade.tachiyomi.feature.manga.R
@@ -25,47 +18,60 @@ import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.changesType
 import eu.kanade.tachiyomi.feature.manga.state.withSeriesType
 
-/** J2K's series type, read from the tags: picking another one swaps the tag that says it. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The status beside J2K's series type. A novel has no series type: it decides the manga reader's reading mode. */
 @Composable
-internal fun SeriesTypeField(
+internal fun StatusAndTypeRow(
     state: WorkEditState,
     form: WorkEditForm,
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val type = SeriesTypeClassifier.classify(form.genres, state.sourceName)
-    val shown = stringResource(type.label)
-    val field = remember(shown) { TextFieldState(shown) }
-    val warning = stringResource(R.string.entry_edit_series_type_resets)
-    val isResetting = state.current.changesType(genres = form.genres, sourceName = state.sourceName)
-
-    ExposedDropdownMenuBox(expanded = isExpanded, onExpandedChange = { isExpanded = it }) {
-        CompactTextField(
-            state = field,
-            isReadOnly = true,
-            label = stringResource(R.string.entry_edit_series_type),
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded, modifier = Modifier.padding(12.dp))
-            },
-            supportingText = resetWarning(warning).takeIf { isResetting },
-            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        ChoiceRow(
+            name = stringResource(R.string.entry_edit_status),
+            choice =
+                RowChoice(
+                    labels = PublicationStatus.entries.map { status -> stringResource(status.label) },
+                    selected = statusOf(form.status).ordinal,
+                    source = statusOf(state.source.status).ordinal,
+                ),
+            onSelect = { index -> form.status = index },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
-        ExposedDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            SeriesType.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.label)) },
-                    onClick = {
-                        if (option != type) form.genres = form.genres.withSeriesType(option)
-                        isExpanded = false
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
-            }
+
+        if (state.kind == MediaKind.MANGA) {
+            SeriesTypeRow(state = state, form = form, modifier = Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
-private fun resetWarning(warning: String): @Composable () -> Unit = { Text(warning) }
+// Read from the tags: picking another one swaps the tag that says it.
+@Composable
+private fun SeriesTypeRow(
+    state: WorkEditState,
+    form: WorkEditForm,
+    modifier: Modifier = Modifier,
+) {
+    val type = SeriesTypeClassifier.classify(form.genres, state.sourceName)
+    val isResetting = state.current.changesType(genres = form.genres, sourceName = state.sourceName)
+
+    ChoiceRow(
+        name = stringResource(R.string.entry_edit_series_type),
+        choice =
+            RowChoice(
+                labels = SeriesType.entries.map { option -> stringResource(option.label) },
+                selected = type.ordinal,
+                note = stringResource(R.string.entry_edit_series_type_resets).takeIf { isResetting },
+            ),
+        onSelect = { index ->
+            val picked = SeriesType.entries[index]
+
+            if (picked != type) form.genres = form.genres.withSeriesType(picked)
+        },
+        modifier = modifier,
+    )
+}
 
 private val SeriesType.label: Int
     get() =

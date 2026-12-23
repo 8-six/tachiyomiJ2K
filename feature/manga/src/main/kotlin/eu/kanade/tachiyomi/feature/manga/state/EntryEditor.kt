@@ -87,6 +87,7 @@ internal class EntryEditor(
                             current = source.overriddenBy(custom),
                             source = source,
                             thumbnailUrl = metadata.thumbnailUrl,
+                            kind = current.kind,
                             sourceName = current.header.sourceName,
                             hasCustomCover = custom?.hasCover == true,
                             coverRevision = custom?.cover?.run { bytes.size.toLong() } ?: 0L,

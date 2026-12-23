@@ -50,6 +50,17 @@ class LibrarySectionHeaderTest {
         )
 
     @Test
+    fun `a subcategory's header names its parent, as in J2K`() {
+        val child = LibraryCategory(id = 5L, name = "Reading", parentName = "Shounen")
+
+        show {
+            LibrarySectionHeader(section = reading.copy(key = LibraryGroupKey.Category(child)))
+        }
+
+        composeRule.onNodeWithText("Shounen › Reading").assertExists()
+    }
+
+    @Test
     fun `tapping the header folds the section and reports its state`() {
         var toggles = 0
 

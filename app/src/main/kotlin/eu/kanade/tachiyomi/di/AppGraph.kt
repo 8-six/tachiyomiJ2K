@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.backup.AppBackupRunner
 import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
+import eu.kanade.tachiyomi.data.extension.ExtensionOpenCheck
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
@@ -57,6 +58,8 @@ interface AppGraph {
     val legacyImportViewModel: LegacyImportViewModel
 
     val extensionStartup: ExtensionStartup
+
+    val extensionOpenCheck: ExtensionOpenCheck
 
     val extensionManager: ExtensionManager
 

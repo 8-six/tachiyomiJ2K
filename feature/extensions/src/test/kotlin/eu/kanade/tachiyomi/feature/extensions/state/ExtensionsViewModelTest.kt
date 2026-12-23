@@ -31,6 +31,7 @@ class ExtensionsViewModelTest {
     private val preferences =
         Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false)).apply {
             enabledLanguages().set(setOf("all", "en"))
+            hasPromptedBeforeUpdateAll().set(true)
         }
 
     @Test
@@ -142,6 +143,33 @@ class ExtensionsViewModelTest {
 
             assertEquals(InstallStep.ERROR, viewModel.state.value.steps[webtoons.id])
         }
+
+    @Test
+    fun `the first update all says some may prompt, once, and not with shizuku`() {
+        preferences.hasPromptedBeforeUpdateAll().set(false)
+
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.isAskingUpdateAll)
+            assertTrue(catalog.installed.isEmpty())
+
+            viewModel.onEvent(ExtensionsEvent.UpdateAllDismissed)
+            assertFalse(viewModel.state.value.isAskingUpdateAll)
+            assertFalse(preferences.hasPromptedBeforeUpdateAll().get())
+
+            preferences.extensionInstaller().set(1)
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.isAskingUpdateAll)
+            assertEquals(setOf(mangaDex.id, komga.id), catalog.installed.toSet())
+
+            preferences.extensionInstaller().set(0)
+            viewModel.onEvent(ExtensionsEvent.UpdateAllConfirmed)
+            advanceUntilIdle()
+            assertTrue(preferences.hasPromptedBeforeUpdateAll().get())
+        }
+    }
 
     @Test
     fun `update all installs every pending update`() =

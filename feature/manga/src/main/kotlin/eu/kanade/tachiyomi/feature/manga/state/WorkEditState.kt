@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 
@@ -15,6 +16,7 @@ data class WorkEditState(
     val current: WorkEditFields,
     val source: WorkEditFields,
     val thumbnailUrl: String? = null,
+    val kind: MediaKind = MediaKind.MANGA,
     /** The source's name, which with the tags tells the series type. */
     val sourceName: String? = null,
     val hasCustomCover: Boolean = false,

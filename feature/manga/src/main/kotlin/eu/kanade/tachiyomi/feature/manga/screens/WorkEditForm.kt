@@ -12,6 +12,8 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 
+private const val SAVED_TEXT_FIELDS = 5
+
 /** What the edit sheet holds while the user types: each text field's own state, the status, the tags and [tag]. */
 @Stable
 internal class WorkEditForm(
@@ -70,3 +72,22 @@ internal class WorkEditForm(
 private fun TextFieldState.replaceWith(text: String) {
     if (!this.text.contentEquals(text)) setTextAndPlaceCursorAtEnd(text)
 }
+
+/** Keeps the compare dialog's picks across rotation. */
+internal val WorkEditFieldsSaver =
+    listSaver<WorkEditFields, String>(save = { fields -> fields.toSaved() }, restore = ::workEditFieldsOf)
+
+/** These fields as one list a Bundle can hold; the genres follow the five text fields. */
+internal fun WorkEditFields.toSaved(): List<String> =
+    listOf(title, author, artist, description, status.toString()) + genres
+
+/** The fields [toSaved] wrote. */
+internal fun workEditFieldsOf(saved: List<String>): WorkEditFields =
+    WorkEditFields(
+        title = saved[0],
+        author = saved[1],
+        artist = saved[2],
+        description = saved[3],
+        status = saved[4].toInt(),
+        genres = saved.drop(SAVED_TEXT_FIELDS),
+    )

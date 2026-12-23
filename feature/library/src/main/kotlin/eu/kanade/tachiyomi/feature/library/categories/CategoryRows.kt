@@ -21,3 +21,21 @@ internal fun CategoryRows.keyOf(
     kind: MediaKind,
     id: Long,
 ): CategoryKey? = items.firstOrNull { row -> row.id == id }?.let { row -> CategoryKey(kind = kind, name = row.name) }
+
+private const val MAX_DEPTH = 4
+
+/** Each row with its depth in the tree of parents, counted like J2K: at most four, and a cycle stops the count. */
+internal fun CategoryRows.withDepths(): CategoryRows {
+    val parents = items.associate { row -> row.name to row.details.parentName }
+
+    fun depthOf(name: String): Int {
+        val seen = mutableSetOf<String>()
+        var parent = parents[name]
+
+        while (parent != null && parent in parents && seen.add(parent)) parent = parents[parent]
+
+        return seen.size.coerceAtMost(MAX_DEPTH)
+    }
+
+    return CategoryRows(items.map { row -> row.copy(depth = depthOf(row.name)) })
+}

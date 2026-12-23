@@ -9,4 +9,6 @@ data class CategoryRow(
     val id: Long,
     val name: String,
     val details: CategoryDetails = CategoryDetails(),
+    /** How many parents up it sits, which J2K shows as an indent. */
+    val depth: Int = 0,
 )

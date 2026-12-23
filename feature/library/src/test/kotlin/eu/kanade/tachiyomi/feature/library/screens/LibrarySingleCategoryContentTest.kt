@@ -47,6 +47,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val LONG_PRESS_TIP = "Press and hold to edit a category"
+
 /** "Show all categories" off, driven through the reducer: the selector swaps the category and a search widens. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -110,6 +112,36 @@ class LibrarySingleCategoryContentTest {
         composeRule.waitForIdle()
 
         assertEquals(2, state.display.hopperGravity)
+    }
+
+    @Test
+    fun `the first fold tells about the long press, once`() {
+        state =
+            state
+                .copy(display = state.display.copy(isAllCategoriesShown = true, isLongPressTipPending = true))
+                .reduce(LibraryEvent.KindSelected(MediaKind.MANGA))
+        show()
+        composeRule.onNodeWithText(LONG_PRESS_TIP).assertDoesNotExist()
+
+        composeRule.onNode(isHeading() and hasText("Reading", substring = true)).performClick()
+
+        composeRule.onNodeWithText(LONG_PRESS_TIP).assertExists()
+        assertFalse(state.display.isLongPressTipPending)
+
+        composeRule.mainClock.advanceTimeBy(6_000L)
+
+        composeRule.onNodeWithText(LONG_PRESS_TIP).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the first drag ends the selector's tip and keeps the side it was dragged to`() {
+        state = state.copy(display = state.display.copy(isHopperTipPending = true))
+        show()
+
+        composeRule.onNodeWithContentDescription("Categories").performTouchInput { swipeRight(endX = right * 3) }
+        composeRule.waitForIdle()
+
+        assertFalse(state.display.isHopperTipPending)
     }
 
     @Test

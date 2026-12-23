@@ -321,4 +321,9 @@
     <string name="library_search_color_purple">Roxo</string>
     <string name="library_search_color_pink">Rosa</string>
     <string name="library_edit_novel_categories">Editar categorias de novels</string>
+    <string name="library_long_press_category_tip">Pressione e segure para editar uma categoria</string>
+    <string name="library_display_beta">Beta</string>
+    <string name="library_display_portrait">Retrato</string>
+    <string name="library_display_landscape">Paisagem</string>
+    <string name="library_display_both_orientations">%1$s: %2$d • %3$s: %4$d</string>
 </resources>

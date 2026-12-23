@@ -512,6 +512,8 @@
     <string name="debug_miui_version">MIUI version</string>
     <string name="debug_android_version">Android version</string>
     <string name="debug_unknown">Unknown</string>
+    <string name="debug_backup_schema">Backup file schema</string>
+    <string name="debug_backup_schema_summary">The format of the backup file</string>
     <string name="worker_info">Worker info</string>
     <string name="worker_info_summary">Background jobs and their state</string>
     <string name="worker_group_enqueued">Enqueued</string>

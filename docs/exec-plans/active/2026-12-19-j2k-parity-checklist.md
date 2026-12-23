@@ -326,8 +326,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       duration/error summary** (done: D-292)
 - [x] **Restore follow-up jobs (extension update, library update, backup reschedule)** (done)
 - [x] **MIUI optimization-disabled warning on create/restore** (done: D-293)
-- [ ] **Backup file schema row and schema page with copy** (parcial): the page and
-      `BackupSchemaRoute` exist; the row in Debug info is missing
+- [x] **Backup file schema row and schema page with copy** (parcial): Debug info opens the page,
+      which copies the schema
 - [x] **OneUI version row** (falta): row absent
 - [x] **MIUI version row** (falta): row absent
 - [x] **Version row tap copies debug info** (falta): copy + snackbar absent

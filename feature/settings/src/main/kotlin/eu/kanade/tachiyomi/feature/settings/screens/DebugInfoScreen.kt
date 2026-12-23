@@ -27,11 +27,12 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.DebugInfo
 import eu.kanade.tachiyomi.feature.settings.state.DebugInfoUiState
 
-/** J2K's DebugController: Worker info, then the app and device facts a bug report needs. */
+/** J2K's DebugController: Worker info, the backup schema, then the app and device facts a bug report needs. */
 @Composable
 fun DebugInfoScreen(
     state: DebugInfoUiState,
     onWorkerInfo: () -> Unit,
+    onBackupSchema: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -51,6 +52,11 @@ fun DebugInfoScreen(
                 titleRes = R.string.worker_info,
                 summaryRes = R.string.worker_info_summary,
                 onClick = onWorkerInfo,
+            )
+            SettingsSectionRow(
+                titleRes = R.string.debug_backup_schema,
+                summaryRes = R.string.debug_backup_schema_summary,
+                onClick = onBackupSchema,
             )
 
             state.info?.let { info ->
@@ -136,6 +142,7 @@ private fun DebugInfoScreenPreview() {
                         ),
                 ),
             onWorkerInfo = {},
+            onBackupSchema = {},
             onBack = {},
         )
     }

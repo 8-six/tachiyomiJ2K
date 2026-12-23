@@ -27,6 +27,7 @@ internal fun EntryProviderScope<NavKey>.debugEntries(
         DebugInfoScreen(
             state = state,
             onWorkerInfo = { backStack.add(WorkerInfoRoute) },
+            onBackupSchema = { backStack.add(BackupSchemaRoute) },
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
         )

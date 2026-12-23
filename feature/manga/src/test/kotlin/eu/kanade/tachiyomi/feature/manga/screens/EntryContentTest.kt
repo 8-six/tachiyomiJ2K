@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -303,6 +304,20 @@ class EntryContentTest {
         composeRule.onNodeWithText("Mark previous as read").performClick()
 
         assertEquals(listOf(EntryChapterEvent.PreviousMarked(path = "/3", isRead = true)), chapters)
+    }
+
+    @Test
+    fun theChapterMenuNamesItsDateAndScanlator() {
+        val chapters =
+            loaded.chapters.map { row ->
+                if (row.path == "/3") row.copy(uploadDate = "12/01/26", scanlator = "Night Owl") else row
+            }
+
+        show(loaded.copy(chapters = chapters, selection = EntrySelection(paths = setOf("/3"))))
+        composeRule.onNodeWithContentDescription("Chapter options").performClick()
+
+        // The row and the menu's header both show it.
+        composeRule.onAllNodesWithText("12/01/26 • Night Owl").assertCountEquals(2)
     }
 
     @Test

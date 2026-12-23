@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadges
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryDefaultOrder
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroup
@@ -250,6 +251,7 @@ private fun arrangeSections(
         LibraryQuery(
             sorting = current.sorting,
             grouping = current.grouping,
+            defaultOrder = current.shownDefaultOrder(),
         )
     val groups =
         query.arrange(
@@ -386,6 +388,14 @@ private fun categoryManualOrder(entries: List<LibraryEntry>): Map<Long, Map<Work
     return order
 }
 
+// Only the grouping by category has a default category.
+private fun LibraryUiState.shownDefaultOrder(): LibraryDefaultOrder =
+    if (grouping == LibraryGrouping.CATEGORY) {
+        defaultCategoryOrder(stored = defaultCategoryOrder, entries = content?.entries.orEmpty())
+    } else {
+        LibraryDefaultOrder()
+    }
+
 private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
     val isCategory = key is LibraryGroupKey.Category
     val category = (key as? LibraryGroupKey.Category)?.category
@@ -404,7 +414,9 @@ private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
             else -> false
         }
 
-    val effectiveSorting = effectiveSorting(category = category, entries = entries, default = current.sorting)
+    val librarySorting =
+        if (isCategory && category == null) current.shownDefaultOrder().sorting(current.sorting) else current.sorting
+    val effectiveSorting = effectiveSorting(category = category, entries = entries, default = librarySorting)
     val items =
         entries.mapIndexed { index, entry ->
             LibraryEntryItem(

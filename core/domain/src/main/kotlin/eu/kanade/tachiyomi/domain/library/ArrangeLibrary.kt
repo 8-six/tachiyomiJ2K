@@ -30,8 +30,11 @@ private fun LibraryQuery.sortEntries(
     random: Random,
     categoryManualOrder: Map<Long, Map<WorkKey, Int>>,
 ): List<LibraryEntry> {
+    val defaultSorting = defaultOrder.sorting(sorting)
+    val defaultManualOrder = defaultOrder.manualOrder.ifEmpty { manualOrder }
+
     if (entries.all { entry -> entry.details.category == null }) {
-        return sorting.sorted(entries, manualOrder, random)
+        return defaultSorting.sorted(entries, defaultManualOrder, random)
     }
 
     return entries
@@ -45,13 +48,15 @@ private fun LibraryQuery.sortEntries(
                     ?.takeIf { order -> order.isNotEmpty() }
 
             val effectiveSorting =
-                if (category?.mangaSort == null && categoryOrder != null) {
+                if (category == null) {
+                    defaultSorting
+                } else if (category.mangaSort == null && categoryOrder != null) {
                     sorting.copy(sort = LibrarySort.DRAG_AND_DROP, isAscending = true)
                 } else {
                     category.sorting(sorting)
                 }
 
-            val effectiveOrder = categoryOrder ?: manualOrder
+            val effectiveOrder = categoryOrder ?: if (category == null) defaultManualOrder else manualOrder
 
             effectiveSorting.sorted(categoryEntries, effectiveOrder, random)
         }

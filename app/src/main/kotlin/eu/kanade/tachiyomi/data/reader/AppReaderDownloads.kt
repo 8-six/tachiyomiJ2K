@@ -55,6 +55,18 @@ class AppReaderDownloads(
         if (ahead > 0) scope.launch { downloadAhead(key = key, chapterPath = chapterPath, ahead = ahead) }
     }
 
+    override suspend fun downloadedChapters(
+        key: WorkKey,
+        chapterPaths: Set<String>,
+    ): Set<String> {
+        val chapters = chapterPaths.associateWith { path -> RecentsDownloadChapter(work = key, chapterPath = path) }
+        val states = downloads.states(chapters.values.toSet()).first()
+
+        return chapterPaths.filterTo(mutableSetOf()) { path ->
+            states[chapters.getValue(path)]?.status == RecentsDownloadStatus.DOWNLOADED
+        }
+    }
+
     private suspend fun downloadAhead(
         key: WorkKey,
         chapterPath: String,

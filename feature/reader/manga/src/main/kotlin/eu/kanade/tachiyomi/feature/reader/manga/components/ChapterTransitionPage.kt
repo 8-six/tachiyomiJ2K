@@ -71,14 +71,18 @@ internal fun ChapterTransitionPage(
         } else {
             val first = if (isNext) transition.fromTitle else target
             val second = if (isNext) target else transition.fromTitle
+            // J2K marks the chapter ahead: the upper one going back, the lower one going on.
+            val isMarked = transition.isTargetDownloaded
 
             TransitionChapter(
                 label = stringResource(transition.side.firstLabel()),
                 title = first,
+                isDownloaded = isMarked.takeUnless { isNext },
             )
             TransitionChapter(
                 label = stringResource(transition.side.secondLabel()),
                 title = second,
+                isDownloaded = isMarked.takeIf { isNext },
             )
 
             if (transition.missingChapters > 0) MissingChaptersWarning(count = transition.missingChapters)
@@ -138,12 +142,40 @@ private fun TransitionSide.buttonIcon(): Int =
 private fun TransitionChapter(
     label: String,
     title: String,
+    isDownloaded: Boolean?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text = label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-        Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+
+            if (isDownloaded != null) DownloadMark(isDownloaded = isDownloaded)
+        }
     }
+}
+
+@Composable
+private fun DownloadMark(
+    isDownloaded: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val icon = if (isDownloaded) R.drawable.ic_file_download_24dp else R.drawable.ic_cloud_24dp
+    val label = if (isDownloaded) R.string.manga_reader_downloaded else R.string.manga_reader_not_downloaded
+
+    Icon(
+        painter = painterResource(icon),
+        contentDescription = stringResource(label),
+        modifier = modifier.size(TachiTokens.Icon),
+    )
 }
 
 @Composable

@@ -119,8 +119,7 @@ internal fun MainBottomBar(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
                     style = style,
-                    onDestinationSelect =
-                        item.tap(destination = destination, select = onDestinationSelect, openSheet = onLongPress),
+                    onDestinationSelect = onDestinationSelect,
                     onLongPress = onLongPress,
                 )
             }
@@ -139,16 +138,6 @@ private fun bottomBarDestinations(isNovelTabVisible: Boolean): List<BottomDestin
         add(BottomDestination.RECENTS)
         add(BottomDestination.BROWSE)
     }
-
-// J2K's tap on the Recents or Browse tab already shown opens its sheet.
-private fun BottomDestination.tap(
-    destination: MainDestination,
-    select: (MainDestination) -> Unit,
-    openSheet: (MainDestination) -> Unit,
-): (MainDestination) -> Unit = if (hasSheet && isSelected(destination)) openSheet else select
-
-private val BottomDestination.hasSheet: Boolean
-    get() = this == BottomDestination.RECENTS || this == BottomDestination.BROWSE
 
 private fun BottomDestination.isSelected(destination: MainDestination): Boolean =
     when (this) {

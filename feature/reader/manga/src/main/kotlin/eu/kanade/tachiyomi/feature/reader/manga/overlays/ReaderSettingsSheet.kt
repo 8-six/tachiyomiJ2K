@@ -14,17 +14,31 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
+import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
@@ -41,10 +55,9 @@ import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 
-/**
- * J2K's "for this series" choices, the work's own reading mode and rotation, then the general switches, the image
- * settings of the viewer in use, the filter tab's brightness and colours, then auto-scroll and the page change flash.
- */
+private val ShortWindowHeight = 480.dp
+
+/** J2K's three tabs: the general choices, the settings of the viewer in use and the filter. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ReaderSettingsSheet(
@@ -54,67 +67,138 @@ internal fun ReaderSettingsSheet(
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = LocalTachiSpacing.current
+    val isPaged = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode).isPaged
+    val viewerTitle = if (isPaged) R.string.manga_reader_paged else R.string.manga_reader_mode_webtoon
+    val tabs =
+        listOf(
+            TachiTab(title = stringResource(R.string.manga_reader_general)),
+            TachiTab(title = stringResource(viewerTitle)),
+            TachiTab(title = stringResource(R.string.manga_reader_filter)),
+        )
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    // Each tab keeps its own place.
+    val scrolls = List(tabs.size) { rememberScrollState() }
+
+    TachiModalBottomSheet(
+        sheetState = settingsSheetState(),
+        onDismissRequest = { onEvent(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)) },
+        modifier = modifier.testTag(MANGA_READER_SETTINGS_TAG),
+    ) {
+        // The sheet's own colour shows through; the row's default paints a band over it.
+        TachiPrimaryTabs(
+            tabs = tabs,
+            selectedIndex = selected,
+            onSelect = { selected = it },
+            containerColor = Color.Transparent,
+        )
+        key(selected) {
+            Column(
+                modifier =
+                    Modifier
+                        .verticalScroll(scrolls[selected])
+                        .padding(vertical = LocalTachiSpacing.current.small),
+            ) {
+                when (selected) {
+                    0 -> {
+                        GeneralTab(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
+                    }
+
+                    1 -> {
+                        ImageSettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
+                        ViewerDisplaySettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
+                    }
+
+                    else -> {
+                        ReaderFilterSettings(
+                            settings = settings,
+                            lutProblem = lutProblem,
+                            onChange = { change -> onEvent(MangaReaderEvent.ColorSettingChanged(change)) },
+                            onLutFilePick = { uri -> onEvent(MangaReaderEvent.LutFileChosen(uri)) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// As J2K's sheet, it opens in full on a short window, where half of it would show little more than the tabs.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun settingsSheetState(): SheetState {
+    val height =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.height
+                .toDp()
+        }
+
+    val half = setOf(SheetValue.PartiallyExpanded).takeIf { height >= ShortWindowHeight }.orEmpty()
+
+    return rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = half + SheetValue.Hidden + SheetValue.Expanded,
+    )
+}
+
+// The work's own reading mode and rotation, then what holds for every work.
+@Composable
+private fun GeneralTab(
+    viewerFlags: Int,
+    settings: MangaReaderSettings,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        SeriesChoices(viewerFlags = viewerFlags, onEvent = onEvent)
+        GeneralSettings(settings = settings, onEvent = onEvent)
+        ReaderAutomationSettings(settings = settings, onChange = { change ->
+            onEvent(MangaReaderEvent.AutomationSettingChanged(change))
+        })
+    }
+}
+
+@Composable
+private fun SeriesChoices(
+    viewerFlags: Int,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val mode = ReadingMode.fromFlag(viewerFlags)
     val orientation = ReaderOrientation.fromFlag(viewerFlags)
     val defaultLabel = stringResource(R.string.manga_reader_default)
 
-    TachiModalBottomSheet(
-        onDismissRequest = { onEvent(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)) },
-        modifier = modifier.testTag(MANGA_READER_SETTINGS_TAG),
-    ) {
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = spacing.large),
-            verticalArrangement = Arrangement.spacedBy(spacing.small),
-        ) {
-            SheetHeading(text = stringResource(R.string.manga_reader_for_this_series), isTitle = true)
-            SheetHeading(text = stringResource(R.string.manga_reader_reading_mode))
-            Column(modifier = Modifier.selectableGroup()) {
-                OptionRow(
-                    label = defaultLabel,
-                    isSelected = mode == null,
-                    onClick = { onEvent(MangaReaderEvent.ReadingModeSelected(null)) },
-                )
-                ReadingMode.entries.forEach { option ->
-                    OptionRow(
-                        label = stringResource(option.labelRes()),
-                        isSelected = option == mode,
-                        onClick = { onEvent(MangaReaderEvent.ReadingModeSelected(option)) },
-                    )
-                }
-            }
-
-            SheetHeading(text = stringResource(SharedR.string.reader_rotation))
-            Column(modifier = Modifier.selectableGroup()) {
-                OptionRow(
-                    label = defaultLabel,
-                    isSelected = orientation == null,
-                    onClick = { onEvent(MangaReaderEvent.OrientationSelected(null)) },
-                )
-                ReaderOrientation.entries.forEach { option ->
-                    OptionRow(
-                        label = stringResource(option.labelRes()),
-                        isSelected = option == orientation,
-                        onClick = { onEvent(MangaReaderEvent.OrientationSelected(option)) },
-                    )
-                }
-            }
-
-            GeneralSettings(settings = settings, onEvent = onEvent)
-
-            ImageSettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
-
-            ViewerDisplaySettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
-
-            ReaderFilterSettings(
-                settings = settings,
-                lutProblem = lutProblem,
-                onChange = { change -> onEvent(MangaReaderEvent.ColorSettingChanged(change)) },
-                onLutFilePick = { uri -> onEvent(MangaReaderEvent.LutFileChosen(uri)) },
+    Column(modifier = modifier) {
+        SheetHeading(text = stringResource(R.string.manga_reader_for_this_series), isTitle = true)
+        SheetHeading(text = stringResource(R.string.manga_reader_reading_mode))
+        Column(modifier = Modifier.selectableGroup()) {
+            OptionRow(
+                label = defaultLabel,
+                isSelected = mode == null,
+                onClick = { onEvent(MangaReaderEvent.ReadingModeSelected(null)) },
             )
-            ReaderAutomationSettings(settings = settings, onChange = { change ->
-                onEvent(MangaReaderEvent.AutomationSettingChanged(change))
-            })
+            ReadingMode.entries.forEach { option ->
+                OptionRow(
+                    label = stringResource(option.labelRes()),
+                    isSelected = option == mode,
+                    onClick = { onEvent(MangaReaderEvent.ReadingModeSelected(option)) },
+                )
+            }
+        }
+
+        SheetHeading(text = stringResource(SharedR.string.reader_rotation))
+        Column(modifier = Modifier.selectableGroup()) {
+            OptionRow(
+                label = defaultLabel,
+                isSelected = orientation == null,
+                onClick = { onEvent(MangaReaderEvent.OrientationSelected(null)) },
+            )
+            ReaderOrientation.entries.forEach { option ->
+                OptionRow(
+                    label = stringResource(option.labelRes()),
+                    isSelected = option == orientation,
+                    onClick = { onEvent(MangaReaderEvent.OrientationSelected(option)) },
+                )
+            }
         }
     }
 }
@@ -146,8 +230,7 @@ private fun PagedImageSettings(
     onChange: (ImageSettingChange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
-        SheetHeading(text = stringResource(R.string.manga_reader_paged), isTitle = true)
+    Column(modifier = modifier) {
         SheetHeading(text = stringResource(R.string.manga_reader_page_layout))
         Column(modifier = Modifier.selectableGroup()) {
             PageLayout.entries.forEach { option ->
@@ -232,7 +315,7 @@ internal fun SheetHeading(
 
     Text(
         text = text,
-        modifier = modifier.padding(horizontal = spacing.large),
+        modifier = modifier.padding(start = spacing.large, top = spacing.small, end = spacing.large),
         style = if (isTitle) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
         color = if (isTitle) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
     )

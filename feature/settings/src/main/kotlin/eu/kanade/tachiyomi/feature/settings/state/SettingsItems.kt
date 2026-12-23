@@ -201,6 +201,15 @@ object SettingsItems {
             categoryRes = R.string.chapters,
         )
 
+    // An action, not a preference: it opens the library's display options, under J2K's key.
+    val displayOptions =
+        library(
+            key = "library_display_options",
+            titleRes = R.string.display_options,
+            summaryRes = R.string.display_options_summary,
+            categoryRes = R.string.organization,
+        )
+
     // An action, not a preference: it opens the duplicates page, under J2K's key.
     val findDuplicates =
         library(
@@ -339,6 +348,7 @@ object SettingsItems {
                 defaultCategory,
                 removeArticles,
                 searchSuggestions,
+                displayOptions,
                 findDuplicates,
                 chapterNames,
                 autoReread,
@@ -404,6 +414,7 @@ object SettingsItems {
         setOf(
             manageNotifications.key,
             editCategories.key,
+            displayOptions.key,
             findDuplicates.key,
             importLegacy.key,
             SettingsBackupItems.downloadLocation.key,

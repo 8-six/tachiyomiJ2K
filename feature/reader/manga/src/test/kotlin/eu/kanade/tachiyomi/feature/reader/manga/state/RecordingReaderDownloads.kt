@@ -8,6 +8,13 @@ internal class RecordingReaderDownloads : ReaderDownloads {
     val read = mutableListOf<String>()
     val opened = mutableListOf<String>()
 
+    var saved = emptySet<String>()
+
+    override suspend fun downloadedChapters(
+        key: WorkKey,
+        chapterPaths: Set<String>,
+    ): Set<String> = chapterPaths intersect saved
+
     override fun chapterRead(
         key: WorkKey,
         chapterPath: String,

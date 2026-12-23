@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.
 - Browse: a quick second tap on a source, a result or an extension opened its screen twice.
 - Extensions: an extension still to install has J2K's WebView button for its website, and the
   untrusted dialog offers to uninstall.

@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Icon buttons ignored the alignment their screen gave them, as the full cover's close button did.
 - Source search: the clear button was drawn over the typed words, the bar had two X at once, and a
   tag search raised the keyboard over its results.
 - Novel reader: theme swatches that looked alike now have their names under them.

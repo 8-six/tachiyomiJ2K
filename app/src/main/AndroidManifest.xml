@@ -11,6 +11,8 @@
 
     <!-- The system refuses a PackageInstaller session from an app that may not install packages. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Without it the system ignores the request to uninstall a shared extension, with no message. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- SystemExtensionInstaller asks for USER_ACTION_NOT_REQUIRED, which only takes effect with this permission. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 

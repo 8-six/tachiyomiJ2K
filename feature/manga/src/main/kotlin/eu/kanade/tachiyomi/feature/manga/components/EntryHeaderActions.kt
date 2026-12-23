@@ -229,9 +229,10 @@ private fun HeaderAction(
             style = labelStyle,
             color = tint,
             textAlign = TextAlign.Center,
-            // One word never breaks in two; it shrinks a little when a large font leaves it no room.
+            // One word never breaks in two, and neither does a state such as "In library": it shrinks a little when a
+            // large font leaves it no room. A longer offer to act may take two lines.
             autoSize = TextAutoSize.StepBased(minFontSize = LabelMinSize, maxFontSize = labelStyle.fontSize),
-            maxLines = if (' ' in label) 2 else 1,
+            maxLines = if (' ' in label && !toggle.isChecked) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

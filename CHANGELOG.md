@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: "In library" no longer wraps under the other actions on a narrow screen with large text.
 - Details: the chapters no longer jump up when the suggestions search fails.
 - Details: the chapter count and its filter sit right above the chapters again, below the related
   works and suggestions, as in J2K.

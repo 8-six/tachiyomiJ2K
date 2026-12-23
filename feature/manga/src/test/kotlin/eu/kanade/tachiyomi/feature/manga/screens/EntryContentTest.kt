@@ -484,6 +484,24 @@ class EntryContentTest {
     }
 
     @Test
+    fun entryFirstFetch() {
+        show(firstFetch())
+        composeRule.mainClock.advanceTimeBy(1_000L)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun entryFirstFetchDark() {
+        show(firstFetch(), darkTheme = true)
+        composeRule.mainClock.advanceTimeBy(1_000L)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun firstFetch() =
+        loaded.copy(isRefreshing = true, isRefreshQuiet = true, chapters = emptyList(), readingTarget = null)
+
+    @Test
     fun aFetchThatEndedWithoutChaptersSaysSoAndSearches() {
         val events = mutableListOf<EntrySuggestionsEvent>()
 

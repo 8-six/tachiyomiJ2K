@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.data.reader
 
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
@@ -43,7 +42,7 @@ internal class LocalReaderContent(
                 if (bitmap == null) {
                     failed(ChapterContentFailure.UNREADABLE)
                 } else {
-                    ChapterContentResult.Ready(bitmap.asImageBitmap())
+                    readyPage(bitmap)
                 }
             }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)

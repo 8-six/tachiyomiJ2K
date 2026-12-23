@@ -1045,6 +1045,9 @@ All notable changes to Tachi are recorded here. The format follows
   its screen is shown.
 - Library: the preferences are no longer parsed on the main thread at each reload.
 - Library: opening it rebuilt the page once for each of 52 preferences; it now loads them once.
+- The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
+  settings ahead of use instead of while you scroll.
+- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.

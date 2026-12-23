@@ -18,6 +18,11 @@ sealed interface MainEvent {
         val isVisible: Boolean,
     ) : Navigation
 
+    /** The reader picked a Recents view; one opened by a shortcut or a notification is not kept. */
+    data class RecentsViewPicked(
+        val destination: MainDestination,
+    ) : Preferences
+
     data class StartingTabChanged(
         val value: Int,
     ) : Preferences

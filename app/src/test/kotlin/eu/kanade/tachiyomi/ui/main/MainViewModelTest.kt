@@ -309,6 +309,26 @@ class MainViewModelTest {
             assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.theme.nightMode)
         }
 
+    @Test
+    fun `keeps the recents view picked last with the j2k values`() =
+        runTest(dispatcher) {
+            preferences.recentsViewType().set(2)
+
+            val viewModel = createViewModel()
+
+            assertEquals(MainDestination.HISTORY, viewModel.state.value.recentsView)
+
+            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPDATES))
+
+            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsView)
+            assertEquals(3, preferences.recentsViewType().get())
+
+            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPCOMING))
+
+            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsView)
+            assertEquals(3, preferences.recentsViewType().get())
+        }
+
     private fun createViewModel(): MainViewModel =
         MainViewModel(
             preferences = preferences,

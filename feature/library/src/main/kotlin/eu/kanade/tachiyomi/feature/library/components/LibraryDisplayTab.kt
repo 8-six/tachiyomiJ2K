@@ -1,7 +1,13 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
@@ -41,6 +47,8 @@ private const val GRID_STEPS = 7
 private const val GRID_STEP_DEFAULT = 3f
 private const val GRID_STEP_SCALE = 2f
 private const val GRID_STEP_OFFSET = 0.5f
+private val TallScreen = 720.dp
+private val Toolbar = 72.dp
 
 internal fun gridSizeToStep(gridSize: Float): Float =
     ((gridSize + GRID_STEP_OFFSET) * GRID_STEP_SCALE)
@@ -156,7 +164,15 @@ private fun displaySwitches(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
 ): List<TachiSettingsItem> {
-    val staggeredNote = stringResource(R.string.library_display_staggered_needs_non_uniform)
+    // J2K marks the staggered grid as beta, and while it is off says why instead.
+    val staggeredNote =
+        stringResource(
+            if (display.isUniformGrid) {
+                R.string.library_display_staggered_needs_non_uniform
+            } else {
+                R.string.library_display_beta
+            },
+        )
 
     val compactAuthors =
         TachiSettingsItem.Switch(
@@ -176,7 +192,7 @@ private fun displaySwitches(
             label = stringResource(R.string.library_display_staggered_grid),
             isChecked = display.isStaggeredGrid,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isStaggeredGrid = isOn)) },
-            subtitle = staggeredNote.takeIf { display.isUniformGrid },
+            subtitle = staggeredNote,
             isEnabled = !display.isUniformGrid,
         ),
         TachiSettingsItem.Switch(
@@ -185,11 +201,6 @@ private fun displaySwitches(
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isOutlineOnCovers = isOn)) },
         ),
         compactAuthors.takeIf { display.layout == LibraryLayout.COMPACT_GRID },
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_display_hide_start_reading),
-            isChecked = display.isStartReadingHidden,
-            onCheckedChange = { isOn -> onDisplayChange(display.copy(isStartReadingHidden = isOn)) },
-        ),
     )
 }
 
@@ -205,15 +216,9 @@ private fun GridSizeRow(
         }
 
     val step = slider.value
-    val density = LocalDensity.current
-    val widthDp =
-        with(density) {
-            LocalWindowInfo.current.containerSize.width
-                .toDp()
-                .value
-        }
-
-    val columns = libraryGridColumns(widthDp = widthDp, gridSize = gridStepToSize(step))
+    val touches = remember { MutableInteractionSource() }
+    val isPressed by touches.collectIsPressedAsState()
+    val isDragged by touches.collectIsDraggedAsState()
 
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -223,7 +228,7 @@ private fun GridSizeRow(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text = pluralStringResource(id = R.plurals.library_display_per_row, count = columns, columns),
+                    text = gridSizeSummary(gridSize = gridStepToSize(step), isSliding = isPressed || isDragged),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -241,8 +246,41 @@ private fun GridSizeRow(
             state = slider,
             onValueChange = { value -> slider.value = value },
             onValueChangeFinished = { onGridSizeChange(gridStepToSize(slider.value)) },
+            interactionSource = touches,
         )
     }
+}
+
+// J2K shows the columns of this orientation, and while the slider moves those of the other one too.
+@Composable
+private fun gridSizeSummary(
+    gridSize: Float,
+    isSliding: Boolean,
+): String {
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val (widthDp, heightDp) = with(density) { window.width.toDp() to window.height.toDp() }
+    val columns = libraryGridColumns(widthDp = widthDp.value, gridSize = gridSize)
+
+    if (!isSliding) {
+        return pluralStringResource(id = R.plurals.library_display_per_row, count = columns, columns)
+    }
+
+    // J2K measures the turned screen by its height, less the toolbar on tall screens and the cutouts.
+    val cutout = WindowInsets.displayCutout.asPaddingValues()
+    val toolbar = if (heightDp >= TallScreen) Toolbar else 0.dp
+    val turnedDp = heightDp - toolbar - cutout.calculateTopPadding() - cutout.calculateBottomPadding()
+    val portrait = stringResource(R.string.library_display_portrait)
+    val landscape = stringResource(R.string.library_display_landscape)
+    val isLandscape = widthDp > heightDp
+
+    return stringResource(
+        R.string.library_display_both_orientations,
+        if (isLandscape) landscape else portrait,
+        columns,
+        if (isLandscape) portrait else landscape,
+        libraryGridColumns(widthDp = turnedDp.value, gridSize = gridSize),
+    )
 }
 
 internal fun LibraryLayout.labelRes(): Int =

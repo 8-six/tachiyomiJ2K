@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library display options: the rows follow J2K's order, "Always show current category" is off limits
+  while one category shows, the grid size slider names both orientations while it moves, the
+  staggered grid is marked beta, and the sheet opened from Settings has no category button.
+- Library: J2K's two first-use tips are back. The category selector starts at a random side and
+  slides until it is dragged once, and the first fold of a category tells about the long press.
 - Library: a subcategory's header reads "Parent › Child" and Edit categories indents the tree, as in
   J2K. Deleting a parent moves its subcategories to the top level.
 - Extensions: the first "Update all" says some may still prompt, as in J2K, and the notification's
@@ -622,7 +627,7 @@ All notable changes to Tachi are recorded here. The format follows
 - J2K `Display options` sheet from the filter sheet, with `Display`, `Badges` and `Categories` tabs:
   layout, grid size with its per-row count, uniform, staggered and outlined covers, compact grid
   authors, unread, language, source and download badges, item counts, and the dynamic and empty
-  category switches (D-104).
+  category switches (D-244).
 - J2K `Group library by…` sheet from the filter sheet: categories, tag, sources, status, author,
   tracking status, language and ungrouped, with J2K's icons and the picked grouping as a filled pill
   (D-103).

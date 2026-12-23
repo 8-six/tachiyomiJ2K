@@ -52,6 +52,11 @@ internal fun LibraryBadgesTab(
             items =
                 listOf(
                     TachiSettingsItem.Switch(
+                        label = stringResource(R.string.library_display_hide_start_reading),
+                        isChecked = display.isStartReadingHidden,
+                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isStartReadingHidden = isOn)) },
+                    ),
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_badge_language),
                         isChecked = badges.isLanguageBadgeShown,
                         onCheckedChange = { isOn -> onBadgesChange(badges.copy(isLanguageBadgeShown = isOn)) },
@@ -85,7 +90,7 @@ internal fun LibraryCategoriesTab(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
-    onEditCategories: () -> Unit = {},
+    onEditCategories: (() -> Unit)? = {},
 ) {
     val hidings = HopperHiding.entries
     val longPresses = HopperLongPress.entries
@@ -95,20 +100,7 @@ internal fun LibraryCategoriesTab(
 
         TachiSettingsGroup(
             items =
-                listOf(
-                    TachiSettingsItem.Switch(
-                        label = stringResource(R.string.library_categories_dynamic_to_bottom),
-                        isChecked = display.isCollapsedDynamicAtBottom,
-                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedDynamicAtBottom = isOn)) },
-                        subtitle = stringResource(R.string.library_categories_dynamic_to_bottom_summary),
-                    ),
-                    TachiSettingsItem.Switch(
-                        label = stringResource(R.string.library_categories_show_all),
-                        isChecked = display.isAllCategoriesShown,
-                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
-                        subtitle = stringResource(R.string.library_categories_show_all_summary),
-                    ),
-                ) + categoryFilterSwitches(display = display, onDisplayChange = onDisplayChange) +
+                categorySwitches(display = display, onDisplayChange = onDisplayChange) +
                     listOf(
                         TachiSettingsItem.Menu(
                             label = stringResource(R.string.library_categories_long_press),
@@ -126,17 +118,32 @@ internal fun LibraryCategoriesTab(
             onSelect = { index -> onDisplayChange(display.copy(hopperHiding = hidings[index])) },
         )
 
-        CategoryLinks(onEditCategories = onEditCategories)
+        // J2K leaves the button out where the sheet opens over the settings.
+        onEditCategories?.let { open -> CategoryLinks(onEditCategories = open) }
     }
 }
 
-// The switches that decide which categories a search or a filter shows, and how the current one is named.
+// J2K's order, with Tachi's two switches beside the ones they belong to.
 @Composable
-private fun categoryFilterSwitches(
+private fun categorySwitches(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
 ): List<TachiSettingsItem> =
     listOf(
+        TachiSettingsItem.Switch(
+            label = stringResource(R.string.library_categories_show_current),
+            isChecked = display.isCurrentCategoryShown,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCurrentCategoryShown = isOn)) },
+            subtitle = stringResource(R.string.library_categories_show_current_summary),
+            // As in J2K, there is nothing to name with one category on screen.
+            isEnabled = display.isAllCategoriesShown,
+        ),
+        TachiSettingsItem.Switch(
+            label = stringResource(R.string.library_categories_show_all),
+            isChecked = display.isAllCategoriesShown,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
+            subtitle = stringResource(R.string.library_categories_show_all_summary),
+        ),
         TachiSettingsItem.Switch(
             label = stringResource(R.string.library_categories_search_all),
             isChecked = display.isSearchAcrossCategories,
@@ -144,24 +151,20 @@ private fun categoryFilterSwitches(
             subtitle = stringResource(R.string.library_categories_search_all_summary),
         ),
         TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_show_current),
-            isChecked = display.isCurrentCategoryShown,
-            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCurrentCategoryShown = isOn)) },
-            subtitle = stringResource(R.string.library_categories_show_current_summary),
-        ),
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_hide_update_button),
-            isChecked = display.isCategoryUpdateButtonHidden,
-            onCheckedChange = { isOn ->
-                onDisplayChange(display.copy(isCategoryUpdateButtonHidden = isOn))
-            },
+            label = stringResource(R.string.library_categories_dynamic_to_bottom),
+            isChecked = display.isCollapsedDynamicAtBottom,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedDynamicAtBottom = isOn)) },
+            subtitle = stringResource(R.string.library_categories_dynamic_to_bottom_summary),
         ),
         TachiSettingsItem.Switch(
             label = stringResource(R.string.library_categories_empty_while_filtering),
             isChecked = display.isShowingEmptyCategoriesWhileFiltering,
-            onCheckedChange = { isOn ->
-                onDisplayChange(display.copy(isShowingEmptyCategoriesWhileFiltering = isOn))
-            },
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isShowingEmptyCategoriesWhileFiltering = isOn)) },
+        ),
+        TachiSettingsItem.Switch(
+            label = stringResource(R.string.library_categories_hide_update_button),
+            isChecked = display.isCategoryUpdateButtonHidden,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCategoryUpdateButtonHidden = isOn)) },
         ),
     )
 

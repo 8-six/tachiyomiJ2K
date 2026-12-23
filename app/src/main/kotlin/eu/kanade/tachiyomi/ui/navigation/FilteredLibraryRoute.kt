@@ -56,3 +56,6 @@ data class FilteredLibraryRoute(
             chapters = minChapters?.let { first -> first..(maxChapters ?: Int.MAX_VALUE) },
         )
 }
+
+internal fun List<NavKey>.isOpenedFromFilteredLibrary(route: NavKey): Boolean =
+    getOrNull(lastIndexOf(route) - 1) is FilteredLibraryRoute

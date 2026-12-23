@@ -39,6 +39,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the cover and title show in the first frame when opened from the library or a source.
 - Recents: the view chips change only the list, which cross-fades; the title, search, chips and
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
+- Details: "Search library" on a title or author opens the matches in a filtered library, as J2K
+  does, and leaves the library tab alone.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 - Settings are grouped by subject: Appearance, Library, Reading, Sources and downloads, Tracking,

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,10 +21,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
+import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTitle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -48,8 +47,7 @@ internal fun WebhookUrlRow(
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey) {
-        ListItem(
-            colors = tachiItemColors(),
+        SettingsListItem(
             supportingContent =
                 if (library.webhookUrl.isNotBlank()) {
                     { Text(text = library.webhookUrl) }

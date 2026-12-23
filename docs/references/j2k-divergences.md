@@ -90,6 +90,12 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-28  | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
 | D-260 | core:extension       | A removed repo.json or legacy index falls back to index.pb                                   | correctness |
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
+| D-262 | core:designsystem    | A compact scale under Material's own sizes                                                   | feature     |
+| D-270 | feature:settings     | Settings sections follow what belongs together, not the J2K order                            | feature     |
+| D-271 | feature:settings     | One theme picker sets the light and the dark theme together                                  | feature     |
+| D-272 | feature:settings     | Contrast, palette, corners and density are folded under Advanced appearance                  | feature     |
+| D-273 | feature:settings     | Browse and Downloads settings are one page with two tabs                                     | feature     |
+| D-274 | feature:settings     | App update settings are on the About page                                                    | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 | D-290 | feature:tracking     | Trackers are read again when their sheet opens                                               | feature     |
@@ -1565,7 +1571,7 @@ WorkManager, notifications and the notified set are wired.
   returns to the foreground; API 33+ keeps no previous or last-applied language state in Compose. On
   API 29-32 behavior is unchanged: `MainActivity` wraps `attachBaseContext` with the stored locale
   and `AppLocale.apply` recreates the Activity on change. `res/xml/locales_config.xml` declares `en`
-  and `pt-BR`, the manifest sets `android:localeConfig`, and `SettingsGeneralContent` shows the
+  and `pt-BR`, the manifest sets `android:localeConfig`, and `SettingsLanguageRows` shows the
   language restart hint only below API 33.
 - **Why**: AppCompat is not part of the Tachi stack and the app supports only English and pt-BR; the
   platform APIs cover both API ranges without adding AppCompat. Android 13's per-app language
@@ -3135,7 +3141,7 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner found the titles misaligned and the app too big.
 - **Risk**: the Library title sits 52 dp higher than in J2K.
 
-### D-253 Chapter options sit in the selection bar
+### D-285 Chapter options sit in the selection bar
 
 - **J2K**: a chapter row has a download button; its other actions come from swipes and selection.
 - **Tachi**: the same, and one picked chapter adds a menu to the selection bar with the entries a
@@ -3143,13 +3149,49 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the rows match J2K and no action is lost.
 - **Risk**: the menu takes a long press to reach.
 
-### D-254 The editor shows every tracker cover in one row
+### D-286 The editor shows every tracker cover in one row
 
-- **J2K**: a cover row with "See all" opens a grid per tracker, with paste, crop and compare.
-- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, paste, crop,
-  compare, or size of the current cover yet.
+- **J2K**: a cover row with "See all" opens a grid per tracker, with crop.
+- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, crop, or size of
+  the current cover yet.
 - **Why**: the row covers the common pick; the rest is left for later.
 - **Risk**: a series with many volumes is a long scroll.
+
+### D-280 A replaced or pasted cover goes through the editor
+
+- **J2K**: Paste on the details' cover and Replace in the full cover save the picture at once.
+- **Tachi**: both open the editor with the picture in it; Save keeps it and Cancel drops it.
+- **Why**: one path saves edits, and a wrong paste is not lost work.
+- **Evidence**: `EntryContentTest`, `EditWorkSheetTest`, `EntryViewModelLookupTest`. Not run on a
+  device.
+- **Risk**: one more tap.
+
+### D-281 The editor asks before it drops changes
+
+- **J2K**: a swipe, back or Cancel closes the sheet and what was typed is gone.
+- **Tachi**: with something changed, leaving asks "Discard changes?".
+- **Why**: the sheet closes with a short swipe, over a long description.
+- **Evidence**: `EditWorkSheetTest` for Cancel. The swipe and back were not run on a device.
+- **Risk**: none.
+
+### D-282 Saving does not wait for a service's cover
+
+- **J2K**: Save waits until the picked cover has loaded.
+- **Tachi**: Save keeps the fields and closes at once; the cover follows when its service answers,
+  and a message says so when it does not. Leaving the page meanwhile keeps both; only the end of the
+  app's process loses the cover.
+- **Why**: a slow or offline service must not hold the edits.
+- **Evidence**: `EntryViewModelLookupTest`.
+- **Risk**: the old cover shows for a moment after Save, and a cover that fails after the page was
+  left goes unreported.
+
+### D-283 Search and download stay in the details bar while there are no chapters
+
+- **J2K**: the two actions show once chapters are loaded.
+- **Tachi**: they keep their place, disabled until there are chapters. A local work has no download.
+- **Why**: the buttons looked missing on a slow, empty or failed work.
+- **Evidence**: `EntryContentTest.theTopBarKeepsItsButtonsInEveryState`.
+- **Risk**: none.
 
 ## Checked and kept equal
 
@@ -3191,6 +3233,59 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `ButtonsAndTargetsTest`, `SearchFieldTest` and the baselines of every module. Not
   run on a device.
 - **Risk**: touch areas of neighbouring small controls can meet; the nearer one takes the touch.
+
+### D-270 Settings sections follow what belongs together
+
+- **J2K**: General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup and restore,
+  Security and privacy, Advanced, About.
+- **Tachi**: Appearance, Library, Reading, Sources and downloads, Tracking, Backup and storage,
+  Security, Advanced, About. General is gone: start screen, shortcuts, language and date format are
+  in Appearance, notifications in Security. Details page options and suggestions are in Library, and
+  the download folder, its usage and the cache cleanups are in Backup and storage. In Reading, the
+  group J2K calls General is named after its rows: "Reading mode and buttons" for manga, "Reading
+  mode and screen" for novels.
+- **Why**: the owner asked for groups by subject.
+- **Evidence**: `SettingsReachTest` checks that every earlier row is still indexed and that its
+  section shows it. Not run on a device.
+- **Risk**: a J2K user looks for a row in its old place; search finds it.
+
+### D-271 One theme picker sets the light and the dark theme together
+
+- **J2K**: a light and a dark theme row, and picking a theme switches to its mode unless the app
+  follows the system.
+- **Tachi**: one row of cards, each half light and half dark, plus Auto, Light and Dark. A pick
+  writes `light_theme` and `dark_theme` and leaves `night_mode` alone. Yotsuba has no dark half, so
+  it stores the default theme as the dark one. Two themes picked apart, or restored from a J2K
+  backup, stay in use as a "Current" card until another theme is picked.
+- **Why**: the owner asked for one picker that follows the system by default.
+- **Evidence**: `SettingsViewModelTest`, `SettingsScreenTest`, `SettingsSectionsScreenshotTest`.
+- **Risk**: a new mix of two different themes can no longer be made in the app.
+
+### D-272 Contrast, palette, corners and density are folded away
+
+- **J2K**: contrast, corners, density, the expanded toolbar and settings icons are plain rows.
+- **Tachi**: they sit under "Advanced appearance", folded until it is tapped or a search opens one
+  of them. The header is marked while one of them differs from its default.
+- **Why**: the owner found the page crowded with rows that few people change.
+- **Evidence**: `SettingsScreenTest`, `SettingsReachTest`.
+- **Risk**: none; no key or default changes.
+
+### D-273 Browse and Downloads settings are one page
+
+- **J2K**: two sections.
+- **Tachi**: Sources and downloads has a Sources and a Downloads tab. A search hit opens its tab.
+- **Why**: the owner asked for one section.
+- **Evidence**: `SettingsBrowsePageTest`, `SettingsDownloadsPageTest`, `SettingsReachTest`.
+- **Risk**: none.
+
+### D-274 App update settings are on the About page
+
+- **J2K**: automatic updates, nightly and beta are in General.
+- **Tachi**: they are on the About page, under the update check. The page opened from the overflow
+  menu has them too.
+- **Why**: they belong with the version and the update check.
+- **Evidence**: `SettingsAppUpdateSectionTest`, `SettingsReachTest`, `AppAboutPageTest`.
+- **Risk**: none.
 
 ### D-275 Recents has a calendar of predicted releases
 

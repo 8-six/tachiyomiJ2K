@@ -218,7 +218,7 @@ private fun noEntryMetadata(): EntryMetadata =
 
         override suspend fun sync(key: WorkKey): EntrySyncResult = EntrySyncResult.NO_SOURCES
 
-        override suspend fun refreshTracking(key: WorkKey) = Unit
+        override suspend fun refreshTracking(key: WorkKey): Boolean = true
     }
 
 // The seeded works have no installed source, so the details screen searches no suggestions.

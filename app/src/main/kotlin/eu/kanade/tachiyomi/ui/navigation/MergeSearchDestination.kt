@@ -50,7 +50,9 @@ internal fun MergeSearchDestination(
                     Toast.makeText(context, R.string.entry_merge_failed, Toast.LENGTH_LONG).show()
                 } else {
                     latestBackStack.removeLastOrNull()
-                    latestBackStack.remove(EntryRoute(sourceId = route.sourceId, path = route.path))
+                    val base = WorkKey(sourceId = route.sourceId, path = route.path)
+
+                    latestBackStack.removeAll { page -> page.isFor(base) }
                     latestBackStack.add(EntryRoute(sourceId = merged.sourceId, path = merged.path))
                 }
             }

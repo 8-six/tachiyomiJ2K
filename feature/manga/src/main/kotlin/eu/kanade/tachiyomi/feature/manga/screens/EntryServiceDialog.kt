@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
@@ -40,7 +41,7 @@ internal fun EntryServiceDialog(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 48.dp)
+                                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                                 .selectable(selected = pick.selected == id, role = Role.RadioButton) {
                                     onWorkEvent(EntryTrackingEvent.PreferredServicePicked(id))
                                 },

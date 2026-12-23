@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
@@ -20,6 +22,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
+import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.LOCK_AFTER_MINUTES
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
@@ -58,15 +61,21 @@ fun SettingsSecurityContent(
                 AppLockRows(state = state, onEvent = onEvent, marks = marks)
             }
 
+            SecureScreenRow(state = state, onEvent = onEvent, marks = marks)
+            SettingsInfoText(textRes = R.string.secure_screen_summary)
+
+            SettingsCategory(titleRes = R.string.notifications)
+            SettingsActionRow(
+                item = SettingsItems.manageNotifications,
+                onClick = { onEvent(SettingsEvent.ManageNotifications) },
+                marks = marks,
+            )
             SettingsSwitchRow(
                 item = SettingsItems.hideNotificationContent,
                 checked = state.isNotificationContentHidden,
                 onCheckedChange = { isEnabled -> onEvent(SettingsEvent.HideNotificationContentChanged(isEnabled)) },
                 marks = marks,
             )
-
-            SecureScreenRow(state = state, onEvent = onEvent, marks = marks)
-            SettingsInfoText(textRes = R.string.secure_screen_summary)
         }
     }
 }

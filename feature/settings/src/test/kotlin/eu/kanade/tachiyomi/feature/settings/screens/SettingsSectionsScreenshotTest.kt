@@ -1,7 +1,10 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -9,6 +12,7 @@ import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
@@ -21,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The main page, its search, General, Appearance and Library in each look the settings have to work in. */
+/** The main page, its search, Appearance and Library in each look the settings have to work in. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TALL, fontScale = 0.85f)
@@ -59,25 +63,6 @@ class SettingsSectionsScreenshotTest {
     fun `search portuguese dark`() = capture(Look.DARK) { Main(it.copy(isSearchOpen = true, searchQuery = "tema")) }
 
     @Test
-    fun `general light`() = capture(Look.LIGHT) { General(it) }
-
-    @Test
-    fun `general dark`() = capture(Look.DARK) { General(it) }
-
-    @Test
-    fun `general amoled`() = capture(Look.AMOLED) { General(it) }
-
-    @Test
-    fun `general font scale 1_3`() = capture(Look.LIGHT, fontScale = 1.3f) { General(it) }
-
-    @Test
-    fun `general font scale 2`() = capture(Look.LIGHT, fontScale = 2f) { General(it) }
-
-    @Test
-    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
-    fun `general portuguese`() = capture(Look.LIGHT) { General(it) }
-
-    @Test
     fun `appearance light`() = capture(Look.LIGHT) { Appearance(it) }
 
     @Test
@@ -97,6 +82,21 @@ class SettingsSectionsScreenshotTest {
     fun `appearance portuguese`() = capture(Look.LIGHT) { Appearance(it) }
 
     @Test
+    fun `appearance advanced light`() = capture(Look.LIGHT) { AdvancedAppearance(it) }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
+    fun `appearance advanced portuguese dark`() = capture(Look.DARK) { AdvancedAppearance(it) }
+
+    // Themes picked apart before the picker set both; the first card keeps them.
+    @Test
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
+    fun `appearance mixed themes portuguese`() =
+        capture(Look.LIGHT) {
+            Appearance(it.copy(lightTheme = Themes.SPRING_AND_DUSK, darkTheme = Themes.TOKYO_NIGHT))
+        }
+
+    @Test
     fun `library light`() = capture(Look.LIGHT) { Library(it) }
 
     @Test
@@ -109,6 +109,13 @@ class SettingsSectionsScreenshotTest {
     @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `library portuguese`() = capture(Look.LIGHT) { Library(it) }
 
+    @Test
+    fun `app updates light`() = capture(Look.LIGHT) { AppUpdates(it) }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
+    fun `app updates portuguese dark`() = capture(Look.DARK) { AppUpdates(it) }
+
     private fun capture(
         look: Look,
         fontScale: Float = 1f,
@@ -117,7 +124,7 @@ class SettingsSectionsScreenshotTest {
         val state =
             SettingsUiState(
                 lightTheme = Themes.DEFAULT,
-                darkTheme = Themes.TOKYO_NIGHT,
+                darkTheme = Themes.DEFAULT,
                 nightMode = if (look == Look.LIGHT) ThemeNightMode.FOLLOW_SYSTEM else ThemeNightMode.DARK,
                 isAmoled = look == Look.AMOLED,
                 dateFormat = "yyyy-MM-dd",
@@ -127,8 +134,7 @@ class SettingsSectionsScreenshotTest {
                     setOfNotNull(
                         SettingsItems.backToStart.key,
                         SettingsItems.dateFormat.key,
-                        SettingsItems.darkTheme.key,
-                        SettingsItems.followSystemTheme.key.takeIf { look != Look.LIGHT },
+                        SettingsItems.nightMode.key.takeIf { look != Look.LIGHT },
                         SettingsItems.amoled.key.takeIf { look == Look.AMOLED },
                     ),
             )
@@ -160,11 +166,6 @@ private fun Main(state: SettingsUiState) {
 }
 
 @Composable
-private fun General(state: SettingsUiState) {
-    SettingsGeneralContent(state = state, onEvent = {}, onBack = {})
-}
-
-@Composable
 private fun Library(state: SettingsUiState) {
     SettingsLibraryContent(
         state =
@@ -190,4 +191,24 @@ private fun Library(state: SettingsUiState) {
 @Composable
 private fun Appearance(state: SettingsUiState) {
     SettingsAppearanceContent(state = state, onEvent = {}, onBack = {})
+}
+
+// Opens unfolded, as a search hit on one of its rows does.
+@Composable
+private fun AdvancedAppearance(state: SettingsUiState) {
+    SettingsAppearanceContent(
+        state =
+            state.copy(paletteStyle = ThemePaletteStyle.TONAL_SPOT, modifiedKeys = setOf(SettingsItems.contrast.key)),
+        onEvent = {},
+        onBack = {},
+        highlightKey = SettingsItems.settingsIcons.key,
+    )
+}
+
+// The app puts these rows on the About page.
+@Composable
+private fun AppUpdates(state: SettingsUiState) {
+    Surface(modifier = Modifier.fillMaxWidth()) {
+        SettingsAppUpdateContent(state = state, onEvent = {})
+    }
 }

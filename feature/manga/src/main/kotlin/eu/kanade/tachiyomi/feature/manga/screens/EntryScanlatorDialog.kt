@@ -27,8 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
@@ -106,7 +106,7 @@ private fun MergeModeRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -124,14 +124,14 @@ private fun ScanlatorRow(
     onMoveUp: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget),
+        modifier = Modifier.fillMaxWidth().heightIn(min = LocalTachiSpacing.current.rowHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier =
                 Modifier
                     .weight(1f)
-                    .heightIn(min = TachiTokens.TouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .toggleable(value = isShown, onValueChange = onShownChange, role = Role.Checkbox),
             verticalAlignment = Alignment.CenterVertically,
         ) {

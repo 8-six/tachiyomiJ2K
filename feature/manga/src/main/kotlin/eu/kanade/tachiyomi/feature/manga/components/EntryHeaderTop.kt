@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +14,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,10 +41,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedCoverKey
-import eu.kanade.tachiyomi.core.ui.components.tachiSharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.screens.label
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
@@ -46,7 +52,7 @@ const val ENTRY_COVER_TAG = "entry_cover"
 private val CoverWidth = 100.dp
 private val InfoIconSize = 16.dp
 private const val COVER_RATIO = 2f / 3f
-private const val BACKDROP_ALPHA = 0.35f
+private const val BACKDROP_ALPHA = 0.5f
 private const val TITLE_LINES = 4
 
 /**
@@ -58,12 +64,13 @@ private const val TITLE_LINES = 4
 internal fun EntryHeaderTop(
     title: String,
     header: EntryHeader,
-    onCoverClick: () -> Unit,
-    onAccent: ((Int?) -> Unit)?,
+    cover: EntryCoverActions,
     modifier: Modifier = Modifier,
     onGlobalSearch: (String) -> Unit = {},
     /** The height of the bar over the header: the backdrop runs under it and the cover starts below. */
     topInset: Dp = 0.dp,
+    /** The stored work is still being read, so what it does not have yet is not called missing. */
+    isLoading: Boolean = false,
 ) {
     val model = header.cover?.model
     val surface = MaterialTheme.colorScheme.surface
@@ -77,17 +84,18 @@ internal fun EntryHeaderTop(
             modifier =
                 Modifier
                     .matchParentSize()
-                    .background(Brush.verticalGradient(listOf(surface.copy(alpha = 0.3f), surface))),
+                    .background(Brush.verticalGradient(listOf(surface.copy(alpha = 0.2f), surface))),
         )
 
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CoverCard(model = model, title = title, onClick = onCoverClick, onAccent = onAccent)
+            CoverCard(model = model, title = title, actions = cover)
             HeaderInfo(
                 title = title,
                 header = header,
+                isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
                 modifier = Modifier.weight(1f).padding(start = 16.dp),
             )
@@ -99,29 +107,67 @@ internal fun EntryHeaderTop(
 private fun CoverCard(
     model: Any?,
     title: String,
-    onClick: () -> Unit,
-    onAccent: ((Int?) -> Unit)?,
+    actions: EntryCoverActions,
 ) {
     val description = stringResource(R.string.entry_cover_of, title)
+    var isMenuOpen by remember { mutableStateOf(false) }
 
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        shadowElevation = 4.dp,
-        modifier =
-            Modifier
-                .width(CoverWidth)
-                .aspectRatio(COVER_RATIO)
-                .tachiSharedCover(LocalTachiSharedCoverKey.current)
-                .semantics { contentDescription = description }
-                .testTag(ENTRY_COVER_TAG)
-                .clickable(
-                    enabled = model != null,
-                    onClickLabel = stringResource(R.string.entry_cover_open),
-                    role = Role.Image,
-                    onClick = onClick,
-                ),
-    ) {
-        EntryCoverArt(model = model, onAccent = onAccent)
+    Box {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            shadowElevation = 4.dp,
+            modifier =
+                Modifier
+                    .width(CoverWidth)
+                    .aspectRatio(COVER_RATIO)
+                    .semantics { contentDescription = description }
+                    .testTag(ENTRY_COVER_TAG)
+                    .combinedClickable(
+                        enabled = model != null,
+                        onClickLabel = stringResource(R.string.entry_cover_open),
+                        onLongClickLabel = stringResource(R.string.entry_cover_options),
+                        onLongClick = { isMenuOpen = true },
+                        role = Role.Image,
+                        onClick = actions.onOpen,
+                    ),
+        ) {
+            EntryCoverArt(model = model, onAccent = actions.onAccent)
+        }
+
+        CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })
+    }
+}
+
+// J2K's long press: copy always, paste for a library work while the clipboard holds a picture.
+@Composable
+private fun CoverMenu(
+    isOpen: Boolean,
+    actions: EntryCoverActions,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val hasPicture = remember(isOpen) { isOpen && EntryCoverClipboard.hasPicture(context) }
+
+    DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.entry_cover_copy)) },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_content_copy_24dp), contentDescription = null) },
+            onClick = {
+                onDismiss()
+                actions.onCopy()
+            },
+        )
+
+        if (hasPicture && actions.onPaste != null) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.entry_cover_paste)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_content_paste_24dp), contentDescription = null) },
+                onClick = {
+                    onDismiss()
+                    EntryCoverClipboard.picture(context)?.let(actions.onPaste)
+                },
+            )
+        }
     }
 }
 
@@ -129,6 +175,7 @@ private fun CoverCard(
 private fun HeaderInfo(
     title: String,
     header: EntryHeader,
+    isLoading: Boolean,
     onGlobalSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -161,13 +208,15 @@ private fun HeaderInfo(
             InfoLine(icon = statusIcon(header.status), text = stringResource(header.status.label))
         }
 
-        Text(
-            text = header.sourceName ?: stringResource(R.string.entry_source_missing),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (!isLoading) {
+            Text(
+                text = header.sourceName ?: stringResource(R.string.entry_source_missing),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

@@ -13,7 +13,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
@@ -42,7 +41,10 @@ internal fun EntryDestination(
     route: EntryRoute,
     backStack: NavBackStack<NavKey>,
     modifier: Modifier = Modifier,
-    entryViewModel: EntryViewModel = viewModel { (graph as EntryGraph).entryViewModelFactory.create(route.key()) },
+    entryViewModel: EntryViewModel =
+        viewModel {
+            (graph as EntryGraph).entryViewModelFactory.create(key = route.key(), preview = route.preview())
+        },
     suggestionsViewModel: EntrySuggestionsViewModel =
         viewModel { (graph as EntryGraph).entrySuggestionsViewModelFactory.create(route.key()) },
     trackingViewModel: TrackingSheetViewModel =
@@ -112,6 +114,7 @@ internal fun EntryDestination(
             graph = graph,
             route = route,
             backStack = backStack,
+            title = { entryViewModel.state.value.title },
             onDismiss = { isMergedSourcesOpen = false },
         )
     }
@@ -147,5 +150,3 @@ private fun searchRoute(
             search = SearchHistoryEntry(id = 0L, query = query, sourceId = route.sourceId),
         )
     } ?: GlobalSearchRoute(query)
-
-internal fun EntryRoute.key(): WorkKey = WorkKey(sourceId = sourceId, path = path)

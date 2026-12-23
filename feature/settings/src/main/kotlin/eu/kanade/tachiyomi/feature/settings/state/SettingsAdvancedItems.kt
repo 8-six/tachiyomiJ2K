@@ -30,15 +30,6 @@ object SettingsAdvancedItems {
             categoryRes = R.string.label_background_activity,
         )
 
-    val clearChapterCache = advanced(key = "pref_clear_cache_key", titleRes = R.string.clear_chapter_cache)
-
-    val cleanDownloadedChapters =
-        advanced(
-            key = "clean_downloaded_chapters",
-            titleRes = R.string.clean_up_downloaded_chapters,
-            summaryRes = R.string.delete_unused_chapters,
-        )
-
     val clearDatabase =
         advanced(
             key = "clear_database",
@@ -67,14 +58,6 @@ object SettingsAdvancedItems {
             summaryRes = R.string.updates_tracking_details,
         )
 
-    /** J2K's two cover cleanups are one row: Coil's disk cache keeps library and browse covers together. */
-    val clearCoverCache =
-        advanced(
-            key = "clear_cached_not_library",
-            titleRes = R.string.clear_cover_cache,
-            summaryRes = R.string.clear_cover_cache_summary,
-        )
-
     val clearCookies = network(key = "clear_cookies", titleRes = R.string.clear_cookies)
 
     val doh = network(key = "doh_provider", titleRes = R.string.doh)
@@ -88,9 +71,6 @@ object SettingsAdvancedItems {
             debugInfo,
             disableBatteryOptimization,
             dontKillMyApp,
-            clearChapterCache,
-            clearCoverCache,
-            cleanDownloadedChapters,
             clearDatabase,
             refreshCovers,
             refreshMetadata,

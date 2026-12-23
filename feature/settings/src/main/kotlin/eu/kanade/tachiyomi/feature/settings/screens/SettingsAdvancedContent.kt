@@ -11,14 +11,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -27,22 +23,19 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.components.ChapterCacheResultEffect
-import eu.kanade.tachiyomi.feature.settings.components.DebugLogShareEffect
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDataRows
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDebugRows
+import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedResultEffects
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
+import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
-import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedNotice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import android.R as AndroidR
 
 const val SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG = "settings_clear_webview_confirm"
@@ -61,7 +54,7 @@ fun SettingsAdvancedContent(
     val scope = rememberCoroutineScope()
     val batteryOff = stringResource(R.string.battery_optimization_disabled)
 
-    AdvancedResultEffects(state = state, snackbars = snackbars, onEvent = onEvent)
+    SettingsAdvancedResultEffects(state = state, snackbars = snackbars, onEvent = onEvent)
 
     SettingsScaffold(
         titleRes = R.string.settings_advanced,
@@ -87,7 +80,7 @@ fun SettingsAdvancedContent(
                 onAlreadyOff = { scope.launch { snackbars.showSnackbar(batteryOff) } },
             )
             SettingsCategory(titleRes = R.string.data_management)
-            SettingsAdvancedDataRows(state = state, onEvent = onEvent, highlightKey = highlightKey)
+            SettingsAdvancedDataRows(onEvent = onEvent, highlightKey = highlightKey)
             SettingsSectionRow(
                 titleRes = R.string.clear_webview_data,
                 summaryRes = R.string.clear_webview_data_summary,
@@ -100,65 +93,6 @@ fun SettingsAdvancedContent(
     if (state.isClearWebViewConfirmVisible) {
         ClearWebViewDialog(onEvent = onEvent)
     }
-}
-
-// The page's one-shot results, each shown once as a snackbar or the share sheet.
-@Composable
-private fun AdvancedResultEffects(
-    state: SettingsAdvancedUiState,
-    snackbars: SnackbarHostState,
-    onEvent: (SettingsAdvancedEvent) -> Unit,
-) {
-    val resources = LocalResources.current
-    val currentOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(state.notice) {
-        state.notice?.let { notice ->
-            val message =
-                when (notice) {
-                    SettingsAdvancedNotice.RESTART_REQUIRED -> R.string.requires_app_restart
-                    SettingsAdvancedNotice.USER_AGENT_INVALID -> R.string.error_user_agent_string_invalid
-                    SettingsAdvancedNotice.LOGS_FAILED -> R.string.failed_to_get_logs
-                    SettingsAdvancedNotice.COOKIES_CLEARED -> R.string.cookies_cleared
-                    SettingsAdvancedNotice.COVERS_CLEARED -> R.string.cover_cache_cleared
-                }
-
-            currentOnEvent(SettingsAdvancedEvent.NoticeShown)
-            withContext(NonCancellable) {
-                snackbars.showSnackbar(resources.getString(message))
-            }
-        }
-    }
-
-    LaunchedEffect(state.isWebViewCleared) {
-        state.isWebViewCleared?.let { isCleared ->
-            val message = if (isCleared) R.string.webview_data_deleted else R.string.webview_data_delete_failed
-
-            currentOnEvent(SettingsAdvancedEvent.ResultShown)
-            withContext(NonCancellable) {
-                snackbars.showSnackbar(resources.getString(message))
-            }
-        }
-    }
-
-    LaunchedEffect(state.cleanedDownloadFolders) {
-        state.cleanedDownloadFolders?.let { folders ->
-            val message =
-                if (folders == 0) {
-                    resources.getString(R.string.no_folders_to_cleanup)
-                } else {
-                    resources.getQuantityString(R.plurals.cleanup_done, folders, folders)
-                }
-
-            currentOnEvent(SettingsAdvancedEvent.DownloadCleanupResultShown)
-            withContext(NonCancellable) {
-                snackbars.showSnackbar(message)
-            }
-        }
-    }
-
-    ChapterCacheResultEffect(clearedFiles = state.clearedCacheFiles, snackbars = snackbars, onEvent = onEvent)
-    DebugLogShareEffect(sharedLog = state.sharedLog, onEvent = onEvent)
 }
 
 // J2K's Background activity category; both rows leave the app, so they hold no value.

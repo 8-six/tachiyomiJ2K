@@ -3,7 +3,7 @@
     <issue id="ComposeCompositionLocalUsage">
         <option
             name="allowed-composition-locals"
-            value="LocalTachiAppearance,LocalReduceMotion,LocalTachiSpacing,LocalTonalElevationEnabled,LocalTachiSharedTransitionScope,LocalTachiAnimatedVisibilityScope,LocalTachiSharedCoverKey"
+            value="LocalTachiAppearance,LocalReduceMotion,LocalTachiSpacing,LocalTonalElevationEnabled"
         />
     </issue>
 </lint>

@@ -84,8 +84,8 @@ class SettingsSearchIndexTest {
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals(SettingsSection.BROWSE, hit.section)
-            assertEquals("Browse > Suggestions", hit.breadcrumb)
+            assertEquals(SettingsSection.LIBRARY, hit.section)
+            assertEquals("Library > Suggestions", hit.breadcrumb)
         }
     }
 
@@ -103,7 +103,7 @@ class SettingsSearchIndexTest {
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals("Navegar > Sugestões", hit.breadcrumb)
+            assertEquals("Biblioteca > Sugestões", hit.breadcrumb)
         }
     }
 
@@ -120,8 +120,8 @@ class SettingsSearchIndexTest {
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals(SettingsSection.BROWSE, hit.section)
-            assertEquals("Browse > Migration", hit.breadcrumb)
+            assertEquals(SettingsSection.SOURCES, hit.section)
+            assertEquals("Sources and downloads > Sources > Migration", hit.breadcrumb)
         }
     }
 
@@ -139,7 +139,7 @@ class SettingsSearchIndexTest {
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals("Navegar > Migração", hit.breadcrumb)
+            assertEquals("Fontes e downloads > Fontes > Migração", hit.breadcrumb)
         }
     }
 
@@ -147,11 +147,11 @@ class SettingsSearchIndexTest {
     fun `a row in a category shows section and category`() {
         val hit = settingsSearchIndex(resources).single { it.key == SettingsItems.seriesShortcuts.key }
 
-        assertEquals(SettingsSection.GENERAL, hit.section)
+        assertEquals(SettingsSection.APPEARANCE, hit.section)
         assertEquals(
             resources.getString(
                 R.string.search_breadcrumb,
-                resources.getString(R.string.settings_general),
+                resources.getString(R.string.settings_appearance),
                 resources.getString(R.string.app_shortcuts),
             ),
             hit.breadcrumb,
@@ -163,7 +163,7 @@ class SettingsSearchIndexTest {
         val hit = settingsSearchIndex(resources).single { it.key == SettingsNovelItems.textSize.key }
 
         assertEquals(SettingsSection.READER, hit.section)
-        assertEquals("Reader > Novel > Text", hit.breadcrumb)
+        assertEquals("Reading > Novel > Text", hit.breadcrumb)
     }
 
     @Test
@@ -171,7 +171,7 @@ class SettingsSearchIndexTest {
         val hits = settingsSearchIndex(resources).search("keep screen on")
 
         assertEquals(
-            setOf("Reader > Manga > Display", "Reader > Novel > General"),
+            setOf("Reading > Manga > Display", "Reading > Novel > Reading mode and screen"),
             hits.map { it.breadcrumb }.toSet(),
         )
     }
@@ -182,7 +182,7 @@ class SettingsSearchIndexTest {
         val hit = settingsSearchIndex(resources).search("altura da linha").first()
 
         assertEquals(SettingsNovelItems.lineHeight.key, hit.key)
-        assertEquals("Leitor > Novel > Texto", hit.breadcrumb)
+        assertEquals("Leitura > Novel > Texto", hit.breadcrumb)
     }
 
     @Test
@@ -199,8 +199,6 @@ class SettingsSearchIndexTest {
 
         listOf(
             "clear history of non-library" to SettingsAdvancedItems.clearDatabase,
-            "chapter cache" to SettingsAdvancedItems.clearChapterCache,
-            "clean up downloaded chapters" to SettingsAdvancedItems.cleanDownloadedChapters,
             "refresh library covers" to SettingsAdvancedItems.refreshCovers,
             "refresh library metadata" to SettingsAdvancedItems.refreshMetadata,
             "dump crash logs" to SettingsAdvancedItems.dumpCrashLogs,
@@ -215,18 +213,40 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
-    fun `the portuguese index finds the advanced data rows`() {
+    fun `search finds the storage rows under backup and storage`() {
         val index = settingsSearchIndex(resources)
 
+        listOf(
+            "chapter cache" to SettingsBackupItems.clearChapterCache,
+            "clean up downloaded chapters" to SettingsBackupItems.cleanDownloadedChapters,
+            "storage usage" to SettingsBackupItems.storageUsage,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals(SettingsSection.BACKUP, hit.section)
+            assertEquals("Backup and storage > Storage", hit.breadcrumb)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
+    fun `the portuguese index finds the storage rows`() {
+        val index = settingsSearchIndex(resources)
+
+        assertEquals(SettingsBackupItems.clearChapterCache.key, index.search("limpar cache de capitulo").first().key)
         assertEquals(
-            SettingsAdvancedItems.clearChapterCache.key,
-            index.search("limpar cache de capitulo").first().key,
-        )
-        assertEquals(
-            SettingsAdvancedItems.cleanDownloadedChapters.key,
+            SettingsBackupItems.cleanDownloadedChapters.key,
             index.search("limpar capitulos baixados").first().key,
         )
+    }
+
+    @Test
+    fun `searching for the dark theme finds the mode and pure black`() {
+        val keys = settingsSearchIndex(resources).search("dark theme").mapNotNull { it.key }
+
+        assertTrue(SettingsItems.nightMode.key in keys)
+        assertTrue(SettingsItems.amoled.key in keys)
     }
 
     @Test

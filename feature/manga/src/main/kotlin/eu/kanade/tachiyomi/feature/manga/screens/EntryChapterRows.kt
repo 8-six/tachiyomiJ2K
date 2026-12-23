@@ -34,13 +34,17 @@ internal fun List<EntryChapterRow>.revealedAt(stage: Int): List<EntryChapterRow>
         else -> emptyList()
     }
 
-// A list that comes back scrolled, from the reader, has everything at once so its position holds.
+// A list that comes back scrolled, from the reader, has everything at once so its position holds. While the work loads
+// only the header shows, and the stages start once it is read.
 @Composable
-internal fun rememberRevealStage(listState: LazyListState): Int {
+internal fun rememberRevealStage(
+    listState: LazyListState,
+    isLoading: Boolean,
+): Int {
     var stage by remember { mutableIntStateOf(if (listState.isScrolledPast()) REVEAL_ALL else 0) }
 
-    LaunchedEffect(Unit) {
-        while (stage < REVEAL_ALL) {
+    LaunchedEffect(isLoading) {
+        while (!isLoading && stage < REVEAL_ALL) {
             withFrameNanos { }
             stage++
         }

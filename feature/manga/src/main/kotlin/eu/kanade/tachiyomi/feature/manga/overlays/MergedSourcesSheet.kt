@@ -2,18 +2,25 @@ package eu.kanade.tachiyomi.feature.manga.overlays
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
@@ -47,8 +55,6 @@ import kotlinx.coroutines.flow.mapNotNull
 
 const val MERGED_SOURCES_TAG = "merged_sources"
 
-private val MinTouchTarget = 48.dp
-
 /** J2K's merged sources sheet over a merged work's details; [onRestore] opens the work an unmerge put back. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,11 +62,14 @@ fun MergedSourcesSheet(
     viewModel: MergedSourcesViewModel,
     onDismiss: () -> Unit,
     onRestore: (WorkKey) -> Unit,
+    onAddSource: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val latestOnRestore by rememberUpdatedState(onRestore)
 
     LaunchedEffect(viewModel) {
+        // A source added since the sheet last showed is read again.
+        viewModel.onEvent(MergedSourcesEvent.Opened)
         viewModel.state
             .mapNotNull { current -> current.restoredKey }
             .collect { key ->
@@ -70,7 +79,7 @@ fun MergedSourcesSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        MergedSourcesContent(state = state, onEvent = viewModel::onEvent)
+        MergedSourcesContent(state = state, onEvent = viewModel::onEvent, onAddSource = onAddSource)
     }
 }
 
@@ -79,11 +88,20 @@ fun MergedSourcesContent(
     state: MergedSourcesUiState,
     onEvent: (MergedSourcesEvent) -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the merge search, whose pick joins this merge. */
+    onAddSource: () -> Unit = {},
 ) {
-    Column(modifier = modifier.fillMaxWidth().padding(bottom = 16.dp).testTag(MERGED_SOURCES_TAG)) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 16.dp)
+                .testTag(MERGED_SOURCES_TAG),
+    ) {
         Text(
             text = stringResource(R.string.entry_merged_sources),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
 
@@ -108,11 +126,18 @@ fun MergedSourcesContent(
             )
         }
 
-        OutlinedButton(
-            onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) },
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).heightIn(min = MinTouchTarget),
+        FlowRow(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.entry_merged_unmerge))
+            FilledTonalButton(onClick = onAddSource) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.entry_merged_add), modifier = Modifier.padding(start = 8.dp))
+            }
+
+            OutlinedButton(onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) }) {
+                Text(stringResource(R.string.entry_merged_unmerge))
+            }
         }
     }
 
@@ -179,7 +204,7 @@ private fun MemberOptions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = MinTouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .selectable(
                         selected = row.isInfo,
                         role = Role.RadioButton,
@@ -195,7 +220,7 @@ private fun MemberOptions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = MinTouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .toggleable(
                         value = row.hasChapterUpdates,
                         role = Role.Switch,

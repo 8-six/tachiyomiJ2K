@@ -7,13 +7,13 @@ import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
 /** The rows of Settings > Reader, in J2K's page order. The reader sheet edits the same keys for one entry. */
 object SettingsReaderItems {
-    val readingMode = general(PreferenceKeys.DEFAULT_READING_MODE, R.string.default_reading_mode)
+    val readingMode = mode(PreferenceKeys.DEFAULT_READING_MODE, R.string.default_reading_mode)
 
-    val doubleTapSpeed = general(PreferenceKeys.DOUBLE_TAP_ANIMATION_SPEED, R.string.double_tap_anim_speed)
+    val doubleTapSpeed = mode(PreferenceKeys.DOUBLE_TAP_ANIMATION_SPEED, R.string.double_tap_anim_speed)
 
-    val pageTransitions = general(PreferenceKeys.ENABLE_TRANSITIONS, R.string.animate_page_transitions)
+    val pageTransitions = mode(PreferenceKeys.ENABLE_TRANSITIONS, R.string.animate_page_transitions)
 
-    val bottomButtons = general(PreferenceKeys.READER_BOTTOM_BUTTONS, R.string.display_buttons_bottom_reader)
+    val bottomButtons = mode(PreferenceKeys.READER_BOTTOM_BUTTONS, R.string.display_buttons_bottom_reader)
 
     val orientation = display(PreferenceKeys.DEFAULT_ORIENTATION_TYPE, R.string.default_orientation)
 
@@ -260,10 +260,10 @@ object SettingsReaderItems {
             savePagesSeparately,
         )
 
-    private fun general(
+    private fun mode(
         key: String,
         @StringRes titleRes: Int,
-    ) = item(key = key, titleRes = titleRes, categoryRes = R.string.settings_general)
+    ) = item(key = key, titleRes = titleRes, categoryRes = R.string.reader_mode_and_buttons)
 
     private fun display(
         key: String,

@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 const val APP_AUTO_UPDATE_WIFI = 1
 
 /**
- * The Auto-updates rows of the General page. They only store J2K's preferences; the updater reads them.
+ * The Auto-updates rows of the About page. They only store J2K's preferences; the updater reads them.
  * `SettingsAppUpdateState()` holds J2K's defaults.
  */
 @Immutable

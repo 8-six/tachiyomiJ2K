@@ -109,7 +109,7 @@ class SettingsReaderViewModelTest {
         val hit = settingsSearchIndex(resources).search("chapter transition").first()
 
         assertEquals(SettingsReaderItems.chapterTransition.key, hit.key)
-        assertEquals("Reader > Manga > Reading", hit.breadcrumb)
+        assertEquals("Reading > Manga > Reading", hit.breadcrumb)
     }
 
     @Test
@@ -169,7 +169,7 @@ class SettingsReaderViewModelTest {
                 R.string.search_breadcrumb,
                 resources.getString(
                     R.string.search_breadcrumb,
-                    resources.getString(R.string.reader),
+                    resources.getString(R.string.settings_reading),
                     resources.getString(R.string.manga),
                 ),
                 resources.getString(R.string.paged),

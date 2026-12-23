@@ -18,6 +18,10 @@ All notable changes to Tachi are recorded here. The format follows
 - Edit details: "Fill in" and "Compare" leave when no service has details to offer.
 - Pages opened in the app send no usage metrics to Google again, and the readers get J2K's larger
   memory limit for very tall pages.
+- Library filters: the filter buttons are J2K's 32 dp high with less side padding, so more fit in a
+  row. They still take a 48 dp touch.
+- Portuguese: a library entry is always "série"; it was also "obra", "entrada" and "item". "Mangá"
+  and "novel" stay where the kind matters.
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension
   uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".

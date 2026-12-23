@@ -93,9 +93,9 @@
     <string name="recents_library_update_running">A biblioteca já está sendo atualizada</string>
     <string name="recents_last_update_info">Última atualização da biblioteca: %s</string>
     <string name="recents_upcoming">Próximos</string>
-    <string name="recents_upcoming_note">As datas são previstas pelo ritmo dos últimos capítulos de cada obra.</string>
+    <string name="recents_upcoming_note">As datas são previstas pelo ritmo dos últimos capítulos de cada série.</string>
     <string name="recents_upcoming_error">Não foi possível carregar os próximos lançamentos</string>
-    <string name="recents_no_upcoming_message">Obras em andamento da biblioteca ganham uma data prevista a partir de quatro dias de lançamento.</string>
+    <string name="recents_no_upcoming_message">Séries em andamento da biblioteca ganham uma data prevista a partir de quatro dias de lançamento.</string>
     <string name="recents_no_upcoming_in">Nada previsto para %1$s</string>
     <string name="recents_previous_month">Mês anterior</string>
     <string name="recents_next_month">Próximo mês</string>

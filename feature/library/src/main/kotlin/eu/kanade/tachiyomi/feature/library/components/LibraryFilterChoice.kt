@@ -2,7 +2,9 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +15,7 @@ import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.library.state.NO_FILTER_CHOICE
 
 /**
@@ -78,6 +81,10 @@ internal fun loneFilterShapes(): ToggleButtonShapes =
         checkedShape = ButtonGroupDefaults.connectedButtonCheckedShape,
     )
 
+// J2K's filter groups are 32 dp high; the touch area stays 48 dp.
+private val FilterHeight = 32.dp
+private val FilterPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+
 /** One filter button. An unset one is an outlined, empty pill, so only a picked one reads as filled. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -91,6 +98,8 @@ internal fun FilterToggle(
         checked = isChecked,
         onCheckedChange = onCheckedChange,
         shapes = shapes,
+        modifier = Modifier.heightIn(min = FilterHeight),
+        contentPadding = FilterPadding,
         colors =
             ToggleButtonDefaults.colors(
                 containerColor = Color.Transparent,
@@ -98,6 +107,6 @@ internal fun FilterToggle(
                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
             ),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -136,7 +136,6 @@ internal fun LibraryFilterSheetContent(
         FlowRow(
             modifier = Modifier.padding(horizontal = SheetEdge),
             horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
-            verticalArrangement = Arrangement.spacedBy(ChoiceGap),
         ) {
             state.shownItems.forEach { item ->
                 val group = item.group

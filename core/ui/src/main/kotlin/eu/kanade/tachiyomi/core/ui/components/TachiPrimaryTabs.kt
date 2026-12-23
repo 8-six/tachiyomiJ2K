@@ -3,9 +3,11 @@ package eu.kanade.tachiyomi.core.ui.components
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
@@ -17,8 +19,9 @@ fun TachiPrimaryTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = TabRowDefaults.primaryContainerColor,
 ) {
-    PrimaryTabRow(selectedTabIndex = selectedIndex, modifier = modifier) {
+    PrimaryTabRow(selectedTabIndex = selectedIndex, modifier = modifier, containerColor = containerColor) {
         tabs.forEachIndexed { index, tab ->
             Tab(
                 selected = index == selectedIndex,

@@ -191,6 +191,13 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun mangaReaderSettingsLandscape() {
+        show(sheet)
+        captureScreenRoboImage()
+    }
+
+    @Test
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderGeneralSettingsPortuguese() {
         show(sheet, tab = GENERAL_TAB)

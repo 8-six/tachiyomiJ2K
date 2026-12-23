@@ -14,8 +14,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -24,9 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -47,6 +54,8 @@ import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
+
+private val ShortWindowHeight = 480.dp
 
 /** J2K's three tabs: the general choices, the settings of the viewer in use and the filter. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,10 +80,17 @@ internal fun ReaderSettingsSheet(
     val scrolls = List(tabs.size) { rememberScrollState() }
 
     TachiModalBottomSheet(
+        sheetState = settingsSheetState(),
         onDismissRequest = { onEvent(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)) },
         modifier = modifier.testTag(MANGA_READER_SETTINGS_TAG),
     ) {
-        TachiPrimaryTabs(tabs = tabs, selectedIndex = selected, onSelect = { selected = it })
+        // The sheet's own colour shows through; the row's default paints a band over it.
+        TachiPrimaryTabs(
+            tabs = tabs,
+            selectedIndex = selected,
+            onSelect = { selected = it },
+            containerColor = Color.Transparent,
+        )
         key(selected) {
             Column(
                 modifier =
@@ -104,6 +120,24 @@ internal fun ReaderSettingsSheet(
             }
         }
     }
+}
+
+// As J2K's sheet, it opens in full on a short window, where half of it would show little more than the tabs.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun settingsSheetState(): SheetState {
+    val height =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.height
+                .toDp()
+        }
+
+    val half = setOf(SheetValue.PartiallyExpanded).takeIf { height >= ShortWindowHeight }.orEmpty()
+
+    return rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = half + SheetValue.Hidden + SheetValue.Expanded,
+    )
 }
 
 // The work's own reading mode and rotation, then what holds for every work.

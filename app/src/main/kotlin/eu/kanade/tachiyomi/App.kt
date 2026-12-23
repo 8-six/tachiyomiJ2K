@@ -33,6 +33,7 @@ class App :
         graph.localNovelKindRepair.start()
         graph.updatesWidgetLockSync.start()
         graph.incognitoNotification.start()
+        graph.enhancedAutoTracker.start()
 
         // J2K arms the lock when the whole app leaves the screen, not when one activity stops.
         ProcessLifecycleOwner.get().lifecycle.addObserver(

@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -82,12 +82,15 @@ internal fun SourceTopBar(
             )
         },
         actions = {
+            // One X at a time: with words typed it is the field's, which clears them; this one closes an empty search.
             if (state.isSearchOpen) {
-                TachiIconButton(
-                    icon = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.source_search_close),
-                    onClick = { onEvent(SourceEvent.SearchClosed) },
-                )
+                if (state.searchText.isEmpty()) {
+                    TachiIconButton(
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.source_search_close),
+                        onClick = { onEvent(SourceEvent.SearchClosed) },
+                    )
+                }
             } else if (!state.isUnavailable) {
                 TachiIconButton(
                     icon = Icons.Default.Search,
@@ -172,13 +175,15 @@ private fun SourceSearchInput(
     val latestOnEvent by rememberUpdatedState(onEvent)
 
     LaunchedEffect(field) {
-        focus.requestFocus()
+        // A search that opens with its words shows results, which the keyboard would cover.
+        if (initialText.isEmpty()) focus.requestFocus()
+
         snapshotFlow { field.text.toString() }
             .drop(1)
             .collect { text -> latestOnEvent(SourceEvent.SearchTextChanged(text)) }
     }
 
-    Box(contentAlignment = Alignment.CenterStart) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         BasicTextField(
             state = field,
             lineLimits = TextFieldLineLimits.SingleLine,
@@ -189,7 +194,7 @@ private fun SourceSearchInput(
                 focusManager.clearFocus()
                 onEvent(SourceEvent.SearchSubmitted)
             },
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(SOURCE_SEARCH_TAG),
+            modifier = Modifier.weight(1f).focusRequester(focus).testTag(SOURCE_SEARCH_TAG),
             decorator = { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (field.text.isEmpty()) {
@@ -211,7 +216,6 @@ private fun SourceSearchInput(
                 icon = Icons.Default.Close,
                 contentDescription = stringResource(R.string.browse_search_clear),
                 onClick = { field.clearText() },
-                modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
     }

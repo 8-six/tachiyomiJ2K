@@ -89,4 +89,38 @@
     <string name="recents_updating_library">Updating library</string>
     <string name="recents_library_update_running">The library is already being updated</string>
     <string name="recents_last_update_info">Library last updated: %s</string>
+    <string name="recents_upcoming">Upcoming</string>
+    <string name="recents_upcoming_note">Dates are estimated from how often each series released its last chapters.</string>
+    <string name="recents_upcoming_error">The upcoming releases could not be loaded</string>
+    <string name="recents_no_upcoming_message">Ongoing series in the library get an estimated date once they have at least four release days.</string>
+    <string name="recents_no_upcoming_in">Nothing expected in %1$s</string>
+    <string name="recents_previous_month">Previous month</string>
+    <string name="recents_next_month">Next month</string>
+    <string name="recents_show_whole_month">Show month</string>
+    <string name="recents_today_date">Today · %1$s</string>
+    <string name="recents_tomorrow_date">Tomorrow · %1$s</string>
+    <plurals name="recents_day_releases">
+        <item quantity="one">%1$s, %2$d estimated release</item>
+        <item quantity="other">%1$s, %2$d estimated releases</item>
+    </plurals>
+    <string name="recents_estimated">Estimated</string>
+    <string name="recents_chapter_number">Chapter %1$d</string>
+    <string name="recents_next_chapter">Next chapter</string>
+    <string name="recents_release_detail">%1$s · %2$s</string>
+    <string name="recents_cadence_monthly">Monthly</string>
+    <string name="recents_cadence_weekly">Weekly</string>
+    <string name="recents_cadence_daily">Daily</string>
+    <string name="recents_cadence_irregular_daily">Irregular, about daily</string>
+    <plurals name="recents_cadence_weeks">
+        <item quantity="one">Every %1$d week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+    <plurals name="recents_cadence_days">
+        <item quantity="one">Every %1$d day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <plurals name="recents_cadence_irregular">
+        <item quantity="one">Irregular, about every %1$d day</item>
+        <item quantity="other">Irregular, about every %1$d days</item>
+    </plurals>
 </resources>

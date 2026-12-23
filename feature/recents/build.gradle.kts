@@ -25,5 +25,6 @@ dependencies {
     implementation(libs.compose.material.icons.core)
     testImplementation(projects.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.sqldelight.android.driver)
     testImplementation(libs.sqldelight.sqlite.driver)
 }

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.ui.navigation.NovelReaderRoute
 import eu.kanade.tachiyomi.ui.navigation.RecentsMode
 import eu.kanade.tachiyomi.ui.navigation.RecentsRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
+import eu.kanade.tachiyomi.ui.navigation.UpcomingRoute
 import eu.kanade.tachiyomi.ui.navigation.UpdatesRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -55,6 +56,7 @@ class MainNavigationTest {
                 MainDestination.RECENTS_ALL to RecentsRoute(mode = RecentsMode.ALL),
                 MainDestination.HISTORY to HistoryRoute,
                 MainDestination.UPDATES to UpdatesRoute,
+                MainDestination.UPCOMING to UpcomingRoute,
                 MainDestination.BROWSE to BrowseRoute,
                 MainDestination.SETTINGS to SettingsRoute(),
             )

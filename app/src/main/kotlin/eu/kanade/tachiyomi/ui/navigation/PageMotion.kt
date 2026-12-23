@@ -26,9 +26,6 @@ internal enum class PageMotionKind {
 
     /** The back gesture: the page on top shrinks away from the one under it, which stays put. */
     PREDICTIVE,
-
-    /** Screens that look like one page, such as the Recents modes, swap at once. */
-    SWAP,
 }
 
 /**
@@ -46,7 +43,6 @@ internal fun pageFrame(
         PageMotionKind.POP -> sharedAxis(direction = -1f, isEntering = isEntering, fraction = fraction)
         PageMotionKind.TAB -> fadeThrough(isEntering = isEntering, fraction = fraction)
         PageMotionKind.PREDICTIVE -> predictive(isEntering = isEntering, fraction = fraction)
-        PageMotionKind.SWAP -> PageFrame(alpha = if (isEntering) 1f else 0f)
     }
 
 private fun sharedAxis(

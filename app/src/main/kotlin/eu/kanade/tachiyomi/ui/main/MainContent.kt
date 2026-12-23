@@ -160,6 +160,7 @@ private fun MainDestination.isBottomBarDestination(): Boolean =
         MainDestination.RECENTS_ALL,
         MainDestination.HISTORY,
         MainDestination.UPDATES,
+        MainDestination.UPCOMING,
         MainDestination.BROWSE,
         -> true
 

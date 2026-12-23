@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
@@ -68,7 +68,7 @@ internal fun ChapterList(
         ) {
             item(key = "header", contentType = "header") { header() }
 
-            if (state.isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
+            if (state.isLoading) item(key = "loading", contentType = "loading") { DelayedLoadingState() }
 
             if (shownSuggestions != null) {
                 suggestionRows(title = state.title, suggestions = shownSuggestions, actions = actions)

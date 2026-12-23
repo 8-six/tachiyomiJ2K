@@ -18,10 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesDayHeader
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
@@ -63,17 +62,13 @@ private fun UpdatesBody(
     actions: UpdatesListActions,
     modifier: Modifier = Modifier,
 ) {
-    // Loading, the list and the empty screen fade into each other.
-    val faded =
-        modifier.tachiFadeIn(Triple(first = state.isLoading, second = state.hasError, third = state.sections.isEmpty()))
-
     when {
         state.isLoading -> {
-            LoadingState(modifier = faded.fillMaxSize())
+            DelayedLoadingState(modifier = modifier.fillMaxSize())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_updates_error), modifier = faded.fillMaxSize())
+            ErrorState(title = stringResource(R.string.recents_updates_error), modifier = modifier.fillMaxSize())
         }
 
         state.sections.isEmpty() -> {
@@ -82,13 +77,13 @@ private fun UpdatesBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_updates else R.string.recents_no_results,
                     ),
-                modifier = faded.fillMaxSize(),
+                modifier = modifier.fillMaxSize(),
                 icon = if (state.query.isBlank()) Icons.Outlined.Info else Icons.Default.Search,
             )
         }
 
         else -> {
-            UpdatesList(state = state, actions = actions, modifier = faded)
+            UpdatesList(state = state, actions = actions, modifier = modifier)
         }
     }
 }

@@ -31,7 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.library.R
 
 private const val NEW_CATEGORY = -1L
@@ -80,7 +80,7 @@ internal fun CategoriesContent(
         snackbarHost = { SnackbarHost(hostState = host) },
     ) { padding ->
         if (state.isLoading) {
-            LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+            DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
         } else {
             CategoriesList(
                 categories = state.categories,

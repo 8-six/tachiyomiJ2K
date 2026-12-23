@@ -20,12 +20,14 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
+import eu.kanade.tachiyomi.feature.manga.components.EntrySectionGap
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.isAwaitingChapters
 import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
 import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 
@@ -55,7 +57,8 @@ internal fun ChapterList(
     val mode = remember(state.chapters) { scrollMode(state.chapters) }
     val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ALL }
     val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
-    val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL) 1 else 0
+    val isAwaiting = state.isAwaitingChapters
+    val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL && !isAwaiting) 1 else 0
     // The header, when it is in this list, and the chapter count.
     val leadingItems = (if (header != null) 2 else 1) + rollingItems + emptyItems
     val bubbles =
@@ -70,13 +73,13 @@ internal fun ChapterList(
             modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
             contentPadding = contentPadding,
         ) {
-            headerRows(header = header, isLoading = state.isLoading)
+            headerRows(header = header, isLoading = isAwaiting)
 
             if (shownSuggestions != null) {
-                suggestionRows(title = state.title, suggestions = shownSuggestions, actions = actions)
+                suggestionRows(state = state, suggestions = shownSuggestions, actions = actions)
             }
 
-            countRow(state = state, isShown = stage >= REVEAL_ROWS, onFilter = onFilter)
+            countRow(state = state, isShown = stage >= REVEAL_ROWS && !isAwaiting, onFilter = onFilter)
 
             if (emptyItems > 0) item(key = "empty", contentType = "empty") { NoChapters() }
 
@@ -107,25 +110,33 @@ private fun LazyListScope.countRow(
 }
 
 internal fun LazyListScope.suggestionRows(
-    title: String,
+    state: EntryUiState,
     suggestions: EntrySuggestions,
     actions: EntryActions,
 ) {
+    val title = state.title
+    // The searches go through the source's rate limiter, so they wait until the chapters came or failed.
+    val isSearchDue = !state.isAwaitingChapters
     val open = { item: EntrySuggestion -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) }
 
     item(key = "relations", contentType = "relations") {
-        EntryRelationsRow(suggestions = suggestions, onClick = open)
+        EntryRelationsRow(
+            suggestions = suggestions,
+            onClick = open,
+            modifier = Modifier.padding(top = EntrySectionGap),
+        )
     }
 
     // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
     item(key = "suggestions", contentType = "suggestions") {
         // The view model searches once, so the repeats of a recomposition cost nothing.
-        SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
+        SideEffect { if (isSearchDue) actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
         EntrySuggestionsRow(
             suggestions = suggestions,
             onClick = open,
             onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
             onShowAll = actions.onSuggestionsOpen,
+            modifier = Modifier.padding(top = EntrySectionGap),
         )
     }
 }

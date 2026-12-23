@@ -1040,6 +1040,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Novel reader: scrolling no longer redraws the whole reader at every line.
+- Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
+  under the selection bar.
+- Details: a work opened from a source could show "0 chapters" for a long while. The chapters are
+  now asked for first and shown as they arrive, the page says it is loading until then, and
+  suggestions are searched afterwards.
+- Reduce motion: the details top bar and the library search hint no longer animate.
+- Back on a tab with nowhere left to return to shows the system's back to home preview.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Library filters: the open drawer no longer dims the list under the header, which left a hard edge;
@@ -1065,12 +1073,16 @@ All notable changes to Tachi are recorded here. The format follows
   tag search raised the keyboard over its results.
 - Novel reader: the font, "Import font" and "Save theme" buttons are as compact as the other chips.
 - Novel reader: theme swatches that looked alike now have their names under them.
-- Manga reader: the "Reading long strip" notice covered the bottom bar; it now sits above it.
 - Details: chapter rows no longer flash the swipe colour while they fade in.
 - Details: "In library" no longer wraps under the other actions on a narrow screen with large text.
 - Details: the chapters no longer jump up when the suggestions search fails.
 - Details: the chapter count and its filter sit right above the chapters again, below the related
   works and suggestions, as in J2K.
+- Details: the backdrop behind the header is J2K's faint blurred wash; shapes of the cover no longer
+  compete with the title.
+- Details: the description, tags, related works, suggestions and chapter count have J2K's space
+  between them.
+- Details: the bar shows the title as soon as the header's own title scrolls under it.
 - Manga reader: the "Reading long strip" notice covered the bottom bar and the vertical page bar; it
   now sits clear of both.
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.

@@ -84,6 +84,7 @@ internal fun EntryCategoryDialog(
 
                 NewCategoryButton(
                     taken = names,
+                    labelSpacing = 16.dp,
                     onCreate = { name ->
                         created = created + name
                         selected = selected + name

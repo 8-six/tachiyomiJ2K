@@ -106,7 +106,10 @@ internal fun EntryDescriptionBlock(
             description.images.forEach { url -> DescriptionPicture(url = url) }
             GenreFlow(header = header, onGenreSearch = onGenreSearch)
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.padding(top = EntryTagsGap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 GenreRow(header = header, onGenreSearch = onGenreSearch, modifier = Modifier.weight(1f))
 
                 // A cut text has its chevron over the fade above; only tags or pictures to unfold put it here.
@@ -258,7 +261,7 @@ private fun GenreFlow(
 
     FlowRow(
         // Each tag's 48dp touch target already spaces the lines apart.
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = EntryTagsGap),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         genres.forEach { genre -> GenreTag(genre = genre, onGenreSearch = onGenreSearch) }

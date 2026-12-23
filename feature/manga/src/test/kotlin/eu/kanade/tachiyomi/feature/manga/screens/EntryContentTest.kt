@@ -7,7 +7,9 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -42,10 +45,12 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +101,24 @@ class EntryContentTest {
         }
 
         composeRule.onAllNodesWithTag(CHAPTER_SWIPE_BACKGROUND_TAG, useUnmergedTree = true).onFirst().assertExists()
+    }
+
+    @Test
+    fun theBarNamesTheWorkOnceTheHeaderTitlePassesUnderIt() {
+        val chapters =
+            List(40) { index ->
+                EntryChapterRow(path = "/$index", title = "Chapter $index", isRead = false, position = 0)
+            }
+
+        show(loaded.copy(chapters = chapters))
+        val title = composeRule.onAllNodesWithText("Blue Period")
+        val list = composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG)
+
+        list.performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> assertTrue(scroll(0f, SHORT_SCROLL_PIXELS)) }
+        title.assertCountEquals(1)
+
+        list.performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> assertTrue(scroll(0f, TITLE_SCROLL_PIXELS)) }
+        title.assertCountEquals(2)
     }
 
     @Test
@@ -311,6 +334,32 @@ class EntryContentTest {
     }
 
     @Test
+    fun reducedMotionSwapsTheBarAtOnce() {
+        var state by mutableStateOf(loaded)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false, reduceMotion = true) {
+                EntryContent(state = state, actions = EntryActions())
+            }
+        }
+
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.runOnUiThread {
+            state = loaded.copy(selection = EntrySelection(paths = setOf("/3")))
+            // The clock is stopped, so nothing else publishes the write.
+            Snapshot.sendApplyNotifications()
+        }
+
+        // Two frames with the swap at once; the fade takes over twenty.
+        repeat(FRAMES_TO_SWAP) { composeRule.mainClock.advanceTimeByFrame() }
+
+        composeRule.onNodeWithContentDescription("Close selection").assertExists()
+        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+    }
+
+    @Test
     fun onePickedChapterOffersItsMenu() {
         val chapters = mutableListOf<EntryChapterEvent>()
         val picked = loaded.copy(selection = EntrySelection(paths = setOf("/3")))
@@ -421,6 +470,41 @@ class EntryContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun aFirstFetchShowsLoadingAndSearchesNoSuggestions() {
+        val events = mutableListOf<EntrySuggestionsEvent>()
+
+        showWaiting(EntryUiState(isLoading = false, isRefreshing = true, title = "Blue Period"), events)
+        composeRule.mainClock.advanceTimeBy(1_000L)
+
+        composeRule.onNodeWithText("0 chapters").assertDoesNotExist()
+        composeRule.onNodeWithText("No chapters").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Loading…").assertExists()
+        assertEquals(emptyList<EntrySuggestionsEvent>(), events)
+    }
+
+    @Test
+    fun aFetchThatEndedWithoutChaptersSaysSoAndSearches() {
+        val events = mutableListOf<EntrySuggestionsEvent>()
+
+        showWaiting(EntryUiState(isLoading = false, title = "Blue Period"), events)
+        composeRule.mainClock.advanceTimeBy(1_000L)
+
+        composeRule.onNodeWithText("0 chapters").assertExists()
+        assertEquals(listOf<EntrySuggestionsEvent>(EntrySuggestionsEvent.Shown("Blue Period")), events.distinct())
+    }
+
+    private fun showWaiting(
+        state: EntryUiState,
+        events: MutableList<EntrySuggestionsEvent>,
+    ) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryContent(state = state, actions = EntryActions(onSuggestionsEvent = { events += it }))
+            }
+        }
+    }
+
     private fun show(
         state: EntryUiState,
         darkTheme: Boolean = false,
@@ -437,7 +521,10 @@ class EntryContentTest {
     }
 
     private companion object {
+        const val SHORT_SCROLL_PIXELS = 30f
+        const val TITLE_SCROLL_PIXELS = 400f
         const val SETTLE_MILLIS = 1_000L
+        const val FRAMES_TO_SWAP = 4
         const val SCROLLED_INDEX = 20
         const val READ_LABEL = "Continue: chapter 2"
     }

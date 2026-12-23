@@ -172,4 +172,23 @@ class NovelReaderUiStateTest {
             sheet.reduce(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)).isSettingsSheetVisible,
         )
     }
+
+    // Equal states are what let Compose skip the list and its chapters while the reader scrolls.
+    @Test
+    fun `scrolled lines leave the text state as it was`() {
+        val state = NovelReaderUiState(isLoading = false)
+
+        assertEquals(state.forText(), state.copy(offset = 120L).forText())
+    }
+
+    @Test
+    fun `the pager still gets its offset`() {
+        val state =
+            NovelReaderUiState(
+                isLoading = false,
+                settings = NovelReaderSettings(defaultReadingMode = NovelReadingMode.PAGED),
+            )
+
+        assertEquals(120L, state.copy(offset = 120L).forText().offset)
+    }
 }

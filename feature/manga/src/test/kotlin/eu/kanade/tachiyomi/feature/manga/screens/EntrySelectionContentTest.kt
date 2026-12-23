@@ -204,6 +204,21 @@ class EntrySelectionContentTest {
     }
 
     @Test
+    fun entrySelectionOverTheBackdrop() {
+        composeRule.setContent {
+            EntryWithCover(
+                state =
+                    loaded.copy(
+                        header = sampleHeader(),
+                        selection = EntrySelection(paths = setOf("/3")),
+                    ),
+            )
+        }
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun entrySelectionLight() {
         show(selecting)
         composeRule.onRoot().captureRoboImage()

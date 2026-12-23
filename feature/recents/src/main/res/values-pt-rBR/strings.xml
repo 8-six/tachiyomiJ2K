@@ -130,4 +130,6 @@
         <item quantity="many">Irregular, cerca de %1$d dias</item>
         <item quantity="other">Irregular, cerca de %1$d dias</item>
     </plurals>
+    <string name="recents_view_all_updates">Ver todas as atualizações</string>
+    <string name="recents_view_history">Ver histórico</string>
 </resources>

@@ -40,6 +40,7 @@ fun MainContent(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
+    onTabLongPress: (MainDestination) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val latestContent = rememberUpdatedState(content)
@@ -67,6 +68,7 @@ fun MainContent(
                     onEvent = onEvent,
                     onDestinationSelect = onDestinationSelect,
                     onRecentsSelect = onRecentsSelect,
+                    onLongPress = onTabLongPress,
                     canExpand = isRailExpandable,
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -81,6 +83,7 @@ fun MainContent(
                 onDestinationSelect = { selected ->
                     onDestinationSelect(state.resolveRecents(destination = selected, current = destination))
                 },
+                onTabLongPress = onTabLongPress,
                 content = movableContent,
             )
         } else {
@@ -91,12 +94,14 @@ fun MainContent(
     }
 }
 
+@Suppress("LongParameterList") // The shell's state, events and content.
 @Composable
 private fun MainBottomScaffold(
     state: MainUiState,
     destination: MainDestination?,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onTabLongPress: (MainDestination) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -134,8 +139,9 @@ private fun MainBottomScaffold(
                     MainBottomBar(
                         destination = shownDestination,
                         isNovelTabVisible = state.isNovelTabVisible,
-                        style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
+                        style = state.bottomBarStyle(),
                         onDestinationSelect = onDestinationSelect,
+                        onLongPress = onTabLongPress,
                     )
                 }
             }
@@ -159,6 +165,9 @@ private fun MainBottomScaffold(
         }
     }
 }
+
+private fun MainUiState.bottomBarStyle(): BottomBarStyle =
+    BottomBarStyle(navLabels = navLabels, isFloating = theme.isFloatingNavBar, badges = badges)
 
 private fun MainDestination.isBottomBarDestination(): Boolean =
     when (this) {

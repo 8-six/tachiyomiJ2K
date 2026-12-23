@@ -149,4 +149,19 @@
     <string name="app_update_check_failed">Não foi possível verificar atualizações. Verifique a conexão e tente de novo.</string>
     <string name="download_warning_title">Aviso</string>
     <string name="download_queue_size_warning">Downloads em massa podem deixar as fontes lentas ou fazer com que bloqueiem o app.</string>
+    <string name="download_notification_pause">Pausar</string>
+    <string name="download_notification_resume">Retomar</string>
+    <string name="download_notification_cancel_all">Cancelar tudo</string>
+    <string name="download_paused_title">Pausado</string>
+    <string name="download_paused_text">Os downloads estão pausados</string>
+    <string name="library_update_mark_as_read">Marcar como lido</string>
+    <string name="library_update_view_chapters">Exibir capítulos</string>
+    <string name="notifications_recommended">Ativar as notificações é recomendado para manter a biblioteca e o aplicativo em dia.</string>
+    <string name="incognito_notification_text">Toque para desativar o modo anônimo</string>
+    <string name="incognito_notification_title">Modo anônimo</string>
+    <string name="app_update_release_page">Página da versão</string>
+    <string name="downloads_in_queue">Downloads na fila</string>
+    <string name="open_download_queue">Abrir a fila de downloads</string>
+    <string name="open_extensions">Abrir extensões</string>
+    <string name="update_library">Atualizar a biblioteca</string>
 </resources>

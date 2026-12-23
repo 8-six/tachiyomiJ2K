@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -60,17 +59,22 @@ private val FloatingShadow = 4.dp
 private val BottomBarIndicatorWidth = 64.dp
 private val BottomBarIndicatorHeight = 32.dp
 private val BottomBarIconSize = 24.dp
+
+// From the middle of the pill to the icon's upper corner.
+internal val NavigationBadgeOffset = 14.dp
 private val BottomBarLabelMinFontSize = 10.sp
 private val BottomBarLabelMaxFontSize = 12.sp
 
 fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${destination.name.lowercase()}"
 
+@Suppress("LongParameterList") // The tabs, how they look, their two presses and the modifier.
 @Composable
 internal fun MainBottomBar(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
     style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
+    onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
@@ -114,8 +118,9 @@ internal fun MainBottomBar(
                 BottomBarItem(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
-                    navLabels = style.navLabels,
+                    style = style,
                     onDestinationSelect = onDestinationSelect,
+                    onLongPress = onLongPress,
                 )
             }
         }
@@ -146,8 +151,9 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
 private fun RowScope.BottomBarItem(
     item: BottomDestination,
     isSelected: Boolean,
-    navLabels: Int,
+    style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
+    onLongPress: (MainDestination) -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationBarItemDefaults.colors()
@@ -157,12 +163,12 @@ private fun RowScope.BottomBarItem(
     val itemModifier =
         Modifier
             .weight(1f)
-            .selectable(
-                selected = isSelected,
+            .navigationItemPress(
+                isSelected = isSelected,
+                longPressLabel = longPressLabel(item.destination),
                 interactionSource = interactionSource,
-                indication = null,
+                onLongPress = { onLongPress(item.destination) },
                 onClick = { onDestinationSelect(item.destination) },
-                role = Role.Tab,
             )
 
     Column(
@@ -174,14 +180,21 @@ private fun RowScope.BottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BottomBarIcon(
-            item = item,
-            isSelected = isSelected,
-            colors = colors,
-            interactionSource = interactionSource,
-        )
+        Box {
+            BottomBarIcon(
+                item = item,
+                isSelected = isSelected,
+                colors = colors,
+                interactionSource = interactionSource,
+            )
+            MainNavigationBadge(
+                destination = item.destination,
+                badges = style.badges,
+                modifier = Modifier.align(Alignment.TopCenter).offset(x = NavigationBadgeOffset),
+            )
+        }
 
-        if (showsNavLabel(navLabels = navLabels, isSelected = isSelected)) {
+        if (showsNavLabel(navLabels = style.navLabels, isSelected = isSelected)) {
             BottomBarLabel(
                 item = item,
                 isSelected = isSelected,

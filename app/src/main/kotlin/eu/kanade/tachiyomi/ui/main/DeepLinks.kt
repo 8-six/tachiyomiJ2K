@@ -34,6 +34,15 @@ const val EXTRA_SOURCE_QUERY = "searchQuery"
 
 /** A work is keyed by its source and its path here, where J2K used its database id. */
 const val EXTRA_ENTRY_PATH = "entryPath"
+
+/** The app update notification was tapped, so the update dialog should show. */
+const val EXTRA_SHOW_APP_UPDATE = "showAppUpdate"
+
+/** The chapter a new chapter notification opens in the reader. */
+const val EXTRA_CHAPTER_PATH = "chapterPath"
+
+/** A notification button, unlike a tap, leaves the notification in place, so the activity removes it. */
+const val EXTRA_DISMISS_NEW_CHAPTERS = "dismissNewChapters"
 const val EXTRA_UPDATE_ALL_EXTENSIONS = "eu.kanade.tachiyomi.UPDATE_ALL_EXTENSIONS"
 
 private const val ACTION_APPLICATION_PREFERENCES = "android.intent.action.APPLICATION_PREFERENCES"

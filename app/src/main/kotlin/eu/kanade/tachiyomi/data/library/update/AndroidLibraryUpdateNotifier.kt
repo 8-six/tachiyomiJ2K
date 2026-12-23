@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.library.update
 
 import android.app.Application
 import android.app.Notification
+import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
@@ -12,10 +13,14 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
+
+private const val NEW_CHAPTERS_SUMMARY_ID = 4202
+private const val NEW_CHAPTERS_GROUP = "eu.kanade.tachiyomi.NEW_CHAPTERS"
 
 @SingleIn(AppScope::class)
 @Inject
@@ -73,7 +78,7 @@ class AndroidLibraryUpdateNotifier(
 
         if (!isHidden) {
             for (update in updates) {
-                manager.notifySafely(id = update.work.key.hashCode(), notification = newChapters(update))
+                manager.notifySafely(id = newChaptersId(update.work.key), notification = newChapters(update))
             }
         }
     }
@@ -161,18 +166,31 @@ class AndroidLibraryUpdateNotifier(
 
     private fun newChapters(update: LibraryUpdateNewChapters): Notification {
         val names = context.newChapterNames(update.chapterTitles)
+        val builder =
+            NotificationCompat
+                .Builder(context, NEW_CHAPTERS_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_tachi_monochrome_launcher)
+                .setContentTitle(update.work.title)
+                .setContentText(names)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(names))
+                .setGroup(NEW_CHAPTERS_GROUP)
+                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+                .setAutoCancel(true)
 
-        return NotificationCompat
-            .Builder(context, NEW_CHAPTERS_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_tachi_monochrome_launcher)
-            .setContentTitle(update.work.title)
-            .setContentText(names)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(names))
-            .setContentIntent(context.openUpdatesIntent())
-            .setGroup(NEW_CHAPTERS_GROUP)
-            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
-            .setAutoCancel(true)
-            .build()
+        // J2K opens the first new chapter, and offers to mark them read or to see the work's chapters.
+        builder.setContentIntent(context.openNewChapterIntent(update))
+        builder.addAction(
+            0,
+            context.getString(R.string.library_update_mark_as_read),
+            context.markNewChaptersReadIntent(update),
+        )
+        builder.addAction(
+            0,
+            context.getString(R.string.library_update_view_chapters),
+            context.viewChaptersIntent(update),
+        )
+
+        return builder.build()
     }
 
     private fun isContentHidden(): Boolean = preferences.hideNotificationContent().get()
@@ -180,8 +198,22 @@ class AndroidLibraryUpdateNotifier(
     private companion object {
         const val PROGRESS_NOTIFICATION_ID = 4200
         const val ERROR_NOTIFICATION_ID = 4201
-        const val NEW_CHAPTERS_SUMMARY_ID = 4202
-        const val NEW_CHAPTERS_GROUP = "eu.kanade.tachiyomi.NEW_CHAPTERS"
         const val PROGRESS_INTERVAL_MS = 500L
     }
+}
+
+internal fun newChaptersId(key: WorkKey): Int = key.hashCode()
+
+/** Removes a work's notification, and the group's summary once it was the last one, as J2K does. */
+internal fun Context.dismissNewChapters(key: WorkKey) {
+    val manager = NotificationManagerCompat.from(this)
+
+    manager.cancel(newChaptersId(key))
+
+    val rest =
+        manager.activeNotifications.filter { shown ->
+            shown.notification.group == NEW_CHAPTERS_GROUP && shown.id != newChaptersId(key)
+        }
+
+    if (rest.all { shown -> shown.id == NEW_CHAPTERS_SUMMARY_ID }) manager.cancel(NEW_CHAPTERS_SUMMARY_ID)
 }

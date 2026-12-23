@@ -25,7 +25,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
+import eu.kanade.tachiyomi.ui.main.components.BROWSE_BADGE_TAG
+import eu.kanade.tachiyomi.ui.main.components.RECENTS_BADGE_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_RECENTS_HEADER_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_TOGGLE_TAG
@@ -185,6 +188,33 @@ class MainSideRailTest {
                 .assertIsDisplayed()
                 .assertHeightIsAtLeast(48.dp)
         }
+    }
+
+    @Test
+    fun `both navigation bars mark extension updates and a download queue`() {
+        val mode = mutableStateOf(PreferenceValues.SideNavMode.ALWAYS)
+        val badges = mutableStateOf(MainBadges(extensionUpdates = 3, hasDownloadQueue = true))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(sideNavMode = mode.value, badges = badges.value),
+                    destination = MainDestination.LIBRARY,
+                    onEvent = {},
+                    onDestinationSelect = {},
+                ) {}
+            }
+        }
+
+        listOf(PreferenceValues.SideNavMode.ALWAYS, PreferenceValues.SideNavMode.NEVER).forEach { shown ->
+            composeRule.runOnIdle { mode.value = shown }
+            composeRule.onNodeWithTag(testTag = BROWSE_BADGE_TAG, useUnmergedTree = true).assertExists()
+            composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertExists()
+        }
+
+        composeRule.runOnIdle { badges.value = MainBadges() }
+        composeRule.onNodeWithTag(testTag = BROWSE_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

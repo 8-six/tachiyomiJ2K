@@ -19,6 +19,7 @@ data class MainUiState(
     val sideNavMode: PreferenceValues.SideNavMode = PreferenceValues.SideNavMode.DEFAULT,
     val sideNavIconAlignment: Int = 1,
     val isSideNavExpanded: Boolean = true,
+    val badges: MainBadges = MainBadges(),
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val theme: MainThemeState = MainThemeState(),
 ) {
@@ -97,6 +98,10 @@ private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiS
     when (event) {
         is MainEvent.RecentsViewPicked -> {
             copy(recentsView = event.destination)
+        }
+
+        is MainEvent.BadgesChanged -> {
+            copy(badges = event.badges)
         }
 
         is MainEvent.StartingTabChanged -> {

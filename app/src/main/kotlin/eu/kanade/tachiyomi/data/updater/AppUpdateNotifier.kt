@@ -13,8 +13,10 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.work.ForegroundInfo
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.ui.main.EXTRA_SHOW_APP_UPDATE
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.updater.AppUpdateResult
 
@@ -22,6 +24,7 @@ private const val UPDATES_CHANNEL_ID = "app_updates"
 private const val PROGRESS_CHANNEL_ID = "app_update_progress"
 
 /** J2K's `AppUpdateNotifier`: the update prompt, the download's progress and the install's outcome. */
+@Suppress("TooManyFunctions") // One per notification of J2K's updater, and one per button.
 class AppUpdateNotifier(
     private val context: Context,
 ) {
@@ -35,17 +38,26 @@ class AppUpdateNotifier(
                 else -> R.string.app_update_available
             }
 
-        show(
-            id = ID_UPDATER,
-            notification =
-                builder(UPDATES_CHANNEL_ID)
-                    .setContentTitle(context.getString(text))
-                    .setContentText(update.release.version)
-                    .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                    .setContentIntent(openAppIntent())
-                    .setAutoCancel(true)
-                    .build(),
-        )
+        val builder =
+            builder(UPDATES_CHANNEL_ID)
+                .setContentTitle(context.getString(text))
+                .setContentText(update.release.version)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentIntent(openUpdateIntent())
+                .setAutoCancel(true)
+
+        // J2K's two buttons: download without opening the app, and the release's page.
+        builder.addAction(0, context.getString(R.string.app_update_download), downloadIntent(update))
+
+        if (update.release.releaseLink.isNotBlank()) {
+            builder.addAction(
+                0,
+                context.getString(R.string.app_update_release_page),
+                releasePageIntent(update.release.releaseLink),
+            )
+        }
+
+        show(id = ID_UPDATER, notification = builder.build())
     }
 
     /** The foreground notification of the download; [cancel] stops the worker. */
@@ -140,6 +152,41 @@ class AppUpdateNotifier(
             // The permission can be revoked between the check and the call.
         }
     }
+
+    // The dialog's update only lives as long as the process, so the tap asks for a new check.
+    private fun openUpdateIntent(): PendingIntent {
+        val intent =
+            Intent(context, MainActivity::class.java)
+                .setIdentifier(EXTRA_SHOW_APP_UPDATE)
+                .putExtra(EXTRA_SHOW_APP_UPDATE, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+    private fun downloadIntent(update: AppUpdateResult.NewUpdate): PendingIntent {
+        val intent = Intent(context, AppUpdateReceiver::class.java).setAction(AppUpdateReceiver.ACTION_DOWNLOAD)
+
+        return PendingIntent.getBroadcast(
+            context,
+            0,
+            AppUpdateDownloadWorker.putUpdate(intent, update),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+    private fun releasePageIntent(url: String): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
     private fun openAppIntent(): PendingIntent {
         val intent =

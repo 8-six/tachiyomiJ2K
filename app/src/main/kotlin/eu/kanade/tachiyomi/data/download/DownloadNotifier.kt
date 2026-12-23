@@ -9,6 +9,11 @@ interface DownloadNotifier {
 
     fun dismissProgress()
 
+    /** J2K's notification of a queue the user paused, with Resume and Cancel all. */
+    fun showPaused()
+
+    fun dismissPaused()
+
     /** J2K's warning that a large bulk download may slow or block a source. */
     fun warnMassDownload()
 }

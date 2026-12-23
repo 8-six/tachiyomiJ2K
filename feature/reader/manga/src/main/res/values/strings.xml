@@ -150,4 +150,6 @@
     <string name="manga_reader_bookmark_purple">Purple</string>
     <string name="manga_reader_bookmark_pink">Pink</string>
     <string name="manga_reader_shift_page">Shift one page over</string>
+    <string name="manga_reader_zone_previous">Previous</string>
+    <string name="manga_reader_zone_next">Next</string>
 </resources>

@@ -199,6 +199,7 @@ class DownloadWorkerTest {
         val progressStates = mutableListOf<DownloadQueueState>()
         val finishedStates = mutableListOf<DownloadQueueState>()
         var isDismissed = false
+        var isPausedShown = false
 
         override fun showProgress(state: DownloadQueueState) {
             progressStates += state
@@ -209,6 +210,14 @@ class DownloadWorkerTest {
         }
 
         override fun warnMassDownload() = Unit
+
+        override fun showPaused() {
+            isPausedShown = true
+        }
+
+        override fun dismissPaused() {
+            isPausedShown = false
+        }
 
         override fun dismissProgress() {
             isDismissed = true

@@ -12,6 +12,7 @@ data class DeepLinkIntent(
     /** The package of the only extension a search asks. */
     val extensionFilter: String? = null,
     val entryPath: String? = null,
+    val chapterPath: String? = null,
     /** The repository an "add repository" link names. */
     val repoUrl: String? = null,
     val isUpdateAllExtensions: Boolean = false,

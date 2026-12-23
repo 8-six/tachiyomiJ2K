@@ -21,6 +21,16 @@ class OpenEntryFromReaderTest {
     }
 
     @Test
+    fun `details opened with a preview are the same details`() {
+        val shown = entry.copy(title = "Book", isFavorite = true)
+        val stack = NavBackStack<NavKey>(shown, reader)
+
+        stack.openEntryFromReader(key)
+
+        assertEquals(listOf<NavKey>(shown), stack.toList())
+    }
+
+    @Test
     fun `a reader opened from a list opens the details over itself`() {
         val other = EntryRoute(sourceId = 1L, path = "/other")
         val stack = NavBackStack<NavKey>(other, reader)

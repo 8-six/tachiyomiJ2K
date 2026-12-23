@@ -73,10 +73,7 @@ fun TachiNavDisplay(
     destinationRequests: Flow<MainRequest> = emptyFlow(),
 ) {
     val context = LocalContext.current
-    val startRoute =
-        remember {
-            routeFor(state.startDestination)
-        }
+    val startRoute = remember { routeFor(state.startDestination) }
 
     val backStack = rememberNavBackStack(startRoute)
     val currentDestination = destinationOf(backStack.lastOrNull())
@@ -93,13 +90,11 @@ fun TachiNavDisplay(
     val handleDestinationSelect =
         destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
-    val handleBack: () -> Unit = {
-        navigateBack(
-            backStack = backStack,
-            context = context,
-            state = latestState,
-        )
-    }
+    val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
+    val handleTabLongPress =
+        tabLongPressHandler(backStack, currentDestination, { latestState }) {
+            context.updateLibrary(graph.libraryUpdateScheduler)
+        }
 
     DestinationRequestsEffect(requests = destinationRequests) { request ->
         backStack.open(latestState.resolveRecents(request, currentDestination), currentDestination)
@@ -113,6 +108,7 @@ fun TachiNavDisplay(
         onEvent = onEvent,
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
+        onTabLongPress = handleTabLongPress,
     ) {
         NavDisplay(
             backStack = backStack,
@@ -133,6 +129,7 @@ fun TachiNavDisplay(
                         libraryReselectEvents = reselectEvents,
                         onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                         onDestinationSelect = handleDestinationSelect,
+                        onRecentsViewJump = { selectDestination(backStack, currentDestination, it) },
                     )
                 },
         )
@@ -219,6 +216,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onRecentsViewJump: (MainDestination) -> Unit,
 ) {
     libraryEntry(
         graph = graph,
@@ -236,7 +234,8 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     recentsEntries(
         graph = graph,
         backStack = backStack,
-        onDestinationSelect = onDestinationSelect,
+        onViewPick = onDestinationSelect,
+        onViewJump = onRecentsViewJump,
     )
     detailEntries(graph = graph, backStack = backStack)
 }
@@ -409,9 +408,11 @@ private fun EntryProviderScope<NavKey>.readerEntries(
 
 // Back to the details the reader was opened from, or on to them when it was opened from a list.
 internal fun NavBackStack<NavKey>.openEntryFromReader(key: WorkKey) {
-    val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
-
-    if (getOrNull(lastIndex - 1) == entry) removeLastOrNull() else add(entry)
+    if (getOrNull(lastIndex - 1)?.isFor(key) == true) {
+        removeLastOrNull()
+    } else {
+        add(EntryRoute(sourceId = key.sourceId, path = key.path))
+    }
 }
 
 private fun EntryProviderScope<NavKey>.migrationEntry(

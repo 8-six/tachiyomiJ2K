@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 class MainViewModel(
     private val preferences: Preferences,
     novelAvailability: NovelAvailability,
+    navigationBadges: NavigationBadges,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(loadState())
 
@@ -35,6 +36,7 @@ class MainViewModel(
     init {
         observePreferences()
         observeTheme()
+        observe(navigationBadges.changes()) { badges -> onEvent(MainEvent.BadgesChanged(badges)) }
         viewModelScope.launch {
             novelAvailability.available.collect { available ->
                 onEvent(MainEvent.NovelAvailabilityChanged(available))

@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -424,6 +425,7 @@ class MainScreenTest {
                 "getMainViewModel" -> {
                     MainViewModel(
                         preferences = preferences,
+                        navigationBadges = { emptyFlow() },
                         novelAvailability =
                             object : NovelAvailability {
                                 override val available = novelAvailability

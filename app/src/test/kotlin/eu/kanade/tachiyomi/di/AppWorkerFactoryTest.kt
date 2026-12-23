@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunState
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunner
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
+import eu.kanade.tachiyomi.data.library.update.unusedWebhook
 import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateWorkerFactory
 import eu.kanade.tachiyomi.data.updater.AppUpdateWorkerFactory
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
@@ -109,6 +110,7 @@ class AppWorkerFactoryTest {
                         runState = runState,
                         networkStatus = DownloadNetworkStatus { true },
                         widgets = {},
+                        webhook = unusedWebhook(preferences),
                     )
                 },
             runState = runState,
@@ -144,6 +146,10 @@ class AppWorkerFactoryTest {
                     override fun warnMassDownload() = Unit
 
                     override fun dismissProgress() = Unit
+
+                    override fun showPaused() = Unit
+
+                    override fun dismissPaused() = Unit
                 },
         )
 

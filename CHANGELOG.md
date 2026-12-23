@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library filters: the filter buttons are J2K's 32 dp high with less side padding, so more fit in a
+  row. They still take a 48 dp touch.
 - Portuguese: a library entry is always "série"; it was also "obra", "entrada" and "item".
   "Mangá" and "novel" stay where the kind matters.
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension

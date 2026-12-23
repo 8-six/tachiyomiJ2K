@@ -185,6 +185,15 @@ class EditWorkSheetTest {
     }
 
     @Test
+    fun `the service buttons leave when no service has anything to offer`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup())))
+
+        composeRule.onNodeWithText("Fill in").assertDoesNotExist()
+        composeRule.onNodeWithText("Compare").assertDoesNotExist()
+        composeRule.onNodeWithText("Save").assertExists()
+    }
+
+    @Test
     fun `see all opens every cover by tracker, and picking one goes back`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
 

@@ -115,6 +115,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-342 | core:data            | Deleting a parent category clears its subcategories' parent                                  | correctness |
 | D-343 | core:ui              | The search card is lighter than the background on pure black                                 | ui          |
 | D-344 | feature:library      | The header actions stay in the search card                                                   | ui          |
+| D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
 | D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
@@ -3566,3 +3567,10 @@ the notified set are wired.
 - **Tachi**: they are in the card at every scroll position, on Library as on Browse and Recents.
 - **Why**: one compact header on the three tabs (QA-05).
 - **Risk**: less room for the search hint.
+
+### D-345 Safe Browsing stays on for pages opened in the app
+
+- **J2K**: its manifest turns WebView's Safe Browsing off.
+- **Tachi**: it keeps the system's default, on, so a page known to be harmful shows a warning first.
+- **Why**: sources open pages the user does not pick; the usage metrics are off, as in J2K.
+- **Risk**: a source's site that Google lists as harmful shows the warning before it opens.

@@ -179,7 +179,7 @@ private fun ToolSheet(
 }
 
 @Composable
-private fun rememberCopy(): (String) -> Unit {
+internal fun rememberCopy(): (String) -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 

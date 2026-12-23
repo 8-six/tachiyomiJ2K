@@ -96,9 +96,7 @@ private fun matchesBookmarkColor(
         }
 
         else -> {
-            entry.chapters.any { chapter ->
-                chapter.isBookmarked && !chapter.isBlacklisted && chapter.bookmarkColor == color
-            }
+            color in entry.chapters.shown.bookmarkColors
         }
     }
 }

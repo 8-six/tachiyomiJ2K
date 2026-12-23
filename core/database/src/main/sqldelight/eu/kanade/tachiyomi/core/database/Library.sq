@@ -193,11 +193,35 @@ WHERE EXISTS (SELECT 1 FROM work WHERE favorite = 1)
    OR EXISTS (SELECT 1 FROM work_custom_info)
    OR EXISTS (SELECT 1 FROM work_custom_genre);
 
-favoriteChapters:
-SELECT chapter.* FROM chapter
+-- One row per work: the library shows counts. numbered and distinct_numbers differ when a number repeats.
+favoriteChapterTallies:
+SELECT chapter.work_id,
+       COUNT(*) AS listed,
+       COUNT(CASE WHEN chapter.blacklisted = 0 THEN 1 END) AS total,
+       COUNT(CASE WHEN chapter.blacklisted = 0 AND chapter.read = 1 THEN 1 END) AS read_count,
+       COUNT(CASE WHEN chapter.blacklisted = 0 AND chapter.bookmarked = 1 THEN 1 END) AS bookmarked,
+       COUNT(CASE WHEN chapter.read = 1 THEN 1 END) AS read_listed,
+       MAX(chapter.date_fetch) AS latest_fetch,
+       COUNT(CASE WHEN chapter.blacklisted = 0 AND chapter.chapter_number >= 0 THEN 1 END) AS numbered,
+       COUNT(DISTINCT CASE WHEN chapter.blacklisted = 0 AND chapter.chapter_number >= 0
+                           THEN chapter.chapter_number END) AS distinct_numbers
+FROM chapter
 JOIN work ON work.id = chapter.work_id
 WHERE work.favorite = 1
-ORDER BY chapter.work_id, chapter.source_order, chapter.path;
+GROUP BY chapter.work_id;
+
+favoriteBookmarkColors:
+SELECT DISTINCT chapter.work_id, chapter.bookmark_color
+FROM chapter
+JOIN work ON work.id = chapter.work_id
+WHERE work.favorite = 1 AND chapter.bookmarked = 1 AND chapter.blacklisted = 0;
+
+-- The columns scanlator exclusion and smart merge decide on, for the works they can change.
+mergeChapters:
+SELECT work_id, source_order, read, bookmarked, blacklisted, bookmark_color, scanlator, chapter_number
+FROM chapter
+WHERE work_id IN ?
+ORDER BY work_id, source_order, path;
 
 favoriteGenres:
 SELECT work_genre.* FROM work_genre

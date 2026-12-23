@@ -182,14 +182,12 @@ class LibraryEntriesStreamTest {
                 testScheduler.advanceTimeBy(501L)
                 testScheduler.runCurrent()
 
-                val sizes = emissions.map { entries -> entries.single().chapterCount() }
+                val sizes = emissions.map { entries -> entries.single().totalChapters }
 
                 assertEquals(1, within)
                 assertEquals(listOf(1, 3), sizes)
             }
         }
-
-    private fun LibraryEntry.chapterCount(): Int = chapters.size
 
     @Test
     fun `stream executes a constant number of queries per emission`() =
@@ -199,7 +197,7 @@ class LibraryEntriesStreamTest {
                     measureStreamQueries(scope = this, works = works, chapters = chapters)
                 }
 
-            assertTrue(measurements.all { (initial, mutation) -> initial == 9 && mutation == 9 })
+            assertTrue(measurements.all { (initial, mutation) -> initial == 10 && mutation == 10 })
         }
 
     private fun seedStreamLibrary(database: TachiDatabase): SeededStream {
@@ -233,7 +231,7 @@ class LibraryEntriesStreamTest {
         val entry = emissions.last().single()
 
         assertEquals(0, entry.unreadCount)
-        assertTrue(entry.chapters.single().isRead)
+        assertEquals(listOf(1, 1), listOf(entry.totalChapters, entry.readCount))
     }
 
     private fun verifyGenreMutation(

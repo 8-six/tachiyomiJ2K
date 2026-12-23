@@ -50,7 +50,7 @@ fun LibraryScope.matches(
         (score == null || score == roundedScore(details.activity.tracking.score)) &&
         (startYear == null || startYear == firstReadYear(details.activity, zone)) &&
         // The statistics count every chapter, hidden ones included.
-        (chapters == null || entry.chapters.size in chapters)
+        (chapters == null || entry.chapters.listed in chapters)
 }
 
 private fun <T> isIn(

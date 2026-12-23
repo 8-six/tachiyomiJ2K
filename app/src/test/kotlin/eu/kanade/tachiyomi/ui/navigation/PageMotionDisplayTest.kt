@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation3.runtime.NavKey
@@ -49,5 +51,36 @@ class PageMotionDisplayTest {
 
         composeRule.onNodeWithText("first").assertDoesNotExist()
         composeRule.onNodeWithText("second").assertExists()
+    }
+
+    @Test
+    fun `routes with one content key swap inside one page`() {
+        val backStack = mutableStateListOf<NavKey>(HistoryRoute)
+        val motion = PageMotionState()
+        var pages = 0
+        val page: @Composable (NavKey) -> Unit = { route ->
+            val id = remember { ++pages }
+
+            Text(text = "page $id shows $route")
+        }
+
+        composeRule.setContent {
+            NavDisplay(
+                backStack = backStack,
+                onBack = {},
+                transitionSpec = { motion.onPush(isRoot = true) },
+                entryDecorators = tachiEntryDecorators(motion),
+                entryProvider =
+                    entryProvider {
+                        entry<HistoryRoute>(clazzContentKey = { "recents" }, content = page)
+                        entry<UpdatesRoute>(clazzContentKey = { "recents" }, content = page)
+                    },
+            )
+        }
+
+        composeRule.onNodeWithText("page 1 shows $HistoryRoute").assertExists()
+        composeRule.runOnUiThread { backStack[0] = UpdatesRoute }
+
+        composeRule.onNodeWithText("page 1 shows $UpdatesRoute").assertExists()
     }
 }

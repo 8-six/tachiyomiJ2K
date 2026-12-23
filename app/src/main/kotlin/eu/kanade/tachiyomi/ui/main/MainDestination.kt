@@ -7,10 +7,15 @@ enum class MainDestination {
     RECENTS_ALL,
     HISTORY,
     UPDATES,
+    UPCOMING,
     BROWSE,
     SETTINGS,
     ;
 
     val isRecents: Boolean
-        get() = this == RECENTS_GROUPED || this == RECENTS_ALL || this == HISTORY || this == UPDATES
+        get() =
+            when (this) {
+                RECENTS_GROUPED, RECENTS_ALL, HISTORY, UPDATES, UPCOMING -> true
+                LIBRARY, NOVELS, BROWSE, SETTINGS -> false
+            }
 }

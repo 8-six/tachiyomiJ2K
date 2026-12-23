@@ -11,6 +11,18 @@ updated: 2026-12-22
 Record every measurement here, newest first, with the commit, the date and the machine or device.
 See AGENTS.md, section Performance, for the layers and the regression procedure.
 
+## Release calendar on a generated library (JVM)
+
+2026-12-22, `work/calendar`, cloud VM with 4 cores and 16 GB, JDK 21, SQLite over JDBC on a 182 MB
+file. The library had 5,000 works of 200 chapters, 4,000 of them ongoing, with 230,468 chapter dates
+in the last 400 days. Five runs of `RecentsRepository.releaseHistoriesStream` and the predictor,
+from a temporary test that was not committed. No phone was measured; expect it to be slower.
+
+| Step                                 |    Min | Median |    Max |
+| ------------------------------------ | -----: | -----: | -----: |
+| Read the dates (17 queries by parts) | 428 ms | 493 ms | 571 ms |
+| Predict and group by day             |  94 ms | 118 ms | 273 ms |
+
 ## Device measurements on Moto G53 (debug build)
 
 Device: Motorola moto g53 5G (`penang`), Android 14 (SDK 34), arm64-v8a, 720x1600 at 280 dpi,
@@ -115,6 +127,8 @@ Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkR
 
 | Date       | Commit    | Universal | arm64-v8a | Budget    | Notes                                               |
 | ---------- | --------- | --------- | --------- | --------- | --------------------------------------------------- |
+| 2026-12-22 | next      | 50110 KiB | 25626 KiB | 65536 KiB | Release, R8, unsigned. `imagedecoder` 18, ADR 0017  |
+| 2026-12-22 | ed96b7dd3 | 24478 KiB | 19562 KiB | 65536 KiB | Published nightly, before `imagedecoder`            |
 | 2026-12-17 | 8f5cee901 | 20104 KiB | 15189 KiB | 65536 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-17 | d4319910e | 17431 KiB | 12516 KiB | 19456 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-14 | next      | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |

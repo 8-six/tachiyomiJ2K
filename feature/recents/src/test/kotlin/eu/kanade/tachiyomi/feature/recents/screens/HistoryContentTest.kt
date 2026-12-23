@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
 import android.graphics.Bitmap
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -24,11 +26,14 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
+import eu.kanade.tachiyomi.feature.recents.state.page
+import eu.kanade.tachiyomi.feature.recents.state.toHistoryEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -185,7 +190,7 @@ class HistoryContentTest {
         composeRule.waitForIdle()
 
         assertEquals(
-            listOf(HistoryEvent.LibraryUpdateCancelled, HistoryEvent.LibraryUpdateNoticeShown),
+            listOf(HistoryEvent.LibraryUpdateNoticeShown, HistoryEvent.LibraryUpdateCancelled),
             events,
         )
     }
@@ -286,13 +291,25 @@ class HistoryContentTest {
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    HistoryContent(
-                        state = state,
-                        onEvent = onEvent,
-                        onWorkClick = onWorkClick,
-                        onChapterClick = onChapterClick,
+                    val snackbar = remember { SnackbarHostState() }
+
+                    RecentsPage(
+                        tab = RecentsViewTab.HISTORY,
+                        state = state.page(),
+                        onEvent = { event -> onEvent(event.toHistoryEvent()) },
+                        onTabSelect = {},
+                        onDownloadsClick = {},
                         onOptionsClick = {},
-                    )
+                        snackbar = snackbar,
+                    ) {
+                        HistoryContent(
+                            state = state,
+                            onEvent = onEvent,
+                            onWorkClick = onWorkClick,
+                            onChapterClick = onChapterClick,
+                            snackbar = snackbar,
+                        )
+                    }
                 }
             }
         }

@@ -125,6 +125,15 @@ internal fun testSettingsViewModel(): SettingsViewModel {
     )
 }
 
+/** An empty library that tells when the ViewModel of the Recents tab is created. */
+internal fun graphWithRecents(onViewModelCreate: () -> Unit): AppGraph =
+    fakeGraph(
+        recentsViewModel = {
+            onViewModelCreate()
+            emptyRecentsViewModel()
+        },
+    )
+
 internal fun unusedGraph(): AppGraph =
     fakeGraph(
         settingsViewModel = { error("Unexpected SettingsGraph.getSettingsViewModel access") },

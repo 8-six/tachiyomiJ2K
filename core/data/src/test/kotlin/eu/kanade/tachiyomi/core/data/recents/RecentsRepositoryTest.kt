@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.domain.release.ReleaseChapter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -182,17 +183,78 @@ class RecentsRepositoryTest {
             )
         }
 
+    @Test
+    fun `release histories hold the recent chapter dates of active library works`() =
+        withRecents { fixture ->
+            val blue = fixture.work(path = "/blue", title = "Blue Period", dateAdded = 50L, status = 1L)
+
+            fixture.work(path = "/done", title = "Done", status = 2L)
+            fixture.work(path = "/browsed", title = "Browsed", isFavorite = false)
+            fixture.work(path = "/novel", title = "Novel", kind = MediaKind.NOVEL)
+            fixture.chapters(
+                path = "/blue",
+                ChapterRecord(path = "/b0", title = "Old", chapterNumber = 0.0, dateUpload = 99L, dateFetch = 500L),
+                ChapterRecord(path = "/b1", title = "Dated", chapterNumber = 1.0, dateUpload = 100L, dateFetch = 5L),
+                ChapterRecord(path = "/b2", title = "Undated", dateFetch = 300L),
+                ChapterRecord(path = "/b3", title = "Old and undated", dateFetch = 10L),
+                ChapterRecord(path = "/b4", title = "Hidden", dateUpload = 400L, isBlacklisted = true),
+            )
+            fixture.chapters(path = "/done", ChapterRecord(path = "/d1", title = "Last", dateUpload = 400L))
+            fixture.chapters(path = "/browsed", ChapterRecord(path = "/x1", title = "Elsewhere", dateUpload = 400L))
+            fixture.chapters(path = "/novel", ChapterRecord(path = "/n1", title = "One", dateUpload = 400L))
+
+            val histories = fixture.repository.releaseHistoriesStream(statuses = setOf(0, 1), since = 100L).first()
+            val blueHistory = histories.first().history
+
+            assertEquals(listOf("Blue Period", "Novel"), histories.map { entry -> entry.work.title })
+            assertEquals(MediaKind.NOVEL, histories.last().work.kind)
+            assertEquals(blue, histories.first().work.id)
+            assertEquals(1, blueHistory.status)
+            assertEquals(50L, blueHistory.dateAdded)
+            assertEquals(
+                setOf(
+                    ReleaseChapter(number = 1.0, dateUpload = 100L, dateFetch = 5L),
+                    ReleaseChapter(number = null, dateUpload = 0L, dateFetch = 300L),
+                ),
+                blueHistory.chapters.toSet(),
+            )
+        }
+
+    @Test
+    fun `a custom status decides whether a work has a release history`() =
+        withRecents { fixture ->
+            val blue = fixture.work(path = "/blue", title = "Blue Period", status = 1L)
+
+            fixture.chapters(path = "/blue", ChapterRecord(path = "/b1", title = "One", dateUpload = 100L))
+            fixture.database.libraryQueries.insertWorkCustomInfo(
+                work_id = blue,
+                title = null,
+                artist = null,
+                author = null,
+                description = null,
+                status = 6L,
+                genres_overridden = 0L,
+                cover = null,
+            )
+
+            val active = fixture.repository.releaseHistoriesStream(statuses = setOf(0, 1), since = 0L).first()
+
+            assertTrue(active.isEmpty())
+        }
+
     private class Fixture(
         val database: TachiDatabase,
         val repository: RecentsRepository,
         val chapterRepository: ChapterRepository,
     ) {
+        @Suppress("LongParameterList") // One default per work column the tests set.
         fun work(
             path: String,
             title: String,
             kind: MediaKind = MediaKind.MANGA,
             isFavorite: Boolean = true,
             dateAdded: Long = 0L,
+            status: Long = 0L,
         ): Long =
             database.libraryQueries.insertWorkRow(
                 WorkSeed(
@@ -202,6 +264,7 @@ class RecentsRepositoryTest {
                     kind = kind,
                     isFavorite = isFavorite,
                     dateAdded = dateAdded,
+                    status = status,
                 ),
             )
 

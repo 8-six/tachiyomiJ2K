@@ -152,6 +152,9 @@ dependencies {
     implementation(projects.sourceLocal)
     implementation(projects.updater)
 
+    // Extensions call it through the app class loader; the app itself does not (ADR 0017).
+    runtimeOnly(libs.imagedecoder)
+
     implementation(libs.sqldelight.android.driver)
     implementation(libs.coil.compose)
 

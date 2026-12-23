@@ -19,6 +19,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Recents: the view chips change only the list, which cross-fades; the title, search, chips and
+  buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 - Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
@@ -26,6 +28,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
+- Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
+  the days their last chapters came out, with a list by day.
 - Tracking: the sheet reads the linked trackers again when it opens and after a visit to the
   browser, has a refresh button, and "Edit trackers" changes the status, chapters and score of every
   linked tracker in one list.

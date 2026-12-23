@@ -96,7 +96,7 @@ estão no repositório.
   `dprint-plugin-yaml` do npm e passe os `.wasm` em `--plugins`.
 - O índice do Keiyoushi é `index.pb`; `repo.json` não existe mais.
 - Extensões, em 2026-12-22: o índice real tem 1733 entradas. De 110 APKs de amostra, a checagem de
-  ABI contra o nightly com R8 só achou falta em GalleryEpic (item 25 da dívida). Os 110 JARs
+  ABI contra o nightly com R8 só achou falta em GalleryEpic, resolvida pela ADR 0017. Os 110 JARs
   carregam pelo `ExtensionLoader` na JVM e chegam a pedir a lista de populares; a rede do ambiente
   barra os sites. Falta instalar e navegar num aparelho.
 

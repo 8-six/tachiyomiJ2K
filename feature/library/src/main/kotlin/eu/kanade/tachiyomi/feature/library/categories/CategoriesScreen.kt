@@ -43,12 +43,20 @@ fun CategoriesScreen(
     kind: MediaKind,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens with this category's dialog, and leaves when it closes, as J2K's dialog over the library does. */
+    editId: Long? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     SideEffect(kind) { viewModel.onEvent(CategoriesEvent.Opened(kind)) }
 
-    CategoriesContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
+    CategoriesContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        modifier = modifier,
+        editId = editId,
+    )
 }
 
 @Composable
@@ -57,9 +65,10 @@ internal fun CategoriesContent(
     onEvent: (CategoriesEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    editId: Long? = null,
 ) {
     val host = remember { SnackbarHostState() }
-    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editingId by rememberSaveable { mutableStateOf(editId) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isSortDialogShown by rememberSaveable { mutableStateOf(false) }
 
@@ -89,8 +98,18 @@ internal fun CategoriesContent(
         }
     }
 
-    editingId?.let { id ->
-        CategoryEditHost(state = state, id = id, onEvent = onEvent, onClose = { editingId = null })
+    // Until its row has loaded, a category asked for has no dialog, which would read as a new one.
+    editingId?.takeIf { id -> id == NEW_CATEGORY || state.categories.items.any { row -> row.id == id } }?.let { id ->
+        CategoryEditHost(
+            state = state,
+            id = id,
+            onEvent = onEvent,
+            onClose = {
+                editingId = null
+
+                if (id == editId) onBack()
+            },
+        )
     }
 
     deletingId?.let { id ->

@@ -134,13 +134,13 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `long pressing a category header opens the category editor`() {
+    fun `long pressing a category header manages that category`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
         composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
 
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.EditCategoriesClicked), events)
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EditCategoryClicked(4L)), events)
     }
 
     @Test

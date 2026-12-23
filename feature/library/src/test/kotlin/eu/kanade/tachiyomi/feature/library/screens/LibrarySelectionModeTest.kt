@@ -319,6 +319,19 @@ class LibrarySelectionModeTest {
     }
 
     @Test
+    fun `while picking, the section title picks the section`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(state = selecting, onEvent = events::add)
+        composeRule.onNode(hasText(reading.name) and hasClickAction()).performClick()
+
+        assertEquals(
+            listOf<LibraryEvent>(LibraryEvent.SectionSelectionToggled(LibraryGroupKey.Category(reading))),
+            events,
+        )
+    }
+
+    @Test
     fun `a read mark shows its snackbar and undo sends it back`() {
         val events = mutableListOf<LibraryEvent>()
         val notice = LibraryNotice.ReadMarked(id = 1L, isRead = true)

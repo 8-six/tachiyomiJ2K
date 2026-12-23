@@ -81,6 +81,20 @@ class NovelReaderSettingsExtrasPanelTest {
     }
 
     @Test
+    fun theGearClosesTheSheetAndAsksForTheReaderSettings() {
+        show()
+        composeRule.onNodeWithContentDescription("More reader settings").performScrollTo().performClick()
+
+        assertEquals(
+            listOf(
+                NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = false),
+                NovelReaderEvent.ReaderSettingsClicked,
+            ),
+            events,
+        )
+    }
+
+    @Test
     fun fullscreenAndTheSeriesRotationChange() {
         show()
         composeRule.onNodeWithText("Fullscreen").performScrollTo().performClick()

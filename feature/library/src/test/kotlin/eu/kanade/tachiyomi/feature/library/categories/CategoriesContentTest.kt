@@ -118,6 +118,25 @@ class CategoriesContentTest {
     }
 
     @Test
+    fun `a category asked for opens its dialog and leaves when it closes`() {
+        var left = 0
+
+        show(loaded, onBack = { left++ }, editId = 2L)
+        composeRule.onNode(nameField).assertTextContains("Later").performTextReplacement("Someday")
+        composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+
+        assertEquals(1, left)
+        assertEquals(2L, (events.single() as CategoriesEvent.Edited).id)
+    }
+
+    @Test
+    fun `a category asked for has no dialog until its row has loaded`() {
+        show(CategoriesUiState(), editId = 2L)
+
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
     fun `back leaves the screen`() {
         var backs = 0
 
@@ -226,10 +245,16 @@ class CategoriesContentTest {
     private fun show(
         state: CategoriesUiState,
         onBack: () -> Unit = {},
+        editId: Long? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                CategoriesContent(state = state, onEvent = { event -> events += event }, onBack = onBack)
+                CategoriesContent(
+                    state = state,
+                    onEvent = { event -> events += event },
+                    onBack = onBack,
+                    editId = editId,
+                )
             }
         }
     }

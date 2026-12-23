@@ -176,6 +176,15 @@ class DeepLinkRequestsTest {
     }
 
     @Test
+    fun `an opened cubari link is offered to the extensions, a repository link is not`() {
+        val chapter = "https://cubari.moe/read/gist/abc/1/1/"
+        val repository = "tachiyomi://add-repo?url=https%3A%2F%2Fexample.org"
+
+        assertEquals(chapter, Intent(Intent.ACTION_VIEW, Uri.parse(chapter)).toDeepLinkIntent().textForExtensions())
+        assertEquals(null, Intent(Intent.ACTION_VIEW, Uri.parse(repository)).toDeepLinkIntent().textForExtensions())
+    }
+
+    @Test
     fun `a shortcut intent reads back as the link it was made from`() {
         val source = ShortcutTarget.Source(sourceId = 3L, name = "Source", usedAt = 1L).deepLink()
 

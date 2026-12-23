@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +50,7 @@ import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 
 private const val DESCRIPTION_MAX_LINES = 8
-private const val ORIGINAL_MAX_LINES = 2
+private const val NOTE_MAX_LINES = 3
 
 /** A text as a row of a card: its name over what is typed. One that differs from the source can go back to it. */
 @Composable
@@ -64,7 +65,8 @@ internal fun EditTextRow(
     val isEdited = !state.text.contentEquals(source)
 
     EditRow(
-        original = source.takeIf { isEdited && source.isNotBlank() },
+        note =
+            source.takeIf { isEdited && it.isNotBlank() }?.let { stringResource(R.string.entry_edit_original, it) },
         modifier = modifier,
         trailing =
             if (isEdited) {
@@ -89,43 +91,57 @@ internal fun DescriptionRow(
     maxLines = DESCRIPTION_MAX_LINES,
 )
 
+/** What a [ChoiceRow] offers: [source] is the source's choice, when it has one, and [note] a line under the row. */
+@Immutable
+internal data class RowChoice(
+    val labels: List<String>,
+    val selected: Int,
+    val source: Int? = null,
+    val note: String? = null,
+)
+
+/** A row that opens a menu with one choice marked. */
 @Composable
-internal fun StatusRow(
-    status: Int,
-    source: Int,
+internal fun ChoiceRow(
+    name: String,
+    choice: RowChoice,
     onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val name = stringResource(R.string.entry_edit_status)
+    val original = choice.source?.takeIf { it != choice.selected }
 
     EditRow(
-        original = if (status == source) null else stringResource(statusOf(source).label),
-        modifier = Modifier.clickable(role = Role.DropdownList) { isOpen = true },
+        note = original?.let { stringResource(R.string.entry_edit_original, choice.labels[it]) } ?: choice.note,
+        modifier = modifier.clickable(role = Role.DropdownList) { isOpen = true },
         trailing = {
-            if (status != source) ResetButton(name = name, onClick = { onSelect(source) })
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp),
-            )
+            if (original == null) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowDropDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 12.dp),
+                )
+            } else {
+                ResetButton(name = name, onClick = { onSelect(original) })
+            }
         },
     ) {
         Column {
             FieldLabel(text = name, isActive = isOpen)
-            Text(text = stringResource(statusOf(status).label), style = MaterialTheme.typography.bodyLarge)
+            Text(text = choice.labels[choice.selected], style = MaterialTheme.typography.bodyLarge)
         }
 
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            PublicationStatus.entries.forEach { option ->
+            choice.labels.forEachIndexed { index, label ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(option.label)) },
+                    text = { Text(label) },
                     onClick = {
                         isOpen = false
-                        onSelect(option.ordinal)
+                        onSelect(index)
                     },
                     trailingIcon =
-                        if (option.ordinal == status) {
+                        if (index == choice.selected) {
                             { Icon(Icons.Filled.Check, contentDescription = null) }
                         } else {
                             null
@@ -138,7 +154,7 @@ internal fun StatusRow(
 
 @Composable
 private fun EditRow(
-    original: String?,
+    note: String?,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -159,12 +175,12 @@ private fun EditRow(
         ) {
             Box { content() }
 
-            original?.let { text ->
+            note?.let { text ->
                 Text(
-                    text = stringResource(R.string.entry_edit_original, text),
+                    text = text,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = ORIGINAL_MAX_LINES,
+                    maxLines = NOTE_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

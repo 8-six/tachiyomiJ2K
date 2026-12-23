@@ -268,6 +268,8 @@
     <string name="entry_edit_cover_sort_language">Idioma</string>
     <string name="entry_edit_cover_sort_source">Fonte</string>
     <string name="entry_edit_cover_volume">Volume %1$s</string>
+    <string name="entry_edit_cover_volume_short">Vol. %1$s</string>
+    <string name="entry_edit_looking_up">Buscando detalhes e capas</string>
     <string name="entry_edit_cover_season">Temporada %1$s</string>
     <string name="entry_edit_cover_other">Capa</string>
     <string name="entry_edit_add_tag">Adicionar tag</string>
@@ -331,4 +333,14 @@
         <item quantity="many">%d de capas</item>
         <item quantity="other">%d capas</item>
     </plurals>
+    <string name="entry_edit_series_type">Tipo de série</string>
+    <string name="entry_edit_series_type_resets">Salvar redefine o modo de leitura</string>
+    <string name="entry_edit_type_manga">Mangá</string>
+    <string name="entry_edit_type_manhwa">Manhwa</string>
+    <string name="entry_edit_type_manhua">Manhua</string>
+    <string name="entry_edit_type_comic">HQ</string>
+    <string name="entry_edit_type_webtoon">Webtoon</string>
+    <string name="entry_edit_tag_first">Mover para o início</string>
+    <string name="entry_edit_tag_earlier">Mover para antes</string>
+    <string name="entry_edit_tag_later">Mover para depois</string>
 </resources>

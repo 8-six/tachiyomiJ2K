@@ -87,6 +87,8 @@ internal class EntryEditor(
                             current = source.overriddenBy(custom),
                             source = source,
                             thumbnailUrl = metadata.thumbnailUrl,
+                            kind = current.kind,
+                            sourceName = current.header.sourceName,
                             hasCustomCover = custom?.hasCover == true,
                             coverRevision = custom?.cover?.run { bytes.size.toLong() } ?: 0L,
                         ),
@@ -160,6 +162,12 @@ internal class EntryEditor(
 
                 lookupJob?.cancel()
                 state.update { it.copy(edit = null) }
+
+                // As J2K, another series type drops the reading mode picked for the old one.
+                if (edit.current.changesType(genres = info.genres.orEmpty(), sourceName = edit.sourceName)) {
+                    stores.editing.chapterSettings.setViewerFlags(key = key, flags = 0)
+                }
+
                 onSaved(isCoverChanged)
                 pending
             }

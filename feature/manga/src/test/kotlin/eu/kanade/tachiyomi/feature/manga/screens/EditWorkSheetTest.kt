@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -34,6 +35,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
@@ -134,7 +136,8 @@ class EditWorkSheetTest {
             .performScrollTo()
             .performTextInput("Slice of life")
         composeRule.onNodeWithContentDescription("Add tag").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("Remove Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Remove Art").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
         val expected = source.copy(title = "Ao", genres = listOf("Drama", "Slice of life"))
@@ -173,7 +176,7 @@ class EditWorkSheetTest {
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
 
-        composeRule.onNodeWithText("Volume 1").performClick()
+        composeRule.onNodeWithText("Vol. 1").performClick()
         composeRule.onNodeWithText("Fill in").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
@@ -214,13 +217,61 @@ class EditWorkSheetTest {
     }
 
     @Test
-    fun `a cover without a size asks for it`() {
+    fun `a cover without a size asks for it where sizes show`() {
         val lookup = EntryLookup(covers = listOf(EntryCoverChoice(url = "cover://1", service = "AniList")))
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
 
+        assertEquals(emptyList<EntryEditEvent>(), events)
+        scrollToSeeAll().performClick()
         composeRule.waitForIdle()
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverSizeNeeded("cover://1")), events)
+    }
+
+    @Test
+    fun `picking a series type swaps the type tag and warns about the reading mode`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNode(!hasSetTextAction() and hasText("Series type")).performScrollTo().performClick()
+        composeRule.onNodeWithText("Manhwa").performClick()
+        composeRule
+            .onNodeWithText("Saving resets the reading mode", useUnmergedTree = true)
+            .assertExists()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Drama", "Art", "Manhwa"), (events.last() as EntryEditEvent.Saved).fields.genres)
+    }
+
+    @Test
+    fun `a novel has no series type`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(kind = MediaKind.NOVEL)))
+
+        composeRule.onNodeWithText("Status").assertExists()
+        composeRule.onNodeWithText("Series type").assertDoesNotExist()
+    }
+
+    @Test
+    fun `back in the cover grid returns to the fields`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
+
+        scrollToSeeAll().performClick()
+        composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertExists()
+        Espresso.pressBack()
+
+        composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Edit details").assertExists()
+        assertEquals(emptyList<EntryEditEvent>(), events)
+    }
+
+    @Test
+    fun `a tag's menu moves it to the start`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithText("Art").performScrollTo().performClick()
+        composeRule.onNodeWithText("Move to start").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Art", "Drama"), (events.single() as EntryEditEvent.Saved).fields.genres)
     }
 
     @Test

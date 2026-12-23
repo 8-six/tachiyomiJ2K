@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -34,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,14 +114,18 @@ fun EditWorkSheet(
                     EditWorkHeader(state = state, form = form, onPickCover = onPickCover, onEvent = onEvent)
                     state.coverProblem?.let { problem -> CoverProblemText(problem) }
                     ServiceActions(lookup = state.lookup, form = form)
+                    AnimatedVisibility(
+                        visible = !state.lookup?.covers.isNullOrEmpty(),
+                        enter =
+                            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                    ) {
+                        OfferedCovers(state = state, picker = picker, onEvent = onEvent)
+                    }
+
                     LookupProblem(lookup = state.lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
-                    OfferedCovers(state = state, picker = picker, onEvent = onEvent)
                     TachiCardGroups {
-                        StatusRow(
-                            status = form.status,
-                            source = state.source.status,
-                            onSelect = { status -> form.status = status },
-                        )
+                        StatusAndTypeRow(state = state, form = form)
                         DescriptionRow(state = form.description, source = state.source.description)
                         TachiGroupBreak()
                         TagsRow(form = form, source = state.source)
@@ -185,6 +194,7 @@ private fun ServiceActions(
             text = R.string.entry_edit_auto_fill,
             icon = R.drawable.ic_auto_fix_24dp,
             isEnabled = lookup != null && lookup.fields != EntryLookupFields(),
+            isLoading = lookup == null,
             onClick = { lookup?.let { found -> form.fill(form.fields.filledFrom(found.fields)) } },
             modifier = Modifier.weight(1f),
         )
@@ -210,6 +220,7 @@ private fun ServiceActions(
     }
 }
 
+@Suppress("LongParameterList") // A button with an icon, its two states and its action.
 @Composable
 private fun ServiceButton(
     text: Int,
@@ -217,14 +228,25 @@ private fun ServiceButton(
     isEnabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
 ) {
+    val lookingUp = stringResource(R.string.entry_edit_looking_up)
+
     FilledTonalButton(
         onClick = onClick,
         enabled = isEnabled,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
         modifier = modifier,
     ) {
-        Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+        if (isLoading) {
+            CircularProgressIndicator(
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(18.dp).semantics { contentDescription = lookingUp },
+            )
+        } else {
+            Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+
         Text(
             text = stringResource(text),
             maxLines = 1,

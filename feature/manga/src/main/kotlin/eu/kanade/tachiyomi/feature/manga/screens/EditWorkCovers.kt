@@ -78,15 +78,14 @@ internal fun OfferedCovers(
     state: WorkEditState,
     picker: CoverPickerState,
     onEvent: (EntryEditEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val lookup = state.lookup
     val sort = picker.sort
     val covers = remember(lookup, sort) { lookup?.covers.orEmpty().sortedBy(sort, lookup?.coverLanguages.orEmpty()) }
 
-    if (covers.isEmpty()) return
-
     LazyRow(
-        modifier = Modifier.testTag(COVER_ROW_TAG),
+        modifier = modifier.testTag(COVER_ROW_TAG),
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -140,7 +139,7 @@ private fun CoverThumbnail(
         }
 
         Text(
-            text = coverLabel(cover),
+            text = shortCoverLabel(cover),
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -353,6 +352,15 @@ private fun coverLabel(cover: EntryCoverChoice): String {
         else -> stringResource(R.string.entry_edit_cover_other)
     }
 }
+
+// A small picture has room for the volume's number, not for the whole word in a large font.
+@Composable
+@ReadOnlyComposable
+private fun shortCoverLabel(cover: EntryCoverChoice): String =
+    cover.index
+        ?.takeIf { cover.type == "volume" }
+        ?.let { index -> stringResource(R.string.entry_edit_cover_volume_short, index) }
+        ?: coverLabel(cover)
 
 @Composable
 @ReadOnlyComposable

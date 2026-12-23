@@ -26,6 +26,11 @@ sealed interface ExtensionsEvent {
 
     data object UpdateAll : ExtensionsEvent
 
+    /** OK on J2K's notice before the first "Update all", which is then not shown again. */
+    data object UpdateAllConfirmed : ExtensionsEvent
+
+    data object UpdateAllDismissed : ExtensionsEvent
+
     /** Stops every running update of the updates group. */
     data object CancelUpdates : ExtensionsEvent
 

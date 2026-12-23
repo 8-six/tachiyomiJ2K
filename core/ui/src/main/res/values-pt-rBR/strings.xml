@@ -25,4 +25,5 @@
     <string name="ui_color_invalid">Use o formato #RRGGBB</string>
     <string name="ui_color_sample">Amostra do texto na página</string>
     <string name="ui_low_contrast">Contraste baixo: pode ser difícil ler o texto</string>
+    <string name="ui_incognito_on">O modo anônimo está ativado</string>
 </resources>

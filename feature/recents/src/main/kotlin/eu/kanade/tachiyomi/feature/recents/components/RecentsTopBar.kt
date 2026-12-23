@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.recents.R
@@ -100,6 +101,7 @@ private fun RecentsSearchCard(
                 )
             }
 
+            IncognitoMark()
             actions()
         }
     }

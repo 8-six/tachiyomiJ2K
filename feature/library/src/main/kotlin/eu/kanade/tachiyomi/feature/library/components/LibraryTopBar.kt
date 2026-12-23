@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
+import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
@@ -350,6 +351,7 @@ private fun LibrarySearchCard(
                     )
                 }
 
+                IncognitoMark()
                 SearchCardActions(
                     onBuilderClick = searchState.onBuilderClick.takeIf { isActive },
                     actions = actions,

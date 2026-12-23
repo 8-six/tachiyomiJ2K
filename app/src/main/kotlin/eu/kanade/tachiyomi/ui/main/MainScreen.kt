@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.kanade.tachiyomi.core.ui.components.IncognitoScope
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.locale.AppLocale
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportDialog
@@ -81,15 +82,18 @@ fun MainScreen(
         // The lock covers the navigation without replacing it, so an unlock returns to the same screen.
         LockGate(isLocked = isLocked, onUnlock = onUnlock, modifier = modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize()) {
-                TachiNavDisplay(
-                    graph = graph,
-                    state = state,
-                    onEvent = viewModel::onEvent,
-                    modifier = Modifier.fillMaxSize(),
-                    onImportLegacy = { legacyImportViewModel.onEvent(LegacyImportEvent.OpenManually) },
-                    libraryReloadEvents = libraryReloadEvents,
-                    destinationRequests = destinationRequests.requests,
-                )
+                IncognitoScope(isIncognito = state.isIncognito) {
+                    TachiNavDisplay(
+                        graph = graph,
+                        state = state,
+                        onEvent = viewModel::onEvent,
+                        modifier = Modifier.fillMaxSize(),
+                        onImportLegacy = { legacyImportViewModel.onEvent(LegacyImportEvent.OpenManually) },
+                        libraryReloadEvents = libraryReloadEvents,
+                        destinationRequests = destinationRequests.requests,
+                    )
+                }
+
                 LegacyImportDialog(viewModel = legacyImportViewModel)
                 AppUpdateDialog(viewModel = appUpdateViewModel)
             }

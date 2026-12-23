@@ -74,6 +74,7 @@ class MainViewModel(
             sideNavIconAlignment = preferences.sideNavIconAlignment().get(),
             isSideNavExpanded = preferences.sideNavExpanded().get(),
             appLanguage = AppLanguage.fromStored(preferences.appLanguage().get()),
+            isIncognito = preferences.incognitoMode().get(),
             theme = loadTheme(),
         )
     }
@@ -113,6 +114,7 @@ class MainViewModel(
             onEvent(MainEvent.SideNavIconAlignmentChanged(it))
         }
 
+        observe(preferences.incognitoMode().changes()) { onEvent(MainEvent.IncognitoChanged(it)) }
         observe(preferences.sideNavExpanded().changes()) { onEvent(MainEvent.SideNavExpandedChanged(it)) }
         observe(preferences.appLanguage().changes()) {
             onEvent(MainEvent.AppLanguageChanged(AppLanguage.fromStored(it)))

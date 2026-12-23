@@ -179,6 +179,7 @@
     <string name="library_update_skipped_strategy">Pulado porque a série não requer atualizações</string>
     <plurals name="library_update_skipped_title">
         <item quantity="one">%d atualização pulada</item>
+        <item quantity="many">%d atualizações puladas</item>
         <item quantity="other">%d atualizações puladas</item>
     </plurals>
 </resources>

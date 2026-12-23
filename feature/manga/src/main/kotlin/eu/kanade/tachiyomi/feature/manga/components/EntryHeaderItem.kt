@@ -27,7 +27,10 @@ import eu.kanade.tachiyomi.feature.manga.state.missingChapters
 
 const val ENTRY_HEADER_TAG = "entry_header"
 
-/** J2K's `MangaHeaderHolder`: the first item of the chapter list. */
+/**
+ * J2K's `MangaHeaderHolder`: the first item of the chapter list. In a pane of its own ([isPane]) the description stays
+ * open and the chapter count is left to the list.
+ */
 @Suppress("LongParameterList") // The list's own inputs.
 @Composable
 internal fun EntryHeaderItem(
@@ -36,6 +39,7 @@ internal fun EntryHeaderItem(
     cover: EntryCoverActions,
     modifier: Modifier = Modifier,
     isBodyShown: Boolean = true,
+    isPane: Boolean = false,
     topInset: Dp = 0.dp,
     onFilter: () -> Unit = {},
 ) {
@@ -71,7 +75,7 @@ internal fun EntryHeaderItem(
 
         // The opening frame draws only the cover, title and actions; the text below follows a frame later.
         if (isBodyShown) {
-            HeaderBody(state = state, actions = actions, onFilter = onFilter)
+            HeaderBody(state = state, actions = actions, isPane = isPane, onFilter = onFilter)
         }
     }
 }
@@ -80,23 +84,26 @@ internal fun EntryHeaderItem(
 private fun HeaderBody(
     state: EntryUiState,
     actions: EntryActions,
+    isPane: Boolean,
     onFilter: () -> Unit,
 ) {
     Column(modifier = Modifier.tachiFadeIn(Unit)) {
         EntryDescriptionBlock(
             header = state.header,
-            isExpanded = state.isDescriptionExpanded,
+            isExpanded = isPane || state.isDescriptionExpanded,
             onToggle = { actions.onWorkEvent(EntryWorkEvent.DescriptionToggled) },
             onGenreSearch = actions.onGenreSearch,
             modifier = Modifier.padding(top = 4.dp),
+            isFoldable = !isPane,
         )
-        ChapterCountRow(state = state, onFilter = onFilter)
+
+        if (!isPane) ChapterCountRow(state = state, onFilter = onFilter)
     }
 }
 
 // The count with J2K's filter button, which takes the primary color while a filter is on.
 @Composable
-private fun ChapterCountRow(
+internal fun ChapterCountRow(
     state: EntryUiState,
     onFilter: () -> Unit,
 ) {

@@ -44,6 +44,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Details: a tablet in landscape shows the header on the left, with the whole description, the read
+  button and the suggestions, while the chapters scroll on the right, as J2K does.
 - Local source: an edit of a local title, and a new cover, are also written to its folder, as J2K
   does.
 - Browse and global search: sources can be grouped into categories, and each list limited to one, as

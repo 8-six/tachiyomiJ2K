@@ -100,6 +100,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
 | D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
 | D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
+| D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 
 ## core:extension
 
@@ -3348,3 +3349,16 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `LocalWorkFilesTest`, `WorkCustomEditingTest`. Not run on a device.
 - **Risk**: a details file changed by hand after an edit in the app does not show until the edited
   field is reset.
+
+### D-330 The two-pane details color the bar and ignore a fold hinge
+
+- **J2K**: `MangaDetailsController.setTabletMode` puts the header in a list of its own, 40 percent
+  wide, on a tablet in landscape. The toolbar never takes a color or the title there, and the
+  divider widens to the hinge that `WindowInfoTracker` reports.
+- **Tachi**: the same panes, chosen by the window size instead of the device. The bar takes its
+  color when either pane scrolls, and the title once the header leaves its pane. The chapters keep
+  clear of the scroll handle. The divider stays 1 dp and does not follow a hinge.
+- **Why**: one bar for both layouts, and buttons under the handle could not be tapped. The hinge
+  needs `androidx.window`, which is not a declared dependency.
+- **Evidence**: `EntryPanesTest`. Not run on a device.
+- **Risk**: on a device whose hinge hides part of the screen, the hinge can cover content.

@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
-import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
@@ -31,24 +29,30 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
 import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 
-private val ReadButtonClearance = 96.dp
+internal val ReadButtonClearance = 96.dp
+
+// The suggestions and the relations rows.
+private const val SUGGESTION_ITEMS = 2
 
 @Suppress("LongParameterList", "LongMethod") // The inputs plus the list overlay.
 @Composable
 internal fun ChapterList(
     state: EntryUiState,
     actions: EntryActions,
-    suggestions: EntrySuggestions,
+    /** Null when the rows of related works show in the header's own pane. */
+    suggestions: EntrySuggestions?,
     listState: LazyListState,
     query: String?,
+    stage: Int,
     barHeight: Dp,
-    cover: EntryCoverActions,
-    onFilter: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(bottom = ReadButtonClearance),
+    header: @Composable () -> Unit,
 ) {
-    val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
     val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
     val mode = remember(state.chapters) { scrollMode(state.chapters) }
-    val rollingItems = if (stage >= REVEAL_ALL) 2 else 0
+    val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ALL }
+    val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
     val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL) 1 else 0
     val leadingItems = 1 + rollingItems + emptyItems
     val bubbles =
@@ -56,31 +60,22 @@ internal fun ChapterList(
             EntryScrollLabels(scrollBubbles(chapters, mode, leadingItems))
         }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         // The last rows scroll clear of the floating read button.
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
-            contentPadding = PaddingValues(bottom = ReadButtonClearance),
+            contentPadding = contentPadding,
         ) {
-            item(key = "header", contentType = "header") {
-                EntryHeaderItem(
-                    state = state,
-                    actions = actions,
-                    cover = cover,
-                    isBodyShown = stage >= REVEAL_ROWS,
-                    topInset = barHeight,
-                    onFilter = onFilter,
-                )
-            }
+            item(key = "header", contentType = "header") { header() }
 
             if (state.isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
 
-            if (stage >= REVEAL_ALL) {
-                suggestionRows(title = state.title, suggestions = suggestions, actions = actions)
-
-                if (state.chapters.isEmpty()) item(key = "empty", contentType = "empty") { NoChapters() }
+            if (shownSuggestions != null) {
+                suggestionRows(title = state.title, suggestions = shownSuggestions, actions = actions)
             }
+
+            if (emptyItems > 0) item(key = "empty", contentType = "empty") { NoChapters() }
 
             chapterRows(state = state, actions = actions, chapters = chapters)
         }
@@ -93,7 +88,7 @@ internal fun ChapterList(
     }
 }
 
-private fun LazyListScope.suggestionRows(
+internal fun LazyListScope.suggestionRows(
     title: String,
     suggestions: EntrySuggestions,
     actions: EntryActions,

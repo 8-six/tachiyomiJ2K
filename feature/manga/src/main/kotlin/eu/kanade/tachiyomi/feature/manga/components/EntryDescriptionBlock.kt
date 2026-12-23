@@ -73,8 +73,9 @@ private val ChevronDrop = 12.dp
 
 /**
  * J2K's description: three folded lines over one scrolling row of genres; unfolded, the whole text with its links and
- * pictures over every genre. A tap on the text or the More and Less button folds and unfolds it.
+ * pictures over every genre. A tap on the text or the More and Less button folds and unfolds it, while [isFoldable].
  */
+@Suppress("LongParameterList") // The fold state and the two callbacks are separate inputs.
 @Composable
 internal fun EntryDescriptionBlock(
     header: EntryHeader,
@@ -82,11 +83,13 @@ internal fun EntryDescriptionBlock(
     onToggle: () -> Unit,
     onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    isFoldable: Boolean = true,
 ) {
     val description = header.description
     // Whether the folded text was cut; only a cut text, pictures or genres give the button something to unfold.
     var isCut by remember(description) { mutableStateOf(false) }
-    val isToggleShown = isExpanded || isCut || description.images.isNotEmpty() || header.genres.isNotEmpty()
+    val hasMore = isExpanded || isCut || description.images.isNotEmpty() || header.genres.isNotEmpty()
+    val isToggleShown = isFoldable && hasMore
 
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize()) {
         FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
@@ -111,7 +114,7 @@ internal fun EntryDescriptionBlock(
             }
         }
 
-        if (isExpanded) {
+        if (isExpanded && isFoldable) {
             ToggleButton(
                 isExpanded = true,
                 onClick = onToggle,

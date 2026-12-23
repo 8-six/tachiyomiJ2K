@@ -143,4 +143,26 @@
     <string name="manga_reader_shift_page">Deslocar uma página</string>
     <string name="manga_reader_zone_previous">Anterior</string>
     <string name="manga_reader_zone_next">Próxima</string>
+    <string name="manga_reader_general">Geral</string>
+    <string name="manga_reader_background">Cor de fundo</string>
+    <string name="manga_reader_background_white">Branco</string>
+    <string name="manga_reader_background_gray">Cinza</string>
+    <string name="manga_reader_background_black">Preto</string>
+    <string name="manga_reader_background_smart_page">Inteligente (baseado na página)</string>
+    <string name="manga_reader_background_smart_theme">Inteligente (baseado na página e no tema)</string>
+    <string name="manga_reader_show_page_number">Mostrar número da página</string>
+    <string name="manga_reader_fullscreen">Tela cheia</string>
+    <string name="manga_reader_keep_screen_on">Manter a tela ligada</string>
+    <string name="manga_reader_always_show_transition">Sempre mostrar transição do capítulo</string>
+    <string name="manga_reader_vertical_seekbar">Usar barra de progresso vertical em</string>
+    <string name="manga_reader_vertical_seekbar_height">Altura da barra vertical</string>
+    <string name="manga_reader_vertical_seekbar_left">Barra vertical à esquerda</string>
+    <string name="manga_reader_page_transitions">Animar as transições de página</string>
+    <string name="manga_reader_navigate_pan">Navegar para o painel</string>
+    <string name="manga_reader_landscape_zoom">Ampliar páginas duplas</string>
+    <string name="manga_reader_cutout">Comportamento da área de corte da tela</string>
+    <string name="manga_reader_cutout_landscape">Comportamento da área de corte da tela (paisagem)</string>
+    <string name="manga_reader_cutout_pad">Preencher as áreas de corte da tela</string>
+    <string name="manga_reader_cutout_start_past">Iniciar após o corte da tela</string>
+    <string name="manga_reader_cutout_ignore">Ignorar as áreas de corte da tela</string>
 </resources>

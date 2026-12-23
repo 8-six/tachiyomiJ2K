@@ -41,6 +41,11 @@ sealed interface LibraryEvent {
     /** J2K's "Add/Edit categories" in the Categories tab of the display options. */
     data object EditCategoriesClicked : NavigationEvent
 
+    /** J2K's long press or left swipe on a category header: that category's "Manage category" dialog. */
+    data class EditCategoryClicked(
+        val categoryId: Long,
+    ) : NavigationEvent
+
     /** J2K's settings button in the display options: opens Settings > Library. */
     data object LibrarySettingsClicked : NavigationEvent
 

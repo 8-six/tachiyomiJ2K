@@ -283,7 +283,10 @@ class EntryViewModelTest {
                 viewModel.onChapterEvent(EntryChapterEvent.OpenedInBrowser("/1"))
                 advanceUntilIdle()
 
-                assertEquals(EntryLink(url = "https://example.org/blue/1", isShare = false), viewModel.state.value.link)
+                assertEquals(
+                    EntryLink(url = "https://example.org/blue/1", isShare = false, isWebView = true),
+                    viewModel.state.value.link,
+                )
 
                 viewModel.onWorkEvent(EntryWorkEvent.LinkHandled)
                 viewModel.onChapterEvent(EntryChapterEvent.Shared("/2"))

@@ -16,6 +16,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.manga.state.DisplaySettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
@@ -24,6 +25,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -68,6 +70,29 @@ class MangaReaderImageSettingsTest {
                     background = ReaderBackground.BLACK,
                 ),
         )
+
+    @Test
+    fun sheetSendsGeneralAndViewerDisplaySettings() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(sheet, onEvent = { events += it })
+        composeRule.onNodeWithText("Show page number").performScrollTo().performClick()
+        composeRule.onNodeWithText("Always show chapter transition").performScrollTo().performClick()
+        composeRule.onNodeWithText("Gray").performScrollTo().performClick()
+        composeRule.onNodeWithText("Navigate to pan").performScrollTo().performClick()
+
+        val sent = events.filterIsInstance<MangaReaderEvent.DisplaySettingChanged>().map { it.change }
+
+        assertEquals(
+            listOf(
+                DisplaySettingChange.PageNumber(isShown = false),
+                DisplaySettingChange.TransitionAlwaysShown(isShown = false),
+                DisplaySettingChange.Background(ReaderBackground.GRAY),
+                DisplaySettingChange.PanNavigation(isPanned = false),
+            ),
+            sent,
+        )
+    }
 
     @Test
     fun sheetSwitchesAndChoicesSendImageSettings() {

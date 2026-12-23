@@ -42,8 +42,8 @@ import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 
 /**
- * J2K's "for this series" choices, the work's own reading mode and rotation, then the paged image settings and the
- * filter tab's brightness and colours, then auto-scroll and the page change flash.
+ * J2K's "for this series" choices, the work's own reading mode and rotation, then the general switches, the image
+ * settings of the viewer in use, the filter tab's brightness and colours, then auto-scroll and the page change flash.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +100,11 @@ internal fun ReaderSettingsSheet(
                 }
             }
 
+            GeneralSettings(settings = settings, onEvent = onEvent)
+
             ImageSettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
+
+            ViewerDisplaySettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
 
             ReaderFilterSettings(
                 settings = settings,

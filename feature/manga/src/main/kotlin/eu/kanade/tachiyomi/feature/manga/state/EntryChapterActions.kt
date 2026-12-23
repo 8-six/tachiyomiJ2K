@@ -206,7 +206,7 @@ internal class EntryChapterActions(
                     ),
             )
 
-        return linkEvent(url = url, isShare = isShare)
+        return linkEvent(url = url, isShare = isShare, isWebView = !isShare)
     }
 
     /** J2K's "Mark all as read/unread": the chapters the list shows, through the same path as one chapter's mark. */

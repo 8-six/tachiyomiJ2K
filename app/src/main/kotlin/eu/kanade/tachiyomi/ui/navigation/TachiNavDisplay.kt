@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
+import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderDestination
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.source.local.LocalSource
@@ -273,7 +274,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             },
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),
-            onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
+            onEditCategories = { kind, id -> backStack.add(CategoriesRoute(kind = kind, editId = id)) },
             onLibrarySettings = { backStack.add(SettingsRoute(section = SettingsSection.LIBRARY)) },
             onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
             overflowItems = { onDismiss ->
@@ -299,6 +300,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             kind = route.kind,
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
+            editId = route.editId,
         )
     }
 }
@@ -394,7 +396,12 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
-            onOpenEntry = { backStack.openEntryFromReader(key) },
+            onLeave = { destination ->
+                when (destination) {
+                    NovelReaderDestination.ENTRY -> backStack.openEntryFromReader(key)
+                    NovelReaderDestination.SETTINGS -> backStack.add(SettingsRoute(section = SettingsSection.READER))
+                }
+            },
         )
     }
 }

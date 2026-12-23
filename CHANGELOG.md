@@ -52,6 +52,10 @@ All notable changes to Tachi are recorded here. The format follows
 - WebView: "Open in app" is back, for a page an installed extension can open.
 - The extension update notification opens the extensions again and has J2K's "Update all".
 - A crash shows J2K's crash screen again, with the error, "Share crash logs" and a restart.
+- "Precache cover choices" had no effect: opening a series now fetches its trackers' covers ahead of
+  Edit details, as the setting allows.
+- A library update says which works it skipped and why, and both that notification and the one of
+  failed works have J2K's "Open log".
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Manga reader: a series opened for the first time reads as a webtoon or left to right when its tags
   or source say so, as in J2K, not always in the default mode.
@@ -59,8 +63,6 @@ All notable changes to Tachi are recorded here. The format follows
   extensions, as in J2K.
 - Details: after a refresh drops downloaded chapters, the downloads are deleted, kept or asked
   about, as the setting says and as in J2K. They were left on disk without a word.
-- Manga reader: a series opened for the first time reads as a webtoon or left to right when its tags
-  or source say so, as in J2K, not always in the default mode.
 - Browse: the tab shows how many installed extensions and plugins have an update, as in J2K.
 - Details: a chapter's page opens in the app's WebView, as in J2K, not in another browser.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
@@ -92,7 +94,6 @@ All notable changes to Tachi are recorded here. The format follows
   Browse, credited another author, was listed under another title as the only result, or when the
   saved sources were no longer installed. It also asked every installed source at once; it now asks
   the picked ones in order, as J2K does.
-
 - Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
   `index.pb` is read instead, also for a list that still holds the old address, and extensions get
   the app's version.
@@ -104,7 +105,6 @@ All notable changes to Tachi are recorded here. The format follows
   longer stops the details sync of a library update.
 - Backup: the extension update check followed a restored setting only after the app was opened
   again.
-
 - Library: the shade behind a compact title spans the whole cover, also under the play button.
 - Details: search and download no longer leave the top bar while chapters load or are missing.
 - Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
@@ -298,7 +298,6 @@ All notable changes to Tachi are recorded here. The format follows
   a donut chart and cards with count, read chapters and read duration.
 - Settings > Reader has the J2K rows for the bottom buttons, the vertical seekbar, HDR, a `.cube`
   LUT file and saving pages in separate folders.
-
 - Details' selection bar can export the selected chapters as an EPUB.
 - A series shortcut opens the next unread chapter, or Details when everything is read, and shows the
   cover.
@@ -325,7 +324,6 @@ All notable changes to Tachi are recorded here. The format follows
   and MangaBaka, a suggestions screen and an "In library" badge. The sort sheet can hide the row.
 - Tracker details can reorder the trackers used and the title style, and has a MangaBaka section.
   "Sync details when adding a tracker" and "Keep details in sync" now work.
-
 - The app checks for its own updates in the background, downloads them with a progress notification
   and installs them. About has "Check for updates" and shows the build's commit, so two builds of
   one version can be told apart.
@@ -338,7 +336,6 @@ All notable changes to Tachi are recorded here. The format follows
   group (battery optimization, Don't kill my app).
 - Settings > Advanced shows the chapter cache size and can clear it, and can refresh the library's
   covers or details from their sources. Settings search finds these rows.
-
 - The library's large header shows J2K's small "Library" title on the toolbar row while the big
   title scrolls away.
 - The migration source list shows source icons, and a source's work list shows covers, as in J2K.
@@ -352,7 +349,6 @@ All notable changes to Tachi are recorded here. The format follows
 - Before a restore, the dialog lists sources that are not installed and trackers you are not logged
   in to. A file that is not a backup, or has no entries, is refused.
 - The restore notification counts works (X of N) and shows the current title.
-
 - Details can export a novel's downloaded chapters as an EPUB to a folder you pick, with progress
   and the result shown on screen.
 - Downloaded novel chapters keep their HTML and images, the reader keeps the last two EPUB books
@@ -364,66 +360,48 @@ All notable changes to Tachi are recorded here. The format follows
   Cloudflare check or a log-in is the cause, and loads the list again when you come back.
 - J2K's recent updates home screen widget, built with Glance, shows a locked state while the app
   lock is on and refreshes after a library update.
-
 - Cloudflare and log-in errors in the manga and novel readers offer Open in WebView, and the chapter
   loads again once when you come back. Novel plugin log-ins kept in the site's web storage are saved
   when the WebView closes.
-
 - Settings > Advanced > Clear WebView data, after a confirmation.
-
 - Local works have Read as book or Read as comic in the Details menu. The choice is locked, so the
   startup repair leaves it alone.
-
 - Browse and global search mark results whose title is already in your library from another source,
   when Show duplicates is on.
-
 - Launcher shortcuts for recently read works and recently used sources, following the Shortcuts
   settings. J2K's shortcut and search intents (Library, Recents, Updates, History, Browse,
   Extensions, Downloads, a work, a source, global search from the system or shared text) open the
   right screen, on a cold start too.
-
 - Recents and Browse have J2K's ⋮ menu (Incognito mode, Settings, Statistics, About, Help). About
   shows the build time on release and nightly builds, and Extension stores shows how many stores are
   set up.
-
 - Browse has a Migration entry, as in J2K. It lists the sources that hold library works with their
   counts, sorted alphabetically, by most entries or with missing sources first. A source opens its
   works to migrate one, and All migrates every work of that source.
-
 - Settings > Library > Find duplicates lists works added more than once, grouped by title, and lets
   you open or migrate each group.
-
 - Settings > Browse can open the extension stores and revoke trusted unknown extensions after a
   confirmation.
-
 - Settings > General has J2K's auto-update rows (update the app, nightly builds, beta releases with
   J2K's warning). They only store the choice until the in-app updater arrives.
-
 - App lock, as in J2K. Require unlock asks for a fingerprint, face or the device PIN, pattern or
   password, and Lock when idle sets how long the app may stay in the background. Unlocking returns
   to the same screen.
-
 - Secure screen (Always, Incognito mode or Never) hides the app in recents and blocks screenshots,
   and follows the setting and incognito at once.
-
 - Settings > Backup and restore, as in J2K. You can create a backup and choose what goes in it,
   including sensitive settings behind a warning, restore one and see what came back and what was
   skipped, and schedule automatic backups with a frequency, a folder and how many to keep.
-
 - Settings lists Security and privacy (hide notification content) and About, and every section sits
   in J2K's order and groups.
-
 - The Library ⋮ menu has J2K's entries: Incognito mode, Settings, Statistics, About and Help.
   Statistics and About are now reachable in the app.
-
 - Turning off the large toolbar gives the Library J2K's search-only bar, which hides on scroll down
   and comes back on scroll up. Short landscape windows use it automatically.
-
 - The WebView screen has J2K's bar with the page title and link, back and forward, a progress bar,
   Retry on errors, and a menu to refresh, open in the browser, copy the link or clear the site's
   data after a confirmation. The details button opens the work's page there with the source's user
   agent and headers.
-
 - Extensions, J2K style: Extensions in the Browse menu lists pending updates with Update all, the
   installed extensions with J2K's sort menu, then the available ones by language. Each row installs,
   updates, trusts or retries in place and shows its download and install step. LNReader plugins sit
@@ -639,14 +617,11 @@ All notable changes to Tachi are recorded here. The format follows
   search in the history.
 - J2K category hopper on a Material 3 Expressive floating toolbar: previous section, a menu of all
   sections and next section. It hides while scrolling down and returns on the way up.
-
 - Library section headers in the J2K style: a collapse arrow, the category or group name and the
   item count. A tap folds the section, and screen readers hear it as a heading with its state.
-
 - Library grid and list items in the J2K style: compact, comfortable and cover-only grids with the
   unread and download badge on the cover, and a list row with a small cover. Each item reads its
   title, author and unread count to screen readers.
-
 - `:core:track` brings the J2K tracker contract and the AniList, MyAnimeList and Kitsu clients as a
   pure JVM module. Calls are cancellable, responses are size-capped, failures are typed, OAuth
   logins check the redirect and its `state`, and tokens never reach a log or an exception message.
@@ -660,13 +635,11 @@ All notable changes to Tachi are recorded here. The format follows
   MangaBaka and ComicK read recommendations.
 - Browse logic for the source list: pinned and last used sources, language sections, content type,
   NSFW, name search, repository grouping, the sources filter and local folders.
-
 - `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
   exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
   JVM module. Loading runs on injected dispatchers, source failures are typed, and extracted EPUB
   images and fonts are written through a temporary file so an interrupted read never leaves a
   truncated resource.
-
 - Library state, events and ViewModel now drive category tabs, sections, filters, search, sorting,
   grouping, collapse, badges, cover metadata and backup import from the existing J2K preferences.
   Filters and search run before tab counts and sections, empty categories follow
@@ -678,23 +651,19 @@ All notable changes to Tachi are recorded here. The format follows
   batch query and `LibraryRepository` exposes `getCustomCover(workId)`. Load failures use typed
   errors, flow failures are logged, and retried or errored collectors restart and reload while a
   healthy resume refreshes entries without resubscribing.
-
 - First-open dialog offering to import the TachiyomiJ2K library, also in Settings → Advanced. It
   stays silent when there is nothing to import, remembers "Not now" and never changes the old
   database; imports survive screen recreation, refresh the Library and report when a manual open
   finds no old library.
-
 - Library domain, data and database layers add library filters, sorts, search, smart merge, series
   type classification, category sorting and library entry mapping. Reactive library entries stream
   updates with a constant number of queries, stored preferences escape filter values, and the app
   wires source and download metadata into the library repository.
-
 - Persistent download engine in `:core:download`: `DownloadManager` exposes a read-only
   `StateFlow<DownloadQueueState>`, persists the queue atomically and restores it after process
   death, schedules chapters per source and pages concurrently with cooperative cancellation, and
   deletes only indexed files on removal and cleanup. Includes progress, retry and reorder actions
   plus pure policies for new-chapter, read-ahead, removal and tall-image decisions.
-
 - Full J2K backup and restore in `:core:backup`, `:core:data`, `:core:database`, `:core:preferences`
   and `:app`: protobuf wire models carry every J2K field number plus Tachi-only custom cover and
   genre override fields (1000/1001), with `BackupConst` flags, backup filename and regex, generated
@@ -717,7 +686,6 @@ All notable changes to Tachi are recorded here. The format follows
   `AndroidBackupSourcePreferenceProviderTest` (1), plus existing `:core:data` restore tests; JVM
   only, no device run or real J2K file verified (`RealLegacyBackupTest` skipped without
   `TACHI_J2K_BACKUP`).
-
 - Typed preferences module (`:core:preferences`): `Preferences` exposes typed `Preference<T>`
   accessors for Boolean, Int, Long, Float, String and StringSet with synchronous reads, writes
   through one `SharedPreferences.Editor.apply()`, and `changes()` flows that emit the current value,
@@ -745,7 +713,6 @@ All notable changes to Tachi are recorded here. The format follows
   `AndroidPreferenceStoreTest`, `SourcePreferencesTest`, `PreferencesDefaultsTest` (42 tests); the
   full gate passed on 2026-12-16 (log `/tmp/opencode/gate-preferences-review-fixes.log`). No device
   run; backup integration is A4.
-
 - Theme, typography, icons and shared components (`:core:designsystem`, `:core:ui`):
   `:core:designsystem` ports the eleven J2K `Themes` with persisted enum names, complete light/dark
   M3 palettes (including the 12 `*Fixed` roles derived per theme) passing WCAG AA in every theme,
@@ -773,7 +740,6 @@ All notable changes to Tachi are recorded here. The format follows
   the debug build opened the Start screen in light and dark mode and at font scale 1.3 and 2.0 with
   all text visible and no crash; after the review fixes, light and dark mode were checked again on
   the rebuilt APK with the same result.
-
 - Next-chapter preload (`:feature:reader:shared`, `:feature:reader:manga`, `:feature:reader:novel`,
   `:app`): `NextChapterPreloader` applies the `PreloadPolicy` in the manga and novel readers at 80%
   progress or on the visible transition, allows one request at a time, cancels on chapter change and
@@ -800,7 +766,6 @@ All notable changes to Tachi are recorded here. The format follows
   `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs); no fatal exception and
   the app/seed were removed. Network prefetch is covered by JVM tests with `MockWebServer` and a
   fake `NovelTextSource`; it was not validated on a device, and prefetch speed was not measured.
-
 - Offline downloaded-chapter reading (`:app`, `:core:download`, `:core:data`, `:source-local`):
   `AppReaderContentLoader` now prefers the downloaded artifact from `filesDir/downloads` before
   local files or the remote source. `OfflineReaderContent` maps a library chapter to a
@@ -830,7 +795,6 @@ All notable changes to Tachi are recorded here. The format follows
   (`content.epub`, both paragraphs); no fatal exception and the app/seed were removed. Finding a
   downloaded artifact still needs a resolvable source directory name (the local source or an
   installed extension/plugin), and the download management UI is not implemented yet.
-
 - LNReader plugin backend (`:core:extension`, `:source-novel-plugins`, `:app`): `NovelPluginEntry`
   parses an LNReader index (`plugins.min.json`), rejects extension repository indexes (`pkg`), maps
   native language names to ISO codes and compares dotted versions numerically. `NovelPluginStore`
@@ -860,7 +824,6 @@ All notable changes to Tachi are recorded here. The format follows
   the same index and browse results after the consumer rule; before the rule it crashed with JNI
   `fid == null`. Plugin management UI, automatic plugin updates and reader CSS/JS assets are not
   implemented yet; the device apps were uninstalled and the lease released.
-
 - Migration enhanced tracking and custom metadata (`:core/domain`, `:core/data`, `:core/database`,
   `:core/backup`): `MigrationEnhancedTracker` mirrors the J2K acceptance check. In the planner, a
   source-origin track whose `tracking_url` equals the source path is rewritten to the destination
@@ -887,7 +850,6 @@ All notable changes to Tachi are recorded here. The format follows
   custom genres and the five cover bytes to the destination rows and unfavorited the source. Editing
   and displaying custom info in the UI, real tracker services, and SAF backup validation of these
   fields were not tested.
-
 - FlareSolverr preferences (`:app`, `:core:network`): `PreferencesNetworkConfig` reads
   `flaresolverr_enabled`, `flaresolverr_url` and `flaresolverr_timeout` from the default shared
   preferences using the J2K keys, so an existing J2K setting keeps its value and changes apply on
@@ -904,7 +866,6 @@ All notable changes to Tachi are recorded here. The format follows
   FlareSolverr-compatible server, `FETCH` to a challenge-returning endpoint returned 200 `Flare
   Device OK` after one `/v1` call with `maxTimeout` 30000, the clearance cookie and the solved user
   agent. A real FlareSolverr instance and a real Cloudflare challenge were not tested.
-
 - Reader session control (`:feature:reader:manga`, `:feature:reader:novel`, `:app`): the manga pager
   now reports the target page during a swipe (`PagePrefetchRequested`) and
   `ReaderContentLoader.prefetchMangaPage` warms the next page's bytes in `ReaderCache` without
@@ -924,7 +885,6 @@ All notable changes to Tachi are recorded here. The format follows
   with the trusted MangaDex extension and the seeded `The Infinite Mage` entry, Chapter 1 swiped
   from `Page 1 of 63` to `Page 2 of 63` and two quick swipes reached `Page 4 of 63` without a crash.
   Offline downloads, SAF local folders and remote novel plugins remain open.
-
 - Reader remote sources (`:app`, `:feature:reader:shared`): `AppReaderContentLoader` replaces
   `LocalReaderContentLoader` and keeps local folders, ZIP, CBZ and EPUB for source id 0 while
   resolving installed extensions through `SourceRegistry` for other sources. Manga chapters call
@@ -943,7 +903,6 @@ All notable changes to Tachi are recorded here. The format follows
   migrating a novel work online to the `eternalune` plugin, Chapter 59 loaded real text and Next
   chapter opened Chapter 60 with real text. Cancellation/prefetch and download/SAF integration were
   wired later (D-65, D-69, D-70).
-
 - Migration online search: `MigrationOnlineSource` in `:core:domain` and `ExtensionMigrationSource`
   in `:core:extension` search every installed source of the same kind at the same time (manga
   extensions for manga, LNReader plugins for novels), skip the entry's own source and duplicate
@@ -969,7 +928,6 @@ All notable changes to Tachi are recorded here. The format follows
   the Eternalune candidate with no failed-source note, the plan showed 60 chapters and no conflicts,
   and Move wrote 60 chapters, unfavorited the source and favorited the destination. The destination
   then opened Chapter 59 with real plugin text and Next chapter opened Chapter 60.
-
 - Migration download reassociation: `DownloadRelocator` in `:core:download` finds the downloaded
   directory or CBZ of each mapped source chapter on disk, moves it into the destination work folder
   (MOVE) or copies it and keeps the source file (COPY), keeps an existing destination artifact,
@@ -988,7 +946,6 @@ All notable changes to Tachi are recorded here. The format follows
   1/01.jpg` to `files/downloads/MangaDex/Moto Download Test 2/Chapter 1/01.jpg` with the same bytes,
   saved `files/download-index` with the destination key and `chapter 1`, unfavorited the source work
   and showed `1 downloaded chapter linked to the destination`.
-
 - Migration screen (`:feature:migration`) opened from Migrate on the entry top bar: ranks same-kind
   works already in the local library by title similarity, previews the merge counts (chapters,
   history, categories, tracking, unmatched chapters and conflicts), offers Move or Copy, applies
@@ -1000,11 +957,9 @@ All notable changes to Tachi are recorded here. The format follows
   applied, removed the source from the library, wrote both chapter positions (54 and 3814), kept
   Short chapter read and both history entries, and the destination entry showed Short chapter Read
   and Long chapter In progress. The Moto G53 was not tested.
-
 - Entry details screen (`:feature:manga`), opened from a library row: work title, chapter list with
   read, page or started labels, empty and missing states, and a click that opens the reader. The
   chapter list follows J2K reading order: source order descending, path ascending on ties.
-
 - Manga and novel readers (`:feature:reader:manga`, `:feature:reader:novel`,
   `:feature:reader:shared`): chapter navigation with previous and next, loading and error states,
   exit save on pause, and a progress save that merges the maximum position and keeps a chapter read
@@ -1023,7 +978,6 @@ All notable changes to Tachi are recorded here. The format follows
   to pages 2 and 3 without a crash (PSS up to 298 MiB). Network sources, SAF local folders, page
   prefetch, cancellation, a direct reader open/switch timing, other large-image shapes and the Moto
   G53 remain untested.
-
 - Library screen (`:feature:library`), opened from Library on the start screen: a list of the
   entries in the app database with kind and read progress, and Import backup, which restores a
   `.tachibk` file picked in the system file picker. The app now opens the real SQLite database
@@ -1031,7 +985,6 @@ All notable changes to Tachi are recorded here. The format follows
   from the J2K debug app: 33 entries and 3419 chapters restored, 0 skipped; the list survived a
   process restart; read counts of 4 entries matched the J2K database. This is a plain list, not the
   J2K grid with categories, covers, filters and badges.
-
 - `SafDownloadStorage` stores downloads in a folder picked through the Storage Access Framework,
   with no new dependency (J2K uses UniFile). It refuses a name the provider changed ("name (1)" or
   an added extension), because the download layout depends on exact names, and reports no free
@@ -1039,7 +992,6 @@ All notable changes to Tachi are recorded here. The format follows
   with the debug `DebugSafActivity`: write and read of 300 KB, truncating overwrite, rename, move
   across folders, list and recursive delete passed, again after a restart with the persisted grant.
   Not wired to downloads yet; no JVM test covers it.
-
 - Cloudflare challenges are solved in a hidden WebView (`WebViewChallengeSolver`), replacing the
   solver that always gave up. It follows J2K: 30 s limit, success only with a new `cf_clearance`
   cookie, and an early stop when the WebView gets the page without a challenge. Checked on a Samsung
@@ -1047,7 +999,6 @@ All notable changes to Tachi are recorded here. The format follows
   sushiscan.net failed after 30 s (WebView challenged, not solved), example.com returned 200. No
   site was solved; a manual WebView screen does not exist yet. The tests ran with the screen kept
   on: in light Doze the phone blocks app network and every host fails with `UnknownHostException`.
-
 - Legacy `tachiyomi.db` importer (`:core:data`, `:app`): `LegacyImport` checks and imports
   `tachiyomi.db` v29 (J2K master) and v30 (novel-support) into schema v4 in one transaction. It maps
   works (manga/novel, `content_type_locked`, all `WorkMetadata` fields and genres), categories
@@ -1089,7 +1040,6 @@ All notable changes to Tachi are recorded here. The format follows
   `ktlintCheck` and detekt for `:core:data` main/test and `:app` debug/debugUnitTest (0 issues, log
   `/tmp/opencode/a5-rereview-static.log`). The A7 dialog and legacy import were validated on the
   Moto G53 on 2026-12-16, and the full gate passed with 1439 tests and 0 failures.
-
 - Library data in `:core:data`: `getLibraryEntries()` builds `LibraryEntry` rows (one per
   work-category link, same path for manga and novel), library preferences persisted to a file store,
   and transactional category and membership edits that roll back on any failed write.
@@ -1104,40 +1054,32 @@ All notable changes to Tachi are recorded here. The format follows
   in `:core:data`: candidate ranking, chapter mapping, plan as a value, one transaction with full
   rollback on failure. The UI reads candidates from the local database; network search and download
   file reassociation remain pending.
-
 - Download core for manga and novel in `:core:download`: J2K-compatible source/work/chapter layout
   with sanitized names, `_tmp` and CBZ suffixes, a downloadable-chapter index with versioned text
   snapshot, an ordered queue with pause, resume, reorder and retry, an atomic downloader that cleans
   temporary files on failure, and offline reading (manga pages from folders or CBZ; novel text, HTML
   or EPUB plus resources). 82 JVM tests; not wired to the app yet.
-
 - Library backup and restore in `:core:backup` now import and export categories, reading history,
   tracking, chapter progress/flags and manga/novel metadata in the J2K protobuf+gzip envelope.
   Restore validates the payload before one transaction, rolls back on failure, reports skipped
   invalid items and preserves local progress on repeat. No app screen yet; verified by JVM tests,
   not against a backup written by the J2K app or on a device.
-
 - Library rules in `:core:domain` (`domain.library`): filters, natural-order sorting, search,
   grouping and badges, one suite for manga and novel. No UI or storage yet; 67 JVM tests.
-
 - Extension update setting: `ExtensionUpdateSettings` in `:core:extension`, stored by
   `PreferencesExtensionUpdateSettings` under J2K's `automatic_ext_updates` key (default on). The
   periodic scheduler cancels when it is off, and `ExtensionUpdateWorker` returns without a fetch. No
   settings UI yet.
-
 - Navigation shell, themes and settings (`:app`, `:feature:settings`): bottom navigation or a side
   rail, Library/Novels, Recents, Browse and Settings destinations, Material 3 themes with AMOLED and
   contrast options, and General/Appearance settings. On Android 13+ the app language follows the
   system per-app language setting, applies in-app and backup-restored choices, and keeps the chosen
   language across platform changes and restarts.
-
 - Tachi theme with dynamic color on Android 12 and later.
 - Debug ("Tachi Debug") and nightly ("Tachi Nightly") builds install beside the release build and
   have tinted launcher icons.
-
 - The manual order of works in each category is stored and imported from the TachiyomiJ2K database.
   Importing into a category that already exists keeps its order and adds the new works at the end.
-
 - Downloads are now wired into the app: downloads use a granted SAF tree or app-private storage,
   fetch manga pages and novel content through registered sources with bounded file sizes, respect
   concurrency, CBZ, tall-split and Wi-Fi-only preferences, and show progress and new-error
@@ -1154,7 +1096,6 @@ All notable changes to Tachi are recorded here. The format follows
   closer to J2K's sizes.
 - Recents modes keep one title, search and fold; lists and empty screens fade in.
 - The library search no longer lists field prefixes or categories to jump to.
-
 - Settings, Tracking, More and About follow Material 3 Expressive: rows sit on grouped cards under a
   large title, Settings has a labeled search pill, choices of two or three short options are a
   connected button group on the card, notes carry an info icon and switches show a check while on.
@@ -1166,31 +1107,21 @@ All notable changes to Tachi are recorded here. The format follows
   join the search card once it floats alone.
 - "Read as" for a local work is offered only for EPUB files, and a rescan of local files keeps the
   kind you locked.
-
 - Hide entries already in library also applies to global search.
-
 - Browse's menu no longer has its own Settings entry; Settings is in the shared menu.
-
 - The reader says when a site wants a Cloudflare check or a log-in, instead of a generic source
   error.
-
 - A single migration started from the migration list returns to that list instead of the library.
-
 - The Library header follows J2K's large toolbar: the big title sits lower and folds away on scroll,
   and the search card stays, with a shadow when it floats alone.
-
 - The comfortable grid shows the author under the title when the title fits on one line, as in J2K.
-
 - The library draws its sections as the J2K grid or list, with headers, badges and cover ratios. It
   now shows a loading indicator, an error with Retry, an empty library with a Browse button and a
   no-matches message with Clear filters. Import backup moved to the overflow menu, and the Novels
   tab opens the novel library.
-
 - Loading states show the Material 3 Expressive loading indicator in place of the circular spinner.
-
 - The app theme uses the Material 3 Expressive spring motion. With reduced motion on, it keeps the
   standard motion.
-
 - Replaced the Start screen with the app shell and moved starting-tab and backup import settings
   into the General settings screen.
 
@@ -1249,28 +1180,21 @@ All notable changes to Tachi are recorded here. The format follows
 - Overlapping novel highlights show through each other, and a tap edits the innermost one.
 - Novel illustrations no longer draw over the text around them.
 - The novel reader saves J2K's percent left (`pages_left`).
-
 - Works from newer extensions such as MangaDex loaded no details and no chapters: the app now asks
   the source through its newer update call, which those extensions implement.
 - The DoH provider and user agent settings now reach the network client.
 - Every web source error in Browse offers "Open in WebView", as in J2K.
-
 - On Android 11 and later, when the app can't write to J2K's default backup path, automatic backups
   go to the app's own folder, and Settings says so.
-
 - Images in exported EPUBs get safe file names, so names with spaces or symbols no longer break the
   book.
-
 - Local EPUB books added to the library as manga before the earlier fix move to the novels when the
   app starts. They open in the novel reader and keep their chapters, read marks, history, tracking
   and categories; works whose content type you locked, and merged works, are left alone.
-
 - Local EPUB novels, short ones included, open in the novel reader instead of showing "This chapter
   has no readable content". The local source listed them as manga, so they opened in the comic
   reader. Works added to the library before this fix keep the manga type until a later repair.
-
 - The app could only import a backup; it can now create one.
-
 - Chapters of a merged entry open and download through the source they came from, and leaving
   chapters take their downloads with them.
 - The novel reader now follows the bionic reading, hyphenation and volume-key settings; before, they
@@ -1298,7 +1222,6 @@ All notable changes to Tachi are recorded here. The format follows
   one broken Kavita server no longer stops tracking on the others.
 - Library screen strings (`:feature:library`) are translated to Brazilian Portuguese for the empty
   library, entry rows, backup import action and backup report messages.
-
 - Library refresh on resume (`:feature:library`): `LibraryEvent.Resumed` leaves the reducer state
   unchanged, `LibraryViewModel` re-queries the library entries when the screen resumes and
   `LibraryScreen` calls it from `LifecycleResumeEffect(Unit)` like `EntryScreen`. After a migration
@@ -1309,7 +1232,6 @@ All notable changes to Tachi are recorded here. The format follows
   1103 tests, 0 failures, 1 pre-existing skipped). On the Moto G53 on 2026-12-16, after migrating
   the novel work to `eternalune`, Back to library immediately showed `Novel · 0 of 60 chapters read`
   without restarting the app.
-
 - Bounded CBZ archive decoding (`:core:download`): `CbzArchive.decode` now streams every entry
   through a fixed buffer and rejects archives over 64 MiB per entry, 256 MiB total inflated bytes or
   50,000 entries with `IOException`, counting directory, invalid-name and duplicate entries toward
@@ -1333,52 +1255,38 @@ All notable changes to Tachi are recorded here. The format follows
   files).
 - Reader orientation and window effects moved to the shared reader module.
 - Tracker detail settings keep J2K's keys and older single choices for backup compatibility.
-
 - CI, nightly and release builds record the commit in the APK, so the updater can compare nightly
   builds by commit.
 - The library update has a covers target.
-
 - New `:updater` module: checks the fork's GitHub releases on the stable, beta and nightly channels,
   picks the APK for the device's ABI and verifies the download against the release's SHA256SUMS. The
   app does not use it yet.
 - New `ClearDatabase.sq` queries and `ClearDatabaseRepository`. Restores take an optional per-work
   progress listener, and backups can be inspected without restoring them.
-
 - Adds Glance 1.2.0 for the updates widget. Android 12 widget attributes live in `xml-v31`.
-
 - The app no longer adds the novel plugins module a second time for debug builds.
-
 - CI sets `TACHI_BUILD_TIME` for release and nightly builds; debug builds leave it empty so they
   stay cacheable.
-
 - Deep links go through a pure intent-to-route mapping with unit tests; Local reads an exported EPUB
   back in a test.
-
 - No database migration: two new queries change a stored work's kind in place, moving its categories
   to novel categories with the same name.
-
 - A failed Cloudflare check is now a typed `CloudflareChallengeException`, still an `IOException`,
   and `cf-mitigated: challenge` also counts as a check.
-
 - Added androidx.biometric 1.4.0 and lifecycle-process; MainActivity is a FragmentActivity for the
   unlock prompt.
-
 - Automatic backups run as a WorkManager job that writes into `<backup location>/automatic/` and
   keeps `backup_slots` files; manual backups and other files are never touched.
-
 - LNReader plugins can keep the web storage captured in the WebView for their own site, within fixed
   size limits; it is never logged or backed up.
-
 - Library statistics queries in core/data and a new `:feature:more` module. The plugin store keeps a
   plugin's reader script as `reader.js`. `docs/references/m3-expressive-reference.md` is the design
   reference for UI work.
 - Merged sources use four new queries in `Library.sq` (including `updateWorkDateAdded`); no DB
   schema or backup format change.
-
 - The novel reader draws chapter formatting with Coil 3 for images. The reader content loader now
   returns chapter HTML with its base URL, and the reader cache counts it in its memory budget. Saved
   offsets stay in the old plain-text coordinates and are mapped to the formatted text.
-
 - Each work in a batch migration is applied in its own transaction, so one failure does not stop the
   others. Split and cropped manga pages draw a region of the decoded bitmap instead of keeping a
   second full-size copy. Novel highlights use the existing highlight table; no schema change.
@@ -1446,29 +1354,23 @@ All notable changes to Tachi are recorded here. The format follows
 - The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once
   the library moved to the Material 3 Expressive grid; `docs/references/performance.md` records the
   measurement.
-
 - App navigation tests find library entries by the description that TalkBack reads, since grid items
   no longer expose their title as text. The library route sets its media kind in a keyed side effect
   instead of a coroutine.
-
 - The library state keeps only its sections. The flat row list that the old screen drew is gone, so
   a library update builds one list instead of two.
-
 - The CI secret scan reads only the history of the checked-out commit. It used to scan every fetched
   branch, including the old J2K `master` history, and failed on every run of `next`.
-
 - The product spec and the task plan are now versioned in the repository (today
   `docs/product-specs/`, indexed by `docs/product-specs/spec-index.md`, and
   `docs/exec-plans/active/2026-12-18-pr1-parity.md`), and the spec adds an onboarding section for a
   new agent on another machine with repository and branch URLs, reference J2K commits, build
   environment, workflow rules and verification commands; private agent notes remain ignored in
   `.agents/docs/`.
-
 - A handoff note (today part of `docs/exec-plans/active/2026-12-18-pr1-parity.md`) records the
   handoff after the 2026-12-16 interruption of the B2b, B4 and C1 subagents: published commits and
   gate results in `next`, the uncommitted local worktrees and what each one left unfinished, C1
   public APIs and risks, divergence ID ranges and the next tasks.
-
 - SQLDelight schema v4 and repository APIs (`:core:database`, `:core:data`, `:app`): `Library.sq`
   adds the v4 `work` and `chapter` columns, `category.update_last_run`, the `merged_member`,
   `highlight`, `novel_plugin_storage` and `search_metadata` tables and the `merged_member`,
@@ -1488,7 +1390,6 @@ All notable changes to Tachi are recorded here. The format follows
   expiry, restore idempotency and rollback on failed statements; `verifyMainTachiDatabaseMigration`
   passed on 2026-12-16 and the full gate passed on 2026-12-16 (log
   `/tmp/opencode/a1-minor-gate-final.log`).
-
 - Backend review follow-ups (`:app`, `:feature:reader:shared`, `:core:download`, `:source-local`):
   `AppReaderContentLoader` is the single owner of novel-text caching; its NETWORK prefetch delegates
   to `networkNovelText`, which reads/writes the origin-keyed cache and dispatches local id 0 or
@@ -1531,7 +1432,6 @@ All notable changes to Tachi are recorded here. The format follows
   opens it for a URL; source login and challenge retry hooks are not connected yet. On a Samsung
   SM-A546E (Android 16) on 2026-12-15 the debug activity loaded `https://example.com/` (title
   "Example Domain", rendered page) and an unreachable host showed the load-failure message.
-
 - Device measurements on a Samsung SM-A546E (Android 16) on 2026-12-15 with the debug build
   `2ff3cc4e4`: startup median 1293.5 ms cold and 49.5 ms warm; PSS 134 MiB on the start screen, 194
   MiB on the library, 149–187 MiB in the readers; frame P99 34 ms scrolling the library, 11 ms
@@ -1540,24 +1440,20 @@ All notable changes to Tachi are recorded here. The format follows
   coroutine tests; it depends on the JUnit BOM shared with the Android modules.
 - Debug `FETCH` receiver action fetches a URL with the app client and logs the status, length, title
   and whether a `cf_clearance` cookie exists.
-
 - Debug builds include `:source-novel-plugins` and a `QUICKJS` receiver action (`DebugNovelProbe`).
   On a Samsung SM-A546E (Android 16, arm64) on 2026-12-14 it loaded `libquickjs.so`, the bundled
   `runtime.js`, ran a plugin that parsed HTML with Cheerio and fetched `https://example.com/` over
   HTTPS (title "Example Domain", 577 chars).
-
 - `AndroidNovelWebviewFetcher` in `:source-novel-plugins`: hidden WebView page loader for LNReader
   plugins, same origin only, optional wait selector, settle delay and timeout, one page at a time.
   On a Samsung SM-A546E (Android 16) on 2026-12-15 the debug `QUICKJS` probe called
   `fetchViaWebview("https://example.com/")` through it and returned the rendered page (title
   "Example Domain", 1974 chars of outer HTML). `AndroidNovelWebviewFetcherTest` covers origin
   checks. The app does not open the manual WebView screen yet.
-
 - `RealLegacyBackupTest` restores a backup that the J2K debug app wrote on a Samsung SM-A546E (set
   `TACHI_J2K_BACKUP`; skipped without it). Result on 2026-12-14: 33 entries, 1 category, 3419
   chapters, 27 history rows and 34 tracks restored with 0 ignored items, and an export followed by
   an import gave the same counts. The file is not in the repository.
-
 - Module `:core:download` registered with `tachi.kotlin.jvm` and no external dependencies; stores
   files behind `DownloadStorage` with a `java.io.File` implementation.
 - Shared library core: SQLDelight schema for works and chapters, `LibraryRepository`, and import and
@@ -1633,7 +1529,6 @@ All notable changes to Tachi are recorded here. The format follows
 - Custom ktlint ruleset `tachi` in `:tools:ktlint-rules`. `ktlintFormat` now inserts the blank lines
   from AGENTS.md "Readability" rules 1 to 3. `ktlintCheck` also reports class members out of order
   and overloads that are not adjacent. Verified by 13 rule tests and a probe file in `:core:domain`.
-
 - New project on an orphan `next` branch: Kotlin 2.5, AGP 9.5, Gradle 9.9, minSdk 29, targetSdk 37.
 - Convention plugins in `build-logic` and a version catalog. Metro for dependency injection, without
   KSP or kapt.

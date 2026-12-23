@@ -10,5 +10,6 @@ data class LibraryUpdateReport(
     val removedChapterPaths: Map<WorkKey, List<String>> = emptyMap(),
     /** Works left out by the restrictions or their update strategy. */
     val skipped: Int = 0,
+    val skippedWorks: List<LibraryUpdateSkip> = emptyList(),
     val isCancelled: Boolean = false,
 )

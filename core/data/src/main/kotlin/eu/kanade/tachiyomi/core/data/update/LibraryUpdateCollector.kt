@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateReport
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSkip
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateTarget
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateWork
 
@@ -22,6 +23,7 @@ internal class LibraryUpdateCollector(
     private val removed = mutableMapOf<WorkKey, List<String>>()
     private var rank = emptyMap<WorkKey, Int>()
     private var skipped = 0
+    private var skippedWorks = emptyList<LibraryUpdateSkip>()
     private var total = 0
     private var done = 0
 
@@ -33,6 +35,7 @@ internal class LibraryUpdateCollector(
         synchronized(lock) {
             rank = plan.works.withIndex().associate { (index, work) -> work.key to index }
             skipped = plan.skipped
+            skippedWorks = plan.skippedWorks
             this.total = total
         }
     }
@@ -77,6 +80,7 @@ internal class LibraryUpdateCollector(
                 failures = failures.sortedBy { failure -> rank[failure.work.key] },
                 removedChapterPaths = removed.toMap(),
                 skipped = skipped,
+                skippedWorks = skippedWorks,
                 isCancelled = isCancelled,
             )
         }

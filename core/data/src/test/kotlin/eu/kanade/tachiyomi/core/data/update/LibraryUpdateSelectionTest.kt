@@ -119,6 +119,7 @@ class LibraryUpdateSelectionTest {
             // A work with no chapters at all is not "not started", as in J2K.
             assertEquals(listOf(empty, kept), all.works.map { work -> work.key })
             assertEquals(4, all.skipped)
+            assertEquals(4, all.skippedWorks.size)
             assertEquals(
                 listOf(completed, empty, kept, notStarted, unread),
                 library.select(settings = noSkips),

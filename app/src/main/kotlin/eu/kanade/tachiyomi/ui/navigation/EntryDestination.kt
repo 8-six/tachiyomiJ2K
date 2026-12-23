@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
@@ -81,6 +83,11 @@ internal fun EntryDestination(
                 },
             )
         }
+
+    // J2K's "Precache cover choices", so Edit details shows the trackers' covers at once.
+    LaunchedEffect(route) {
+        graph.coverChoicePrefetch.prefetch(WorkKey(sourceId = route.sourceId, path = route.path))
+    }
 
     EntryScreen(
         viewModel = entryViewModel,

@@ -1053,8 +1053,6 @@ All notable changes to Tachi are recorded here. The format follows
   for very tall pages.
 - The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
   settings ahead of use instead of while you scroll.
-- Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except
-  for very tall pages.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
@@ -1063,7 +1061,6 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: scrolling no longer redraws the whole reader at every line.
 - Details: the chapter list is prepared off the main thread, so a long series opens without that
   stall.
-- Manga reader: opening a sheet or flashing the screen no longer redraws the pages.
 - Novel reader: progress is saved at most once a second while scrolling, not at every line.
 - Settings: opening a page read every setting once for each setting; it now reads them once.
 - Recents: the lists are no longer read again for each page saved while the reader covers them.

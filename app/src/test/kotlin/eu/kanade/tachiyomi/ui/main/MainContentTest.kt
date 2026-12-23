@@ -129,6 +129,13 @@ class MainContentTest {
     }
 
     @Test
+    fun `browse shows how many extensions have an update`() {
+        show(state = MainUiState(extensionUpdates = 3), destination = MainDestination.LIBRARY)
+
+        composeRule.onNodeWithText("3", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `stateful selection updates the selected item and content`() {
         composeRule.setContent {
             var destination by remember { mutableStateOf(MainDestination.LIBRARY) }

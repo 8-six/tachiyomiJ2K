@@ -12,6 +12,8 @@ data class MainUiState(
     val isBackToStart: Boolean = true,
     val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isNovelAvailable: Boolean? = null,
+    /** J2K's `ext_updates_count`. */
+    val extensionUpdates: Int = 0,
     val isBottomNavAutoHideEnabled: Boolean = true,
     val isBottomNavVisible: Boolean = true,
     /** J2K's `ui_nav_labels`: 0 always, 1 selected only, 2 never. */
@@ -94,6 +96,10 @@ private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiS
 
         is MainEvent.NavLabelsChanged -> {
             copy(navLabels = event.value)
+        }
+
+        is MainEvent.ExtensionUpdatesChanged -> {
+            copy(extensionUpdates = event.count)
         }
 
         is MainEvent.NovelsTabChanged -> {

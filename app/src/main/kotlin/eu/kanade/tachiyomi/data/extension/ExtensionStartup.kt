@@ -38,6 +38,7 @@ class ExtensionStartup(
     private val manager: ExtensionManager,
     private val novelPlugins: NovelPluginManager,
     private val updateSettings: ExtensionUpdateSettings,
+    private val updateCount: ExtensionUpdateCount,
     private val preferences: Preferences,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -59,6 +60,7 @@ class ExtensionStartup(
 
         scheduleExtensionUpdateCheck(WorkManager.getInstance(application), updateSettings)
 
+        scope.launch { updateCount.keep() }
         scope.launch {
             reloadExtensions()
             reloadNovelPlugins()

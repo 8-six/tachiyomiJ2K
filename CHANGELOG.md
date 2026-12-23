@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Browse: the tab shows how many installed extensions and plugins have an update, as in J2K.
 - Details: a chapter's page opens in the app's WebView, as in J2K, not in another browser.
 - Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
   "View history", as in J2K.

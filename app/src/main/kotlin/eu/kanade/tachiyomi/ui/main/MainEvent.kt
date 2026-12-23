@@ -23,6 +23,10 @@ sealed interface MainEvent {
         val destination: MainDestination,
     ) : Preferences
 
+    data class ExtensionUpdatesChanged(
+        val count: Int,
+    ) : Preferences
+
     data class StartingTabChanged(
         val value: Int,
     ) : Preferences

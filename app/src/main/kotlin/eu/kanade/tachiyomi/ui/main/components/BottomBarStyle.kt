@@ -6,5 +6,7 @@ import androidx.compose.runtime.Immutable
 @Immutable
 internal data class BottomBarStyle(
     val navLabels: Int,
-    val isFloating: Boolean = false,
+    val isFloating: Boolean,
+    /** J2K's badge on Browse: the installed extensions and plugins with an update. */
+    val extensionUpdates: Int = 0,
 )

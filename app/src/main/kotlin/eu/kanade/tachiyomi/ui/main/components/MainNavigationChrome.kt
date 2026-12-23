@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItemColors
@@ -119,6 +121,7 @@ internal fun MainBottomBar(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
                     navLabels = style.navLabels,
+                    badge = if (item == BottomDestination.BROWSE) style.extensionUpdates else 0,
                     onDestinationSelect = { picked ->
                         onDestinationSelect(item.opened(picked, recentsDestination))
                     },
@@ -181,11 +184,13 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
         BottomDestination.BROWSE -> destination == MainDestination.BROWSE
     }
 
+@Suppress("LongParameterList") // One tab's look and its two gestures.
 @Composable
 private fun RowScope.BottomBarItem(
     item: BottomDestination,
     isSelected: Boolean,
     navLabels: Int,
+    badge: Int,
     onDestinationSelect: (MainDestination) -> Unit,
     onLongPress: (() -> Unit)?,
 ) {
@@ -216,12 +221,14 @@ private fun RowScope.BottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BottomBarIcon(
-            item = item,
-            isSelected = isSelected,
-            colors = colors,
-            interactionSource = interactionSource,
-        )
+        BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
+            BottomBarIcon(
+                item = item,
+                isSelected = isSelected,
+                colors = colors,
+                interactionSource = interactionSource,
+            )
+        }
 
         if (showsNavLabel(navLabels = navLabels, isSelected = isSelected)) {
             BottomBarLabel(

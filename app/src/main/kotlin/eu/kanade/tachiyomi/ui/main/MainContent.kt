@@ -130,7 +130,7 @@ private fun MainBottomScaffold(
                     MainBottomBar(
                         destination = shownDestination,
                         isNovelTabVisible = state.isNovelTabVisible,
-                        style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
+                        style = state.bottomBarStyle,
                         onDestinationSelect = onDestinationSelect,
                         recentsDestination = state.recentsDestination,
                         onTabLongPress = onTabLongPress,
@@ -157,6 +157,14 @@ private fun MainBottomScaffold(
         }
     }
 }
+
+private val MainUiState.bottomBarStyle: BottomBarStyle
+    get() =
+        BottomBarStyle(
+            navLabels = navLabels,
+            isFloating = theme.isFloatingNavBar,
+            extensionUpdates = extensionUpdates,
+        )
 
 private fun MainDestination.isBottomBarDestination(): Boolean =
     when (this) {

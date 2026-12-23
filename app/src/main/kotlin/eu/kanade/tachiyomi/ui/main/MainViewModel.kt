@@ -60,6 +60,7 @@ class MainViewModel(
 
         return MainUiState(
             startingTab = startingTab,
+            extensionUpdates = preferences.extensionUpdatesCount().get(),
             recentsDestination = recentsDestinationFor(preferences.recentsViewType().get()),
             isBackToStart = preferences.backReturnsToStart().get(),
             novelsTab = novelsTab,
@@ -93,6 +94,7 @@ class MainViewModel(
 
     private fun observePreferences() {
         observe(preferences.startingTab().changes()) { onEvent(MainEvent.StartingTabChanged(it)) }
+        observe(preferences.extensionUpdatesCount().changes()) { onEvent(MainEvent.ExtensionUpdatesChanged(it)) }
         observe(preferences.backReturnsToStart().changes()) { onEvent(MainEvent.BackToStartChanged(it)) }
         observe(preferences.novelsTab().changes()) { onEvent(MainEvent.NovelsTabChanged(it)) }
         observe(preferences.navLabels().changes()) { onEvent(MainEvent.NavLabelsChanged(it)) }

@@ -314,4 +314,15 @@
     <string name="entry_cover_frame_zoom_out">Zoom out</string>
     <string name="entry_cover_frame_whole">Use as is</string>
     <string name="entry_cover_frame_crop">Crop</string>
+    <string name="entry_removed_title">Chapters removed</string>
+    <string name="entry_removed_remember">Remember this choice</string>
+    <string name="entry_removed_keep">Keep</string>
+    <plurals name="entry_removed_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <plurals name="entry_removed_downloads">
+        <item quantity="one">%1$d downloaded chapter is no longer in the source: %2$s. Delete the download?</item>
+        <item quantity="other">%1$d downloaded chapters are no longer in the source: %2$s. Delete the downloads?</item>
+    </plurals>
 </resources>

@@ -202,6 +202,7 @@ internal class SettingsPreferenceBindings(
             SettingsEvent.DownloadUsageRequested,
             SettingsEvent.ExtensionReposRequested,
             SettingsEvent.FindDuplicatesRequested,
+            SettingsEvent.LibraryDisplayRequested,
             SettingsEvent.SourceMigrationRequested,
             -> Unit
         }

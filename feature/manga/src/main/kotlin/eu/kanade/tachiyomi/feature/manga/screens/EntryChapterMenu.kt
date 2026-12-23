@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
@@ -9,20 +12,27 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
+
+// A long chapter title wraps instead of widening the menu.
+private val HeaderMaxWidth = 280.dp
 
 // The colors J2K's bookmark menu offers, by the names the library filter also reads.
 private val BookmarkColorNames =
@@ -40,6 +50,7 @@ private val BookmarkColorNames =
 @Composable
 internal fun ChapterMenu(
     chapter: EntryChapterRow,
+    isTitleHidden: Boolean,
     onEvent: (EntryChapterEvent) -> Unit,
 ) {
     var isOpen by remember { mutableStateOf(false) }
@@ -69,6 +80,7 @@ internal fun ChapterMenu(
                 EntryMenuTitle(title = R.string.entry_bookmark_color, onBack = { isPickingColor = false })
                 BookmarkColorItems(onPick = { color -> send(EntryChapterEvent.BookmarkColorSet(path, color)) })
             } else {
+                ChapterMenuHeader(chapter = chapter, isTitleHidden = isTitleHidden)
                 MenuItem(
                     label = if (chapter.isRead) R.string.entry_mark_unread else R.string.entry_mark_read,
                     icon = if (chapter.isRead) R.drawable.ic_eye_off_24dp else R.drawable.ic_done_all_24dp,
@@ -125,6 +137,38 @@ internal fun ChapterMenu(
                 )
             }
         }
+    }
+}
+
+// J2K's chapter sheet names the chapter and, under it, when it came out and who translated it.
+@Composable
+private fun ChapterMenuHeader(
+    chapter: EntryChapterRow,
+    isTitleHidden: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+    val details = listOfNotNull(uploadedLabel(chapter), chapter.scanlator?.ifBlank { null })
+
+    Column(modifier = modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .widthIn(max = HeaderMaxWidth)
+                    .padding(horizontal = spacing.medium, vertical = spacing.small),
+        ) {
+            Text(text = chapterTitle(chapter, isTitleHidden), style = MaterialTheme.typography.titleSmall)
+
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details.joinToString(" • "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        HorizontalDivider()
     }
 }
 

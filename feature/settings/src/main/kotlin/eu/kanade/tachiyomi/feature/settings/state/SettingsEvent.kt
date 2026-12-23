@@ -222,6 +222,9 @@ sealed interface SettingsEvent {
     /** Opens the library duplicates page; the screen handles it, the state does not change. */
     data object FindDuplicatesRequested : SettingsEvent
 
+    /** Opens the library's display options over the settings; the screen handles it, the state does not change. */
+    data object LibraryDisplayRequested : SettingsEvent
+
     /** Opens J2K's migration sources page; the screen handles it, the state does not change. */
     data object SourceMigrationRequested : SettingsEvent
 

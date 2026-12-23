@@ -387,6 +387,7 @@ private fun SelectionModeBar(
                 {
                     ChapterMenu(
                         chapter = row,
+                        isTitleHidden = state.listSettings.shown.isTitleHidden,
                         onEvent = { event ->
                             actions.onChapterEvent(event)
                             actions.onSelectionEvent(EntrySelectionEvent.Cleared)
@@ -470,6 +471,10 @@ private fun EntryDialogs(
     state.edit?.let { edit -> EntryEditor(edit = edit, onEditEvent = actions.onEditEvent) }
 
     state.servicePick?.let { pick -> EntryServiceDialog(pick = pick, onWorkEvent = actions.onWorkEvent) }
+
+    state.removedDownloads?.let { removed ->
+        EntryRemovedDownloadsDialog(removed = removed, onWorkEvent = actions.onWorkEvent)
+    }
 
     state.categoryPick?.let { pick ->
         EntryCategoryDialog(

@@ -3,7 +3,10 @@ package eu.kanade.tachiyomi.ui.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,6 +19,7 @@ import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.screens.SourceCategorySettingsDialogs
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.duplicates.DuplicatesScreen
+import eu.kanade.tachiyomi.feature.library.screens.LibraryDisplayOptions
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
@@ -39,6 +43,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         val categoriesViewModel = viewModel { (graph as BrowseGraph).sourceCategorySettingsViewModel }
         val searchCategory by categoriesViewModel.activeCategory.collectAsStateWithLifecycle()
 
+        var isDisplayShown by rememberSaveable { mutableStateOf(false) }
+
         SettingsScreen(
             section = route.section,
             viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
@@ -51,18 +57,14 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             onDownloadLocation = { backStack.add(DownloadStorageRoute) },
             onExtensionRepos = { backStack.add(ReposRoute()) },
             onFindDuplicates = { backStack.add(DuplicatesRoute) },
+            onLibraryDisplay = { isDisplayShown = true },
             onMigration = { backStack.add(MigrationSourcesRoute) },
             backup = backup,
             onBackupAction = backupViewModel::onAction,
             backupFileName = backupViewModel::fileName,
             databaseFileName = backupViewModel::databaseFileName,
             tracking = { modifier ->
-                TrackersScreen(
-                    viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
-                    onBack = onBack,
-                    onDetailsClick = { backStack.add(TrackerDetailsRoute) },
-                    modifier = modifier,
-                )
+                TrackersPage(graph = graph, backStack = backStack, onBack = onBack, modifier = modifier)
             },
             about = { modifier ->
                 AppAboutPage(
@@ -86,12 +88,44 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
                 ),
         )
         SourceCategorySettingsDialogs(viewModel = categoriesViewModel)
+
+        if (isDisplayShown) {
+            SettingsLibraryDisplay(graph = graph, backStack = backStack, onDismiss = { isDisplayShown = false })
+        }
     }
 
     clearDatabaseEntry(graph = graph, onBack = onBack)
     debugEntries(graph = graph, backStack = backStack, onBack = onBack)
 
     settingsToolEntries(graph = graph, backStack = backStack, onBack = onBack)
+}
+
+@Composable
+private fun TrackersPage(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TrackersScreen(
+        viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
+        onBack = onBack,
+        onDetailsClick = { backStack.add(TrackerDetailsRoute) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SettingsLibraryDisplay(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onDismiss: () -> Unit,
+) {
+    LibraryDisplayOptions(
+        viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
+        onEditCategories = { backStack.add(CategoriesRoute()) },
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

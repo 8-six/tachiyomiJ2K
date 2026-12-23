@@ -16,7 +16,7 @@ sealed interface EntryWorkEvent {
     data object RemovalUndone : EntryWorkEvent
 
     /** J2K's pull to refresh: details and chapters from the source. */
-    data object Refreshed : EntryWorkEvent
+    data object Refreshed : EntryRefreshEvent
 
     /** The read button of a fully read work starts it over: every chapter becomes unread. */
     data class RereadStarted(
@@ -29,9 +29,15 @@ sealed interface EntryWorkEvent {
     data object OpenedInBrowser : EntryWorkEvent
 
     /** A failed refresh opened the work's page in the WebView; the work refreshes once when the screen shows again. */
-    data object RefreshWebViewOpened : EntryWorkEvent
+    data object RefreshWebViewOpened : EntryRefreshEvent
 
     data object LinkHandled : EntryWorkEvent
+
+    /** J2K's answer about downloads of chapters the source removed, kept for later with [isRemembered]. */
+    data class RemovedDownloadsAnswered(
+        val isDeleted: Boolean,
+        val isRemembered: Boolean,
+    ) : EntryRefreshEvent
 
     data object MessageShown : EntryWorkEvent
 

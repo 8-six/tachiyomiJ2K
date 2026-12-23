@@ -27,7 +27,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
  * that key comes back here as [highlightKey]. The app hands in the tracking page from :feature:tracking and
  * [about] from :feature:more; [onEditCategories] opens the app's Edit categories, [onExtensionRepos] its extension
- * stores, [onFindDuplicates] the library duplicates page, [onMigration] its migration sources page and
+ * stores, [onFindDuplicates] the library duplicates page, [onLibraryDisplay] its display options, [onMigration] its
+ * migration sources page and
  * [onDownloadLocation] its download storage page, which picks the folder and lists the storage usage.
  * The backup page shows [backup], the manual backup and
  * database export that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with
@@ -48,6 +49,7 @@ fun SettingsScreen(
     onDownloadLocation: () -> Unit = {},
     onExtensionRepos: () -> Unit = {},
     onFindDuplicates: () -> Unit = {},
+    onLibraryDisplay: () -> Unit = {},
     onMigration: () -> Unit = {},
     backup: SettingsBackupUiState = SettingsBackupUiState(),
     onBackupAction: (SettingsBackupAction) -> Unit = {},
@@ -70,6 +72,7 @@ fun SettingsScreen(
             onDownloadLocation = onDownloadLocation,
             onExtensionRepos = onExtensionRepos,
             onFindDuplicates = onFindDuplicates,
+            onLibraryDisplay = onLibraryDisplay,
             onMigration = onMigration,
         )
 
@@ -193,6 +196,7 @@ private fun rememberSettingsEvents(
     onDownloadLocation: () -> Unit,
     onExtensionRepos: () -> Unit,
     onFindDuplicates: () -> Unit,
+    onLibraryDisplay: () -> Unit,
     onMigration: () -> Unit,
 ): (SettingsEvent) -> Unit {
     val context = LocalContext.current
@@ -204,6 +208,7 @@ private fun rememberSettingsEvents(
             SettingsEvent.StorageUsageRequested to onDownloadLocation,
             SettingsEvent.ExtensionReposRequested to onExtensionRepos,
             SettingsEvent.FindDuplicatesRequested to onFindDuplicates,
+            SettingsEvent.LibraryDisplayRequested to onLibraryDisplay,
             SettingsEvent.SourceMigrationRequested to onMigration,
         ),
     )

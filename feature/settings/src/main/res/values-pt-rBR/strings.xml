@@ -459,6 +459,8 @@
     <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="ext_revoke_trust_confirm">As extensões desconhecidas em que você confiou vão pedir sua confiança de novo. As extensões já carregadas continuam funcionando até o app reiniciar.</string>
     <string name="revoke">Revogar</string>
+    <string name="display_options">Opções de exibição</string>
+    <string name="display_options_summary">Layout, selos e categorias da biblioteca</string>
     <string name="find_duplicates">Encontrar duplicatas</string>
     <string name="find_duplicates_summary">Séries adicionadas à biblioteca mais de uma vez</string>
     <string name="clear_webview_data">Limpar dados do WebView</string>

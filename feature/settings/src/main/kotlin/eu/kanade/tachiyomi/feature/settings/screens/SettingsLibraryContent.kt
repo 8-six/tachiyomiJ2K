@@ -87,6 +87,11 @@ private fun OrganizationSection(
         marks = marks,
     )
     SettingsActionRow(
+        item = SettingsItems.displayOptions,
+        onClick = { onEvent(SettingsEvent.LibraryDisplayRequested) },
+        marks = marks,
+    )
+    SettingsActionRow(
         item = SettingsItems.findDuplicates,
         onClick = { onEvent(SettingsEvent.FindDuplicatesRequested) },
         marks = marks,

@@ -5,11 +5,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -29,7 +30,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.importedFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontEvent
@@ -87,7 +87,8 @@ internal fun NovelImportedFontsRow(
         ) {
             OutlinedButton(
                 onClick = { picker.launch(arrayOf(ANY_FILE)) },
-                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(NOVEL_READER_IMPORT_FONT_TAG),
+                contentPadding = CompactButtonPadding,
+                modifier = Modifier.compactButton().testTag(NOVEL_READER_IMPORT_FONT_TAG),
             ) {
                 Text(text = stringResource(R.string.novel_reader_import_font))
             }
@@ -95,7 +96,8 @@ internal fun NovelImportedFontsRow(
             if (selected != null) {
                 TextButton(
                     onClick = { removing = selected.name },
-                    modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(NOVEL_READER_REMOVE_FONT_TAG),
+                    contentPadding = CompactButtonPadding,
+                    modifier = Modifier.compactButton().testTag(NOVEL_READER_REMOVE_FONT_TAG),
                 ) {
                     Text(text = stringResource(R.string.novel_reader_remove_font))
                 }
@@ -130,7 +132,7 @@ private fun ImportedFontChip(
         selected = isSelected,
         onClick = onClick,
         label = { Text(text = font.displayName, fontFamily = family ?: FontFamily.Default, maxLines = 1) },
-        modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
+        modifier = Modifier.height(FilterChipDefaults.Height),
     )
 }
 

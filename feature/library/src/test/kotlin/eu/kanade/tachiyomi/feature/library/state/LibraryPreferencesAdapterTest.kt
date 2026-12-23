@@ -12,12 +12,17 @@ import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadBadgeMode
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongMethod") // Preference matrices keep related keys and asserted values together.
 class LibraryPreferencesAdapterTest {
     @Test
@@ -53,6 +58,23 @@ class LibraryPreferencesAdapterTest {
         assertFalse(after.isLongPressTipPending)
         assertEquals(2, after.hopperGravity)
     }
+
+    @Test
+    fun `listening reloads once, then once for each change`() =
+        runTest {
+            val store = FakePreferenceStore()
+            var reloads = 0
+
+            backgroundScope.launch { adapter(store).changes().collect { reloads++ } }
+            runCurrent()
+            val atStart = reloads
+
+            adapter(store).setFilterTutorialShown(true)
+            runCurrent()
+
+            assertEquals(1, atStart)
+            assertEquals(2, reloads)
+        }
 
     @Test
     fun `reads existing j2k keys including per kind category grouping and selection`() {

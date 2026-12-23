@@ -479,6 +479,7 @@ private fun noTrackersViewModel(): TrackersViewModel {
 
             override fun installedClassNames(): Set<String> = emptySet()
         }
+
     val catalog = TrackerCatalog(services = emptyList(), sources = noSources)
 
     return TrackersViewModel(

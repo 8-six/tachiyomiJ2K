@@ -8,9 +8,9 @@ All notable changes to Tachi are recorded here. The format follows
 ### Fixed
 
 - Library filters, as in J2K: Tracked shows only with a logged-in tracker and the series types only
-  in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and keep
-  that choice, turning it off forgets the tracker, the filters in use come first, and the open drawer
-  shows them all without scrolling sideways.
+  in a library with more than manga. Trackers are offered while Tracked or Not tracked is on and
+  keep that choice, turning it off forgets the tracker, the filters in use come first, and the open
+  drawer shows them all without scrolling sideways.
 - Library: with "Show all categories" off, the list could stay on one category with no selector to
   leave it. The selector now lists every category and remembers the pick, and "Search all
   categories" widens a search, with J2K's button in the search field.

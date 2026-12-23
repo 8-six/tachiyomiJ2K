@@ -20,6 +20,15 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             android.buildFeatures.compose = true
             android.testOptions.unitTests.isIncludeAndroidResources = true
 
+            // Modules on SDK 36 have their own robolectric.properties and take their screenshots another way.
+            if (!file("src/test/resources/robolectric.properties").exists()) {
+                val shared = isolated.rootProject.projectDirectory.dir("config/robolectric")
+                val test = android.sourceSets.getByName("test")
+
+                test.java.directories.add(shared.dir("java").asFile.path)
+                test.resources.directories.add(shared.dir("resources").asFile.path)
+            }
+
             val reports = layout.buildDirectory.dir("compose/reports")
             val metrics = layout.buildDirectory.dir("compose/metrics")
             val reportsEnabled = providers.gradleProperty("tachi.composeReports").orNull == "true"

@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.backup.AppBackupRunner
 import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
+import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
@@ -132,6 +133,8 @@ interface AppGraph {
     val enhancedAutoTracker: EnhancedAutoTracker
 
     val crashLogDumper: CrashLogDumper
+
+    val coverChoicePrefetch: CoverChoicePrefetch
 
     val preferences: Preferences
 

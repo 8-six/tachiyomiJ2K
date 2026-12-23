@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.di
 
 import android.app.Application
 import androidx.work.WorkManager
+import coil3.imageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -22,6 +25,8 @@ import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsRepository
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
+import eu.kanade.tachiyomi.data.entry.CachedEntryMetadata
+import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
 import eu.kanade.tachiyomi.data.entry.TrackerEntryMetadata
 import eu.kanade.tachiyomi.data.track.AppTrackRefresher
 import eu.kanade.tachiyomi.data.track.AppTrackers
@@ -52,6 +57,8 @@ import kotlinx.coroutines.CoroutineScope
 import okhttp3.Dns
 
 private const val SUGGESTIONS_CACHE = "manga_suggestions"
+private const val THUMBNAIL_WIDTH_PX = 300
+private const val THUMBNAIL_HEIGHT_PX = 450
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -150,11 +157,36 @@ object TrackingBindings {
     }
 
     @Provides
+    @SingleIn(AppScope::class)
     fun provideEntryMetadata(
         metadata: TrackMetadataSync,
         tracking: LibraryTrackSync,
         @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): EntryMetadata = TrackerEntryMetadata(metadata = metadata, tracking = tracking, ioDispatcher = dispatcher)
+    ): EntryMetadata =
+        CachedEntryMetadata(
+            delegate = TrackerEntryMetadata(metadata = metadata, tracking = tracking, ioDispatcher = dispatcher),
+            clock = System::currentTimeMillis,
+        )
+
+    @Provides
+    fun provideCoverChoicePrefetch(
+        application: Application,
+        metadata: EntryMetadata,
+        preferences: Preferences,
+        network: DownloadNetworkStatus,
+    ): CoverChoicePrefetch =
+        CoverChoicePrefetch(metadata = metadata, preferences = preferences, network = network) { url ->
+            // Into the disk cache only, at the size the editor shows them.
+            val request =
+                ImageRequest
+                    .Builder(application)
+                    .data(url)
+                    .size(width = THUMBNAIL_WIDTH_PX, height = THUMBNAIL_HEIGHT_PX)
+                    .memoryCachePolicy(CachePolicy.DISABLED)
+                    .build()
+
+            application.imageLoader.execute(request)
+        }
 
     @Provides
     fun provideTrackLinkListener(

@@ -2,12 +2,16 @@ package eu.kanade.tachiyomi.feature.recents.screens
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -19,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -34,6 +39,7 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEntry
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
+import eu.kanade.tachiyomi.feature.recents.state.RecentsGroup
 import eu.kanade.tachiyomi.feature.recents.state.RecentsSection
 import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
@@ -53,6 +59,7 @@ fun RecentsContent(
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    onViewAll: (RecentsGroup) -> Unit = {},
 ) {
     var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
     val historyEvents = remember(onEvent) { { event: HistoryEvent -> onEvent(RecentsEvent.HistoryChanged(event)) } }
@@ -65,7 +72,7 @@ fun RecentsContent(
             onResetClick = { target -> resetTarget = target },
         )
 
-    RecentsBody(state = state, actions = actions, modifier = modifier.fillMaxSize())
+    RecentsBody(state = state, actions = actions, onViewAll = onViewAll, modifier = modifier.fillMaxSize())
 
     resetTarget?.let { target ->
         HistoryResetDialog(
@@ -123,6 +130,7 @@ private fun rememberRecentsListActions(
 private fun RecentsBody(
     state: RecentsUiState,
     actions: RecentsListActions,
+    onViewAll: (RecentsGroup) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Loading, the list and the empty screen fade into each other.
@@ -152,7 +160,9 @@ private fun RecentsBody(
 
         else -> {
             // Each grouping starts at its own top.
-            key(state.isGrouped) { RecentsList(state = state, actions = actions, modifier = faded) }
+            key(state.isGrouped) {
+                RecentsList(state = state, actions = actions, onViewAll = onViewAll, modifier = faded)
+            }
         }
     }
 }
@@ -161,6 +171,7 @@ private fun RecentsBody(
 private fun RecentsList(
     state: RecentsUiState,
     actions: RecentsListActions,
+    onViewAll: (RecentsGroup) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -195,6 +206,7 @@ private fun RecentsList(
     ) {
         state.sections.forEach { section ->
             recentsSection(section = section, styles = styles, downloads = state.downloads, actions = actions)
+            viewAllFooter(group = section.group, onViewAll = onViewAll)
         }
     }
 }
@@ -219,6 +231,32 @@ private fun LazyListScope.recentsSection(
             actions = actions,
             modifier = Modifier.animateItem(),
         )
+    }
+}
+
+// J2K ends the grouped New chapters and Continue reading sections with a way to the whole list.
+private fun LazyListScope.viewAllFooter(
+    group: RecentsGroup?,
+    onViewAll: (RecentsGroup) -> Unit,
+) {
+    val label =
+        when (group) {
+            RecentsGroup.NEW_CHAPTERS -> R.string.recents_view_all_updates
+            RecentsGroup.CONTINUE_READING -> R.string.recents_view_history
+            RecentsGroup.NEW_ADDITIONS, null -> return
+        }
+
+    item(key = "footer|$group", contentType = "footer") {
+        TextButton(
+            onClick = { onViewAll(group) },
+            modifier =
+                Modifier
+                    .animateItem()
+                    .fillMaxWidth()
+                    .heightIn(min = TachiTokens.TouchTarget),
+        ) {
+            Text(stringResource(label))
+        }
     }
 }
 

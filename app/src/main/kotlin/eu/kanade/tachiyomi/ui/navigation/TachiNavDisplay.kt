@@ -108,10 +108,7 @@ fun TachiNavDisplay(
         onEvent = onEvent,
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
-        onTabLongPress = { tab ->
-            handleDestinationSelect(tab)
-            backStack.add(if (tab == MainDestination.BROWSE) ExtensionsRoute() else DownloadsRoute)
-        },
+        onTabLongPress = { tab -> openTabSheet(backStack = backStack, tab = tab, select = handleDestinationSelect) },
     ) {
         NavDisplay(
             backStack = backStack,
@@ -140,6 +137,16 @@ fun TachiNavDisplay(
                 },
         )
     }
+}
+
+// J2K's long press on Recents shows the download queue and on Browse the extensions, over their tab.
+private fun openTabSheet(
+    backStack: NavBackStack<NavKey>,
+    tab: MainDestination,
+    select: (MainDestination) -> Unit,
+) {
+    select(tab)
+    backStack.add(if (tab == MainDestination.BROWSE) ExtensionsRoute() else DownloadsRoute)
 }
 
 @Composable
@@ -240,7 +247,8 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     recentsEntries(
         graph = graph,
         backStack = backStack,
-        onDestinationSelect = onRecentsViewSelect,
+        onViewPick = onRecentsViewSelect,
+        onViewJump = onDestinationSelect,
     )
     detailEntries(graph = graph, backStack = backStack)
 }

@@ -58,6 +58,8 @@ fun RecentsScreen(
     onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    // J2K's footers show another view without making it the one the tab opens.
+    onTabJump: (RecentsViewTab) -> Unit = onTabSelect,
 ) {
     val (state, onEvent) = recentsMode(graph = graph, tab = tab)
     val header = rememberRecentsHeaderState()
@@ -89,6 +91,7 @@ fun RecentsScreen(
                 snackbar = snackbar,
                 onWorkClick = onWorkClick,
                 onChapterClick = onChapterClick,
+                onTabJump = onTabJump,
             )
         }
     }

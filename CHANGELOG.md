@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Recents: the grouped New chapters and Continue reading sections end with "View all updates" and
+  "View history", as in J2K.
 - Navigation: a long press on Recents opens the download queue and on Browse the extensions, as
   in J2K.
 - Recents: the tab opens the view picked last, as in J2K, not always Grouped.

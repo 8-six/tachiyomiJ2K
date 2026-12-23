@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
@@ -170,6 +171,17 @@ class RecentsContentTest {
     }
 
     @Test
+    fun `the grouped sections end with the way to their whole list`() {
+        val opened = mutableListOf<RecentsGroup>()
+
+        show(state = grouped, onViewAll = { group -> opened += group })
+        composeRule.onNodeWithText("View all updates").performScrollTo().performClick()
+        composeRule.onNodeWithText("View history").performScrollTo().performClick()
+
+        assertEquals(listOf(RecentsGroup.NEW_CHAPTERS, RecentsGroup.CONTINUE_READING), opened)
+    }
+
+    @Test
     fun `pulling down updates the library`() {
         val events = mutableListOf<RecentsEvent>()
 
@@ -284,6 +296,7 @@ class RecentsContentTest {
         onEvent: (RecentsEvent) -> Unit = {},
         onWorkClick: (WorkKey) -> Unit = {},
         onChapterClick: (RecentsWork, String) -> Unit = { _, _ -> },
+        onViewAll: (RecentsGroup) -> Unit = {},
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -310,6 +323,7 @@ class RecentsContentTest {
                             onWorkClick = onWorkClick,
                             onChapterClick = onChapterClick,
                             snackbar = snackbar,
+                            onViewAll = onViewAll,
                         )
                     }
                 }

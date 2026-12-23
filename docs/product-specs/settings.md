@@ -22,10 +22,10 @@ As seções são as do owner, agrupadas pelo que o usuário procura junto, e nã
 
 - **Shell:** tela principal com as seções em quatro cartões (Aparência, Biblioteca, Leitura; Fontes
   e downloads, Rastreamento; Backup e armazenamento, Segurança; Avançado, Sobre) e ícones opcionais
-  (`ui_settings_icons`), busca indexando título/resumo de todas as linhas, indicação de preferência
-  alterada (`*`) e botão de restaurar padrão como no J2K. Um resultado da busca abre a seção, a aba
-  ou a parte recolhida que tem a linha, rola até ela e a destaca. Preferências são lidas/gravadas
-  via `:core:preferences`, nunca direto no composable.
+  (`ui_settings_icons`), busca indexando título, resumo e valor atual de todas as linhas, com as de
+  Rastreamento (D-322), indicação de preferência alterada (`*`) e botão de restaurar padrão como no
+  J2K. Um resultado da busca abre a seção, a aba ou a parte recolhida que tem a linha, rola até ela
+  e a destaca. Preferências são lidas/gravadas via `:core:preferences`, nunca direto no composable.
 - **Linhas:** 48 dp com título e 56 dp com resumo de uma linha, como as do J2K; área de toque de
   pelo menos 48 dp.
 - **Aparência:** nesta ordem:
@@ -87,8 +87,8 @@ As seções são as do owner, agrupadas pelo que o usuário procura junto, e nã
   de restauração, progresso, relatório de itens ignorados/erros), backup automático (frequência,
   número de slots, pasta SAF), aviso de dados sensíveis, lembrete de cópia externa; usa backend A4.
   O grupo Armazenamento tem a pasta de downloads (`download_directory` via SAF), o uso por fonte, a
-  limpeza de capítulos baixados (`clean_downloaded_chapters`) e a dos caches de capítulos e de
-  capas.
+  atualização do cache de downloads (`force_download_cache_refresh`, D-323), a limpeza de capítulos
+  baixados (`clean_downloaded_chapters`) e a dos caches de capítulos e de capas.
 - **Segurança:** `use_biometrics` + `lock_after` (BiometricPrompt com `BIOMETRIC_WEAK` ou
   `DEVICE_CREDENTIAL`), `secure_screen_v2` (`Values.SecureScreenMode`: ALWAYS/INCOGNITO/NEVER) e o
   grupo Notificações: `pref_manage_notifications` (abre as configurações do sistema) e

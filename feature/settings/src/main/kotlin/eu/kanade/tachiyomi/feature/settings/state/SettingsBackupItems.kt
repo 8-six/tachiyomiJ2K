@@ -67,6 +67,15 @@ object SettingsBackupItems {
             categoryRes = R.string.storage,
         )
 
+    /** J2K's row has no key of its own; this one is only for search and the highlight. */
+    val refreshDownloads =
+        item(
+            key = "force_download_cache_refresh",
+            titleRes = R.string.force_download_cache_refresh,
+            summaryRes = R.string.force_download_cache_refresh_summary,
+            categoryRes = R.string.storage,
+        )
+
     val cleanDownloadedChapters =
         item(
             key = "clean_downloaded_chapters",
@@ -92,7 +101,14 @@ object SettingsBackupItems {
         )
 
     private val storage: List<SettingsItem> =
-        listOf(downloadLocation, storageUsage, cleanDownloadedChapters, clearChapterCache, clearCoverCache)
+        listOf(
+            downloadLocation,
+            storageUsage,
+            refreshDownloads,
+            cleanDownloadedChapters,
+            clearChapterCache,
+            clearCoverCache,
+        )
 
     val all: List<SettingsItem> = listOf(create, restore, exportDatabase, interval, location, slots) + storage
 

@@ -31,6 +31,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import eu.kanade.tachiyomi.feature.more.R as MoreR
 import eu.kanade.tachiyomi.feature.settings.R as SettingsR
+import eu.kanade.tachiyomi.feature.tracking.R as TrackingR
 
 /** The About page as the app composes it: the rows of :feature:more around the update settings of :feature:settings. */
 @RunWith(RobolectricTestRunner::class)
@@ -84,6 +85,28 @@ class AppAboutPageTest {
 
         composeRule.onNodeWithText(string(MoreR.string.about_check_updates)).assertExists()
         composeRule.onNodeWithText(title).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun `the settings search lists the tracker details rows`() {
+        val title = string(TrackingR.string.auto_sync_tracker_details_on_refresh)
+        val graph = graphWithSettings()
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(graph = graph, state = state, onEvent = { event -> state = state.reduce(event) })
+            }
+        }
+
+        composeRule.openSettingsFromBrowse()
+        composeRule.onNodeWithText(string(SettingsR.string.search_settings)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput(title)
+
+        composeRule.onNode(hasText(title) and !hasSetTextAction()).assertIsDisplayed()
+        composeRule.onNodeWithText("Tracking > Tracker details > Syncing").assertIsDisplayed()
     }
 
     private fun capture(

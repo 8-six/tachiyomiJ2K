@@ -8,10 +8,13 @@ import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 
 /**
  * Writes a chapter list over a stored work. It does not open a transaction, so a caller can write several works in
- * one (as a merged work and its members are).
+ * one (as a merged work and its members are). While [isDuplicateReadMarked] says so, a new chapter whose number is
+ * already read, such as another scanlator's, arrives read, as with J2K's "Mark duplicate read chapter as read" after
+ * fetching.
  */
 internal class ChapterListWriter(
     private val queries: LibraryQueries,
+    private val isDuplicateReadMarked: () -> Boolean = { false },
 ) {
     fun write(
         work: Work,
@@ -34,12 +37,21 @@ internal class ChapterListWriter(
         }
 
         val toAdd = chapters.withIndex().filter { (_, chapter) -> chapter.path !in stored }
-        val readded = insertChapters(workId = work.id, toAdd = toAdd, removed = removed, fetchedAt = fetchedAt)
+        val readNumbers = if (isDuplicateReadMarked()) stored.values.readNumbers() else emptySet()
+        val readded =
+            insertChapters(
+                workId = work.id,
+                toAdd = toAdd,
+                removed = removed,
+                readNumbers = readNumbers,
+                fetchedAt = fetchedAt,
+            )
+        val news = toAdd.map { it.value }.filterNot { it.path in readded || it.chapterNumber in readNumbers }
 
         writeLastUpdate(work = work, chapters = chapters, fallback = fetchedAt.takeIf { toAdd.isNotEmpty() })
 
         return ChapterSyncResult(
-            added = toAdd.map { it.value.path }.filterNot { it in readded },
+            added = news.map { it.path },
             updated = updated,
             removed = removed.map { it.path },
         )
@@ -76,6 +88,7 @@ internal class ChapterListWriter(
         workId: Long,
         toAdd: List<IndexedValue<SourceChapter>>,
         removed: List<Chapter>,
+        readNumbers: Set<Double>,
         fetchedAt: Long,
     ): Set<String> {
         val removedByNumber = removed.filter { it.chapter_number != null }.groupBy { it.chapter_number }
@@ -102,7 +115,7 @@ internal class ChapterListWriter(
                 title = chapter.title,
                 source_order = indexed.index.toLong(),
                 position = 0,
-                read = replaced.any { it.read },
+                read = replaced.any { it.read } || chapter.chapterNumber in readNumbers,
                 bookmarked = false,
                 scanlator = chapter.scanlator,
                 bookmark_color = 0,
@@ -133,3 +146,7 @@ internal class ChapterListWriter(
         }
     }
 }
+
+// Only recognized numbers: an unknown one is null or negative, and says nothing about the chapter.
+private fun Collection<Chapter>.readNumbers(): Set<Double> =
+    mapNotNullTo(HashSet()) { row -> row.chapter_number?.takeIf { number -> row.read && number >= 0 } }

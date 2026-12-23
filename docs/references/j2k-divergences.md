@@ -3,7 +3,7 @@ id: j2k-divergences
 type: reference
 status: active
 scope: repo
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Divergences from J2K
@@ -98,8 +98,12 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-274 | feature:settings     | App update settings are on the About page                                                    | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
+| D-320 | core:ui              | The novel color dialog shows the page and warns about low contrast                           | feature     |
+| D-321 | feature:settings     | Imported novel fonts are listed and deleted in Settings too                                  | feature     |
 | D-300 | feature:browse       | A limited global search says so, and a search intent can name a source                       | feature     |
 | D-301 | source-local         | An edit of a local title is kept in the database and copied to its files                     | feature     |
+| D-322 | feature:settings     | Settings search leaves out the webhook address and the download size                         | security    |
+| D-323 | core:download        | Refreshing the download cache reports a result and keeps an unreachable index                | correctness |
 | D-290 | feature:tracking     | Trackers are read again when their sheet opens                                               | feature     |
 | D-291 | feature:tracking     | The editor of all trackers opens from the tracking sheet                                     | feature     |
 | D-292 | app                  | A stopped restore keeps nothing                                                              | safety      |
@@ -2919,8 +2923,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: work shortcuts use the database id, show covers and source icons, refresh after updates,
   and can open the next chapter.
-- **Tachi**: keyed by source and path, app icons, refreshed when the app opens; the next-chapter
-  option is not wired.
+- **Tachi**: keyed by source and path, refreshed when the app opens. A series shortcut opens the
+  next unread chapter, as in J2K.
 - **Risk**: shortcuts can be stale until the app opens.
 
 ### D-222 Overflow and build time
@@ -3331,6 +3335,29 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: up to four ViewModels follow the database while Recents is open. The heaviest, Upcoming,
   reads only while it shows.
 
+### D-320 The novel color dialog shows the page and warns about low contrast
+
+- **J2K**: `NovelColorDialog` has swatches and a hex field; it says nothing about a pair that cannot
+  be read, and offers 15 swatches for each color.
+- **Tachi**: the same dialog also draws a sample of the page and warns when the contrast is under
+  4.5:1 (WCAG AA). The color can still be picked. It offers the reader sheet's 8 backgrounds and 6
+  text colors; any other one is a hex code.
+- **Why**: a wrong pair leaves a blank looking page, and the setting is far from the text it
+  changes.
+- **Evidence**: `NovelColorDialogTest`, `NovelPaperTest`, `SettingsNovelReaderContentTest`. Not run
+  on a device.
+- **Risk**: none; keys and stored values are J2K's.
+
+### D-321 Imported novel fonts are listed and deleted in Settings too
+
+- **J2K**: Settings imports a font; only a long press on its chip in the reader sheet deletes it.
+- **Tachi**: Settings also has an "Imported fonts" row that lists them and deletes one after asking.
+  The reader sheet has a "Remove font" button for the chosen one instead of the long press.
+- **Why**: a long press is hard to find.
+- **Evidence**: `SettingsNovelReaderViewModelTest`, `SettingsNovelReaderContentTest`,
+  `NovelFontStoreTest`. Not run on a device.
+- **Risk**: none.
+
 ### D-300 A limited global search says so, and a search intent can name a source
 
 - **J2K**: `GlobalSearchPresenter` applies the `filter` extra without showing it, and
@@ -3355,6 +3382,30 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `LocalWorkFilesTest`, `WorkCustomEditingTest`. Not run on a device.
 - **Risk**: a details file changed by hand after an edit in the app does not show until the edited
   field is reset.
+
+### D-322 Settings search leaves out the webhook address and the download size
+
+- **J2K**: `SettingsSearchHelper` indexes the summary of every row, the webhook address and the
+  storage usage included. A hit on a tracking row scrolls to it and flashes it.
+- **Tachi**: every value is indexed except the webhook address and, until the storage page sized it,
+  the size of the downloads. A hit on a tracking row opens its page without scrolling to the row.
+- **Why**: the address can hold a token, and sizing the downloads walks the whole folder. The
+  tracking pages take no row to highlight yet.
+- **Evidence**: `SettingsLiveValuesTest`, `TrackingSearchEntriesTest`, `AppAboutPageTest`. Not run
+  on a device.
+- **Risk**: on a small screen the row of a tracking hit can be below the fold.
+
+### D-323 Refreshing the download cache reports a result and keeps an unreachable index
+
+- **J2K**: `DownloadCache.forceRenewCache` runs in the background, and the row only shows "Finding
+  downloads". The row is in Advanced.
+- **Tachi**: the row is in Backup and storage, beside the other download rows. It also says how many
+  chapters it found. When the folder is gone or cannot be read, it says so and the known downloads
+  stay listed. An archive still being written is not counted.
+- **Why**: a revoked folder permission would otherwise look like a library without downloads.
+- **Evidence**: `DownloadManagerRefreshTest`, `AppDownloadIndexRefresherTest`,
+  `SettingsAdvancedViewModelTest`, `SettingsStorageSectionTest`. Not run on a device.
+- **Risk**: library badges follow at the next library change or opening.
 
 ### D-290 Trackers are read again when their sheet opens
 

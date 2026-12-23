@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import android.app.Application
-import android.graphics.Typeface
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.net.toUri
@@ -63,7 +62,8 @@ class NovelFontStore(
         val header = partial.inputStream().use { stream -> stream.readHeader() }
         val problem =
             NovelFontValidation.problem(fileName = name, header = header, size = size)
-                ?: NovelFontProblem.NOT_A_FONT.takeUnless { isLoadable(partial) }
+                // A file that starts like a font can still be broken; the system loader is the last word, as in J2K.
+                ?: NovelFontProblem.NOT_A_FONT.takeUnless { partial.isLoadableFont() }
 
         val target = File(directory, name)
 
@@ -98,15 +98,6 @@ class NovelFontStore(
         } catch (error: SecurityException) {
             Log.w(TAG, "No permission to read the chosen font", error)
             null
-        }
-
-    // A file that starts like a font can still be broken; the system loader is the last word, as in J2K.
-    private fun isLoadable(file: File): Boolean =
-        try {
-            Typeface.Builder(file).build() != null
-        } catch (error: IllegalArgumentException) {
-            Log.w(TAG, "The chosen font could not be loaded", error)
-            false
         }
 
     private fun displayName(uri: String): String {

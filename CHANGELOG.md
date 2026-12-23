@@ -7,6 +7,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Downloads: reading the download folder again counted a half written archive as a finished chapter.
+- Reading settings, Novel: the theme list was one place off, so "Light" stored the app theme and
+  "Custom" stored Black. It now has every reading theme, and the text size goes up to 36 sp as in
+  the reader.
+- Novel reader: a font file that is cut short no longer stops an import with a crash, and text falls
+  back to the default font when a stored font breaks.
+- Novel reader: the automatic text color is the one that reads best on the page, as in J2K, also on
+  a mid-tone background.
 - Migration: the automatic search found nothing for a work whose destination had been opened in
   Browse, credited another author, was listed under another title as the only result, or when the
   saved sources were no longer installed. It also asked every installed source at once; it now asks
@@ -56,6 +64,16 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
+  new chapter whose number you already read arrives read and is not announced or downloaded.
+- Backup and storage: "Refresh the download cache" finds the downloads again after files changed
+  outside the app, and says how many it found.
+- Settings search looks through what each row shows now, such as a folder, a category or a font, and
+  through the Tracking and Tracker details rows, with each tracker and whether it is logged in.
+- Novel reader: any background and text color as a hex code, from the reader sheet and from
+  Settings, with a sample of the page and a warning when the text would be hard to read.
+- Reading settings, Novel: import a font, see the imported ones and delete one, as the reader sheet
+  does.
 - Details: a tablet in landscape shows the header on the left, with the whole description, the read
   button and the suggestions, while the chapters scroll on the right, as J2K does.
 - Debug info: a page with the schema of the backup file, which can be copied.

@@ -44,6 +44,10 @@ class DownloadIndex {
             .count { entry -> !entry.name.endsWith(DownloadLayout.TMP_SUFFIX) }
     }
 
+    /**
+     * Reads the chapters of [works] from the disk again. Two works of one source can have the same title, and so the
+     * same folder; the last one of [works] gets it.
+     */
     fun refresh(
         works: List<DownloadWork>,
         storage: DownloadStorage,
@@ -79,7 +83,10 @@ class DownloadIndex {
                 val names =
                     storage
                         .list(layout.root.child(sourceDir.name).child(workDir.name))
-                        .mapTo(mutableSetOf()) { entry -> entry.name.substringBeforeLast(".cbz").lowercase() }
+                        // Not substringBeforeLast: a half written "x.cbz_tmp" would read as the finished "x".
+                        .mapTo(mutableSetOf()) { entry ->
+                            entry.name.removeSuffix(DownloadLayout.CBZ_SUFFIX).lowercase()
+                        }
 
                 found[work.key] = names
             }

@@ -3,7 +3,7 @@ id: 2026-12-19-j2k-parity-checklist
 type: plan
 status: active
 scope: repo
-updated: 2026-12-19
+updated: 2026-12-23
 ---
 
 # Checklist de paridade com o J2K
@@ -282,23 +282,23 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 ## Rastreamento, backup e configurações
 
 - [x] **Settings main Help toolbar action** (falta): URL_HELP action
-- [ ] **Search covers runtime preference labels/summaries** (parcial): static titles/summaries only,
+- [x] **Search covers runtime preference labels/summaries** (parcial): static titles/summaries only,
       no live values
-- [ ] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
+- [x] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
 - [x] **Labeled settings search field** (done: search pill)
 - [x] **Rows grouped into cards on all settings screens** (done: D-251)
-- [ ] **App shortcuts: series opens new chapters** (parcial): next-chapter shortcut not wired
-      (D-221)
-- [ ] **Mark duplicate read chapters (existing/new)** (parcial): new-chapter option absent
+- [x] **App shortcuts: series opens new chapters** (done: `DeepLinkRequestsTest`) (parcial):
+      next-chapter shortcut not wired (D-221)
+- [x] **Mark duplicate read chapters (existing/new)** (parcial): new-chapter option absent
       (tech-debt #24)
 - [x] **Webhook enable** (falta): no settings row
 - [x] **Webhook URL** (falta): no settings row
 - [x] **Bottom reader buttons info text** (falta): info preference
 - [x] **Reading: always show chapter transition** (falta): no screen row, not searchable
-- [ ] **Custom background color picker** (falta): no row
-- [ ] **Custom text color picker** (falta): no row
-- [ ] **Import font** (falta): no row
-- [ ] **Imported font list/delete** (falta): no UI
+- [x] **Custom background color picker** (falta): no row
+- [x] **Custom text color picker** (falta): no row
+- [x] **Import font** (falta): no row
+- [x] **Imported font list/delete** (falta): no UI
 - [ ] **Global search: source categories manager** (falta): SourceCategoriesDialog manager
 - [ ] **Global search: source category picker** (falta): no picker row
 - [x] **Suggestions: show manga suggestions** (falta): no row
@@ -314,7 +314,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Refresh after returning from browser** (done)
 - [x] **Manual tracker sync from tracking dialog** (done: refresh button of the sheet)
 - [x] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (done: D-291)
-- [ ] **Force download cache refresh** (falta): row absent
+- [x] **Force download cache refresh** (falta): row absent
 - [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse
       covers together)
 - [x] **Clear cached covers not in library** (done: same "Clear cover cache" row)

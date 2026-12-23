@@ -6,26 +6,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAppUpdateItems
-import eu.kanade.tachiyomi.feature.settings.state.SettingsAppUpdateState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
 const val SETTINGS_BETA_WARNING_DIALOG_TAG = "settings_beta_warning_dialog"
-
-private val DEFAULTS = SettingsAppUpdateState()
 
 /**
  * J2K's Auto-updates block, which the app puts on the About page beside its update check. The rows store the
@@ -64,17 +61,7 @@ fun SettingsAppUpdateContent(
         if (!state.isBelowAndroid12) {
             SettingsChoiceRow(
                 item = SettingsAppUpdateItems.autoUpdateApp,
-                choice =
-                    SettingsChoice(
-                        options =
-                            listOf(
-                                stringResource(R.string.over_any_network),
-                                stringResource(R.string.over_wifi_only),
-                                stringResource(R.string.dont_auto_update),
-                            ),
-                        selectedIndex = updates.autoUpdate.coerceIn(minimumValue = 0, maximumValue = 2),
-                        defaultIndex = DEFAULTS.autoUpdate,
-                    ),
+                choice = state.appUpdateChoice(LocalResources.current),
                 onSelect = { index -> onEvent(SettingsEvent.AppAutoUpdateChanged(index)) },
                 marks = marks,
             )

@@ -11,13 +11,17 @@ import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-/** Writes a source's chapter list and details over the stored work, as J2K's `syncChaptersWithSource` did. */
+/**
+ * Writes a source's chapter list and details over the stored work, as J2K's `syncChaptersWithSource` did.
+ * [isDuplicateReadMarked] is read on every sync, so a change of the setting acts at once.
+ */
 class SourceChapterSync(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
+    isDuplicateReadMarked: () -> Boolean = { false },
 ) : LibraryChapterSync {
     private val queries: LibraryQueries = database.libraryQueries
-    private val writer = ChapterListWriter(queries)
+    private val writer = ChapterListWriter(queries, isDuplicateReadMarked)
 
     override suspend fun syncChapters(
         key: WorkKey,

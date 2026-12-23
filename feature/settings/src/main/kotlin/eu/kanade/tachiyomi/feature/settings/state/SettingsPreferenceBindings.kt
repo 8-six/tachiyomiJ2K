@@ -193,6 +193,7 @@ internal class SettingsPreferenceBindings(
 
             is SettingsEvent.Search,
             is SettingsEvent.RestoreDefault,
+            is SettingsEvent.NovelFontFile,
             SettingsEvent.ManageNotifications,
             SettingsEvent.CategoriesRequested,
             SettingsEvent.EditCategories,

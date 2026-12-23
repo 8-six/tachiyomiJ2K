@@ -427,11 +427,50 @@ sealed interface SettingsEvent {
         val isEnabled: Boolean,
     ) : NovelReader
 
-    /** [value] is what the preference stores, or the position in [NOVEL_FONT_NAMES] for the font. */
+    /** [value] is what the preference stores. */
     data class NovelChoiceChanged(
         val choice: SettingsNovelChoice,
         val value: Int,
     ) : NovelReader
+
+    /** [value] is the opaque ARGB color, or 0 for the automatic text color. */
+    data class NovelColorChanged(
+        val color: SettingsNovelColor,
+        val value: Int,
+    ) : NovelReader
+
+    /** [name] is what `novel_font` stores: a name of [NOVEL_FONT_NAMES] or [SettingsNovelFont.preferenceValue]. */
+    data class NovelFontChanged(
+        val name: String,
+    ) : NovelReader
+
+    data class NovelFontsLoaded(
+        val fonts: List<SettingsNovelFont>,
+    ) : NovelReader
+
+    /** The import of a picked file ended; a good one becomes the reader's font, as in J2K. */
+    data class NovelFontImported(
+        val result: SettingsNovelFontImport,
+    ) : NovelReader
+
+    /** The font [name] is gone; text that used it goes back to the default font. */
+    data class NovelFontDeleted(
+        val name: String,
+    ) : NovelReader
+
+    /** Work on the imported font files, which [SettingsNovelFontActions] runs. */
+    sealed interface NovelFontFile : SettingsEvent
+
+    /** Reads the imported fonts, as the Novel tab opens or comes back. */
+    data object NovelFontsRequested : NovelFontFile
+
+    data class NovelFontFileChosen(
+        val uri: String,
+    ) : NovelFontFile
+
+    data class NovelFontDeleteRequested(
+        val name: String,
+    ) : NovelFontFile
 
     /** Reads the categories again, as the Library page opens or comes back from Edit categories. */
     data object CategoriesRequested : SettingsEvent

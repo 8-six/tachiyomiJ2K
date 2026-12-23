@@ -220,6 +220,7 @@ class SettingsSearchIndexTest {
             "chapter cache" to SettingsBackupItems.clearChapterCache,
             "clean up downloaded chapters" to SettingsBackupItems.cleanDownloadedChapters,
             "storage usage" to SettingsBackupItems.storageUsage,
+            "download cache" to SettingsBackupItems.refreshDownloads,
         ).forEach { (query, item) ->
             val hit = index.search(query).first()
 

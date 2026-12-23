@@ -40,7 +40,9 @@ class SettingsNovelReaderViewModelTest {
     @Test
     fun `every novel row edits a key the bindings hold and the reader stores`() {
         val keys = SettingsPreferenceBindings(preferences).keys
-        val rows = SettingsNovelToggle.entries.map { it.item } + SettingsNovelChoice.entries.map { it.item }
+        val rows =
+            SettingsNovelToggle.entries.map { it.item } + SettingsNovelChoice.entries.map { it.item } +
+                SettingsNovelColor.entries.map { it.item } + SettingsNovelItems.font
         val stored =
             with(preferences) {
                 setOf(
@@ -48,6 +50,8 @@ class SettingsNovelReaderViewModelTest {
                     novelPageAnimation(),
                     novelKeepScreenOn(),
                     novelTheme(),
+                    novelCustomBackground(),
+                    novelCustomText(),
                     novelFont(),
                     novelTextSize(),
                     novelLineHeight(),
@@ -65,8 +69,8 @@ class SettingsNovelReaderViewModelTest {
                 ).map { preference -> preference.key() }
             }
 
-        assertEquals(SettingsNovelItems.all.toSet(), rows.toSet())
-        assertEquals(stored.toSet(), SettingsNovelItems.keys)
+        assertEquals(SettingsNovelItems.keys - SettingsNovelItems.actionKeys, rows.map { it.key }.toSet())
+        assertEquals(stored.toSet(), SettingsNovelItems.keys - SettingsNovelItems.actionKeys)
         assertTrue(rows.all { row -> row.key in keys && row.section == SettingsSection.READER })
     }
 
@@ -86,19 +90,117 @@ class SettingsNovelReaderViewModelTest {
     }
 
     @Test
-    fun `the font row stores the font's name and an unknown name reads as the system font`() {
+    fun `the custom colors write j2k's keys and restore puts its defaults back`() {
         val viewModel = viewModel()
 
-        viewModel.onEvent(SettingsEvent.NovelChoiceChanged(SettingsNovelChoice.FONT, value = 3))
+        assertEquals(
+            preferences.novelCustomBackground().defaultValue(),
+            viewModel.state.value.novel
+                .color(SettingsNovelColor.BACKGROUND),
+        )
+
+        viewModel.onEvent(SettingsEvent.NovelColorChanged(SettingsNovelColor.BACKGROUND, value = -1))
+        viewModel.onEvent(SettingsEvent.NovelColorChanged(SettingsNovelColor.TEXT, value = -16_777_216))
+
+        assertEquals(-1, preferences.novelCustomBackground().get())
+        assertEquals(-16_777_216, preferences.novelCustomText().get())
+        assertEquals(
+            setOf(SettingsNovelItems.customBackground.key, SettingsNovelItems.customText.key),
+            viewModel.state.value.modifiedKeys,
+        )
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsNovelItems.customText.key))
+
+        assertEquals(
+            0,
+            viewModel.state.value.novel
+                .color(SettingsNovelColor.TEXT),
+        )
+    }
+
+    @Test
+    fun `the font row stores the font's name and shows one the reader sheet picked`() {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(SettingsEvent.NovelFontChanged("nunito"))
 
         assertEquals("nunito", preferences.novelFont().get())
         assertEquals(setOf(SettingsNovelItems.font.key), viewModel.state.value.modifiedKeys)
 
-        preferences.novelFont().set("imported-font.ttf")
+        preferences.novelFont().set("file:Book.ttf")
 
-        val reopened = viewModel().state.value.novel
+        assertEquals("file:Book.ttf", viewModel.state.value.novel.font)
+    }
 
-        assertEquals(0, reopened.value(SettingsNovelChoice.FONT))
+    @Test
+    fun `an imported font is listed and becomes the reader's font`() {
+        val fonts = FakeNovelFonts(SettingsNovelFont(name = "Zebra.ttf", label = "Zebra"))
+        val viewModel = viewModel(fonts)
+
+        viewModel.onEvent(SettingsEvent.NovelFontsRequested)
+        viewModel.onEvent(SettingsEvent.NovelFontFileChosen("content://docs/Book.ttf"))
+
+        val novel = viewModel.state.value.novel
+
+        assertEquals("file:Book.ttf", preferences.novelFont().get())
+        assertEquals("file:Book.ttf", novel.font)
+        assertEquals(listOf("Book", "Zebra"), novel.importedFonts.map { it.label })
+        assertEquals(SettingsNovelFontStatus.IMPORTED, novel.fontStatus)
+    }
+
+    @Test
+    fun `opening the search loads what the other pages load`() {
+        val book = SettingsNovelFont(name = "Book.ttf", label = "Book")
+        val viewModel =
+            SettingsViewModel(preferences, ShizukuInstallCheck { true }, novelFonts = FakeNovelFonts(book)) {
+                listOf(SettingsLibraryCategory(id = 1, name = "Reading"))
+            }
+
+        viewModel.onEvent(SettingsEvent.SearchOpened)
+
+        val state = viewModel.state.value
+
+        assertTrue(state.isSearchOpen)
+        assertEquals(listOf(book), state.novel.importedFonts)
+        assertEquals(listOf("Reading"), state.library.categories.map { it.name })
+    }
+
+    @Test
+    fun `a refused file keeps the font and says why`() {
+        val viewModel = viewModel(FakeNovelFonts())
+
+        preferences.novelFont().set("serif")
+        viewModel.onEvent(SettingsEvent.NovelFontFileChosen("content://docs/notes.txt"))
+
+        assertEquals("serif", preferences.novelFont().get())
+        assertEquals(SettingsNovelFontStatus.UNSUPPORTED_TYPE, viewModel.state.value.novel.fontStatus)
+
+        viewModel.onEvent(SettingsEvent.NovelFontFileChosen("content://docs/throws"))
+
+        assertEquals(SettingsNovelFontStatus.UNREADABLE, viewModel.state.value.novel.fontStatus)
+    }
+
+    @Test
+    fun `deleting the font in use goes back to the default and another one keeps it`() {
+        val book = SettingsNovelFont(name = "Book.ttf", label = "Book")
+        val zebra = SettingsNovelFont(name = "Zebra.ttf", label = "Zebra")
+        val viewModel = viewModel(FakeNovelFonts(book, zebra))
+
+        preferences.novelFont().set(book.preferenceValue)
+        viewModel.onEvent(SettingsEvent.NovelFontsRequested)
+        viewModel.onEvent(SettingsEvent.NovelFontDeleteRequested(zebra.name))
+
+        assertEquals(book.preferenceValue, preferences.novelFont().get())
+        assertEquals(listOf(book), viewModel.state.value.novel.importedFonts)
+
+        viewModel.onEvent(SettingsEvent.NovelFontDeleteRequested(book.name))
+
+        assertEquals("default", preferences.novelFont().get())
+        assertEquals("default", viewModel.state.value.novel.font)
+        assertTrue(
+            viewModel.state.value.novel.importedFonts
+                .isEmpty(),
+        )
     }
 
     @Test
@@ -146,5 +248,6 @@ class SettingsNovelReaderViewModelTest {
         )
     }
 
-    private fun viewModel() = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+    private fun viewModel(fonts: SettingsNovelFonts = SettingsNovelFonts.None) =
+        SettingsViewModel(preferences, ShizukuInstallCheck { true }, novelFonts = fonts)
 }

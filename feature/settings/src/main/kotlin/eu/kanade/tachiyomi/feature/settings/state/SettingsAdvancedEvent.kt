@@ -55,5 +55,10 @@ sealed interface SettingsAdvancedEvent {
         val isDeletingNonFavorite: Boolean,
     ) : SettingsAdvancedEvent
 
+    /** J2K's "Refresh the download cache" row. */
+    data object RefreshDownloadsRequested : SettingsAdvancedEvent
+
+    data object DownloadsFoundShown : SettingsAdvancedEvent
+
     data object DownloadCleanupResultShown : SettingsAdvancedEvent
 }

@@ -114,6 +114,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-330 | feature:manga        | The two-pane details color the bar and ignore a fold hinge                                   | ui          |
 | D-340 | feature:library      | The open filter drawer shows every filter; there is no second filter sheet                   | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
+| D-361 | app                  | cubari.moe links are opened by the Cubari extension                                          | limitation  |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 
 ## core:extension
@@ -3536,3 +3537,12 @@ the notified set are wired.
 - **Why**: the tap zones have their own block of work and a full page in Settings.
 - **Evidence**: `MangaReaderImageSettingsTest`, `DisplaySettingChangeTest`. Not run on a device.
 - **Risk**: a phone without a cutout shows two rows that change nothing.
+
+### D-361 cubari.moe links are opened by the Cubari extension
+
+- **J2K**: the reader opens a cubari.moe chapter link through its built-in Cubari source.
+- **Tachi**: the link is handed to the installed extension that handles it, which opens a search of
+  its source. Without one, the app just opens.
+- **Why**: Tachi has no built-in copy of a source; the extension owns the site.
+- **Evidence**: `DeepLinkRequestsTest`. Not run with the extension on a device.
+- **Risk**: the series opens, not the exact chapter.

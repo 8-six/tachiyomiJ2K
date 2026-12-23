@@ -11,6 +11,7 @@ fun Intent.toDeepLinkIntent(): DeepLinkIntent {
             Intent.ACTION_SEND -> getStringExtra(Intent.EXTRA_TEXT)
             SHORTCUT_SOURCE -> getStringExtra(EXTRA_SOURCE_QUERY)
             INTENT_SEARCH -> getStringExtra(INTENT_SEARCH_QUERY) ?: getStringExtra(EXTRA_SOURCE_QUERY)
+            Intent.ACTION_VIEW -> cubariLink()
             else -> getStringExtra(SearchManager.QUERY)
         }
 
@@ -37,6 +38,10 @@ fun DeepLinkIntent.toShortcutIntent(context: Context): Intent {
 
     return intent
 }
+
+// J2K reads cubari.moe chapter links itself; here the link goes to the extension that knows the site.
+private fun Intent.cubariLink(): String? =
+    data?.takeIf { uri -> uri.scheme == "https" && uri.host == "cubari.moe" }?.toString()
 
 // J2K reads mihon://extension-store?url=… and the older tachiyomi://add-repo?url=… that repository sites still use.
 private fun Intent.repoUrl(): String? {

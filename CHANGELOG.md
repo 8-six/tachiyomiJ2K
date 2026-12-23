@@ -63,6 +63,7 @@ All notable changes to Tachi are recorded here. The format follows
 - A library update says which works it skipped and why, and both that notification and the one of
   failed works have J2K's "Open log".
 - A library update that asks one source for more than 60 works warns about it, as J2K does.
+- `cubari.moe` chapter links can open in the app again, through the Cubari extension.
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Manga reader: a series opened for the first time reads as a webtoon or left to right when its tags
   or source say so, as in J2K, not always in the default mode.

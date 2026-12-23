@@ -69,6 +69,7 @@ class ClearDatabaseScreenTest {
         show(ClearDatabaseUiState(isLoading = false, sources = SOURCES, selected = setOf(1L), isConfirmVisible = true))
 
         composeRule.onNodeWithTag("clear_database_source_1").assertIsOn()
+        composeRule.onNodeWithText("Clear data of 1 source?").assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.clear_database_confirmation)).assertIsDisplayed()
         composeRule.onNodeWithTag(CLEAR_DATABASE_KEEP_READ_TAG).assertIsOn().performClick()
         composeRule.onNodeWithTag(CLEAR_DATABASE_CONFIRM_TAG).performClick()

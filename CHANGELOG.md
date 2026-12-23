@@ -5,6 +5,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- Picking chapters shows the same rounded selection bar as picking series in the library.
+- Empty screens look alike: an icon, a title and what to do, centred.
+- Confirmation dialogs name the action and, where there is one, the count; clearing the database is
+  confirmed with "Clear" instead of "OK".
+
 ### Fixed
 
 - Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
@@ -17,10 +24,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Browse and extensions: a short load no longer flashes "Loading", and extensions no longer say
   there are none while the repositories are still being read.
 - Browse, Recents and Downloads: rows flashed their swipe icon as the screen appeared.
-- Library: the filter and overflow buttons sit in the search field, as on Browse and Recents.
-- AMOLED: the search field of Library, Browse and Recents shows again on pure black.
-- Library filters: the series type buttons have the height and shape of the other filters.
-- Library: the category name field fills its dialog.
+- Recents, Library, Downloads and details: a short load shows no indicator, and the screen no longer
+  goes blank before the content appears.
 - Browse: adding a removed work back while "Removed" shows calls off the deletion of its downloads.
 - Browse: a second removal while "Removed" still showed kept the first message and its time to undo.
 - Manga reader: the S Pen remote turns pages, changes chapter and goes back again, as in J2K.

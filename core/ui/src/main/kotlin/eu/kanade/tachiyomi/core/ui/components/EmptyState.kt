@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,8 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
-// State layout exposes title, message, action and icon together.
-@Suppress("LongParameterList")
+/** The one empty state of the app: an icon, a title, and optionally what to do about it, centred. */
+@Suppress("LongParameterList") // The state layout takes title, message, action and icon together.
 @Composable
 fun EmptyState(
     title: String,
@@ -25,7 +27,7 @@ fun EmptyState(
     message: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    icon: ImageVector? = null,
+    icon: ImageVector = Icons.Outlined.Info,
 ) {
     val spacing = LocalTachiSpacing.current
     val action = onAction?.takeIf { actionLabel != null }
@@ -38,14 +40,12 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.small, Alignment.CenterVertically),
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(TachiTokens.Icon * 2),
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(TachiTokens.Icon * 2),
+        )
 
         Text(
             text = title,

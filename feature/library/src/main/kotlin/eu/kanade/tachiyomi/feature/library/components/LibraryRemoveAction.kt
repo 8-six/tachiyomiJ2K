@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,7 +35,10 @@ private val LabelSpacing = 8.dp
 
 /** The selection bar's "Remove" button and J2K's dialog behind it. */
 @Composable
-internal fun LibraryRemoveAction(onEvent: (LibraryEvent) -> Unit) {
+internal fun LibraryRemoveAction(
+    count: Int,
+    onEvent: (LibraryEvent) -> Unit,
+) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
     IconButton(onClick = { isOpen = true }) {
@@ -46,6 +50,7 @@ internal fun LibraryRemoveAction(onEvent: (LibraryEvent) -> Unit) {
 
     if (isOpen) {
         LibraryRemoveDialog(
+            count = count,
             onConfirm = { isFromLibrary ->
                 isOpen = false
                 onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = isFromLibrary))
@@ -61,6 +66,7 @@ internal fun LibraryRemoveAction(onEvent: (LibraryEvent) -> Unit) {
  */
 @Composable
 internal fun LibraryRemoveDialog(
+    count: Int,
     onConfirm: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -70,7 +76,7 @@ internal fun LibraryRemoveDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = { Text(text = stringResource(R.string.library_remove)) },
+        title = { Text(text = pluralStringResource(R.plurals.library_remove_title, count, count)) },
         text = {
             Column {
                 RemoveOptionRow(
@@ -128,6 +134,6 @@ private fun RemoveOptionRow(
 @Composable
 private fun LibraryRemoveDialogPreview() {
     TachiTheme(dynamicColor = false) {
-        LibraryRemoveDialog(onConfirm = {}, onDismiss = {})
+        LibraryRemoveDialog(count = 2, onConfirm = {}, onDismiss = {})
     }
 }

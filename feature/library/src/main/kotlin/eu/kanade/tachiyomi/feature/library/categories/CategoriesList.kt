@@ -2,14 +2,11 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,7 +21,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.feature.library.R
 
 private val DragElevation = 6.dp
@@ -53,12 +50,7 @@ internal fun CategoriesList(
 
         if (order.rows.isEmpty()) {
             item(key = EMPTY_KEY) {
-                Text(
-                    text = stringResource(R.string.library_no_categories_yet),
-                    modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 24.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                EmptyState(title = stringResource(R.string.library_no_categories_yet))
             }
         }
 

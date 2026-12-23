@@ -196,6 +196,7 @@ class LibrarySelectionModeTest {
 
         show(state = selecting, onEvent = events::add)
         composeRule.onNodeWithContentDescription("Remove").performClick()
+        composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Remove downloads") and isToggleable()).assertIsOn().assertIsNotEnabled()
         composeRule.onNode(hasText("Remove from library") and isToggleable()).performClick()
@@ -211,6 +212,7 @@ class LibrarySelectionModeTest {
         show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))), onEvent = events::add)
         composeRule.onNodeWithContentDescription("More selection actions").performClick()
         composeRule.onNodeWithText("Mark as unread").performClick()
+        composeRule.onNodeWithText("Mark 2 series as unread?").assertExists()
         composeRule.onNodeWithText("Mark all chapters as unread?").assertExists()
         composeRule.onNodeWithText("Cancel").performClick()
 
@@ -233,6 +235,7 @@ class LibrarySelectionModeTest {
                     LibraryMarkReadDialog(
                         isRead = true,
                         covers = LibraryCovers(listOf("Blue Period", "Frieren", "Dandadan").map(::entry)),
+                        count = 3,
                         onConfirm = {},
                         onDismiss = {},
                     )
@@ -240,6 +243,7 @@ class LibrarySelectionModeTest {
             }
         }
 
+        composeRule.onNodeWithText("Mark 3 series as read?").assertExists()
         composeRule.onNodeWithText("Mark all chapters as read?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
     }

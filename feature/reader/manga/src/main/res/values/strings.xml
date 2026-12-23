@@ -152,4 +152,26 @@
     <string name="manga_reader_shift_page">Shift one page over</string>
     <string name="manga_reader_zone_previous">Previous</string>
     <string name="manga_reader_zone_next">Next</string>
+    <string name="manga_reader_general">General</string>
+    <string name="manga_reader_background">Background color</string>
+    <string name="manga_reader_background_white">White</string>
+    <string name="manga_reader_background_gray">Gray</string>
+    <string name="manga_reader_background_black">Black</string>
+    <string name="manga_reader_background_smart_page">Smart (based on page)</string>
+    <string name="manga_reader_background_smart_theme">Smart (based on page and theme)</string>
+    <string name="manga_reader_show_page_number">Show page number</string>
+    <string name="manga_reader_fullscreen">Fullscreen</string>
+    <string name="manga_reader_keep_screen_on">Keep screen on</string>
+    <string name="manga_reader_always_show_transition">Always show chapter transition</string>
+    <string name="manga_reader_vertical_seekbar">Use vertical progress bar for</string>
+    <string name="manga_reader_vertical_seekbar_height">Vertical bar height</string>
+    <string name="manga_reader_vertical_seekbar_left">Vertical bar on the left</string>
+    <string name="manga_reader_page_transitions">Animate page transitions</string>
+    <string name="manga_reader_navigate_pan">Navigate to pan</string>
+    <string name="manga_reader_landscape_zoom">Zoom double page spreads</string>
+    <string name="manga_reader_cutout">Cutout area behavior</string>
+    <string name="manga_reader_cutout_landscape">Cutout area behavior (landscape)</string>
+    <string name="manga_reader_cutout_pad">Pad cutout areas</string>
+    <string name="manga_reader_cutout_start_past">Start past cutout</string>
+    <string name="manga_reader_cutout_ignore">Ignore cutout areas</string>
 </resources>

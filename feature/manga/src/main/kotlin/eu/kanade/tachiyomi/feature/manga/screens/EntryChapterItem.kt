@@ -62,10 +62,7 @@ internal fun ChapterItem(
     val alpha = if (chapter.isRead || chapter.isHidden) READ_ALPHA else 1f
     val title = chapterTitle(chapter, isTitleHidden)
     val hiddenLabel = stringResource(R.string.entry_chapter_hidden).takeIf { chapter.isHidden }
-    val uploaded =
-        chapter.uploadDate ?: chapter.uploadedAt.takeIf { millis -> millis > 0 }?.let { millis ->
-            DateUtils.getRelativeTimeSpanString(millis).toString()
-        }
+    val uploaded = uploadedLabel(chapter)
 
     val details = listOfNotNull(hiddenLabel, uploaded, progress(chapter, kind), chapter.scanlator?.ifBlank { null })
     val container by animateColorAsState(
@@ -156,9 +153,14 @@ internal fun EntryDownloadAction.label(): Int =
         EntryDownloadAction.RETRY -> R.string.entry_download_retry
     }
 
+internal fun uploadedLabel(chapter: EntryChapterRow): String? =
+    chapter.uploadDate ?: chapter.uploadedAt.takeIf { millis -> millis > 0 }?.let { millis ->
+        DateUtils.getRelativeTimeSpanString(millis).toString()
+    }
+
 @Composable
 @ReadOnlyComposable
-private fun chapterTitle(
+internal fun chapterTitle(
     chapter: EntryChapterRow,
     isTitleHidden: Boolean,
 ): String {

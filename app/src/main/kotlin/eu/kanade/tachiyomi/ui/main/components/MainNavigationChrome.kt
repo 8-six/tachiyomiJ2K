@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +74,7 @@ internal fun MainBottomBar(
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     recentsDestination: MainDestination = MainDestination.RECENTS_GROUPED,
+    onTabLongPress: (MainDestination) -> Unit = {},
 ) {
     val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
 
@@ -119,11 +121,25 @@ internal fun MainBottomBar(
                     onDestinationSelect = { picked ->
                         onDestinationSelect(if (item == BottomDestination.RECENTS) recentsDestination else picked)
                     },
+                    // J2K's long press: Recents opens the download queue and Browse the extensions.
+                    onLongPress =
+                        when (item) {
+                            BottomDestination.RECENTS -> ({ onTabLongPress(recentsDestination) })
+                            BottomDestination.BROWSE -> ({ onTabLongPress(item.destination) })
+                            BottomDestination.LIBRARY, BottomDestination.NOVELS -> null
+                        },
                 )
             }
         }
     }
 }
+
+private fun BottomDestination.longPressLabel(): Int? =
+    when (this) {
+        BottomDestination.RECENTS -> R.string.open_download_queue
+        BottomDestination.BROWSE -> R.string.open_extensions
+        BottomDestination.LIBRARY, BottomDestination.NOVELS -> null
+    }
 
 private fun bottomBarDestinations(isNovelTabVisible: Boolean): List<BottomDestination> =
     buildList {
@@ -151,6 +167,7 @@ private fun RowScope.BottomBarItem(
     isSelected: Boolean,
     navLabels: Int,
     onDestinationSelect: (MainDestination) -> Unit,
+    onLongPress: (() -> Unit)?,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationBarItemDefaults.colors()
@@ -160,13 +177,14 @@ private fun RowScope.BottomBarItem(
     val itemModifier =
         Modifier
             .weight(1f)
-            .selectable(
-                selected = isSelected,
+            .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
+                onLongClickLabel = item.longPressLabel()?.let { label -> stringResource(label) },
+                onLongClick = onLongPress,
                 onClick = { onDestinationSelect(item.destination) },
                 role = Role.Tab,
-            )
+            ).semantics { selected = isSelected }
 
     Column(
         modifier =

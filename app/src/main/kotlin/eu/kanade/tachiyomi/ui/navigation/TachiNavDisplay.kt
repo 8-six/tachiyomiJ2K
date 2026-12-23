@@ -108,6 +108,10 @@ fun TachiNavDisplay(
         onEvent = onEvent,
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
+        onTabLongPress = { tab ->
+            handleDestinationSelect(tab)
+            backStack.add(if (tab == MainDestination.BROWSE) ExtensionsRoute() else DownloadsRoute)
+        },
     ) {
         NavDisplay(
             backStack = backStack,

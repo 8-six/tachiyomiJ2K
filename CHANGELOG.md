@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Navigation: a long press on Recents opens the download queue and on Browse the extensions, as
+  in J2K.
 - Recents: the tab opens the view picked last, as in J2K, not always Grouped.
 - Manga reader: the tap zones show over the pages on first use and when the reading mode changes,
   and hide at the first touch, as in J2K.

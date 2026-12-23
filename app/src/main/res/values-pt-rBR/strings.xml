@@ -149,4 +149,6 @@
     <string name="app_update_check_failed">Não foi possível verificar atualizações. Verifique a conexão e tente de novo.</string>
     <string name="download_warning_title">Aviso</string>
     <string name="download_queue_size_warning">Downloads em massa podem deixar as fontes lentas ou fazer com que bloqueiem o app.</string>
+    <string name="open_download_queue">Abrir a fila de downloads</string>
+    <string name="open_extensions">Abrir extensões</string>
 </resources>

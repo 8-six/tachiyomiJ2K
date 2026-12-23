@@ -143,4 +143,6 @@
     <string name="app_update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
     <string name="download_warning_title">Warning</string>
     <string name="download_queue_size_warning">Large bulk downloads may lead to sources becoming slower or blocking the app.</string>
+    <string name="open_download_queue">Open the download queue</string>
+    <string name="open_extensions">Open extensions</string>
 </resources>

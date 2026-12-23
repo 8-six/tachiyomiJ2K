@@ -40,6 +40,7 @@ fun MainContent(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
+    onTabLongPress: (MainDestination) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val latestContent = rememberUpdatedState(content)
@@ -73,6 +74,7 @@ fun MainContent(
                 destination = destination,
                 onEvent = onEvent,
                 onDestinationSelect = onDestinationSelect,
+                onTabLongPress = onTabLongPress,
                 content = movableContent,
             )
         } else {
@@ -89,6 +91,7 @@ private fun MainBottomScaffold(
     destination: MainDestination?,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
+    onTabLongPress: (MainDestination) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -129,6 +132,7 @@ private fun MainBottomScaffold(
                         style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
                         onDestinationSelect = onDestinationSelect,
                         recentsDestination = state.recentsDestination,
+                        onTabLongPress = onTabLongPress,
                     )
                 }
             }

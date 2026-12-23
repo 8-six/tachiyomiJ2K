@@ -1040,6 +1040,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: picking more series redraws only the covers that changed.
 - Manga reader: opening a sheet or flashing the screen no longer redraws the pages.
 - Manga reader: a decoded page starts uploading to the GPU before a page turn first draws it, except
   for very tall pages.

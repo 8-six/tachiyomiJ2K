@@ -36,6 +36,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Komga, Kavita and Suwayomi track a series by themselves again when it is added to the library.
 - WebView: "Open in app" is back, for a page an installed extension can open.
 - The extension update notification opens the extensions again and has J2K's "Update all".
+- A crash shows J2K's crash screen again, with the error, "Share crash logs" and a restart.
 - `tachiyomi://add-repo` links, which repository sites use, open the app again.
 - Manga reader: a series opened for the first time reads as a webtoon or left to right when its
   tags or source say so, as in J2K, not always in the default mode.

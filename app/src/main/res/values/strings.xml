@@ -159,4 +159,8 @@
     <string name="open_extensions">Open extensions</string>
     <string name="update_library">Update the library</string>
     <string name="extension_update_all">Update all</string>
+    <string name="crash_screen_title">Whoops!</string>
+    <string name="crash_screen_description">%s ran into an unexpected error. You can share the crash logs to help track down the issue.</string>
+    <string name="crash_screen_share">Share crash logs</string>
+    <string name="crash_screen_restart">Restart the application</string>
 </resources>

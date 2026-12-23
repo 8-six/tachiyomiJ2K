@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.Role
@@ -21,6 +22,8 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.FoldArea
+import eu.kanade.tachiyomi.core.ui.components.LocalFoldArea
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
@@ -30,6 +33,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
@@ -468,6 +472,36 @@ class MangaReaderContentTest {
     fun mangaReaderError() {
         show(MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_FILE_MISSING))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun aHingeKeepsTheTwoPagesOfASpreadApart() {
+        val spread =
+            loaded.copy(
+                pages = listOf("1", "2"),
+                pageImages = mapOf(0 to page(color = 0xFF336699.toInt()), 1 to page(color = 0xFF996633.toInt())),
+                currentPage = 0,
+                isDoublePageShifted = true,
+                isMenuVisible = false,
+                settings = loaded.settings.copy(pageLayout = PageLayout.DOUBLE_PAGES),
+            )
+
+        // The window is 452 dp wide at 450 dpi: the hinge takes 600 to 660 px of it.
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CompositionLocalProvider(LocalFoldArea provides FoldArea(left = 600, right = 660)) {
+                    MangaReaderContent(state = spread, onEvent = {}, onBack = {})
+                }
+            }
+        }
+
+        val bounds =
+            listOf("Page 1 of 2", "Page 2 of 2")
+                .map { name -> composeRule.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot }
+                .sortedBy { it.left }
+
+        assertEquals(600f, bounds[0].right, 1f)
+        assertEquals(660f, bounds[1].left, 1f)
     }
 
     @Test

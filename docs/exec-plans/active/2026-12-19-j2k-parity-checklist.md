@@ -144,7 +144,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       unfavorited or offline works. Single-work route matches J2K; batch route exists in
       `MigrationRoutes.kt:9-13`.
 - [x] **Landscape tablet two-pane layout with static header pane, hinge divider and header read
-      button** (done, D-330): the divider does not follow a fold hinge (tech-debt P2 item 25).
+      button** (done, D-330); the panes keep clear of a fold hinge (ADR 0018).
 
 ## Leitor
 

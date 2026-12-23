@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -21,6 +22,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.LocalFoldArea
+import eu.kanade.tachiyomi.core.ui.components.foldAreas
 import eu.kanade.tachiyomi.data.library.update.dismissNewChapters
 import eu.kanade.tachiyomi.data.notification.NotificationPermission
 import eu.kanade.tachiyomi.locale.AppLocale
@@ -73,15 +76,20 @@ class MainActivity : FragmentActivity() {
             appLock.secureScreenState.collect { isSecure -> window.setSecure(isSecure) }
         }
 
+        val folds = foldAreas(this)
+
         setContent {
             val isLocked by appLock.lockedState.collectAsStateWithLifecycle()
+            val fold by folds.collectAsStateWithLifecycle(initialValue = null)
 
-            MainScreen(
-                graph = graph,
-                destinationRequests = destinationRequests,
-                isLocked = isLocked,
-                onUnlock = ::promptUnlock,
-            )
+            CompositionLocalProvider(LocalFoldArea provides fold) {
+                MainScreen(
+                    graph = graph,
+                    destinationRequests = destinationRequests,
+                    isLocked = isLocked,
+                    onUnlock = ::promptUnlock,
+                )
+            }
         }
     }
 

@@ -27,6 +27,14 @@ All notable changes to Tachi are recorded here. The format follows
 - The empty library message is two sentences and names the Browse tab; in Portuguese the extension
   uninstall dialog calls that tab "Navegar" too.
 - One wording for retrying and for failures: "Retry" ("Tentar novamente") and "Could not".
+
+### Added
+
+- Foldables: the two-pane details and the double page reader keep clear of a separating hinge or a
+  half-opened fold.
+
+### Fixed
+
 - Icon buttons ignored the alignment their screen gave them, as the full cover's close button did.
 - Source search: the clear button was drawn over the typed words, the bar had two X at once, and a
   tag search raised the keyboard over its results.

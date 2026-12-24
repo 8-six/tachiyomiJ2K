@@ -4,15 +4,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.downloads.R
 
 const val DOWNLOADS_TUTORIAL_TAG = "downloads_swipe_tutorial"
@@ -23,13 +22,10 @@ internal fun DownloadSwipeTutorial(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val swipeState = rememberSwipeToDismissBoxState()
-
-    SwipeToDismissBox(
-        state = swipeState,
+    TachiSwipeRow(
+        onSwipe = { onDismiss() },
         modifier = modifier.testTag(DOWNLOADS_TUTORIAL_TAG),
-        onDismiss = { onDismiss() },
-        backgroundContent = {},
+        background = { _, _ -> },
     ) {
         Surface(
             color = MaterialTheme.colorScheme.secondaryContainer,

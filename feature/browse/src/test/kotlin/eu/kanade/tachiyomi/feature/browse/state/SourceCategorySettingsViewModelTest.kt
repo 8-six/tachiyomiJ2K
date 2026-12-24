@@ -50,6 +50,27 @@ class SourceCategorySettingsViewModelTest {
         }
 
     @Test
+    fun `cancel goes back one step and closes only from the first page`() =
+        runTest(main.testDispatcher) {
+            preferences.sourceCategories().set("""{"Favorites":[1]}""")
+            val viewModel = viewModel()
+            val pages = mutableListOf<SourceCategoryPage?>()
+
+            viewModel.openManager()
+            viewModel.onEvent(SourceCategoryEvent.EditClicked("Favorites"))
+            viewModel.onEvent(SourceCategoryEvent.DeleteClicked)
+            repeat(4) {
+                viewModel.onEvent(SourceCategoryEvent.Dismissed)
+                advanceUntilIdle()
+                pages += viewModel.state.value.page
+            }
+
+            val editing = SourceCategoryPage.Editing(name = "Favorites", memberIds = setOf(1L), isNew = false)
+
+            assertEquals(listOf(editing, SourceCategoryPage.Manager, SourceCategoryPage.Picker, null), pages)
+        }
+
+    @Test
     fun `the label starts at the stored category`() =
         runTest(main.testDispatcher) {
             preferences.sourceCategories().set("""{"Favorites":[1]}""")

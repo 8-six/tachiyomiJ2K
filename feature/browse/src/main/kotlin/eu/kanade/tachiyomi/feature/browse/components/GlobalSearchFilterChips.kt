@@ -83,7 +83,7 @@ internal fun GlobalSearchFilterChips(
 
         if (extensionName == null) {
             TachiFilterChip(
-                label = state.category.active.ifEmpty { stringResource(R.string.source_category_title) },
+                label = state.category.active.ifEmpty { stringResource(R.string.source_categories) },
                 selected = state.category.active.isNotEmpty(),
                 onClick = { onEvent(GlobalSearchEvent.Category(SourceCategoryEvent.PickerOpened)) },
                 modifier = Modifier.testTag(GLOBAL_SEARCH_CATEGORY_TAG),

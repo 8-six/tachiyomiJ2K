@@ -1049,6 +1049,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Source categories: one name everywhere, a new category's field takes the focus and its button says
+  Create, Cancel goes back one step, the dimming no longer flashes between steps, and the Browse
+  menu's texts line up.
 - Library: leaving the search shows the large title at once, without the small one flashing first.
 - Browse sheet: a tap that slides a little picks the tab instead of dragging the sheet, and the
   other tabs are in a neutral color.

@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.manga.components
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,10 +98,8 @@ internal fun EntryHeaderTop(
     Box(modifier = modifier.fillMaxWidth().onPlaced { coordinates -> top = coordinates }) {
         if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        // As J2K, the title starts at the cover's top, 12 dp from it.
+        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp)) {
             CoverCard(model = model, title = title, actions = cover)
             HeaderInfo(
                 title = title,
@@ -110,7 +107,7 @@ internal fun EntryHeaderTop(
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
                 titleModifier = titlePlace,
-                modifier = Modifier.weight(1f).padding(start = 16.dp),
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
         }
     }
@@ -220,7 +217,8 @@ private fun HeaderInfo(
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // J2K's spacing: the author right under the title, a little room over the status.
+    Column(modifier = modifier) {
         EntryTextActions(
             text = title,
             copiedLabel = R.string.entry_text_title,
@@ -246,7 +244,11 @@ private fun HeaderInfo(
         }
 
         if (header.status != PublicationStatus.UNKNOWN) {
-            InfoLine(icon = statusIcon(header.status), text = stringResource(header.status.label))
+            InfoLine(
+                icon = statusIcon(header.status),
+                text = stringResource(header.status.label),
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
 
         if (!isLoading) {

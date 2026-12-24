@@ -52,6 +52,25 @@ class CoverPaletteTest {
     }
 
     @Test
+    fun `every hue gives an accent that reads as text on the sheets`() {
+        for (hue in 0 until 360 step 15) {
+            val accent = Color.hsl(hue = hue.toFloat(), saturation = 0.8f, lightness = 0.45f)
+
+            for (isDark in listOf(false, true)) {
+                val fallback = if (isDark) darkFallback else lightFallback
+                val scheme = CoverPalette.fromAccentColor(accent = accent, fallback = fallback, dark = isDark).scheme
+
+                for (color in listOf(scheme.primary, scheme.secondary, scheme.tertiary)) {
+                    val contrast =
+                        ColorUtils.calculateContrast(color.toArgb(), scheme.surfaceContainerHighest.toArgb())
+
+                    assertTrue("hue $hue, dark $isDark: $contrast", contrast >= 4.45)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `the accent of a bitmap is the color its scheme builds on`() {
         val bitmap = syntheticBitmap()
         val accent = CoverPalette.accentOf(bitmap)

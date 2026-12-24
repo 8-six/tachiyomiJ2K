@@ -45,6 +45,7 @@ private const val LIGHT_SURFACE_BRIGHT_LIGHTNESS = 0.99f
 private const val LIGHT_VARIANT_LIGHTNESS = 0.30f
 private const val LIGHT_OUTLINE_LIGHTNESS = 0.50f
 private const val LIGHT_OUTLINE_VARIANT_LIGHTNESS = 0.75f
+private const val ACCENT_LIGHTNESS_STEP = 0.02f
 private const val LIGHT_PRIMARY_LIGHTNESS = 0.42f
 private const val LIGHT_CONTAINER_LIGHTNESS = 0.88f
 private const val LIGHT_INVERSE_SURFACE_LIGHTNESS = 0.15f
@@ -202,8 +203,8 @@ object CoverPalette {
     ): CoverColors {
         val scheme =
             fallback
-                .withAccentRoles(hue = hue, saturation = saturation, tones = tones)
                 .withSurfaceRoles(hue = hue, saturation = saturation, tones = tones)
+                .withAccentRoles(hue = hue, saturation = saturation, tones = tones)
 
         return CoverColors(scheme = scheme, scrim = scrim(dark = tones.isDark), isDark = tones.isDark)
     }
@@ -215,16 +216,13 @@ object CoverPalette {
     ): ColorScheme {
         val calm = saturation * SECONDARY_SATURATION_FACTOR
         val tertiaryHue = shifted(hue = hue, offset = TERTIARY_HUE_OFFSET)
-        val primary =
-            Color.hsl(hue = hue, saturation = saturation, lightness = tones.primary)
+        val primary = readableAccent(hue = hue, saturation = saturation, tones = tones)
         val primaryContainer =
             Color.hsl(hue = hue, saturation = saturation, lightness = tones.container)
-        val secondary =
-            Color.hsl(hue = hue, saturation = calm, lightness = tones.primary)
+        val secondary = readableAccent(hue = hue, saturation = calm, tones = tones)
         val secondaryContainer =
             Color.hsl(hue = hue, saturation = calm, lightness = tones.container)
-        val tertiary =
-            Color.hsl(hue = tertiaryHue, saturation = saturation, lightness = tones.primary)
+        val tertiary = readableAccent(hue = tertiaryHue, saturation = saturation, tones = tones)
         val tertiaryContainer =
             Color.hsl(hue = tertiaryHue, saturation = saturation, lightness = tones.container)
 
@@ -241,7 +239,28 @@ object CoverPalette {
             onTertiary = bestOn(background = tertiary),
             tertiaryContainer = tertiaryContainer,
             onTertiaryContainer = bestOn(background = tertiaryContainer),
+            surfaceTint = primary,
         )
+    }
+
+    // One lightness reads differently in each hue: a yellow or a green has to go darker than a blue to be text.
+    private fun ColorScheme.readableAccent(
+        hue: Float,
+        saturation: Float,
+        tones: SchemeTones,
+    ): Color {
+        val step = if (tones.isDark) ACCENT_LIGHTNESS_STEP else -ACCENT_LIGHTNESS_STEP
+        val backgrounds = listOf(surface, surfaceContainerHighest)
+
+        val readable =
+            generateSequence(tones.primary) { lightness -> lightness + step }
+                .takeWhile { lightness -> lightness in 0f..1f }
+                .map { lightness -> Color.hsl(hue = hue, saturation = saturation, lightness = lightness) }
+                .firstOrNull { color ->
+                    backgrounds.all { background -> contrastRatio(first = color, second = background) >= AA_TEXT }
+                }
+
+        return readable ?: onSurface
     }
 
     private fun ColorScheme.withSurfaceRoles(
@@ -250,7 +269,6 @@ object CoverPalette {
         tones: SchemeTones,
     ): ColorScheme {
         val roles = surfaceRoles(hue = hue, saturation = saturation, tones = tones)
-        val primary = Color.hsl(hue = hue, saturation = saturation, lightness = tones.primary)
 
         return copy(
             background = roles.surface,
@@ -259,7 +277,6 @@ object CoverPalette {
             onSurface = roles.onSurface,
             surfaceVariant = roles.container,
             onSurfaceVariant = roles.onSurfaceVariant,
-            surfaceTint = primary,
             inverseSurface = roles.inverseSurface,
             inverseOnSurface = roles.inverseOnSurface,
             inversePrimary = roles.inversePrimary,

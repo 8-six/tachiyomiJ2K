@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library: each cover costs less to draw as it scrolls into view.
 - Library: loading is faster, as the database now counts the chapters.
 - Controls and lists move with less bounce: the app uses Material's standard motion, as the compact
   style asks. The animation speed setting still applies.

@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -49,7 +50,7 @@ internal fun LibraryListItem(
     isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
 ) {
-    val description = libraryEntryDescription(entry)
+    val resources = LocalResources.current
     val author = entry.authorText()
     val frame =
         if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
@@ -65,7 +66,7 @@ internal fun LibraryListItem(
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(rowPadding)
                 .clearAndSetSemantics {
-                    contentDescription = description
+                    contentDescription = libraryEntryDescription(entry, resources)
                     role = Role.Button
                     selected = isSelected
                 },

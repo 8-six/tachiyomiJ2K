@@ -15,6 +15,9 @@ import kotlinx.coroutines.launch
  * Keeps decoded pages only for the pages a viewer needs now, decodes one page at a time in priority order and warms
  * the bytes of the page after them. Dropped pages lose their last reference here, so their bitmaps can be collected
  * once the viewer stops drawing them; nothing recycles a bitmap Compose may still draw.
+ *
+ * A failure of the shown page is reported with its index when the rest of the chapter may be readable, and with null,
+ * which closes the chapter, when nothing of it loaded.
  */
 internal class PageImageLoader(
     private val key: WorkKey,
@@ -22,13 +25,15 @@ internal class PageImageLoader(
     private val scope: CoroutineScope,
     private val preloadSize: () -> Int,
     private val onImages: (Map<Int, ImageBitmap>) -> Unit,
-    private val onFailure: (ChapterContentFailure) -> Unit,
+    private val onFailure: (page: Int?, reason: ChapterContentFailure) -> Unit,
 ) {
     private var chapterPath: String? = null
     private var names: List<String> = emptyList()
     private var wanted: List<Int> = emptyList()
     private var images: Map<Int, ImageBitmap> = emptyMap()
     private var skipped: Set<Int> = emptySet()
+    private var failed: Set<Int> = emptySet()
+    private var hasDecoded = false
     private var decode: Job? = null
     private var decodeTarget: Int? = null
     private var prefetch: Job? = null
@@ -53,6 +58,8 @@ internal class PageImageLoader(
         this.names = names
         wanted = emptyList()
         skipped = emptySet()
+        failed = emptySet()
+        hasDecoded = false
         images = emptyMap()
     }
 
@@ -67,7 +74,8 @@ internal class PageImageLoader(
         val isStale = inFlight != null && (inFlight !in valid || isBehindShownPage)
 
         wanted = valid
-        skipped = skipped - setOfNotNull(first)
+        // A page whose failure is on screen waits for its retry instead of asking again at every scroll.
+        skipped = skipped - (setOfNotNull(first) - failed)
 
         if (kept.size != images.size) {
             images = kept
@@ -76,6 +84,12 @@ internal class PageImageLoader(
 
         if (isStale) decode?.cancel()
 
+        pump()
+    }
+
+    fun retry(page: Int) {
+        failed = failed - page
+        skipped = skipped - page
         pump()
     }
 
@@ -118,6 +132,7 @@ internal class PageImageLoader(
                 if (path == chapterPath && page in wanted) {
                     when (result) {
                         is ChapterContentResult.Ready -> {
+                            hasDecoded = true
                             images = images + (page to result.content)
                             onImages(images)
                         }
@@ -126,10 +141,7 @@ internal class PageImageLoader(
                             // A failed neighbor waits until it becomes the shown page, which retries and reports it.
                             skipped = skipped + page
 
-                            if (page == wanted.first()) {
-                                open(chapterPath = null, names = emptyList())
-                                onFailure(result.reason)
-                            }
+                            if (page == wanted.first()) report(page = page, reason = result.reason)
                         }
                     }
                 }
@@ -137,6 +149,19 @@ internal class PageImageLoader(
                 decode = null
                 pump()
             }
+    }
+
+    private fun report(
+        page: Int,
+        reason: ChapterContentFailure,
+    ) {
+        if (hasDecoded || reason in PageFailures) {
+            failed = failed + page
+            onFailure(page, reason)
+        } else {
+            open(chapterPath = null, names = emptyList())
+            onFailure(null, reason)
+        }
     }
 
     // J2K's `preload_size`: the bytes of this many pages after the decoded ones, fetched one after another.
@@ -179,3 +204,7 @@ internal class PageImageLoader(
         }
     }
 }
+
+// These say something of one page, never of the site or the connection.
+private val PageFailures =
+    setOf(ChapterContentFailure.UNREADABLE, ChapterContentFailure.PAGE_MISSING, ChapterContentFailure.TOO_LARGE)

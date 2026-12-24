@@ -164,6 +164,50 @@ class NovelReaderViewModelTest {
         }
 
     @Test
+    fun `a chapter that fails can be left for the next one`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+
+                seedChapters(
+                    database = database,
+                    workId = insertNovelWork(database = database),
+                    paths = listOf("/c1", "/c2"),
+                )
+
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader() {
+                        override suspend fun novelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<NovelChapterContent> =
+                            if (chapterPath == "/c1") {
+                                ChapterContentResult.Failed(ChapterContentFailure.EMPTY)
+                            } else {
+                                ChapterContentResult.Ready(NovelChapterContent(text = "Second chapter."))
+                            }
+                    }
+
+                val viewModel =
+                    NovelReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = novelServices(database = database, library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+                assertEquals(ReaderError.CONTENT_EMPTY, viewModel.state.value.error)
+
+                viewModel.onEvent(NovelReaderEvent.NextChapterRequested)
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.error)
+                assertEquals("Second chapter.", viewModel.state.value.text)
+            }
+        }
+
+    @Test
     fun `failed text load keeps the error and chapter bar disabled`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

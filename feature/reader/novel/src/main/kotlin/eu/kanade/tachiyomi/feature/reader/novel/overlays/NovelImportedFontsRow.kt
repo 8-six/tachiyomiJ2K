@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -30,6 +31,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.importedFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontEvent
@@ -55,6 +57,7 @@ internal fun NovelImportedFontsRow(
 ) {
     val spacing = LocalTachiSpacing.current
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             uri?.let { chosen -> currentOnEvent(NovelFontEvent.FontImportRequested(chosen.toString())) }
@@ -86,7 +89,7 @@ internal fun NovelImportedFontsRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             TachiOutlinedButton(
-                onClick = { picker.launch(arrayOf(ANY_FILE)) },
+                onClick = { context.launchPicker { picker.launch(arrayOf(ANY_FILE)) } },
                 contentPadding = CompactButtonPadding,
                 modifier = Modifier.compactButton().testTag(NOVEL_READER_IMPORT_FONT_TAG),
             ) {

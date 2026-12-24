@@ -101,6 +101,25 @@ class NovelRichBlocksTest {
     }
 
     @Test
+    fun aChapterLaidOutInATableIsReadAsText() {
+        val long = NovelChapterParser.parse("<table><tr><td>${"word ".repeat(30_000)}</td><td>x</td></tr></table>")
+
+        show(state.copy(chapters = listOf(chapter.copy(text = long.text, document = long))))
+
+        composeRule.onNodeWithTag(NOVEL_TABLE_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aGridTallerThanALayoutCanHoldIsStillShown() {
+        val columns = "<td>${"w ".repeat(1_500)}</td>".repeat(6)
+        val tall = NovelChapterParser.parse("<table>${"<tr>$columns</tr>"}</table>")
+
+        show(state.copy(chapters = listOf(chapter.copy(text = tall.text, document = tall))))
+
+        composeRule.onNodeWithTag(NOVEL_TABLE_TAG).assertExists()
+    }
+
+    @Test
     fun aLinkInATableCellIsFollowed() {
         val events = mutableListOf<NovelReaderEvent>()
 

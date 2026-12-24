@@ -94,4 +94,15 @@ class MissingChaptersTest {
             ),
         )
     }
+
+    @Test
+    fun `a date after the chapter number does not fill the memory`() {
+        assertEquals(
+            0,
+            missingChapterCount(
+                higher = chapter(title = "#13 - 20241225", number = 13.0),
+                lower = chapter(title = "#12 - 20241218", number = 12.0),
+            ),
+        )
+    }
 }

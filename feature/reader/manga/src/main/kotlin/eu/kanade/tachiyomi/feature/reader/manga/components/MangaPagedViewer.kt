@@ -49,6 +49,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.landscapeZoom
 import eu.kanade.tachiyomi.feature.reader.manga.state.smartFitZoom
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
@@ -259,7 +260,12 @@ private fun ViewerPageContent(
                 .ctrlWheelZoom(zoom) { factor, width, height -> zoom.zoomBy(factor, width, height) }
                 .then(zoomModifier),
     ) {
-        PageBody(state = state, page = page, drawing = drawing)
+        PageBody(
+            state = state,
+            page = page,
+            drawing = drawing,
+            onRetry = { failed -> onEvent(MangaReaderEvent.PageRetryRequested(failed)) },
+        )
     }
 }
 
@@ -297,10 +303,17 @@ private fun PageBody(
     state: MangaReaderUiState,
     page: ViewerPage,
     drawing: PageDrawing,
+    onRetry: (page: Int) -> Unit,
 ) {
     when (page) {
         is ViewerPage.Single -> {
-            ReaderPage(state = state, page = page.page, drawing = drawing, modifier = Modifier.fillMaxSize())
+            ReaderPage(
+                state = state,
+                page = page.page,
+                drawing = drawing,
+                onRetry = onRetry,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         is ViewerPage.Half -> {
@@ -308,6 +321,7 @@ private fun PageBody(
                 state = state,
                 page = page.page,
                 drawing = drawing.copy(side = page.side),
+                onRetry = onRetry,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -321,6 +335,7 @@ private fun PageBody(
                     state = state,
                     page = page.left,
                     drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
+                    onRetry = onRetry,
                     modifier = (fold?.let { Modifier.width(it.first) } ?: Modifier.weight(1f)).fillMaxHeight(),
                 )
                 fold?.let { Spacer(modifier = Modifier.width(it.gap)) }
@@ -328,6 +343,7 @@ private fun PageBody(
                     state = state,
                     page = page.right,
                     drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
+                    onRetry = onRetry,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -340,14 +356,21 @@ private fun ReaderPage(
     state: MangaReaderUiState,
     page: Int,
     drawing: PageDrawing,
+    onRetry: (page: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MangaPage(
-        image = state.pageImages[page],
-        contentDescription = stringResource(R.string.manga_reader_page, page + 1, state.pages.size),
-        drawing = drawing,
-        modifier = modifier,
-    )
+    val error = state.pageErrors[page]
+
+    if (error == null) {
+        MangaPage(
+            image = state.pageImages[page],
+            contentDescription = stringResource(R.string.manga_reader_page, page + 1, state.pages.size),
+            drawing = drawing,
+            modifier = modifier,
+        )
+    } else {
+        ReaderErrorContent(error = error, onRetry = { onRetry(page) }, modifier = modifier)
+    }
 }
 
 private fun MangaReaderUiState.startAlignment(): Alignment =

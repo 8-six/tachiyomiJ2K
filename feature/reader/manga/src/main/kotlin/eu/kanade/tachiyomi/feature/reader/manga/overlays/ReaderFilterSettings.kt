@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.isHdrSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
@@ -202,6 +204,7 @@ private fun LutControls(
     onFilePick: (uri: String) -> Unit,
 ) = SettingsGroup {
     val currentOnFilePick by rememberUpdatedState(onFilePick)
+    val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             uri?.let { chosen -> currentOnFilePick(chosen.toString()) }
@@ -218,7 +221,7 @@ private fun LutControls(
     ActionRow(
         title = stringResource(R.string.manga_reader_color_lut_file),
         summary = settings.lutName.ifBlank { stringResource(R.string.manga_reader_color_lut_none) },
-        onClick = { picker.launch(arrayOf(ANY_FILE)) },
+        onClick = { context.launchPicker { picker.launch(arrayOf(ANY_FILE)) } },
         modifier = Modifier.testTag(MANGA_READER_LUT_FILE_TAG),
     )
 

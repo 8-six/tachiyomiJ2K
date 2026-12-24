@@ -35,6 +35,19 @@ sealed interface MangaReaderEvent {
         /** The names to show over the message, when they are known. */
         val title: String? = null,
         val chapterTitle: String? = null,
+        /** The chapters around the one that failed, which the reader can still leave for. */
+        val hasPreviousChapter: Boolean = false,
+        val hasNextChapter: Boolean = false,
+    ) : MangaReaderEvent
+
+    /** One page failed in a chapter whose other pages can be read. */
+    data class PageFailed(
+        val page: Int,
+        val error: ReaderError,
+    ) : MangaReaderEvent
+
+    data class PageRetryRequested(
+        val page: Int,
     ) : MangaReaderEvent
 
     data class PageShown(

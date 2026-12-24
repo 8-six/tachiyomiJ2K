@@ -440,15 +440,15 @@ class NovelReaderViewModel(
 
         when {
             result is ChapterContentResult.Failed -> {
-                onEvent(NovelReaderEvent.LoadFailed(result.reason.toReaderError()))
+                failChapter(current = current, error = result.reason.toReaderError())
             }
 
             shown == null -> {
-                onEvent(NovelReaderEvent.LoadFailed(ReaderError.CONTENT_EMPTY))
+                failChapter(current = current, error = ReaderError.CONTENT_EMPTY)
             }
 
             stored == null -> {
-                onEvent(NovelReaderEvent.LoadFailed(ReaderError.SESSION_FAILED))
+                failChapter(current = current, error = ReaderError.SESSION_FAILED)
             }
 
             else -> {
@@ -505,13 +505,24 @@ class NovelReaderViewModel(
         progress.record(chapterPath = chapterPath, offset = offset, isEnd = false)
     }
 
+    private fun failChapter(
+        current: ReadingSession,
+        error: ReaderError,
+    ) = onEvent(
+        NovelReaderEvent.LoadFailed(
+            error = error,
+            hasPreviousChapter = current.previousChapter != null,
+            hasNextChapter = current.nextChapter != null,
+        ),
+    )
+
     private fun moveChapter(
         isAllowed: Boolean = true,
         offset: Long? = null,
         anchor: String? = null,
         target: (ReadingSession) -> ReadingSessionResult,
     ) {
-        if (!_state.value.isReady || !isAllowed) return
+        if (_state.value.isLoading || !isAllowed) return
 
         preloader.reset()
         window.cancel()

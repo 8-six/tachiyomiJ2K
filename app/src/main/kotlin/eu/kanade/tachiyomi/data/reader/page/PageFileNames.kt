@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.core.download.validFilename
 /** J2K's names for saved and shared pages and the pictures folder they go to. */
 internal object PageFileNames {
     // J2K keeps the title part short enough that the page numbers and extension still fit a 255-byte name.
-    private const val TITLE_LENGTH = 225
+    private const val TITLE_BYTES = 225
 
     /** "Work - Chapter - 3.png", or "Work - Chapter - 3-4.jpg" for two joined pages in reading order. */
     fun fileName(
@@ -14,7 +14,7 @@ internal object PageFileNames {
         pageNumbers: List<Int>,
         extension: String,
     ): String =
-        validFilename("$workTitle - $chapterTitle".take(TITLE_LENGTH)) +
+        validFilename(original = "$workTitle - $chapterTitle", maxBytes = TITLE_BYTES) +
             " - ${pageNumbers.joinToString("-")}.$extension"
 
     /** Pictures/<app>, or Pictures/<app>/<work> when `create_folder_per_manga` is on, as MediaStore's RELATIVE_PATH. */

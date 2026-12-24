@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSearchBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSelectionBar
@@ -216,7 +217,7 @@ private fun rememberMarkdownExport(markdown: () -> String): (String) -> Unit {
             if (uri != null) scope.launch { writeExport(context = context, uri = uri, text = current()) }
         }
 
-    return { name -> launcher.launch(name) }
+    return { name -> context.launchPicker { launcher.launch(name) } }
 }
 
 // A one-off write to the file the user picked; the reader's injected dispatcher is not reachable from here.

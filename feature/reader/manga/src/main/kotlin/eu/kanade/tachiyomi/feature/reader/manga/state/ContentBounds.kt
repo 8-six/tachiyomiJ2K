@@ -37,14 +37,18 @@ fun findContentBounds(
     val top = background?.let { (0 until height).firstOrNull { y -> !isBlankRow(y) } }
 
     return top?.let {
-        val isBlankColumn = { x: Int -> sampled(height).all { y -> pixel(x, y).isNear(background) } }
+        val bottom = (height - 1 downTo top).first { y -> !isBlankRow(y) } + 1
+        // Only between the first and the last row with content, both read: a thin line of text would fall between
+        // samples of the whole height, and every column would look blank.
+        val rows = sampled(bottom - top).map { y -> top + y } + (bottom - 1)
+        val isBlankColumn = { x: Int -> rows.all { y -> pixel(x, y).isNear(background) } }
         val left = (0 until width).first { x -> !isBlankColumn(x) }
         val bounds =
             ContentBounds(
                 left = left,
                 top = top,
                 right = (width - 1 downTo left).first { x -> !isBlankColumn(x) } + 1,
-                bottom = (height - 1 downTo top).first { y -> !isBlankRow(y) } + 1,
+                bottom = bottom,
             )
         val isWhole = bounds.width == width && bounds.height == height
         val isTooSmall = bounds.width < width * MIN_KEPT_FRACTION || bounds.height < height * MIN_KEPT_FRACTION

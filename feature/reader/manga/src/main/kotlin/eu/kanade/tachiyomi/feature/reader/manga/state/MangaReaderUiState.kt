@@ -16,6 +16,8 @@ data class MangaReaderUiState(
     val chapterTitle: String = "",
     val pages: List<String> = emptyList(),
     val pageImages: Map<Int, ImageBitmap> = emptyMap(),
+    /** The pages that could not be loaded, by index, each shown with its own retry. */
+    val pageErrors: Map<Int, ReaderError> = emptyMap(),
     val currentPage: Int = 0,
     val shownTransition: TransitionSide? = null,
     val hasPreviousChapter: Boolean = false,
@@ -132,6 +134,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
                 chapterTitle = event.chapterTitle,
                 pages = event.pages,
                 pageImages = emptyMap(),
+                pageErrors = emptyMap(),
                 currentPage = event.page,
                 shownTransition = null,
                 hasPreviousChapter = event.hasPreviousChapter,
@@ -149,6 +152,14 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
 
         is MangaReaderEvent.PageImagesChanged -> {
             if (pages.isEmpty()) this else copy(pageImages = event.images, widePages = widePages + event.wideKeys())
+        }
+
+        is MangaReaderEvent.PageFailed -> {
+            copy(pageErrors = pageErrors + (event.page to event.error))
+        }
+
+        is MangaReaderEvent.PageRetryRequested -> {
+            copy(pageErrors = pageErrors - event.page)
         }
 
         MangaReaderEvent.DoublePageShiftToggled -> {
@@ -222,6 +233,7 @@ private fun MangaReaderUiState.loading(): MangaReaderUiState =
         error = null,
         pages = emptyList(),
         pageImages = emptyMap(),
+        pageErrors = emptyMap(),
         currentPage = 0,
         shownTransition = null,
         hasPreviousChapter = false,
@@ -280,6 +292,9 @@ private fun MangaReaderUiState.failed(event: MangaReaderEvent.LoadFailed): Manga
         chapterTitle = event.chapterTitle ?: chapterTitle,
         pages = emptyList(),
         pageImages = emptyMap(),
+        pageErrors = emptyMap(),
+        hasPreviousChapter = hasPreviousChapter || event.hasPreviousChapter,
+        hasNextChapter = hasNextChapter || event.hasNextChapter,
         isAutomationRunning = false,
     )
 

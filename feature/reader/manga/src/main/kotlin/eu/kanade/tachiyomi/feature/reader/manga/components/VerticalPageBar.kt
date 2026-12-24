@@ -46,7 +46,8 @@ internal fun VerticalPageBar(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val isReady = !state.isLoading && state.error == null
+    // A chapter that failed can still be left for the ones around it.
+    val isReady = !state.isLoading
 
     Surface(
         modifier = modifier.testTag(MANGA_READER_VERTICAL_BAR_TAG),

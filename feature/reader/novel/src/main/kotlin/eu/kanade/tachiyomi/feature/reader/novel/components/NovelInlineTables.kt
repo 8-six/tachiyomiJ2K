@@ -34,6 +34,12 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.placedTable
 const val NOVEL_TABLE_TAG = "novel_table"
 
 private const val TABLE_ID_PREFIX = "novel-table:"
+
+// A site that lays a whole chapter out in a table gets it as plain text: one grid that tall cannot be laid out.
+private const val MAX_GRID_LENGTH = 20_000
+
+// Under the tallest height, 262,142 pixels, that a layout can hold.
+private const val MAX_GRID_HEIGHT = 200_000
 private const val BORDER_ALPHA = 0.3f
 private const val HEADER_ALPHA = 0.06f
 private val CellPadding = 6.dp
@@ -44,7 +50,9 @@ internal fun tableContentId(start: Int): String = "$TABLE_ID_PREFIX$start"
 
 /** The tables of [document] that the chapter text draws as grids, by the offset where each starts. */
 internal fun NovelChapterDocument.gridTables(): List<NovelTableBlock> =
-    blocks.filterIsInstance<NovelTableBlock>().filter { table -> table.rows.isNotEmpty() && table.length > 0 }
+    blocks
+        .filterIsInstance<NovelTableBlock>()
+        .filter { table -> table.rows.isNotEmpty() && table.length in 1..MAX_GRID_LENGTH }
 
 /** Whether [offset] falls inside one of the grid tables of this document. */
 internal fun NovelChapterDocument?.hasTableAt(offset: Int): Boolean =
@@ -214,7 +222,10 @@ private fun tableInlineContent(
         with(density) {
             Placeholder(
                 width = lineWidth.toSp(),
-                height = drawn.geometry.height.toSp(),
+                height =
+                    drawn.geometry.height
+                        .coerceAtMost(MAX_GRID_HEIGHT)
+                        .toSp(),
                 placeholderVerticalAlign = PlaceholderVerticalAlign.Top,
             )
         }

@@ -22,8 +22,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
@@ -50,8 +52,10 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageRegion
 import eu.kanade.tachiyomi.feature.reader.manga.state.visiblePagesEvent
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 const val MANGA_READER_STRIP_TAG = "manga_reader_strip"
 
@@ -59,6 +63,7 @@ private const val TAP_SCROLL_SCREEN_FRACTION = 0.75f
 private const val PERCENT = 100
 
 private val LongStripWithGapsPageMargin = 15.dp
+private const val MIN_STRIP_RATIO = 0.01f
 
 @Immutable
 private data class StripPosition(
@@ -174,7 +179,13 @@ private fun LazyListScope.stripItems(
             }
 
             else -> {
-                StripPage(page = viewerPages[item - 1], state = state, drawing = drawing, ratios = ratios)
+                StripPage(
+                    page = viewerPages[item - 1],
+                    state = state,
+                    drawing = drawing,
+                    ratios = ratios,
+                    onRetry = { page -> onEvent(MangaReaderEvent.PageRetryRequested(page)) },
+                )
             }
         }
     }
@@ -189,8 +200,15 @@ private fun StripPositionEffect(
     val currentState by rememberUpdatedState(state)
     val currentOnEvent by rememberUpdatedState(onEvent)
 
+    var hasMoved by remember(listState) { mutableStateOf(false) }
+
     LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo.stripPosition() }
+        snapshotFlow { listState.isScrollInProgress }.first { isScrolling -> isScrolling }
+        hasMoved = true
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.stripPosition(isEndCounted = hasMoved) }
             .filterNotNull()
             .distinctUntilChanged()
             .collect { position ->
@@ -252,11 +270,16 @@ private fun stripKey(
         is ViewerPage.Single, is ViewerPage.Double -> page.page.toString()
     }
 
-private fun LazyListLayoutInfo.stripPosition(): StripPosition? {
+// A chapter shorter than the screen opens with its end in view, which is not the reader reaching it: the end counts
+// only once the strip has moved.
+private fun LazyListLayoutInfo.stripPosition(isEndCounted: Boolean): StripPosition? {
     // J2K's current page in a long strip is the last one whose bottom edge is on screen.
     val visible = visibleItemsInfo
     val first = visible.firstOrNull() ?: return null
-    val ended = visible.lastOrNull { item -> item.offset + item.size <= viewportEndOffset }
+    val ended =
+        visible.lastOrNull { item ->
+            item.offset + item.size <= viewportEndOffset && (isEndCounted || item.index < totalItemsCount - 1)
+        }
 
     return StripPosition(currentItem = (ended ?: first).index, firstItem = first.index, lastItem = visible.last().index)
 }
@@ -279,14 +302,25 @@ private fun LazyItemScope.StripPage(
     state: MangaReaderUiState,
     drawing: PageDrawing,
     ratios: SnapshotStateMap<ViewerPage, Float>,
+    onRetry: (page: Int) -> Unit,
 ) {
-    StripPageImage(
-        image = state.pageImages[page.page],
-        knownRatio = ratios[page],
-        contentDescription = stringResource(R.string.manga_reader_page, page.page + 1, state.pages.size),
-        drawing = drawing.copy(side = (page as? ViewerPage.Half)?.side),
-        onRatioChange = { ratio -> ratios[page] = ratio },
-    )
+    val error = state.pageErrors[page.page]
+
+    if (error == null) {
+        StripPageImage(
+            image = state.pageImages[page.page],
+            knownRatio = ratios[page],
+            contentDescription = stringResource(R.string.manga_reader_page, page.page + 1, state.pages.size),
+            drawing = drawing.copy(side = (page as? ViewerPage.Half)?.side),
+            onRatioChange = { ratio -> ratios[page] = ratio },
+        )
+    } else {
+        ReaderErrorContent(
+            error = error,
+            onRetry = { onRetry(page.page) },
+            modifier = Modifier.fillParentMaxWidth().fillParentMaxHeight(),
+        )
+    }
 }
 
 @Composable
@@ -317,7 +351,8 @@ private fun LazyItemScope.StripPageImage(
                 pageRegion(width = image.width, height = image.height, bounds = bounds, side = drawing.side)
             }
 
-        val ratio = region.width.toFloat() / region.height.coerceAtLeast(1)
+        // A sliver far taller than wide would pass the tallest height a layout can hold.
+        val ratio = (region.width.toFloat() / region.height.coerceAtLeast(1)).coerceAtLeast(MIN_STRIP_RATIO)
 
         SideEffect { onRatioChange(ratio) }
 

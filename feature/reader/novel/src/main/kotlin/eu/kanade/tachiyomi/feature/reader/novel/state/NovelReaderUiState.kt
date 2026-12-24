@@ -72,7 +72,13 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
         }
 
         is NovelReaderEvent.LoadFailed -> {
-            copy(isLoading = false, error = event.error, chapters = emptyList())
+            copy(
+                isLoading = false,
+                error = event.error,
+                chapters = emptyList(),
+                hasPreviousChapter = event.hasPreviousChapter,
+                hasNextChapter = event.hasNextChapter,
+            )
         }
 
         is NovelReaderWindowEvent -> {

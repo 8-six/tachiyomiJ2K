@@ -140,7 +140,8 @@ private fun PageSeekRow(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val isReady = !state.isLoading && state.error == null
+    // A chapter that failed can still be left for the ones around it.
+    val isReady = !state.isLoading
 
     Row(
         modifier = modifier,

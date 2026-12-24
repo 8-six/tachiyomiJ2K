@@ -5,10 +5,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
 
@@ -51,7 +51,7 @@ private fun ExternalLinkDialog(
     url: String,
     onDismiss: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
 
     TachiAlertDialog(
         onDismissRequest = onDismiss,

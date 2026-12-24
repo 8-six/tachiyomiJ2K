@@ -34,4 +34,23 @@ class ContentBoundsTest {
             findContentBounds(width = 100, height = 100) { x, y -> if (x in 40..49 && y in 40..49) black else white },
         )
     }
+
+    @Test
+    fun `a line of text thinner than the sampling step keeps the page whole`() {
+        assertNull(
+            findContentBounds(width = 1_000, height = 1_500) { x, y ->
+                if (y in 700..711 && x in 200..800) black else white
+            },
+        )
+    }
+
+    @Test
+    fun `thin lines far apart are cropped to their edges`() {
+        val bounds =
+            findContentBounds(width = 1_000, height = 1_500) { x, y ->
+                if ((y in 101..103 || y in 1_401..1_403) && x in 200..799) black else white
+            }
+
+        assertEquals(ContentBounds(left = 200, top = 101, right = 800, bottom = 1_404), bounds)
+    }
 }

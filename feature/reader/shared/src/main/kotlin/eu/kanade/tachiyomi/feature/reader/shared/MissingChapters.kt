@@ -27,9 +27,19 @@ fun missingChapterCount(
         val covered = mergedNumbers(lower.title) + mergedNumbers(higher.title)
 
         when {
-            gap <= 0 -> 0
-            covered.isEmpty() -> gap
-            else -> (floor(lowerNumber).toInt() + 1..<floor(higherNumber).toInt()).count { it.toDouble() !in covered }
+            gap <= 0 -> {
+                0
+            }
+
+            covered.isEmpty() -> {
+                gap
+            }
+
+            else -> {
+                (floor(lowerNumber).toInt() + 1..<floor(higherNumber).toInt()).count { chapter ->
+                    covered.none { numbers -> chapter.toDouble() in numbers }
+                }
+            }
         }
     }
 }
@@ -37,13 +47,14 @@ fun missingChapterCount(
 private fun Chapter.recognizedNumber(): Double? =
     chapterNumber?.takeIf { value -> value >= 0 && digit.containsMatchIn(title) }
 
-private fun mergedNumbers(title: String): Set<Double> {
+// Ranges, not their numbers: a date after the dash would name twenty million chapters.
+private fun mergedNumbers(title: String): List<ClosedRange<Double>> {
     val match = mergedChapterPrefix.find(title)
     val numbers = match?.let { found -> number.findAll(found.value).map { it.value.toDouble() }.toList() }.orEmpty()
 
     return when {
-        match == null || numbers.size < 2 -> emptySet()
-        match.groupValues[2] == "-" -> (numbers.min().toInt()..numbers.max().toInt()).map(Int::toDouble).toSet()
-        else -> numbers.toSet()
+        match == null || numbers.size < 2 -> emptyList()
+        match.groupValues[2] == "-" -> listOf(floor(numbers.min())..floor(numbers.max()))
+        else -> numbers.map { covered -> covered..covered }
     }
 }

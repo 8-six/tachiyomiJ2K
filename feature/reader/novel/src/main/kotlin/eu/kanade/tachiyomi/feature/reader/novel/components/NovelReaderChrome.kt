@@ -159,7 +159,7 @@ private fun ProgressRow(
         ChapterButton(
             painter = painterResource(R.drawable.ic_novel_skip_previous_24dp),
             description = stringResource(R.string.novel_reader_previous_chapter),
-            isEnabled = state.isReady && state.hasPreviousChapter,
+            isEnabled = !state.isLoading && state.hasPreviousChapter,
             onClick = { onEvent(NovelReaderEvent.PreviousChapterRequested) },
         )
         Surface(
@@ -185,7 +185,7 @@ private fun ProgressRow(
         ChapterButton(
             painter = painterResource(R.drawable.ic_novel_skip_next_24dp),
             description = stringResource(R.string.novel_reader_next_chapter),
-            isEnabled = state.isReady && state.hasNextChapter,
+            isEnabled = !state.isLoading && state.hasNextChapter,
             onClick = { onEvent(NovelReaderEvent.NextChapterRequested) },
         )
     }

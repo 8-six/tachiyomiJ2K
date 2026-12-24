@@ -23,6 +23,9 @@ sealed interface NovelReaderEvent {
 
     data class LoadFailed(
         val error: ReaderError,
+        /** The chapters around the one that failed, which the reader can still leave for. */
+        val hasPreviousChapter: Boolean = false,
+        val hasNextChapter: Boolean = false,
     ) : NovelReaderEvent
 
     /** The continuous reader reached the end of its window and loads the chapter after it. */

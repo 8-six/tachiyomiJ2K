@@ -84,7 +84,17 @@ class MangaReaderViewModel(
             scope = viewModelScope,
             preloadSize = { services.preferences.preloadSize().get() },
             onImages = { images -> onEvent(MangaReaderEvent.PageImagesChanged(images)) },
-            onFailure = { failure -> onEvent(MangaReaderEvent.LoadFailed(failure.toReaderError())) },
+            onFailure = { page, failure ->
+                val error = failure.toReaderError()
+
+                onEvent(
+                    if (page == null) {
+                        MangaReaderEvent.LoadFailed(error)
+                    } else {
+                        MangaReaderEvent.PageFailed(page = page, error = error)
+                    },
+                )
+            },
         )
     private val luts =
         ReaderLutLoader(
@@ -134,6 +144,10 @@ class MangaReaderViewModel(
 
             is MangaReaderEvent.PagePrefetchRequested -> {
                 images.prefetch(event.index)
+            }
+
+            is MangaReaderEvent.PageRetryRequested -> {
+                images.retry(event.page)
             }
 
             is MangaReaderEvent.Tapped -> {
@@ -203,6 +217,7 @@ class MangaReaderViewModel(
             is MangaReaderEvent.SettingsLoaded,
             is MangaReaderEvent.ChapterLoaded,
             is MangaReaderEvent.LoadFailed,
+            is MangaReaderEvent.PageFailed,
             is MangaReaderLutEvent,
             MangaReaderEvent.AutomationToggled,
             MangaReaderEvent.AutomationStopped,
@@ -475,19 +490,13 @@ class MangaReaderViewModel(
 
         when {
             result is ChapterContentResult.Failed -> {
-                onEvent(
-                    MangaReaderEvent.LoadFailed(
-                        error = result.reason.toReaderError(),
-                        title = workTitle,
-                        chapterTitle = chapter.title,
-                    ),
-                )
+                failChapter(current = current, error = result.reason.toReaderError())
             }
 
             page == null -> {
                 val error = if (pages.isEmpty()) ReaderError.CONTENT_EMPTY else ReaderError.SESSION_FAILED
 
-                onEvent(MangaReaderEvent.LoadFailed(error = error, title = workTitle, chapterTitle = chapter.title))
+                failChapter(current = current, error = error)
             }
 
             else -> {
@@ -510,6 +519,19 @@ class MangaReaderViewModel(
         }
     }
 
+    private fun failChapter(
+        current: ReadingSession,
+        error: ReaderError,
+    ) = onEvent(
+        MangaReaderEvent.LoadFailed(
+            error = error,
+            title = workTitle,
+            chapterTitle = current.currentChapter.title,
+            hasPreviousChapter = current.previousChapter != null,
+            hasNextChapter = current.nextChapter != null,
+        ),
+    )
+
     private fun clearImages() {
         images.open(chapterPath = null, names = emptyList())
     }
@@ -528,7 +550,7 @@ class MangaReaderViewModel(
                 else -> state.hasPreviousChapter
             }
 
-        if (state.isLoading || state.error != null || !isAvailable) return
+        if (state.isLoading || !isAvailable) return
 
         preloader.reset()
         clearImages()

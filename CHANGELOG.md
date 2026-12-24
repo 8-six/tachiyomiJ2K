@@ -1057,6 +1057,7 @@ All notable changes to Tachi are recorded here. The format follows
   instead of behind it.
 - Details: read chapters are dimmer, the download button of a chapter is an outline, and it is gone
   when the source is not installed.
+- Details: the reading button shows just the chapter, as in J2K.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
 - Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.

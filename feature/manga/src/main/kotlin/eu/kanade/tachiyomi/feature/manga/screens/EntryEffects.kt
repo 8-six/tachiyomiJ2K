@@ -39,13 +39,13 @@ internal fun EntryMessageEffect(
 
     LaunchedEffect(message) {
         if (message != null && text != null) {
-            // A failed refresh that offers the site shows longer, so there is time to open it.
+            // A failed refresh that offers the site, or a read mark to undo, shows longer, so there is time to act.
             val result =
                 host.showSnackbar(
                     message = text,
                     actionLabel = actionLabel,
                     duration =
-                        if (action == EntryWorkEvent.RefreshWebViewOpened) {
+                        if (action == EntryWorkEvent.RefreshWebViewOpened || action == EntryWorkEvent.ReadUndone) {
                             SnackbarDuration.Long
                         } else {
                             SnackbarDuration.Short
@@ -58,10 +58,11 @@ internal fun EntryMessageEffect(
     }
 }
 
-// The snackbar's button: undo a removal, or open a failed web work's page in the WebView.
+// The snackbar's button: undo a removal or a read mark, or open a failed web work's page in the WebView.
 private fun actionEvent(message: EntryMessage): EntryWorkEvent? =
     when {
         message == EntryMessage.RemovedFromLibrary -> EntryWorkEvent.RemovalUndone
+        message is EntryMessage.ChapterMarked -> EntryWorkEvent.ReadUndone
         (message as? EntryMessage.RefreshFailed)?.hasWebView == true -> EntryWorkEvent.RefreshWebViewOpened
         else -> null
     }
@@ -69,7 +70,7 @@ private fun actionEvent(message: EntryMessage): EntryWorkEvent? =
 @Composable
 @ReadOnlyComposable
 private fun actionLabel(event: EntryWorkEvent): String =
-    if (event == EntryWorkEvent.RemovalUndone) {
+    if (event == EntryWorkEvent.RemovalUndone || event == EntryWorkEvent.ReadUndone) {
         stringResource(R.string.entry_undo)
     } else {
         stringResource(R.string.entry_browser)
@@ -109,6 +110,10 @@ private fun messageText(message: EntryMessage): String =
 
         EntryMessage.RemovedFromLibrary -> {
             stringResource(R.string.entry_removed_from_library)
+        }
+
+        is EntryMessage.ChapterMarked -> {
+            stringResource(if (message.isRead) R.string.entry_marked_read else R.string.entry_marked_unread)
         }
 
         is EntryMessage.EpubExported -> {

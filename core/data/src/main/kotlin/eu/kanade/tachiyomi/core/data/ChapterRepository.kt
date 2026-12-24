@@ -140,6 +140,24 @@ class ChapterRepository(
             }
         }
 
+    /** Undoes a read mark: [chapterPath] gets back the mark and the place it had. False when it is gone. */
+    suspend fun restoreChapterRead(
+        key: WorkKey,
+        chapterPath: String,
+        isRead: Boolean,
+        position: Long,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+                work != null &&
+                    queries
+                        .restoreChapterRead(read = isRead, position = position, work_id = work.id, path = chapterPath)
+                        .value > 0L
+            }
+        }
+
     suspend fun deleteChapter(
         key: WorkKey,
         chapterPath: String,

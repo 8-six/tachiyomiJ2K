@@ -20,6 +20,8 @@ sealed interface EntryWorkEvent {
 
     data object RemovalUndone : EntryWorkEvent
 
+    data object ReadUndone : EntryWorkEvent
+
     /** J2K's pull to refresh: details and chapters from the source. */
     data object Refreshed : EntryRefreshEvent
 

@@ -48,7 +48,11 @@ class EntryViewModel(
                 accents = accents,
             ),
         )
-    private val chapterActions = EntryChapterActions(key = key, services = services)
+    private val readFollowUp = EntryReadFollowUp(key = key, services = services)
+    private val readMarks =
+        EntryReadMarks(key = key, chapters = services.chapters, followUp = readFollowUp, scope = viewModelScope)
+    private val chapterActions =
+        EntryChapterActions(key = key, services = services, followUp = readFollowUp, readMarks = readMarks)
     private val massActions = EntryMassActions(key = key, services = services, chapterActions = chapterActions)
     private val listActions =
         EntryListActions(key = key, settings = editing.chapterSettings, preferences = services.preferences)
@@ -132,6 +136,15 @@ class EntryViewModel(
                 withWork { favorites.undoRemoval() }
             }
 
+            EntryWorkEvent.ReadUndone -> {
+                readMarks.takeBack()?.let { chapter ->
+                    withWork {
+                        readMarks.restore(chapter)
+                        null
+                    }
+                }
+            }
+
             is EntryRefreshEvent -> {
                 onRefreshEvent(event)
             }
@@ -153,6 +166,7 @@ class EntryViewModel(
             }
 
             EntryWorkEvent.LinkHandled, EntryWorkEvent.MessageShown -> {
+                if (event == EntryWorkEvent.MessageShown) readMarks.settle()
                 onEvent(event.handled())
             }
 
@@ -179,6 +193,10 @@ class EntryViewModel(
                 onEpubEvent(event)
             }
         }
+    }
+
+    override fun onCleared() {
+        readMarks.settle()
     }
 
     private fun onAccentRead(accent: Int?) {

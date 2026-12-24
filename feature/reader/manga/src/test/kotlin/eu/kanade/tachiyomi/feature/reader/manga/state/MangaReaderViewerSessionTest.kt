@@ -306,6 +306,7 @@ class MangaReaderViewerSessionTest {
                 ),
         ) { fixture ->
             val read = mutableListOf<String>()
+
             fixture.history = ReaderHistory { _, chapterPath, _, _ -> read += chapterPath }
 
             val viewModel = fixture.open("/c1")

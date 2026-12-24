@@ -86,14 +86,14 @@ class SourceLibraryUpdateSourceTest {
                     registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(updateOnly)) },
                     localRoots = LocalRoots { emptyList() },
                     locks = { null },
-                    ioDispatcher = UnconfinedTestDispatcher(),
+                    ioDispatcher = UnconfinedTestDispatcher(testScheduler),
                 )
             val updateKey = WorkKey(sourceId = UPDATE_ONLY_ID, path = "/title/uuid")
 
             assertEquals("Update only", updateOnlySource.details(updateKey).title)
             assertEquals(listOf("/chapter/1"), updateOnlySource.chapters(updateKey).map { chapter -> chapter.path })
             assertEquals(listOf(true to false, false to true), updateOnly.calls)
-            assertEquals("Update only", updateOnlySource.together(updateKey)?.details?.title)
+            assertEquals("Update only", checkNotNull(updateOnlySource.together(updateKey)).details.title)
             assertEquals(true to true, updateOnly.calls.last())
         }
 

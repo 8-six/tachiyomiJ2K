@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
@@ -61,10 +62,14 @@ class EntryRefresher(
             throw error
         } catch (error: Exception) {
             logger.log(Level.WARNING, "Refreshing ${key.sourceId}:${key.path} failed", error)
+
+            val issue = webIssues.classify(error)
+            val hasSite = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID
+
             EntryMessage.RefreshFailed(
                 reason = error.message?.let(::trimmedReason),
-                webIssue = webIssues.classify(error),
-                hasWebView = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID,
+                webIssue = issue,
+                hasWebView = hasSite && issue != CatalogWebIssue.NETWORK,
             )
         }
     }

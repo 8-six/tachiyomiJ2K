@@ -290,6 +290,28 @@ class EntryViewModelTest {
         }
 
     @Test
+    fun `a refresh without a connection offers no webview, which would fail too`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                seeded()
+                val viewModel = viewModel()
+
+                source.failure = IllegalStateException("Failed to connect to example.org/203.0.113.7:443")
+                webIssue = CatalogWebIssue.NETWORK
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertEquals(
+                    EntryMessage.RefreshFailed(
+                        reason = "Failed to connect to example.org/203.0.113.7:443",
+                        webIssue = CatalogWebIssue.NETWORK,
+                    ),
+                    viewModel.state.value.message,
+                )
+            }
+        }
+
+    @Test
     fun `a local work's failed refresh offers no webview`() =
         runTest(main.testDispatcher) {
             withFixture(this, sourceId = 0L) {

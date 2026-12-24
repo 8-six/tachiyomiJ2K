@@ -15,16 +15,17 @@ Atualizado em 2026-12-24, 13h30 (Brasília).
 - Duas sessões na nuvem, cada uma com a sua VM: "Tachi: Desenvolvedor" corrige o app na `next`;
   "Tachi: QA" (Sonnet 5.6, esforço médio) testa no emulador, só na `work/qa` (workflows `qa-*`), e
   relata. O desenvolvedor pede cada verificação e não testa por conta própria. Sem outros agentes.
-- Escopo congelado. Só entram correções da lista abaixo; o que aparecer depois vira uma linha em
-  "Pendências", salvo queda do app, perda de dados ou função que não abre.
+- Escopo congelado, salvo o que o QA encontrar: corrija conforme chega, publique e avise o QA
+  (decisão do dono, 2026-12-24). O resto que aparecer vira uma linha em "Pendências", salvo queda do
+  app, perda de dados ou função que não abre.
 - Responda em português. Commits com autor `8-six <8-six@users.noreply.github.com>`, só o assunto.
 - Sem PR, sem force-push, sem apagar branch remota (o proxy recusa; o dono apaga).
 
 ## Estado
 
-Os itens 1 a 12 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
-dono, que só a VM do QA alcança; falta ver a aparência (item 12) no aparelho. Em andamento: as
-medidas das quedas de quadro, no mesmo aparelho.
+Os itens 1 a 13 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
+dono, que só a VM do QA alcança; faltam ver no aparelho os itens 12 e 13. Em andamento: as medidas
+das quedas de quadro, no mesmo aparelho.
 
 ## Fazer agora, nesta ordem
 
@@ -55,6 +56,9 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         (`NavigationBarStripEffect`), botão da barra da fonte redondo, colunas da grade iguais
         (`TachiGridCells`), abas da folha de Navegar sem corte, Recentes com espaço e chips que
         esmaecem. Os ícones do sistema seguem o tema do app. Falta o QA ver no aparelho.
+13. [x] Sem rede, os avisos de Detalhes, do catálogo e da busca global dizem para verificar a
+        conexão, em vez do erro cru com o endereço do servidor (`CatalogWebIssue.NETWORK`); em
+        Detalhes, sem o botão do WebView. Falta o QA repetir.
 
 ## Depois: quedas de quadro ocasionais
 
@@ -84,8 +88,6 @@ Conferir em um aparelho:
 
 Limitações conhecidas:
 
-- O aviso de erro de rede mostra o texto cru, com o endereço do servidor, e oferece o WebView, que
-  não ajuda sem internet.
 - Séries que começaram a ser lidas sem as tags seguem no modo paginado: escolher "Faixa longa" uma
   vez em cada uma.
 - MANGA Plus fora do escopo, a pedido do dono.

@@ -54,6 +54,23 @@ class EntryMessageEffectTest {
     }
 
     @Test
+    fun `a refresh without a connection says so instead of the address that failed`() {
+        composeRule.setContent {
+            RefreshMessage(
+                message =
+                    EntryMessage.RefreshFailed(
+                        reason = "Failed to connect to example.org/203.0.113.7:443",
+                        webIssue = CatalogWebIssue.NETWORK,
+                    ),
+            )
+        }
+
+        composeRule
+            .onNodeWithText("Could not connect to the site. Check the internet connection and try again.")
+            .assertExists()
+    }
+
+    @Test
     fun `a failed refresh of a local work offers no webview`() {
         composeRule.setContent { RefreshMessage(message = EntryMessage.RefreshFailed(reason = null)) }
 

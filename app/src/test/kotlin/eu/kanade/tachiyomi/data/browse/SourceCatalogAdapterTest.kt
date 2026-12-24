@@ -25,6 +25,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 // Robolectric, because a failed filter list is logged through android.util.Log.
 @RunWith(RobolectricTestRunner::class)
@@ -40,6 +43,16 @@ class SourceCatalogAdapterTest {
         assertEquals(CatalogWebIssue.LOGIN, catalog.webIssue(HttpException(code = 401)))
         assertNull(catalog.webIssue(HttpException(code = 503)))
         assertNull(catalog.webIssue(IOException("offline")))
+    }
+
+    @Test
+    fun `a site that cannot be reached is a network failure, also behind another error`() {
+        val refused = ConnectException("Failed to connect to example.org/203.0.113.7:443")
+
+        assertEquals(CatalogWebIssue.NETWORK, catalog.webIssue(refused))
+        assertEquals(CatalogWebIssue.NETWORK, catalog.webIssue(IllegalStateException(refused)))
+        assertEquals(CatalogWebIssue.NETWORK, catalog.webIssue(UnknownHostException("example.org")))
+        assertEquals(CatalogWebIssue.NETWORK, catalog.webIssue(SocketTimeoutException("timeout")))
     }
 
     @Test

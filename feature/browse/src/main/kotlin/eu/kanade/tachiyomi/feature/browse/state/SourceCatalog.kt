@@ -24,7 +24,7 @@ interface SourceCatalog {
     val webUrl: String?
         get() = null
 
-    /** The issue behind [error], thrown by [page], that the user can fix in the WebView; null otherwise. */
+    /** Why the site did not answer, read from [error] thrown by [page]; null when only its own message tells. */
     fun webIssue(error: Throwable): CatalogWebIssue? = null
 
     /** The source's filters with their default values; empty when it has none or they could not be read. */

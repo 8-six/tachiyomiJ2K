@@ -86,6 +86,7 @@
     <string name="entry_refresh_failed_reason">Não foi possível atualizar esta série: %1$s</string>
     <string name="entry_refresh_failed_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela e a série será atualizada.</string>
     <string name="entry_refresh_failed_login">O site pede que você entre na conta. Abra no WebView para entrar e a série será atualizada.</string>
+    <string name="entry_refresh_failed_network">Não foi possível conectar ao site. Verifique a conexão com a internet e tente novamente.</string>
     <string name="entry_color_red">Vermelho</string>
     <string name="entry_color_orange">Laranja</string>
     <string name="entry_color_yellow">Amarelo</string>

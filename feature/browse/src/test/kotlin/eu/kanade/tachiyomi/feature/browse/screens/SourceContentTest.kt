@@ -194,6 +194,22 @@ class SourceContentTest {
     }
 
     @Test
+    fun `a page without a connection says so instead of the address that failed`() {
+        val load =
+            CatalogLoad.Failed(
+                page = 1,
+                message = "Failed to connect to example.org/203.0.113.7:443",
+                webIssue = CatalogWebIssue.NETWORK,
+            )
+
+        show(ERROR.copy(catalog = CatalogState(request = REQUEST, load = load)))
+
+        composeRule
+            .onNodeWithText("Could not connect to the site. Check the internet connection and try again.")
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `any failure of a web source offers the webview as j2k does`() {
         val events = mutableListOf<SourceEvent>()
 

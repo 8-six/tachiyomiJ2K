@@ -70,6 +70,7 @@
     <string name="source_open_in_webview">Abrir no WebView</string>
     <string name="source_error_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela.</string>
     <string name="source_error_login">O site pede que você entre na conta. Abra no WebView para entrar.</string>
+    <string name="source_error_network">Não foi possível conectar ao site. Verifique a conexão com a internet e tente novamente.</string>
     <string name="source_no_results">Nenhum resultado encontrado</string>
     <string name="source_loading">Carregando</string>
     <string name="source_in_library">Na biblioteca</string>

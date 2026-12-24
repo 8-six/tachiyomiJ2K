@@ -23,6 +23,9 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 /** One installed source, an LNReader plugin or Local, read on [ioDispatcher] as J2K's BrowseSourcePager does. */
 internal class SourceCatalogAdapter(
@@ -122,17 +125,24 @@ internal fun sourceWebUrl(source: Source): String? =
         else -> null
     }?.takeIf { url -> url.startsWith("http://") || url.startsWith("https://") }
 
-/** The [WebAccessIssue] behind a failed call, as the browse screens name it; a plugin reports its HTTP status apart. */
+/** What is behind a failed call, as the browse and details screens name it; a plugin reports its HTTP status apart. */
 internal fun catalogWebIssue(error: Throwable): CatalogWebIssue? =
     when (WebAccessIssue.from(error) ?: pluginIssue(error)) {
         WebAccessIssue.CLOUDFLARE -> CatalogWebIssue.CLOUDFLARE
         WebAccessIssue.LOGIN -> CatalogWebIssue.LOGIN
-        null -> null
+        null -> CatalogWebIssue.NETWORK.takeIf { causes(error).any(::isConnectionFailure) }
     }
 
 private fun pluginIssue(error: Throwable): WebAccessIssue? =
-    generateSequence(error) { it.cause?.takeIf { cause -> cause !== it } }
-        .take(MAX_CAUSE_DEPTH)
-        .firstNotNullOfOrNull { cause -> (cause as? NovelPluginException)?.status?.let(WebAccessIssue::ofStatus) }
+    causes(error).firstNotNullOfOrNull { cause ->
+        (cause as? NovelPluginException)?.status?.let(WebAccessIssue::ofStatus)
+    }
+
+// Not every IOException: extensions throw plain ones with a message of their own for the user.
+private fun isConnectionFailure(error: Throwable): Boolean =
+    error is UnknownHostException || error is SocketException || error is SocketTimeoutException
+
+private fun causes(error: Throwable): Sequence<Throwable> =
+    generateSequence(error) { it.cause?.takeIf { cause -> cause !== it } }.take(MAX_CAUSE_DEPTH)
 
 private const val MAX_CAUSE_DEPTH = 8

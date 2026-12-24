@@ -6,7 +6,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 sealed interface EntryMessage {
     /**
      * [reason] is the source's own message, when it gave one. [hasWebView] offers the work's page in the WebView, as
-     * J2K does for any web source; [webIssue] says why when the site asks for a Cloudflare check or a login.
+     * J2K does for any web source the phone can reach; [webIssue] says why when the app knows it.
      */
     data class RefreshFailed(
         val reason: String?,

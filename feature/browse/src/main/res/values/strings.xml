@@ -68,6 +68,7 @@
     <string name="source_open_in_webview">Open in WebView</string>
     <string name="source_error_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it.</string>
     <string name="source_error_login">The site asks you to log in. Open it in WebView to log in.</string>
+    <string name="source_error_network">Could not connect to the site. Check the internet connection and try again.</string>
     <string name="source_no_results">No results found</string>
     <string name="source_loading">Loading</string>
     <string name="source_in_library">In library</string>

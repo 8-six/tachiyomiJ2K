@@ -185,6 +185,10 @@ private fun refreshFailedText(message: EntryMessage.RefreshFailed): String =
             stringResource(R.string.entry_refresh_failed_login)
         }
 
+        CatalogWebIssue.NETWORK -> {
+            stringResource(R.string.entry_refresh_failed_network)
+        }
+
         null -> {
             message.reason?.let { reason -> stringResource(R.string.entry_refresh_failed_reason, reason) }
                 ?: stringResource(R.string.entry_refresh_failed)

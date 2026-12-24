@@ -33,6 +33,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,6 +53,8 @@ import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.horizontalSwipe
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
@@ -66,7 +69,6 @@ import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchTermEraser
 import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
-import eu.kanade.tachiyomi.feature.library.components.horizontalSwipe
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
 import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
@@ -119,6 +121,7 @@ fun LibraryScreen(
         onPauseOrDispose {}
     }
 
+    val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) viewModel.onEvent(LibraryEvent.ImportPicked(uri.toString()))
@@ -135,7 +138,7 @@ fun LibraryScreen(
                 onStartReading = onStartReading,
             ),
         onEntryClick = onEntryClick,
-        onImportClick = { picker.launch(BACKUP_MIME_TYPES) },
+        onImportClick = { context.launchPicker { picker.launch(BACKUP_MIME_TYPES) } },
         onBrowseClick = onBrowseClick,
         modifier = modifier,
         overflowItems = overflowItems,

@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
+import eu.kanade.tachiyomi.feature.library.components.hopperExit
 import eu.kanade.tachiyomi.feature.library.components.librarySectionHeaderTitle
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
@@ -271,7 +272,7 @@ internal fun LibraryHopperFab(
 
     AnimatedVisibility(
         visible = hopper != null && isVisible,
-        modifier = modifier.imePadding(),
+        modifier = modifier.imePadding().hopperExit(scrollBehavior),
         enter = scaleIn(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {

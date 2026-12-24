@@ -1,10 +1,13 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
 import android.graphics.Bitmap
+import android.view.View
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -25,6 +29,9 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.FoldArea
@@ -62,6 +69,8 @@ import kotlin.math.abs
 class MangaReaderContentTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    private var root: View? = null
 
     private val loaded =
         MangaReaderUiState(
@@ -344,6 +353,50 @@ class MangaReaderContentTest {
             .onNodeWithText("Chapter file not found. This reader opens local folders, ZIP, CBZ and EPUB files.")
             .assertExists()
         composeRule.onNodeWithContentDescription("Back").assertExists()
+    }
+
+    @Test
+    fun aFailedChapterHasNoSliderAndItsMessageStaysWhenTheBarsHide() {
+        composeRule.setContent {
+            val view = LocalView.current
+
+            SideEffect { root = view }
+
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                MangaReaderContent(
+                    state = MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_RATE_LIMITED),
+                    onEvent = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(MANGA_READER_SLIDER_TAG).assertDoesNotExist()
+
+        dispatchNavigationBar(isShown = true)
+        val shown = composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).getUnclippedBoundsInRoot().top
+
+        dispatchNavigationBar(isShown = false)
+
+        assertEquals(shown, composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).getUnclippedBoundsInRoot().top)
+    }
+
+    private fun dispatchNavigationBar(isShown: Boolean) {
+        composeRule.runOnUiThread {
+            val bar = Insets.of(0, 0, 0, NAVIGATION_BAR_PIXELS)
+            val type = WindowInsetsCompat.Type.navigationBars()
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(type, if (isShown) bar else Insets.NONE)
+                    .setInsetsIgnoringVisibility(type, bar)
+                    .setVisible(type, isShown)
+                    .build()
+
+            ViewCompat.dispatchApplyWindowInsets(checkNotNull(root), insets)
+        }
+
+        composeRule.waitForIdle()
     }
 
     @Test
@@ -642,6 +695,7 @@ class MangaReaderContentTest {
     }
 
     private companion object {
+        const val NAVIGATION_BAR_PIXELS = 135
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180
         const val DOUBLE_TAP_WAIT_MILLIS = 1_000L

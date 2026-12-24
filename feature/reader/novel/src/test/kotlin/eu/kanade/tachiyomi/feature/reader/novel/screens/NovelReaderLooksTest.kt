@@ -2,13 +2,20 @@ package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,7 +29,10 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.novel.state.reduce
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -86,6 +96,47 @@ class NovelReaderLooksTest {
 
         assertTrue(NovelReaderEvent.EndReached in events)
         assertTrue("$last", last.bottom <= root.bottom - with(composeRule.density) { NAV_BAR_PIXELS.toDp() })
+    }
+
+    @Test
+    fun `a restored reader stays on the line it showed, scrolled`() = restoresTheLine(NovelReadingMode.CHAPTER)
+
+    @Test
+    fun `a restored reader stays on the page it showed, paged`() = restoresTheLine(NovelReadingMode.PAGED)
+
+    private fun restoresTheLine(mode: NovelReadingMode) {
+        val text = (0 until LINES).joinToString(separator = "\n") { line -> "Line $line" }
+        var state by
+            mutableStateOf(
+                NovelReaderUiState(
+                    isLoading = false,
+                    title = "Book",
+                    chapters = listOf(NovelChapterText(path = "/c1", title = "Chapter 1", text = text)),
+                    currentChapterPath = "/c1",
+                    settings = NovelReaderSettings(defaultReadingMode = mode),
+                    jump = NovelJump(chapterPath = "/c1", offset = 0L, id = 1L),
+                ),
+            )
+        val restoration = StateRestorationTester(composeRule)
+
+        restoration.setContent {
+            TachiTheme(dynamicColor = false) {
+                NovelReaderContent(state = state, onEvent = { state = state.reduce(it) }, onBack = {})
+            }
+        }
+
+        composeRule.onRoot().performTouchInput {
+            if (mode == NovelReadingMode.PAGED) swipeLeft() else swipeUp()
+        }
+
+        composeRule.waitForIdle()
+        val read = state.offset
+
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        assertTrue("$read", read > 0L)
+        assertEquals(read, state.offset)
     }
 
     private fun show(

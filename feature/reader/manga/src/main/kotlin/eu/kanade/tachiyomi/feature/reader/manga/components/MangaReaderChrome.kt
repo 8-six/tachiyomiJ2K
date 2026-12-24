@@ -4,7 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -157,7 +159,14 @@ private fun PageSeekRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = state.currentPageLabel.takeIf { state.pages.isNotEmpty() }.orEmpty())
-                PageSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
+
+                // A chapter that failed has no pages to move through; its room stays.
+                if (state.error == null) {
+                    PageSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
+                } else {
+                    Spacer(modifier = Modifier.weight(1f).height(TachiTokens.TouchTarget))
+                }
+
                 Text(
                     text =
                         state.pages.size

@@ -172,7 +172,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         }
 
         is MangaReaderEvent.LoadFailed -> {
-            failed(event.error)
+            failed(event)
         }
 
         is MangaReaderAutomationEvent -> {
@@ -272,8 +272,16 @@ private fun MangaReaderUiState.reduceViewer(event: MangaReaderViewerEvent): Mang
         }
     }
 
-private fun MangaReaderUiState.failed(error: ReaderError): MangaReaderUiState =
-    copy(isLoading = false, error = error, pages = emptyList(), pageImages = emptyMap(), isAutomationRunning = false)
+private fun MangaReaderUiState.failed(event: MangaReaderEvent.LoadFailed): MangaReaderUiState =
+    copy(
+        isLoading = false,
+        error = event.error,
+        title = event.title ?: title,
+        chapterTitle = event.chapterTitle ?: chapterTitle,
+        pages = emptyList(),
+        pageImages = emptyMap(),
+        isAutomationRunning = false,
+    )
 
 private fun MangaReaderUiState.showPage(index: Int): MangaReaderUiState {
     if (pages.isEmpty()) return this

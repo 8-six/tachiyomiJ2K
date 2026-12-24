@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseConfirmDialog
@@ -178,7 +178,7 @@ private fun ClearDatabaseBody(
     when {
         state.isLoading || state.isClearing -> {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                TachiLoadingIndicator()
             }
         }
 

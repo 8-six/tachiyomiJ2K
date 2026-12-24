@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
@@ -159,7 +159,7 @@ private fun StepProgress(
         )
 
         Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.size(RingSize), strokeWidth = 2.dp)
+            TachiLoadingIndicator(modifier = Modifier.size(RingSize))
             TachiIconButton(
                 icon = Icons.Filled.Close,
                 contentDescription = stringResource(R.string.extensions_cancel),

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +22,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportError
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportReport
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 
 @Composable
 fun LegacyImportDialog(
@@ -209,7 +209,7 @@ private fun LegacyImportProgress(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        CircularProgressIndicator()
+        TachiLoadingIndicator()
         Text(text = message, style = MaterialTheme.typography.bodyMedium)
     }
 }

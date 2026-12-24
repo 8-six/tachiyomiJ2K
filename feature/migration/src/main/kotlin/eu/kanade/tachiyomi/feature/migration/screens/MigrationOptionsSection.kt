@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.domain.migration.MigrationFlags
 import eu.kanade.tachiyomi.feature.migration.R
@@ -19,11 +21,11 @@ internal fun MigrationFlagChips(
     onToggle: (MigrationFlag) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp))) {
         SectionTitle(stringResource(R.string.migration_flags_heading))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
+            verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
         ) {
             for (flag in MigrationFlag.entries) {
                 TachiFilterChip(

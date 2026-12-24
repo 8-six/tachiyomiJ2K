@@ -32,6 +32,12 @@ sealed interface EntryMessage {
     /** The work left the library; [EntryWorkEvent.RemovalUndone] puts it back. */
     data object RemovedFromLibrary : EntryMessage
 
+    /** One chapter was marked; [EntryWorkEvent.ReadUndone] puts it back as it was. */
+    data class ChapterMarked(
+        val path: String,
+        val isRead: Boolean,
+    ) : EntryMessage
+
     /** [chapters] went into the book; [skipped] were not downloaded or could not be read. */
     data class EpubExported(
         val chapters: Int,

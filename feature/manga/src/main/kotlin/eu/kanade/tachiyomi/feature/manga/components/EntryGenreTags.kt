@@ -39,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
@@ -85,7 +87,10 @@ internal fun SharedTransitionScope.GenreTags(
         if (isOpen) {
             GenreFlow(header = header, tag = tag)
         } else {
-            Row(modifier = Modifier.padding(top = EntryTagsGap), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntryTagsGap)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 GenreRow(header = header, state = row, tag = tag, modifier = Modifier.weight(1f))
                 foldedEnd()
             }
@@ -149,7 +154,11 @@ private fun GenreRow(
 ) {
     // A lazy row composes and measures only the tags on screen; a work with many genres made the
     // scrolling Row lay out every tag in the entry's first frame.
-    LazyRow(state = state, modifier = modifier, horizontalArrangement = Arrangement.spacedBy(TagGap)) {
+    LazyRow(
+        state = state,
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(TagGap)),
+    ) {
         items(header.genres, key = { genre -> genre }, contentType = { "genre" }) { genre -> tag(genre) }
     }
 }
@@ -162,9 +171,9 @@ private fun GenreFlow(
     if (header.genres.isEmpty()) return
 
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(top = EntryTagsGap),
-        horizontalArrangement = Arrangement.spacedBy(TagGap),
-        verticalArrangement = Arrangement.spacedBy(TagGap),
+        modifier = Modifier.fillMaxWidth().padding(top = LocalTachiSpacing.current.scaled(EntryTagsGap)),
+        horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(TagGap)),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(TagGap)),
     ) {
         header.genres.forEach { genre -> tag(genre) }
     }

@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
@@ -77,6 +79,9 @@ internal fun LazyListScope.chapterRows(
         }
 
         item(key = chapter.path, contentType = "chapter") {
+            val side = LocalTachiSpacing.current.scaled(12.dp)
+            val gap = LocalTachiSpacing.current.scaled(CardGap)
+
             SwipeableChapterRow(
                 chapter = chapter,
                 isEnabled = !isSelecting,
@@ -86,7 +91,7 @@ internal fun LazyListScope.chapterRows(
                         // Rows only fade: a placement animation of their own would lag the header as its
                         // description unfolds, and they would cross the count row above them.
                         .animateItem(placementSpec = null)
-                        .padding(start = 12.dp, end = 12.dp, bottom = CardGap)
+                        .padding(start = side, end = side, bottom = gap)
                         .clip(chapterShape(isFirst = isFirst, isLast = isLast)),
             ) {
                 ChapterItem(

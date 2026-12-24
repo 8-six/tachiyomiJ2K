@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.feature.manga.R
@@ -86,14 +87,16 @@ internal fun ChapterItem(
                 .background(container)
                 .semantics { if (isSelecting) selected = isSelected }
                 .combinedClickable(onClick = onClick, onLongClick = select, onLongClickLabel = selectLabel)
-                .padding(start = 16.dp, end = 4.dp),
+                .padding(start = LocalTachiSpacing.current.scaled(16.dp), end = LocalTachiSpacing.current.scaled(4.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (chapter.isBookmarked) {
-            Box(modifier = Modifier.padding(end = 12.dp)) { BookmarkIcon(color = chapter.bookmarkColor) }
+            Box(modifier = Modifier.padding(end = LocalTachiSpacing.current.scaled(12.dp))) {
+                BookmarkIcon(color = chapter.bookmarkColor)
+            }
         }
 
-        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(8.dp))) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,

@@ -9,6 +9,8 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterListing
 internal class EntryChapterActions(
     private val key: WorkKey,
     private val services: EntryServices,
+    private val followUp: EntryReadFollowUp,
+    private val readMarks: EntryReadMarks,
 ) {
     /** Runs [event] on the chapter it names in [state]; returns what the screen shows next, if anything. */
     suspend fun run(
@@ -33,7 +35,7 @@ internal class EntryChapterActions(
     ): EntryEvent? =
         when (event) {
             is EntryChapterEvent.ReadToggled -> {
-                markRead(chapters = listOf(chapter), isRead = !chapter.isRead, downloads = downloads)
+                readMarks.toggle(chapter = chapter, downloads = downloads)
             }
 
             is EntryChapterEvent.PreviousMarked -> {
@@ -128,37 +130,14 @@ internal class EntryChapterActions(
         }
     }
 
-    // J2K's "Remove after marked as read" deletes the downloads of chapters marked read, keeping bookmarked ones
-    // unless "Remove bookmarked chapters" is on.
     private suspend fun markRead(
         chapters: List<Chapter>,
         isRead: Boolean,
         downloads: Map<String, EntryChapterDownload>,
     ): EntryEvent? {
-        val preferences = services.preferences
+        services.chapters.setChaptersRead(key = key, paths = chapters.map { chapter -> chapter.path }, isRead = isRead)
 
-        val paths = chapters.map { chapter -> chapter.path }
-
-        services.chapters.setChaptersRead(key = key, paths = paths, isRead = isRead)
-
-        if (isRead) services.tracking.chaptersMarkedRead(key = key, chapterPaths = paths)
-
-        if (isRead && preferences.removeAfterMarkedAsRead().get()) {
-            val isRemovingBookmarked = preferences.removeBookmarkedChapters().get()
-            val removable =
-                chapters.filter { chapter ->
-                    downloads[chapter.path]?.status == EntryDownloadStatus.DOWNLOADED &&
-                        (isRemovingBookmarked || !chapter.isBookmarked)
-                }
-
-            if (removable.isNotEmpty()) {
-                services.downloads.run(
-                    key = key,
-                    chapterPaths = removable.map { chapter -> chapter.path },
-                    action = EntryDownloadAction.DELETE,
-                )
-            }
-        }
+        if (isRead) followUp.run(chapters = chapters, downloads = downloads)
 
         return null
     }

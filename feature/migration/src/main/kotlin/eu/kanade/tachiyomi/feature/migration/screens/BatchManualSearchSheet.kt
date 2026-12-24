@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -41,8 +43,14 @@ internal fun BatchManualSearchContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = LocalTachiSpacing.current.scaled(16.dp),
+                    vertical = LocalTachiSpacing.current.scaled(8.dp),
+                ),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
         Text(
             text = stringResource(R.string.migration_manual_title, title),
@@ -69,7 +77,7 @@ internal fun BatchManualSearchContent(
 private fun ManualStatus(search: BatchManualSearch) {
     when {
         search.isSearching || search.isPreparing -> {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp))) {
                 TachiLinearProgress(modifier = Modifier.fillMaxWidth())
 
                 if (search.isPreparing) {

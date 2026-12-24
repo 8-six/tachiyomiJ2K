@@ -133,6 +133,8 @@ class EntryViewModelTest {
 
                 viewModel.onChapterEvent(EntryChapterEvent.ReadToggled("/3"))
                 advanceUntilIdle()
+                viewModel.onWorkEvent(EntryWorkEvent.MessageShown)
+                advanceUntilIdle()
 
                 assertEquals(setOf("/3"), readPaths())
 

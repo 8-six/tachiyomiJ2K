@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
@@ -22,8 +24,14 @@ internal fun MissingChaptersDivider(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = LocalTachiSpacing.current.scaled(16.dp),
+                    vertical = LocalTachiSpacing.current.scaled(4.dp),
+                ),
+        horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(12.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TachiDivider(modifier = Modifier.weight(1f))

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
@@ -145,7 +146,12 @@ private fun HeaderPane(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(start = 16.dp, top = EntrySectionGap, end = 16.dp, bottom = spacing.small),
+                            .padding(
+                                start = spacing.scaled(16.dp),
+                                top = spacing.scaled(EntrySectionGap),
+                                end = spacing.scaled(16.dp),
+                                bottom = spacing.small,
+                            ),
                 )
             }
         }

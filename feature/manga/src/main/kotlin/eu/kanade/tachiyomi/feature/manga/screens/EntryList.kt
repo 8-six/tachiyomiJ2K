@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
@@ -133,7 +135,7 @@ internal fun LazyListScope.suggestionRows(
         EntryRelationsRow(
             suggestions = suggestions,
             onClick = open,
-            modifier = Modifier.padding(top = EntrySectionGap),
+            modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
         )
     }
 
@@ -146,7 +148,7 @@ internal fun LazyListScope.suggestionRows(
             onClick = open,
             onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
             onShowAll = actions.onSuggestionsOpen,
-            modifier = Modifier.padding(top = EntrySectionGap),
+            modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
         )
     }
 }

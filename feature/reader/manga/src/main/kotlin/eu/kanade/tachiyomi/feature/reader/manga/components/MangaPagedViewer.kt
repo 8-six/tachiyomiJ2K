@@ -11,6 +11,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +24,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -170,36 +172,41 @@ private fun PagerItem(
     onEvent: (MangaReaderEvent) -> Unit,
     textDirection: LayoutDirection,
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(rememberSmartBackground(state = state, item = item)),
-        contentAlignment = Alignment.Center,
-    ) {
-        when (item) {
-            0 -> {
-                state.previousTransition?.let { transition ->
-                    CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
-                        ChapterTransitionPage(
-                            transition = transition,
-                            onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
-                        )
+    val backdrop = rememberPageBackdrop(state = state, item = item)
+
+    CompositionLocalProvider(LocalContentColor provides backdrop.content) {
+        Box(
+            // A plain background is the root's alone, outside the pages' filters.
+            modifier = Modifier.fillMaxSize().background(if (backdrop.isSmart) backdrop.color else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            when (item) {
+                0 -> {
+                    state.previousTransition?.let { transition ->
+                        CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                            ChapterTransitionPage(
+                                transition = transition,
+                                onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                            )
+                        }
                     }
                 }
-            }
 
-            state.lastItem -> {
-                state.nextTransition?.let { transition ->
-                    CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
-                        ChapterTransitionPage(
-                            transition = transition,
-                            onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
-                        )
+                state.lastItem -> {
+                    state.nextTransition?.let { transition ->
+                        CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                            ChapterTransitionPage(
+                                transition = transition,
+                                onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
+                            )
+                        }
                     }
                 }
-            }
 
-            else -> {
-                state.viewerPages.getOrNull(item - 1)?.let { page ->
-                    ViewerPageContent(state = state, page = page, colorFilter = pageColorFilter, onEvent = onEvent)
+                else -> {
+                    state.viewerPages.getOrNull(item - 1)?.let { page ->
+                        ViewerPageContent(state = state, page = page, colorFilter = pageColorFilter, onEvent = onEvent)
+                    }
                 }
             }
         }

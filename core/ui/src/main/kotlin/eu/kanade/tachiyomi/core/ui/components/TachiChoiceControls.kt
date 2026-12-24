@@ -4,6 +4,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 
@@ -12,6 +13,7 @@ import androidx.compose.ui.state.ToggleableState
 
 /** A checkbox that shows its row's state. */
 @Composable
+@NonRestartableComposable
 fun TachiCheckbox(
     checked: Boolean,
     modifier: Modifier = Modifier,
@@ -22,6 +24,7 @@ fun TachiCheckbox(
 
 /** A checkbox of three states that shows its row's. */
 @Composable
+@NonRestartableComposable
 fun TachiTriStateCheckbox(
     state: ToggleableState,
     modifier: Modifier = Modifier,
@@ -31,6 +34,7 @@ fun TachiTriStateCheckbox(
 
 /** A radio button that shows whether its row is the one picked. */
 @Composable
+@NonRestartableComposable
 fun TachiRadioButton(
     selected: Boolean,
     modifier: Modifier = Modifier,

@@ -958,6 +958,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library, Recents and Browse: the large title and the search card sit where J2K puts them, the
+  same on the three tabs.
 - Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay
   in memory, as in J2K.
 - Library: each cover costs less to draw as it scrolls into view.

@@ -132,7 +132,7 @@ class LibraryReorderTest {
     }
 
     @Test
-    @Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
+    @Config(qualifiers = "w452dp-h968dp-450dpi", fontScale = 0.85f)
     fun `an entry dragged out of the default category moves to the other one, as in J2K`() {
         val events = mutableListOf<LibraryEvent>()
 

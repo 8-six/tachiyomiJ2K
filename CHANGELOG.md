@@ -1051,6 +1051,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.
+- Migration: a source that is not installed showed its number as name and icon. It goes by the name
+  it had, from before it was removed, the repositories or a restored backup, with a generic icon.
 - App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
   notification, so with notifications off the button did nothing. A failed install also says so.
 - Every icon button shows its name on a long press.

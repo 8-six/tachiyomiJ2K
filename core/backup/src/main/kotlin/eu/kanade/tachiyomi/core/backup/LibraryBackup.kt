@@ -59,10 +59,7 @@ class LibraryBackup(
             try {
                 val payload = LegacyBrokenFieldRemapper.remap(readPayload(input))
                 val backup = ProtoBuf.decodeFromByteArray(LegacyBackup.serializer(), payload)
-                // Old backups keep some sources in the broken list; the current list wins for a source in both.
-                val names =
-                    backup.brokenSources.associate { source -> source.sourceId to source.name } +
-                        backup.sources.associate { source -> source.sourceId to source.name }
+                val names = backup.sourceNames()
 
                 val sources = backup.entries.associate { entry -> entry.source to names[entry.source].orEmpty() }
                 val trackers =
@@ -89,7 +86,10 @@ class LibraryBackup(
                 val payload = LegacyBrokenFieldRemapper.remap(readPayload(input))
                 val backup = ProtoBuf.decodeFromByteArray(LegacyBackup.serializer(), payload)
                 val decoded = decoder.decode(backup)
+                // After the preferences, so the names a backup carries are not overwritten by its own settings.
                 val preferenceRestore = preferenceHelper.restore(decoded = decoded, flags = flags)
+
+                sourceNameProvider?.remember(backup.sourceNames())
                 val summary =
                     try {
                         library.restore(
@@ -256,3 +256,8 @@ class LibraryBackup(
         const val GZIP_MAGIC_1 = 0x8b
     }
 }
+
+// Old backups keep some sources in the broken list; the current list wins for a source in both.
+private fun LegacyBackup.sourceNames(): Map<Long, String> =
+    brokenSources.associate { source -> source.sourceId to source.name } +
+        sources.associate { source -> source.sourceId to source.name }

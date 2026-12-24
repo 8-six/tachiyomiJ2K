@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues.MigrationSourceOrder
+import eu.kanade.tachiyomi.feature.migration.components.MIGRATION_GENERIC_ICON_TAG
 import eu.kanade.tachiyomi.feature.migration.overlays.MIGRATION_SORT_TAG
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesEvent
@@ -105,6 +106,31 @@ class MigrationSourcesContentTest {
         composeRule.onNodeWithText("English  ORPHANED").assertExists()
         composeRule.onAllNodesWithText("ORPHANED", substring = true).assertCountEquals(1)
         composeRule.onAllNodesWithText("Source not installed").assertCountEquals(1)
+    }
+
+    @Test
+    fun `a missing source shows its saved name and the generic icon, never a digit`() {
+        val works = listOf(work(sourceId = 9123L, title = "Gone").copy(savedSourceName = "Gone Reader"))
+
+        show(
+            MigrationSourcesUiState(
+                isLoading = false,
+                sources =
+                    listOf(
+                        MigrationSourceGroup(
+                            sourceId = 9123L,
+                            name = null,
+                            language = "",
+                            works = works,
+                            savedName = "Gone Reader",
+                        ),
+                    ),
+            ),
+        )
+
+        composeRule.onNodeWithText("Gone Reader", substring = true).assertExists()
+        composeRule.onNodeWithText("9123", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithTag(MIGRATION_GENERIC_ICON_TAG, useUnmergedTree = true).assertExists()
     }
 
     @Test

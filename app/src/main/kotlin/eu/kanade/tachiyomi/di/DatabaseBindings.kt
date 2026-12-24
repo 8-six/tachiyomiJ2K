@@ -8,7 +8,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.core.backup.BackupSourceNameProvider
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
@@ -19,6 +18,7 @@ import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseSource
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
+import eu.kanade.tachiyomi.core.data.migration.MigrationSourceFacts
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.download.DownloadIndexStore
@@ -28,12 +28,11 @@ import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
+import eu.kanade.tachiyomi.data.source.SavedSourceNames
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
-import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
-import eu.kanade.tachiyomi.extension.obsoleteSourceIds
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
@@ -140,16 +139,14 @@ object DatabaseBindings {
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
         onlineSource: MigrationOnlineSource,
         downloadRelocator: MigrationDownloadRelocator,
-        extensionManager: ExtensionManager,
+        sources: MigrationSourceFacts,
     ): MigrationRepository =
         MigrationRepository(
             database = database,
             ioDispatcher = ioDispatcher,
             onlineSource = onlineSource,
             downloadRelocator = downloadRelocator,
-            obsoleteSourceIds = {
-                obsoleteSourceIds(extensionManager.installed.value, extensionManager.statuses.value)
-            },
+            sources = sources,
         )
 
     @Provides
@@ -161,6 +158,7 @@ object DatabaseBindings {
         application: Application,
         library: LibraryRepository,
         sourceRegistry: SourceRegistry,
+        sourceNames: SavedSourceNames,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryBackup =
         LibraryBackup(
@@ -169,7 +167,7 @@ object DatabaseBindings {
             preferenceStore = AndroidBackupPreferenceStore(AndroidPreferenceStore(application)),
             sourcePreferenceProvider = AndroidBackupSourcePreferenceProvider(application, sourceRegistry),
             sourceNameProvider =
-                BackupSourceNameProvider { sourceId ->
+                sourceNames.backupProvider { sourceId ->
                     sourceRegistry.get(sourceId)?.name
                         ?: LocalSourceStrings().sourceName.takeIf { sourceId == LocalSource.ID }
                 },

@@ -14,6 +14,7 @@ data class MigrationSourceGroup(
     val language: String,
     val works: List<MigrationLibraryWork>,
     val isObsolete: Boolean = false,
+    val savedName: String? = null,
 ) {
     val isInstalled: Boolean
         get() = name != null
@@ -22,7 +23,7 @@ data class MigrationSourceGroup(
     val isStale: Boolean
         get() = !isInstalled || isObsolete
 
-    /** J2K shows a missing source by its id. */
+    /** A missing source goes by the name it had; only one that never had a name shows its id, as J2K does. */
     val displayName: String
-        get() = name ?: sourceId.toString()
+        get() = name ?: savedName ?: sourceId.toString()
 }

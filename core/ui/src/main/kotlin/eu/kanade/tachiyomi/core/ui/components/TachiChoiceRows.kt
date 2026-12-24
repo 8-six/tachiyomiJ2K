@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +34,7 @@ fun TachiCheckRow(
         )
 
     ChoiceRowLayout(style = style, modifier = modifier.choiceRow(style = style, click = toggle)) {
-        Checkbox(checked = isChecked, onCheckedChange = null, enabled = isEnabled)
+        TachiCheckbox(checked = isChecked, enabled = isEnabled)
         content()
     }
 }
@@ -56,7 +54,7 @@ fun TachiRadioRow(
         Modifier.selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onClick)
 
     ChoiceRowLayout(style = style, modifier = modifier.choiceRow(style = style, click = select)) {
-        RadioButton(selected = isSelected, onClick = null, enabled = isEnabled)
+        TachiRadioButton(selected = isSelected, enabled = isEnabled)
         content()
     }
 }

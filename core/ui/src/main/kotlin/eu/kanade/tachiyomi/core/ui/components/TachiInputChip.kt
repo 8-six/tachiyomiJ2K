@@ -4,6 +4,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -28,4 +29,17 @@ fun TachiInputChip(
         },
         modifier = modifier,
     )
+}
+
+/** An input chip around a [label] and a trailing icon of its own, such as the cross that removes it. */
+@NonRestartableComposable
+@Composable
+fun TachiInputChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    trailingIcon: (@Composable () -> Unit)? = null,
+) {
+    InputChip(selected = selected, onClick = onClick, label = label, modifier = modifier, trailingIcon = trailingIcon)
 }

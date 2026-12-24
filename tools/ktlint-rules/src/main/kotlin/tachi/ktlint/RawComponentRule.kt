@@ -40,12 +40,14 @@ class RawComponentRule :
     private companion object {
         const val MATERIAL = "androidx.compose.material3"
         const val TEST_IMPORT = "import org.junit."
+        const val TAB_ROW = "TachiTabRow"
 
         val COMPONENT_PACKAGES = listOf("eu.kanade.tachiyomi.core.ui", "eu.kanade.tachiyomi.core.designsystem")
 
         val REPLACEMENTS =
             mapOf(
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
+                "$MATERIAL.AssistChip" to "TachiAssistChip",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.Button" to "TachiFilledButton",
                 "$MATERIAL.Card" to "TachiCard",
@@ -60,8 +62,10 @@ class RawComponentRule :
                 "$MATERIAL.ExtendedFloatingActionButton" to "TachiExtendedFab",
                 "$MATERIAL.FilledTonalButton" to "TachiTonalButton",
                 "$MATERIAL.FilledTonalIconButton" to "TachiTonalIconButton",
+                "$MATERIAL.FilterChip" to "TachiFilterChip",
                 "$MATERIAL.HorizontalDivider" to "TachiDivider",
                 "$MATERIAL.IconButton" to "TachiIconButton",
+                "$MATERIAL.InputChip" to "TachiInputChip",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.LinearProgressIndicator" to "TachiLinearProgress",
                 "$MATERIAL.ListItem" to "TachiListItem",
@@ -72,19 +76,20 @@ class RawComponentRule :
                 "$MATERIAL.OutlinedCard" to "TachiOutlinedCard",
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
-                "$MATERIAL.PrimaryTabRow" to "TachiTabRow",
+                "$MATERIAL.PrimaryTabRow" to TAB_ROW,
                 "$MATERIAL.RadioButton" to "TachiRadioRow or TachiRadioButton",
                 "$MATERIAL.RangeSlider" to "TachiSlider",
                 "$MATERIAL.rememberSwipeToDismissBoxState" to "TachiSwipeRow",
                 "$MATERIAL.Scaffold" to "TachiScaffold",
-                "$MATERIAL.SecondaryTabRow" to "TachiTabRow",
+                "$MATERIAL.SecondaryTabRow" to TAB_ROW,
                 "$MATERIAL.Slider" to "TachiSlider",
                 "$MATERIAL.Snackbar" to "TachiSnackbarHost",
                 "$MATERIAL.SnackbarHost" to "TachiSnackbarHost",
+                "$MATERIAL.SuggestionChip" to "TachiSuggestionChip",
                 "$MATERIAL.SwipeToDismissBox" to "TachiSwipeRow",
                 "$MATERIAL.Switch" to "TachiSwitch",
                 "$MATERIAL.Tab" to "TachiTab",
-                "$MATERIAL.TabRow" to "TachiTabRow",
+                "$MATERIAL.TabRow" to TAB_ROW,
                 "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",
                 "$MATERIAL.TooltipBox" to "TachiTooltip",

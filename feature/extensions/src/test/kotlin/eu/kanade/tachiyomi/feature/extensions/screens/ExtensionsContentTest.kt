@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSection
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
@@ -256,6 +257,24 @@ class ExtensionsContentTest {
         composeRule.onNodeWithTag(EXTENSIONS_SETTINGS_TAG).performClick()
 
         assertEquals(1, settingsOpened)
+    }
+
+    @Test
+    fun `an extension that failed to load says so and offers update and uninstall, not install`() {
+        val broken =
+            extension("Broken", ExtensionState.HAS_UPDATE).copy(loadError = ExtensionLoadError.COULD_NOT_LOAD)
+
+        show(ExtensionsUiState(isLoading = false, sections = listOf(ExtensionSection.Updates(listOf(broken)))))
+
+        composeRule.onNodeWithText("Could not load", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription("Install").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Update").performClick()
+        composeRule.onNodeWithText("Uninstall").performClick()
+
+        assertEquals(
+            listOf(ExtensionsEvent.Install(broken), ExtensionsEvent.UninstallClicked(broken)),
+            events,
+        )
     }
 
     private fun show(state: ExtensionsUiState) {

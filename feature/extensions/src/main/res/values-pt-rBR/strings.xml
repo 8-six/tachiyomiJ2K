@@ -117,4 +117,7 @@
     <string name="extensions_update_all_notice">Algumas extensões podem solicitar sua confirmação para serem instaladas.</string>
     <string name="extensions_open_webview">Abrir no WebView</string>
     <string name="extensions_trust_title">Confiar nesta extensão?</string>
+    <string name="extensions_failed_load">Não foi possível carregar</string>
+    <string name="extensions_failed_version">Versão sem suporte</string>
+    <string name="extensions_failed_unsigned">Sem assinatura</string>
 </resources>

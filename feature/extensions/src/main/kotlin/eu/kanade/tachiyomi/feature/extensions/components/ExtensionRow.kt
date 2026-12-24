@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import java.util.Locale
@@ -97,7 +98,7 @@ internal fun ExtensionRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            warning(extension.state)?.let { warning ->
+            warning(extension)?.let { warning ->
                 Text(
                     text = stringResource(warning),
                     style = MaterialTheme.typography.labelMedium,
@@ -152,7 +153,18 @@ internal fun languageLabel(
         else -> languageName(lang, locale)
     }
 
-internal fun warning(state: ExtensionState): Int? =
+// Why it did not load says more than what the repositories say of it.
+internal fun warning(extension: ExtensionInfo): Int? =
+    extension.loadError?.let(::loadErrorText) ?: stateWarning(extension.state)
+
+internal fun loadErrorText(error: ExtensionLoadError): Int =
+    when (error) {
+        ExtensionLoadError.COULD_NOT_LOAD -> R.string.extensions_failed_load
+        ExtensionLoadError.UNSUPPORTED_VERSION -> R.string.extensions_failed_version
+        ExtensionLoadError.NOT_SIGNED -> R.string.extensions_failed_unsigned
+    }
+
+private fun stateWarning(state: ExtensionState): Int? =
     when (state) {
         ExtensionState.OBSOLETE -> R.string.extensions_obsolete
         ExtensionState.UNTRUSTED -> R.string.extensions_untrusted

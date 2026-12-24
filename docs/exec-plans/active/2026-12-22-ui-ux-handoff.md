@@ -3,7 +3,7 @@ id: 2026-12-22-ui-ux-handoff
 type: plan
 status: active
 scope: repo
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Handoff: rodada de UI/UX após o teste do owner
@@ -55,13 +55,20 @@ O owner aceitou as sugestões abaixo e a ordem de trabalho.
 
 ## Next step
 
-Testar o Tachi Nightly num aparelho (lista em "Falta conferir no aparelho") e corrigir o que falhar.
+Fechar a lista congelada pelo owner em 2026-12-24 (abaixo) e publicar o nightly final. O que for
+achado depois vira uma linha em [tech-debt](../tech-debt.md), salvo queda do app, perda de dados ou
+função que não abre.
 
 ## Estado
 
-Em 2026-12-23 tudo desta rodada está na `next`, com CI e nightly verdes, e o checklist de paridade
-não tem item aberto. A revisão final contra o J2K foi feita por área; o que ela achou está no
-`CHANGELOG.md`, e as diferenças mantidas em [j2k-divergences](../../references/j2k-divergences.md).
+Em 2026-12-24 o app roda em um emulador com a tela, a fonte e a densidade do aparelho do owner
+(`e2e/qa` e os workflows `qa-*`, na branch `work/qa`). A interface usa os componentes de `core/ui`,
+e a regra `tachi:raw-component` reprova o uso direto dos componentes do Material. As diferenças
+mantidas estão em [j2k-divergences](../../references/j2k-divergences.md).
+
+Lista congelada: clarão branco ao abrir o leitor; campos de busca em um componente; densidade em
+Detalhes, Biblioteca, Recentes e Migração; extensão instalada que falhou ao carregar; capas ao
+voltar para a biblioteca; download que espera sem dizer por quê; passada final nas telas.
 
 ## Steps
 
@@ -70,19 +77,22 @@ não tem item aberto. A revisão final contra o J2K foi feita por área; o que e
 3. Feito: configurações reorganizadas, seletor de tema automático e calendário de previstos.
 4. Feito: checklist de paridade e revisão final.
 5. Aberto: a conferência no aparelho, abaixo.
-6. Aberto: o owner apaga as branches `work/*` já integradas (o proxy recusa a exclusão).
+6. Aberto: o owner apaga as branches `work/*` já integradas (o proxy recusa a exclusão), menos a
+   `work/qa`, que ainda guarda o QA no emulador.
 
 ### Falta conferir no aparelho
 
-Nada foi visto rodando num aparelho.
+Visto no emulador, em 2026-12-24: instalar extensões do Keiyoushi e, no MangaDex, pesquisar, abrir
+os capítulos e ler; atualizar o app pelo próprio app; a capa que viaja entre as telas; a rolagem de
+Detalhes no nível do J2K. O MANGA Plus ficou de fora a pedido do owner.
 
-- Extensões do Keiyoushi: instalar nos dois modos, confiar e navegar numa fonte real.
+Só um aparelho responde:
+
+- Jank com GPU de verdade (tech-debt, item 23).
 - Notificações no Android 13 ou mais novo: o pedido de permissão e os botões de capítulo novo,
   downloads, versão nova e modo anônimo.
-- Movimento e toque, com o jank do Moto G53 (tech-debt, item 23) e a capa sobre a lista.
-- Gestos novos: toque longo e segundo toque nas abas, deslizar entre categorias, arrastar o seletor
-  de categorias e a folha do leitor com o celular deitado.
-- Tela de falha (crash) e os avisos de atualização da biblioteca, com "Abrir registro".
+- Gestos: toque longo e segundo toque nas abas, deslizar entre categorias, a folha do leitor com o
+  celular deitado.
 - Teclado em modo anônimo: não aprender depende do teclado instalado.
 - Dobráveis: a divisão em dois painéis não segue a dobra (tech-debt, item 25).
 
@@ -99,7 +109,7 @@ estão no repositório.
 - Extensões, em 2026-12-22: o índice real tem 1733 entradas. De 110 APKs de amostra, a checagem de
   ABI contra o nightly com R8 só achou falta em GalleryEpic, resolvida pela ADR 0017. Os 110 JARs
   carregam pelo `ExtensionLoader` na JVM e chegam a pedir a lista de populares; a rede do ambiente
-  barra os sites. Falta instalar e navegar num aparelho.
+  barra os sites. No emulador do GitHub Actions elas instalam e navegam.
 
 ## Verification
 

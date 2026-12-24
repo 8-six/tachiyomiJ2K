@@ -1084,6 +1084,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Details: the chapter rows, header and gaps follow the app's density setting.
 - Migration: the gaps on its screens follow the app's density setting.
+- Recents: the gaps in updates, history, the calendar and the grouped view follow the density
+  setting.
 - A cover's placeholder title no longer shows through as a page fades, and a returning search cover
   comes back as dim as it was, with no pale slot under it.
 - Marking a chapter read or unread from its row can be undone, and its download and trackers wait

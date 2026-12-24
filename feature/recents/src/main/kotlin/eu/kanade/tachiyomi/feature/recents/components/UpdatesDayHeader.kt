@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.recents.R
 
 /** J2K's `DateItem` header: "Fetched today · 3 series", with the library's last update on the first. */
@@ -44,7 +46,12 @@ internal fun UpdatesDayHeader(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = RecentsRowHorizontal, end = RecentsRowHorizontal, top = 16.dp, bottom = 4.dp),
+                .padding(
+                    start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                    end = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                    top = LocalTachiSpacing.current.scaled(16.dp),
+                    bottom = LocalTachiSpacing.current.scaled(4.dp),
+                ),
     ) {
         if (isFirst && lastUpdatedAt > 0L) {
             Text(
@@ -58,7 +65,7 @@ internal fun UpdatesDayHeader(
                 textAlign = TextAlign.End,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = LocalTachiSpacing.current.scaled(2.dp)),
             )
         }
 
@@ -68,7 +75,7 @@ internal fun UpdatesDayHeader(
             color = MaterialTheme.colorScheme.primary,
             modifier =
                 Modifier
-                    .padding(top = if (isFirst && lastUpdatedAt > 0L) 6.dp else 0.dp)
+                    .padding(top = if (isFirst && lastUpdatedAt > 0L) LocalTachiSpacing.current.scaled(6.dp) else 0.dp)
                     .semantics { heading() },
         )
     }

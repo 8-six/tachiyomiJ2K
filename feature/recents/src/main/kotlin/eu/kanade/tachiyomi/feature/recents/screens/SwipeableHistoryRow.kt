@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowAction
@@ -53,7 +55,7 @@ internal fun SwipeableHistoryRow(
                     imageVector = Icons.Default.Delete,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(end = 24.dp),
+                    modifier = Modifier.padding(end = LocalTachiSpacing.current.scaled(24.dp)),
                 )
             }
         },

@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsGroup
 
@@ -33,7 +34,7 @@ internal fun RecentsGroupHeader(
         color = MaterialTheme.colorScheme.onSurface,
         modifier =
             modifier
-                .padding(horizontal = RecentsRowHorizontal)
+                .padding(horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal))
                 .padding(top = spacing.extraSmall, bottom = spacing.small)
                 .semantics { heading() },
     )

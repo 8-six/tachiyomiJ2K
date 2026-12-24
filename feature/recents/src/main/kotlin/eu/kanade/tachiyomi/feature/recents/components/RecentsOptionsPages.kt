@@ -13,7 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
@@ -92,7 +94,10 @@ internal fun RecentsHistoryOptions(
         )
         TachiTextButton(
             onClick = { isClearDialogShown = true },
-            modifier = Modifier.padding(horizontal = 12.dp).heightIn(min = TachiTokens.TouchTarget),
+            modifier =
+                Modifier
+                    .padding(horizontal = LocalTachiSpacing.current.scaled(12.dp))
+                    .heightIn(min = TachiTokens.TouchTarget),
         ) {
             Text(text = stringResource(R.string.recents_clear_history))
         }

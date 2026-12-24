@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
@@ -30,7 +32,13 @@ internal fun RecentsSheetSwitchRow(
         isChecked = isChecked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
-        style = TachiRowStyle(edge = RowEdge, gap = RowGap, minHeight = RowHeight, vertical = 8.dp),
+        style =
+            TachiRowStyle(
+                edge = LocalTachiSpacing.current.scaled(RowEdge),
+                gap = LocalTachiSpacing.current.scaled(RowGap),
+                minHeight = RowHeight,
+                vertical = LocalTachiSpacing.current.scaled(8.dp),
+            ),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = label, style = MaterialTheme.typography.bodyLarge)
@@ -57,7 +65,12 @@ internal fun RecentsSheetRadioRow(
         isSelected = isSelected,
         onClick = onClick,
         modifier = modifier,
-        style = TachiRowStyle(edge = RowEdge, gap = RowGap, minHeight = RowHeight),
+        style =
+            TachiRowStyle(
+                edge = LocalTachiSpacing.current.scaled(RowEdge),
+                gap = LocalTachiSpacing.current.scaled(RowGap),
+                minHeight = RowHeight,
+            ),
     ) {
         Text(text = label, style = MaterialTheme.typography.bodyLarge)
     }
@@ -69,13 +82,17 @@ internal fun RecentsSheetTitle(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val edge = LocalTachiSpacing.current.scaled(RowEdge)
+    val top = LocalTachiSpacing.current.scaled(16.dp)
+    val bottom = LocalTachiSpacing.current.scaled(4.dp)
+
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier =
             modifier
-                .padding(start = RowEdge, end = RowEdge, top = 16.dp, bottom = 4.dp)
+                .padding(start = edge, end = edge, top = top, bottom = bottom)
                 .semantics { heading() },
     )
 }

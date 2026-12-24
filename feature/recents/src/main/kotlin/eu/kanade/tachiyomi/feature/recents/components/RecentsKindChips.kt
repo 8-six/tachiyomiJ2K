@@ -10,6 +10,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsKindFilter
@@ -22,8 +24,11 @@ internal fun RecentsKindChips(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+            modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = LocalTachiSpacing.current.scaled(16.dp)),
+        horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
         RecentsKindFilter.entries.forEach { filter ->
             TachiFilterChip(
@@ -53,7 +58,11 @@ internal fun SharedRecentsKindChips(
     val shown = if (isLoading) header.kindFilter else loaded
 
     if (shown != null) {
-        RecentsKindChips(selected = shown, onSelect = onSelect, modifier = Modifier.padding(vertical = 4.dp))
+        RecentsKindChips(
+            selected = shown,
+            onSelect = onSelect,
+            modifier = Modifier.padding(vertical = LocalTachiSpacing.current.scaled(4.dp)),
+        )
     }
 }
 

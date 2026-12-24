@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingEvent
@@ -63,7 +65,15 @@ internal fun UpcomingCalendar(
         shape = CalendarShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
+        Column(
+            modifier =
+                Modifier
+                    .padding(
+                        start = LocalTachiSpacing.current.scaled(4.dp),
+                        end = LocalTachiSpacing.current.scaled(4.dp),
+                        bottom = LocalTachiSpacing.current.scaled(4.dp),
+                    ),
+        ) {
             MonthHeader(
                 title = dates.month(state.month),
                 hasPrevious = state.hasPreviousMonth,
@@ -97,7 +107,7 @@ private fun MonthHeader(
             modifier =
                 Modifier
                     .weight(1f)
-                    .padding(start = 12.dp)
+                    .padding(start = LocalTachiSpacing.current.scaled(12.dp))
                     .semantics {
                         heading()
                         liveRegion = LiveRegionMode.Polite
@@ -121,7 +131,7 @@ private fun MonthHeader(
 // Each day names its weekday to the screen reader, so the initials stay silent.
 @Composable
 private fun WeekdayRow(dates: UpcomingDates) {
-    Row(modifier = Modifier.padding(bottom = 2.dp).clearAndSetSemantics {}) {
+    Row(modifier = Modifier.padding(bottom = LocalTachiSpacing.current.scaled(2.dp)).clearAndSetSemantics {}) {
         dates.weekdays.forEach { day ->
             Text(
                 text = dates.weekdayInitial(day),

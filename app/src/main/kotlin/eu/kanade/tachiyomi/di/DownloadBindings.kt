@@ -147,7 +147,15 @@ object DownloadBindings {
     fun provideDownloadNotifier(
         application: Application,
         preferences: Preferences,
-    ): DownloadNotifier = AndroidDownloadNotifier(context = application, preferences = preferences)
+        networkStatus: DownloadNetworkStatus,
+    ): DownloadNotifier =
+        AndroidDownloadNotifier(
+            context = application,
+            preferences = preferences,
+            isWaitingForWifi = {
+                preferences.downloadOnlyOverWifi().get() && !networkStatus.isAllowed(onlyOverWifi = true)
+            },
+        )
 }
 
 internal fun downloadConcurrency(preferences: Preferences): DownloadConcurrency {

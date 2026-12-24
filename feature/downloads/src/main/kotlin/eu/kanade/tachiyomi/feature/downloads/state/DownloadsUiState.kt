@@ -10,6 +10,7 @@ data class DownloadsUiState(
     val isLoadFailed: Boolean = false,
     val sections: List<DownloadSection> = emptyList(),
     val isPaused: Boolean = false,
+    val isWaitingForWifi: Boolean = false,
     /** J2K's one-time tip that a queued chapter can be swiped away; shown while the queue has pending chapters. */
     val isSwipeTutorialPending: Boolean = false,
     /** A queue action threw, until its snackbar is shown. */
@@ -54,4 +55,5 @@ fun DownloadsUiState.withSnapshot(snapshot: DownloadsSnapshot): DownloadsUiState
         isLoadFailed = false,
         sections = DownloadSectionsBuilder.build(snapshot.items),
         isPaused = snapshot.isPaused,
+        isWaitingForWifi = snapshot.isWaitingForWifi,
     )

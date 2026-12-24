@@ -186,4 +186,5 @@
     <string name="s_pen_back">Voltar</string>
     <string name="s_pen_next_chapter">Próximo capítulo</string>
     <string name="s_pen_previous_chapter">Capítulo anterior</string>
+    <string name="download_notification_no_wifi">Nenhuma conexão Wi-Fi disponível</string>
 </resources>

@@ -55,10 +55,10 @@ internal fun DownloadsList(
         state = listState,
         contentPadding = contentPadding,
     ) {
-        if (state.isPaused && state.hasPending) {
-            item(key = "paused") {
+        queueNotice(state)?.let { notice ->
+            item(key = "notice") {
                 Text(
-                    text = stringResource(R.string.downloads_paused),
+                    text = stringResource(notice),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier =
@@ -112,6 +112,15 @@ private fun LazyListScope.section(
         }
     }
 }
+
+// Why nothing is moving, while chapters wait: the user's pause says more than the missing Wi-Fi.
+private fun queueNotice(state: DownloadsUiState): Int? =
+    when {
+        !state.hasPending -> null
+        state.isPaused -> R.string.downloads_paused
+        state.isWaitingForWifi -> R.string.downloads_no_wifi
+        else -> null
+    }
 
 // Only waiting chapters have an order to change. The chapters fold away while a source is dragged, as in J2K.
 private fun LazyListScope.queuedSources(

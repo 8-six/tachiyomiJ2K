@@ -74,4 +74,5 @@
     <string name="storage_folder_refused">Não foi possível usar essa pasta. Escolha outra.</string>
     <string name="storage_load_failed">Não foi possível ler a pasta de downloads. Verifique se ela ainda existe.</string>
     <string name="storage_refresh">Atualizar</string>
+    <string name="downloads_no_wifi">Nenhuma conexão Wi-Fi disponível</string>
 </resources>

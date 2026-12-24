@@ -16,12 +16,14 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadQueueState
 import eu.kanade.tachiyomi.core.download.DownloadStatus
+import eu.kanade.tachiyomi.core.download.DownloadTask
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.ui.main.MainActivity
 
 class AndroidDownloadNotifier(
     private val context: Context,
     private val preferences: Preferences,
+    private val isWaitingForWifi: () -> Boolean = { false },
 ) : DownloadNotifier {
     private val notifiedErrors = mutableMapOf<DownloadKey, String?>()
 
@@ -48,25 +50,7 @@ class AndroidDownloadNotifier(
                 )
             }
 
-        val text =
-            when {
-                isContentHidden -> {
-                    context.getString(R.string.download_notification_generic_text)
-                }
-
-                task.progress.totalFiles > 0 -> {
-                    context.resources.getQuantityString(
-                        R.plurals.download_notification_progress,
-                        task.progress.totalFiles,
-                        task.progress.downloadedFiles,
-                        task.progress.totalFiles,
-                    )
-                }
-
-                else -> {
-                    context.getString(R.string.download_notification_waiting)
-                }
-            }
+        val text = progressText(task = task, isContentHidden = isContentHidden)
 
         val builder =
             NotificationCompat
@@ -92,6 +76,34 @@ class AndroidDownloadNotifier(
 
         notify(manager = manager, id = PROGRESS_NOTIFICATION_ID, notification = notification)
     }
+
+    // What the progress notification says under the chapter's name.
+    private fun progressText(
+        task: DownloadTask,
+        isContentHidden: Boolean,
+    ): String =
+        when {
+            isContentHidden -> {
+                context.getString(R.string.download_notification_generic_text)
+            }
+
+            isWaitingForWifi() -> {
+                context.getString(R.string.download_notification_no_wifi)
+            }
+
+            task.progress.totalFiles > 0 -> {
+                context.resources.getQuantityString(
+                    R.plurals.download_notification_progress,
+                    task.progress.totalFiles,
+                    task.progress.downloadedFiles,
+                    task.progress.totalFiles,
+                )
+            }
+
+            else -> {
+                context.getString(R.string.download_notification_waiting)
+            }
+        }
 
     override fun onFinished(state: DownloadQueueState) {
         val manager = NotificationManagerCompat.from(context)

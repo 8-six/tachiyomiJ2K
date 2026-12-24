@@ -136,9 +136,9 @@ sem esperar CPU nem coleta de lixo.
 - [x] Todas as páginas eram medidas duas vezes, paradas ou não: o `SharedTransitionLayout` da capa
       que voa cobria o app inteiro. Agora o voo só desenha (`CoverFlights`). O QA mediu: o pior
       quadro da volta não baixou (46 a 57 ms antes, 48 a 65 depois).
-- [x] Ao voltar, a aba era composta de novo do zero, e era esse o pior quadro: agora ela fica montada
-      e só deixa de ser desenhada (`KeptTab`). Junto, a capa acompanha o gesto de voltar em vez de
-      chegar antes dele (`SharedCoverPage`). Falta o QA medir.
+- [x] Ao voltar, a aba era composta de novo do zero, e era esse o pior quadro: agora ela fica
+      montada e só deixa de ser desenhada (`KeptTab`). Junto, a capa acompanha o gesto de voltar em
+      vez de chegar antes dele (`SharedCoverPage`). Falta o QA medir.
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. Falta o

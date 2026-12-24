@@ -30,10 +30,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class LibraryUpdateSchedulerTest {
     private val application = RuntimeEnvironment.getApplication() as Application
     private val dispatcher = UnconfinedTestDispatcher()

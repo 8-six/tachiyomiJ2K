@@ -92,21 +92,10 @@ internal fun BrowseSheet(
             }
     }
 
-    val handleRequest by rememberUpdatedState(onRequestHandle)
-
-    // A long press on the tab, a notification or a link opens the sheet at the extensions.
-    LaunchedEffect(isExtensionsRequested) {
-        if (isExtensionsRequested) {
-            isOpened = true
-            pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
-
-            // Answered even when a finger takes the sheet over, or the next request would go unseen.
-            try {
-                sheetState.expand()
-            } finally {
-                handleRequest()
-            }
-        }
+    ExtensionsRequestEffect(isRequested = isExtensionsRequested, onHandle = onRequestHandle) {
+        isOpened = true
+        pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
+        sheetState.expand()
     }
 
     BackHandler(enabled = sheetState.currentValue == SheetValue.Expanded) {
@@ -144,6 +133,28 @@ internal fun BrowseSheet(
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (isOpened || sheetState.currentValue == SheetValue.Expanded) page(pages[index])
+            }
+        }
+    }
+}
+
+// A long press on the tab, a notification or a link opens the sheet at the extensions.
+@Composable
+private fun ExtensionsRequestEffect(
+    isRequested: Boolean,
+    onHandle: () -> Unit,
+    open: suspend () -> Unit,
+) {
+    val handle by rememberUpdatedState(onHandle)
+    val latestOpen by rememberUpdatedState(open)
+
+    LaunchedEffect(isRequested) {
+        if (isRequested) {
+            // Answered even when a finger takes the sheet over, or the next request would go unseen.
+            try {
+                latestOpen()
+            } finally {
+                handle()
             }
         }
     }

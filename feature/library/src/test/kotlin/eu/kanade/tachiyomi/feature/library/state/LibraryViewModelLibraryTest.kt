@@ -717,7 +717,8 @@ class LibraryViewModelLibraryTest {
                 val searched = viewModel.state.value
 
                 assertEquals(listOf(0, 1), searched.mangaCategories.map { tab -> tab.itemCount })
-                assertEquals(listOf("Reading", "Later"), searched.sections.map { section -> section.title })
+                // The option is about filters: a search lists only the categories with a match.
+                assertEquals(listOf("Later"), searched.sections.map { section -> section.title })
                 assertEquals(listOf("Alpha"), searched.titles())
 
                 viewModel.onEvent(LibraryEvent.ShowEmptyCategoriesFilteringChanged(false))

@@ -42,10 +42,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class DownloadCoordinatorTest {
     private val application = RuntimeEnvironment.getApplication() as Application
     private val root = File(application.cacheDir, "coordinator-test-${System.nanoTime()}")

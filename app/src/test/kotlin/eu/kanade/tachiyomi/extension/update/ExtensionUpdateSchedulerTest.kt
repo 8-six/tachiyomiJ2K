@@ -15,8 +15,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class ExtensionUpdateSchedulerTest {
     private val application = RuntimeEnvironment.getApplication() as Application
     private lateinit var workManager: WorkManager

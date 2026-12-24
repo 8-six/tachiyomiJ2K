@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
 import kotlinx.coroutines.flow.drop
@@ -48,7 +48,7 @@ internal fun GlobalSearchTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TopAppBar(
+    TachiTopBar(
         // A history entry or a submit replaces the query, so the field starts again from it.
         title = { key(query) { GlobalSearchInput(initialText = searchText, onEvent = onEvent) } },
         navigationIcon = {

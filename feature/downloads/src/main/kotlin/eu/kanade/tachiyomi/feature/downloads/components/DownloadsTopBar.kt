@@ -3,8 +3,6 @@ package eu.kanade.tachiyomi.feature.downloads.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -12,6 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsUiState
@@ -31,8 +30,8 @@ internal fun DownloadsTopBar(
 ) {
     val menu = DownloadsMenuEntry.forState(state)
 
-    TopAppBar(
-        title = { Text(text = stringResource(R.string.downloads_title)) },
+    TachiTopBar(
+        title = stringResource(R.string.downloads_title),
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,

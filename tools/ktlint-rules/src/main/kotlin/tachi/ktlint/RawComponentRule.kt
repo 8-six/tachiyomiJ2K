@@ -47,6 +47,7 @@ class RawComponentRule :
             mapOf(
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
+                "$MATERIAL.CenterAlignedTopAppBar" to "TachiTopBar",
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
@@ -58,6 +59,7 @@ class RawComponentRule :
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
                 "$MATERIAL.TextField" to "TachiBarField",
+                "$MATERIAL.TopAppBar" to "TachiTopBar",
             )
     }
 }

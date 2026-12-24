@@ -20,7 +20,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -47,6 +46,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.RepoAddRow
 import eu.kanade.tachiyomi.feature.extensions.components.RepoRow
@@ -157,8 +157,8 @@ private fun ReposTopBar(
         )
 
     Column {
-        TopAppBar(
-            title = { Text(text = stringResource(R.string.repos_title)) },
+        TachiTopBar(
+            title = stringResource(R.string.repos_title),
             navigationIcon = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,

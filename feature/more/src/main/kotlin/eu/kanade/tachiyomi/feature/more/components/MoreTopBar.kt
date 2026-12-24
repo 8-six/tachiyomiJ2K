@@ -3,12 +3,11 @@ package eu.kanade.tachiyomi.feature.more.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.more.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -18,8 +17,8 @@ internal fun MoreTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TopAppBar(
-        title = { Text(text = title) },
+    TachiTopBar(
+        title = title,
         navigationIcon = { MoreBackButton(onBack = onBack) },
         modifier = modifier,
     )

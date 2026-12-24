@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -70,6 +71,46 @@ class EntryGenreTagsTest {
         val opened = with(composeRule.density) { unfolded.toPx() }
 
         assertTrue("$folding to $opened by $tops", tops.any { top -> top > folding + 1f && top < opened - 1f })
+    }
+
+    @Test
+    fun `a tag the folded row did not show appears in its place`() {
+        show()
+        // Those past the row's end or cut by it.
+        val hidden =
+            genres.filter { genre ->
+                val node = composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().singleOrNull()
+
+                node == null || node.boundsInRoot.width < node.size.width
+            }
+
+        // Where the row's own copy of a cut tag stands while it fades out.
+        val rowPlaces =
+            hidden.associateWith { genre ->
+                val node = composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().singleOrNull()
+
+                node?.run { positionInRoot.x }
+            }
+
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.runOnIdle { isExpanded = true }
+        val places = hidden.associateWith { mutableSetOf<Offset>() }
+
+        repeat(FRAMES) {
+            composeRule.mainClock.advanceTimeByFrame()
+            places.forEach { (genre, seen) ->
+                composeRule
+                    .onAllNodesWithTag(entryGenreTag(genre))
+                    .fetchSemanticsNodes()
+                    .forEach { node -> seen += node.positionInRoot }
+            }
+        }
+
+        // Apart from the fading copy, a tag is only ever in one place: nothing travels in from the edge.
+        val moved = places.filter { (genre, seen) -> seen.filter { it.x != rowPlaces[genre] }.distinct().size > 1 }
+
+        assertTrue("$places", hidden.isNotEmpty() && moved.isEmpty())
     }
 
     private fun bounds(genre: String) = composeRule.onNodeWithTag(entryGenreTag(genre)).getUnclippedBoundsInRoot()

@@ -34,11 +34,20 @@ class AppUpdateDialogContentTest {
 
         composeRule.onNodeWithText(localized(R.string.app_update_available)).assertIsDisplayed()
         composeRule.onNodeWithText(localized(R.string.app_update_version, "v1.3.0")).assertIsDisplayed()
-        composeRule.onNodeWithText("- Faster library").assertIsDisplayed()
+        composeRule.onNodeWithText("\u2022 Faster library").assertIsDisplayed()
         composeRule.onNodeWithText(localized(R.string.app_update_download)).assertHasClickAction().performClick()
         composeRule.onNodeWithText(localized(R.string.app_update_skip)).assertHasClickAction().performClick()
 
         assertEquals(listOf(AppUpdateEvent.DownloadClicked, AppUpdateEvent.SkipClicked), events)
+    }
+
+    @Test
+    fun `the notes' Markdown is drawn, not shown as written`() {
+        show(state().copy(notes = "### Changes since your build\n\n- **Faster** library"))
+
+        composeRule.onNodeWithText("Changes since your build", substring = true).assertExists()
+        composeRule.onNodeWithText("\u2022 Faster library", substring = true).assertExists()
+        composeRule.onNodeWithText("###", substring = true).assertDoesNotExist()
     }
 
     @Test

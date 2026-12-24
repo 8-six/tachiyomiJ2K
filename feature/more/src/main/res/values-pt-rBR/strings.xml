@@ -124,4 +124,7 @@
         <item quantity="many">%1$s capítulos</item>
         <item quantity="other">%1$s capítulos</item>
     </plurals>
+    <string name="about_up_to_date">Nenhuma atualização disponível</string>
+    <string name="about_check_failed">Não foi possível verificar atualizações. Verifique a conexão e toque para tentar de novo.</string>
+    <string name="about_check_rate_limited">O GitHub está limitando as solicitações. Toque para tentar de novo mais tarde.</string>
 </resources>

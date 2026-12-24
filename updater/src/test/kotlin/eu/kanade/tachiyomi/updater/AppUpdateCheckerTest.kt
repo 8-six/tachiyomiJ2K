@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.updater
 import eu.kanade.tachiyomi.updater.UpdaterFixtures.json
 import eu.kanade.tachiyomi.updater.UpdaterFixtures.status
 import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import org.junit.jupiter.api.AfterEach
@@ -74,6 +75,22 @@ class AppUpdateCheckerTest {
     fun `a GitHub error is an IOException`() =
         runTest {
             server.enqueue(status(503))
+
+            assertThrows<IOException> { checker.check(installed, AppUpdateChannel.STABLE) }
+        }
+
+    @Test
+    fun `GitHub's rate limit is told apart`() =
+        runTest {
+            server.enqueue(status(403))
+
+            assertThrows<AppUpdateRateLimitedException> { checker.check(installed, AppUpdateChannel.STABLE) }
+        }
+
+    @Test
+    fun `an answer that is not GitHub's is an IOException`() =
+        runTest {
+            server.enqueue(MockResponse(code = 200, body = "<html>sign in to this network</html>"))
 
             assertThrows<IOException> { checker.check(installed, AppUpdateChannel.STABLE) }
         }

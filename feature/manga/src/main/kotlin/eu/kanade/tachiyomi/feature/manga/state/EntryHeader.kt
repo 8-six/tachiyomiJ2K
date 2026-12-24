@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.ui.markup.MarkupText
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 
 /** J2K's details header: cover, names, status, source, genres and description, with the user's edits applied. */
@@ -13,7 +14,7 @@ data class EntryHeader(
     /** Null when the source is not installed. */
     val sourceName: String? = null,
     val genres: List<String> = emptyList(),
-    val description: EntryDescription = EntryDescription(),
+    val description: MarkupText = MarkupText(),
     /** J2K leaves share and web view out for the local source, whose works have no web page. */
     val isLocal: Boolean = false,
     /** The source is not installed, so nothing can be downloaded from it. */

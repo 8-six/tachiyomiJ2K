@@ -1,12 +1,12 @@
-package eu.kanade.tachiyomi.feature.manga.state
+package eu.kanade.tachiyomi.core.ui.markup
 
 import org.jsoup.Jsoup
 
 /**
- * Turns a source's description into [EntryDescription]. Sources send HTML, Markdown (which J2K renders with Markwon),
+ * Turns marked up text into [MarkupText]. Sources and GitHub send HTML, Markdown (which J2K renders with Markwon),
  * a mix of both or plain text; all of it becomes text with its styles and links kept aside.
  */
-object DescriptionParser {
+object MarkupParser {
     private val BARE_URL = Regex("""https?://[^\s<>"')\]]+""")
     private const val TRAILING_PUNCTUATION = ".,;:!?"
 
@@ -14,12 +14,12 @@ object DescriptionParser {
     fun parse(
         raw: String?,
         withImages: Boolean,
-    ): EntryDescription {
-        if (raw.isNullOrBlank()) return EntryDescription()
+    ): MarkupText {
+        if (raw.isNullOrBlank()) return MarkupText()
 
-        val html = DescriptionHtml()
+        val html = MarkupHtml()
 
-        Jsoup.parseBodyFragment(DescriptionMarkdown().toHtml(raw)).body().traverse(html)
+        Jsoup.parseBodyFragment(MarkupMarkdown().toHtml(raw)).body().traverse(html)
 
         val tidy = TidyText(html.text)
         val named =
@@ -29,7 +29,7 @@ object DescriptionParser {
                 }
             }
 
-        return EntryDescription(
+        return MarkupText(
             text = tidy.text,
             styles =
                 html.styles.mapNotNull { style ->
@@ -44,13 +44,13 @@ object DescriptionParser {
 
     private fun bareLinks(
         text: String,
-        named: List<DescriptionLink>,
-    ): List<DescriptionLink> {
-        val free = mutableListOf<DescriptionLink>()
+        named: List<MarkupLink>,
+    ): List<MarkupLink> {
+        val free = mutableListOf<MarkupLink>()
 
         BARE_URL.findAll(text).forEach { match ->
             val url = match.value.trimEnd { char -> char in TRAILING_PUNCTUATION }
-            val link = DescriptionLink(start = match.range.first, end = match.range.first + url.length, url = url)
+            val link = MarkupLink(start = match.range.first, end = match.range.first + url.length, url = url)
 
             if (named.none { other -> link.overlaps(other) }) free += link
         }
@@ -58,7 +58,7 @@ object DescriptionParser {
         return free
     }
 
-    private fun DescriptionLink.overlaps(other: DescriptionLink): Boolean = start < other.end && end > other.start
+    private fun MarkupLink.overlaps(other: MarkupLink): Boolean = start < other.end && end > other.start
 
     /** [raw] without spaces at the line ends, more than one blank line in a row or anything around it. */
     private class TidyText(

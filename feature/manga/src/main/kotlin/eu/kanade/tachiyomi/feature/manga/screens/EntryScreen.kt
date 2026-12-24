@@ -59,6 +59,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
+import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderTopGap
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
@@ -231,7 +232,9 @@ private fun EntryScaffold(
         derivedStateOf { listState.canScrollBackward || headerState.canScrollBackward }
     }
 
-    val barOpacity = rememberBarOpacity(listState = listState, headerState = headerState, distance = barPixels)
+    // Solid by the time the header's cover and title cross the bar's bottom edge.
+    val headerGap = with(LocalDensity.current) { EntryHeaderTopGap.roundToPx() }
+    val barOpacity = rememberBarOpacity(listState = listState, headerState = headerState, distance = headerGap)
 
     val isReadButtonExpanded by remember {
         derivedStateOf { !listState.canScrollBackward || !listState.lastScrolledForward }

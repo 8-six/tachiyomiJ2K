@@ -6,19 +6,20 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.updater.AppDownloadState
 import eu.kanade.tachiyomi.data.updater.AppUpdateActions
 import eu.kanade.tachiyomi.data.updater.AppUpdateCheck
+import eu.kanade.tachiyomi.feature.more.state.UpdateCheckStatus
+import eu.kanade.tachiyomi.updater.AppUpdateRateLimitedException
 import eu.kanade.tachiyomi.updater.AppUpdateResult
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+
+private const val CHECK_TIMEOUT_MILLIS = 30_000L
 
 /** The update dialog of the main screen and the About page's "Check for updates". */
 @Inject
@@ -26,8 +27,7 @@ class AppUpdateViewModel(
     private val check: AppUpdateCheck,
     private val actions: AppUpdateActions,
 ) : ViewModel() {
-    private val _checkRunning = MutableStateFlow(false)
-    private val _notices = Channel<AppUpdateNotice>(Channel.BUFFERED)
+    private val _checkStatus = MutableStateFlow(UpdateCheckStatus.IDLE)
 
     val dialog: StateFlow<AppUpdateDialogState?> =
         combine(check.available, check.download, AppUpdateDialogState::fromUpdate)
@@ -37,9 +37,7 @@ class AppUpdateViewModel(
                 AppUpdateDialogState.fromUpdate(check.available.value, check.download.value),
             )
 
-    val checkRunning: StateFlow<Boolean> = _checkRunning.asStateFlow()
-
-    val notices: Flow<AppUpdateNotice> = _notices.receiveAsFlow()
+    val checkStatus: StateFlow<UpdateCheckStatus> = _checkStatus.asStateFlow()
 
     // J2K checks when the app opens, as often as `last_app_check` allows; a failure stays quiet.
     init {
@@ -53,26 +51,28 @@ class AppUpdateViewModel(
     }
 
     fun checkNow() {
-        if (_checkRunning.value) return
+        if (_checkStatus.value == UpdateCheckStatus.CHECKING) return
 
-        _checkRunning.value = true
-        viewModelScope.launch {
-            val notice =
-                try {
-                    val result = check.run(isUserPrompt = true)
-
-                    AppUpdateNotice.NoNewUpdate.takeUnless { result is AppUpdateResult.NewUpdate }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: IOException) {
-                    AppUpdateNotice.CheckFailed
-                } finally {
-                    _checkRunning.value = false
-                }
-
-            notice?.let { found -> _notices.send(found) }
-        }
+        _checkStatus.value = UpdateCheckStatus.CHECKING
+        viewModelScope.launch { _checkStatus.value = askedCheck() }
     }
+
+    // Every way the check can end is an answer on the row, also a connection that never replies.
+    private suspend fun askedCheck(): UpdateCheckStatus =
+        try {
+            when (withTimeoutOrNull(CHECK_TIMEOUT_MILLIS) { check.run(isUserPrompt = true) }) {
+                null -> UpdateCheckStatus.FAILED
+
+                // The dialog says it.
+                is AppUpdateResult.NewUpdate -> UpdateCheckStatus.IDLE
+
+                AppUpdateResult.NoNewUpdate -> UpdateCheckStatus.UP_TO_DATE
+            }
+        } catch (_: AppUpdateRateLimitedException) {
+            UpdateCheckStatus.RATE_LIMITED
+        } catch (_: IOException) {
+            UpdateCheckStatus.FAILED
+        }
 
     fun onEvent(event: AppUpdateEvent) {
         when (event) {

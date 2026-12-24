@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +22,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.markup.MarkupParser
+import eu.kanade.tachiyomi.core.ui.markup.linkedMarkup
 import eu.kanade.tachiyomi.data.updater.AppDownloadState
 
 private const val PERCENT = 100f
@@ -80,8 +83,10 @@ private fun AppUpdateBody(state: AppUpdateDialogState) {
         )
 
         if (state.notes.isNotEmpty()) {
+            val notes = remember(state.notes) { MarkupParser.parse(raw = state.notes, withImages = false) }
+
             Text(
-                text = state.notes,
+                text = linkedMarkup(notes),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
             )

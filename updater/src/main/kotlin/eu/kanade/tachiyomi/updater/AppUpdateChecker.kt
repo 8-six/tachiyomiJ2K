@@ -93,8 +93,6 @@ class AppUpdateChecker(
             throw e
         } catch (_: IOException) {
             null
-        } catch (_: SerializationException) {
-            null
         }
 
     private fun resultFor(
@@ -121,11 +119,22 @@ class AppUpdateChecker(
         return client.newCall(request).await().use { response ->
             when {
                 response.code == HTTP_NOT_FOUND -> null
+                response.code == HTTP_FORBIDDEN || response.code == HTTP_TOO_MANY -> throw rateLimited(response.code)
                 !response.isSuccessful -> throw IOException("GitHub answered HTTP ${response.code}")
-                else -> UpdaterJson.decodeFromString<T>(response.body.source().readLimited(MAX_JSON_BYTES))
+                else -> decode<T>(response.body.source().readLimited(MAX_JSON_BYTES))
             }
         }
     }
+
+    private fun rateLimited(code: Int) = AppUpdateRateLimitedException("GitHub answered HTTP $code")
+
+    // A reply that is not what GitHub sends, such as a network's own login page, is a failed check like any other.
+    private inline fun <reified T> decode(json: String): T =
+        try {
+            UpdaterJson.decodeFromString<T>(json)
+        } catch (e: SerializationException) {
+            throw IOException("GitHub's answer could not be read", e)
+        }
 
     private fun GithubRelease.isNewerThan(version: String): Boolean =
         AppVersion.isNewer(versionTag = this.version, currentVersion = version)
@@ -133,6 +142,8 @@ class AppUpdateChecker(
     companion object {
         private const val RECENT_RELEASES = 10
         private const val HTTP_NOT_FOUND = 404
+        private const val HTTP_FORBIDDEN = 403
+        private const val HTTP_TOO_MANY = 429
         private const val MAX_JSON_BYTES = 4L * 1024 * 1024
         private const val GITHUB_JSON = "application/vnd.github+json"
 

@@ -139,8 +139,6 @@
     <string name="app_update_install_error">Could not install the update. Try again from the update notice.</string>
     <string name="app_update_installed_title">Update complete</string>
     <string name="app_update_installed">Updated to %1$s</string>
-    <string name="app_update_no_new">No new updates available</string>
-    <string name="app_update_check_failed">Could not check for updates. Check your connection and try again.</string>
     <string name="download_warning_title">Warning</string>
     <string name="download_queue_size_warning">Large bulk downloads may lead to sources becoming slower or blocking the app.</string>
     <string name="download_notification_pause">Pause</string>

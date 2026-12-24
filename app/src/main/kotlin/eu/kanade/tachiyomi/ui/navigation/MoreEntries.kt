@@ -1,12 +1,9 @@
 package eu.kanade.tachiyomi.ui.navigation
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +29,6 @@ import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.formatBuildTime
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsAppUpdateSection
-import eu.kanade.tachiyomi.ui.updater.AppUpdateNotice
 import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
 
 private val ABOUT_INFO =
@@ -108,21 +104,7 @@ internal fun AppAboutPage(
     updates: AppUpdateViewModel = viewModel { graph.appUpdateViewModel },
 ) {
     val uriHandler = LocalUriHandler.current
-    val context = LocalContext.current
-    val isChecking by updates.checkRunning.collectAsStateWithLifecycle()
-
-    LaunchedEffect(updates) {
-        updates.notices.collect { notice ->
-            val text =
-                when (notice) {
-                    AppUpdateNotice.NoNewUpdate -> R.string.app_update_no_new
-                    AppUpdateNotice.CheckFailed -> R.string.app_update_check_failed
-                }
-
-            // J2K answers with a toast, which stays readable when the user leaves the page.
-            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-        }
-    }
+    val updateCheck by updates.checkStatus.collectAsStateWithLifecycle()
 
     AboutContent(
         info = info,
@@ -131,7 +113,7 @@ internal fun AppAboutPage(
         onLicensesClick = { backStack.add(LicensesRoute) },
         onBack = onBack,
         modifier = modifier,
-        isCheckingForUpdates = isChecking,
+        updateCheck = updateCheck,
         updateSettings = {
             SettingsAppUpdateSection(
                 viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },

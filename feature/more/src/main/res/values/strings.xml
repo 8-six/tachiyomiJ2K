@@ -128,4 +128,7 @@
         <item quantity="one">%1$s chapter</item>
         <item quantity="other">%1$s chapters</item>
     </plurals>
+    <string name="about_up_to_date">No new updates available</string>
+    <string name="about_check_failed">Could not check for updates. Check your connection and tap to try again.</string>
+    <string name="about_check_rate_limited">GitHub is limiting requests. Tap to try again later.</string>
 </resources>

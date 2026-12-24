@@ -14,7 +14,10 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 
-/** Turns the manager's lists into the rows of the extension list, as J2K's `ExtensionBottomPresenter` does. */
+/**
+ * Turns the manager's lists into the rows of the extension list, as J2K's `ExtensionBottomPresenter` does. The lists
+ * change one after the other, so a package that has just loaded can still be in the list it left; it gets one row.
+ */
 internal object ExtensionCatalogMapper {
     @Suppress("LongParameterList") // The manager's four lists, what relates them and the package times.
     fun extensions(
@@ -26,7 +29,10 @@ internal object ExtensionCatalogMapper {
         failed: List<FailedExtension> = emptyList(),
     ): List<ExtensionInfo> {
         val offered = available.newestPerPackage().associateBy { extension -> extension.pkgName }
-        val present = installed.map { it.pkgName }.toSet() + untrusted.map { it.pkgName } + failed.map { it.pkgName }
+        val loadedNames = installed.map { it.pkgName }.toSet()
+        val waiting = untrusted.filter { extension -> extension.pkgName !in loadedNames }
+        val notBroken = loadedNames + waiting.map { it.pkgName }
+        val present = notBroken + failed.map { it.pkgName }
 
         val loaded =
             installed.map { extension ->
@@ -51,20 +57,7 @@ internal object ExtensionCatalogMapper {
                 )
             }
 
-        val blocked =
-            untrusted.map { extension ->
-                val offer = offered[extension.pkgName]
-
-                ExtensionInfo(
-                    id = extension.pkgName,
-                    name = extension.name,
-                    lang = offer?.lang.orEmpty(),
-                    versionName = extension.versionName,
-                    state = ExtensionState.UNTRUSTED,
-                    iconUrl = offer?.iconUrl,
-                    isNsfw = offer?.isNsfw == true,
-                )
-            }
+        val blocked = waiting.map { extension -> extension.toInfo(offered[extension.pkgName]) }
 
         val installable =
             offered.values
@@ -83,7 +76,7 @@ internal object ExtensionCatalogMapper {
                 }
 
         val broken =
-            failed.map { extension ->
+            failed.filter { extension -> extension.pkgName !in notBroken }.map { extension ->
                 val offer = offered[extension.pkgName]
 
                 extension.toInfo(offer = offer, isAnyOffered = offered.isNotEmpty(), time = times(extension.pkgName))
@@ -91,6 +84,17 @@ internal object ExtensionCatalogMapper {
 
         return loaded + blocked + broken + installable
     }
+
+    private fun UntrustedExtension.toInfo(offer: AvailableExtension?): ExtensionInfo =
+        ExtensionInfo(
+            id = pkgName,
+            name = name,
+            lang = offer?.lang.orEmpty(),
+            versionName = versionName,
+            state = ExtensionState.UNTRUSTED,
+            iconUrl = offer?.iconUrl,
+            isNsfw = offer?.isNsfw == true,
+        )
 
     // Installed like any other, with an update when a repository has a newer one, and the reason it did not load.
     private fun FailedExtension.toInfo(

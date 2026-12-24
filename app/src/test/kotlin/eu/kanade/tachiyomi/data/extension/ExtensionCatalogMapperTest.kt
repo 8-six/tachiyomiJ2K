@@ -101,6 +101,44 @@ class ExtensionCatalogMapperTest {
     }
 
     @Test
+    fun `a package still in the list it left gets one row`() {
+        val untrusted =
+            UntrustedExtension(
+                name = "a",
+                pkgName = "a",
+                versionName = "1",
+                versionCode = 1,
+                libVersion = 1.6,
+                signers = listOf("x"),
+            )
+        val failed =
+            FailedExtension(
+                name = "a",
+                pkgName = "a",
+                versionName = "1",
+                versionCode = 1,
+                libVersion = 1.6,
+                isNsfw = false,
+                failure = LoadFailure.MissingSourceClass,
+            )
+
+        val rows =
+            ExtensionCatalogMapper.extensions(
+                installed = listOf(installedExtension("a")),
+                untrusted = listOf(untrusted, untrusted.copy(pkgName = "b")),
+                available = emptyList(),
+                statuses = emptyMap(),
+                times = { PackageTimes() },
+                failed = listOf(failed, failed.copy(pkgName = "b")),
+            )
+
+        assertEquals(
+            listOf("a" to ExtensionState.INSTALLED, "b" to ExtensionState.UNTRUSTED),
+            rows.map { row -> row.id to row.state },
+        )
+    }
+
+    @Test
     fun `a plugin with a newer version in an index has an update and others are offered`() {
         val installed =
             NovelPluginEntry(id = "royal", name = "Royal Road", lang = "English", version = "1.0.2", url = "u")

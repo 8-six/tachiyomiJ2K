@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistory
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
@@ -296,6 +297,25 @@ class MangaReaderViewerSessionTest {
         }
 
     @Test
+    fun `each chapter read goes into the history`() =
+        session(
+            chapters =
+                listOf(
+                    Seed(path = "/c1", title = "Chapter 1", number = 1.0),
+                    Seed(path = "/c2", title = "Chapter 2", number = 2.0),
+                ),
+        ) { fixture ->
+            val read = mutableListOf<String>()
+            val viewModel = fixture.open("/c1", history = { _, chapterPath, _, _ -> read += chapterPath })
+
+            viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
+            advanceUntilIdle()
+            viewModel.onEvent(MangaReaderEvent.PauseRequested)
+
+            assertEquals(listOf("/c1", "/c2"), read)
+        }
+
+    @Test
     fun `leaving on the last shown page saves the chapter as read`() =
         session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
             val saved = mutableListOf<ProgressSnapshot>()
@@ -397,6 +417,7 @@ class MangaReaderViewerSessionTest {
         fun open(
             chapterPath: String,
             exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
+            history: ReaderHistory = ReaderHistory { _, _, _, _ -> },
             downloads: ReaderDownloads = RecordingReaderDownloads(),
             luts: ReaderLutFiles = FakeReaderLutFiles(),
             sourceName: String? = null,
@@ -408,6 +429,7 @@ class MangaReaderViewerSessionTest {
                     content = ThreePageContent(),
                     preferences = testPreferences(store),
                     exitProgress = exitProgress,
+                    history = history,
                     downloads = downloads,
                     luts = luts,
                     sourceNames = ReaderSourceNames { sourceName },

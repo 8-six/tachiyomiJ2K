@@ -100,6 +100,46 @@ class HistoryRepository(
             }
         }
 
+    /** Adds a reading of [durationMillis] that ended at [readAt] to the chapter's history. False when it is gone. */
+    suspend fun addReading(
+        key: WorkKey,
+        chapterPath: String,
+        readAt: Long,
+        durationMillis: Long,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+                val chapter =
+                    work?.let { queries.chapterByKey(work_id = it.id, path = chapterPath).executeAsOneOrNull() }
+
+                if (work == null || chapter == null) {
+                    false
+                } else {
+                    val stored =
+                        queries.historyByKey(work_id = work.id, chapter_path = chapterPath).executeAsOneOrNull()
+
+                    if (stored == null) {
+                        queries.insertHistory(
+                            work_id = work.id,
+                            chapter_path = chapterPath,
+                            last_read = readAt,
+                            read_duration = durationMillis,
+                        )
+                    } else {
+                        queries.updateHistory(
+                            last_read = maxOf(a = stored.last_read, b = readAt),
+                            read_duration = stored.read_duration + durationMillis,
+                            work_id = work.id,
+                            chapter_path = chapterPath,
+                        )
+                    }
+
+                    true
+                }
+            }
+        }
+
     suspend fun deleteHistory(
         key: WorkKey,
         chapterPath: String,

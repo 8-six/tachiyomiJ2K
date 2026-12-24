@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistory
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -69,6 +70,17 @@ class NovelReaderSessionSettingsTest {
             // 5 of 14 characters read is 35 %, so 65 % is left, the value J2K keeps in pages_left.
             assertEquals(65L, row.pages_left)
         }
+
+    @Test
+    fun `a chapter read goes into the history when the reader pauses`() {
+        val read = mutableListOf<String>()
+
+        withReader(history = { _, chapterPath, _, _ -> read += chapterPath }) { reader ->
+            reader.viewModel.onEvent(NovelReaderEvent.PauseRequested)
+
+            assertEquals(listOf("/c1"), read)
+        }
+    }
 
     @Test
     fun `incognito keeps no progress, no read state and no percent left`() =
@@ -158,6 +170,7 @@ class NovelReaderSessionSettingsTest {
     private fun withReader(
         tracking: TrackProgressSync = NoTracking,
         fonts: NovelFontFiles = InMemoryFontFiles(),
+        history: ReaderHistory = ReaderHistory { _, _, _, _ -> },
         block: suspend TestScope.(Reader) -> Unit,
     ) = runTest(main.testDispatcher) {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -186,6 +199,7 @@ class NovelReaderSessionSettingsTest {
                                 preferences = preferences,
                                 tracking = tracking,
                                 fonts = fonts,
+                                history = history,
                             ),
                     )
                 }

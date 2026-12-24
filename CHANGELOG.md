@@ -1082,6 +1082,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Chapters read in the manga and novel readers go into the history again, with the time spent,
+  except in incognito.
 - Details: the chapter rows, header and gaps follow the app's density setting.
 - Migration: the gaps on its screens follow the app's density setting.
 - Recents: the gaps in updates, history, the calendar and the grouped view follow the density

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistorySession
 import eu.kanade.tachiyomi.feature.reader.shared.missingChapterCount
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
 import kotlinx.coroutines.CoroutineStart
@@ -52,6 +53,7 @@ class MangaReaderViewModel(
     private var chapterRequestId: Long = 0L
     private var chapterLoad: Job? = null
     private val webViewRetry = WebViewReturnRetry()
+    private val history = ReaderHistorySession(key = key, history = services.history)
     private val progress =
         ReaderProgressTracker(
             key = key,
@@ -70,7 +72,10 @@ class MangaReaderViewModel(
                     services.markDuplicatesRead(key = key, chapterPath = chapterPath)
                 }
             },
-            onOpen = { chapterPath -> services.downloads.chapterOpened(key = key, chapterPath = chapterPath) },
+            onOpen = { chapterPath ->
+                history.onOpened(chapterPath)
+                services.downloads.chapterOpened(key = key, chapterPath = chapterPath)
+            },
         )
     private val images =
         PageImageLoader(
@@ -139,6 +144,7 @@ class MangaReaderViewModel(
                 // J2K stops hands-free reading whenever the reader pauses.
                 onEvent(MangaReaderEvent.AutomationStopped)
                 progress.saveOnExit()
+                history.onPaused()
             }
 
             is MangaReaderEvent.ImageSettingChanged -> {
@@ -185,6 +191,7 @@ class MangaReaderViewModel(
             is MangaReaderEvent.ChapterListVisibilityChanged -> {}
 
             is MangaReaderRetryEvent -> {
+                if (event == MangaReaderEvent.Resumed) history.onResumed()
                 webViewRetry.handle(event = event, hasError = before.error != null, reload = ::reload)
             }
 

@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistorySession
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
 import kotlinx.coroutines.Job
@@ -45,6 +46,7 @@ class NovelReaderViewModel(
     private val kind = MediaKind.NOVEL
     private val content = services.content
     private val seriesKey = "${key.sourceId}_${key.path}"
+    private val history = ReaderHistorySession(key = key, history = services.history)
     private val progress =
         NovelProgressTracker(
             key = key,
@@ -59,7 +61,10 @@ class NovelReaderViewModel(
             exitProgress = services.exitProgress,
             scope = viewModelScope,
             onRead = { chapterPath -> services.downloads.chapterRead(key = key, chapterPath = chapterPath) },
-            onOpen = { chapterPath -> services.downloads.chapterOpened(key = key, chapterPath = chapterPath) },
+            onOpen = { chapterPath ->
+                history.onOpened(chapterPath)
+                services.downloads.chapterOpened(key = key, chapterPath = chapterPath)
+            },
             pagesLeft = { path, offset ->
                 _state.value.chapters
                     .firstOrNull { chapter -> chapter.path == path }
@@ -169,6 +174,20 @@ class NovelReaderViewModel(
         }
     }
 
+    private fun onPause() {
+        progress.saveOnExit()
+        history.onPaused()
+    }
+
+    private fun onWebViewEvent(
+        event: NovelReaderWebViewEvent,
+        hasError: Boolean,
+    ) {
+        if (event == NovelReaderEvent.Resumed) history.onResumed()
+
+        webViewRetry.handle(event, hasError = hasError, retry = ::onEvent)
+    }
+
     @Suppress("CyclomaticComplexMethod") // One short branch per event.
     fun onEvent(event: NovelReaderEvent) {
         val before = _state.value
@@ -188,11 +207,11 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.AppendRetried -> window.appendNext()
 
-            NovelReaderEvent.PauseRequested -> progress.saveOnExit()
+            NovelReaderEvent.PauseRequested -> onPause()
 
             NovelReaderEvent.RetryRequested -> if (session == null) openSession() else loadCurrentChapter()
 
-            is NovelReaderWebViewEvent -> webViewRetry.handle(event, hasError = before.error != null, retry = ::onEvent)
+            is NovelReaderWebViewEvent -> onWebViewEvent(event, hasError = before.error != null)
 
             NovelReaderEvent.NextChapterRequested -> moveChapter(isAllowed = hasNext) { it.movedToNext() }
 

@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistory
 import kotlinx.coroutines.CoroutineDispatcher
 
 /** What a novel reader session reads and writes beyond its own state. */
@@ -21,6 +22,7 @@ data class NovelReaderServices(
     val editing: LibraryEditingRepository,
     val content: ReaderContentLoader,
     val exitProgress: ReaderExitProgress,
+    val history: ReaderHistory,
     val preferences: Preferences,
     val tracking: TrackProgressSync,
     val downloads: ReaderDownloads,

@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistory
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
 import kotlinx.coroutines.CoroutineDispatcher
 
@@ -22,6 +23,7 @@ data class MangaReaderServices(
     val editing: LibraryEditingRepository,
     val content: ReaderContentLoader,
     val exitProgress: ReaderExitProgress,
+    val history: ReaderHistory,
     val preferences: Preferences,
     val tracking: TrackProgressSync,
     val downloads: ReaderDownloads,

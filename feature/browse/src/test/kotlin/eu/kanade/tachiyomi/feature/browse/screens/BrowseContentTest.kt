@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -24,9 +25,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -50,6 +53,7 @@ import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -323,6 +327,20 @@ class BrowseContentTest {
         composeRule.waitForIdle()
 
         assertEquals(BrowseSheetPage.MIGRATION, shown.last())
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi", fontScale = 1.3f)
+    fun `a large font leaves the sheet's tab names whole`() {
+        show(loaded, sheetPage = {})
+
+        val layouts = mutableListOf<TextLayoutResult>()
+
+        composeRule
+            .onNodeWithText("Repositórios", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
+
+        assertFalse(layouts.single().isLineEllipsized(0))
     }
 
     @Test

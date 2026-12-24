@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiGridCells
 
 /** Columns from the J2K grid size preference, worked out from the width the grid gets. */
 internal class LibraryGridCells(
@@ -17,7 +18,7 @@ internal class LibraryGridCells(
     ): List<Int> {
         val count = libraryGridColumns(widthDp = (availableSize.toDp() + sidePadding).value, gridSize = gridSize)
 
-        return GridCells.Fixed(count).run { calculateCrossAxisCellSizes(availableSize, spacing) }
+        return TachiGridCells(count).run { calculateCrossAxisCellSizes(availableSize, spacing) }
     }
 
     override fun equals(other: Any?): Boolean =

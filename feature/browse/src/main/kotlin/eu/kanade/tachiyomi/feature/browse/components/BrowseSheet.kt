@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
@@ -56,6 +58,7 @@ enum class BrowseSheetPage(
 }
 
 private val HandlePadding = 8.dp
+private val TabLabelMinSize = 10.sp
 private const val SHEET_HEIGHT_FRACTION = 0.92f
 
 /** What shows of the sheet while it rests at the bottom: the drag handle and the tabs. */
@@ -147,7 +150,20 @@ private fun BrowseSheetTabs(
                 onClick = { onSelect(index) },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(browseSheetTabTag(entry)),
-                text = { Text(text = stringResource(entry.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                text = {
+                    // Three tabs share the width: with a large font a long name shrinks instead of losing its end.
+                    Text(
+                        text = stringResource(entry.title),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize =
+                            TextAutoSize.StepBased(
+                                minFontSize = TabLabelMinSize,
+                                maxFontSize = MaterialTheme.typography.titleSmall.fontSize,
+                            ),
+                    )
+                },
             )
         }
     }

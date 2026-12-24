@@ -32,6 +32,7 @@ fun TachiIconToggleButton(
 fun TachiToggleButton(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    shapes: ToggleButtonShapes,
     modifier: Modifier = Modifier,
     colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
     content: @Composable RowScope.() -> Unit,
@@ -40,6 +41,7 @@ fun TachiToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
+        shapes = shapes,
         colors = colors,
         content = content,
     )

@@ -22,8 +22,8 @@ Atualizado em 2026-12-24, 11h (Brasília).
 
 ## Estado
 
-Os itens 1 a 9 e 11 estão na `next`. O QA final (item 10) está em andamento, no emulador; nada
-dessas correções foi visto em um aparelho.
+Os itens 1 a 9, 11 e 12 estão na `next`. O QA final (item 10) está em andamento, no emulador e no
+Moto G53 de testes do dono, que só a VM do QA alcança.
 
 ## Fazer agora, nesta ordem
 
@@ -36,8 +36,8 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 3. [x] Leitor paginado: página muito alta colada à direita; agora fica no centro.
 4. [x] Ao sair do leitor, a página de trás pulava quando as barras do sistema voltavam
        (`keepBarSpace`). Em telas com recorte de câmera o espaço era somado duas vezes; e em
-       Detalhes a altura da barra era lida um quadro depois do resto (`barSpace`). Recentes passou
-       no QA; falta repetir Detalhes.
+       Detalhes a altura da barra era lida um quadro depois do resto (`barSpace`). Passou no QA, no
+       Moto G53, com Recentes e com Detalhes atrás.
 5. [x] Leitor todo branco enquanto carrega, no tema escuro: o fundo do tema aparece até a página ser
        lida (`e54e1713`) e, agora, também na passagem entre capítulos.
 6. [x] Capas em Navegar usam o cliente e os cabeçalhos da fonte (`SourceCover`).
@@ -48,11 +48,15 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 10. [ ] QA final no nightly com tudo isso: MangaDex, uma fonte do Keiyoushi, ler um capítulo e ver
         Histórico, Continuar lendo e Estatísticas; download até o fim; Desfazer da marca de lido. Já
         passaram: tema escuro sem branco, ícone e capas do MangaDex, Histórico, Continuar lendo,
-        Estatísticas, Desfazer, busca vazia e nenhuma queda. Faltam a saída do leitor (item 4), um
-        capítulo baixado sem internet (item 11), o aviso de erro que sai (item 7) e uma fonte do
+        Estatísticas, Desfazer, busca vazia e nenhuma queda. A saída do leitor também passou. Faltam
+        um capítulo baixado sem internet (item 11), o aviso de erro que sai (item 7) e uma fonte do
         Keiyoushi.
 11. [x] Capítulo baixado com grupo de tradução era lido da internet, e a migração e o EPUB não o
         achavam: o arquivo leva o nome do grupo e a busca não. Falta o QA repetir.
+12. [x] Aparência, escolha do dono em 2026-12-24: faixa branca sob os três botões no tema claro
+        (`NavigationBarStripEffect`), botão da barra da fonte redondo, colunas da grade iguais
+        (`TachiGridCells`), abas da folha de Navegar sem corte, Recentes com espaço e chips que
+        esmaecem. Os ícones do sistema seguem o tema do app. Falta o QA ver no aparelho.
 
 ## Depois: quedas de quadro ocasionais
 
@@ -95,20 +99,17 @@ Limitações conhecidas:
 - Downloads em pasta escolhida (SAF) não checam o espaço livre.
 - O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.
 
-Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono ainda não disse o que entra:
+Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já escolheu o que entrava
+(item 12), isto ficou para depois:
 
-- Fonte: o botão escolhido da barra flutuante tem canto pequeno dentro de uma pílula toda redonda.
 - "Selecionado" tem duas cores: azul forte (barra da fonte, botões das Configurações) e cinza
   azulado (barra inferior, chips de Recentes).
-- Navegar: "Repositórios" cortado nas abas da folha, com fonte 1,3; margens laterais diferentes
-  entre busca, cabeçalhos e cartões.
-- Recentes: "Continuar lendo" colado nos chips. Os chips, e as tags de Detalhes, terminam cortados
-  na borda.
-- Grade da Biblioteca: a primeira coluna sai cerca de 2 px maior e desalinha os títulos.
+- Navegar: margens laterais diferentes entre busca, cabeçalhos e cartões.
+- As tags de Detalhes e os outros chips que rolam de lado terminam cortados na borda; os de Recentes
+  já esmaecem (`fadesAtEdges`).
 - Biblioteca: vazio acima dos chips da folha de filtro, com espaços desiguais; na capa, os selos de
   não lidos e de "Na biblioteca" seguem estilos diferentes.
 - Estatísticas: cartões de larguras soltas e título menor que o das Configurações.
-- Tema claro: a barra inferior do app é cinza e a do sistema, branca.
 - O botão "Latest" da fonte se chama "Recentes" em português, como a aba; o J2K faz igual.
 
 ## Branches remotas

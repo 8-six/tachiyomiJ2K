@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.ui.components.IncognitoScope
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.locale.AppLocale
@@ -21,6 +22,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportDialog
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportEvent
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportUiState
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
+import eu.kanade.tachiyomi.ui.main.components.SystemBarIconsEffect
 import eu.kanade.tachiyomi.ui.navigation.TachiNavDisplay
 import eu.kanade.tachiyomi.ui.security.LockGate
 import eu.kanade.tachiyomi.ui.updater.AppUpdateDialog
@@ -79,6 +81,8 @@ fun MainScreen(
     }
 
     AppTheme(theme = state.theme, isSystemDark = isSystemDark) {
+        SystemBarIconsEffect(isDark = LocalTachiAppearance.current.isDark)
+
         // The lock covers the navigation without replacing it, so an unlock returns to the same screen.
         LockGate(isLocked = isLocked, onUnlock = onUnlock, modifier = modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize()) {

@@ -35,7 +35,7 @@ internal fun RecentsGroupHeader(
         modifier =
             modifier
                 .padding(horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal))
-                .padding(top = spacing.extraSmall, bottom = spacing.small)
+                .padding(top = spacing.medium, bottom = spacing.small)
                 .semantics { heading() },
     )
 }

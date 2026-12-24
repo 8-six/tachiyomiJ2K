@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.ui.main.components.BottomBarStyle
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
 import eu.kanade.tachiyomi.ui.main.components.MainSideRail
+import eu.kanade.tachiyomi.ui.main.components.NavigationBarStripEffect
 import eu.kanade.tachiyomi.ui.main.components.SideRailCollapsedWidth
 import eu.kanade.tachiyomi.ui.main.components.SideRailExpandedWidth
 
@@ -182,6 +183,9 @@ private fun MainBottomScaffold(
     if (bottomBarDestination != null) lastDestination.value = bottomBarDestination
 
     val isReduced = LocalReduceMotion.current
+    val isBarShown = bottomBarDestination != null && state.isBottomNavVisible
+
+    NavigationBarStripEffect(isCovered = isBarShown && !state.theme.isFloatingNavBar)
 
     // The bar's height, kept while it is hidden or gone, and across a restore for a page composed before the bar.
     var barHeight by rememberSaveable { mutableFloatStateOf(0f) }
@@ -193,7 +197,7 @@ private fun MainBottomScaffold(
         contentWindowInsets = WindowInsets(left = 0, top = 0, right = 0, bottom = 0),
         bottomBar = {
             AnimatedVisibility(
-                visible = bottomBarDestination != null && state.isBottomNavVisible,
+                visible = isBarShown,
                 enter = tachiBottomBarEnter(isReduced),
                 exit = tachiBottomBarExit(isReduced),
             ) {
@@ -213,19 +217,10 @@ private fun MainBottomScaffold(
 
         if (measured > 0f) barHeight = measured
 
+        val barScroll = if (bottomBarDestination != null) Modifier.nestedScroll(scrollConnection) else Modifier
+
         // Every page keeps the whole height (`NavigationPage`), so the bar only slides over them.
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (bottomBarDestination != null) {
-                            Modifier.nestedScroll(scrollConnection)
-                        } else {
-                            Modifier
-                        },
-                    ),
-        ) {
+        Box(modifier = Modifier.fillMaxSize().then(barScroll)) {
             val space = NavigationSpace(bottom = barHeight.dp, bottomHidden = readBarHidden)
 
             CompositionLocalProvider(LocalNavigationSpace provides space) { content() }

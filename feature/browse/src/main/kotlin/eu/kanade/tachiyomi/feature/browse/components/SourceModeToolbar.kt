@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -95,6 +96,13 @@ private fun ModeButton(
             checked = isChecked,
             onCheckedChange = { onClick() },
             modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
+            // As round as the toolbar around it, chosen or not.
+            shapes =
+                ToggleButtonShapes(
+                    shape = ToggleButtonDefaults.shape,
+                    pressedShape = ToggleButtonDefaults.pressedShape,
+                    checkedShape = ToggleButtonDefaults.shape,
+                ),
             colors =
                 ToggleButtonDefaults.colors(
                     checkedContainerColor = MaterialTheme.colorScheme.primary,

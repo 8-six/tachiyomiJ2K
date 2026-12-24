@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 import eu.kanade.tachiyomi.feature.recents.R
 import kotlinx.coroutines.flow.first
 
@@ -60,6 +61,7 @@ internal fun RecentsModeTabs(
         modifier =
             modifier
                 .fillMaxWidth()
+                .fadesAtEdges(scroll)
                 .horizontalScroll(scroll)
                 .padding(
                     horizontal = LocalTachiSpacing.current.scaled(RowPadding),

@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.main
 
 import android.view.View
+import android.view.Window
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -46,6 +49,7 @@ import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
+import eu.kanade.tachiyomi.ui.main.components.SystemBarIconsEffect
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -437,6 +441,61 @@ class MainContentTest {
     private fun string(
         @StringRes id: Int,
     ): String = RuntimeEnvironment.getApplication().getString(id)
+
+    @Test
+    fun `the system's strip leaves only while the bottom bar lies under it`() {
+        var destination by mutableStateOf<MainDestination?>(MainDestination.LIBRARY)
+        var state by mutableStateOf(MainUiState())
+        var window: Window? = null
+
+        composeRule.setContent {
+            window = LocalActivity.current?.window
+            TachiTheme(dynamicColor = false) {
+                MainContent(state = state, destination = destination, onEvent = {}, onDestinationSelect = {}) {}
+            }
+        }
+
+        val hasStrip = { composeRule.runOnIdle { checkNotNull(window).isNavigationBarContrastEnforced } }
+
+        assertFalse(hasStrip())
+
+        state = state.copy(isBottomNavVisible = false)
+        assertTrue(hasStrip())
+
+        state = MainUiState(theme = MainThemeState(isFloatingNavBar = true))
+        assertTrue(hasStrip())
+
+        state = MainUiState()
+        assertFalse(hasStrip())
+
+        destination = null
+        assertTrue(hasStrip())
+    }
+
+    @Test
+    fun `the system bars' icons follow the app's theme`() {
+        var isDark by mutableStateOf(true)
+        var window: Window? = null
+
+        composeRule.setContent {
+            window = LocalActivity.current?.window
+            SystemBarIconsEffect(isDark = isDark)
+        }
+
+        val hasDarkIcons = {
+            composeRule.runOnIdle {
+                val shown = checkNotNull(window)
+                val controller = WindowCompat.getInsetsController(shown, shown.decorView)
+
+                listOf(controller.isAppearanceLightStatusBars, controller.isAppearanceLightNavigationBars)
+            }
+        }
+
+        assertEquals(listOf(false, false), hasDarkIcons())
+
+        isDark = false
+        assertEquals(listOf(true, true), hasDarkIcons())
+    }
 
     private fun show(
         state: MainUiState,

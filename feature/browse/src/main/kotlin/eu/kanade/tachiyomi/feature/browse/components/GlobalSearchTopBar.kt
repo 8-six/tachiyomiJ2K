@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -69,11 +70,18 @@ private fun GlobalSearchInput(
     val field = rememberTextFieldState(initialText)
     val focusManager = LocalFocusManager.current
     val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
     val latestOnEvent by rememberUpdatedState(onEvent)
 
     LaunchedEffect(field) {
-        // An empty search waits for typing; one that runs keeps the keyboard closed over its results.
-        if (initialText.isBlank()) focus.requestFocus()
+        // An empty search waits for typing. One that runs shows its results with the keyboard closed, also the one
+        // the screen it came from had open.
+        if (initialText.isBlank()) {
+            focus.requestFocus()
+        } else {
+            focusManager.clearFocus()
+            keyboard?.hide()
+        }
 
         snapshotFlow { field.text.toString() }
             .drop(1)

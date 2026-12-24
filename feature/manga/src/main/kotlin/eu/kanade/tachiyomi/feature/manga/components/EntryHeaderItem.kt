@@ -99,6 +99,7 @@ private fun HeaderBody(
             onGenreSearch = actions.onGenreSearch,
             modifier = Modifier.padding(top = EntrySectionGap),
             isFoldable = !isPane,
+            isPending = state.isLoading || state.isRefreshing,
         )
     }
 }

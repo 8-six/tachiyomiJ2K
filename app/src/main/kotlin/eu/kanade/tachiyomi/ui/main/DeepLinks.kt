@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.main
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
-import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
 import eu.kanade.tachiyomi.ui.navigation.ReposRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
@@ -89,11 +88,11 @@ fun requestFor(
     }
 
 private fun extensionsRequest(intent: DeepLinkIntent): MainRequest =
-    MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute(intent.isUpdateAllExtensions)))
+    MainRequest(MainDestination.BROWSE, sheet = BrowseSheetRequest(intent.isUpdateAllExtensions))
 
 private fun repoRequest(url: String?): MainRequest? =
     url?.let { address ->
-        MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute(), ReposRoute(addUrl = address)))
+        MainRequest(MainDestination.BROWSE, listOf(ReposRoute(addUrl = address)), sheet = BrowseSheetRequest())
     }
 
 private fun entryRequest(intent: DeepLinkIntent): MainRequest? {

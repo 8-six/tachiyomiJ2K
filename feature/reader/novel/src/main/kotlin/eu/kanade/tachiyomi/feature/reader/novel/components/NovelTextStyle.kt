@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -15,17 +14,15 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
+import eu.kanade.tachiyomi.core.designsystem.theme.NunitoFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextAlign
 import eu.kanade.tachiyomi.feature.reader.novel.state.customTheme
-import eu.kanade.tachiyomi.core.designsystem.R as DesignR
 
 private const val TENTHS = 10f
 private const val HUNDREDTHS = 100f
-
-private val NunitoFamily = FontFamily(Font(DesignR.font.nunito_variable))
 
 // [app] is the app theme's paper, which the APP theme follows.
 internal fun NovelReaderSettings.paper(app: NovelPaper): NovelPaper =
@@ -74,7 +71,7 @@ internal fun NovelFont.family(): FontFamily =
         NovelFont.SYSTEM -> FontFamily.Default
         NovelFont.SERIF -> FontFamily.Serif
         NovelFont.MONOSPACE -> FontFamily.Monospace
-        NovelFont.NUNITO -> NunitoFamily
+        NovelFont.NUNITO -> NunitoFontFamily
     }
 
 /** The text style of these settings; [fontFamily] is an imported font, which wins over the bundled [font]. */

@@ -40,8 +40,8 @@ internal fun EntryProviderScope<NavKey>.recentsEntries(
         )
     }
 
-    entry<RecentsRoute>(clazzContentKey = { RECENTS_PAGE }, content = page)
-    entry<HistoryRoute>(clazzContentKey = { RECENTS_PAGE }, content = page)
-    entry<UpdatesRoute>(clazzContentKey = { RECENTS_PAGE }, content = page)
-    entry<UpcomingRoute>(clazzContentKey = { RECENTS_PAGE }, content = page)
+    entry<RecentsRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
+    entry<HistoryRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
+    entry<UpdatesRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
+    entry<UpcomingRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
 }

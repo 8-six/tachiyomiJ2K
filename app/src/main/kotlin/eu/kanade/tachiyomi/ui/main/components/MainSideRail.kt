@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
@@ -58,8 +59,8 @@ const val SIDE_NAV_TAG = "side_nav"
 const val SIDE_RAIL_RECENTS_HEADER_TAG = "side_nav_recents_header"
 const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
 
-private val SideRailCollapsedWidth = 96.dp
-private val SideRailExpandedWidth = 280.dp
+internal val SideRailCollapsedWidth = 96.dp
+internal val SideRailExpandedWidth = 280.dp
 private val RailIndicatorWidth = 64.dp
 private val RailIndicatorHeight = 32.dp
 private val RailIconSize = 24.dp
@@ -89,10 +90,11 @@ internal fun MainSideRail(
     onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     canExpand: Boolean = true,
+    width: Dp? = null,
 ) {
     val spacing = LocalTachiSpacing.current
     val isExpanded = state.isSideNavExpanded && canExpand
-    val railWidth = if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
+    val railWidth = width ?: if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
 
     Surface(
         modifier = modifier.width(railWidth).fillMaxHeight().testTag(SIDE_NAV_TAG),

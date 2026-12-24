@@ -65,6 +65,17 @@ fun EntrySuggestionsRow(
         // The search, its failure and its cards take the same room, so the chapters under them don't move.
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = SuggestionRowHeight)) {
             when (suggestions.status) {
+                EntrySuggestions.Status.PENDING -> {}
+
+                EntrySuggestions.Status.EMPTY -> {
+                    Text(
+                        text = stringResource(R.string.entry_suggestions_none),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = RowEdge),
+                    )
+                }
+
                 EntrySuggestions.Status.LOADING -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }

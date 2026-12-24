@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -17,7 +21,6 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGES_TA
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGE_DIALOG_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGE_DONE_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
-import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REPOS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
@@ -48,7 +51,6 @@ class ExtensionsContentTest {
 
     private val events = mutableListOf<ExtensionsEvent>()
     private val opened = mutableListOf<String>()
-    private var reposOpened = 0
     private var settingsOpened = 0
 
     @Test
@@ -158,6 +160,21 @@ class ExtensionsContentTest {
     }
 
     @Test
+    fun `a running read lays its progress over the list without moving it`() {
+        var state by mutableStateOf(EXTENSIONS_STATE.copy(isRefreshing = false))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) { ExtensionsPaneContent(state = state, onEvent = {}) }
+        }
+
+        val before = composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).getUnclippedBoundsInRoot()
+
+        state = state.copy(isRefreshing = true)
+
+        assertEquals(before, composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).getUnclippedBoundsInRoot())
+    }
+
+    @Test
     fun `a long press on an installed row asks to uninstall it`() {
         show(EXTENSIONS_STATE)
 
@@ -233,15 +250,6 @@ class ExtensionsContentTest {
     }
 
     @Test
-    fun `the stores action opens the repositories`() {
-        show(EXTENSIONS_STATE)
-
-        composeRule.onNodeWithTag(EXTENSIONS_REPOS_TAG).performClick()
-
-        assertEquals(1, reposOpened)
-    }
-
-    @Test
     fun `the settings action opens the extension settings`() {
         show(EXTENSIONS_STATE)
 
@@ -253,12 +261,10 @@ class ExtensionsContentTest {
     private fun show(state: ExtensionsUiState) {
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
-                ExtensionsContent(
+                ExtensionsPaneContent(
                     state = state,
                     onEvent = { events += it },
-                    onBack = {},
                     onExtensionClick = { id -> opened += id },
-                    onReposClick = { reposOpened++ },
                     onSettingsClick = { settingsOpened++ },
                 )
             }

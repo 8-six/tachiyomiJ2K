@@ -35,10 +35,19 @@ class EntryViewModel(
     private val services: EntryServices,
     /** Where the chapter list is built, off the main thread: a long work has thousands of rows. */
     private val defaultDispatcher: CoroutineDispatcher,
+    private val accents: CoverAccents,
     /** What the opening screen already showed of the work, for the first frame. */
     preview: EntryPreview? = null,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(openingState(key = key, preview = preview))
+    private val _state =
+        MutableStateFlow(
+            openingState(
+                key = key,
+                preview = preview,
+                isCoverThemed = services.preferences.themeMangaDetails().get(),
+                accents = accents,
+            ),
+        )
     private val chapterActions = EntryChapterActions(key = key, services = services)
     private val massActions = EntryMassActions(key = key, services = services, chapterActions = chapterActions)
     private val listActions =
@@ -163,13 +172,20 @@ class EntryViewModel(
             }
 
             is EntryWorkEvent.CoverAccentRead -> {
-                onEvent(EntryHeaderEvent.CoverAccentRead(event.accent))
+                onAccentRead(event.accent)
             }
 
             is EntryEpubEvent -> {
                 onEpubEvent(event)
             }
         }
+    }
+
+    private fun onAccentRead(accent: Int?) {
+        val cover = _state.value.header.cover
+
+        if (cover != null && accent != null) accents[cover] = accent
+        onEvent(EntryHeaderEvent.CoverAccentRead(accent))
     }
 
     private fun onTrackingEvent(event: EntryTrackingEvent) {

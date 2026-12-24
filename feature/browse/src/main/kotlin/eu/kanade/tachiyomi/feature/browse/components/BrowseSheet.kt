@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -70,6 +71,8 @@ internal fun BrowseSheet(
     sheetState: SheetState,
     page: @Composable (BrowseSheetPage) -> Unit,
     modifier: Modifier = Modifier,
+    isExtensionsRequested: Boolean = false,
+    onRequestHandle: () -> Unit = {},
 ) {
     val pages = BrowseSheetPage.entries
     val pager = rememberPagerState { pages.size }
@@ -87,6 +90,12 @@ internal fun BrowseSheet(
 
                 if (offset < start) isOpened = true
             }
+    }
+
+    ExtensionsRequestEffect(isRequested = isExtensionsRequested, onHandle = onRequestHandle) {
+        isOpened = true
+        pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
+        sheetState.expand()
     }
 
     BackHandler(enabled = sheetState.currentValue == SheetValue.Expanded) {
@@ -124,6 +133,28 @@ internal fun BrowseSheet(
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (isOpened || sheetState.currentValue == SheetValue.Expanded) page(pages[index])
+            }
+        }
+    }
+}
+
+// A long press on the tab, a notification or a link opens the sheet at the extensions.
+@Composable
+private fun ExtensionsRequestEffect(
+    isRequested: Boolean,
+    onHandle: () -> Unit,
+    open: suspend () -> Unit,
+) {
+    val handle by rememberUpdatedState(onHandle)
+    val latestOpen by rememberUpdatedState(open)
+
+    LaunchedEffect(isRequested) {
+        if (isRequested) {
+            // Answered even when a finger takes the sheet over, or the next request would go unseen.
+            try {
+                latestOpen()
+            } finally {
+                handle()
             }
         }
     }

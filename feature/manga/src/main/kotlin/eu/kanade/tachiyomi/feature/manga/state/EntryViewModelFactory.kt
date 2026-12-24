@@ -14,6 +14,7 @@ class EntryViewModelFactory(
     private val coverReader: CoverFileReader,
     private val services: EntryServices,
     @param:MangaDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+    private val accents: CoverAccents,
 ) {
     fun create(
         key: WorkKey,
@@ -27,5 +28,6 @@ class EntryViewModelFactory(
             services = services,
             preview = preview,
             defaultDispatcher = defaultDispatcher,
+            accents = accents,
         )
 }

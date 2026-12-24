@@ -21,6 +21,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesDayHeader
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
@@ -64,11 +66,14 @@ private fun UpdatesBody(
 ) {
     when {
         state.isLoading -> {
-            DelayedLoadingState(modifier = modifier.fillMaxSize())
+            DelayedLoadingState(modifier = modifier.fillMaxSize().bottomBarPadding())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_updates_error), modifier = modifier.fillMaxSize())
+            ErrorState(
+                title = stringResource(R.string.recents_updates_error),
+                modifier = modifier.fillMaxSize().bottomBarPadding(),
+            )
         }
 
         state.sections.isEmpty() -> {
@@ -77,7 +82,7 @@ private fun UpdatesBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_updates else R.string.recents_no_results,
                     ),
-                modifier = modifier.fillMaxSize(),
+                modifier = modifier.fillMaxSize().bottomBarPadding(),
                 icon = if (state.query.isBlank()) Icons.Outlined.Info else Icons.Default.Search,
             )
         }
@@ -114,7 +119,7 @@ private fun UpdatesList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarPadding.current),
     ) {
         state.sections.forEachIndexed { index, section ->
             updatesSection(

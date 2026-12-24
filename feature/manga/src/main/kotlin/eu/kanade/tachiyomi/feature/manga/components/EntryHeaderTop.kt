@@ -170,7 +170,7 @@ private fun CoverCard(
                         onClick = actions.onOpen,
                     ),
         ) {
-            EntryCoverArt(model = model, onAccent = actions.onAccent)
+            EntryCoverArt(model = model, onAccent = actions.onAccent, isAccentSource = true)
         }
 
         CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })

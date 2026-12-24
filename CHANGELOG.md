@@ -959,6 +959,9 @@ All notable changes to Tachi are recorded here. The format follows
 ### Changed
 
 - Library: each cover costs less to draw as it scrolls into view.
+- Extensions have one list, the Browse sheet's, as in J2K: a long press on Browse, the update
+  notification and repository links open it there, and the separate page is gone. The progress line
+  of a read lies over the list instead of pushing it down.
 - Library: loading is faster, as the database now counts the chapters.
 - Controls and lists move with less bounce: the app uses Material's standard motion, as the compact
   style asks. The animation speed setting still applies.
@@ -1044,6 +1047,20 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the scroll bar names the chapter under the toolbar, and a drag lands that chapter there
+  instead of behind it.
+- Details: the page no longer says there is no description while it is still being fetched, and the
+  suggestions no longer push the chapters down as they arrive.
+- Details: the cover's color was missing the first time a work was opened. It is applied in one
+  step, and is there from the start when the work is opened again.
+- Details: unfolding the description moves the chapter count and the chapters with it; rows no
+  longer cross over them.
+- Novel reader: Nunito drew extra light; it has its regular and bold weights now.
+- Novel reader: the text no longer moves when the system bars show or hide.
+- Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
+  side rail moves.
+- Scrolling hides the bottom bar without resizing the page: lists run behind it, and the buttons and
+  the filter drawer slide down with it.
 - Library search: the hints no longer overlap as they change, the search across all sources keeps up
   with the typing, and categories without a match are not listed.
 - Library: folding or unfolding a category moves everything at once, with no header drawn over

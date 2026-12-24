@@ -9,4 +9,6 @@ import androidx.navigation3.runtime.NavKey
 data class MainRequest(
     val destination: MainDestination,
     val routes: List<NavKey> = emptyList(),
+    /** Set when the Browse sheet opens too, under the [routes]. */
+    val sheet: BrowseSheetRequest? = null,
 )

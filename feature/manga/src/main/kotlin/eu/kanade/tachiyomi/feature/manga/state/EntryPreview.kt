@@ -17,16 +17,23 @@ data class EntryPreview(
 internal fun openingState(
     key: WorkKey,
     preview: EntryPreview?,
-): EntryUiState =
-    EntryUiState(
+    isCoverThemed: Boolean = false,
+    accents: CoverAccents? = null,
+): EntryUiState {
+    val cover =
+        preview?.let { shown ->
+            EntryCover(key = key, url = shown.coverUrl, customRevision = shown.customCoverRevision)
+        }
+
+    return EntryUiState(
         title = preview?.title.orEmpty(),
         isFavorite = preview?.isFavorite == true,
         header =
             EntryHeader(
-                cover =
-                    preview?.let { shown ->
-                        EntryCover(key = key, url = shown.coverUrl, customRevision = shown.customCoverRevision)
-                    },
+                cover = cover,
+                isCoverThemed = isCoverThemed,
                 isLocal = key.sourceId == LOCAL_SOURCE_ID,
             ),
+        coverAccent = cover?.let { shown -> accents?.get(shown) },
     )
+}

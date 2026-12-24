@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
+private const val ACCENT = 0x336699
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class EntryViewModelTest {
     @RegisterExtension
@@ -505,6 +507,19 @@ class EntryViewModelTest {
 
         return chapter.isBookmarked to chapter.bookmarkColor
     }
+
+    @Test
+    fun `a work opened again has its cover color from the first frame`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                markInitialized()
+                val preview = EntryPreview(title = "Blue Period", coverUrl = "cover://blue")
+
+                viewModel(preview).onWorkEvent(EntryWorkEvent.CoverAccentRead(ACCENT))
+
+                assertEquals(ACCENT, viewModel(preview).state.value.coverAccent)
+            }
+        }
 
     private companion object {
         const val RED = 0xFFE53935.toInt()

@@ -1081,6 +1081,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A cover's placeholder title no longer shows through as a page fades, and a returning search cover
+  comes back as dim as it was, with no pale slot under it.
 - Marking a chapter read or unread from its row can be undone, and its download and trackers wait
   until then.
 - Manga reader: opening a chapter in the dark theme no longer flashes white before the first page.

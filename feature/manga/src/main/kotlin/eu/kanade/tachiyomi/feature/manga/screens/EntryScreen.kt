@@ -62,6 +62,7 @@ import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
+import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverHost
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -242,159 +243,166 @@ private fun EntryScaffold(
             else -> EntryBarMode.DEFAULT
         }
 
-    Scaffold(
+    val cover = state.header.cover?.model
+    val replaceCover =
+        rememberCoverPicker { uri ->
+            isCoverOpen = false
+            actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri))
+        }
+
+    val coverActions =
+        EntryCoverActions(
+            onOpen = { isCoverOpen = true },
+            onCopy = {
+                cover?.let { model ->
+                    scope.launch {
+                        EntryCoverClipboard.copy(context = context, model = model, title = state.title)
+                    }
+                }
+            },
+            onPaste =
+                { uri: Uri ->
+                    actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri.toString()))
+                }.takeIf { state.isFavorite },
+        )
+
+    EntryCoverHost(
+        isOpen = isCoverOpen && cover != null,
+        onDismiss = { isCoverOpen = false },
         modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbar) },
-        // On a short window the read button would sit over the header's actions, so it waits until the list scrolls.
-        floatingActionButton = {
-            AnimatedVisibility(
-                visible = isReadButtonShown || state.selection.isActive,
-                enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
-                exit = scaleOut() + fadeOut(),
-            ) {
-                EntryFloatingAction(
-                    state = state,
-                    actions = actions,
-                    isExpanded = isReadButtonExpanded,
-                    hasReadButton = !isTwoPane,
+        viewer = {
+            // The model can leave while the viewer fades out.
+            if (cover != null) {
+                EntryCoverViewer(
+                    model = cover,
+                    title = state.title,
+                    onDismiss = { isCoverOpen = false },
+                    onReplace = replaceCover.takeIf { state.isFavorite },
+                    actions =
+                        coverActions.copy(
+                            // As J2K, pasting leaves the full cover for the editor.
+                            onPaste =
+                                coverActions.onPaste?.let { paste ->
+                                    { uri: Uri ->
+                                        isCoverOpen = false
+                                        paste(uri)
+                                    }
+                                },
+                        ),
                 )
             }
         },
-        floatingActionButtonPosition = if (state.selection.isActive) FabPosition.Center else FabPosition.End,
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
-    ) { padding ->
-        EntryDialogs(state = state, actions = actions)
+    ) {
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
+            // On a short window the read button would cover the header's actions, so it waits for a scroll.
+            floatingActionButton = {
+                AnimatedVisibility(
+                    visible = isReadButtonShown || state.selection.isActive,
+                    enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
+                    exit = scaleOut() + fadeOut(),
+                ) {
+                    EntryFloatingAction(
+                        state = state,
+                        actions = actions,
+                        isExpanded = isReadButtonExpanded,
+                        hasReadButton = !isTwoPane,
+                    )
+                }
+            },
+            floatingActionButtonPosition = if (state.selection.isActive) FabPosition.Center else FabPosition.End,
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
+        ) { padding ->
+            EntryDialogs(state = state, actions = actions)
 
-        if (isListSheetOpen) {
-            EntryListSheet(
-                settings = state.listSettings,
-                onEvent = actions.onListEvent,
-                onScanlators =
-                    {
-                        isListSheetOpen = false
-                        isScanlatorDialogOpen = true
-                    }.takeIf { state.scanlators.order.size > 1 },
-                suggestionsSwitch =
-                    EntrySuggestionsSwitch(
-                        isChecked = suggestions.isRowEnabled,
-                        onChange = { isEnabled ->
-                            actions.onSuggestionsEvent(EntrySuggestionsEvent.RowToggled(isEnabled))
-                        },
-                    ).takeIf { suggestions.isRowToggleable },
-                onDismiss = { isListSheetOpen = false },
-            )
-        }
-
-        if (isScanlatorDialogOpen) {
-            EntryScanlatorDialog(
-                scanlators = state.scanlators,
-                onSave = { edit ->
-                    isScanlatorDialogOpen = false
-                    actions.onListEvent(EntryListEvent.ScanlatorsSaved(edit))
-                },
-                onDismiss = { isScanlatorDialogOpen = false },
-            )
-        }
-
-        val cover = state.header.cover?.model
-        val replaceCover =
-            rememberCoverPicker { uri ->
-                isCoverOpen = false
-                actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri))
-            }
-
-        val coverActions =
-            EntryCoverActions(
-                onOpen = { isCoverOpen = true },
-                onCopy = {
-                    cover?.let { model ->
-                        scope.launch {
-                            EntryCoverClipboard.copy(context = context, model = model, title = state.title)
-                        }
-                    }
-                },
-                onPaste =
-                    { uri: Uri ->
-                        actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri.toString()))
-                    }.takeIf { state.isFavorite },
-            )
-
-        if (isCoverOpen && cover != null) {
-            EntryCoverViewer(
-                model = cover,
-                title = state.title,
-                onDismiss = { isCoverOpen = false },
-                onReplace = replaceCover.takeIf { state.isFavorite },
-                actions =
-                    coverActions.copy(
-                        // As J2K, pasting leaves the full cover for the editor.
-                        onPaste =
-                            coverActions.onPaste?.let { paste ->
-                                { uri: Uri ->
-                                    isCoverOpen = false
-                                    paste(uri)
-                                }
+            if (isListSheetOpen) {
+                EntryListSheet(
+                    settings = state.listSettings,
+                    onEvent = actions.onListEvent,
+                    onScanlators =
+                        {
+                            isListSheetOpen = false
+                            isScanlatorDialogOpen = true
+                        }.takeIf { state.scanlators.order.size > 1 },
+                    suggestionsSwitch =
+                        EntrySuggestionsSwitch(
+                            isChecked = suggestions.isRowEnabled,
+                            onChange = { isEnabled ->
+                                actions.onSuggestionsEvent(EntrySuggestionsEvent.RowToggled(isEnabled))
                             },
-                    ),
-            )
-        }
-
-        Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-            EntryBody(state = state, actions = actions, barHeight = barHeight) {
-                EntryPanes(
-                    state = state,
-                    actions = actions,
-                    suggestions = suggestions,
-                    isTwoPane = isTwoPane,
-                    listState = listState,
-                    headerState = headerState,
-                    query = chapterQuery,
-                    barHeight = barHeight,
-                    cover = coverActions,
-                    onFilter = { isListSheetOpen = true },
-                    onTitlePlace = { bottom -> titleBottom = bottom },
+                        ).takeIf { suggestions.isRowToggleable },
+                    onDismiss = { isListSheetOpen = false },
                 )
             }
 
-            Column {
-                AnimatedContent(
-                    targetState = barMode,
-                    transitionSpec = {
-                        if (isReduced) {
-                            fadeIn(snap()) togetherWith fadeOut(snap()) using null
-                        } else {
-                            fadeIn() togetherWith fadeOut()
-                        }
+            if (isScanlatorDialogOpen) {
+                EntryScanlatorDialog(
+                    scanlators = state.scanlators,
+                    onSave = { edit ->
+                        isScanlatorDialogOpen = false
+                        actions.onListEvent(EntryListEvent.ScanlatorsSaved(edit))
                     },
-                    label = "bar",
-                ) { mode ->
-                    when (mode) {
-                        EntryBarMode.SEARCH -> {
-                            EntryChapterSearchBar(
-                                query = chapterQuery.orEmpty(),
-                                onQueryChange = { text -> chapterQuery = text },
-                                onClose = { chapterQuery = null },
-                            )
-                        }
+                    onDismiss = { isScanlatorDialogOpen = false },
+                )
+            }
 
-                        EntryBarMode.SELECTION -> {
-                            SelectionModeBar(state = state, actions = actions, isScrolled = isScrolled)
-                        }
-
-                        EntryBarMode.DEFAULT -> {
-                            EntryTopBar(
-                                state = state,
-                                opacity = barOpacity,
-                                isTitleShown = isTitleShown,
-                                actions = actions,
-                                onScanlators = { isScanlatorDialogOpen = true },
-                                onSearch = { chapterQuery = "" },
-                            )
-                        }
-                    }
+            Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+                EntryBody(state = state, actions = actions, barHeight = barHeight) {
+                    EntryPanes(
+                        state = state,
+                        actions = actions,
+                        suggestions = suggestions,
+                        isTwoPane = isTwoPane,
+                        listState = listState,
+                        headerState = headerState,
+                        query = chapterQuery,
+                        barHeight = barHeight,
+                        cover = coverActions,
+                        onFilter = { isListSheetOpen = true },
+                        onTitlePlace = { bottom -> titleBottom = bottom },
+                    )
                 }
 
-                EntryProgress(state = state)
+                Column {
+                    AnimatedContent(
+                        targetState = barMode,
+                        transitionSpec = {
+                            if (isReduced) {
+                                fadeIn(snap()) togetherWith fadeOut(snap()) using null
+                            } else {
+                                fadeIn() togetherWith fadeOut()
+                            }
+                        },
+                        label = "bar",
+                    ) { mode ->
+                        when (mode) {
+                            EntryBarMode.SEARCH -> {
+                                EntryChapterSearchBar(
+                                    query = chapterQuery.orEmpty(),
+                                    onQueryChange = { text -> chapterQuery = text },
+                                    onClose = { chapterQuery = null },
+                                )
+                            }
+
+                            EntryBarMode.SELECTION -> {
+                                SelectionModeBar(state = state, actions = actions, isScrolled = isScrolled)
+                            }
+
+                            EntryBarMode.DEFAULT -> {
+                                EntryTopBar(
+                                    state = state,
+                                    opacity = barOpacity,
+                                    isTitleShown = isTitleShown,
+                                    actions = actions,
+                                    onScanlators = { isScanlatorDialogOpen = true },
+                                    onSearch = { chapterQuery = "" },
+                                )
+                            }
+                        }
+                    }
+
+                    EntryProgress(state = state)
+                }
             }
         }
     }

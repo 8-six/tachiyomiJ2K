@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
@@ -167,7 +168,7 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                         .flatMap { row -> (row.status as? GlobalSearchRowStatus.Results)?.entries.orEmpty() }
                         .firstOrNull { entry -> entry.item.key == key }
 
-                backStack.push(entryRoute(key = key, found = found))
+                backStack.push(entryRoute(key = key, found = found, coverOrigin = CoverOrigins.BROWSE))
             },
             onSourceClick = { source, search ->
                 backStack.push(SourceRoute(sourceId = source.id, name = source.name, search = search))
@@ -199,7 +200,7 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                     sourceViewModel.state.value.entries
                         .firstOrNull { entry -> entry.item.key == key }
 
-                backStack.push(entryRoute(key = key, found = found))
+                backStack.push(entryRoute(key = key, found = found, coverOrigin = CoverOrigins.BROWSE))
             },
             onSettingsClick = { backStack.push(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
             onWebViewClick = { url ->

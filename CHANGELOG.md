@@ -1059,6 +1059,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the title starts at the top of the cover, and the author follows it, as in J2K.
+- Details: the header cover keeps its picture when coming back from the reader.
+- Details: the whole cover grows out of the header's and goes back into it, also with the back
+  gesture.
+- Pages with a large title keep it when their content fits the screen.
 - Recents: "View all" and the rows are no longer drawn over each other as the list changes.
 - Global search: the keyboard closes when a search that already has its words opens.
 - Menus have J2K's round corners, and Browse's menu entries have icons like the rest.

@@ -26,6 +26,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.cover.CoverPalette
+import eu.kanade.tachiyomi.core.ui.cover.coverCacheKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -56,7 +57,7 @@ internal fun EntryCoverArt(
                 .Builder(context)
                 .data(model)
                 .allowHardware(!isAccentSource)
-                .apply { if (isBackdrop) size(BACKDROP_PIXELS, BACKDROP_PIXELS) }
+                .cachedAs(model = model, isBackdrop = isBackdrop)
                 .build()
         }
 
@@ -89,6 +90,17 @@ internal fun EntryCoverArt(
         }
     }
 }
+
+// The backdrop's small decode must not take the place of the cover's picture in the cache.
+private fun ImageRequest.Builder.cachedAs(
+    model: Any?,
+    isBackdrop: Boolean,
+): ImageRequest.Builder =
+    if (isBackdrop) {
+        size(BACKDROP_PIXELS, BACKDROP_PIXELS)
+    } else {
+        memoryCacheKey(coverCacheKey(model)).placeholderMemoryCacheKey(coverCacheKey(model))
+    }
 
 // A composable has no injected dispatcher; the palette scales the whole bitmap, which must stay off the main thread.
 @Suppress("InjectDispatcher")

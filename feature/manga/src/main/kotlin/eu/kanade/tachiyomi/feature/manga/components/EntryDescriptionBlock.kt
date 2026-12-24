@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -116,7 +115,7 @@ internal fun EntryDescriptionBlock(
 
     // Around the text too: the tags move from where the row was to where the flow is, past the text that grows.
     SharedTransitionLayout(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize(height)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).followHeight(height)) {
             FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
                 DescriptionText(
                     description = description,

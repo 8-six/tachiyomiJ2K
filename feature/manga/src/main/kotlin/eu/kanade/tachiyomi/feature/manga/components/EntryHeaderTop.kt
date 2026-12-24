@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.manga.components
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,11 +47,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.cover.sharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.screens.label
+import eu.kanade.tachiyomi.feature.manga.state.EntryCover
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
 const val ENTRY_COVER_TAG = "entry_cover"
@@ -99,18 +101,16 @@ internal fun EntryHeaderTop(
     Box(modifier = modifier.fillMaxWidth().onPlaced { coordinates -> top = coordinates }) {
         if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
-        Row(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CoverCard(model = model, title = title, actions = cover)
+        // As J2K, the title starts at the cover's top, 12 dp from it.
+        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp)) {
+            CoverCard(cover = header.cover, title = title, actions = cover)
             HeaderInfo(
                 title = title,
                 header = header,
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
                 titleModifier = titlePlace,
-                modifier = Modifier.weight(1f).padding(start = 16.dp),
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
         }
     }
@@ -144,19 +144,22 @@ private fun Backdrop(
 
 @Composable
 private fun CoverCard(
-    model: Any?,
+    cover: EntryCover?,
     title: String,
     actions: EntryCoverActions,
 ) {
     val description = stringResource(R.string.entry_cover_of, title)
     var isMenuOpen by remember { mutableStateOf(false) }
+    val model = cover?.model
+    val origin = LocalCoverOrigin.current
+    val shared = if (cover == null) Modifier else Modifier.sharedCover(work = cover.key, origin = origin)
 
     Box {
         Surface(
             shape = MaterialTheme.shapes.medium,
             shadowElevation = 4.dp,
             modifier =
-                Modifier
+                shared
                     .width(CoverWidth)
                     .aspectRatio(COVER_RATIO)
                     .semantics { contentDescription = description }
@@ -170,7 +173,12 @@ private fun CoverCard(
                         onClick = actions.onOpen,
                     ),
         ) {
-            EntryCoverArt(model = model, onAccent = actions.onAccent, isAccentSource = true)
+            EntryCoverArt(
+                model = model,
+                modifier = Modifier.coverViewerSource(isReduced = LocalReduceMotion.current),
+                onAccent = actions.onAccent,
+                isAccentSource = true,
+            )
         }
 
         CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })
@@ -220,7 +228,8 @@ private fun HeaderInfo(
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // J2K's spacing: the author right under the title, a little room over the status.
+    Column(modifier = modifier) {
         EntryTextActions(
             text = title,
             copiedLabel = R.string.entry_text_title,
@@ -246,7 +255,11 @@ private fun HeaderInfo(
         }
 
         if (header.status != PublicationStatus.UNKNOWN) {
-            InfoLine(icon = statusIcon(header.status), text = stringResource(header.status.label))
+            InfoLine(
+                icon = statusIcon(header.status),
+                text = stringResource(header.status.label),
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
 
         if (!isLoading) {

@@ -18,5 +18,9 @@ data class EntrySuggestions(
     /** A tapped tracker entry, whose title is searched in every source. */
     val searchedTitle: String? = null,
 ) {
-    enum class Status { HIDDEN, LOADING, LOADED, FAILED }
+    /**
+     * [PENDING] holds the row's room until its search starts, and [EMPTY] keeps it when the search found nothing, so
+     * the chapters under it never move.
+     */
+    enum class Status { HIDDEN, PENDING, LOADING, LOADED, FAILED, EMPTY }
 }

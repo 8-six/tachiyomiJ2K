@@ -154,6 +154,19 @@ class EntryContentTest {
             composeRule.onNodeWithText("3 chapters").getUnclippedBoundsInRoot().bottom
 
     @Test
+    fun noDescriptionIsSaidOnlyOnceNoneCanStillArrive() {
+        var state by mutableStateOf(loaded.copy(isRefreshing = true))
+
+        composeRule.setContent { TachiTheme(dynamicColor = false) { EntryContent(state, EntryActions()) } }
+
+        composeRule.onNodeWithText("No description").assertDoesNotExist()
+
+        state = loaded
+
+        composeRule.onNodeWithText("No description").assertExists()
+    }
+
+    @Test
     fun clickingAChapterReportsItsPath() {
         val clicked = mutableListOf<String>()
 

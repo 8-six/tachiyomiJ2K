@@ -153,6 +153,7 @@
     </plurals>
     <string name="entry_delete">Apagar</string>
     <string name="entry_suggestions">Sugestões</string>
+    <string name="entry_suggestions_none">Sem sugestões para este título.</string>
     <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente novamente.</string>
     <string name="entry_suggestions_retry">Tentar novamente</string>
     <string name="entry_suggestions_show_all">Mostrar todas as sugestões</string>

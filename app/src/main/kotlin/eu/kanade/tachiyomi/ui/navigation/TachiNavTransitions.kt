@@ -33,6 +33,11 @@ private const val TAB_PAGE = "tachi.tabPage"
 /** Marks a route the bottom bar and the side rail belong to, so its page leaves them their room. */
 internal val TabPageMetadata: Map<String, Any> = mapOf(TAB_PAGE to true)
 
+private const val FULL_SCREEN = "tachi.fullScreen"
+
+/** A page that takes the whole screen and hides the system bars: a reader. */
+internal val FullScreenMetadata: Map<String, Any> = mapOf(FULL_SCREEN to true)
+
 @Composable
 internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorator<NavKey>> {
     val motionDecorator =
@@ -42,7 +47,13 @@ internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorat
                     NavigationPage(isTabPage = TAB_PAGE in entry.metadata, modifier = Modifier.fillMaxSize()) {
                         val page = LocalNavAnimatedContentScope.current
 
-                        CompositionLocalProvider(LocalSharedCoverPage provides page) { entry.Content() }
+                        val place = if (FULL_SCREEN in entry.metadata) Modifier else Modifier.keepBarSpace()
+
+                        CompositionLocalProvider(LocalSharedCoverPage provides page) {
+                            Box(modifier = Modifier.fillMaxSize().then(place), propagateMinConstraints = true) {
+                                entry.Content()
+                            }
+                        }
                     }
                 }
             }

@@ -375,7 +375,7 @@ private fun EntryProviderScope<NavKey>.readerEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
 ) {
-    entry<MangaReaderRoute> { route ->
+    entry<MangaReaderRoute>(metadata = FullScreenMetadata) { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
 
         MangaReaderScreen(
@@ -396,7 +396,7 @@ private fun EntryProviderScope<NavKey>.readerEntries(
         )
     }
 
-    entry<NovelReaderRoute> { route ->
+    entry<NovelReaderRoute>(metadata = FullScreenMetadata) { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
 
         NovelReaderScreen(

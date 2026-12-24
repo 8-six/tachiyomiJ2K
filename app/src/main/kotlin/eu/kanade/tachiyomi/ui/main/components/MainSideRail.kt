@@ -7,14 +7,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -102,7 +108,7 @@ internal fun MainSideRail(
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(NavigationRailDefaults.windowInsets),
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(railInsets()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // A phone in landscape keeps the narrow rail: the wide one would take a third of the width.
@@ -502,3 +508,11 @@ private fun railCollapsedAutoSize(): TextAutoSize {
             .StepBased(minFontSize = RailCollapsedLabelMinSize.toSp(), maxFontSize = RailCollapsedLabelMaxSize.toSp())
     }
 }
+
+// As the bottom bar's: the rail keeps the system bars' room while the reader has them away.
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun railInsets(): WindowInsets =
+    NavigationRailDefaults.windowInsets.union(
+        WindowInsets.systemBarsIgnoringVisibility.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
+    )

@@ -11,7 +11,6 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
-import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
@@ -65,6 +64,7 @@ class LibraryViewModel(
     private var entriesJob: Job? = null
     private var isSearchSuggestionChecked = false
     private var updateNoticeId = 0L
+    private val loader = LibraryEntriesLoader(library = library, categories = categories)
 
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
@@ -72,6 +72,18 @@ class LibraryViewModel(
         viewModelScope.launch {
             for (event in events) {
                 processEvent(event)
+            }
+        }
+
+        viewModelScope.launch {
+            loader.serve { read ->
+                read.fold(
+                    onSuccess = { done -> events.send(LibraryEvent.EntriesRead(done)) },
+                    onFailure = { error ->
+                        logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+                        events.send(LibraryEvent.LoadFailed(LibraryLoadError.LIBRARY))
+                    },
+                )
             }
         }
 
@@ -348,8 +360,12 @@ class LibraryViewModel(
             }
 
             is LibraryEvent.StreamEntries -> {
-                loadEntries { event.entries }
-                refreshSearchSuggestion(event.entries)
+                loader.request { event.entries }
+            }
+
+            is LibraryEvent.EntriesRead -> {
+                applyRead(event.read)
+                refreshSearchSuggestion(event.read.entries)
             }
         }
     }
@@ -382,7 +398,7 @@ class LibraryViewModel(
             is LibraryEvent.CategorySelected -> {
                 val state = reduceState(event)
 
-                if (state.scope == null) persistCategorySelection(state)
+                if (state.scope == null) adapter.persistCategorySelection(state)
             }
 
             is LibraryEvent.ScopeOpened -> {
@@ -505,7 +521,7 @@ class LibraryViewModel(
             }
 
             is LibraryEvent.AllSectionsCollapsedChanged -> {
-                persistCollapsedSections(state)
+                adapter.persistCollapsedSections(state)
             }
         }
     }
@@ -679,72 +695,34 @@ class LibraryViewModel(
             null
         }
 
-    private suspend fun restartAndRefresh() {
+    private fun restartAndRefresh() {
         startCollectors()
         refreshEntries()
     }
 
-    private suspend fun refreshEntries() {
-        loadEntries { library.getLibraryEntries(includeSubcategories = subcategories.get()) }
+    private fun refreshEntries() {
+        loader.request { library.getLibraryEntries(includeSubcategories = subcategories.get()) }
     }
 
-    private suspend fun loadEntries(entriesProvider: suspend () -> List<LibraryEntry>) {
-        val current = _state.value
-        val read = readPreferences(current.selectedKind) ?: return
-
-        try {
-            val entries = entriesProvider()
-            val enriched = library.enrichDisplayMetadata(entries)
-            val mangaCategories = categories.getLibraryCategories(MediaKind.MANGA)
-            val novelCategories = categories.getLibraryCategories(MediaKind.NOVEL)
-            val mangaSelected = resolveSelection(read.mangaCategoryOrder, mangaCategories)
-            val novelSelected = resolveSelection(read.novelCategoryOrder, novelCategories)
-            val content =
-                LibraryContentData(
-                    entries = enriched,
-                    mangaCategories = mangaCategories,
-                    novelCategories = novelCategories,
-                    isSmartMergeEnabled = read.snapshot.isSmartMergeEnabled,
-                )
-
-            reduceState(
-                LibraryEvent.DataLoaded(
-                    content = content,
-                    snapshot = read.snapshot,
-                    selectedMangaCategoryId = mangaSelected,
-                    selectedNovelCategoryId = novelSelected,
-                ),
+    // The preferences are read now, not with the entries: a choice made while they were being read must stand.
+    private suspend fun applyRead(read: LibraryEntriesRead) {
+        val preferences = readPreferences(_state.value.selectedKind) ?: return
+        val content =
+            LibraryContentData(
+                entries = read.shown,
+                mangaCategories = read.mangaCategories,
+                novelCategories = read.novelCategories,
+                isSmartMergeEnabled = preferences.snapshot.isSmartMergeEnabled,
             )
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
-            reduceState(LibraryEvent.LoadFailed(LibraryLoadError.LIBRARY))
-        }
-    }
 
-    private fun persistCategorySelection(selected: LibraryUiState) {
-        val categoryId = selected.selectedCategoryId
-        val category = selected.currentCategories.firstOrNull { tab -> tab.id == categoryId }
-        val order =
-            if (categoryId == null || categoryId == UNCATEGORIZED_CATEGORY_ID) {
-                LibraryPreferenceSnapshot.ALL_CATEGORY_ORDER
-            } else {
-                category?.order ?: return
-            }
-
-        val isFirst = category != null && selected.currentCategories.firstOrNull()?.id == category.id
-
-        adapter.setLastUsedCategory(selected.selectedKind, order)
-        adapter.setLastUsedCategoryAtTop(selected.selectedKind, isFirst)
-    }
-
-    private fun persistCollapsedSections(state: LibraryUiState) {
-        if (state.grouping == LibraryGrouping.CATEGORY || state.grouping == LibraryGrouping.UNGROUPED) {
-            adapter.setCollapsedCategories(state.collapsedCategoryIds)
-        } else {
-            adapter.setCollapsedDynamicGroups(state.collapsedDynamicGroups)
-        }
+        reduceState(
+            LibraryEvent.DataLoaded(
+                content = content,
+                snapshot = preferences.snapshot,
+                selectedMangaCategoryId = resolveSelection(preferences.mangaCategoryOrder, read.mangaCategories),
+                selectedNovelCategoryId = resolveSelection(preferences.novelCategoryOrder, read.novelCategories),
+            ),
+        )
     }
 
     private fun importBackup(uri: String) {

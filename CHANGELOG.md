@@ -1063,6 +1063,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A long press now names the library's filter and search buttons and a source's Latest and Filter,
+  where the press does nothing else.
 - With button navigation, the filter strip and the Browse sheet no longer slide behind the system
   bar as the bottom bar hides.
 - Details: the toolbar is solid before the cover or title pass under it, and unfolding the

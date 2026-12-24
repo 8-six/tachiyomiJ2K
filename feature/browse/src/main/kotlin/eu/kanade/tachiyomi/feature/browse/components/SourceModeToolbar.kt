@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
@@ -88,26 +89,29 @@ private fun ModeButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ToggleButton(
-        checked = isChecked,
-        onCheckedChange = { onClick() },
-        modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
-        colors =
-            ToggleButtonDefaults.colors(
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-    ) {
-        // Only the running list is named, so three buttons fit at any font size; the others are named for TalkBack.
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = label.takeUnless { isChecked },
-            modifier = Modifier.size(TachiTokens.Icon),
-        )
+    // The running list shows its name; the others are only an icon, and say it on a long press.
+    TachiTooltip(label = label, isEnabled = !isChecked) {
+        ToggleButton(
+            checked = isChecked,
+            onCheckedChange = { onClick() },
+            modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
+            colors =
+                ToggleButtonDefaults.colors(
+                    checkedContainerColor = MaterialTheme.colorScheme.primary,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+        ) {
+            // Only the running list is named, so three buttons fit at any font size; the others are named for TalkBack.
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = label.takeUnless { isChecked },
+                modifier = Modifier.size(TachiTokens.Icon),
+            )
 
-        if (isChecked) {
-            Spacer(Modifier.width(LabelGap))
-            Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            if (isChecked) {
+                Spacer(Modifier.width(LabelGap))
+                Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
         }
     }
 }

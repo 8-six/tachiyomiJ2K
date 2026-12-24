@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 
 // The search icon and the back arrow swap with a short fade and a small scale, not a cut.
@@ -62,24 +63,28 @@ private fun SearchIconButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
-    Box(
-        modifier =
-            Modifier
-                .size(TachiTokens.TouchTarget)
-                .clip(CircleShape)
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    role = Role.Button,
-                    onClickLabel = stringResource(R.string.library_search),
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = stringResource(R.string.library_search),
-            modifier = Modifier.size(TachiTokens.Icon),
-        )
+    val label = stringResource(R.string.library_search)
+
+    TachiTooltip(label = label, isEnabled = onLongClick == null) {
+        Box(
+            modifier =
+                Modifier
+                    .size(TachiTokens.TouchTarget)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                        role = Role.Button,
+                        onClickLabel = label,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = label,
+                modifier = Modifier.size(TachiTokens.Icon),
+            )
+        }
     }
 }
 

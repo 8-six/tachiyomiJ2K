@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.data.extension
 
 import eu.kanade.tachiyomi.extension.AvailableExtension
 import eu.kanade.tachiyomi.extension.ExtensionStatus
+import eu.kanade.tachiyomi.extension.FailedExtension
+import eu.kanade.tachiyomi.extension.LoadFailure
 import eu.kanade.tachiyomi.extension.LoadedExtension
 import eu.kanade.tachiyomi.extension.UntrustedExtension
 import eu.kanade.tachiyomi.extension.newestPerPackage
@@ -9,19 +11,22 @@ import eu.kanade.tachiyomi.extension.novel.InstalledNovelPlugin
 import eu.kanade.tachiyomi.extension.novel.NovelPluginEntry
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 
 /** Turns the manager's lists into the rows of the extension list, as J2K's `ExtensionBottomPresenter` does. */
 internal object ExtensionCatalogMapper {
+    @Suppress("LongParameterList") // The manager's four lists, what relates them and the package times.
     fun extensions(
         installed: List<LoadedExtension>,
         untrusted: List<UntrustedExtension>,
         available: List<AvailableExtension>,
         statuses: Map<String, ExtensionStatus>,
         times: (String) -> PackageTimes,
+        failed: List<FailedExtension> = emptyList(),
     ): List<ExtensionInfo> {
         val offered = available.newestPerPackage().associateBy { extension -> extension.pkgName }
-        val present = installed.map { it.pkgName }.toSet() + untrusted.map { it.pkgName }
+        val present = installed.map { it.pkgName }.toSet() + untrusted.map { it.pkgName } + failed.map { it.pkgName }
 
         val loaded =
             installed.map { extension ->
@@ -77,8 +82,64 @@ internal object ExtensionCatalogMapper {
                     )
                 }
 
-        return loaded + blocked + installable
+        val broken =
+            failed.map { extension ->
+                val offer = offered[extension.pkgName]
+
+                extension.toInfo(offer = offer, isAnyOffered = offered.isNotEmpty(), time = times(extension.pkgName))
+            }
+
+        return loaded + blocked + broken + installable
     }
+
+    // Installed like any other, with an update when a repository has a newer one, and the reason it did not load.
+    private fun FailedExtension.toInfo(
+        offer: AvailableExtension?,
+        isAnyOffered: Boolean,
+        time: PackageTimes,
+    ): ExtensionInfo {
+        val hasUpdate =
+            offer != null &&
+                (offer.versionCode > versionCode || libVersion?.let { offer.libVersion > it } == true)
+
+        return ExtensionInfo(
+            id = pkgName,
+            name = name,
+            lang = offer?.lang.orEmpty(),
+            versionName = versionName,
+            state =
+                when {
+                    hasUpdate -> ExtensionState.HAS_UPDATE
+                    offer == null && isAnyOffered -> ExtensionState.OBSOLETE
+                    else -> ExtensionState.INSTALLED
+                },
+            iconUrl = offer?.iconUrl,
+            isNsfw = isNsfw,
+            installedAt = time.installedAt,
+            updatedAt = time.updatedAt,
+            loadError = failure.toLoadError(),
+        )
+    }
+
+    private fun LoadFailure.toLoadError(): ExtensionLoadError =
+        when (this) {
+            LoadFailure.NotSigned -> {
+                ExtensionLoadError.NOT_SIGNED
+            }
+
+            LoadFailure.MissingVersionName, is LoadFailure.UnsupportedLibVersion -> {
+                ExtensionLoadError.UNSUPPORTED_VERSION
+            }
+
+            // The NSFW setting's refusal is never listed; the rest are a class that would not start.
+            LoadFailure.NsfwNotAllowed,
+            LoadFailure.MissingSourceClass,
+            is LoadFailure.SourceClassFailed,
+            is LoadFailure.UnknownSourceType,
+            -> {
+                ExtensionLoadError.COULD_NOT_LOAD
+            }
+        }
 
     /** Installed plugins, with an update when an index offers a newer version, and the ones not installed yet. */
     fun plugins(

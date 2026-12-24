@@ -1080,6 +1080,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- An installed extension that fails to load says why and can be updated or removed, instead of
+  showing Install again.
 - Lists with swipe actions do less work for each row as they scroll.
 - Extensions that read ProtoBuf, such as MANGA Plus, open again, and an extension that does not fit
   the app shows an error instead of closing it.

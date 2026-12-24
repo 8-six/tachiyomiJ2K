@@ -367,6 +367,29 @@ class ExtensionManagerTest {
             assertEquals(expected.size, registry.sources.size)
         }
 
+    @Test
+    fun `an extension that fails to load stays listed until it is gone, and an NSFW one kept out does not`() =
+        runTest {
+            val manager = manager()
+
+            packages.install(trustedPackage("a.broken", sourceClass = "missing.Source", versionCode = 3))
+            packages.install(
+                extensionPackage(
+                    pkgName = "a.adult",
+                    metadata = extensionMetadata(sourceClasses = CATALOGUE, isNsfw = true),
+                ).also { trust.trust(it) },
+            )
+            manager.reloadInstalled()
+
+            assertEquals(listOf("a.broken" to 3L), manager.failed.value.map { it.pkgName to it.versionCode })
+            assertEquals(emptyList<LoadedExtension>(), manager.installed.value)
+
+            packages.uninstall("a.broken")
+            manager.onPackageRemoved("a.broken")
+
+            assertEquals(emptyList<FailedExtension>(), manager.failed.value)
+        }
+
     private companion object {
         const val PACKAGE_COUNT = 20
         const val CATALOGUE = "eu.kanade.tachiyomi.extension.TestExtensionSources\$Catalogue"

@@ -1,12 +1,15 @@
 package eu.kanade.tachiyomi.data.extension
 
 import eu.kanade.tachiyomi.extension.ExtensionStatus
+import eu.kanade.tachiyomi.extension.FailedExtension
+import eu.kanade.tachiyomi.extension.LoadFailure
 import eu.kanade.tachiyomi.extension.UntrustedExtension
 import eu.kanade.tachiyomi.extension.novel.InstalledNovelPlugin
 import eu.kanade.tachiyomi.extension.novel.NovelPluginEntry
 import eu.kanade.tachiyomi.extension.update.availableExtension
 import eu.kanade.tachiyomi.extension.update.installedExtension
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginMeta
 import org.junit.Assert.assertEquals
@@ -59,6 +62,42 @@ class ExtensionCatalogMapperTest {
         assertNull(rows[1].iconUrl)
         assertEquals(20L, rows[2].updatedAt)
         assertEquals("en", rows[3].lang)
+    }
+
+    @Test
+    fun `a package that failed to load is listed as installed with why, and with its update`() {
+        val failed =
+            listOf("old" to LoadFailure.UnsupportedLibVersion(1.2), "bad" to LoadFailure.MissingSourceClass)
+                .map { (pkgName, failure) ->
+                    FailedExtension(
+                        name = pkgName,
+                        pkgName = pkgName,
+                        versionName = "1.2.3",
+                        versionCode = 5,
+                        libVersion = 1.6,
+                        isNsfw = false,
+                        failure = failure,
+                    )
+                }
+
+        val rows =
+            ExtensionCatalogMapper.extensions(
+                installed = emptyList(),
+                untrusted = emptyList(),
+                available =
+                    listOf(availableExtension("old", versionCode = 6), availableExtension("bad", versionCode = 5)),
+                statuses = emptyMap(),
+                times = { PackageTimes() },
+                failed = failed,
+            )
+
+        assertEquals(
+            listOf(
+                Triple("old", ExtensionState.HAS_UPDATE, ExtensionLoadError.UNSUPPORTED_VERSION),
+                Triple("bad", ExtensionState.INSTALLED, ExtensionLoadError.COULD_NOT_LOAD),
+            ),
+            rows.map { row -> Triple(row.id, row.state, row.loadError) },
+        )
     }
 
     @Test

@@ -52,13 +52,15 @@ class AppExtensionsCatalog(
             flow2 = manager.untrusted,
             flow3 = manager.available,
             flow4 = manager.statuses,
-        ) { installed, untrusted, available, statuses ->
+            flow5 = manager.failed,
+        ) { installed, untrusted, available, statuses, failed ->
             ExtensionCatalogMapper.extensions(
                 installed = installed,
                 untrusted = untrusted,
                 available = available,
                 statuses = statuses,
                 times = ::packageTimes,
+                failed = failed,
             )
         }.combine(combine(plugins.installed, reader.pluginIndex, ExtensionCatalogMapper::plugins)) { apks, novels ->
             apks + novels

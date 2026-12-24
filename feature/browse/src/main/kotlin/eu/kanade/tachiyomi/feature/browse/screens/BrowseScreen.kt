@@ -1,7 +1,10 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -218,13 +221,15 @@ private fun BrowseList(
     }
 }
 
-// The resting sheet sits on the navigation bar and goes down with it, as J2K's does.
+// The resting sheet sits on the navigation bar and goes down with it, as J2K's does, to rest on the system's.
 @Composable
 private fun restingBarHeight(barPadding: Dp): Dp {
     val barHidden = LocalBottomBarHidden.current
     val isShown by remember(barHidden) { derivedStateOf { barHidden() < 0.5f } }
 
-    return if (isShown) barPadding else 0.dp
+    val system = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    return if (isShown) barPadding else minOf(a = system, b = barPadding)
 }
 
 @Composable

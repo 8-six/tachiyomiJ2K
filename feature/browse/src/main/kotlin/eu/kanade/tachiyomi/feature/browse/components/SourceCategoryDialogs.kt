@@ -8,9 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +27,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
@@ -102,7 +102,7 @@ private fun PickerList(
                         role = Role.RadioButton,
                         onClick = { onEvent(SourceCategoryEvent.Picked(name)) },
                     ),
-                control = { RadioButton(selected = name == state.active, onClick = null) },
+                control = { TachiRadioButton(selected = name == state.active) },
             )
         }
     }
@@ -172,7 +172,7 @@ private fun MemberList(
                         role = Role.Checkbox,
                         onValueChange = { onEvent(SourceCategoryEvent.MemberToggled(source.id)) },
                     ),
-                control = { Checkbox(checked = isMember, onCheckedChange = null) },
+                control = { TachiCheckbox(checked = isMember) },
             )
         }
     }

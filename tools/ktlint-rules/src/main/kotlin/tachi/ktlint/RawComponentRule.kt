@@ -48,6 +48,7 @@ class RawComponentRule :
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.CenterAlignedTopAppBar" to "TachiTopBar",
+                "$MATERIAL.Checkbox" to "TachiCheckRow or TachiCheckbox",
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.ContainedLoadingIndicator" to "TachiLoadingIndicator",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
@@ -60,11 +61,13 @@ class RawComponentRule :
                 "$MATERIAL.ModalBottomSheet" to "TachiModalBottomSheet",
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
+                "$MATERIAL.RadioButton" to "TachiRadioRow or TachiRadioButton",
                 "$MATERIAL.RangeSlider" to "TachiSlider",
                 "$MATERIAL.Slider" to "TachiSlider",
                 "$MATERIAL.Switch" to "TachiSwitch",
                 "$MATERIAL.TextField" to "TachiBarField",
                 "$MATERIAL.TopAppBar" to "TachiTopBar",
+                "$MATERIAL.TriStateCheckbox" to "TachiTriStateCheckbox",
                 "$MATERIAL.VerticalSlider" to "TachiVerticalSlider",
             )
     }

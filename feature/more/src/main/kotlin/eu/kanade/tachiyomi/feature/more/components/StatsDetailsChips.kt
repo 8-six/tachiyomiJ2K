@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
@@ -110,7 +110,7 @@ private fun FilterChip(
             DropdownMenuItem(
                 text = { Text(text = choice.label.text()) },
                 onClick = { onEvent(StatsDetailsEvent.FilterToggled(choice.key)) },
-                leadingIcon = { Checkbox(checked = choice.isSelected, onCheckedChange = null) },
+                leadingIcon = { TachiCheckbox(checked = choice.isSelected) },
             )
         }
 

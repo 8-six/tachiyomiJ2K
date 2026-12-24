@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +35,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
@@ -310,7 +310,7 @@ internal fun CandidateItem(
     TachiListItem(
         modifier = modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
         supportingContent = { Text(supporting) },
-        trailingContent = { RadioButton(selected = selected, onClick = null) },
+        trailingContent = { TachiRadioButton(selected = selected) },
     ) {
         Text(row.title)
     }
@@ -345,7 +345,7 @@ private fun ModeItem(
                 role = Role.RadioButton,
             ),
         supportingContent = { Text(supporting) },
-        trailingContent = { RadioButton(selected = selected, enabled = enabled, onClick = null) },
+        trailingContent = { TachiRadioButton(selected = selected, enabled = enabled) },
     ) {
         Text(label)
     }

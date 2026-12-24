@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
@@ -15,15 +18,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_ADD_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CARD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CHAPTERS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_LESS_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_LOGIN_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TRACKERS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_SCORE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_STATUS_TAG
-import eu.kanade.tachiyomi.feature.tracking.components.TRACKING_EDIT_ALL_TAG
-import eu.kanade.tachiyomi.feature.tracking.components.TRACKING_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_RESULT_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
@@ -56,9 +60,11 @@ class TrackingSheetContentTest {
     private val events = mutableListOf<TrackingSheetEvent>()
 
     @Test
-    fun `the cells of a linked tracker open their editors and an unlinked one adds`() {
+    fun `the cells of a linked tracker change or open their value and an unlinked one adds`() {
         show(sheetState)
         composeRule.onNodeWithTag(TRACKER_STATUS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_LESS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_MORE_TAG + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_CHAPTERS_TAG + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_SCORE_TAG + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_DATE_TAG + TrackDate.FINISHED.name + "_" + TrackerIds.ANILIST).performClick()
@@ -68,6 +74,8 @@ class TrackingSheetContentTest {
         assertEquals(
             listOf(
                 TrackingSheetEvent.StatusClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.ChaptersStepped(TrackerIds.ANILIST, delta = -1),
+                TrackingSheetEvent.ChaptersStepped(TrackerIds.ANILIST, delta = 1),
                 TrackingSheetEvent.ChaptersClicked(TrackerIds.ANILIST),
                 TrackingSheetEvent.ScoreClicked(TrackerIds.ANILIST),
                 TrackingSheetEvent.DateEditClicked(TrackerIds.ANILIST, TrackDate.FINISHED),
@@ -79,15 +87,36 @@ class TrackingSheetContentTest {
     }
 
     @Test
-    fun `the card shows the linked work and a logged out tracker asks for its login`() {
+    fun `the card shows the linked work and each value says what it is`() {
         show(sheetState)
         composeRule.onNodeWithText("Blue Period").assertIsDisplayed()
-        composeRule.onNodeWithText("Reading").assertIsDisplayed()
-        composeRule.onNodeWithText("Chapter 12 of 60").assertIsDisplayed()
-        composeRule.onNodeWithText("Not logged in").assertIsDisplayed()
-        composeRule.onNodeWithText("Log in").performClick()
+        composeRule.onNodeWithContentDescription("Status: Reading").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Chapters: 12 / 60").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Score: 8").assertIsDisplayed()
+        composeRule.onNodeWithText("Blue Period").performClick()
 
+        assertEquals(TrackingSheetEvent.TitleClicked(TrackerIds.ANILIST), events.last())
+    }
+
+    @Test
+    fun `the logged out trackers unfold and each one logs in`() {
+        show(sheetState)
+        composeRule.onNodeWithText("Kitsu").assertDoesNotExist()
+        composeRule.onNodeWithText("Add another tracker").performClick()
+        composeRule.onNodeWithTag(TRACKER_LOGIN_TAG + TrackerIds.KITSU).performClick()
         assertEquals(TrackingSheetEvent.LoginClicked(TrackerIds.KITSU), events.last())
+
+        composeRule.onNodeWithText("Add another tracker").performClick()
+        composeRule.onNodeWithText("Kitsu").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with nobody logged in every tracker offers its login at once`() {
+        show(loggedOutState)
+        composeRule.onNodeWithTag(TRACKER_MORE_TRACKERS_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(TRACKER_LOGIN_TAG + TrackerIds.MYANIMELIST).performClick()
+
+        assertEquals(TrackingSheetEvent.LoginClicked(TrackerIds.MYANIMELIST), events.last())
     }
 
     @Test
@@ -108,43 +137,30 @@ class TrackingSheetContentTest {
     }
 
     @Test
-    fun `the header refreshes and opens the editor only with a linked tracker`() {
-        show(sheetState)
+    fun `the header refreshes only with a linked tracker`() {
+        var state by mutableStateOf(sheetState)
+
+        composeRule.setContent {
+            SheetSample(state = state, actions = TrackingSheetActions(onEvent = { event -> events += event }))
+        }
+
         composeRule.onNodeWithTag(TRACKING_REFRESH_TAG).performClick()
-        composeRule.onNodeWithTag(TRACKING_EDIT_ALL_TAG).performClick()
+        assertEquals(listOf<TrackingSheetEvent>(TrackingSheetEvent.RefreshClicked), events)
 
-        assertEquals(listOf(TrackingSheetEvent.RefreshClicked, TrackingSheetEvent.EditorToggled(isOpen = true)), events)
-    }
-
-    @Test
-    fun `without a linked tracker the header has no actions`() {
-        show(sheetState.copy(items = listOf(unlinkedItem)))
+        state = sheetState.copy(items = listOf(unlinkedItem))
         composeRule.onNodeWithTag(TRACKING_REFRESH_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(TRACKING_EDIT_ALL_TAG).assertDoesNotExist()
     }
 
     @Test
-    fun `the editor lists the linked trackers and changes each value`() {
-        show(sheetState.copy(isEditing = true))
-        composeRule.onNodeWithText("MyAnimeList").assertDoesNotExist()
-        composeRule.onNodeWithTag(TRACKER_LESS_TAG + TrackerIds.ANILIST).performClick()
-        composeRule.onNodeWithTag(TRACKER_MORE_TAG + TrackerIds.ANILIST).performClick()
-        composeRule.onNodeWithTag(TRACKER_CHAPTERS_TAG + TrackerIds.ANILIST).performClick()
-        composeRule.onNodeWithTag(TRACKER_STATUS_TAG + TrackerIds.ANILIST).performClick()
-        composeRule.onNodeWithTag(TRACKER_SCORE_TAG + TrackerIds.ANILIST).performClick()
-        composeRule.onNodeWithContentDescription("Back").performClick()
+    fun `closing the search goes back to the trackers`() {
+        var state by mutableStateOf(searchState)
 
-        assertEquals(
-            listOf(
-                TrackingSheetEvent.ChaptersStepped(TrackerIds.ANILIST, delta = -1),
-                TrackingSheetEvent.ChaptersStepped(TrackerIds.ANILIST, delta = 1),
-                TrackingSheetEvent.ChaptersClicked(TrackerIds.ANILIST),
-                TrackingSheetEvent.StatusClicked(TrackerIds.ANILIST),
-                TrackingSheetEvent.ScoreClicked(TrackerIds.ANILIST),
-                TrackingSheetEvent.EditorToggled(isOpen = false),
-            ),
-            events,
-        )
+        composeRule.setContent { SheetSample(state = state) }
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertIsDisplayed()
+
+        state = sheetState
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(TRACKER_CARD_TAG + TrackerIds.ANILIST).assertIsDisplayed()
     }
 
     @Test

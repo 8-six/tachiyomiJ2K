@@ -7,17 +7,15 @@ fun TrackingSheetUiState.reduce(event: TrackingSheetEvent): TrackingSheetUiState
 
         TrackingSheetEvent.SearchClosed -> copy(search = null)
 
-        is TrackingSheetEvent.EditorToggled -> copy(isEditing = event.isOpen && linkedCount > 0)
-
-        TrackingSheetEvent.DialogDismissed -> copy(dialog = null)
+        TrackingSheetEvent.DialogDismissed,
+        TrackingSheetEvent.Opened,
+        -> copy(dialog = null)
 
         TrackingSheetEvent.MessageShown -> copy(message = null)
 
         TrackingSheetEvent.AuthUrlOpened -> copy(authUrl = null)
 
         is TrackingSheetEvent.OpenDialog -> withLinkedDialog(event.dialog)
-
-        TrackingSheetEvent.Opened -> copy(isEditing = false, dialog = null)
 
         is TrackingSheetEvent.AddClicked,
         is TrackingSheetEvent.TitleClicked,

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tracking_title">Rastreamento</string>
-    <string name="tracking_edit_all">Editar rastreadores</string>
     <string name="tracking_refresh">Atualizar rastreamento</string>
     <string name="tracking_offline">Sem conexão com a internet</string>
     <string name="tracking_chapters_of">%1$d / %2$d</string>
     <string name="tracking_none">Nenhum serviço pode rastrear esta série</string>
     <string name="tracking_back">Voltar</string>
     <string name="tracking_add">Adicionar rastreamento</string>
+    <string name="tracking_add_another">Adicionar outro rastreador</string>
     <string name="tracking_add_privately">Adicionar rastreamento privado</string>
     <string name="tracking_options">Opções de rastreamento</string>
     <string name="tracking_tracked_privately">Rastreado em privado</string>
@@ -24,12 +24,8 @@
     <string name="tracking_status">Estado</string>
     <string name="tracking_score">Avaliação</string>
     <string name="tracking_chapters">Capítulos</string>
-    <string name="tracking_all_chapters_read">Todos os capítulos lidos</string>
-    <string name="tracking_chapter_x_of_y">Capítulo %1$d de %2$d</string>
-    <string name="tracking_chapter_x">Capítulo %1$d</string>
     <string name="tracking_chapter_less">Um capítulo a menos</string>
     <string name="tracking_chapter_more">Um capítulo a mais</string>
-    <string name="tracking_not_started">Não iniciado</string>
     <string name="tracking_unknown_status">Estado desconhecido</string>
     <string name="tracking_started_reading_date">Data de início da leitura</string>
     <string name="tracking_finished_reading_date">Data de término da leitura</string>

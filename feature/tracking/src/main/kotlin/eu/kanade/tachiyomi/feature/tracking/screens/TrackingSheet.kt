@@ -1,14 +1,19 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -17,10 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -28,20 +30,20 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.TrackSearchPanel
-import eu.kanade.tachiyomi.feature.tracking.components.TrackerCard
-import eu.kanade.tachiyomi.feature.tracking.components.TrackerCardStatus
-import eu.kanade.tachiyomi.feature.tracking.components.TrackerEditorRow
+import eu.kanade.tachiyomi.feature.tracking.components.TrackerList
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
-import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetHeader
 import eu.kanade.tachiyomi.feature.tracking.components.errorText
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackingSheetDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
@@ -55,6 +57,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 const val TRACKING_SHEET_TAG = "tracking_sheet"
+const val TRACKING_REFRESH_TAG = "tracking_refresh"
 
 /** J2K's tracking sheet of the details screen, over the work's details. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,8 +96,6 @@ fun TrackingSheetContent(
     val resources = LocalResources.current
     val search = state.search
 
-    BackHandler(enabled = state.isEditing) { actions.onEvent(TrackingSheetEvent.EditorToggled(isOpen = false)) }
-
     BackHandler(enabled = search != null) { actions.onEvent(TrackingSheetEvent.SearchClosed) }
 
     LaunchedEffect(state.message, actions) {
@@ -113,13 +114,58 @@ fun TrackingSheetContent(
         }
     }
 
-    Box(modifier = modifier.fillMaxWidth().testTag(TRACKING_SHEET_TAG)) {
-        when {
-            state.isLoading -> {
-                TachiLoadingIndicator(modifier = Modifier.align(Alignment.Center).padding(32.dp))
-            }
+    val isReduced = LocalReduceMotion.current
+    val sizeSpec = if (isReduced) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
 
-            search != null -> {
+    // The sheet slides to the height of what it shows: the pages swap in place and only this box grows.
+    Box(modifier = modifier.fillMaxWidth().animateContentSize(sizeSpec).testTag(TRACKING_SHEET_TAG)) {
+        AnimatedContent(
+            targetState = state,
+            contentKey = { shown -> shown.page() },
+            transitionSpec = {
+                val swap =
+                    if (isReduced) {
+                        fadeIn(snap()) togetherWith fadeOut(snap())
+                    } else {
+                        fadeIn() togetherWith
+                            fadeOut()
+                    }
+
+                swap using SizeTransform(clip = false) { _, _ -> snap() }
+            },
+            label = "tracking page",
+        ) { shown ->
+            SheetPage(state = shown, actions = actions)
+        }
+
+        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+private enum class TrackingPage { LOADING, SEARCH, EMPTY, TRACKERS }
+
+private fun TrackingSheetUiState.page(): TrackingPage =
+    when {
+        isLoading -> TrackingPage.LOADING
+        search != null -> TrackingPage.SEARCH
+        items.isEmpty() -> TrackingPage.EMPTY
+        else -> TrackingPage.TRACKERS
+    }
+
+@Composable
+private fun SheetPage(
+    state: TrackingSheetUiState,
+    actions: TrackingSheetActions,
+) {
+    when (state.page()) {
+        TrackingPage.LOADING -> {
+            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                TachiLoadingIndicator()
+            }
+        }
+
+        TrackingPage.SEARCH -> {
+            state.search?.let { search ->
                 TrackSearchPanel(
                     search = search,
                     serviceName = state.item(search.syncId)?.name.orEmpty(),
@@ -127,84 +173,32 @@ fun TrackingSheetContent(
                     modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
-
-            state.items.isEmpty() -> {
-                Text(
-                    text = stringResource(R.string.tracking_none),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(24.dp),
-                )
-            }
-
-            else -> {
-                Column {
-                    TrackingSheetHeader(state = state, onEvent = actions.onEvent)
-
-                    if (state.isEditing) {
-                        EditorList(state = state, onEvent = actions.onEvent)
-                    } else {
-                        TrackerList(state = state, actions = actions)
-                    }
-                }
-            }
         }
 
-        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
-    }
-}
-
-@Composable
-private fun TrackerList(
-    state: TrackingSheetUiState,
-    actions: TrackingSheetActions,
-) {
-    // J2K reads a tracker again after its entry was opened in the browser, where the user may have changed it.
-    var openedInBrowser by rememberSaveable { mutableStateOf<Int?>(null) }
-
-    LifecycleResumeEffect(actions) {
-        openedInBrowser?.let { syncId -> actions.onEvent(TrackingSheetEvent.BrowserReturned(syncId)) }
-        openedInBrowser = null
-        onPauseOrDispose {
-            // Nothing to stop: the refresh is one event.
-        }
-    }
-
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(state.items, key = { item -> item.syncId }) { item ->
-            TrackerCard(
-                item = item,
-                status = TrackerCardStatus(isBusy = item.syncId in state.busy, isFailed = item.syncId in state.failed),
-                actions = actions,
-                onOpenBrowser = { openedInBrowser = item.syncId },
+        TrackingPage.EMPTY -> {
+            Text(
+                text = stringResource(R.string.tracking_none),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
             )
         }
-    }
-}
 
-@Composable
-private fun EditorList(
-    state: TrackingSheetUiState,
-    onEvent: (TrackingSheetEvent) -> Unit,
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(state.items.filter { it.isLogged && it.entry != null }, key = { item -> item.syncId }) { item ->
-            item.entry?.let { entry ->
-                TrackerEditorRow(
-                    item = item,
-                    entry = entry,
-                    status =
-                        TrackerCardStatus(isBusy = item.syncId in state.busy, isFailed = item.syncId in state.failed),
-                    onEvent = onEvent,
-                )
+        TrackingPage.TRACKERS -> {
+            Column {
+                TachiSheetHeader(title = stringResource(R.string.tracking_title)) {
+                    if (state.linkedCount > 0) {
+                        TachiIconButton(
+                            icon = Icons.Filled.Refresh,
+                            contentDescription = stringResource(R.string.tracking_refresh),
+                            onClick = { actions.onEvent(TrackingSheetEvent.RefreshClicked) },
+                            enabled = !state.isRefreshing,
+                            modifier = Modifier.testTag(TRACKING_REFRESH_TAG),
+                        )
+                    }
+                }
+
+                TrackerList(state = state, actions = actions)
             }
         }
     }

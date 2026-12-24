@@ -138,7 +138,6 @@ class TrackingSheetRefreshTest {
                 val viewModel = viewModel()
 
                 advanceUntilIdle()
-                viewModel.onEvent(TrackingSheetEvent.EditorToggled(isOpen = true))
                 repeat(3) { viewModel.onEvent(TrackingSheetEvent.ChaptersStepped(syncId = 1, delta = 1)) }
 
                 assertEquals(3, chapters(viewModel))
@@ -146,7 +145,6 @@ class TrackingSheetRefreshTest {
 
                 assertEquals(listOf(3f), tracker.updates.map { it.lastChapterRead })
                 assertEquals(3f, stored(this).lastChapterRead)
-                assertTrue(viewModel.state.value.isEditing)
 
                 // 10 is the total, and nothing goes under 0.
                 repeat(12) { viewModel.onEvent(TrackingSheetEvent.ChaptersStepped(syncId = 1, delta = 1)) }

@@ -35,6 +35,8 @@ One line per change that a user would notice.
 - Covers travel between the library, the details and the full cover, and every animation follows the
   animation speed setting.
 - Rows, gaps and headers follow the density setting, with J2K's sizes by default.
+- Tracking: a compact sheet in the cover's colors changes every value in place and offers the
+  trackers you are not logged in to.
 
 ### Removed
 

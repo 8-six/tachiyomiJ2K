@@ -3,13 +3,19 @@ package eu.kanade.tachiyomi.feature.tracking.screens
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TRACKERS_TAG
+import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
@@ -57,26 +63,26 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    fun trackingEditorLight() {
-        sheet(editorState)
+    fun trackingLinkedLight() {
+        sheet(linkedState)
     }
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun trackingEditorDark() {
-        sheet(editorState, darkTheme = true)
+    fun trackingLinkedDark() {
+        sheet(linkedState, darkTheme = true)
     }
 
     @Test
     @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
-    fun trackingEditorFontScale() {
-        sheet(editorState)
+    fun trackingLinkedFontScale() {
+        sheet(linkedState)
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 0.85f)
-    fun trackingEditorPtBr() {
-        sheet(editorState)
+    fun trackingLinkedPtBr() {
+        sheet(linkedState)
     }
 
     @Test
@@ -105,6 +111,30 @@ class TrackingScreenshotTest {
     @Test
     fun trackingSheetEmpty() {
         sheet(TrackingSheetUiState(isLoading = false))
+    }
+
+    @Test
+    fun trackingSheetLoggedOut() {
+        sheet(loggedOutState)
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun trackingMoreTrackersDark() {
+        composeRule.setContent { SheetSample(state = sheetState, darkTheme = true) }
+        composeRule.onNodeWithTag(TRACKER_MORE_TRACKERS_TAG).performClick()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun trackingMenu() {
+        menu(TRACKER_MENU_TAG + TrackerIds.ANILIST)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-night-450dpi", fontScale = 0.85f)
+    fun trackingDateMenuPtBrDark() {
+        menu(tag = TRACKER_DATE_TAG + TrackDate.STARTED.name + "_" + TrackerIds.ANILIST, darkTheme = true)
     }
 
     @Test
@@ -336,6 +366,17 @@ class TrackingScreenshotTest {
         darkTheme: Boolean = false,
     ) {
         composeRule.setContent { SheetSample(state = state, darkTheme = darkTheme) }
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun menu(
+        tag: String,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent { SheetSample(state = sheetState, darkTheme = darkTheme) }
+        composeRule.onNodeWithTag(tag).performClick()
         composeRule.waitForIdle()
         captureScreenRoboImage()
     }

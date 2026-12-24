@@ -1,10 +1,8 @@
 package eu.kanade.tachiyomi.feature.tracking.state
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class TrackingSheetReducerTest {
@@ -45,15 +43,21 @@ class TrackingSheetReducerTest {
     }
 
     @Test
-    fun `the editor opens only with a linked tracker and opening the sheet starts on the cards`() {
-        val editing = state.reduce(TrackingSheetEvent.EditorToggled(isOpen = true))
+    fun `logged out trackers are listed only while none is logged in and offered after that`() {
+        val loggedOut = TrackerItem(syncId = 3, name = "Gamma", isLogged = false, isEnhanced = false)
+        val mixed = state.copy(items = listOf(linked, unlinked, loggedOut))
+        val none = state.copy(items = listOf(loggedOut))
 
-        assertTrue(editing.isEditing)
-        assertFalse(
-            state.copy(items = listOf(unlinked)).reduce(TrackingSheetEvent.EditorToggled(isOpen = true)).isEditing,
-        )
-        assertFalse(editing.reduce(TrackingSheetEvent.EditorToggled(isOpen = false)).isEditing)
-        assertFalse(editing.reduce(TrackingSheetEvent.Opened).isEditing)
+        assertEquals(listOf(linked, unlinked), mixed.listed)
+        assertEquals(listOf(loggedOut), mixed.offered)
+        assertEquals(loggedOut, mixed.item(3))
+        assertEquals(listOf(loggedOut), none.listed)
+        assertEquals(emptyList<TrackerItem>(), none.offered)
+    }
+
+    @Test
+    fun `opening the sheet closes a dialog left open`() {
+        assertNull(state.copy(dialog = TrackingDialog.Score(1)).reduce(TrackingSheetEvent.Opened).dialog)
     }
 
     @Test

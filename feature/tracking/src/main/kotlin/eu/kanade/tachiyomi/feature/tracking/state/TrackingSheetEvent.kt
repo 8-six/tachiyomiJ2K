@@ -23,11 +23,6 @@ sealed interface TrackingSheetEvent {
         val syncId: Int,
     ) : Refresh
 
-    /** J2K's "Edit trackers": the status, progress and score of every linked tracker in one list. */
-    data class EditorToggled(
-        val isOpen: Boolean,
-    ) : TrackingSheetEvent
-
     /** J2K's "Add tracking": a search, or a match on the source's own server for an enhanced tracker. */
     data class AddClicked(
         val syncId: Int,
@@ -89,7 +84,7 @@ sealed interface TrackingSheetEvent {
         val chapters: Int,
     ) : Edit
 
-    /** One chapter more or less in the editor. The number shows at once; quick taps send only the last one. */
+    /** One chapter more or less. The number shows at once; quick taps send only the last one. */
     data class ChaptersStepped(
         val syncId: Int,
         val delta: Int,
@@ -136,7 +131,7 @@ sealed interface TrackingSheetEvent {
     /** A step of a login started from the sheet. */
     sealed interface Login : TrackingSheetEvent
 
-    /** The log in button of a tracker's card: that tracker's login starts, and the sheet stays. */
+    /** The row of a logged-out tracker: that tracker's login starts, and the sheet stays. */
     data class LoginClicked(
         val syncId: Int,
     ) : Login

@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
+import eu.kanade.tachiyomi.feature.manga.components.EntryCoverThemed
 import eu.kanade.tachiyomi.feature.manga.components.LocalCoverOrigin
 import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
@@ -127,24 +128,28 @@ internal fun EntryDestination(
     }
 
     if (isMergedSourcesOpen) {
-        MergedSourcesHost(
-            graph = graph,
-            route = route,
-            backStack = backStack,
-            title = { entryViewModel.state.value.title },
-            onDismiss = { isMergedSourcesOpen = false },
-        )
+        EntryCoverThemed(viewModel = entryViewModel) {
+            MergedSourcesHost(
+                graph = graph,
+                route = route,
+                backStack = backStack,
+                title = { entryViewModel.state.value.title },
+                onDismiss = { isMergedSourcesOpen = false },
+            )
+        }
     }
 
     if (isTrackingOpen) {
-        TrackingSheet(
-            viewModel = trackingViewModel,
-            actions =
-                remember(trackingViewModel, backStack) {
-                    TrackingSheetActions(onEvent = trackingViewModel::onEvent)
-                },
-            onDismiss = { isTrackingOpen = false },
-        )
+        EntryCoverThemed(viewModel = entryViewModel) {
+            TrackingSheet(
+                viewModel = trackingViewModel,
+                actions =
+                    remember(trackingViewModel, backStack) {
+                        TrackingSheetActions(onEvent = trackingViewModel::onEvent)
+                    },
+                onDismiss = { isTrackingOpen = false },
+            )
+        }
     }
 }
 

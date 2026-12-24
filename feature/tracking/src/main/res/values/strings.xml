@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tracking_title">Tracking</string>
-    <string name="tracking_edit_all">Edit trackers</string>
     <string name="tracking_refresh">Refresh tracking</string>
     <string name="tracking_offline">No internet connection</string>
     <string name="tracking_chapters_of">%1$d / %2$d</string>
     <string name="tracking_none">No tracker can follow this entry</string>
     <string name="tracking_back">Back</string>
     <string name="tracking_add">Add tracking</string>
+    <string name="tracking_add_another">Add another tracker</string>
     <string name="tracking_add_privately">Add tracking privately</string>
     <string name="tracking_options">Track options</string>
     <string name="tracking_tracked_privately">Tracked privately</string>
@@ -24,12 +24,8 @@
     <string name="tracking_status">Status</string>
     <string name="tracking_score">Score</string>
     <string name="tracking_chapters">Chapters</string>
-    <string name="tracking_all_chapters_read">All chapters read</string>
-    <string name="tracking_chapter_x_of_y">Chapter %1$d of %2$d</string>
-    <string name="tracking_chapter_x">Chapter %1$d</string>
     <string name="tracking_chapter_less">One chapter less</string>
     <string name="tracking_chapter_more">One chapter more</string>
-    <string name="tracking_not_started">Not started</string>
     <string name="tracking_unknown_status">Unknown status</string>
     <string name="tracking_started_reading_date">Started reading date</string>
     <string name="tracking_finished_reading_date">Finished reading date</string>

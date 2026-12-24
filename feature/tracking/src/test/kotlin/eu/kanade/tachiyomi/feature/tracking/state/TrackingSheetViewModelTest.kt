@@ -32,7 +32,7 @@ class TrackingSheetViewModelTest {
 
                 advanceUntilIdle()
 
-                val items = viewModel.state.value.items
+                val items = viewModel.state.value.listed
 
                 assertEquals(listOf(2), items.map { it.syncId })
                 assertTrue(items[0].isLogged)
@@ -44,7 +44,7 @@ class TrackingSheetViewModelTest {
 
                 assertEquals(
                     listOf(2, 6),
-                    viewModel.state.value.items
+                    viewModel.state.value.listed
                         .map { it.syncId },
                 )
             }
@@ -63,7 +63,7 @@ class TrackingSheetViewModelTest {
 
                 assertEquals(
                     listOf(2, 1),
-                    viewModel.state.value.items
+                    viewModel.state.value.listed
                         .map { it.syncId },
                 )
 
@@ -74,14 +74,14 @@ class TrackingSheetViewModelTest {
                 // A tracker the order doesn't name keeps its place after the named ones.
                 assertEquals(
                     listOf(1, 2),
-                    viewModel.state.value.items
+                    viewModel.state.value.listed
                         .map { it.syncId },
                 )
             }
         }
 
     @Test
-    fun `with a tracker signed in the sheet leaves the others out`() =
+    fun `with a tracker signed in the sheet offers the others apart`() =
         runTest(main.testDispatcher) {
             withFixture(this) {
                 tracker.logIn()
@@ -91,7 +91,12 @@ class TrackingSheetViewModelTest {
 
                 assertEquals(
                     listOf(1),
-                    viewModel.state.value.items
+                    viewModel.state.value.listed
+                        .map { it.syncId },
+                )
+                assertEquals(
+                    listOf(2),
+                    viewModel.state.value.offered
                         .map { it.syncId },
                 )
             }
@@ -117,7 +122,7 @@ class TrackingSheetViewModelTest {
                 assertNull(viewModel.state.value.authUrl)
                 assertEquals(
                     listOf(2 to true),
-                    viewModel.state.value.items
+                    viewModel.state.value.listed
                         .map { it.syncId to it.isLogged },
                 )
                 assertTrue(sessions.statuses.value.isEmpty())

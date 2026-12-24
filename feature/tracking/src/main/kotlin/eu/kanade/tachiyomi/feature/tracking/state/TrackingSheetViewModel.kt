@@ -48,7 +48,7 @@ class TrackingSheetViewModel(
     // One call at a time per tracker: an edit made during a refresh waits for it and starts from what it read.
     private val locks = ConcurrentHashMap<Int, Mutex>()
 
-    // The chapters the editor shows but the tracker doesn't have yet, by tracker.
+    // The chapters the sheet shows but the tracker doesn't have yet, by tracker.
     private val steps = ConcurrentHashMap<Int, Int>()
 
     val state: StateFlow<TrackingSheetUiState> = _state.asStateFlow()
@@ -85,7 +85,6 @@ class TrackingSheetViewModel(
             is TrackingSheetEvent.Edit -> onEdit(event = event, dialog = dialog)
 
             // The reducer already applied these.
-            is TrackingSheetEvent.EditorToggled,
             is TrackingSheetEvent.QueryChanged,
             is TrackingSheetEvent.OpenDialog,
             TrackingSheetEvent.DialogDismissed,
@@ -468,11 +467,8 @@ class TrackingSheetViewModel(
 
                 tracks = tracking.tracks(key)
                 _state.update { state ->
-                    val items = items()
-
                     state.copy(
-                        items = items,
-                        isEditing = state.isEditing && items.any { it.isLogged && it.entry != null },
+                        items = items(),
                         busy = state.busy - service.id,
                         failed = if (error == null) state.failed - service.id else state.failed + service.id,
                         message = error?.let { TrackingMessage.Failed(service.name, it) } ?: state.message,
@@ -503,11 +499,13 @@ class TrackingSheetViewModel(
             (!isNovel || service.supportsNovels) && (service !is EnhancedTrackService || service.accepts(sourceClass))
         }
 
-        val shown = catalog.ordered().filter(isShown)
-        // As J2K, the sheet lists the trackers the user signed in to; with none, each one offers its login.
-        val logged = shown.filter { service -> service.isLogged }
-
-        return logged.ifEmpty { shown }.map(::item)
+        return catalog
+            .ordered()
+            .asSequence()
+            .filter(isShown)
+            .sortedByDescending { service -> service.isLogged }
+            .map(::item)
+            .toList()
     }
 
     private fun item(service: TrackService): TrackerItem =

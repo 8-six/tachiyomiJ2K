@@ -29,9 +29,10 @@ Referência: `master:data/track/*`, `master:ui/setting/track/*`, `master:ui/mang
   rede; o botão de atualizar do cabeçalho faz o mesmo e avisa quando não há rede. Ao voltar do
   navegador, só o serviço aberto é lido de novo. Uma edição feita durante a leitura espera por ela e
   parte do valor lido.
-- **Editar rastreadores:** o lápis do cabeçalho lista todos os serviços vinculados e muda estado,
-  capítulos (menos e mais, ou o número digitado) e avaliação de cada um. Toques seguidos em mais e
-  menos enviam só o último valor.
+- **Editar na folha:** cada serviço vinculado é um cartão que muda estado, capítulos (menos e mais,
+  ou o número digitado), avaliação e datas. Toques seguidos em mais e menos enviam só o último
+  valor. Os serviços sem login ficam atrás de "Adicionar outro rastreador"; sem nenhum login, todos
+  aparecem e oferecem o seu. A folha usa as cores da capa, como a tela de detalhes.
 - **Detalhes por serviço:** nos detalhes do rastreamento, limita quais detalhes cada serviço fornece
   (`tracker_metadata_fields_<id>`; vazio é todos).
 - **Sincronização:** manual e automática após leitura/atualização de biblioteca;

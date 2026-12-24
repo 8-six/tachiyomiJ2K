@@ -87,10 +87,9 @@ internal val loggedOutItem =
 internal val sheetState =
     TrackingSheetUiState(isLoading = false, items = listOf(linkedItem, unlinkedItem, loggedOutItem))
 
-/** The editor with a long title and status, one tracker without a total and one that keeps no score. */
-internal val editorState =
+/** Three linked trackers: a long title and status, one tracker without a total and one that keeps no score. */
+internal val linkedState =
     sheetState.copy(
-        isEditing = true,
         items =
             listOf(
                 linkedItem,
@@ -110,8 +109,21 @@ internal val editorState =
                     syncId = TrackerIds.KOMGA,
                     name = "Komga",
                     scores = emptyList(),
+                    hasReadingDates = false,
                     entry = linkedEntry.copy(status = TrackStatusLabel.UNREAD, lastChapterRead = 0, totalChapters = 0),
                 ),
+                loggedOutItem,
+            ),
+    )
+
+/** Nobody logged in: every tracker offers its login. */
+internal val loggedOutState =
+    sheetState.copy(
+        items =
+            listOf(
+                loggedOutItem,
+                loggedOutItem.copy(syncId = TrackerIds.ANILIST, name = "AniList"),
+                loggedOutItem.copy(syncId = TrackerIds.MYANIMELIST, name = "MyAnimeList"),
             ),
     )
 

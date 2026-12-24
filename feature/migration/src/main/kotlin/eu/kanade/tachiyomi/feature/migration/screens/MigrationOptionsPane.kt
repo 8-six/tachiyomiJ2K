@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
@@ -51,7 +52,7 @@ internal fun MigrationOptionsPane(
                 MigrationFlagChips(
                     flags = options.values.flags,
                     onToggle = { flag -> onEvent(MigrationOptionsEvent.FlagToggled(flag)) },
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.scaled(16.dp)),
                 )
             }
 
@@ -92,7 +93,7 @@ internal fun MigrationOptionsPane(
         TachiFilledButton(
             onClick = onStart,
             enabled = options.isStartAvailable,
-            modifier = Modifier.padding(16.dp).fillMaxWidth().heightIn(min = 48.dp),
+            modifier = Modifier.padding(LocalTachiSpacing.current.scaled(16.dp)).fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(stringResource(R.string.migration_batch_start))
         }
@@ -112,7 +113,7 @@ private fun LazyListScope.sourceItems(
                 ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.scaled(16.dp)),
         )
     }
 
@@ -147,7 +148,17 @@ private fun SourceItem(
 
 @Composable
 private fun PaneTitle(text: String) {
-    SectionTitle(text = text, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp))
+    SectionTitle(
+        text = text,
+        modifier =
+            Modifier
+                .padding(
+                    start = LocalTachiSpacing.current.scaled(16.dp),
+                    end = LocalTachiSpacing.current.scaled(16.dp),
+                    top = LocalTachiSpacing.current.scaled(12.dp),
+                    bottom = LocalTachiSpacing.current.scaled(4.dp),
+                ),
+    )
 }
 
 @Composable
@@ -155,13 +166,16 @@ private fun ExtraSearchField(
     text: String,
     onChange: (String) -> Unit,
 ) {
+    val side = LocalTachiSpacing.current.scaled(16.dp)
+    val gap = LocalTachiSpacing.current.scaled(4.dp)
+
     TachiTextField(
         value = text,
         onValueChange = onChange,
         label = { Text(stringResource(R.string.migration_extra_search)) },
         placeholder = { Text(stringResource(R.string.migration_extra_search_example)) },
         singleLine = true,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth(),
+        modifier = Modifier.padding(horizontal = side, vertical = gap).fillMaxWidth(),
     )
 }
 

@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
@@ -33,7 +35,7 @@ internal fun PlanSection(
     onEvent: (MigrationEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp))) {
         SectionTitle(stringResource(R.string.migration_plan_heading))
         val plan = state.plan
 
@@ -133,7 +135,7 @@ private fun PlanDetails(
     plan: MigrationPlanSummary,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp))) {
         Text(pluralCount(id = R.plurals.migration_plan_chapters, count = plan.chapters))
         Text(pluralCount(id = R.plurals.migration_plan_history, count = plan.history))
         Text(pluralCount(id = R.plurals.migration_plan_categories, count = plan.categories.size))
@@ -174,7 +176,7 @@ private fun UnmatchedTitles(
 ) {
     val titles = plan.unmatchedTitles
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(2.dp))) {
         SectionTitle(stringResource(R.string.migration_unmatched_heading))
 
         for (title in titles.take(UNMATCHED_SHOWN)) {

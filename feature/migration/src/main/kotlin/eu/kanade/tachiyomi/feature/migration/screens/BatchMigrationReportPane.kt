@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.migration.R
@@ -36,8 +38,8 @@ internal fun BatchMigrationReportPane(
     Column(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f).testTag(BATCH_MIGRATION_REPORT_TAG),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            contentPadding = PaddingValues(LocalTachiSpacing.current.scaled(16.dp)),
+            verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp)),
         ) {
             item(key = "title") {
                 Text(
@@ -55,7 +57,7 @@ internal fun BatchMigrationReportPane(
 
         TachiFilledButton(
             onClick = onDone,
-            modifier = Modifier.padding(16.dp).fillMaxWidth().heightIn(min = 48.dp),
+            modifier = Modifier.padding(LocalTachiSpacing.current.scaled(16.dp)).fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(stringResource(R.string.migration_back_to_library))
         }
@@ -66,7 +68,10 @@ internal fun BatchMigrationReportPane(
 private fun ReportTotals(report: BatchMigrationReportSummary) {
     val totals = report.totals
 
-    Column(modifier = Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        modifier = Modifier.padding(vertical = LocalTachiSpacing.current.scaled(8.dp)),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp)),
+    ) {
         Text(pluralCount(id = R.plurals.migration_report_migrated, count = report.migrated))
 
         if (report.skipped > 0) {

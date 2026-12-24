@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -54,7 +56,7 @@ internal fun BatchMigrationReviewPane(
     Column(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f).testTag(BATCH_MIGRATION_LIST_TAG),
-            contentPadding = PaddingValues(vertical = 8.dp),
+            contentPadding = PaddingValues(vertical = LocalTachiSpacing.current.scaled(8.dp)),
         ) {
             items(state.items, key = { item -> "${item.key.sourceId}:${item.key.path}" }) { item ->
                 BatchMigrationRow(item = item, onEvent = onEvent)
@@ -62,8 +64,8 @@ internal fun BatchMigrationReviewPane(
         }
 
         Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(LocalTachiSpacing.current.scaled(16.dp)),
+            horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
         ) {
             TachiOutlinedButton(
                 onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.COPY)) },

@@ -27,7 +27,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -158,7 +160,11 @@ private fun MigrationBody(
 
         state.isMissing -> {
             Box(
-                modifier = Modifier.padding(contentPadding).padding(24.dp).fillMaxSize(),
+                modifier =
+                    Modifier
+                        .padding(contentPadding)
+                        .padding(LocalTachiSpacing.current.scaled(24.dp))
+                        .fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -192,8 +198,8 @@ private fun MigrationForm(
 ) {
     LazyColumn(
         modifier = Modifier.padding(contentPadding).fillMaxSize().testTag(MIGRATION_LIST_TAG),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(LocalTachiSpacing.current.scaled(16.dp)),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
         item(key = "source_heading") { SectionTitle(stringResource(R.string.migration_source_heading)) }
         item(key = "source") { TachiListItem { Text(state.sourceTitle) } }

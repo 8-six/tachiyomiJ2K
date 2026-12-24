@@ -1081,6 +1081,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: a tall page no longer sticks to one side of the screen in the paged modes.
 - Details: the chapter rows, header and gaps follow the app's density setting.
 - Migration: the gaps on its screens follow the app's density setting.
 - Recents: the gaps in updates, history, the calendar and the grouped view follow the density setting.

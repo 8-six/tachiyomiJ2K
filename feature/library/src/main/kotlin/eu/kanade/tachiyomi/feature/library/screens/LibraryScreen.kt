@@ -85,6 +85,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // The system picker does not know the .tachibk type, so every file is offered.
 private val BACKUP_MIME_TYPES = arrayOf("*/*")
@@ -609,10 +610,15 @@ private fun LibraryEmptyBody(
                 LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
             }
 
+            // Only filters that are on are named.
+            val isFiltered = state.filter.isActive
+
             EmptyState(
-                title = stringResource(R.string.library_no_matches),
+                title =
+                    stringResource(if (isFiltered) R.string.library_no_matches else R.string.library_search_no_matches),
                 icon = Icons.Default.Search,
-                actionLabel = stringResource(R.string.library_clear_filters),
+                actionLabel =
+                    stringResource(if (isFiltered) R.string.library_clear_filters else UiR.string.ui_clear_search),
                 onAction = {
                     searchField.clearText()
                     onEvent(LibraryEvent.SearchCleared)

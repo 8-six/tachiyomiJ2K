@@ -60,6 +60,7 @@
     <string name="library_tracking_dropped">Abandonado</string>
     <string name="library_error">Não foi possível carregar a biblioteca</string>
     <string name="library_no_matches">Nenhum resultado corresponde aos seus filtros atuais</string>
+    <string name="library_search_no_matches">Nenhuma série corresponde à sua busca</string>
     <string name="library_clear_filters">Limpar filtros</string>
     <string name="library_browse">Navegar</string>
     <string name="library_more_options">Mais opções</string>

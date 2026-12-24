@@ -210,12 +210,13 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `search without matches clears the search and the filters`() {
+    fun `search without matches does not blame filters that are off`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(LibraryUiState(isLoading = false, searchQuery = "zzz"), onEvent = { events += it })
-        composeRule.onNodeWithText("No matches found for your current filters").assertExists()
-        composeRule.onNodeWithText("Clear filters").performClick()
+        composeRule.onNodeWithText("No matches found for your current filters").assertDoesNotExist()
+        composeRule.onNodeWithText("No series match your search").assertExists()
+        composeRule.onNodeWithText("Clear search").performClick()
 
         composeRule.waitForIdle()
 

@@ -56,6 +56,7 @@
     <string name="library_tracking_dropped">Dropped</string>
     <string name="library_error">Could not load the library</string>
     <string name="library_no_matches">No matches found for your current filters</string>
+    <string name="library_search_no_matches">No series match your search</string>
     <string name="library_clear_filters">Clear filters</string>
     <string name="library_browse">Browse</string>
     <string name="library_more_options">More options</string>

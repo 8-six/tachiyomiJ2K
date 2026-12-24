@@ -1064,6 +1064,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
   longer moves as the system bars hide.
 - Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
+- Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

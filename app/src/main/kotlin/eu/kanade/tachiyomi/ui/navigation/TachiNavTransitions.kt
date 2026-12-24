@@ -70,12 +70,19 @@ private fun PageMotionLayer(
 
     SideEffect(isSettled) { if (isSettled) motion.onSettled() }
 
+    val tab = transition.animateTabFade(isInstant = isReduced)
+
     Box(
         modifier =
             Modifier.fillMaxSize().graphicsLayer {
                 compositingStrategy = CompositingStrategy.ModulateAlpha
 
-                if (away != 0f) {
+                val alphaNow = tab.alpha.value
+                val scaleNow = tab.scale.value
+
+                if (motion.kind == PageMotionKind.TAB) {
+                    draw(PageFrame(alpha = alphaNow, scale = scaleNow))
+                } else if (away != 0f) {
                     val isEntering = transition.targetState == EnterExitState.Visible
 
                     draw(

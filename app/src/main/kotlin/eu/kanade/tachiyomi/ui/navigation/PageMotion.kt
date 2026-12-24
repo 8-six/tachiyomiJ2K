@@ -3,9 +3,9 @@ package eu.kanade.tachiyomi.ui.navigation
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 
-private const val PAGE_MILLIS = 300f
-private const val FADE_OUT_MILLIS = 90f
-private const val FADE_THROUGH_START_SCALE = 0.92f
+internal const val PAGE_MILLIS = 300f
+internal const val FADE_OUT_MILLIS = 90f
+internal const val FADE_THROUGH_START_SCALE = 0.92f
 private const val SLIDE_DP = 30f
 private const val PREDICTIVE_SCALE_LOSS = 0.1f
 private const val PREDICTIVE_FADE_START = 0.7f
@@ -15,8 +15,8 @@ private const val PREDICTIVE_CORNER_SPEED = 4f
 internal const val PAGE_DURATION_MILLIS = 300
 
 // J2K's Motion tokens.
-private val Standard = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f)
-private val EmphasizedDecelerate = CubicBezierEasing(a = 0.05f, b = 0.7f, c = 0.1f, d = 1f)
+internal val Standard = CubicBezierEasing(a = 0.2f, b = 0f, c = 0f, d = 1f)
+internal val EmphasizedDecelerate = CubicBezierEasing(a = 0.05f, b = 0.7f, c = 0.1f, d = 1f)
 
 /** Which way the pages move. */
 internal enum class PageMotionKind {

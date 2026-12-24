@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -16,6 +14,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
@@ -54,7 +54,7 @@ internal fun RecentsPage(
 
     LibraryUpdateNoticeEffect(notice = state.libraryUpdateNotice, host = snackbar, onEvent = onEvent)
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
         topBar = {
             RecentsTopBar(
@@ -69,7 +69,7 @@ internal fun RecentsPage(
                 overflowItems = overflowItems,
             )
         },
-        snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.bottomBarPadding()) },
+        snackbarHost = { TachiSnackbarHost(snackbar, modifier = Modifier.bottomBarPadding()) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             RecentsModeTabs(selected = tab, onSelect = onTabSelect, scroll = header.tabsScroll)

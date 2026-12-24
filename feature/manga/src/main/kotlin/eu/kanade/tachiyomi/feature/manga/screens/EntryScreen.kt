@@ -23,9 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -56,6 +54,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
@@ -298,8 +298,8 @@ private fun EntryScaffold(
             }
         },
     ) {
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbar) },
+        TachiScaffold(
+            snackbarHost = { TachiSnackbarHost(snackbar) },
             // On a short window the read button would cover the header's actions, so it waits for a scroll.
             floatingActionButton = {
                 AnimatedVisibility(

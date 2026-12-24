@@ -8,9 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -31,6 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.library.R
@@ -75,10 +75,10 @@ internal fun CategoriesContent(
 
     state.notice?.let { notice -> CategoriesNoticeEffect(notice = notice, host = host, onEvent = onEvent) }
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier,
         topBar = { CategoriesTopBar(state.kind, onBack) { isSortDialogShown = true } },
-        snackbarHost = { SnackbarHost(hostState = host) },
+        snackbarHost = { TachiSnackbarHost(hostState = host) },
     ) { padding ->
         if (state.isLoading) {
             DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))

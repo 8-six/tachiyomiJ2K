@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +53,7 @@ import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
@@ -99,7 +99,7 @@ fun SettingsMainContent(
     val contentModifier = { padding: PaddingValues -> Modifier.fillMaxSize().padding(padding) }
 
     if (state.isSearchOpen) {
-        Scaffold(
+        TachiScaffold(
             modifier = modifier,
             topBar = { SettingsSearchBar(query = state.searchQuery, onEvent = onEvent) },
         ) { padding ->

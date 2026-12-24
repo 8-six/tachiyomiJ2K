@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +26,8 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.webview.R
 import eu.kanade.tachiyomi.feature.webview.components.WEB_SESSION_CAPTURE_SCRIPT
 import eu.kanade.tachiyomi.feature.webview.components.WebViewClearDataDialog
@@ -123,10 +123,10 @@ fun WebViewContent(
 
     WebViewMessageEffect(message = state.message, host = snackbars, onEvent = onEvent)
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier,
         topBar = { WebViewTopBar(state = state, onEvent = onEvent, actions = actions) },
-        snackbarHost = { SnackbarHost(snackbars) },
+        snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             page()

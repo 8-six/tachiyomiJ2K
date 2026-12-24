@@ -17,8 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -49,6 +47,8 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
@@ -247,7 +247,7 @@ fun LibraryContent(
             onEvent = onEvent,
         )
 
-    Scaffold(
+    TachiScaffold(
         modifier =
             refreshing
                 .nestedScroll(topBarScroll.nestedScrollConnection)
@@ -279,7 +279,7 @@ fun LibraryContent(
             )
         },
         snackbarHost = {
-            SnackbarHost(moves.host, modifier = Modifier.bottomBarPadding().padding(bottom = drawerHeightDp))
+            TachiSnackbarHost(moves.host, modifier = Modifier.bottomBarPadding().padding(bottom = drawerHeightDp))
         },
         floatingActionButtonPosition =
             state.display.copy(hopperGravity = hopperSide).hopperPosition(),

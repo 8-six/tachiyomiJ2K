@@ -12,12 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -267,7 +267,7 @@ private fun InstallerRow(
 
 @Composable
 private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
 
     TachiAlertDialog(
         onDismissRequest = onDismiss,

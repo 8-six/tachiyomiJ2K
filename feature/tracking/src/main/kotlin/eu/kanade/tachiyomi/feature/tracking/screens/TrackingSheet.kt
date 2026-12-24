@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.TrackSearchPanel
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerList
@@ -76,7 +76,7 @@ fun TrackingSheet(
 
     TrackingSheetDialog(state = state, onEvent = actions.onEvent)
 
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
 
     state.authUrl?.let { url ->
         SideEffect {

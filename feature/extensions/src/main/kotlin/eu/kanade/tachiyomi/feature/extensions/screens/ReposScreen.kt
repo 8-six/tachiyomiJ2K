@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -47,6 +46,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.RepoAddRow
 import eu.kanade.tachiyomi.feature.extensions.components.RepoRow
@@ -187,16 +187,10 @@ private fun ReposList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
     val shown = state.shown
     val count = shown.size + 1
-    val open: (String) -> Unit = { url ->
-        try {
-            uriHandler.openUri(url)
-        } catch (_: IllegalArgumentException) {
-            // No app can open the link, and J2K shows nothing then either.
-        }
-    }
+    val open: (String) -> Unit = { url -> uriHandler.openUri(url) }
 
     LazyColumn(
         contentPadding = contentPadding,

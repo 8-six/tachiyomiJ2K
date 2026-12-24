@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
@@ -150,6 +152,7 @@ internal fun ReaderLutRow(
     marks: SettingsMarks,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             uri?.let { chosen -> currentOnEvent(SettingsEvent.ReaderLutFileChosen(chosen.toString())) }
@@ -157,7 +160,7 @@ internal fun ReaderLutRow(
 
     SettingsActionRow(
         item = SettingsReaderItems.lut,
-        onClick = { picker.launch(arrayOf(ANY_FILE)) },
+        onClick = { context.launchPicker { picker.launch(arrayOf(ANY_FILE)) } },
         marks = marks,
         summary = reader.lutName.ifBlank { stringResource(R.string.none) },
     )

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -14,6 +13,7 @@ import androidx.navigation3.runtime.NavKey
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.more.MoreGraph
 import eu.kanade.tachiyomi.feature.more.MoreLinks
@@ -103,7 +103,7 @@ internal fun AppAboutPage(
     info: AboutInfo = ABOUT_INFO,
     updates: AppUpdateViewModel = viewModel { graph.appUpdateViewModel },
 ) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
     val updateCheck by updates.checkStatus.collectAsStateWithLifecycle()
 
     AboutContent(
@@ -133,7 +133,7 @@ internal fun MainOverflowItems(
     viewModel: MoreViewModel = viewModel { (graph as MoreGraph).moreViewModel },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
     val actions =
         MoreActions(
             onIncognitoChange = viewModel::setIncognito,

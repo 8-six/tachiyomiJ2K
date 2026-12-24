@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -36,6 +37,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderCard
 import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderRow
@@ -60,6 +62,7 @@ fun DownloadStorageScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             viewModel.onEvent(DownloadStorageEvent.FolderPicked(uri?.toString()))
@@ -69,7 +72,7 @@ fun DownloadStorageScreen(
         state = state,
         onEvent = viewModel::onEvent,
         onBack = onBack,
-        onChangeFolder = { picker.launch(null) },
+        onChangeFolder = { context.launchPicker { picker.launch(null) } },
         modifier = modifier,
     )
 }

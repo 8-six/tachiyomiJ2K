@@ -446,7 +446,6 @@
     <string name="exporting_database">Exportando banco de dados</string>
     <string name="database_exported">Banco de dados exportado</string>
     <string name="database_export_failed">Não foi possível exportar o banco de dados: %1$s</string>
-    <string name="file_picker_error">Nenhum app seletor de arquivos encontrado</string>
     <string name="auto_updates">Atualizações automáticas</string>
     <string name="auto_update_app">Atualizações automáticas para o app</string>
     <string name="update_to_nightly">Versões nightly</string>

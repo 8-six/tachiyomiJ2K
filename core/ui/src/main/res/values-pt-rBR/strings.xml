@@ -30,4 +30,6 @@
     <string name="ui_category_name">Categoria</string>
     <string name="ui_category_exists">Já existe uma categoria com esse nome</string>
     <string name="ui_create">Criar</string>
+    <string name="ui_no_file_picker">Nenhum app seletor de arquivos encontrado</string>
+    <string name="ui_no_link_app">Nenhum app consegue abrir este link</string>
 </resources>

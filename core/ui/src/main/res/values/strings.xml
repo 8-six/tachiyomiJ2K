@@ -28,4 +28,6 @@
     <string name="ui_category_name">Category</string>
     <string name="ui_category_exists">A category with that name already exists</string>
     <string name="ui_create">Create</string>
+    <string name="ui_no_file_picker">No file picker app found</string>
+    <string name="ui_no_link_app">No app can open this link</string>
 </resources>

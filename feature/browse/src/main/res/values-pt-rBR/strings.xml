@@ -15,6 +15,7 @@
     <string name="browse_section_all">Todas</string>
     <string name="browse_section_unknown_repository">Repositório desconhecido</string>
     <string name="browse_local_source">Fonte local</string>
+    <string name="browse_local_unreadable_book">Não foi possível ler %1$s. Verifique se o arquivo está completo e atualize.</string>
     <string name="browse_source_with_language">%1$s (%2$s)</string>
     <string name="browse_latest">Recentes</string>
     <string name="browse_pin">Fixar</string>

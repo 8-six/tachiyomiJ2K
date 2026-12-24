@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -30,6 +31,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.domain.browse.local.LocalFolderStatus
 import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.feature.browse.R
@@ -60,6 +62,7 @@ fun LocalFoldersScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent: (LocalFoldersEvent) -> Unit = viewModel::onEvent
+    val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             if (uri != null) onEvent(LocalFoldersEvent.FolderPicked(uri.toString()))
@@ -74,7 +77,7 @@ fun LocalFoldersScreen(
     LocalFoldersContent(
         state = state,
         onEvent = onEvent,
-        onAddClick = { picker.launch(null) },
+        onAddClick = { context.launchPicker { picker.launch(null) } },
         onBack = onBack,
         modifier = modifier,
     )

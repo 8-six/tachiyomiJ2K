@@ -1,8 +1,5 @@
 package eu.kanade.tachiyomi.feature.settings.components
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.SnackbarDuration
@@ -13,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
@@ -115,15 +113,6 @@ internal fun SettingsExportMessages(
                 duration = if (export is SettingsExportStatus.Failed) SnackbarDuration.Long else SnackbarDuration.Short,
             )
         }
-    }
-}
-
-// The picker may be missing on stripped-down systems, as J2K's file_picker_error says.
-internal fun Context.launchPicker(launch: () -> Unit) {
-    try {
-        launch()
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.file_picker_error, Toast.LENGTH_LONG).show()
     }
 }
 

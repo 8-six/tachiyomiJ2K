@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.BACKUP_MIME
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -40,7 +41,6 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreReportDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
-import eu.kanade.tachiyomi.feature.settings.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction

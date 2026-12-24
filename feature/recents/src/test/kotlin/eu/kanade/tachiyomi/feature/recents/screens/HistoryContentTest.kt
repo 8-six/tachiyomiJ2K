@@ -218,7 +218,7 @@ class HistoryContentTest {
 
         show(
             state = loaded,
-            onWorkClick = { key -> opened += "work ${key.path}" },
+            onWorkClick = { work -> opened += "work ${work.key.path}" },
             onChapterClick = { work, path -> opened += "chapter ${work.key.path} $path" },
         )
 
@@ -297,7 +297,7 @@ class HistoryContentTest {
         state: HistoryUiState,
         darkTheme: Boolean = false,
         onEvent: (HistoryEvent) -> Unit = {},
-        onWorkClick: (WorkKey) -> Unit = {},
+        onWorkClick: (RecentsWork) -> Unit = {},
         onChapterClick: (RecentsWork, String) -> Unit = { _, _ -> },
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()

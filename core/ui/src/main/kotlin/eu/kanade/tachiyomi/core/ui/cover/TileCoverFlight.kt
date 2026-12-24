@@ -1,0 +1,60 @@
+package eu.kanade.tachiyomi.core.ui.cover
+
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.domain.WorkKey
+
+/** What the rest of a tile does while its cover is away. */
+@Immutable
+data class TileCoverFlight(
+    /** True while the cover flies: its place stays empty, with nothing standing in for a missing cover. */
+    val isMoving: Boolean = false,
+    /**
+     * For what lies over the cover, such as a badge: drawn above the flying cover, it leaves with its page and comes
+     * back with it.
+     */
+    val over: Modifier = Modifier,
+    /** [over] for what fills the cover, such as a title's scrim, which keeps the cover's shape up there. */
+    val overCover: Modifier = Modifier,
+)
+
+private val Still = TileCoverFlight()
+
+/** The flight of the tile of [work] at [origin], whose cover has [shape]; still for every tile but the touched one. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun tileCoverFlight(
+    work: WorkKey,
+    origin: String,
+    shape: Shape,
+): TileCoverFlight {
+    val selection = LocalSharedCoverSelection.current
+    val isTouched by
+        remember(selection, work, origin) {
+            derivedStateOf { selection?.touched == SharedCoverKey(work = work, origin = origin) }
+        }
+
+    val transition = LocalSharedCoverTransition.current.takeIf { isTouched && !LocalReduceMotion.current }
+    val page = LocalSharedCoverPage.current
+
+    if (transition == null || page == null) return Still
+
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val inOverlay = with(transition) { Modifier.renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f) }
+    val over = with(page) { inOverlay.animateEnterExit(enter = fadeIn(fade), exit = fadeOut(fade)) }
+    // The page's own state turns first, in the frame the page starts to come or go.
+    val isMoving = page.transition.currentState != page.transition.targetState || transition.isTransitionActive
+
+    return TileCoverFlight(isMoving = isMoving, over = over, overCover = over.clip(shape))
+}

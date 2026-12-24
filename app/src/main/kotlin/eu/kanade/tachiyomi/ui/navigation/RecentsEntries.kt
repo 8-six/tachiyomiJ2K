@@ -30,10 +30,11 @@ internal fun EntryProviderScope<NavKey>.recentsEntries(
             tab = recentsTabOf(route),
             onTabSelect = { tab -> onViewPick(tab.destination()) },
             onTabJump = { tab -> onViewJump(tab.destination()) },
-            onWorkClick = { key ->
-                val origin = covers?.originOf(work = key, fallback = CoverOrigins.RECENTS) ?: CoverOrigins.RECENTS
+            onWorkClick = { work ->
+                val fallback = CoverOrigins.RECENTS
+                val origin = covers?.originOf(work = work.key, fallback = fallback) ?: fallback
 
-                backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path, coverOrigin = origin))
+                backStack.add(entryRoute(work = work, coverOrigin = origin))
             },
             onChapterClick = { work, chapterPath ->
                 val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)

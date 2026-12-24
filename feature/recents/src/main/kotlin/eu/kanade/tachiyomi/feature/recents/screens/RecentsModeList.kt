@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
@@ -22,7 +21,7 @@ internal fun RecentsModeList(
     graph: RecentsGraph,
     tab: RecentsViewTab,
     snackbar: SnackbarHostState,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     onTabJump: (RecentsViewTab) -> Unit,
 ) {
@@ -66,7 +65,7 @@ internal fun RecentsModeList(
 private fun FeedList(
     graph: RecentsGraph,
     snackbar: SnackbarHostState,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     onTabJump: (RecentsViewTab) -> Unit,
     viewModel: RecentsViewModel = viewModel { graph.recentsViewModel },
@@ -91,7 +90,7 @@ private fun FeedList(
 private fun HistoryModeList(
     graph: RecentsGraph,
     snackbar: SnackbarHostState,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     viewModel: HistoryViewModel = viewModel { graph.historyViewModel },
 ) {
@@ -112,7 +111,7 @@ private fun HistoryModeList(
 private fun UpdatesModeList(
     graph: RecentsGraph,
     snackbar: SnackbarHostState,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     viewModel: UpdatesViewModel = viewModel { graph.updatesViewModel },
 ) {
@@ -132,7 +131,7 @@ private fun UpdatesModeList(
 @Composable
 private fun UpcomingModeList(
     graph: RecentsGraph,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     viewModel: UpcomingViewModel = viewModel { graph.upcomingViewModel },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import coil3.Image
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import coil3.compose.asPainter
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
@@ -45,12 +46,17 @@ internal fun EntryCoverArt(
     isBackdrop: Boolean = false,
     /** A cover whose color may be read, now or once the setting is known: it loads as a readable bitmap. */
     isAccentSource: Boolean = false,
+    /** The work on the page: a picture of one is never kept for another. */
+    work: Any? = null,
 ) {
     val context = LocalPlatformContext.current
     val report by rememberUpdatedState(onAccent)
     val isReadingAccent = onAccent != null
     // Coil does not load again when only the bitmap's kind changes, so the picture is kept and read when asked.
-    var picture by remember(model) { mutableStateOf<Image?>(null) }
+    var picture by remember(model) { mutableStateOf<coil3.Image?>(null) }
+    // Outlives a change of model, so a picture on screen is not traded for the placeholder while the next one loads.
+    // A work left without a cover forgets it.
+    var lastShown by remember(key1 = work, key2 = model == null) { mutableStateOf<coil3.Image?>(null) }
     val request =
         remember(context, model, isAccentSource, isBackdrop) {
             ImageRequest
@@ -79,13 +85,28 @@ internal fun EntryCoverArt(
             modifier = Modifier.align(Alignment.Center).size(TachiTokens.Icon),
         )
 
+        // Under the next picture until that one draws, and for good when it fails.
+        val kept = lastShown
+
+        if (kept != null && picture == null) {
+            Image(
+                painter = remember(key1 = kept, key2 = context) { kept.asPainter(context) },
+                contentDescription = null,
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         if (model != null) {
             AsyncImage(
                 model = request,
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = Modifier.fillMaxSize(),
-                onSuccess = { success -> picture = success.result.image },
+                onSuccess = { success ->
+                    picture = success.result.image
+                    lastShown = success.result.image
+                },
             )
         }
     }

@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -70,7 +69,7 @@ const val RECENTS_LIST_TAG = "recents_list"
 fun RecentsContent(
     state: RecentsUiState,
     onEvent: (RecentsEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
@@ -112,7 +111,7 @@ fun RecentsContent(
 private fun rememberRecentsListActions(
     host: SnackbarHostState,
     onEvent: (RecentsEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     onResetClick: (HistoryResetTarget) -> Unit,
 ): RecentsListActions {

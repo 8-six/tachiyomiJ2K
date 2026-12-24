@@ -37,12 +37,13 @@ private val StartReadingSize = 36.dp
 internal fun BoxScope.StartReadingButton(
     isVisible: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     // Most buttons never change while their tile is on screen; only one that does pays for a transition.
     val isShownFromStart = remember { isVisible }
 
     if (!remember { Latch() }.set(isNow = isVisible != isShownFromStart)) {
-        if (isVisible) PlayButton(onClick = onClick, modifier = Modifier.align(Alignment.BottomEnd))
+        if (isVisible) PlayButton(onClick = onClick, modifier = modifier.align(Alignment.BottomEnd))
 
         return
     }
@@ -53,7 +54,7 @@ internal fun BoxScope.StartReadingButton(
 
     AnimatedVisibility(
         visibleState = visibility,
-        modifier = Modifier.align(Alignment.BottomEnd),
+        modifier = modifier.align(Alignment.BottomEnd),
         enter =
             scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) +
                 fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),

@@ -57,6 +57,7 @@ fun CoverImage(
                     .Builder(context)
                     .data(model)
                     .memoryCacheKey(coverCacheKey(model))
+                    .placeholderMemoryCacheKey(coverCacheKey(model))
                     .crossfade(fadeMillis)
                     .build()
             }
@@ -77,7 +78,14 @@ fun CoverImage(
         contentDescription = null,
         modifier = modifier.clip(shape).then(semanticsModifier),
         contentScale = contentScale,
-        loading = { CoverLoadingPlaceholder() },
+        loading = { state ->
+            // A picture kept in memory shows while the request runs.
+            if (state.painter != null) {
+                SubcomposeAsyncImageContent(modifier = Modifier.fillMaxSize())
+            } else {
+                CoverLoadingPlaceholder()
+            }
+        },
         success = {
             SubcomposeAsyncImageContent(
                 modifier = Modifier.fillMaxSize().testTag(COVER_SUCCESS_TAG),

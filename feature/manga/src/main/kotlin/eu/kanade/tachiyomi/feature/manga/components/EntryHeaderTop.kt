@@ -183,6 +183,7 @@ private fun CoverCard(
                 modifier = Modifier.coverViewerSource(isReduced = LocalReduceMotion.current),
                 onAccent = actions.onAccent,
                 isAccentSource = true,
+                work = cover?.key,
             )
         }
 

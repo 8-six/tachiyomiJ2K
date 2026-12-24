@@ -84,7 +84,7 @@ private fun handleHistoryRowAction(
 ) {
     when (action) {
         HistoryRowAction.OpenWork -> {
-            actions.onWorkClick(item.work.key)
+            actions.onWorkClick(item.work)
         }
 
         is HistoryRowAction.OpenChapter -> {

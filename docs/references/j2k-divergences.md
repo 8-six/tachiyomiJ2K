@@ -3708,7 +3708,7 @@ the notified set are wired.
 - **Tachi**: each tag moves from its place in the one-line row to its place in the wrapped flow and
   back; tags off the row fade in. With reduce motion the swap is immediate.
 - **Why**: the owner asked to follow the tags through the fold.
-- **Evidence**: `EntryGenreTagsTest`. Not seen on a device.
+- **Evidence**: `EntryGenreTagsTest`. Seen on the emulator (QA, 2026-12-24).
 - **Risk**: none for data; the motion is layout only.
 
 ### D-375 A folded description keeps its line breaks
@@ -3728,7 +3728,7 @@ the notified set are wired.
 - **Why**: the owner asked for it.
 - **Also**: the whole cover opens inside the page rather than in J2K's dialog, so the header's cover
   moves into it and back, following the back gesture.
-- **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Not seen on a device.
+- **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Seen on the emulator (QA, 2026-12-24).
 - **Risk**: the header is on a page that slides while the cover travels; watch the end of the push.
 
 ### D-377 The scroll bubble names one ten of chapters

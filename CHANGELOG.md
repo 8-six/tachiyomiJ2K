@@ -1084,6 +1084,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Chapters read in the manga and novel readers go into the history again, with the time spent,
   except in incognito.
+- Details: series of newer extensions, such as those that refused with "must not be called
+  concurrently", load their description, tags and chapters again.
 - Details: the chapter rows, header and gaps follow the app's density setting.
 - Migration: the gaps on its screens follow the app's density setting.
 - Recents: the gaps in updates, history, the calendar and the grouped view follow the density

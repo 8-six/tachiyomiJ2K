@@ -306,7 +306,9 @@ class MangaReaderViewerSessionTest {
                 ),
         ) { fixture ->
             val read = mutableListOf<String>()
-            val viewModel = fixture.open("/c1", history = { _, chapterPath, _, _ -> read += chapterPath })
+            fixture.history = ReaderHistory { _, chapterPath, _, _ -> read += chapterPath }
+
+            val viewModel = fixture.open("/c1")
 
             viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
             advanceUntilIdle()
@@ -412,12 +414,12 @@ class MangaReaderViewerSessionTest {
         val workId: Long,
     ) {
         val store = FakePreferenceStore()
+        var history = ReaderHistory { _, _, _, _ -> }
         private val library = LibraryRepository(database, StandardTestDispatcher(scope.testScheduler))
 
         fun open(
             chapterPath: String,
             exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
-            history: ReaderHistory = ReaderHistory { _, _, _, _ -> },
             downloads: ReaderDownloads = RecordingReaderDownloads(),
             luts: ReaderLutFiles = FakeReaderLutFiles(),
             sourceName: String? = null,

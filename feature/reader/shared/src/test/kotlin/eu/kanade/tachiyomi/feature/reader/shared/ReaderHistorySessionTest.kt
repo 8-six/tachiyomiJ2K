@@ -29,7 +29,13 @@ class ReaderHistorySessionTest {
         now += 50L
         session.onPaused()
 
-        assertEquals(listOf(Reading("/1", 1_300L, 300L), Reading("/2", 1_350L, 50L)), readings)
+        assertEquals(
+            listOf(
+                Reading(chapterPath = "/1", readAt = 1_300L, durationMillis = 300L),
+                Reading(chapterPath = "/2", readAt = 1_350L, durationMillis = 50L),
+            ),
+            readings,
+        )
     }
 
     @Test
@@ -53,7 +59,7 @@ class ReaderHistorySessionTest {
         now += 10L
         session.onPaused()
 
-        assertEquals(listOf(Reading("/1", 1_020L, 20L)), readings)
+        assertEquals(listOf(Reading(chapterPath = "/1", readAt = 1_020L, durationMillis = 20L)), readings)
     }
 
     @Test

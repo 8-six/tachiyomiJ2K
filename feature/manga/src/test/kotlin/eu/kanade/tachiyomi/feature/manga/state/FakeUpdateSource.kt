@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkUpdate
 import kotlinx.coroutines.CompletableDeferred
 
 /**
@@ -21,6 +22,7 @@ internal class FakeUpdateSource : LibraryUpdateSource {
     var detailsFailure: Exception? = null
     val requests = mutableListOf<String>()
     var name: String? = "Fake"
+    var isTogether = false
 
     override fun isAvailable(sourceId: Long): Boolean = isInstalled
 
@@ -41,5 +43,14 @@ internal class FakeUpdateSource : LibraryUpdateSource {
         failure?.let { error -> throw error }
 
         return chapters
+    }
+
+    override suspend fun together(key: WorkKey): SourceWorkUpdate? {
+        if (!isTogether) return null
+
+        requests += "together"
+        failure?.let { error -> throw error }
+
+        return SourceWorkUpdate(details = details, chapters = chapters)
     }
 }

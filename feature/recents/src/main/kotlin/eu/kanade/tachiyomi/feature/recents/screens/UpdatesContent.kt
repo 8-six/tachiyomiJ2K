@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -118,7 +120,8 @@ private fun UpdatesList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarPadding.current),
+        contentPadding =
+            PaddingValues(bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current),
     ) {
         state.sections.forEachIndexed { index, section ->
             updatesSection(

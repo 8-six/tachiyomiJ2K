@@ -20,6 +20,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -142,7 +144,8 @@ private fun HistoryList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().testTag(HISTORY_LIST_TAG),
-        contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarPadding.current),
+        contentPadding =
+            PaddingValues(bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current),
     ) {
         items(items = state.items, key = { item -> item.key }) { item ->
             SwipeableHistoryRow(

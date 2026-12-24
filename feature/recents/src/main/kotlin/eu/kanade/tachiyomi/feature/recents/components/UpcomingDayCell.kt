@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.recents.R
 import java.time.LocalDate
 
@@ -121,7 +123,7 @@ private fun ReleaseDots(
     count: Int,
     color: Color,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(2.dp))) {
         repeat(count.coerceAtMost(MAX_DOTS)) {
             Box(modifier = Modifier.size(DotSize).background(color = color, shape = CircleShape))
         }

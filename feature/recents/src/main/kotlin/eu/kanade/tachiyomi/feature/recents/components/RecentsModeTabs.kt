@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.feature.recents.R
 import kotlinx.coroutines.flow.first
@@ -43,7 +45,8 @@ internal fun RecentsModeTabs(
     val requester = remember { BringIntoViewRequester() }
 
     var chipSize by remember { mutableStateOf(IntSize.Zero) }
-    val edge = with(LocalDensity.current) { RowPadding.toPx() }
+    val rowPadding = LocalTachiSpacing.current.scaled(RowPadding)
+    val edge = with(LocalDensity.current) { rowPadding.toPx() }
 
     // The row scrolls, so a view opened from elsewhere may have its chip out of sight. The chip keeps the row's
     // padding on both sides instead of touching the edge of the screen.
@@ -58,8 +61,11 @@ internal fun RecentsModeTabs(
             modifier
                 .fillMaxWidth()
                 .horizontalScroll(scroll)
-                .padding(horizontal = RowPadding, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(
+                    horizontal = LocalTachiSpacing.current.scaled(RowPadding),
+                    vertical = LocalTachiSpacing.current.scaled(4.dp),
+                ),
+        horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
         RecentsViewTab.entries.forEach { tab ->
             TachiFilterChip(

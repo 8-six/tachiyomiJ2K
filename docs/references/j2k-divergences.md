@@ -132,7 +132,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-372 | feature:manga        | The suggestions row keeps its room, also when nothing is found                               | ui          |
 | D-373 | feature:tracking     | With no tracker signed in, the tracking sheet offers each one's login                        | feature     |
 | D-374 | feature:manga        | Genre tags travel between the folded row and the unfolded flow                               | ui          |
-| D-375 | core:ui              | A tapped cover moves into the details header and back                                        | ui          |
+| D-375 | feature:manga        | A folded description keeps its line breaks                                                   | ui          |
+| D-376 | core:ui              | A tapped cover moves into the details header and back                                        | ui          |
 
 ## core:extension
 
@@ -3708,7 +3709,15 @@ the notified set are wired.
 - **Evidence**: `EntryGenreTagsTest`. Not seen on a device.
 - **Risk**: none for data; the motion is layout only.
 
-### D-375 A tapped cover moves into the details header and back
+### D-375 A folded description keeps its line breaks
+
+- **J2K**: folded, every line break of the description becomes a space.
+- **Tachi**: the first lines are drawn as when unfolded, blank lines included.
+- **Why**: the owner asked for it; the spacing was lost.
+- **Evidence**: `EntryHeaderTest`.
+- **Risk**: a text with short paragraphs shows fewer words while folded.
+
+### D-376 A tapped cover moves into the details header and back
 
 - **J2K**: the details screen slides in over the list; the cover does not travel between them.
 - **Tachi**: the tapped cover moves to its place in the header and back, also under the predictive

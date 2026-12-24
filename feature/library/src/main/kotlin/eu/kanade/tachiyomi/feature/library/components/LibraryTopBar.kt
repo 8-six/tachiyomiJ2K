@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -32,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -68,15 +65,16 @@ import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardColor
+import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
+import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.feature.library.R
 
 // J2K's search card: the 56 dp action bar less its 4 dp margins.
 private val SearchCardHeight = 48.dp
-private val SearchCardShape = RoundedCornerShape(24.dp)
 private val SubtitleSize = 12.sp
 
-private val ToolbarRowHeight = 48.dp
+// J2K's action bar above the big title.
+private val ToolbarRowHeight = 56.dp
 
 // J2K lifts the search card with a 4dp shadow once it floats alone over the list.
 private val FloatingCardElevation = 4.dp
@@ -169,8 +167,7 @@ private fun SearchRow(
             modifier =
                 Modifier
                     .widthIn(max = LibrarySurfaceMaxWidth)
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .tachiSearchCardPlace(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // J2K's selection mode takes the search card's place while entries are picked.
@@ -265,12 +262,7 @@ private fun LibrarySearchCard(
         focusManager.clearFocus()
     }
 
-    Surface(
-        modifier = modifier.heightIn(min = SearchCardHeight),
-        shape = SearchCardShape,
-        color = tachiSearchCardColor(),
-        shadowElevation = elevation,
-    ) {
+    TachiSearchCard(modifier = modifier, elevation = elevation) {
         Column {
             Row(
                 modifier = Modifier.heightIn(min = SearchCardHeight),
@@ -430,7 +422,10 @@ private fun SearchFold(
         val state = scrollBehavior.state
         val target = searchFoldTarget(isActive = isActive, isLargeToolbar = isLargeToolbar, state = state)
 
-        if (target != null) {
+        // Opening again it jumps: on the way the folded bar's small centered title would flash before the large one.
+        if (target != null && !isActive) state.heightOffset = target
+
+        if (target != null && isActive) {
             animate(initialValue = state.heightOffset, targetValue = target, animationSpec = foldSpec) { value, _ ->
                 state.heightOffset = value
             }

@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -28,8 +29,12 @@ import kotlin.math.roundToInt
 
 const val TACHI_SMALL_TITLE_TAG = "tachi_small_title"
 
-// The toolbar row above the big title, the same on every main tab so their titles line up.
-private val TitleTopPadding = 40.dp
+// J2K's expanded app bar: the big title starts under the 56 dp toolbar and a 52 dp margin, and keeps 12 dp below. A
+// short window gets a smaller title only 12 dp under the toolbar.
+private val TitleTopPadding = 108.dp
+private val ShortTitleTopPadding = 68.dp
+private val TitleBottomPadding = 12.dp
+private val ShortWindow = 600.dp
 
 private const val BIG_TITLE_ID = "big"
 private const val SMALL_TITLE_ID = "small"
@@ -71,16 +76,7 @@ fun TachiCollapsingTitle(
 
     Layout(
         content = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier =
-                    Modifier
-                        .layoutId(BIG_TITLE_ID)
-                        .padding(start = 16.dp, end = 12.dp, top = TitleTopPadding, bottom = 8.dp),
-            )
+            BigTitle(title = title, modifier = Modifier.layoutId(BIG_TITLE_ID))
 
             if (isSmallTitleShown) {
                 SmallTitle(title = title, modifier = Modifier.layoutId(SMALL_TITLE_ID).height(toolbarRowHeight))
@@ -123,6 +119,30 @@ fun TachiCollapsingTitle(
             }
         }
     }
+}
+
+@Composable
+private fun BigTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    // An unmeasured window (no height) keeps the tall title.
+    val isShort = windowHeight > 0 && with(LocalDensity.current) { windowHeight.toDp() } < ShortWindow
+
+    Text(
+        text = title,
+        style = if (isShort) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier =
+            modifier.padding(
+                start = 16.dp,
+                end = 12.dp,
+                top = if (isShort) ShortTitleTopPadding else TitleTopPadding,
+                bottom = TitleBottomPadding,
+            ),
+    )
 }
 
 // J2K's centered toolbar title.

@@ -18,7 +18,6 @@ class DescriptionParserTest {
         val description = DescriptionParser.parse(raw = "  Tom &amp; Jerry\n\n\n\nSecond line  ", withImages = false)
 
         assertEquals("Tom & Jerry\n\nSecond line", description.text)
-        assertEquals("Tom & Jerry Second line", description.collapsed)
     }
 
     @Test
@@ -61,5 +60,89 @@ class DescriptionParserTest {
         assertEquals(listOf("https://example.org/c.jpg"), withImages.images)
         assertEquals(emptyList<String>(), withoutImages.images)
         assertEquals(withImages.text, withoutImages.text)
+    }
+
+    @Test
+    fun `markdown marks become styles and leave the text`() {
+        val marks =
+            mapOf(
+                "a **b** c" to DescriptionMark.BOLD,
+                "a __b__ c" to DescriptionMark.BOLD,
+                "a *b* c" to DescriptionMark.ITALIC,
+                "a _b_ c" to DescriptionMark.ITALIC,
+                "a ~~b~~ c" to DescriptionMark.STRIKE,
+                "a `b` c" to DescriptionMark.CODE,
+                "a <b>b</b> c" to DescriptionMark.BOLD,
+            )
+
+        marks.forEach { (raw, mark) ->
+            val description = DescriptionParser.parse(raw = raw, withImages = false)
+
+            assertEquals("a b c", description.text, raw)
+            assertEquals(listOf(DescriptionStyle(start = 2, end = 3, mark = mark)), description.styles, raw)
+        }
+    }
+
+    @Test
+    fun `headings, lists, quotes and rules are drawn`() {
+        val description =
+            DescriptionParser.parse(raw = "### Title\nText\n- one\n* two\n> said\n***\nend", withImages = false)
+
+        assertEquals("Title\n\nText\n• one\n• two\nsaid\n———\nend", description.text)
+        assertEquals(
+            listOf(
+                DescriptionStyle(start = 0, end = 5, mark = DescriptionMark.HEADING),
+                DescriptionStyle(start = 24, end = 28, mark = DescriptionMark.ITALIC),
+            ),
+            description.styles,
+        )
+    }
+
+    @Test
+    fun `stars stay open over a blank line as in J2K`() {
+        val description = DescriptionParser.parse(raw = "**a  \n\n\nb**\nc", withImages = false)
+
+        assertEquals("a\n\nb\nc", description.text)
+        assertEquals(listOf(DescriptionStyle(start = 0, end = 4, mark = DescriptionMark.BOLD)), description.styles)
+    }
+
+    @Test
+    fun `marks that are not markdown stay as written`() {
+        listOf("5 * 3 * 2", "2*3*4", "snake_case_name", "a < b, c > d", "I <3 you", "* ", "**", "\\u").forEach { raw ->
+            val description = DescriptionParser.parse(raw = raw, withImages = false)
+
+            assertEquals(raw.trim(), description.text)
+            assertEquals(emptyList<DescriptionStyle>(), description.styles, raw)
+        }
+
+        assertEquals("*a*", DescriptionParser.parse(raw = "\\*a\\*", withImages = false).text)
+    }
+
+    @Test
+    fun `an address keeps its marks and a link its style`() {
+        val raw = "[**Raw**](https://x.org/a_b_(c)_d \"t\") https://x.org/e_f_g <https://x.org/h>"
+        val description = DescriptionParser.parse(raw = raw, withImages = false)
+
+        assertEquals("Raw https://x.org/e_f_g https://x.org/h", description.text)
+        assertEquals(
+            listOf("https://x.org/a_b_(c)_d", "https://x.org/e_f_g", "https://x.org/h"),
+            description.links.map(DescriptionLink::url),
+        )
+        assertEquals(listOf(DescriptionStyle(start = 0, end = 3, mark = DescriptionMark.BOLD)), description.styles)
+    }
+
+    @Test
+    fun `text with a few tags keeps its own line breaks`() {
+        val description = DescriptionParser.parse(raw = "One\n\n<i>Two</i>\nThree", withImages = false)
+
+        assertEquals("One\n\nTwo\nThree", description.text)
+    }
+
+    @Test
+    fun `markdown is read inside html breaks too`() {
+        val description = DescriptionParser.parse(raw = "**A**<br>\nb\n\nc", withImages = false)
+
+        assertEquals("A\nb\n\nc", description.text)
+        assertEquals(listOf(DescriptionStyle(start = 0, end = 1, mark = DescriptionMark.BOLD)), description.styles)
     }
 }

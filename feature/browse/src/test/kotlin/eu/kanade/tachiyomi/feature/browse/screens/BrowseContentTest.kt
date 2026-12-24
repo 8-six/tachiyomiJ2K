@@ -280,7 +280,7 @@ class BrowseContentTest {
 
         // Every entry has an icon, as the app's own entries under them do, so their texts share one edge.
         val grouping = composeRule.onNodeWithText("Group by repository", useUnmergedTree = true)
-        val categories = composeRule.onNodeWithText("Source category", useUnmergedTree = true)
+        val categories = composeRule.onNodeWithText("Source categories", useUnmergedTree = true)
 
         assertEquals(grouping.getUnclippedBoundsInRoot().left, categories.getUnclippedBoundsInRoot().left)
         assertTrue(grouping.getUnclippedBoundsInRoot().left > composeRule.iconEdge(BROWSE_GROUPING_TAG))
@@ -289,6 +289,22 @@ class BrowseContentTest {
 
         assertTrue(isAppItemClicked)
         composeRule.onNodeWithTag(APP_ITEM_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a tap that slides a little picks its tab instead of dragging the sheet`() {
+        val shown = mutableListOf<BrowseSheetPage>()
+
+        show(loaded, sheetPage = { page -> SideEffect { shown += page } })
+        composeRule.onNodeWithTag(browseSheetTabTag(BrowseSheetPage.MIGRATION)).performTouchInput {
+            down(center)
+            moveBy(Offset(x = 2f, y = -viewConfiguration.touchSlop * 1.2f))
+            up()
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(BrowseSheetPage.MIGRATION, shown.last())
     }
 
     @Test

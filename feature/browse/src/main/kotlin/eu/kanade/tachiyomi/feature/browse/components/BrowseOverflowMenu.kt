@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenuItem
@@ -57,7 +56,7 @@ internal fun BrowseOverflowMenu(
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browse_group_by_repository)) },
-                leadingIcon = { Icon(imageVector = Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                leadingIcon = { MenuIcon(R.drawable.ic_view_list_24dp) },
                 trailingIcon =
                     if (isGroupedByRepository) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
@@ -72,8 +71,8 @@ internal fun BrowseOverflowMenu(
             )
 
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.source_category_title)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null) },
+                text = { Text(stringResource(R.string.source_categories)) },
+                leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
                 trailingIcon =
                     if (isCategoryActive) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
@@ -102,6 +101,14 @@ internal fun BrowseOverflowMenu(
     }
 }
 
+// The main menu's entries below have icons, so these have them too and the texts line up.
+@Composable
+private fun MenuIcon(
+    @DrawableRes icon: Int,
+) {
+    Icon(painter = painterResource(icon), contentDescription = null)
+}
+
 // The menu closes before the entry acts, so a screen it opens does not come back to an open menu.
 @Composable
 private fun ClosingMenuItem(
@@ -113,7 +120,7 @@ private fun ClosingMenuItem(
 ) {
     DropdownMenuItem(
         text = { Text(stringResource(label)) },
-        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+        leadingIcon = { MenuIcon(icon) },
         onClick = {
             onClose()
             onClick()

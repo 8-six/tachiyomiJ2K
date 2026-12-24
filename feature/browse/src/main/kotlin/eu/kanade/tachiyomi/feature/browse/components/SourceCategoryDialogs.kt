@@ -15,11 +15,16 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,200 +40,178 @@ const val SOURCE_CATEGORY_NAME_TAG = "source_category_name"
 
 private val ListMaxHeight = 360.dp
 
-/** J2K's `SourceCategoriesDialog`: picks the category a list is limited to, and manages the categories. */
+/**
+ * J2K's `SourceCategoriesDialog`: picks the category a list is limited to, and manages the categories. Its pages share
+ * one window, so going from one to the next does not flash the dimming behind it.
+ */
 @Composable
 internal fun SourceCategoryDialogs(
     state: SourceCategoryState,
     onEvent: (SourceCategoryEvent) -> Unit,
 ) {
-    when (val page = state.page) {
-        null -> {}
+    val page = state.page ?: return
+    // Typed afresh each time the naming page opens.
+    var name by rememberSaveable(page == SourceCategoryPage.Naming) { mutableStateOf("") }
 
-        SourceCategoryPage.Picker -> {
-            PickerDialog(state = state, onEvent = onEvent)
-        }
+    val isTaken = name.trim() in state.names
 
-        SourceCategoryPage.Manager -> {
-            ManagerDialog(state = state, onEvent = onEvent)
-        }
+    TachiAlertDialog(
+        onDismissRequest = { onEvent(SourceCategoryEvent.Dismissed) },
+        title = { Text(text = pageTitle(page)) },
+        text = {
+            when (page) {
+                SourceCategoryPage.Picker -> PickerList(state = state, onEvent = onEvent)
+                SourceCategoryPage.Manager -> ManagerList(state = state, onEvent = onEvent)
+                SourceCategoryPage.Naming -> NameField(name = name, isTaken = isTaken) { text -> name = text }
+                is SourceCategoryPage.Editing -> MemberList(page = page, state = state, onEvent = onEvent)
+                is SourceCategoryPage.Deleting -> Text(text = page.name)
+            }
+        },
+        confirmButton = {
+            val isNameUsable = name.isNotBlank() && !isTaken
+            val isEnabled = page != SourceCategoryPage.Naming || isNameUsable
 
-        SourceCategoryPage.Naming -> {
-            NameDialog(state = state, onEvent = onEvent)
-        }
+            ConfirmButton(page = page, name = name, isEnabled = isEnabled, onEvent = onEvent)
+        },
+        dismissButton = { DismissButton(page = page, onEvent = onEvent) },
+    )
+}
 
-        is SourceCategoryPage.Editing -> {
-            MembersDialog(page = page, state = state, onEvent = onEvent)
-        }
+@Composable
+@ReadOnlyComposable
+private fun pageTitle(page: SourceCategoryPage): String =
+    when (page) {
+        SourceCategoryPage.Picker, SourceCategoryPage.Manager -> stringResource(R.string.source_categories)
+        SourceCategoryPage.Naming -> stringResource(R.string.source_category_new)
+        is SourceCategoryPage.Editing -> page.name
+        is SourceCategoryPage.Deleting -> stringResource(R.string.source_category_delete_title)
+    }
 
-        is SourceCategoryPage.Deleting -> {
-            DeleteDialog(name = page.name, onEvent = onEvent)
+@Composable
+private fun PickerList(
+    state: SourceCategoryState,
+    onEvent: (SourceCategoryEvent) -> Unit,
+) {
+    LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
+        items(items = listOf("") + state.names) { name ->
+            DialogRow(
+                label = name.ifEmpty { stringResource(R.string.source_category_none) },
+                modifier =
+                    Modifier.selectable(
+                        selected = name == state.active,
+                        role = Role.RadioButton,
+                        onClick = { onEvent(SourceCategoryEvent.Picked(name)) },
+                    ),
+                control = { RadioButton(selected = name == state.active, onClick = null) },
+            )
         }
     }
 }
 
 @Composable
-private fun PickerDialog(
+private fun ManagerList(
     state: SourceCategoryState,
     onEvent: (SourceCategoryEvent) -> Unit,
 ) {
-    TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceCategoryEvent.Dismissed) },
-        title = { Text(text = stringResource(R.string.source_category_title)) },
-        text = {
-            LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
-                items(items = listOf("") + state.names) { name ->
-                    DialogRow(
-                        label = name.ifEmpty { stringResource(R.string.source_category_none) },
-                        modifier =
-                            Modifier.selectable(
-                                selected = name == state.active,
-                                role = Role.RadioButton,
-                                onClick = { onEvent(SourceCategoryEvent.Picked(name)) },
-                            ),
-                        control = { RadioButton(selected = name == state.active, onClick = null) },
-                    )
-                }
+    if (state.names.isEmpty()) {
+        Text(text = stringResource(R.string.source_categories_summary))
+    } else {
+        LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
+            items(items = state.names) { name ->
+                DialogRow(
+                    label = name,
+                    modifier = Modifier.clickable { onEvent(SourceCategoryEvent.EditClicked(name)) },
+                )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onEvent(SourceCategoryEvent.ManagerOpened) }) {
-                Text(text = stringResource(R.string.source_category_edit))
-            }
-        },
-        dismissButton = { CancelButton(onEvent = onEvent) },
-    )
+        }
+    }
 }
 
+@Suppress("UnnecessaryLaunchedEffect") // requestFocus needs the field in the tree, so it waits a frame.
 @Composable
-private fun ManagerDialog(
-    state: SourceCategoryState,
-    onEvent: (SourceCategoryEvent) -> Unit,
+private fun NameField(
+    name: String,
+    isTaken: Boolean,
+    onNameChange: (String) -> Unit,
 ) {
-    TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceCategoryEvent.Dismissed) },
-        title = { Text(text = stringResource(R.string.source_categories)) },
-        text = {
-            if (state.names.isEmpty()) {
-                Text(text = stringResource(R.string.source_categories_summary))
+    val focus = remember { FocusRequester() }
+
+    LaunchedEffect(focus) { focus.requestFocus() }
+
+    OutlinedTextField(
+        value = name,
+        onValueChange = onNameChange,
+        label = { Text(text = stringResource(R.string.source_save_name)) },
+        isError = isTaken,
+        supportingText =
+            if (isTaken) {
+                { Text(text = stringResource(R.string.source_category_taken)) }
             } else {
-                LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
-                    items(items = state.names) { name ->
-                        DialogRow(
-                            label = name,
-                            modifier = Modifier.clickable { onEvent(SourceCategoryEvent.EditClicked(name)) },
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onEvent(SourceCategoryEvent.NewClicked) }) {
-                Text(text = stringResource(R.string.source_category_new))
-            }
-        },
-        dismissButton = { CancelButton(onEvent = onEvent) },
+                null
+            },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(SOURCE_CATEGORY_NAME_TAG),
     )
 }
 
 @Composable
-private fun NameDialog(
-    state: SourceCategoryState,
-    onEvent: (SourceCategoryEvent) -> Unit,
-) {
-    var name by rememberSaveable { mutableStateOf("") }
-    val isTaken = name.trim() in state.names
-
-    TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceCategoryEvent.Dismissed) },
-        title = { Text(text = stringResource(R.string.source_category_new)) },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { text -> name = text },
-                label = { Text(text = stringResource(R.string.source_save_name)) },
-                isError = isTaken,
-                supportingText =
-                    if (isTaken) {
-                        { Text(text = stringResource(R.string.source_category_taken)) }
-                    } else {
-                        null
-                    },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag(SOURCE_CATEGORY_NAME_TAG),
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onEvent(SourceCategoryEvent.Named(name)) },
-                enabled = name.isNotBlank() && !isTaken,
-            ) {
-                Text(text = stringResource(R.string.source_category_next))
-            }
-        },
-        dismissButton = { CancelButton(onEvent = onEvent) },
-    )
-}
-
-@Composable
-private fun MembersDialog(
+private fun MemberList(
     page: SourceCategoryPage.Editing,
     state: SourceCategoryState,
     onEvent: (SourceCategoryEvent) -> Unit,
 ) {
-    TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceCategoryEvent.Dismissed) },
-        title = { Text(text = page.name) },
-        text = {
-            LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
-                items(items = state.sources, key = { source -> source.id }) { source ->
-                    val isMember = source.id in page.memberIds
+    LazyColumn(modifier = Modifier.heightIn(max = ListMaxHeight)) {
+        items(items = state.sources, key = { source -> source.id }) { source ->
+            val isMember = source.id in page.memberIds
 
-                    DialogRow(
-                        label = "${source.name} (${source.language.uppercase()})",
-                        modifier =
-                            Modifier.toggleable(
-                                value = isMember,
-                                role = Role.Checkbox,
-                                onValueChange = { onEvent(SourceCategoryEvent.MemberToggled(source.id)) },
-                            ),
-                        control = { Checkbox(checked = isMember, onCheckedChange = null) },
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onEvent(SourceCategoryEvent.Saved) }) {
-                Text(text = stringResource(R.string.source_save))
-            }
-        },
-        dismissButton = {
-            if (page.isNew) {
-                CancelButton(onEvent = onEvent)
-            } else {
-                TextButton(onClick = { onEvent(SourceCategoryEvent.DeleteClicked) }) {
-                    Text(text = stringResource(R.string.source_category_delete))
-                }
-            }
-        },
-    )
+            DialogRow(
+                label = "${source.name} (${source.language.uppercase()})",
+                modifier =
+                    Modifier.toggleable(
+                        value = isMember,
+                        role = Role.Checkbox,
+                        onValueChange = { onEvent(SourceCategoryEvent.MemberToggled(source.id)) },
+                    ),
+                control = { Checkbox(checked = isMember, onCheckedChange = null) },
+            )
+        }
+    }
 }
 
 @Composable
-private fun DeleteDialog(
+private fun ConfirmButton(
+    page: SourceCategoryPage,
     name: String,
+    isEnabled: Boolean,
     onEvent: (SourceCategoryEvent) -> Unit,
 ) {
-    TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceCategoryEvent.Dismissed) },
-        title = { Text(text = stringResource(R.string.source_category_delete_title)) },
-        text = { Text(text = name) },
-        confirmButton = {
-            TextButton(onClick = { onEvent(SourceCategoryEvent.DeleteConfirmed) }) {
-                Text(text = stringResource(R.string.source_category_delete))
-            }
-        },
-        dismissButton = { CancelButton(onEvent = onEvent) },
-    )
+    val (label, event) =
+        when (page) {
+            SourceCategoryPage.Picker -> R.string.source_category_edit to SourceCategoryEvent.ManagerOpened
+            SourceCategoryPage.Manager -> R.string.source_category_new to SourceCategoryEvent.NewClicked
+            SourceCategoryPage.Naming -> R.string.source_category_create to SourceCategoryEvent.Named(name)
+            is SourceCategoryPage.Editing -> R.string.source_save to SourceCategoryEvent.Saved
+            is SourceCategoryPage.Deleting -> R.string.source_category_delete to SourceCategoryEvent.DeleteConfirmed
+        }
+
+    TextButton(onClick = { onEvent(event) }, enabled = isEnabled) {
+        Text(text = stringResource(label))
+    }
+}
+
+// An existing category's members offer its removal in Cancel's place; back still goes back.
+@Composable
+private fun DismissButton(
+    page: SourceCategoryPage,
+    onEvent: (SourceCategoryEvent) -> Unit,
+) {
+    if (page is SourceCategoryPage.Editing && !page.isNew) {
+        TextButton(onClick = { onEvent(SourceCategoryEvent.DeleteClicked) }) {
+            Text(text = stringResource(R.string.source_category_delete))
+        }
+    } else {
+        CancelButton(onEvent = onEvent)
+    }
 }
 
 @Composable

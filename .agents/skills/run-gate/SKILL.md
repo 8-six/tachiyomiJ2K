@@ -4,15 +4,14 @@ description: >-
   Runs the Tachi verification gate the way CI does: docs contract, ktlint, detekt with types,
   Android Lint, Compose stability, JVM and screenshot tests, the debug, release and benchmark APKs
   and the 64 MiB release APK budget, per module or in full, and in parts on a machine with little
-  memory. Lists the known environment-only failures. Use before every commit, before a push, before
-  calling a block or plan step done, and when a CI job fails.
+  memory. Lists the known environment-only failures. Use when a CI job fails or a full local run is
+  wanted; a normal push needs only the short check in AGENTS.md.
 ---
 
 # Run the gate
 
-A change is done only when the gate is green, `check_docs.py` exits 0 and the active plan in
-`docs/exec-plans/active/` says what was verified. Never report a check as passed when it did not
-run: say what you skipped.
+Before a push the short check in `AGENTS.md` is enough; this is the full gate. Never report a check
+as passed when it did not run: say what you skipped.
 
 ## Setup
 
@@ -35,7 +34,7 @@ grep -l "<failure" */build/test-results/*/*.xml */*/build/test-results/*/*.xml *
 
 | Step | Command | CI job |
 | --- | --- | --- |
-| 1. Docs contract | `python3 .agents/skills/validate-docs/scripts/check_docs.py` and `python3 -B -m unittest discover -s .agents/skills/validate-docs/scripts` | Docs contract |
+| 1. Docs contract | `python3 .github/scripts/check_docs.py` and `python3 -B -m unittest discover -s .github/scripts/test` | Docs contract |
 | 2. Formatting | `./gradlew ktlintFormat` and `dprint fmt` locally; CI runs `./gradlew ktlintCheck` and `dprint check` | Format and secrets |
 | 3. Static checks | `./gradlew quality` (ktlint, detekt with type resolution, Android Lint on debug) | static |
 | 4. Compose stability | `./gradlew checkComposeStability -Ptachi.composeReports=true` | static |
@@ -76,8 +75,7 @@ the change:
 
 `:app:checkReleaseApkSize` fails when a release APK is larger than `tachi.apkSizeBudgetKiB` in
 `gradle.properties`: 65536 KiB (64 MiB), set by the owner on 2026-12-17. Do not raise or lower it
-without the owner's request; a change needs the reason and the new numbers in
-`docs/references/performance.md` and an ADR in `docs/adr/`. Read the sizes from
+without the owner's request. Read the sizes from
 `app/build/outputs/apk/release/` after the task runs.
 
 ## Low memory: run in parts
@@ -118,4 +116,4 @@ name; do not change the test or the code to make them pass locally.
 - Every command above that applies to the change exited 0, or the report names the one that did
   not run and why.
 - CI on the pull request is green before any task is marked verified.
-- The active plan in `docs/exec-plans/active/` and `CHANGELOG.md` describe the change.
+- `HANDOFF.md` describes the change, and `CHANGELOG.md` too when a user would notice it.

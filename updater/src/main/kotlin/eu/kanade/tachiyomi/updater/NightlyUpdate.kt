@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Nightly builds all live in one rolling GitHub release called [TAG] that is replaced by every build.
- * J2K's is called `nightly` and lives in the same repository, so Tachi's has its own tag (ADR 0015). Its files are
+ * J2K's is called `nightly` and lives in the same repository, so Tachi's has its own tag. Its files are
  * named `tachi-nightly-<yyyymmdd>-<commit>-<abi>.apk` (J2K: `tachiyomij2k-<abi>-nightly-<yyyymmdd>-<commit>.apk`),
  * so the commit a nightly was built from is in the name.
  */

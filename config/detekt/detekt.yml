@@ -3,7 +3,7 @@ config:
   warningsAsErrors: true
 
 comments:
-  # Comments explain why, not what. See docs/rules/anti-slop.md.
+  # Comments explain why, not what. See AGENTS.md.
   UndocumentedPublicClass:
     active: false
   UndocumentedPublicFunction:

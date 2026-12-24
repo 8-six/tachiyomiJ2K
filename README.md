@@ -3,8 +3,8 @@
 Tachi is a free and open source manga reader for Android 10 and later. It is a new build of the
 Tachiyomi app with Jetpack Compose, Material 3 and a modular codebase.
 
-This branch (`next`) is an early bootstrap. It has a start screen and the build, test and release
-tooling. Features arrive module by module.
+The `next` branch holds the app; every push to it publishes the `tachi-nightly` prerelease. `master`
+holds TachiyomiJ2K, the app it follows.
 
 ## Build
 
@@ -15,8 +15,8 @@ Requirements: JDK 21 and the Android SDK with platform 37.1.
 ./gradlew quality unitTest       # static checks and JVM tests
 ```
 
-Read [AGENTS.md](AGENTS.md) before you contribute. It has the gate commands, the module map and the
-invariants, and points to the rules, specs and plans in [docs/](docs/README.md).
+Read [AGENTS.md](AGENTS.md) before you contribute. It has the checks, the modules, the rules and the
+decisions. [HANDOFF.md](HANDOFF.md) says what is left to do.
 
 ## License
 

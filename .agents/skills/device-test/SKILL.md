@@ -10,9 +10,7 @@ description: >-
 
 # Test on a device
 
-The full procedure, the device list and where results go are in `docs/runbooks/device-testing.md`.
-This skill is the short form. Open findings wait in the device-testing queue of
-`docs/exec-plans/tech-debt.md`.
+Open findings and what still needs a phone are listed in `HANDOFF.md`.
 
 ## Rules
 
@@ -111,11 +109,11 @@ confirm.
    `<screen>-<variant>-j2k.png`.
 3. Compare layout, order of actions and menu items, labels, defaults, empty and error states, and
    motion (open, close, Back, rotation).
-4. Every difference is a bug to fix or a divergence to record: load the `j2k-parity` skill.
+4. Every difference is a bug to fix or a choice of the owner.
 
 ## Report
 
 For each screen: device, Android version, build package and commit, the variants run, the result,
 the screenshot names, and each finding with steps to reproduce. Findings that are not fixed at once
-go to the device-testing queue in `docs/exec-plans/tech-debt.md`. Say which variants or screens you
+go to "Pendências" in `HANDOFF.md`. Say which variants or screens you
 did not run.

@@ -29,7 +29,7 @@ Sources: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventi
 - Authors MUST NOT add a rule to `config/detekt/detekt.yml` to silence one finding. Fix the code, or
   suppress at the declaration.
 - The ruleset `tachi` (`tools/ktlint-rules`) enforces the blank-line rules of
-  `docs/rules/kotlin-style.md`. `ktlintFormat` fixes them. It also reports class members out of order and overloads
+  the `tachi` ktlint rules. `ktlintFormat` fixes them. It also reports class members out of order and overloads
   that are not next to each other. Fix those by hand: moving members can change behavior.
 
 ## Files and declarations
@@ -130,7 +130,7 @@ Rules for preconditions and exceptions:
 
 ## Comments and KDoc
 
-- Comments MUST follow the anti-slop rules in `docs/rules/`: explain why, never what.
+- Comments MUST follow `AGENTS.md`: explain why, never what.
 - KDoc MUST reference parameters inline as `[name]`. It MUST NOT use `@param` or `@return` to repeat
   the signature.
 
@@ -143,4 +143,4 @@ Rules for preconditions and exceptions:
 - [ ] Preconditions carry the bad value in their message.
 - [ ] Specific exception types only; causes kept; no custom `CancellationException`.
 - [ ] No `Utils`, `Helper` or `Manager` names.
-- [ ] Blank lines follow `docs/rules/kotlin-style.md`.
+- [ ] Blank lines follow `ktlintFormat`.

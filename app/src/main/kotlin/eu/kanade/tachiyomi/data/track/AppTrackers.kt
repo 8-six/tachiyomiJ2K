@@ -25,7 +25,7 @@ import okhttp3.OkHttpClient
  * The app's trackers in J2K's settings order, the enhanced ones last. The OAuth client secrets come from the build's
  * environment and are empty in a build without them, where those trackers say they can't log in.
  *
- * [localClient] reaches self-hosted servers on the local network, so it skips DNS over HTTPS (D-154).
+ * [localClient] reaches self-hosted servers on the local network, so it skips DNS over HTTPS.
  */
 internal object AppTrackers {
     /** What the user chose about the details trackers provide, read each time a tracker builds them. */

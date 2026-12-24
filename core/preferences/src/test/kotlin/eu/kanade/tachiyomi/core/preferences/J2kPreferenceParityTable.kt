@@ -329,7 +329,7 @@ fun j2kParityEntries(expectedThemeDefault: String): List<ParityEntry> =
         ParityEntry("last_ext_check", ParityType.LONG, 0L) { it.lastExtCheck() },
         ParityEntry("last_app_check", ParityType.LONG, 0L) { it.lastAppCheck() },
         ParityEntry("check_for_nightly", ParityType.BOOLEAN, true) { it.checkForNightly() },
-        // J2K sets BuildConfig.BETA only in its beta build type; Tachi has no beta build type (D-71).
+        // J2K sets BuildConfig.BETA only in its beta build type; Tachi has no beta build type.
         ParityEntry("check_for_betas", ParityType.BOOLEAN, false) { it.checkForBetas() },
         ParityEntry("unread_badge_type", ParityType.INT, 2) { it.unreadBadgeType() },
         ParityEntry("display_number_of_items", ParityType.BOOLEAN, false) { it.categoryNumberOfItems() },

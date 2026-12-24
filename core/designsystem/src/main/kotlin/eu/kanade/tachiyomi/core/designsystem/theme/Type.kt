@@ -34,8 +34,7 @@ val NunitoFontFamily by lazy {
 }
 
 // J2K draws with Material 3's own type scale: its TextAppearance.Material3 styles, size, weight, line height and letter
-// spacing per role. Where one of its widgets uses another size, the component sets it: see the table in
-// docs/references/j2k-typography.md.
+// spacing per role. Where one of its widgets uses another size, the component sets it.
 internal val TachiTypography = Typography()
 
 internal fun tachiTypography(font: ThemeFont): Typography =

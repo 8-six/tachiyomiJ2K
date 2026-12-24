@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The search fields in the library, source and global search bars are one component.
 - Chips are the app's own.
 - Dividers, cards, tabs, the date picker and tooltips are the app's own.
 - Page frames and snackbars are the app's own.

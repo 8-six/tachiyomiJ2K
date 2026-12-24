@@ -14,14 +14,17 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FAVORITE_BUTTON_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_TRACKING_BUTTON_TAG
 import eu.kanade.tachiyomi.feature.manga.components.entryGenreTag
 import eu.kanade.tachiyomi.feature.manga.overlays.ENTRY_COVER_VIEWER_TAG
+import eu.kanade.tachiyomi.feature.manga.state.DescriptionParser
 import eu.kanade.tachiyomi.feature.manga.state.EntryCover
 import eu.kanade.tachiyomi.feature.manga.state.EntryDescription
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
@@ -84,6 +87,28 @@ class EntryHeaderTest {
         composeRule.onNodeWithText("Remove from library").performClick()
 
         assertEquals(listOf(EntryWorkEvent.CategoriesEditOpened, EntryWorkEvent.FavoriteToggled), events)
+    }
+
+    @Test
+    fun `a folded description keeps its line breaks and styles`() {
+        val description = DescriptionParser.parse(raw = "**One**\n\nTwo", withImages = false)
+
+        show(headerState(header = sampleHeader().copy(description = description)))
+
+        val shown =
+            composeRule
+                .onNodeWithTag(ENTRY_DESCRIPTION_TAG)
+                .fetchSemanticsNode()
+                .config[SemanticsProperties.Text]
+                .single()
+
+        assertEquals("One\n\nTwo", shown.text)
+        assertEquals(
+            FontWeight.Bold,
+            shown.spanStyles
+                .single()
+                .item.fontWeight,
+        )
     }
 
     @Test

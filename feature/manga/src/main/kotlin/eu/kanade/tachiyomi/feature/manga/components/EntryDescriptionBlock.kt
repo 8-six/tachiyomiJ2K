@@ -39,15 +39,19 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.DescriptionMark
 import eu.kanade.tachiyomi.feature.manga.state.EntryDescription
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
@@ -71,6 +75,16 @@ private val FoldedSpace = 20.dp
 private val ChevronDrop = 12.dp
 private val PlaceholderWidths = listOf(1f, 1f, 0.6f)
 private const val PLACEHOLDER_GAP_SHARE = 5
+
+private val HeadingSize = 1.15.em
+private val markStyles =
+    mapOf(
+        DescriptionMark.BOLD to SpanStyle(fontWeight = FontWeight.Bold),
+        DescriptionMark.ITALIC to SpanStyle(fontStyle = FontStyle.Italic),
+        DescriptionMark.STRIKE to SpanStyle(textDecoration = TextDecoration.LineThrough),
+        DescriptionMark.CODE to SpanStyle(fontFamily = FontFamily.Monospace),
+        DescriptionMark.HEADING to SpanStyle(fontWeight = FontWeight.Bold, fontSize = HeadingSize),
+    )
 
 /**
  * J2K's description: three folded lines over one scrolling row of genres; unfolded, the whole text with its links and
@@ -207,7 +221,13 @@ private fun DescriptionText(
         )
     } else {
         // The folded view needs a few lines only; laying out the whole text for them costs ~2 ms a pass.
-        val folded = remember(description) { AnnotatedString(description.collapsed.take(COLLAPSED_CHARS)) }
+        // Its line breaks and styles are the unfolded ones, so unfolding only adds lines.
+        val folded =
+            remember(description) {
+                styled(description).let { text ->
+                    text.subSequence(startIndex = 0, endIndex = text.length.coerceAtMost(COLLAPSED_CHARS))
+                }
+            }
 
         // As in J2K, the expanded description can be selected and copied with a long press.
         val text: @Composable (Modifier) -> Unit = { textModifier ->
@@ -239,13 +259,21 @@ private fun linked(description: EntryDescription): AnnotatedString {
 
     return remember(description, linkStyle) {
         buildAnnotatedString {
-            append(description.text)
+            append(styled(description))
             description.links.forEach { link ->
                 addLink(LinkAnnotation.Url(url = link.url, styles = linkStyle), start = link.start, end = link.end)
             }
         }
     }
 }
+
+private fun styled(description: EntryDescription): AnnotatedString =
+    buildAnnotatedString {
+        append(description.text)
+        description.styles.forEach { style ->
+            addStyle(style = markStyles.getValue(style.mark), start = style.start, end = style.end)
+        }
+    }
 
 @Composable
 private fun DescriptionPicture(url: String) {

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.core.ui.components.rememberFold
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
@@ -88,7 +88,7 @@ internal fun EntryPanes(
                 header = header,
             )
             fold.sides?.let { Spacer(modifier = Modifier.width(it.gap)) }
-            VerticalDivider()
+            TachiVerticalDivider()
             ChapterList(
                 state = state,
                 actions = actions,

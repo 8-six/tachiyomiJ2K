@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
@@ -150,7 +150,7 @@ private fun ReadingDateDialog(
     val pickerState =
         rememberDatePickerState(initialSelectedDateMillis = ReadingDates.toPicker(initial, ZoneId.systemDefault()))
 
-    DatePickerDialog(
+    TachiDatePickerDialog(
         onDismissRequest = { onEvent(TrackingSheetEvent.DialogDismissed) },
         confirmButton = {
             TachiTextButton(

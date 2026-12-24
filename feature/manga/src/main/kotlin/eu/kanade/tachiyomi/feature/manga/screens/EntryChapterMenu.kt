@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -125,7 +125,7 @@ internal fun ChapterMenu(
                     onClick = { send(EntryChapterEvent.HiddenToggled(path)) },
                 )
 
-                HorizontalDivider()
+                TachiDivider()
                 TachiMenuItem(
                     text = { Text(stringResource(R.string.entry_share)) },
                     leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
@@ -179,7 +179,7 @@ private fun ChapterMenuHeader(
             }
         }
 
-        HorizontalDivider()
+        TachiDivider()
     }
 }
 

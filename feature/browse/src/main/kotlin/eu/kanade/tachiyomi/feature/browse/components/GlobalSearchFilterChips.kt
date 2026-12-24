@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
@@ -91,7 +91,7 @@ internal fun GlobalSearchFilterChips(
         }
 
         if (state.isShowingContentTypeFilter) {
-            VerticalDivider(modifier = Modifier.height(DividerHeight).padding(horizontal = 4.dp))
+            TachiVerticalDivider(modifier = Modifier.height(DividerHeight).padding(horizontal = 4.dp))
 
             SourceContentType.entries.forEach { type ->
                 TachiFilterChip(

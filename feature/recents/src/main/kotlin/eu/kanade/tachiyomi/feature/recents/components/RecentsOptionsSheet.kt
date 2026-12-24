@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -22,6 +20,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiTab
+import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptions
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsEvent
@@ -64,9 +64,9 @@ internal fun RecentsOptionsContent(
     val scope = rememberCoroutineScope()
 
     Column(modifier = modifier.fillMaxWidth().padding(bottom = SheetBottom).testTag(RECENTS_OPTIONS_SHEET_TAG)) {
-        PrimaryTabRow(selectedTabIndex = pagerState.currentPage, containerColor = Color.Transparent) {
+        TachiTabRow(selectedTabIndex = pagerState.currentPage, containerColor = Color.Transparent) {
             TabTitles.forEachIndexed { index, title ->
-                Tab(
+                TachiTab(
                     selected = pagerState.currentPage == index,
                     onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
                     text = { Text(stringResource(title)) },

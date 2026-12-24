@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
@@ -13,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.library.LibrarySearchComparator
 import eu.kanade.tachiyomi.feature.library.R
@@ -96,7 +96,7 @@ private fun SearchPickerDialog(
     onDismiss: () -> Unit,
     picker: @Composable (Modifier) -> Unit,
 ) {
-    DatePickerDialog(
+    TachiDatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TachiTextButton(onClick = { onApply?.invoke() }, enabled = onApply != null) {

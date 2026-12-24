@@ -2,11 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TooltipState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -15,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiTip
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -59,17 +55,12 @@ internal fun LibraryEditCategoryTip(
     if (tip == null) {
         Box(modifier = modifier) { title() }
     } else {
-        // TooltipBox does not hand its modifier to the outer layout, so the box takes the row's weight.
-        Box(modifier = modifier) {
-            TooltipBox(
-                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                tooltip = { PlainTooltip { Text(stringResource(R.string.library_long_press_category_tip)) } },
-                state = tip.tooltip,
-                focusable = false,
-                enableUserInput = false,
-                content = title,
-            )
-        }
+        TachiTip(
+            label = stringResource(R.string.library_long_press_category_tip),
+            state = tip.tooltip,
+            modifier = modifier,
+            content = title,
+        )
     }
 }
 

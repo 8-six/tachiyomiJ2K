@@ -1,18 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,14 +14,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
@@ -173,29 +168,21 @@ private fun OptionRow(
     role: Role,
     onClick: () -> Unit,
 ) {
-    val selection =
-        if (role == Role.RadioButton) {
-            Modifier.selectable(selected = isSelected, role = role, onClick = onClick)
-        } else {
-            Modifier.toggleable(value = isSelected, role = role) { onClick() }
-        }
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .then(selection)
-                .testTag(sourceSettingOptionTag(option.value)),
-        horizontalArrangement = Arrangement.spacedBy(OptionSpacing),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (role == Role.RadioButton) {
-            RadioButton(selected = isSelected, onClick = null)
-        } else {
-            Checkbox(checked = isSelected, onCheckedChange = null)
-        }
-
+    val tagged = Modifier.testTag(sourceSettingOptionTag(option.value))
+    val style = TachiRowStyle(gap = OptionSpacing)
+    val label: @Composable RowScope.() -> Unit = {
         Text(text = option.label, style = MaterialTheme.typography.bodyLarge)
+    }
+
+    if (role == Role.RadioButton) {
+        TachiRadioRow(isSelected = isSelected, onClick = onClick, modifier = tagged, style = style, content = label)
+    } else {
+        TachiCheckRow(
+            isChecked = isSelected,
+            onCheckedChange = { onClick() },
+            modifier = tagged,
+            style = style,
+            content = label,
+        )
     }
 }

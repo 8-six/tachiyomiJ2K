@@ -9,14 +9,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
@@ -190,20 +189,7 @@ private fun ChoiceOption(
 ) {
     val spacing = LocalTachiSpacing.current
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .selectable(
-                    selected = selected,
-                    role = Role.RadioButton,
-                    onClick = onSelect,
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(modifier = Modifier.width(spacing.small))
+    TachiRadioRow(isSelected = selected, onClick = onSelect, style = TachiRowStyle(gap = spacing.small)) {
         Text(
             text = option,
             style = MaterialTheme.typography.bodyLarge,

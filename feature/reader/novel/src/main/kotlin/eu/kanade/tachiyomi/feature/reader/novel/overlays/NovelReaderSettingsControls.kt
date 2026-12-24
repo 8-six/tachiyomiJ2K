@@ -4,12 +4,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -22,12 +20,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import kotlin.math.roundToInt
 
 @Composable
@@ -78,17 +77,12 @@ internal fun SwitchRow(
 ) {
     val spacing = LocalTachiSpacing.current
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .sizeIn(minHeight = TachiTokens.TouchTarget)
-                .toggleable(value = isChecked, onValueChange = onCheckedChange, role = Role.Switch)
-                .padding(horizontal = spacing.large),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiSwitchRow(
+        isChecked = isChecked,
+        onCheckedChange = onCheckedChange,
+        style = TachiRowStyle(edge = spacing.large, gap = 0.dp),
     ) {
         Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        TachiSwitch(checked = isChecked)
     }
 }
 

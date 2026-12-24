@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Every checkbox, radio and switch row is the same component.
 - Updates installed from the app are compiled as they install (Android 12 and newer), so the first
   screens after an update no longer stutter. The build that installs the update must have this too.
 - One loading spinner across the app, and shared progress bars and rings.

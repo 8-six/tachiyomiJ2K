@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -28,7 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseEvent
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSort
@@ -122,25 +122,15 @@ internal fun ClearDatabaseConfirmDialog(
         text = {
             Column {
                 Text(text = stringResource(R.string.clear_database_confirmation))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier =
-                        Modifier
-                            .testTag(CLEAR_DATABASE_KEEP_READ_TAG)
-                            .padding(top = 12.dp)
-                            .fillMaxWidth()
-                            .heightIn(min = TachiTokens.TouchTarget)
-                            .toggleable(
-                                value = isKeepingRead,
-                                role = Role.Checkbox,
-                                onValueChange = { isChecked -> onEvent(ClearDatabaseEvent.KeepReadChanged(isChecked)) },
-                            ),
+                TachiCheckRow(
+                    isChecked = isKeepingRead,
+                    onCheckedChange = { isChecked -> onEvent(ClearDatabaseEvent.KeepReadChanged(isChecked)) },
+                    modifier = Modifier.testTag(CLEAR_DATABASE_KEEP_READ_TAG).padding(top = 12.dp),
+                    style = TachiRowStyle(gap = 12.dp),
                 ) {
-                    Checkbox(checked = isKeepingRead, onCheckedChange = null)
                     Text(
                         text = stringResource(R.string.clear_db_exclude_read),
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(start = 12.dp),
                     )
                 }
             }

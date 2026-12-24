@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,9 +37,11 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
-import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
@@ -256,21 +256,12 @@ private fun CheckRow(
     isChecked: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                .toggleable(value = isChecked, onValueChange = onChange, role = Role.Checkbox)
-                .padding(horizontal = SheetEdge),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiCheckRow(
+        isChecked = isChecked,
+        onCheckedChange = onChange,
+        style = TachiRowStyle(edge = SheetEdge, gap = SheetEdge, minHeight = LocalTachiSpacing.current.rowHeight),
     ) {
-        Checkbox(checked = isChecked, onCheckedChange = null)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = SheetEdge),
-        )
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -280,22 +271,13 @@ private fun SwitchRow(
     isChecked: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                .toggleable(value = isChecked, onValueChange = onChange, role = Role.Switch)
-                .padding(horizontal = SheetEdge)
-                .testTag(ENTRY_SUGGESTIONS_SWITCH_TAG),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiSwitchRow(
+        isChecked = isChecked,
+        onCheckedChange = onChange,
+        modifier = Modifier.testTag(ENTRY_SUGGESTIONS_SWITCH_TAG),
+        style = TachiRowStyle(edge = SheetEdge, gap = SheetEdge, minHeight = LocalTachiSpacing.current.rowHeight),
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f).padding(end = SheetEdge),
-        )
-        TachiSwitch(checked = isChecked)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
 

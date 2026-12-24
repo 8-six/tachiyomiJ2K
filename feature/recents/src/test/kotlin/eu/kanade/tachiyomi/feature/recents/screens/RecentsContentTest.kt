@@ -227,7 +227,7 @@ class RecentsContentTest {
 
         show(
             state = grouped,
-            onWorkClick = { key -> opened += "work ${key.path}" },
+            onWorkClick = { work -> opened += "work ${work.key.path}" },
             onChapterClick = { work, path -> opened += "chapter ${work.key.path} $path" },
         )
 
@@ -340,7 +340,7 @@ class RecentsContentTest {
         state: RecentsUiState,
         darkTheme: Boolean = false,
         onEvent: (RecentsEvent) -> Unit = {},
-        onWorkClick: (WorkKey) -> Unit = {},
+        onWorkClick: (RecentsWork) -> Unit = {},
         onChapterClick: (RecentsWork, String) -> Unit = { _, _ -> },
         onViewAll: (RecentsGroup) -> Unit = {},
         isInTransition: Boolean = false,

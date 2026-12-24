@@ -82,7 +82,7 @@ internal fun SwipeableUpdatesRow(
             onAction = { action ->
                 when (action) {
                     UpdatesRowAction.OpenWork -> {
-                        actions.onWorkClick(item.work.key)
+                        actions.onWorkClick(item.work)
                     }
 
                     is UpdatesRowAction.OpenChapter -> {

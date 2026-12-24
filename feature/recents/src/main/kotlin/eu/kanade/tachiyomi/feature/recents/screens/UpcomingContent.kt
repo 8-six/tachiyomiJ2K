@@ -23,8 +23,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
@@ -49,7 +49,7 @@ private val CalendarPaneWidth = 344.dp
 internal fun UpcomingContent(
     state: UpcomingUiState,
     onEvent: (UpcomingEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (state.hasError) {
@@ -93,7 +93,7 @@ private fun UpcomingList(
     state: UpcomingUiState,
     isCalendarShown: Boolean,
     onEvent: (UpcomingEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isReduced = LocalReduceMotion.current
@@ -122,7 +122,7 @@ private fun LazyListScope.upcomingDays(
     state: UpcomingUiState,
     isReduced: Boolean,
     onEvent: (UpcomingEvent) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
 ) {
     val onShowMonth = { onEvent(UpcomingEvent.WholeMonthClicked) }.takeIf { state.selectedDay != null }
 
@@ -140,7 +140,7 @@ private fun LazyListScope.upcomingDays(
             UpcomingRow(
                 release = release,
                 isCoverOutlined = state.isOutlineOnCovers,
-                onClick = { onWorkClick(release.work.key) },
+                onClick = { onWorkClick(release.work) },
                 modifier = Modifier.moving(scope = this, isReduced = isReduced),
             )
         }

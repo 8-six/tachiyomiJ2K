@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
@@ -53,7 +52,7 @@ fun RecentsScreen(
     graph: RecentsGraph,
     tab: RecentsViewTab,
     onTabSelect: (RecentsViewTab) -> Unit,
-    onWorkClick: (WorkKey) -> Unit,
+    onWorkClick: (RecentsWork) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,

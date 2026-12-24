@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,9 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import coil3.Image
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import coil3.compose.asPainter
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
@@ -50,7 +51,9 @@ internal fun EntryCoverArt(
     val report by rememberUpdatedState(onAccent)
     val isReadingAccent = onAccent != null
     // Coil does not load again when only the bitmap's kind changes, so the picture is kept and read when asked.
-    var picture by remember(model) { mutableStateOf<Image?>(null) }
+    var picture by remember(model) { mutableStateOf<coil3.Image?>(null) }
+    // Outlives a change of model: a picture on screen is never traded for the placeholder.
+    var lastShown by remember { mutableStateOf<coil3.Image?>(null) }
     val request =
         remember(context, model, isAccentSource, isBackdrop) {
             ImageRequest
@@ -79,13 +82,28 @@ internal fun EntryCoverArt(
             modifier = Modifier.align(Alignment.Center).size(TachiTokens.Icon),
         )
 
+        // Under the next picture until that one draws, and for good when it fails or the work loses its cover.
+        val kept = lastShown
+
+        if (kept != null && picture == null) {
+            Image(
+                painter = remember(key1 = kept, key2 = context) { kept.asPainter(context) },
+                contentDescription = null,
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         if (model != null) {
             AsyncImage(
                 model = request,
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = Modifier.fillMaxSize(),
-                onSuccess = { success -> picture = success.result.image },
+                onSuccess = { success ->
+                    picture = success.result.image
+                    lastShown = success.result.image
+                },
             )
         }
     }

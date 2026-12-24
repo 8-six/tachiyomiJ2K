@@ -18,6 +18,8 @@ fun rememberCoverRequest(model: Any): ImageRequest {
             .Builder(context)
             .data(model)
             .memoryCacheKey(coverCacheKey(model))
+            // Drawn in the first frame: a cover that flies back is its tile's, and must not be blank on the way.
+            .placeholderMemoryCacheKey(coverCacheKey(model))
             .build()
     }
 }

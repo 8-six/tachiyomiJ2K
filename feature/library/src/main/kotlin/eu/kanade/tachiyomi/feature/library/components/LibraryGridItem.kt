@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -16,15 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
@@ -36,17 +34,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
-import eu.kanade.tachiyomi.core.ui.cover.rememberCoverRequest
+import eu.kanade.tachiyomi.core.ui.cover.TileCoverFlight
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -59,11 +55,9 @@ internal const val UNIFORM_COVER_ASPECT = 15f / 22f
 
 private const val MIN_COVER_ASPECT = 0.3f
 private const val MAX_COVER_ASPECT = 1.5f
-private const val BEHIND_TITLE_LINES = 3
 private const val COMFORTABLE_TITLE_LINES = 2
 
 private val ItemPadding = 4.dp
-private val OverlayPadding = 4.dp
 private val OutlineWidth = 1.dp
 private val BadgeInsetStart = 3.dp
 private val BadgeInsetTop = 3.dp
@@ -138,8 +132,9 @@ internal fun LibraryGridItem(
                     .aspectRatio(
                         coverAspectRatio.coerceIn(minimumValue = MIN_COVER_ASPECT, maximumValue = MAX_COVER_ASPECT),
                     ),
-        ) {
+        ) { flight ->
             GridCoverOverlay(
+                flight = flight,
                 entry = entry,
                 layout = layout,
                 author = author.takeIf { isAuthorShown },
@@ -165,13 +160,14 @@ private fun BoxScope.GridCoverOverlay(
     isSelected: Boolean,
     isPlayShown: Boolean,
     onStartReading: () -> Unit,
+    flight: TileCoverFlight,
 ) {
     if (layout == LibraryLayout.COMPACT_GRID) {
         CompactTitle(
             title = entry.title,
             author = author,
             endClearance = if (isPlayShown) StartReadingClearance else 0.dp,
-            modifier = Modifier.align(Alignment.BottomStart),
+            modifier = Modifier.align(Alignment.BottomStart).then(flight.overCover),
         )
     }
 
@@ -190,7 +186,7 @@ private fun BoxScope.GridCoverOverlay(
         }
     }
 
-    StartReadingButton(isVisible = isPlayShown, onClick = onStartReading)
+    StartReadingButton(isVisible = isPlayShown, onClick = onStartReading, modifier = flight.over)
 }
 
 @Composable
@@ -251,10 +247,12 @@ internal fun LibraryCover(
     isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
     coverOrigin: String? = null,
-    overlay: @Composable BoxScope.() -> Unit = {},
+    overlay: @Composable BoxScope.(flight: TileCoverFlight) -> Unit = {},
 ) {
+    val ground = MaterialTheme.colorScheme.surfaceContainerHigh
+    val flight = libraryCoverFlight(key = entry.key, origin = coverOrigin, shape = shape)
     val outline =
-        if (isOutlined) {
+        if (isOutlined && !flight.isMoving) {
             val color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
 
             Modifier.border(OutlineWidth, color, shape)
@@ -268,63 +266,48 @@ internal fun LibraryCover(
                 Modifier
                     .matchParentSize()
                     .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .background(if (flight.isMoving) Color.Transparent else ground)
                     .then(outline),
         ) {
-            if (isBehindTitleShown) {
-                Text(
-                    text = entry.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = BEHIND_TITLE_LINES,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.Center).padding(OverlayPadding),
-                )
-            }
+            LibraryCoverPicture(
+                entry = entry,
+                shape = shape,
+                isBehindTitleShown = isBehindTitleShown && !flight.isMoving,
+                coverOrigin = coverOrigin,
+            )
 
-            val cover = coverModel(entry)
-
-            if (cover != null) {
-                // Coil takes the size to decode from the first layout, so a resized grid asks again.
-                key(LocalCoverSizeKey.current) {
-                    AsyncImage(
-                        model = rememberCoverRequest(cover),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier
-                                .movingLibraryCover(key = entry.key, origin = coverOrigin, shape = shape)
-                                .fillMaxSize(),
-                    )
-                }
-            }
-
-            overlay()
+            overlay(flight)
         }
 
         // As in J2K, the badge sits on the cover's corner and reaches a little past it.
         if (isBadgeShown) {
             LibraryCoverBadge(
                 badge = entry.badge,
-                modifier = Modifier.align(Alignment.TopStart).offset(x = -BadgeInsetStart, y = -BadgeInsetTop),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = -BadgeInsetStart, y = -BadgeInsetTop)
+                        .then(flight.over),
             )
         }
 
         if (isSourceBadgeShown) {
-            CoverSourceBadge(sourceName = entry.sourceName)
+            CoverSourceBadge(sourceName = entry.sourceName, modifier = flight.over)
         }
     }
 }
 
 @Composable
-private fun BoxScope.CoverSourceBadge(sourceName: String) {
+private fun BoxScope.CoverSourceBadge(
+    sourceName: String,
+    modifier: Modifier = Modifier,
+) {
     val name = sourceName.trim()
 
     if (name.isNotEmpty()) {
         LibrarySourceBadge(
             sourceName = name,
-            modifier = Modifier.align(Alignment.TopEnd).padding(SourceBadgeInset),
+            modifier = modifier.align(Alignment.TopEnd).padding(SourceBadgeInset),
         )
     }
 }

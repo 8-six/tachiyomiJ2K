@@ -1064,6 +1064,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A tile's badge and title fade with the page as its cover flies, its place stays empty until the
+  cover is back, and the returning cover is never blank.
 - Opening details from Recents draws the header at once, so the cover flies there too.
 - The details' cover no longer turns into the placeholder when its picture is being replaced.
 - A long press now names the library's filter and search buttons and a source's Latest and Filter,

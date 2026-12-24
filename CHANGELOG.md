@@ -1080,6 +1080,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A cover's placeholder title no longer shows through as a page fades, and a returning search cover
+  comes back as dim as it was, with no pale slot under it.
 - An installed extension that fails to load says why and can be updated or removed, instead of
   showing Install again.
 - Lists with swipe actions do less work for each row as they scroll.

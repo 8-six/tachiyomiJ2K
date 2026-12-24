@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -59,6 +60,7 @@ class TileCoverFlightTest {
     private val work = WorkKey(sourceId = 1L, path = "/a")
     private var isOpen by mutableStateOf(false)
     private val selection = SharedCoverSelection()
+    private val returning = mutableListOf<Boolean>()
 
     @Test
     fun `the badge leaves with its page and the tile's place stays empty on the way back`() {
@@ -76,10 +78,16 @@ class TileCoverFlightTest {
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
 
+        assertEquals(listOf(false), returning.distinct())
+        returning.clear()
+
         // Half way back the cover has not arrived, and nothing stands in for it.
         frames(open = false, count = BACK_FRAMES) { frame ->
             if (frame >= EARLY_FRAMES) assertEquals("frame $frame", Color.White, pixel(EMPTY_AT, EMPTY_AT))
         }
+
+        // What dims a cover must know the way back from the way there.
+        assertTrue("$returning", true in returning)
     }
 
     private fun frames(
@@ -149,6 +157,8 @@ class TileCoverFlightTest {
     @Composable
     private fun Tile() {
         val flight = tileCoverFlight(work = work, origin = TILE, shape = RectangleShape)
+
+        SideEffect { if (flight.isMoving) returning += flight.isReturning }
         val ground = if (flight.isMoving) Color.Transparent else Color.Gray
 
         Box(modifier = Modifier.fillMaxSize()) {

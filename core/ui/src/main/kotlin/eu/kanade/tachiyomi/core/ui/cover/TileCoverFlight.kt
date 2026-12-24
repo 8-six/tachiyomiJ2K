@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +28,8 @@ data class TileCoverFlight(
     val over: Modifier = Modifier,
     /** [over] for what fills the cover, such as a title's scrim, which keeps the cover's shape up there. */
     val overCover: Modifier = Modifier,
+    /** True on the way back, while the tile's own cover is the one that flies. */
+    val isReturning: Boolean = false,
 )
 
 private val Still = TileCoverFlight()
@@ -56,5 +59,10 @@ fun tileCoverFlight(
     // The page's own state turns first, in the frame the page starts to come or go.
     val isMoving = page.transition.currentState != page.transition.targetState || transition.isTransitionActive
 
-    return TileCoverFlight(isMoving = isMoving, over = over, overCover = over.clip(shape))
+    return TileCoverFlight(
+        isMoving = isMoving,
+        over = over,
+        overCover = over.clip(shape),
+        isReturning = isMoving && page.transition.targetState == EnterExitState.Visible,
+    )
 }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -459,7 +460,18 @@ class MainContentTest {
 
         assertFalse(hasStrip())
 
-        state = state.copy(isBottomNavVisible = false)
+        // It would cut the bar in two colors while that slides out.
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread {
+            state = state.copy(isBottomNavVisible = false)
+            Snapshot.sendApplyNotifications()
+        }
+
+        repeat(3) { composeRule.mainClock.advanceTimeByFrame() }
+        assertFalse(hasStrip())
+
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
         assertTrue(hasStrip())
 
         state = MainUiState(theme = MainThemeState(isFloatingNavBar = true))

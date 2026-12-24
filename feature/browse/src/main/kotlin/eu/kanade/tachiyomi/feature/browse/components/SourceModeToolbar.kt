@@ -96,11 +96,11 @@ private fun ModeButton(
             checked = isChecked,
             onCheckedChange = { onClick() },
             modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
-            // As round as the toolbar around it, chosen or not.
+            // As round as the toolbar around it, chosen, held or not.
             shapes =
                 ToggleButtonShapes(
                     shape = ToggleButtonDefaults.shape,
-                    pressedShape = ToggleButtonDefaults.pressedShape,
+                    pressedShape = ToggleButtonDefaults.shape,
                     checkedShape = ToggleButtonDefaults.shape,
                 ),
             colors =

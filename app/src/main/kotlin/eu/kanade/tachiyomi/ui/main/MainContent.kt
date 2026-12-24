@@ -185,8 +185,6 @@ private fun MainBottomScaffold(
     val isReduced = LocalReduceMotion.current
     val isBarShown = bottomBarDestination != null && state.isBottomNavVisible
 
-    NavigationBarStripEffect(isCovered = isBarShown && !state.theme.isFloatingNavBar)
-
     // The bar's height, kept while it is hidden or gone, and across a restore for a page composed before the bar.
     var barHeight by rememberSaveable { mutableFloatStateOf(0f) }
 
@@ -201,6 +199,8 @@ private fun MainBottomScaffold(
                 enter = tachiBottomBarEnter(isReduced),
                 exit = tachiBottomBarExit(isReduced),
             ) {
+                if (!state.theme.isFloatingNavBar) NavigationBarStripEffect()
+
                 lastDestination.value?.let { shownDestination ->
                     MainBottomBar(
                         destination = shownDestination,

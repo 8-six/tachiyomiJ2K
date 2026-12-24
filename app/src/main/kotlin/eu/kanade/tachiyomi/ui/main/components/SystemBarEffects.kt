@@ -23,15 +23,15 @@ internal fun SystemBarIconsEffect(isDark: Boolean) {
 }
 
 /**
- * Android draws a pale strip under its three buttons so they stand out over any page. Over the bottom bar, which
- * reaches under them ([isCovered]), the strip only cuts the bar in two colors.
+ * Android draws a pale strip under its three buttons so they stand out over any page. The bottom bar reaches
+ * under them, where the strip would only cut it in two colors: goes in the bar, so the strip is off until it has left.
  */
 @Composable
-internal fun NavigationBarStripEffect(isCovered: Boolean) {
+internal fun NavigationBarStripEffect() {
     val window = LocalActivity.current?.window
 
-    DisposableEffect(window, isCovered) {
-        window?.isNavigationBarContrastEnforced = !isCovered
+    DisposableEffect(window) {
+        window?.isNavigationBarContrastEnforced = false
 
         onDispose { window?.isNavigationBarContrastEnforced = true }
     }

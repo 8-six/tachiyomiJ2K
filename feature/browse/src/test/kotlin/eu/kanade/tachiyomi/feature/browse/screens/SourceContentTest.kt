@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -32,6 +34,7 @@ import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_SAVED_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_PAGE_RETRY_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_POPULAR_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceHistoryTag
@@ -207,6 +210,20 @@ class SourceContentTest {
         composeRule
             .onNodeWithText("Could not connect to the site. Check the internet connection and try again.")
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun `the chosen list's button stays round while it is held`() {
+        show(LOADED)
+
+        val button = composeRule.onNodeWithTag(SOURCE_POPULAR_TAG)
+        val corner = with(composeRule.density) { 4.dp.roundToPx() }
+        val atRest = button.captureToImage().toPixelMap()[corner, corner]
+
+        button.performTouchInput { down(center) }
+        composeRule.waitForIdle()
+
+        assertEquals(atRest, button.captureToImage().toPixelMap()[corner, corner])
     }
 
     @Test

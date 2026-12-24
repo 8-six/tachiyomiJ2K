@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
@@ -268,7 +267,7 @@ private fun FontSection(
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             NovelFont.entries.forEach { font ->
-                FilterChip(
+                TachiFilterChip(
                     selected = !isImported && settings.font == font,
                     onClick = {
                         onEvent(NovelReaderEvent.SettingsChanged(settings.copy(font = font, importedFont = null)))

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -128,7 +128,7 @@ private fun ImportedFontChip(
     // A missing or broken file shows its name in the default family, so it can still be picked and removed.
     val family = remember(font.path) { importedFontFamily(font.path) }
 
-    FilterChip(
+    TachiFilterChip(
         selected = isSelected,
         onClick = onClick,
         label = { Text(text = font.displayName, fontFamily = family ?: FontFamily.Default, maxLines = 1) },

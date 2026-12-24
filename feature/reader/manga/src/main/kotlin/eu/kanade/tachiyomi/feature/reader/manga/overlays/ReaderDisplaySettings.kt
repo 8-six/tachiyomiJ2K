@@ -6,13 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
@@ -98,7 +98,7 @@ private fun SeekbarSettings(
             ReadingMode.entries.forEach { mode ->
                 val isVertical = mode in settings.verticalSeekbarModes
 
-                FilterChip(
+                TachiFilterChip(
                     selected = isVertical,
                     onClick = { onChange(DisplaySettingChange.SeekbarMode(mode, !isVertical)) },
                     label = { Text(text = stringResource(mode.labelRes())) },

@@ -1057,6 +1057,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Recents: "View all" and the rows are no longer drawn over each other as the list changes.
 - Global search: the keyboard closes when a search that already has its words opens.
 - Source categories: one name everywhere, a new category's field takes the focus and its button says
   Create, Cancel goes back one step, the dimming no longer flashes between steps, and the Browse

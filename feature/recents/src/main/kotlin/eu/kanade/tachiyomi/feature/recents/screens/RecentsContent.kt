@@ -232,7 +232,7 @@ private fun LazyListScope.recentsSection(
 ) {
     section.group?.let { group ->
         item(key = "group|$group", contentType = "group") {
-            RecentsGroupHeader(group = group, modifier = Modifier.animateItem())
+            RecentsGroupHeader(group = group)
         }
     }
 
@@ -242,7 +242,6 @@ private fun LazyListScope.recentsSection(
             styles = styles,
             downloads = downloads.forWork(entry.downloadChapter().work),
             actions = actions,
-            modifier = Modifier.animateItem(),
         )
     }
 }
@@ -260,7 +259,7 @@ private fun LazyListScope.viewAllFooter(
         }
 
     item(key = "footer|$group", contentType = "footer") {
-        ViewAllLink(label = label, onClick = { onViewAll(group) }, modifier = Modifier.animateItem())
+        ViewAllLink(label = label, onClick = { onViewAll(group) })
     }
 }
 

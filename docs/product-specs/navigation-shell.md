@@ -20,32 +20,32 @@ O `MainActivity` hospeda um `NavDisplay` com a `backStack` principal. A tela ini
 pela preferência `starting_tab` (padrão Biblioteca) e não existe mais `StartRoute`/`StartScreen`.
 Rotas prescritas:
 
-| Rota Navigation 3                                                               | Tela / parâmetros                          | Construída na fase     |
-| ------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------- |
-| `LibraryRoute(kind = MediaKind.MANGA)` / `LibraryRoute(kind = MediaKind.NOVEL)` | Biblioteca por tipo                        | B                      |
-| `RecentsRoute(mode = GroupedAll)`                                               | Recentes agrupados/sem agrupar             | B                      |
-| `HistoryRoute`                                                                  | Histórico                                  | B                      |
-| `UpdatesRoute`                                                                  | Atualizações                               | B                      |
-| `EntryRoute(sourceId, path)`                                                    | Detalhes da obra                           | C (existente ampliado) |
-| `MangaReaderRoute(sourceId, path, chapterPath)`                                 | Leitor mangá                               | C (existente ampliado) |
-| `NovelReaderRoute(sourceId, path, chapterPath)`                                 | Leitor novel                               | C (existente ampliado) |
-| `DownloadsRoute`                                                                | Fila/gerenciamento de downloads            | C                      |
-| `BrowseRoute`                                                                   | Fontes e locais; extensões na folha        | D                      |
-| `SourceRoute(sourceId)`                                                         | Navegar numa fonte                         | D                      |
-| `GlobalSearchRoute(query?)`                                                     | Busca global                               | D                      |
-| `LocalFoldersRoute`                                                             | Pastas locais via SAF                      | D                      |
-| `ExtensionDetailsRoute(packageName)`                                            | Detalhes/atualização/remoção/confiança     | D                      |
-| `ReposRoute(kind = ReposKind.EXTENSION)`                                        | Repositórios de extensão/plugin            | D                      |
-| `MigrationRoute(sourceId, path)`                                                | Migração por obra (existente ampliada)     | D                      |
-| `BatchMigrationRoute(workKeys?)`                                                | Migração em lote/pré-migração              | D                      |
-| `MergeSearchRoute(sourceId, path)`                                              | Buscar obra para merge                     | D                      |
-| `SettingsRoute(section = SettingsSection.Main)`                                 | Configurações e subseções                  | E                      |
-| `TrackerLoginRoute(syncId, authUrl?)`                                           | Login OAuth/WebView de tracker             | E                      |
-| `MoreRoute`                                                                     | Mais                                       | F                      |
-| `AboutRoute`                                                                    | Sobre/atualizações                         | F                      |
-| `StatsRoute` / `StatsDetailsRoute(workId?)`                                     | Estatísticas                               | F                      |
-| `FilteredLibraryRoute(title, …)`                                                | Biblioteca filtrada                        | F                      |
-| `WebViewRoute(url, originSourceId?, pluginId?, flow)`                           | Login/Cloudflare/WebView manual            | D (existente ampliado) |
+| Rota Navigation 3                                                               | Tela / parâmetros                      | Construída na fase     |
+| ------------------------------------------------------------------------------- | -------------------------------------- | ---------------------- |
+| `LibraryRoute(kind = MediaKind.MANGA)` / `LibraryRoute(kind = MediaKind.NOVEL)` | Biblioteca por tipo                    | B                      |
+| `RecentsRoute(mode = GroupedAll)`                                               | Recentes agrupados/sem agrupar         | B                      |
+| `HistoryRoute`                                                                  | Histórico                              | B                      |
+| `UpdatesRoute`                                                                  | Atualizações                           | B                      |
+| `EntryRoute(sourceId, path)`                                                    | Detalhes da obra                       | C (existente ampliado) |
+| `MangaReaderRoute(sourceId, path, chapterPath)`                                 | Leitor mangá                           | C (existente ampliado) |
+| `NovelReaderRoute(sourceId, path, chapterPath)`                                 | Leitor novel                           | C (existente ampliado) |
+| `DownloadsRoute`                                                                | Fila/gerenciamento de downloads        | C                      |
+| `BrowseRoute`                                                                   | Fontes e locais; extensões na folha    | D                      |
+| `SourceRoute(sourceId)`                                                         | Navegar numa fonte                     | D                      |
+| `GlobalSearchRoute(query?)`                                                     | Busca global                           | D                      |
+| `LocalFoldersRoute`                                                             | Pastas locais via SAF                  | D                      |
+| `ExtensionDetailsRoute(packageName)`                                            | Detalhes/atualização/remoção/confiança | D                      |
+| `ReposRoute(kind = ReposKind.EXTENSION)`                                        | Repositórios de extensão/plugin        | D                      |
+| `MigrationRoute(sourceId, path)`                                                | Migração por obra (existente ampliada) | D                      |
+| `BatchMigrationRoute(workKeys?)`                                                | Migração em lote/pré-migração          | D                      |
+| `MergeSearchRoute(sourceId, path)`                                              | Buscar obra para merge                 | D                      |
+| `SettingsRoute(section = SettingsSection.Main)`                                 | Configurações e subseções              | E                      |
+| `TrackerLoginRoute(syncId, authUrl?)`                                           | Login OAuth/WebView de tracker         | E                      |
+| `MoreRoute`                                                                     | Mais                                   | F                      |
+| `AboutRoute`                                                                    | Sobre/atualizações                     | F                      |
+| `StatsRoute` / `StatsDetailsRoute(workId?)`                                     | Estatísticas                           | F                      |
+| `FilteredLibraryRoute(title, …)`                                                | Biblioteca filtrada                    | F                      |
+| `WebViewRoute(url, originSourceId?, pluginId?, flow)`                           | Login/Cloudflare/WebView manual        | D (existente ampliado) |
 
 ### Shell principal (§2.2)
 

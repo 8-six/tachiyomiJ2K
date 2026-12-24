@@ -50,4 +50,7 @@ One line per change that a user would notice.
 - Downloads limited to Wi-Fi say when there is none.
 - Manga reader: a tall narrow page is centered in the paged modes instead of stuck to the right.
 - The page behind the reader no longer jumps as the system bars come and go.
+- Manga reader: no white screen between chapters in a dark theme.
+- Browse shows the icons of the installed sources at once, also offline.
+- Library: a search with no results no longer blames filters that are off.
 - Details: the message of a failed refresh leaves after a few seconds.

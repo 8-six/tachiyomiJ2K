@@ -18,17 +18,10 @@ Atualizado em 2026-12-24, 11h (Brasília).
 - Responda em português. Commits com autor `8-six <8-six@users.noreply.github.com>`, só o assunto.
 - Sem PR, sem force-push, sem apagar branch remota (o proxy recusa; o dono apaga).
 
-## Estado ao parar (2026-12-24, 11h de Brasília)
+## Estado
 
-A sessão anterior parou por falta de quota, logo depois do push que contém este arquivo. Primeiro:
-
-1. Confira o CI e o Tachi Nightly do último commit da `next`. Antes do push rodaram só o ktlint e os
-   testes de `:app`, `:feature:manga` e do leitor de mangá; detekt, Android Lint e a estabilidade do
-   Compose não rodaram no conjunto final.
-2. Veja se `work/details-reader` e `work/gaps` têm commits que a `next` não tem (`git log
-   next..origin/work/gaps`). Os agentes receberam os itens 4 a 9 e pararam onde estavam: revise,
-   teste e faça o merge do que estiver pronto; refaça o resto.
-3. Nada das correções de hoje foi visto em um aparelho nem no emulador.
+Os itens 1 a 9 estão na `next`. Falta o QA final (item 10): nada dessas correções foi visto em um
+aparelho.
 
 ## Fazer agora, nesta ordem
 
@@ -39,16 +32,15 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 2. [x] O que se lê volta a entrar no Histórico (`ReaderHistorySession`). O que foi lido antes não
        volta.
 3. [x] Leitor paginado: página muito alta colada à direita; agora fica no centro.
-4. [ ] Ao sair do leitor, a página de trás pula quando as barras do sistema voltam. Em
-       `work/details-reader`.
-5. [ ] Leitor todo branco enquanto carrega, no tema escuro: conferir se ainda acontece.
-6. [ ] Capas do MangaDex não carregam em Navegar: falta usar o cliente e os cabeçalhos da fonte. Em
-       `work/gaps`.
-7. [ ] Aviso de erro ao atualizar fica tempo demais sobre a lista de capítulos. Em
-       `work/details-reader`.
-8. [ ] Navegar mostra letras em vez dos ícones das fontes até abrir a folha de extensões. Em
-       `work/gaps`.
-9. [ ] Busca na biblioteca vazia culpa filtros que não estão ligados. Em `work/gaps`.
+4. [x] Ao sair do leitor, a página de trás pulava quando as barras do sistema voltavam
+       (`keepBarSpace`).
+5. [x] Leitor todo branco enquanto carrega, no tema escuro: o fundo do tema aparece até a página ser
+       lida (`e54e1713`) e, agora, também na passagem entre capítulos.
+6. [x] Capas em Navegar usam o cliente e os cabeçalhos da fonte (`SourceCover`).
+7. [x] Aviso de erro ao atualizar os Detalhes sai em 6 segundos.
+8. [x] Navegar mostra o ícone do APK da extensão, sem depender da leitura dos repositórios
+       (`ExtensionIconFetcher`).
+9. [x] Busca na biblioteca sem resultado só fala de filtros quando há algum ligado.
 10. [ ] QA final no nightly com tudo isso: MangaDex, uma fonte do Keiyoushi, ler um capítulo e ver
         Histórico, Continuar lendo e Estatísticas; download até o fim; Desfazer da marca de lido.
 
@@ -96,9 +88,9 @@ Limitações conhecidas:
 ## Branches remotas
 
 - Podem ser apagadas: `claude/beautiful-planck-dxnwio`, `work/audit-a`, `work/audit-b`,
-  `work/browse`, `work/calendar`, `work/details`, `work/library`, `work/reader`, `work/settings`,
-  `work/tracking`, `work/wide`.
-- Depois dos itens 3 a 9: `work/details-reader`, `work/gaps`, `work/qa-shots`.
+  `work/browse`, `work/calendar`, `work/details`, `work/details-reader`, `work/gaps`,
+  `work/library`, `work/reader`, `work/settings`, `work/tracking`, `work/wide`.
+- Depois do item 10: `work/qa-shots`.
 - Ficam: `next`, `master` (referência do J2K) e `work/qa`.
 
 ## Ambiente na nuvem

@@ -24,14 +24,18 @@ object DescriptionParser {
         val tidy = TidyText(html.text)
         val named =
             html.links.mapNotNull { link ->
-                tidy.move(start = link.start, end = link.end)?.let { (start, end) -> link.copy(start = start, end = end) }
+                tidy.move(start = link.start, end = link.end)?.let { (start, end) ->
+                    link.copy(start = start, end = end)
+                }
             }
 
         return EntryDescription(
             text = tidy.text,
             styles =
                 html.styles.mapNotNull { style ->
-                    tidy.move(start = style.start, end = style.end)?.let { (start, end) -> style.copy(start = start, end = end) }
+                    tidy.move(start = style.start, end = style.end)?.let { (start, end) ->
+                        style.copy(start = start, end = end)
+                    }
                 },
             links = named + bareLinks(text = tidy.text, named = named),
             images = if (withImages) html.images.distinct() else emptyList(),
@@ -41,16 +45,20 @@ object DescriptionParser {
     private fun bareLinks(
         text: String,
         named: List<DescriptionLink>,
-    ): List<DescriptionLink> =
-        BARE_URL
-            .findAll(text)
-            .map { match ->
-                val url = match.value.trimEnd { char -> char in TRAILING_PUNCTUATION }
+    ): List<DescriptionLink> {
+        val free = mutableListOf<DescriptionLink>()
 
-                DescriptionLink(start = match.range.first, end = match.range.first + url.length, url = url)
-            }
-            .filter { found -> named.none { link -> found.start < link.end && found.end > link.start } }
-            .toList()
+        BARE_URL.findAll(text).forEach { match ->
+            val url = match.value.trimEnd { char -> char in TRAILING_PUNCTUATION }
+            val link = DescriptionLink(start = match.range.first, end = match.range.first + url.length, url = url)
+
+            if (named.none { other -> link.overlaps(other) }) free += link
+        }
+
+        return free
+    }
+
+    private fun DescriptionLink.overlaps(other: DescriptionLink): Boolean = start < other.end && end > other.start
 
     /** [raw] without spaces at the line ends, more than one blank line in a row or anything around it. */
     private class TidyText(

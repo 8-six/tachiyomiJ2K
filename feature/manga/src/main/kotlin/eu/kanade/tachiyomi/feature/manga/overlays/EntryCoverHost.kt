@@ -2,16 +2,9 @@ package eu.kanade.tachiyomi.feature.manga.overlays
 
 import android.app.Activity
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.SeekableTransitionState
-import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -35,30 +28,34 @@ import eu.kanade.tachiyomi.feature.manga.components.LocalCoverViewerLink
  * Back closes it, following the gesture; while it is open the page under it is out of the screen reader's and the
  * keyboard's reach.
  */
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun EntryCoverHost(
     isOpen: Boolean,
     onDismiss: () -> Unit,
-    viewer: @Composable AnimatedVisibilityScope.() -> Unit,
+    viewer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val state = remember { SeekableTransitionState(isOpen) }
-    val transition = rememberTransition(transitionState = state, label = "cover")
-    val open = rememberUpdatedState(isOpen)
+    val link = remember { CoverViewerLink(isOpen) }
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val dismiss = rememberUpdatedState(onDismiss)
 
     // Counts the gestures let go, each of which sends the cover back where it was.
     var cancelled by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(isOpen, cancelled) { state.animateTo(isOpen) }
+    LaunchedEffect(isOpen, cancelled) {
+        if (isOpen) link.isAway = true
+
+        link.shown.animateTo(targetValue = if (isOpen) 1f else 0f, animationSpec = spatial)
+        link.isAway = isOpen
+    }
 
     PredictiveBackHandler(enabled = isOpen) { gesture ->
         var isCommitted = false
 
         try {
-            gesture.collect { event -> state.seekTo(fraction = event.progress, targetState = false) }
+            gesture.collect { event -> link.shown.snapTo(1f - event.progress) }
             isCommitted = true
             dismiss.value()
         } finally {
@@ -66,23 +63,20 @@ internal fun EntryCoverHost(
         }
     }
 
-    SharedTransitionLayout(modifier = modifier) {
-        val link = remember(this) { CoverViewerLink(transition = this, openState = open) }
-        val covered =
-            if (isOpen) {
-                Modifier.clearAndSetSemantics {}.focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()
-            } else {
-                Modifier
-            }
+    val covered =
+        if (isOpen) {
+            Modifier.clearAndSetSemantics {}.focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()
+        } else {
+            Modifier
+        }
 
-        CompositionLocalProvider(LocalCoverViewerLink provides link) {
-            Box {
-                Box(modifier = covered) { content() }
+    CompositionLocalProvider(LocalCoverViewerLink provides link) {
+        Box(modifier = modifier) {
+            Box(modifier = covered) { content() }
 
-                transition.AnimatedVisibility(visible = { shown -> shown }, enter = fadeIn(), exit = fadeOut()) {
-                    LightStatusIcons()
-                    viewer()
-                }
+            if (isOpen || link.isAway) {
+                LightStatusIcons()
+                viewer()
             }
         }
     }

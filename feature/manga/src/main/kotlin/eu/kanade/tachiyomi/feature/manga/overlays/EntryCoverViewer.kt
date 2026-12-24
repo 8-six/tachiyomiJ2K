@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.overlays
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.core.animateDp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,9 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -48,25 +48,31 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import androidx.compose.ui.util.lerp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import coil3.size.Size
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.core.ui.cover.coverCacheKey
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.components.COVER_VIEWER_ELEMENT
 import eu.kanade.tachiyomi.feature.manga.components.CoverMenu
+import eu.kanade.tachiyomi.feature.manga.components.CoverViewerLink
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.LocalCoverViewerLink
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
+const val ENTRY_COVER_PICTURE_TAG = "entry_cover_picture"
 
 private const val SCRIM_ALPHA = 0.92f
 
@@ -79,7 +85,7 @@ private val HeaderCorner = 12.dp
 
 /** J2K's tap on the cover: the whole cover over a dark scrim; a tap anywhere, back or the close button leaves. */
 @Composable
-internal fun AnimatedVisibilityScope.EntryCoverViewer(
+internal fun EntryCoverViewer(
     model: Any,
     title: String,
     onDismiss: () -> Unit,
@@ -107,7 +113,6 @@ internal fun AnimatedVisibilityScope.EntryCoverViewer(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = SCRIM_ALPHA))
                     .testTag(ENTRY_COVER_VIEWER_TAG)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -115,6 +120,11 @@ internal fun AnimatedVisibilityScope.EntryCoverViewer(
                         onClick = onDismiss,
                     ),
         ) {
+            val link = LocalCoverViewerLink.current
+            val fading = Modifier.graphicsLayer { alpha = link.shownAlpha() }
+
+            Box(modifier = fading.fillMaxSize().background(Color.Black.copy(alpha = SCRIM_ALPHA)))
+
             ViewerPicture(
                 model = model,
                 title = title,
@@ -133,12 +143,14 @@ internal fun AnimatedVisibilityScope.EntryCoverViewer(
                         },
             )
 
-            // J2K's long press on the full cover: copy, and paste for a library work.
-            Box(modifier = Modifier.align(Alignment.Center)) {
-                CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })
-            }
+            Box(modifier = fading.fillMaxSize()) {
+                // J2K's long press on the full cover: copy, and paste for a library work.
+                Box(modifier = Modifier.align(Alignment.Center)) {
+                    CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })
+                }
 
-            ViewerButtons(model = model, title = title, onDismiss = onDismiss, onReplace = onReplace, focus = focus)
+                ViewerButtons(model = model, title = title, onDismiss = onDismiss, onReplace = onReplace, focus = focus)
+            }
         }
     }
 }
@@ -171,11 +183,10 @@ private fun BoxScope.ViewerButtons(
     )
 }
 
-// The picture at its own shape, so the move from the header ends exactly on it. Its corners, rounded in the header,
-// straighten on the way.
-@OptIn(ExperimentalSharedTransitionApi::class)
+// The picture at its own shape. It grows out of the header's cover and returns to it, its corners straightening on
+// the way; with animations off it only fades.
 @Composable
-private fun AnimatedVisibilityScope.ViewerPicture(
+private fun ViewerPicture(
     model: Any,
     title: String,
     modifier: Modifier = Modifier,
@@ -184,31 +195,20 @@ private fun AnimatedVisibilityScope.ViewerPicture(
     val link = LocalCoverViewerLink.current
     val isReduced = LocalReduceMotion.current
     var ratio by remember(model) { mutableFloatStateOf(COVER_RATIO) }
-    val corner =
-        transition.animateDp(label = "corner") { state ->
-            if (state == EnterExitState.Visible) 0.dp else HeaderCorner
-        }
-
+    // Its own size, not the one it is first laid out at, which is the header cover's.
     val request =
         remember(key1 = context, key2 = model) {
             ImageRequest
                 .Builder(context)
                 .data(model)
+                .size(Size.ORIGINAL)
                 .placeholderMemoryCacheKey(coverCacheKey(model))
                 .build()
         }
 
-    val moving =
-        if (link == null || isReduced) {
-            Modifier
-        } else {
-            with(link.transition) {
-                Modifier.sharedElement(
-                    sharedContentState = rememberSharedContentState(COVER_VIEWER_ELEMENT),
-                    animatedVisibilityScope = this@ViewerPicture,
-                )
-            }
-        }
+    val isMoving = link != null && !isReduced
+    val shown =
+        if (isMoving) Modifier else Modifier.graphicsLayer { alpha = link.shownAlpha() }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         AsyncImage(
@@ -221,13 +221,61 @@ private fun AnimatedVisibilityScope.ViewerPicture(
                 if (image.width > 0 && image.height > 0) ratio = image.width.toFloat() / image.height
             },
             modifier =
-                moving.aspectRatio(ratio).graphicsLayer {
-                    shape = RoundedCornerShape(corner.value)
-                    clip = true
-                },
+                shown
+                    .aspectRatio(ratio)
+                    .movedFrom(start = { link?.headerBounds.takeIf { isMoving } }, progress = { link.shownFraction() })
+                    .testTag(ENTRY_COVER_PICTURE_TAG)
+                    .graphicsLayer {
+                        val round = if (isMoving) 1f - link.shownAlpha() else 0f
+
+                        shape = RoundedCornerShape(HeaderCorner * round)
+                        clip = true
+                    },
         )
     }
 }
+
+// How far out of the header the cover is; all the way where no page holds one.
+private fun CoverViewerLink?.shownFraction(): Float = this?.run { shown.value } ?: 1f
+
+// A spring runs past its ends; an alpha or a share of the corner must not.
+private fun CoverViewerLink?.shownAlpha(): Float = shownFraction().coerceIn(minimumValue = 0f, maximumValue = 1f)
+
+// Lays the picture out between [start], a place on the page, and its own place, by [progress].
+private fun Modifier.movedFrom(
+    start: () -> Rect?,
+    progress: () -> Float,
+): Modifier =
+    layout { measurable, constraints ->
+        val from = start()
+        val fraction = progress()
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val moving =
+            if (from == null) {
+                constraints
+            } else {
+                Constraints.fixed(
+                    width =
+                        lerp(start = from.width, stop = width.toFloat(), fraction = fraction)
+                            .roundToInt()
+                            .coerceAtLeast(0),
+                    height =
+                        lerp(start = from.height, stop = height.toFloat(), fraction = fraction)
+                            .roundToInt()
+                            .coerceAtLeast(0),
+                )
+            }
+
+        val placeable = measurable.measure(moving)
+
+        layout(width = width, height = height) {
+            val here = coordinates?.positionInRoot()
+            val offset = if (from == null || here == null) Offset.Zero else (from.topLeft - here) * (1f - fraction)
+
+            placeable.place(offset.round())
+        }
+    }
 
 // J2K's full cover offers save, share and replace; the result shows as a toast since the dialog covers the snackbar.
 @Composable

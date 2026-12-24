@@ -87,12 +87,9 @@ class EntryGenreTagsTest {
         // Where the row's own copy of a cut tag stands while it fades out.
         val rowPlaces =
             hidden.associateWith { genre ->
-                composeRule
-                    .onAllNodesWithTag(entryGenreTag(genre))
-                    .fetchSemanticsNodes()
-                    .singleOrNull()
-                    ?.positionInRoot
-                    ?.x
+                val node = composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().singleOrNull()
+
+                node?.run { positionInRoot.x }
             }
 
         composeRule.mainClock.autoAdvance = false

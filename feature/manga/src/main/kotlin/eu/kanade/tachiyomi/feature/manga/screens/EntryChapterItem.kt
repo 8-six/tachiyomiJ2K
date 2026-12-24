@@ -37,7 +37,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 
-private const val READ_ALPHA = 0.6f
+// Material's disabled strength, as J2K's hint color: a read chapter is told apart at a glance.
+private const val READ_ALPHA = 0.38f
 
 /**
  * One chapter row, J2K's card: the title over the date and scanlator, and a round download button. While

@@ -40,6 +40,7 @@ internal fun buildHeader(
             DescriptionParser
                 .parse(raw = custom?.description ?: metadata.description, withImages = inputs.isShowingImages),
         isLocal = key.sourceId == LOCAL_SOURCE_ID,
+        isSourceMissing = inputs.sourceName == null && key.sourceId != LOCAL_SOURCE_ID,
         isLocalEpub = key.sourceId == LOCAL_SOURCE_ID && inputs.isLocalEpub,
         hasCategories = inputs.hasCategories,
         isCoverThemed = inputs.isCoverThemed,

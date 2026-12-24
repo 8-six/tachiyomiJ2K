@@ -16,7 +16,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
@@ -187,7 +187,7 @@ private fun SkipItem(
     TachiListItem(
         modifier = Modifier.toggleable(value = checked, onValueChange = onChange, role = Role.Switch),
         supportingContent = { Text(stringResource(R.string.migration_skip_next_time_supporting)) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        trailingContent = { TachiSwitch(checked = checked) },
     ) {
         Text(stringResource(R.string.migration_skip_next_time))
     }

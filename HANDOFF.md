@@ -18,6 +18,18 @@ Atualizado em 2026-12-24, 11h (Brasília).
 - Responda em português. Commits com autor `8-six <8-six@users.noreply.github.com>`, só o assunto.
 - Sem PR, sem force-push, sem apagar branch remota (o proxy recusa; o dono apaga).
 
+## Estado ao parar (2026-12-24, 11h de Brasília)
+
+A sessão anterior parou por falta de quota, logo depois do push que contém este arquivo. Primeiro:
+
+1. Confira o CI e o Tachi Nightly do último commit da `next`. Antes do push rodaram só o ktlint e os
+   testes de `:app`, `:feature:manga` e do leitor de mangá; detekt, Android Lint e a estabilidade do
+   Compose não rodaram no conjunto final.
+2. Veja se `work/details-reader` e `work/gaps` têm commits que a `next` não tem (`git log
+   next..origin/work/gaps`). Os agentes receberam os itens 4 a 9 e pararam onde estavam: revise,
+   teste e faça o merge do que estiver pronto; refaça o resto.
+3. Nada das correções de hoje foi visto em um aparelho nem no emulador.
+
 ## Fazer agora, nesta ordem
 
 Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `next`.

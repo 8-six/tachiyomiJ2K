@@ -1,13 +1,21 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -73,6 +81,50 @@ class LibraryFilterDrawerTest {
         assertEquals(LibraryDrawerStage.PEEK, LibraryDrawerStage.EXPANDED.swipedDown())
         assertEquals(LibraryDrawerStage.HIDDEN, LibraryDrawerStage.PEEK.swipedDown())
         assertEquals(LibraryDrawerStage.HIDDEN, LibraryDrawerStage.HIDDEN.swipedUp())
+    }
+
+    @Test
+    fun `a drawer a sheet replaces is gone at once, not sliding under it`() {
+        val back = LibraryDrawerBackState()
+        var stage by mutableStateOf(LibraryDrawerStage.EXPANDED)
+        var background = Color.Unspecified
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                background = MaterialTheme.colorScheme.background
+
+                Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    LibraryFilterDrawer(
+                        stage = stage,
+                        state = LibraryFilterSheetState(filter = LibraryFilter(), areAllExpanded = true),
+                        onFilterChange = {},
+                        actions = LibraryFilterSheetActions(),
+                        onStageChange = {},
+                        back = back,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.runOnIdle {
+            back.isReplaced = true
+            stage = LibraryDrawerStage.HIDDEN
+        }
+
+        // Each frame is drawn, as on a screen: the layer's slide shows only once drawn.
+        val bottom =
+            (0 until FRAMES).map {
+                composeRule.mainClock.advanceTimeByFrame()
+                val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+
+                pixels[pixels.width / 2, pixels.height - 1].toArgb()
+            }
+
+        assertEquals(background.toArgb(), bottom.last())
     }
 
     @Test
@@ -313,5 +365,9 @@ class LibraryFilterDrawerTest {
                 }
             }
         }
+    }
+
+    private companion object {
+        const val FRAMES = 6
     }
 }

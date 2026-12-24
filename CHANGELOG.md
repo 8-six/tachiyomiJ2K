@@ -1051,6 +1051,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the reading button shows just the chapter, as in J2K.
+- Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
+- Library: the filter drawer leaves at once when display options or group by take its place.
 - Source categories: one name everywhere, a new category's field takes the focus and its button says
   Create, Cancel goes back one step, the dimming no longer flashes between steps, and the Browse
   menu's texts line up.

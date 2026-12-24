@@ -165,7 +165,7 @@ internal fun LibraryFilterDrawer(
     val hiddenState =
         animateFloatAsState(
             targetValue = if (isHidden) 1f else 0f,
-            animationSpec = tachiSheetSlideSpec(isEntering = !isHidden, isReduced = isReduced),
+            animationSpec = tachiSheetSlideSpec(isEntering = !isHidden, isReduced = isReduced || back.isReplaced),
             label = "drawer slide",
         )
     // J2K moves the filters in use to the front while the drawer is away, never under a finger.

@@ -226,6 +226,7 @@ fun LibraryContent(
     // The display options are a bottom sheet like Sort by and Group by, so the drawer's last stage opens it instead.
     val openDrawer: (LibraryDrawerStage) -> Unit = { stage ->
         if (stage == LibraryDrawerStage.OPTIONS) {
+            drawerBack.isReplaced = true
             drawer = LibraryDrawerStage.HIDDEN
             shownSheet = LibrarySheet.DISPLAY
         } else {

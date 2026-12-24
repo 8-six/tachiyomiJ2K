@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -440,7 +442,7 @@ class EntryContentTest {
         val clicked = mutableListOf<String>()
 
         show(loaded, actions = EntryActions(onChapterClick = { clicked += it }))
-        composeRule.onNodeWithText("Continue: chapter 2", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription("Continue: chapter 2").assertExists()
         composeRule.onNodeWithTag(ENTRY_READ_BUTTON_TAG).performClick()
 
         assertEquals(listOf("/2"), clicked)
@@ -451,14 +453,15 @@ class EntryContentTest {
         show(loaded.copy(chapters = manyChapters()))
         val list = composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG)
 
-        composeRule.onNodeWithText(READ_LABEL, useUnmergedTree = true).assertIsDisplayed()
+        // Shrinking changes the width alone: the label is read out whether the text shows or not.
+        val button = composeRule.onNodeWithContentDescription(READ_LABEL)
+        val expanded = button.getUnclippedBoundsInRoot().width
 
         list.performTouchInput { swipeUp() }
-        composeRule.onNodeWithText(READ_LABEL, useUnmergedTree = true).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(READ_LABEL).assertIsDisplayed()
+        assertTrue(button.getUnclippedBoundsInRoot().width < expanded)
 
         list.performTouchInput { swipeDown(startY = centerY, endY = centerY + height / 4) }
-        composeRule.onNodeWithText(READ_LABEL, useUnmergedTree = true).assertIsDisplayed()
+        button.assertWidthIsEqualTo(expanded)
     }
 
     @Test

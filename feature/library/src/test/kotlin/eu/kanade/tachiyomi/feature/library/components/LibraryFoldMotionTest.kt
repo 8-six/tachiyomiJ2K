@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import android.graphics.Bitmap
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,8 +44,14 @@ class LibraryFoldMotionTest {
     private var isFirstCollapsed by mutableStateOf(false)
 
     @Test
-    fun `folding and unfolding a category moves everything at once`() {
-        composeRule.setContent {
+    fun `folding and unfolding a category moves everything at once`() = foldsAtOnce(isInTransition = false)
+
+    // The shell lays its pages out under the shared covers' transition, which measures everything twice.
+    @Test
+    fun `folding moves everything at once under the shared covers' transition`() = foldsAtOnce(isInTransition = true)
+
+    private fun foldsAtOnce(isInTransition: Boolean) {
+        val page: @Composable () -> Unit = {
             TachiTheme(dynamicColor = false) {
                 Surface(color = MaterialTheme.colorScheme.surface) {
                     LibrarySectionsGrid(
@@ -58,6 +66,14 @@ class LibraryFoldMotionTest {
                         onEvent = {},
                     )
                 }
+            }
+        }
+
+        composeRule.setContent {
+            if (isInTransition) {
+                SharedTransitionLayout { page() }
+            } else {
+                page()
             }
         }
 

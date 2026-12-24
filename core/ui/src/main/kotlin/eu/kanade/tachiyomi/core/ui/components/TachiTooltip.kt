@@ -14,13 +14,14 @@ import androidx.compose.ui.Modifier
 /**
  * Names an icon-only button on a long press, as the Material guidelines ask of every one of them. [label] is the
  * button's content description. Give the alignment and the weight in [modifier], not in the button: this is the node
- * the parent lays out.
+ * the parent lays out. A button whose own long press does something turns [isEnabled] off.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TachiTooltip(
     label: String,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     // TooltipBox does not hand its own modifier to the outer layout, so a box takes the caller's.
@@ -29,6 +30,7 @@ fun TachiTooltip(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = { PlainTooltip { Text(label) } },
             state = rememberTooltipState(),
+            enableUserInput = isEnabled,
             content = content,
         )
     }

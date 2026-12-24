@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -21,12 +23,16 @@ val LocalBottomBarHidden = staticCompositionLocalOf<() -> Float> { { 0f } }
 
 /**
  * For what rests at the bottom of a tab page: it sits above the navigation bar and follows the bar down as it hides,
- * by moving its layer alone.
+ * by moving its layer alone. It stops above the [system] navigation, whose room the app's bar holds in its height.
  */
 @Composable
-fun Modifier.bottomBarPadding(): Modifier {
+fun Modifier.bottomBarPadding(system: WindowInsets = WindowInsets.navigationBars): Modifier {
     val height = LocalBottomBarPadding.current
     val hidden = LocalBottomBarHidden.current
 
-    return padding(bottom = height).graphicsLayer { translationY = hidden() * height.toPx() }
+    return padding(bottom = height).graphicsLayer {
+        val travel = (height.toPx() - system.getBottom(this)).coerceAtLeast(0f)
+
+        translationY = hidden() * travel
+    }
 }

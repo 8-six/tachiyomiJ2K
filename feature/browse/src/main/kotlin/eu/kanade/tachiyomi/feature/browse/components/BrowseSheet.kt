@@ -15,10 +15,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTab
+import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
 import eu.kanade.tachiyomi.feature.browse.R
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -136,13 +136,13 @@ private fun BrowseSheetTabs(
 ) {
     val pages = BrowseSheetPage.entries
 
-    PrimaryTabRow(
+    TachiTabRow(
         selectedTabIndex = current,
         containerColor = Color.Transparent,
         modifier = Modifier.shakyTaps(tabs = pages.size, onTap = onSelect),
     ) {
         pages.forEachIndexed { index, entry ->
-            Tab(
+            TachiTab(
                 selected = index == current,
                 onClick = { onSelect(index) },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

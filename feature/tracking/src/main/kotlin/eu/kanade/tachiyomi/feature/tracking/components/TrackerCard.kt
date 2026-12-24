@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -45,10 +42,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedCard
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
@@ -80,7 +80,7 @@ internal fun TrackerCard(
 ) {
     val entry = item.entry
 
-    OutlinedCard(modifier = modifier.fillMaxWidth().testTag(TRACKER_CARD_TAG + item.syncId)) {
+    TachiOutlinedCard(modifier = modifier.fillMaxWidth().testTag(TRACKER_CARD_TAG + item.syncId)) {
         Row(
             modifier = Modifier.padding(start = CardPadding, top = CardPadding, bottom = CardPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -104,7 +104,7 @@ internal fun TrackerCard(
         }
 
         if (entry != null) {
-            HorizontalDivider()
+            TachiDivider()
             EntryCells(item = item, entry = entry, onEvent = actions.onEvent)
         }
     }
@@ -268,7 +268,7 @@ private fun EntryCells(
         MainCells(item = item, entry = entry, onEvent = onEvent)
 
         if (item.hasReadingDates) {
-            HorizontalDivider()
+            TachiDivider()
             Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 DateCell(
                     syncId = item.syncId,
@@ -277,7 +277,7 @@ private fun EntryCells(
                     onEvent = onEvent,
                     modifier = Modifier.weight(1f),
                 )
-                VerticalDivider()
+                TachiVerticalDivider()
                 DateCell(
                     syncId = item.syncId,
                     date = TrackDate.FINISHED,
@@ -303,7 +303,7 @@ private fun MainCells(
             onClick = { onEvent(TrackingSheetEvent.StatusClicked(item.syncId)) },
             modifier = Modifier.weight(1f).testTag(TRACKER_STATUS_TAG + item.syncId),
         )
-        VerticalDivider()
+        TachiVerticalDivider()
         TrackCell(
             label = stringResource(R.string.tracking_chapters),
             value = chaptersText(entry),
@@ -312,7 +312,7 @@ private fun MainCells(
         )
 
         if (item.scores.isNotEmpty()) {
-            VerticalDivider()
+            TachiVerticalDivider()
             TrackCell(
                 label = stringResource(R.string.tracking_score),
                 value = entry.score ?: "-",

@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TooltipState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -31,6 +32,28 @@ fun TachiTooltip(
             tooltip = { PlainTooltip { Text(label) } },
             state = rememberTooltipState(),
             enableUserInput = isEnabled,
+            content = content,
+        )
+    }
+}
+
+/** A tip the screen shows by itself through [state], which no press or hover brings up. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TachiTip(
+    label: String,
+    state: TooltipState,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    // As above: the box takes the caller's modifier, the row's weight among them.
+    Box(modifier = modifier) {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = { PlainTooltip { Text(label) } },
+            state = state,
+            focusable = false,
+            enableUserInput = false,
             content = content,
         )
     }

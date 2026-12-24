@@ -322,7 +322,9 @@ internal class KitsuApi(
             query: String,
             novel: Boolean,
         ): String =
-            "query=${URLEncoder.encode(query, Charsets.UTF_8)}" + if (novel) ALGOLIA_NOVEL_FILTER else ALGOLIA_FILTER
+            // The overload that takes a Charset came with Android 13.
+            "query=${URLEncoder.encode(query, Charsets.UTF_8.name())}" +
+                if (novel) ALGOLIA_NOVEL_FILTER else ALGOLIA_FILTER
 
         /** The request that trades [refreshToken] for a new token, or null without client credentials. */
         fun refreshTokenRequest(

@@ -70,5 +70,6 @@ object OAuthRedirect {
                 decode(key) to decode(value)
             }
 
-    private fun decode(value: String): String = URLDecoder.decode(value, Charsets.UTF_8)
+    // The overload that takes a Charset came with Android 13.
+    private fun decode(value: String): String = URLDecoder.decode(value, Charsets.UTF_8.name())
 }

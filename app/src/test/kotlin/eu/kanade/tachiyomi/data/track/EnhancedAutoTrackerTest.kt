@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.track
 
 import android.app.Application
 import android.content.Context
+import android.os.Looper
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
@@ -20,6 +21,7 @@ import eu.kanade.tachiyomi.core.track.TrackCredentials
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
+import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.sync.toTrack
 import eu.kanade.tachiyomi.domain.library.TrackingStatus
 import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
@@ -36,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -76,6 +79,19 @@ class EnhancedAutoTrackerTest {
                 tracking.getTracking(WorkKey(SOURCE_ID, "/added")).map { it.toTrack().syncId },
             )
             assertEquals(listOf(WorkKey(SOURCE_ID, "/added")), synced)
+        }
+
+    @Test
+    fun `the library is watched from the login on`() =
+        runTest(dispatcher) {
+            autoTracker(backgroundScope).start()
+            add("/before-the-login")
+
+            tracker.loginNoop()
+            shadowOf(Looper.getMainLooper()).idle()
+            add("/added")
+
+            assertEquals(listOf("/added"), tracker.matched)
         }
 
     @Test
@@ -134,6 +150,7 @@ class EnhancedAutoTrackerTest {
                     listener = { _, _ -> },
                 ),
             sync = lazyOf(sync),
+            preferences = preferences,
             scope = scope,
         )
     }
@@ -189,7 +206,7 @@ class EnhancedAutoTrackerTest {
     }
 
     private companion object {
-        const val TRACKER_ID = 42
+        const val TRACKER_ID = TrackerIds.KOMGA
         const val READING = 1
         const val SOURCE_ID = 7L
         const val SOURCE_CLASS = "example.Server"

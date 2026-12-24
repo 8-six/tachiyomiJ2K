@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -23,6 +24,7 @@ fun TachiModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
-        content = content,
-    )
+    ) {
+        Column(modifier = Modifier.endsAboveNavigationBar(), content = content)
+    }
 }

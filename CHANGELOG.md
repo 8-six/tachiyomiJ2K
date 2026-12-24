@@ -1051,6 +1051,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: read chapters are dimmer, the download button of a chapter is an outline, and it is gone
+  when the source is not installed.
+- Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
+- Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
+  Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
 - Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.
 - Migration: a source that is not installed showed its number as name and icon. It goes by the name
   it had, from before it was removed, the repositories or a restored backup, with a generic icon.

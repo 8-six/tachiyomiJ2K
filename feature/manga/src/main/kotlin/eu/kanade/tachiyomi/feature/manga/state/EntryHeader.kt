@@ -16,6 +16,8 @@ data class EntryHeader(
     val description: EntryDescription = EntryDescription(),
     /** J2K leaves share and web view out for the local source, whose works have no web page. */
     val isLocal: Boolean = false,
+    /** The source is not installed, so nothing can be downloaded from it. */
+    val isSourceMissing: Boolean = false,
     /** A Local work whose chapter files are all EPUB books: J2K offers to read those as a book or as a comic. */
     val isLocalEpub: Boolean = false,
     /** Whether the library has categories of the work's kind, which J2K's "Edit categories" needs. */

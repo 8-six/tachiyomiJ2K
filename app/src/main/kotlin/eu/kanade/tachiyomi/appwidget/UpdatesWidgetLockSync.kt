@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.di.ApplicationScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Hides the covers as soon as the app lock turns on, and shows them again when it turns off, as J2K does. */
@@ -22,6 +23,8 @@ class UpdatesWidgetLockSync(
                 .useBiometrics()
                 .changes()
                 .distinctUntilChanged()
+                // The first value is the stored one: the widget already shows it.
+                .drop(1)
                 .collect { refresh() }
         }
     }

@@ -32,8 +32,8 @@ private val CircleSize = 28.dp
 private val GlyphSize = 18.dp
 
 /**
- * J2K's round download button on a chapter row: a filled arrow to queue it, the progress ring or the outlined arrow
- * to cancel it, a filled check once it is saved and a warning to retry after a failure.
+ * J2K's round download button on a chapter row: an outlined arrow to queue it, a greyed one or the progress ring to
+ * cancel it, a filled check once it is saved and a warning to retry after a failure.
  */
 @Composable
 internal fun ChapterDownloadIcon(
@@ -75,18 +75,20 @@ private fun DownloadGlyph(
     progress: Float,
 ) {
     val colors = MaterialTheme.colorScheme
-    val isFilled = status == EntryDownloadStatus.NOT_DOWNLOADED || status == EntryDownloadStatus.DOWNLOADED
+    val isFilled = status == EntryDownloadStatus.DOWNLOADED
     val container =
-        when {
-            isFilled -> Modifier.background(colors.primary, CircleShape)
-            status == EntryDownloadStatus.QUEUED -> Modifier.border(1.5.dp, colors.primary, CircleShape)
-            else -> Modifier
+        when (status) {
+            EntryDownloadStatus.DOWNLOADED -> Modifier.background(colors.primary, CircleShape)
+            EntryDownloadStatus.NOT_DOWNLOADED -> Modifier.border(1.5.dp, colors.primary, CircleShape)
+            EntryDownloadStatus.QUEUED -> Modifier.border(1.5.dp, colors.outlineVariant, CircleShape)
+            EntryDownloadStatus.DOWNLOADING, EntryDownloadStatus.ERROR -> Modifier
         }
 
     val tint =
         when {
             isFilled -> colors.onPrimary
             status == EntryDownloadStatus.ERROR -> colors.error
+            status == EntryDownloadStatus.QUEUED -> colors.outline
             else -> colors.primary
         }
 

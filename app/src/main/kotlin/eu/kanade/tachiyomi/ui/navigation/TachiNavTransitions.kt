@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,6 +25,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverPage
 import eu.kanade.tachiyomi.ui.main.NavigationPage
 
 private const val TAB_PAGE = "tachi.tabPage"
@@ -38,7 +40,9 @@ internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorat
             NavEntryDecorator<NavKey> { entry ->
                 PageMotionLayer(motion) {
                     NavigationPage(isTabPage = TAB_PAGE in entry.metadata, modifier = Modifier.fillMaxSize()) {
-                        entry.Content()
+                        val page = LocalNavAnimatedContentScope.current
+
+                        CompositionLocalProvider(LocalSharedCoverPage provides page) { entry.Content() }
                     }
                 }
             }

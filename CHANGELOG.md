@@ -1077,6 +1077,7 @@ All notable changes to Tachi are recorded here. The format follows
 - App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
   notification, so with notifications off the button did nothing. A failed install also says so.
 - Every icon button shows its name on a long press.
+- Details: the header cover keeps its picture when coming back from the reader.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

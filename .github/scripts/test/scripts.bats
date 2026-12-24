@@ -113,3 +113,27 @@ make_apks() {
     [[ "${output}" == *"### Fixes"*"- crash on rotate"* ]]
     [[ "${output}" != *"start"* ]]
 }
+
+make_dex_apk() {
+    printf '%s' "$2" >classes.dex
+    python3 -m zipfile -c "$1" classes.dex
+}
+
+@test "check-extension-names passes an APK that kept the names" {
+    make_dex_apk app.apk "x headers\$delegate y"
+
+    run "${SCRIPTS}/check-extension-names.sh" app.apk
+
+    [ "${status}" -eq 0 ]
+}
+
+@test "check-extension-names fails when one APK lost a name" {
+    make_dex_apk good.apk "headers\$delegate"
+    make_dex_apk bad.apk 'headers'
+
+    run "${SCRIPTS}/check-extension-names.sh" good.apk bad.apk
+
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == *"is not in bad.apk"* ]]
+    [[ "${output}" != *"good.apk"* ]]
+}

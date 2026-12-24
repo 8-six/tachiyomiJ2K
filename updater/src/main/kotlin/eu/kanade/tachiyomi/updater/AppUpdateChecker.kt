@@ -159,7 +159,8 @@ class AppUpdateChecker(
         ): Boolean {
             val interval: Duration = if (channel == AppUpdateChannel.NIGHTLY) 1.hours else 1.days
 
-            return nowMillis >= lastCheckMillis + interval.inWholeMilliseconds
+            // A clock that was wrong may have left a last check in the future.
+            return nowMillis < lastCheckMillis || nowMillis >= lastCheckMillis + interval.inWholeMilliseconds
         }
     }
 }

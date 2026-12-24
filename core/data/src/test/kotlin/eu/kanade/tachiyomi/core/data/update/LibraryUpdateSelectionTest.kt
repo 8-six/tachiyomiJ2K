@@ -183,6 +183,24 @@ class LibraryUpdateSelectionTest {
     }
 
     @Test
+    fun `a category stamped in the future, from a clock that was wrong, is due`() {
+        withLibrary { library ->
+            val hourMs = 60L * 60L * 1000L
+            val now = 100L * hourMs
+            val daily = library.category("Daily")
+            val work = library.work(UpdateWorkSeed(path = "/daily", categoryIds = listOf(daily)))
+
+            library.schedule(id = daily, hours = 24L, lastRun = now + 500L * hourMs)
+
+            assertEquals(
+                listOf(work),
+                library.reader.dueCandidates(library.reader.candidates(), now).map { it.work.key },
+            )
+            assertEquals(now, library.lastRun(daily))
+        }
+    }
+
+    @Test
     fun `works sort by the title the library shows`() {
         withLibrary { library ->
             val zeta = library.work(UpdateWorkSeed(path = "/1", title = "Zeta"))

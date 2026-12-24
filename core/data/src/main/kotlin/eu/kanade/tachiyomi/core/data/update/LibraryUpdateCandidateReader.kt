@@ -48,7 +48,9 @@ class LibraryUpdateCandidateReader(
             val categories = queries.scheduledCategories().executeAsList()
             val due =
                 categories.filter { category ->
+                    // A clock that was wrong may have left a last run in the future.
                     category.update_interval <= 0L ||
+                        category.update_last_run > now ||
                         now - category.update_last_run >= category.update_interval * HOUR_MS
                 }
 

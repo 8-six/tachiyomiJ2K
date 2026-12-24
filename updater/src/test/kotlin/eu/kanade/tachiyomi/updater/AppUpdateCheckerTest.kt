@@ -156,6 +156,11 @@ class AppUpdateCheckerTest {
         assertTrue(isDueAfter(AppUpdateChannel.BETA, 24.hours))
     }
 
+    @Test
+    fun `a last check in the future, from a clock that was wrong, does not hold the next one`() {
+        assertTrue(isDueAfter(AppUpdateChannel.NIGHTLY, -1.hours))
+    }
+
     private fun isDueAfter(
         channel: AppUpdateChannel,
         elapsed: Duration,

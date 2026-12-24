@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+import eu.kanade.tachiyomi.core.ui.cover.rememberCoverRequest
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -88,6 +89,7 @@ internal fun LibraryGridItem(
     isSelected: Boolean = false,
     isStartReadingShown: Boolean = false,
     onStartReading: () -> Unit = {},
+    coverOrigin: String? = null,
 ) {
     val resources = LocalResources.current
     val corner = MaterialTheme.shapes.medium
@@ -107,6 +109,7 @@ internal fun LibraryGridItem(
         modifier =
             modifier
                 .then(frame)
+                .touchesLibraryCover(key = entry.key, origin = coverOrigin)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(LocalTachiSpacing.current.gridGap / 2)
                 .clearAndSetSemantics {
@@ -128,6 +131,7 @@ internal fun LibraryGridItem(
             isSelected = isSelected,
             isSourceBadgeShown = isSourceBadgeShown,
             isBehindTitleShown = layout != LibraryLayout.COMPACT_GRID,
+            coverOrigin = coverOrigin,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -246,6 +250,7 @@ internal fun LibraryCover(
     isBadgeShown: Boolean = true,
     isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
+    coverOrigin: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val outline =
@@ -284,10 +289,13 @@ internal fun LibraryCover(
                 // Coil takes the size to decode from the first layout, so a resized grid asks again.
                 key(LocalCoverSizeKey.current) {
                     AsyncImage(
-                        model = cover,
+                        model = rememberCoverRequest(cover),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier =
+                            Modifier
+                                .movingLibraryCover(key = entry.key, origin = coverOrigin, shape = shape)
+                                .fillMaxSize(),
                     )
                 }
             }

@@ -41,6 +41,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
+import eu.kanade.tachiyomi.core.ui.cover.SharedCoverSelection
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -122,6 +125,34 @@ class LibraryContentTest {
         composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").performClick()
 
         assertEquals(listOf(WorkKey(sourceId = 1L, path = "/Blue Period")), clicked)
+    }
+
+    @Test
+    fun `a work in two sections has a cover of its own in each`() {
+        val covers = SharedCoverSelection()
+        val twice = entry(title = "Blue Period", unread = 12)
+        val sections =
+            listOf("Action", "Drama").map { name ->
+                LibrarySection(key = LibraryGroupKey.Tag(name), entries = listOf(twice))
+            }
+
+        show(loaded.copy(sections = sections), covers = covers)
+
+        val origins =
+            (0..1).map { index ->
+                composeRule
+                    .onAllNodesWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread")[index]
+                    .performTouchInput {
+                        down(center)
+                        up()
+                    }
+
+                composeRule.waitForIdle()
+                covers.originOf(work = twice.key, fallback = "none")
+            }
+
+        assertEquals(2, origins.toSet().size)
+        assertTrue("$origins", origins.all { origin -> origin.startsWith(CoverOrigins.LIBRARY) })
     }
 
     @Test
@@ -598,12 +629,14 @@ class LibraryContentTest {
         onBrowseClick: () -> Unit = {},
         reselectEvents: Flow<Unit> = emptyFlow(),
         onGlobalSearch: ((String) -> Unit)? = null,
+        covers: SharedCoverSelection? = null,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalInspectionMode provides true,
+                LocalSharedCoverSelection provides covers,
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false, amoled = amoled) {

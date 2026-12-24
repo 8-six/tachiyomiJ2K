@@ -26,6 +26,7 @@ import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
@@ -262,6 +263,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     entry<LibraryRoute>(metadata = TabPageMetadata) { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
         val scope = rememberCoroutineScope()
+        val covers = LocalSharedCoverSelection.current
 
         SideEffect(route.kind) {
             libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
@@ -281,7 +283,9 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                         ?.entries
                 val entry = entries?.firstOrNull { shown -> shown.work.key == key }
 
-                backStack.add(entryRoute(key = key, entry = entry, coverOrigin = CoverOrigins.LIBRARY))
+                val origin = covers?.originOf(work = key, fallback = CoverOrigins.LIBRARY) ?: CoverOrigins.LIBRARY
+
+                backStack.add(entryRoute(key = key, entry = entry, coverOrigin = origin))
             },
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),

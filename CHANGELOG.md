@@ -958,6 +958,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library, Recents, source results and global search: the tapped cover moves into the details page
+  and back.
 - Library: the search card names the category on screen whenever there are several, and "Always show
   current category" adds J2K's card over the list.
 - Browse and Extensions: each section's rows sit together in a card, as in J2K.
@@ -1061,6 +1063,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the toolbar is solid before the cover or title pass under it, and unfolding the
+  description no longer flies in tags that were off screen.
+- About: "Check for updates" answers on its row with progress, "no new updates" or why it failed,
+  and the update dialog names a nightly by its day and commit.
+- The update dialog draws the release notes instead of showing their Markdown.
 - A tap in the Library no longer waits while the library is being read again.
 - Details: the reading button is there on a short screen too, and its label is never seen cut as it
   folds.
@@ -1124,15 +1131,6 @@ All notable changes to Tachi are recorded here. The format follows
 - App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
   notification, so with notifications off the button did nothing. A failed install also says so.
 - Every icon button shows its name on a long press.
-- Details: the header cover keeps its picture when coming back from the reader.
-- Details: the whole cover grows out of the header's and goes back into it, also with the back
-  gesture.
-- Pages with a large title keep it when their content fits the screen.
-- About: the version row says each thing once, and the update switches keep their height.
-- Sources and global search show one kind of loading indicator.
-- About: "Check for updates" answers on its row with progress, "no new updates" or why it failed,
-  and the update dialog names a nightly by its day and commit.
-- The update dialog draws the release notes instead of showing their Markdown.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

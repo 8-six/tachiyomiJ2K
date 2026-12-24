@@ -57,6 +57,7 @@ internal fun UpdatesRow(
                 isUniform = style.isUniformCovers,
                 isOutlined = style.isOutlineOnCovers,
                 modifier = Modifier.clickable { onAction(UpdatesRowAction.OpenWork) },
+                shared = recentsCoverKey(work = item.work.key, row = "updates:${item.chapter.path}"),
                 isSmall = isSmall,
             )
 

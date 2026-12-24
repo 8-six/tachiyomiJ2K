@@ -120,8 +120,8 @@ private fun BarTitle(
 }
 
 /**
- * How opaque the bar is: it follows the first [distance] pixels of scroll, so it is solid before the header's actions
- * reach it, and is solid at once when the list is past the header.
+ * How opaque the bar is: it follows the first [distance] pixels of scroll, the room over the header's content, so it
+ * is solid before any of it passes under, and is solid at once when the list is past the header.
  */
 internal fun barOpacity(
     index: Int,

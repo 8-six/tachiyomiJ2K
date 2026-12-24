@@ -1097,6 +1097,8 @@ All notable changes to Tachi are recorded here. The format follows
   folds.
 - Details: a saved chapter shows J2K's filled arrow; the check only marks the moment it finishes.
 - Details: the scroll bubble names one ten of chapters, not one past the last.
+- Details: the toolbar is solid before the cover or title pass under it, and unfolding the
+  description no longer flies in tags that were off screen.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
 - Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.

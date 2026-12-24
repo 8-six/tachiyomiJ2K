@@ -59,6 +59,9 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
 const val ENTRY_COVER_TAG = "entry_cover"
 
+/** The room between the toolbar and the header's cover and title. */
+internal val EntryHeaderTopGap = 8.dp
+
 private val CoverWidth = 100.dp
 private val InfoIconSize = 16.dp
 private const val COVER_RATIO = 2f / 3f
@@ -102,7 +105,9 @@ internal fun EntryHeaderTop(
         if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
         // As J2K, the title starts at the cover's top, 12 dp from it.
-        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp)) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + EntryHeaderTopGap, bottom = 8.dp),
+        ) {
             CoverCard(cover = header.cover, title = title, actions = cover)
             HeaderInfo(
                 title = title,

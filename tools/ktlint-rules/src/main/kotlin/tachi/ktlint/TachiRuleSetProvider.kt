@@ -12,6 +12,7 @@ class TachiRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET_ID)) {
             RuleV2Provider { BlankLineAfterDeclarationsRule() },
             RuleV2Provider { ClassMemberOrderRule() },
             RuleV2Provider { OverloadsAdjacentRule() },
+            RuleV2Provider { RawComponentRule() },
         )
 }
 

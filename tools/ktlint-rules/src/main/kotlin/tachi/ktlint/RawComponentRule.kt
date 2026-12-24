@@ -1,0 +1,56 @@
+package tachi.ktlint
+
+import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType
+import io.github.ktlint.core.rule.engine.core.api.RuleId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2
+import io.github.ktlint.core.rule.engine.core.api.RuleV2.About
+
+/**
+ * Screens draw with the components of `core/ui`, which follow the app's settings, and not with Material's own. It
+ * reports only. A component joins [REPLACEMENTS] once no screen uses the raw one any more. A file with a reason to
+ * keep a raw one says so beside `@file:Suppress("ktlint:tachi:raw-component")`.
+ */
+class RawComponentRule :
+    RuleV2(
+        ruleId = RuleId("$RULE_SET_ID:raw-component"),
+        about = About(),
+    ) {
+    private var isExempt = false
+
+    override fun beforeVisitChildNodes(node: ASTNode) {
+        when (node.elementType) {
+            ElementType.PACKAGE_DIRECTIVE -> isExempt = COMPONENT_PACKAGES.any(node.text::contains)
+            ElementType.IMPORT_LIST -> isExempt = isExempt || TEST_IMPORT in node.text
+            ElementType.IMPORT_DIRECTIVE -> if (!isExempt) checkImport(node)
+        }
+    }
+
+    private fun checkImport(node: ASTNode) {
+        val name =
+            node.text
+                .removePrefix("import ")
+                .substringBefore(" as ")
+                .trim()
+        val replacement = REPLACEMENTS[name] ?: return
+
+        emit(node.startOffset, "Use '$replacement' from core/ui in place of '${name.substringAfterLast('.')}'")
+    }
+
+    private companion object {
+        const val MATERIAL = "androidx.compose.material3"
+        const val TEST_IMPORT = "import org.junit."
+
+        val COMPONENT_PACKAGES = listOf("eu.kanade.tachiyomi.core.ui", "eu.kanade.tachiyomi.core.designsystem")
+
+        val REPLACEMENTS =
+            mapOf(
+                "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
+                "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
+                "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
+                "$MATERIAL.ListItem" to "TachiListItem",
+                "$MATERIAL.MediumTopAppBar" to "TachiLargeScaffold",
+                "$MATERIAL.ModalBottomSheet" to "TachiModalBottomSheet",
+            )
+    }
+}

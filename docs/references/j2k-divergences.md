@@ -3745,3 +3745,10 @@ the notified set are wired.
 - **Tachi**: from Android 12 an update from the app also carries its baseline profile, so the first
   screens open without the cost of uncompiled code. Installing takes a few seconds longer.
 - **Risk**: low. Without the profile, or after an install that failed with it, the APK goes alone.
+
+### D-379 No white before a page is read
+
+- **J2K**: the smart page background, its default, is white until the page on screen has been read.
+- **Tachi**: the theme's background shows while the page has no image or its pixels are being read, then the
+  page's own colour. A page that gives no colour, and a chapter's transition, stay white as in J2K.
+

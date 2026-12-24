@@ -1080,6 +1080,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: opening a chapter in the dark theme no longer flashes white before the first page.
 - Lists with swipe actions do less work for each row as they scroll.
 - Extensions that read ProtoBuf, such as MANGA Plus, open again, and an extension that does not fit
   the app shows an error instead of closing it.

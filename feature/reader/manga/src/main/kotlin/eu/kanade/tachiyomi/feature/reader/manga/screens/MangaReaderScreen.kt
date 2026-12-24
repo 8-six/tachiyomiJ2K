@@ -26,12 +26,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -77,12 +75,14 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
 import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
+import eu.kanade.tachiyomi.feature.reader.manga.components.contentColor
 import eu.kanade.tachiyomi.feature.reader.manga.components.dismissTapZonesOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.isConfirmKey
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.pageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
+import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageBackdrop
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.stopAutomationOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
@@ -93,7 +93,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
-import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
@@ -196,18 +195,25 @@ fun MangaReaderContent(
         result?.isHandled == true
     }
 
+    val backdrop = rememberPageBackdrop(state = state, item = state.currentItem)
+
     Box(
         modifier =
             modifier
                 .fillMaxSize()
                 // J2K's webtoon strips always sit on black, whatever the reader background.
-                .background(if (state.readingMode.isPaged) state.settings.background.color() else Color.Black)
+                .background(if (state.readingMode.isPaged) backdrop.color else Color.Black)
                 .testTag(MANGA_READER_ROOT_TAG)
                 .focusRequester(focusRequester)
                 .onPreviewKeyEvent(onKeyEvent)
                 .focusable(),
     ) {
-        ReaderPages(state = state.forPages(), onEvent = onEvent, onOpenInWebView = onOpenInWebView)
+        ReaderPages(
+            state = state.forPages(),
+            content = if (state.readingMode.isPaged) backdrop.content else state.settings.background.contentColor(),
+            onEvent = onEvent,
+            onOpenInWebView = onOpenInWebView,
+        )
 
         ReaderFlashOverlay(flash = state.flash)
 
@@ -241,6 +247,7 @@ fun MangaReaderContent(
 @Composable
 private fun ReaderPages(
     state: MangaReaderUiState,
+    content: Color,
     onEvent: (MangaReaderEvent) -> Unit,
     onOpenInWebView: (() -> Unit)?,
 ) {
@@ -260,7 +267,7 @@ private fun ReaderPages(
                 .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent)
                 .dismissTapZonesOnTouch(isShown = state.isTapZonesShown, onEvent = onEvent),
     ) {
-        CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
+        CompositionLocalProvider(LocalContentColor provides content) {
             MangaReaderBody(
                 state = state,
                 pageColorFilter = pageColorFilter,
@@ -479,27 +486,6 @@ private fun MangaReaderBody(
         }
     }
 }
-
-@Composable
-@ReadOnlyComposable
-private fun ReaderBackground.color(): Color =
-    when (this) {
-        ReaderBackground.WHITE -> Color.White
-        ReaderBackground.BLACK -> Color.Black
-        ReaderBackground.GRAY -> Color.DarkGray
-        ReaderBackground.THEME, ReaderBackground.SMART_THEME -> MaterialTheme.colorScheme.background
-        ReaderBackground.SMART_PAGE -> Color.White
-    }
-
-@Composable
-@ReadOnlyComposable
-private fun ReaderBackground.contentColor(): Color =
-    when (this) {
-        ReaderBackground.WHITE -> Color.Black
-        ReaderBackground.BLACK, ReaderBackground.GRAY -> Color.White
-        ReaderBackground.THEME, ReaderBackground.SMART_THEME -> MaterialTheme.colorScheme.onBackground
-        ReaderBackground.SMART_PAGE -> Color.Black
-    }
 
 @Preview
 @Composable

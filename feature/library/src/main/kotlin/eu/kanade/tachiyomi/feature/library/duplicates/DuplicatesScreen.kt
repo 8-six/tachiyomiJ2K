@@ -195,7 +195,11 @@ private fun DuplicateRow(
             CoverImage(
                 model = sourceCover(sourceId = entry.key.sourceId, url = entry.coverUrl),
                 contentDescription = null,
-                modifier = Modifier.size(width = COVER_WIDTH, height = COVER_HEIGHT),
+                // Taller than the row, so it brings its own room.
+                modifier =
+                    Modifier
+                        .padding(vertical = LocalTachiSpacing.current.extraSmall)
+                        .size(width = COVER_WIDTH, height = COVER_HEIGHT),
                 shape = MaterialTheme.shapes.small,
             )
         },

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.text.languageName
@@ -31,6 +32,12 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import java.util.Locale
+
+private val IconSize = 32.dp
+
+// What the row leaves over and under its icon, so the room is the same on every side.
+private val IconRoom = 8.dp
+private val TextRoom = 4.dp
 
 /**
  * One row of J2K's extension list: icon, name, then language, version and the 18+ mark, a warning line for an
@@ -70,21 +77,22 @@ internal fun ExtensionRow(
             }
         }
 
+    val spacing = LocalTachiSpacing.current
     val rowModifier =
         modifier
             .fillMaxWidth()
             .then(clickable)
-            .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
-            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp)
+            .heightIn(min = spacing.rowHeight)
+            .padding(horizontal = spacing.scaled(IconRoom))
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),
         verticalAlignment = Alignment.CenterVertically,
         modifier = rowModifier,
     ) {
-        TachiSourceIcon(name = extension.name, url = extension.iconUrl)
+        TachiSourceIcon(name = extension.name, url = extension.iconUrl, size = IconSize)
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = spacing.scaled(TextRoom))) {
             Text(
                 text = extension.name,
                 style = MaterialTheme.typography.bodyLarge,

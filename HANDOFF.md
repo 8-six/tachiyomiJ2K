@@ -76,9 +76,11 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 18. [x] Folha de Rastreamento: compacta, nas cores da capa (`EntryCoverThemed`), uma vista só com
         menos e mais no cartão, ícones nos menus, altura que desliza e "Adicionar outro rastreador"
         com os serviços sem login. Falta o QA conferir.
-19. [ ] Configurações: o espaço em volta do ícone já é o mesmo dos quatro lados
-        (`SettingsListItem`), falta o QA conferir; extensões, repositórios e migração em linhas mais
-        compactas (Desenvolvedor 2).
+19. [x] Configurações: o espaço em volta do ícone é o mesmo dos quatro lados (`SettingsListItem`), e
+        também o dos logos em Rastreamento. Falta o QA conferir.
+20. [x] Listas mais compactas: extensões, repositórios, fontes de Navegar, downloads, migração e o
+        que usa `TachiListItem` têm 48 dp na densidade padrão, com uma linha ou duas. Falta o QA
+        conferir.
 
 ## Agora: quedas de quadro
 

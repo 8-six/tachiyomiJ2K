@@ -14,8 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
@@ -42,7 +43,8 @@ internal fun TrackerAccountRow(
 
     TachiListItem(
         colors = tachiItemColors(),
-        leadingContent = { TrackerLogo(syncId = account.syncId, size = 40.dp) },
+        startEdge = LocalTachiSpacing.current.scaled(LogoRoom),
+        leadingContent = { TrackerLogo(syncId = account.syncId, size = TrackerLogoSize) },
         supportingContent = { Text(text = summary) },
         trailingContent = {
             when {

@@ -12,14 +12,13 @@ private val BaseLarge = 24.dp
 private val BaseRowVertical = 12.dp
 private val BaseGridGap = 8.dp
 
-// A list row is 56 dp at full size, 48 dp at the middle step and 40 dp at the smallest.
+// A list row, with one line or two, is 56 dp at full size, 48 dp at the middle step and 40 dp at the smallest.
 private val RowHeightFloor = 24.dp
 private val RowHeightSpan = 32.dp
 private val BaseItemVertical = 10.dp
 
-// A row with a second line, and the space a control takes in a layout. A smaller control still answers a touch in
+// The space a control takes in a layout. A smaller control still answers a touch in
 // 48 dp: Compose widens the touch area of anything clickable.
-private val TwoLineExtra = 8.dp
 private val ControlFloor = 24.dp
 private val ControlSpan = 24.dp
 
@@ -33,7 +32,6 @@ data class TachiSpacing(
     val gridGap: Dp,
     val rowHeight: Dp,
     val itemVertical: Dp,
-    val twoLineRowHeight: Dp,
     val control: Dp,
     /** How far the density in use is from the app's default one. */
     val fromDefault: Float = 1f,
@@ -51,7 +49,6 @@ data class TachiSpacing(
                 gridGap = BaseGridGap * scale,
                 rowHeight = RowHeightFloor + RowHeightSpan * scale,
                 itemVertical = BaseItemVertical * scale,
-                twoLineRowHeight = RowHeightFloor + RowHeightSpan * scale + TwoLineExtra,
                 control = ControlFloor + ControlSpan * scale,
                 fromDefault = scale / ThemeDensity.COMFORTABLE.scale,
             )

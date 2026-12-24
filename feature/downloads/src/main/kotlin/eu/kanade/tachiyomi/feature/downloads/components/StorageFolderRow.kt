@@ -30,8 +30,8 @@ internal fun StorageFolderRow(
             TachiRowStyle(
                 edge = TachiTokens.ListHorizontalMargin,
                 gap = 0.dp,
-                minHeight = LocalTachiSpacing.current.twoLineRowHeight,
-                vertical = 8.dp,
+                minHeight = LocalTachiSpacing.current.rowHeight,
+                vertical = LocalTachiSpacing.current.extraSmall,
             ),
     ) {
         Column(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {

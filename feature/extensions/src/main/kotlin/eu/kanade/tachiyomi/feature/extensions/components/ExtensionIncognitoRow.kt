@@ -20,10 +20,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.extensions.R
 
 const val EXTENSION_INCOGNITO_TAG = "extension_incognito"
+
+private val TextRoom = 4.dp
 
 /** J2K's per-extension incognito switch: the glasses in the primary color, the title and what it pauses. */
 @Composable
@@ -38,10 +41,10 @@ internal fun ExtensionIncognitoRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = isIncognito, role = Role.Switch, onValueChange = onToggle)
                 .testTag(EXTENSION_INCOGNITO_TAG)
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_incognito_24dp),
@@ -49,7 +52,7 @@ internal fun ExtensionIncognitoRow(
             tint = MaterialTheme.colorScheme.primary,
         )
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(TextRoom))) {
             Text(text = stringResource(R.string.extensions_incognito), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.extensions_incognito_summary),

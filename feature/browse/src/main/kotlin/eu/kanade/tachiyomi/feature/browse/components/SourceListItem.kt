@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -31,7 +32,10 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
 import java.util.Locale
 
-private val SourceIconSize = 36.dp
+private val SourceIconSize = 32.dp
+
+// What the row leaves over and under its icon, so the room is the same on every side.
+private val IconRoom = 8.dp
 private val RowSpacing = 16.dp
 
 /**
@@ -55,9 +59,9 @@ internal fun SourceListItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .combinedClickable(onLongClick = onLongClick, onClick = onClick)
-                .padding(start = TachiTokens.ListHorizontalMargin, end = TachiTokens.Spacing),
+                .padding(start = LocalTachiSpacing.current.scaled(IconRoom), end = TachiTokens.Spacing),
         horizontalArrangement = Arrangement.spacedBy(RowSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {

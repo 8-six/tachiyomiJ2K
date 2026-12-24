@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
@@ -23,6 +25,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -34,6 +39,10 @@ const val REPO_ADD_TAG = "repo_add"
 const val REPO_TOGGLE_TAG = "repo_toggle"
 
 private const val DISABLED_ALPHA = 0.5f
+private const val SEPARATOR = "•"
+
+// The globe's own target adds the rest of its room.
+private val GlobeEdge = 4.dp
 
 /** J2K's first row, "Add store". */
 @Composable
@@ -45,8 +54,18 @@ internal fun RepoAddRow(
     TachiListItem(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick).testTag(REPO_ADD_TAG),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        startEdge = GlobeEdge,
         leadingContent = {
-            Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Box(
+                modifier = Modifier.size(LocalTachiSpacing.current.control),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         },
     ) {
         Text(
@@ -81,6 +100,7 @@ internal fun RepoRow(
                 onClick = { onOpen(repo.website ?: repo.url) },
             )
         },
+        startEdge = GlobeEdge,
         supportingContent = { RepoSupportingText(repo) },
         trailingContent = { RepoActions(repo = repo, onToggle = onToggle, onOpen = onOpen) },
     ) {
@@ -94,20 +114,27 @@ internal fun RepoRow(
     }
 }
 
+// One line, so a store takes two: how its last read went, then its URL when the title is not the URL already.
 @Composable
 private fun RepoSupportingText(repo: RepoInfo) {
-    Column {
-        if (repo.title != repo.url) {
-            Text(text = repo.url, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+    val status = status(repo)
+    val isUrlShown = repo.title != repo.url
 
-        val status = status(repo)
-
+    Row(horizontalArrangement = Arrangement.spacedBy(TachiTokens.Spacing)) {
         if (status != null) {
             val isFailed = repo.isEnabled && repo.check == RepoCheck.Failed
 
-            Text(text = status, color = if (isFailed) MaterialTheme.colorScheme.error else Color.Unspecified)
+            Text(
+                text = status,
+                color = if (isFailed) MaterialTheme.colorScheme.error else Color.Unspecified,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            if (isUrlShown) Text(text = SEPARATOR)
         }
+
+        if (isUrlShown) Text(text = repo.url, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

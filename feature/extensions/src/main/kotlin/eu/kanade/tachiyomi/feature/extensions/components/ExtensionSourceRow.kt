@@ -21,10 +21,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSourceInfo
+
+private val TextRoom = 4.dp
 
 /**
  * One source of the extension, as J2K lists them under the header: its name and language, the settings of a
@@ -45,11 +48,11 @@ internal fun ExtensionSourceRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = source.isEnabled, role = Role.Switch, onValueChange = onToggle)
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(TextRoom))) {
             Text(
                 text = source.name,
                 style = MaterialTheme.typography.bodyLarge,

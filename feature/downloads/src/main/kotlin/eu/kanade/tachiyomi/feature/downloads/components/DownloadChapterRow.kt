@@ -45,7 +45,7 @@ internal fun DownloadChapterRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .padding(
                     start = if (handle == null) TachiTokens.ListHorizontalMargin else TachiTokens.Spacing,
                     end = TachiTokens.Spacing,

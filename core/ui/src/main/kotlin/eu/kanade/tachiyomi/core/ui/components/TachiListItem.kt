@@ -19,16 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 private val SlotGap = 16.dp
-private val RowVertical = 6.dp
+private val TextRoom = 4.dp
 
 /**
  * Material's list item at J2K's height: its own `ListItem` fixes 56, 72 and 88 dp and ignores the density. The slots
- * and colors are Material's, so a caller only changes the name.
+ * and colors are Material's, so a caller only changes the name. [startEdge] is for a card whose leading picture keeps
+ * the same room at its side as above and below it.
  */
 @Suppress("LongParameterList") // The slots of Material's ListItem.
 @Composable
@@ -39,11 +42,11 @@ fun TachiListItem(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors(),
+    startEdge: Dp = TachiTokens.ListHorizontalMargin,
     headlineContent: @Composable () -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
     val typography = MaterialTheme.typography
-    val hasSecondLine = supportingContent != null || overlineContent != null
 
     Row(
         modifier =
@@ -51,14 +54,14 @@ fun TachiListItem(
                 .semantics(mergeDescendants = true) {}
                 .fillMaxWidth()
                 .background(colors.containerColor)
-                .heightIn(min = if (hasSecondLine) spacing.twoLineRowHeight else spacing.rowHeight)
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = RowVertical),
+                .heightIn(min = spacing.rowHeight)
+                .padding(start = startEdge, end = TachiTokens.ListHorizontalMargin),
         horizontalArrangement = Arrangement.spacedBy(SlotGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.let { slot -> Slot(colors.leadingContentColor, typography.bodyLarge, slot) }
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = spacing.scaled(TextRoom))) {
             overlineContent?.let { slot -> Slot(colors.overlineContentColor, typography.labelSmall, slot) }
             Slot(colors.contentColor, typography.bodyLarge, headlineContent)
             supportingContent?.let { slot -> Slot(colors.supportingContentColor, typography.bodySmall, slot) }

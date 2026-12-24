@@ -20,6 +20,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -28,6 +29,8 @@ import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
 
 const val MIGRATION_GENERIC_ICON_TAG = "migration_generic_icon"
+
+private val IconSize = 32.dp
 
 /**
  * J2K's `SourceHolder`: the source icon, "Name (count)", the language or a red "not installed" (with a red "ORPHANED"
@@ -120,6 +123,7 @@ private fun GroupIcon(
     TachiSourceIcon(
         name = name,
         url = url,
+        size = IconSize,
         modifier = if (name == null) Modifier.testTag(MIGRATION_GENERIC_ICON_TAG) else Modifier,
         fallback = if (name == null) rememberVectorPainter(generic) else null,
     )

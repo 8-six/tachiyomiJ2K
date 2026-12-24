@@ -38,6 +38,7 @@ One line per change that a user would notice.
 - Tracking: a compact sheet in the cover's colors changes every value in place and offers the
   trackers you are not logged in to.
 - Settings: the icon of each section has the same room on its four sides.
+- Extensions, stores, sources, downloads and migration: shorter rows, so more fit on the screen.
 
 ### Removed
 

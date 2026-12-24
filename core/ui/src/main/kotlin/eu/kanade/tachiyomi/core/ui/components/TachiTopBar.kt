@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.core.ui.components
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -44,8 +43,6 @@ fun TachiTopBar(
                 TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
-                    // Over a picture the actions need the contrast the way back has.
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurface,
                 )
             } else {
                 TopAppBarDefaults.topAppBarColors()

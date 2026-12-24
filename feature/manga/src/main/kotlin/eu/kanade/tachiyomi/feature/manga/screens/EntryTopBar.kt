@@ -4,9 +4,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,29 +71,32 @@ internal fun EntryTopBar(
             )
         },
         actions = {
-            if (!state.isMissing) {
-                TachiIconButton(
-                    icon = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.entry_search_chapters),
-                    onClick = onSearch,
-                    enabled = hasChapters,
+            // Over the header's picture the actions need the contrast the way back has.
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                if (!state.isMissing) {
+                    TachiIconButton(
+                        icon = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.entry_search_chapters),
+                        onClick = onSearch,
+                        enabled = hasChapters,
+                    )
+                }
+
+                if (!state.isMissing && !state.header.isLocal) {
+                    EntryDownloadMenuButton(
+                        isEnabled = hasChapters,
+                        onAction = request,
+                        onSelectionEvent = actions.onSelectionEvent,
+                    )
+                }
+
+                EntryOverflowMenu(
+                    state = state.takeIf { isLoaded },
+                    actions = actions,
+                    onScanlators = onScanlators,
+                    onMassAction = request,
                 )
             }
-
-            if (!state.isMissing && !state.header.isLocal) {
-                EntryDownloadMenuButton(
-                    isEnabled = hasChapters,
-                    onAction = request,
-                    onSelectionEvent = actions.onSelectionEvent,
-                )
-            }
-
-            EntryOverflowMenu(
-                state = state.takeIf { isLoaded },
-                actions = actions,
-                onScanlators = onScanlators,
-                onMassAction = request,
-            )
         },
         expandedHeight = EntryBarHeight,
         isTransparent = true,

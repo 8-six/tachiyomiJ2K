@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -83,7 +83,7 @@ internal fun ClearDatabaseMenu(
         anchor { isExpanded = true }
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ClearDatabaseSort.entries.forEach { sort ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(text = stringResource(sort.labelRes())) },
                     leadingIcon = { TachiRadioButton(selected = state.sort == sort) },
                     onClick = {
@@ -95,7 +95,7 @@ internal fun ClearDatabaseMenu(
 
             if (state.hasUninstalled) {
                 HorizontalDivider()
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(text = stringResource(R.string.select_uninstalled_sources)) },
                     onClick = {
                         isExpanded = false

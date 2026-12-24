@@ -12,9 +12,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Text
@@ -28,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.manga.R
@@ -69,7 +69,7 @@ internal fun TagsRow(
             }
 
             TachiTooltip(label = stringResource(R.string.entry_edit_add_tag)) {
-                IconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
+                TachiIconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
                     Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
                 }
             }
@@ -126,22 +126,22 @@ private fun TagChip(
             },
         )
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.entry_edit_tag_first)) },
                 enabled = place.index > 0,
                 onClick = { move(0) },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.entry_edit_tag_earlier)) },
                 enabled = place.index > 0,
                 onClick = { move(place.index - 1) },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.entry_edit_tag_later)) },
                 enabled = place.index < place.lastIndex,
                 onClick = { move(place.index + 1) },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.entry_edit_remove_genre, tag)) },
                 onClick = {
                     isOpen = false

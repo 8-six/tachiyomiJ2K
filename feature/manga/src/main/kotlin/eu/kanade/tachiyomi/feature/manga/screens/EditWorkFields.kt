@@ -21,9 +21,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
@@ -135,7 +135,7 @@ internal fun ChoiceRow(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             choice.labels.forEachIndexed { index, label ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(label) },
                     onClick = {
                         isOpen = false
@@ -259,7 +259,7 @@ internal fun ResetButton(
     onClick: () -> Unit,
 ) {
     TachiTooltip(label = stringResource(R.string.entry_edit_reset_field, name)) {
-        IconButton(onClick = onClick) {
+        TachiIconButton(onClick = onClick) {
             Icon(
                 painter = painterResource(R.drawable.ic_history_24dp),
                 contentDescription = stringResource(R.string.entry_edit_reset_field, name),

@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiProgressRing
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
@@ -58,7 +58,7 @@ internal fun ChapterDownloadIcon(
     val label = stringResource(action?.label() ?: R.string.entry_downloaded)
 
     TachiTooltip(label = label, modifier = modifier) {
-        IconButton(
+        TachiIconButton(
             onClick = {
                 action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
             },

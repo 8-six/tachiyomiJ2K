@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -40,6 +39,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
@@ -118,7 +118,7 @@ private fun ClearDatabaseActions(
 
     Row {
         TachiTooltip(label = stringResource(R.string.clear_database_select_all)) {
-            IconButton(
+            TachiIconButton(
                 onClick = { onEvent(ClearDatabaseEvent.SelectAll) },
                 modifier = Modifier.size(TachiTokens.TouchTarget),
             ) {
@@ -130,7 +130,7 @@ private fun ClearDatabaseActions(
         }
 
         TachiTooltip(label = stringResource(R.string.clear_database_select_inverse)) {
-            IconButton(
+            TachiIconButton(
                 onClick = { onEvent(ClearDatabaseEvent.SelectInverse) },
                 modifier = Modifier.size(TachiTokens.TouchTarget),
             ) {
@@ -143,7 +143,7 @@ private fun ClearDatabaseActions(
 
         ClearDatabaseMenu(state = state, onEvent = onEvent) { onOpen ->
             TachiTooltip(label = stringResource(R.string.clear_database_more_options)) {
-                IconButton(onClick = onOpen, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                TachiIconButton(onClick = onOpen, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = stringResource(R.string.clear_database_more_options),

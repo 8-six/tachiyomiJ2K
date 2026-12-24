@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +31,7 @@ import coil3.request.ImageRequest
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -108,7 +108,7 @@ internal fun NovelImageViewerContent(
                     .safeDrawingPadding()
                     .padding(LocalTachiSpacing.current.small),
         ) {
-            FilledTonalIconButton(onClick = onDismiss) {
+            TachiTonalIconButton(onClick = onDismiss) {
                 Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.novel_reader_close))
             }
         }

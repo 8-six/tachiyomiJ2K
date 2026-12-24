@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.cover.sharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
@@ -202,7 +202,7 @@ internal fun CoverMenu(
     val hasPicture = remember(isOpen) { isOpen && EntryCoverClipboard.hasPicture(context) }
 
     TachiDropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
+        TachiMenuItem(
             text = { Text(stringResource(R.string.entry_cover_copy)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_content_copy_24dp), contentDescription = null) },
             onClick = {
@@ -212,7 +212,7 @@ internal fun CoverMenu(
         )
 
         if (hasPicture && actions.onPaste != null) {
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.entry_cover_paste)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_content_paste_24dp), contentDescription = null) },
                 onClick = {

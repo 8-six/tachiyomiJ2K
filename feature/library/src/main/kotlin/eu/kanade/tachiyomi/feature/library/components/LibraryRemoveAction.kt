@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -36,7 +36,7 @@ internal fun LibraryRemoveAction(
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
     TachiTooltip(label = stringResource(R.string.library_remove)) {
-        IconButton(onClick = { isOpen = true }) {
+        TachiIconButton(onClick = { isOpen = true }) {
             Icon(
                 painter = painterResource(R.drawable.ic_delete_24dp),
                 contentDescription = stringResource(R.string.library_remove),

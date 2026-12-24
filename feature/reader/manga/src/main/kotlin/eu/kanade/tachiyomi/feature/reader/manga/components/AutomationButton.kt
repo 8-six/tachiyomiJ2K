@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -27,7 +27,7 @@ internal fun AutomationButton(
         stringResource(if (isRunning) R.string.manga_reader_automation_stop else R.string.manga_reader_automation_start)
 
     TachiTooltip(label = label, modifier = modifier) {
-        IconButton(
+        TachiIconButton(
             onClick = { onEvent(MangaReaderEvent.AutomationToggled) },
             modifier = Modifier.testTag(MANGA_READER_AUTOMATION_TAG),
             enabled = isRunning || isReady,

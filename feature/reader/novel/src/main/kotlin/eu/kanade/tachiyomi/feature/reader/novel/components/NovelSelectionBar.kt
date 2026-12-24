@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -50,7 +49,7 @@ internal fun NovelSelectionBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TachiTooltip(label = stringResource(R.string.novel_reader_copy)) {
-                IconButton(onClick = onCopy) {
+                TachiIconButton(onClick = onCopy) {
                     Icon(
                         painter = painterResource(R.drawable.ic_novel_copy_24dp),
                         contentDescription = stringResource(R.string.novel_reader_copy),
@@ -87,7 +86,7 @@ internal fun ColorSwatch(
     val ring = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
 
     TachiTooltip(label = stringResource(color.labelRes), modifier = modifier) {
-        IconButton(onClick = onClick) {
+        TachiIconButton(onClick = onClick) {
             Box(
                 modifier =
                     Modifier

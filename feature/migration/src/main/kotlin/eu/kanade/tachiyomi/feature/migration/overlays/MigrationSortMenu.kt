@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.migration.overlays
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.res.vectorResource
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues.MigrationSourceOrder
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.migration.R
 
 const val MIGRATION_SORT_TAG = "migration_sort_action"
@@ -42,7 +42,7 @@ internal fun MigrationSortMenu(
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             MigrationSourceOrder.entries.forEach { option ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(option.label())) },
                     trailingIcon =
                         if (option == order) {

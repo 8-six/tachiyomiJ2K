@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
@@ -122,7 +122,7 @@ private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
         Spacer(modifier = Modifier.weight(1f))
 
         TachiTooltip(label = stringResource(R.string.source_filter_save)) {
-            IconButton(
+            TachiIconButton(
                 onClick = { onEvent(SourceEvent.SaveSearchOpened) },
                 modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_FILTER_SAVE_TAG),
             ) {

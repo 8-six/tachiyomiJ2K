@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
@@ -63,7 +63,7 @@ internal fun SettingsBackButton(
     modifier: Modifier = Modifier,
 ) {
     TachiTooltip(label = stringResource(R.string.back), modifier = modifier) {
-        IconButton(
+        TachiIconButton(
             onClick = onBack,
             modifier = Modifier.size(TachiTokens.TouchTarget),
         ) {
@@ -184,7 +184,7 @@ internal fun RestoreButton(
         }
 
     TachiTooltip(label = description, modifier = modifier) {
-        IconButton(
+        TachiIconButton(
             onClick = { marks.onRestore(item.key) },
             modifier = Modifier.size(TachiTokens.TouchTarget),
         ) {

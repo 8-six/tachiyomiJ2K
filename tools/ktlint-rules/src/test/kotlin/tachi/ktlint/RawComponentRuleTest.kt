@@ -19,6 +19,7 @@ class RawComponentRuleTest {
             """.trimIndent(),
         ).hasLintViolationsWithoutAutoCorrect(
             LintViolation(3, 1, "Use 'TachiDropdownMenu' from core/ui in place of 'DropdownMenu'"),
+            LintViolation(4, 1, "Use 'TachiMenuItem' from core/ui in place of 'DropdownMenuItem'"),
             LintViolation(5, 1, "Use 'TachiListItem' from core/ui in place of 'ListItem'"),
         )
     }

@@ -7,10 +7,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +21,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.webview.R
@@ -78,7 +78,7 @@ internal fun WebViewTopBar(
         },
         navigationIcon = {
             TachiTooltip(label = stringResource(R.string.webview_close)) {
-                IconButton(onClick = actions.onClose) {
+                TachiIconButton(onClick = actions.onClose) {
                     Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.webview_close))
                 }
             }
@@ -87,7 +87,7 @@ internal fun WebViewTopBar(
             // J2K hides both arrows until the page has history, and dims the one that cannot move.
             if (state.hasBackHistory || state.hasForwardHistory) {
                 TachiTooltip(label = stringResource(R.string.webview_back)) {
-                    IconButton(onClick = actions.onGoBack, enabled = state.hasBackHistory) {
+                    TachiIconButton(onClick = actions.onGoBack, enabled = state.hasBackHistory) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.webview_back),
@@ -96,7 +96,7 @@ internal fun WebViewTopBar(
                 }
 
                 TachiTooltip(label = stringResource(R.string.webview_forward)) {
-                    IconButton(onClick = actions.onGoForward, enabled = state.hasForwardHistory) {
+                    TachiIconButton(onClick = actions.onGoForward, enabled = state.hasForwardHistory) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = stringResource(R.string.webview_forward),
@@ -119,7 +119,7 @@ private fun WebViewOverflow(
 
     Box {
         TachiTooltip(label = stringResource(R.string.webview_more)) {
-            IconButton(onClick = { isOpen = true }, modifier = Modifier.testTag(WEBVIEW_MENU_TAG)) {
+            TachiIconButton(onClick = { isOpen = true }, modifier = Modifier.testTag(WEBVIEW_MENU_TAG)) {
                 Icon(imageVector = Icons.Filled.MoreVert, contentDescription = stringResource(R.string.webview_more))
             }
         }
@@ -160,5 +160,5 @@ private fun MenuItem(
     label: Int,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
+    TachiMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
 }

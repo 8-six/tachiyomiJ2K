@@ -8,9 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
@@ -281,7 +280,7 @@ private fun ShortcutButton(
     modifier: Modifier = Modifier,
 ) {
     TachiTooltip(label = description, modifier = modifier) {
-        IconButton(
+        TachiIconButton(
             onClick = onClick,
             modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
         ) {
@@ -297,7 +296,7 @@ private fun ShortcutMenuItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(text = label) },
         onClick = onClick,
         modifier = modifier,

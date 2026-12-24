@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryHopper
+import eu.kanade.tachiyomi.feature.library.components.LibraryCurrentCategoryCard
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryHopperActions
 import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
@@ -308,3 +309,18 @@ internal fun LibraryDisplaySettings.hopperPosition(): FabPosition =
         1 -> FabPosition.Center
         else -> FabPosition.End
     }
+
+// The floating current category card, which jumps as the selector does.
+@Composable
+internal fun LibraryCategoryCardHost(
+    sections: LibraryHopperSections,
+    scroller: LibraryScroller,
+    onSelectSingle: ((Int) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    val jump =
+        libraryHopperJump(sections = sections, scroller = scroller, scope = scope, onSelectSingle = onSelectSingle)
+
+    LibraryCurrentCategoryCard(sections = sections, onPick = jump, modifier = modifier)
+}

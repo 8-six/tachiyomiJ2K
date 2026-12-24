@@ -181,6 +181,13 @@ library:
 SELECT source_id, path, title, kind, favorite FROM work
 WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 
+-- For what only needs to know which works are in the library, or whether one of a kind is.
+libraryKeys:
+SELECT source_id, path FROM work WHERE favorite = 1;
+
+libraryCountOfKind:
+SELECT count(*) FROM work WHERE favorite = 1 AND kind = :kind;
+
 libraryEntriesTrigger:
 SELECT 1
 WHERE EXISTS (SELECT 1 FROM work WHERE favorite = 1)

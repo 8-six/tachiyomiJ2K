@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import eu.kanade.tachiyomi.core.database.Chapter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 import eu.kanade.tachiyomi.core.database.FavoriteDisplayMetadata as MetadataRow
@@ -48,6 +50,23 @@ class LibraryRepository(
     )
 
     fun getLibraryStream(): Flow<List<Work>> = queries.library(::mapWork).asFlow().mapToList(ioDispatcher)
+
+    /** The keys of the library, without reading the works. */
+    fun getLibraryKeysStream(): Flow<Set<WorkKey>> =
+        queries
+            .libraryKeys { sourceId, path -> WorkKey(sourceId, path) }
+            .asFlow()
+            .mapToList(ioDispatcher)
+            .map { keys -> keys.toSet() }
+            .distinctUntilChanged()
+
+    fun hasFavoriteWorkStream(kind: MediaKind): Flow<Boolean> =
+        queries
+            .libraryCountOfKind(kind.name)
+            .asFlow()
+            .mapToOne(ioDispatcher)
+            .map { count -> count > 0L }
+            .distinctUntilChanged()
 
     suspend fun hasFavoriteWorks(): Boolean =
         withContext(ioDispatcher) {

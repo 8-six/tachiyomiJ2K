@@ -27,8 +27,8 @@ class NotificationPermission(
     fun needs(): Flow<Boolean> =
         merge(
             library
-                .getLibraryStream()
-                .filter { works -> works.isNotEmpty() }
+                .getLibraryKeysStream()
+                .filter { keys -> keys.isNotEmpty() }
                 .take(1)
                 .map { false },
             downloads.state

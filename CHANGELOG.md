@@ -1060,6 +1060,8 @@ All notable changes to Tachi are recorded here. The format follows
   opening the settings. With a tracker signed in, the sheet lists only the signed in ones.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.
 - Novel reader: the text no longer moves when the system bars show or hide.
+- Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
+  Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
 - Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.

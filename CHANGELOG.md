@@ -1046,6 +1046,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
+  longer moves as the system bars hide.
 - Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.
 - Novel reader: rotating keeps the reading position.
 - Details: the scroll bar names the chapter under the toolbar, and a drag lands that chapter there

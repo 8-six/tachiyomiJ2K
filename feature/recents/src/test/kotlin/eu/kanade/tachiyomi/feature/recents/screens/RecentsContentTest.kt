@@ -30,6 +30,7 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
@@ -143,6 +144,18 @@ class RecentsContentTest {
                     RecentsSection(group = null, entries = listOf(newChapter, nextChapter, unfinished, addition)),
                 ),
         )
+
+    @Test
+    fun recentsCompactDensity() {
+        show(grouped, density = ThemeDensity.COMPACT)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun recentsSpaciousDensity() {
+        show(grouped, density = ThemeDensity.SPACIOUS)
+        composeRule.onRoot().captureRoboImage()
+    }
 
     @Test
     fun recentsGroupedLight() {
@@ -344,6 +357,7 @@ class RecentsContentTest {
         onChapterClick: (RecentsWork, String) -> Unit = { _, _ -> },
         onViewAll: (RecentsGroup) -> Unit = {},
         isInTransition: Boolean = false,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -352,7 +366,7 @@ class RecentsContentTest {
                 LocalInspectionMode provides true,
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
-                TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false, density = density) {
                     val snackbar = remember { SnackbarHostState() }
 
                     InTransition(isInTransition) {

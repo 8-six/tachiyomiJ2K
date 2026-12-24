@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library and Recents rows and gaps follow the app's density.
 - Buttons that stay on or off are the app's own.
 - The search fields in the library, source and global search bars are one component.
 - Chips are the app's own.

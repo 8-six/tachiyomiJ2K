@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 
 private val CoverSize = 40.dp
@@ -56,13 +58,17 @@ internal fun LibraryListItem(
     val frame =
         if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
 
+    val spacing = LocalTachiSpacing.current
     val rowPadding =
-        PaddingValues(horizontal = HorizontalPadding, vertical = LocalTachiSpacing.current.small * LIST_VERTICAL_SHARE)
+        PaddingValues(
+            horizontal = spacing.scaled(HorizontalPadding),
+            vertical = spacing.small * LIST_VERTICAL_SHARE,
+        )
 
     Row(
         modifier =
             modifier
-                .heightIn(min = MinHeight)
+                .heightIn(min = spacing.scaled(MinHeight).coerceAtLeast(TachiTokens.TouchTarget))
                 .then(frame)
                 .touchesLibraryCover(key = entry.key, origin = coverOrigin)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
@@ -72,7 +78,7 @@ internal fun LibraryListItem(
                     role = Role.Button
                     selected = isSelected
                 },
-        horizontalArrangement = Arrangement.spacedBy(TextSpacing),
+        horizontalArrangement = Arrangement.spacedBy(spacing.scaled(TextSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LibraryCover(

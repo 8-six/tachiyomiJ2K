@@ -17,6 +17,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
@@ -41,6 +43,7 @@ internal fun UpdatesRow(
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     val isSmall = !style.isUpdatedTimeShown
+    val spacing = LocalTachiSpacing.current
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -48,7 +51,12 @@ internal fun UpdatesRow(
                 Modifier
                     .fillMaxWidth()
                     .clickable { onAction(UpdatesRowAction.OpenChapter(item.chapter.path)) }
-                    .padding(start = RecentsRowHorizontal, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(
+                        start = spacing.scaled(RecentsRowHorizontal),
+                        end = 4.dp,
+                        top = spacing.scaled(6.dp),
+                        bottom = spacing.scaled(6.dp),
+                    ),
             verticalAlignment = if (isSmall) Alignment.CenterVertically else Alignment.Top,
         ) {
             RecentsRowCover(
@@ -66,7 +74,7 @@ internal fun UpdatesRow(
                 isExpanded = isExpanded,
                 style = style,
                 body = body,
-                modifier = Modifier.weight(1f).padding(start = RecentsCoverGap, top = 2.dp),
+                modifier = Modifier.weight(1f).padding(start = spacing.scaled(RecentsCoverGap), top = 2.dp),
             )
 
             downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
@@ -143,7 +151,8 @@ private fun UpdatesExtraChapters(
 ) {
     val (shown, hidden) = foldedChapters(item.extraChapters)
     val cover = if (isSmall) RecentsSmallCover else RecentsCoverWidth
-    val startPadding = RecentsRowHorizontal + cover + RecentsCoverGap
+    val spacing = LocalTachiSpacing.current
+    val startPadding = spacing.scaled(RecentsRowHorizontal) + cover + spacing.scaled(RecentsCoverGap)
 
     shown.forEach { chapter ->
         if (chapter == null) {
@@ -151,7 +160,8 @@ private fun UpdatesExtraChapters(
                 text = pluralStringResource(id = R.plurals.recents_and_more, count = hidden, hidden),
                 color = MaterialTheme.colorScheme.outline,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(start = startPadding, top = 4.dp, bottom = 4.dp),
+                modifier =
+                    Modifier.padding(start = startPadding, top = spacing.scaled(4.dp), bottom = spacing.scaled(4.dp)),
             )
         } else {
             UpdatesExtraChapter(
@@ -179,10 +189,16 @@ private fun UpdatesExtraChapter(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clickable { onAction(UpdatesRowAction.OpenChapter(chapter.path)) }
-                .padding(start = startPadding, end = if (download == null) RecentsRowHorizontal else 4.dp),
+                .padding(
+                    start = startPadding,
+                    end = if (download == null) LocalTachiSpacing.current.scaled(RecentsRowHorizontal) else 4.dp,
+                ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp), verticalArrangement = Arrangement.Center) {
+        Column(
+            modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(6.dp)),
+            verticalArrangement = Arrangement.Center,
+        ) {
             Text(
                 text = chapter.title,
                 color = recentsChapterColor(chapter.isRead),

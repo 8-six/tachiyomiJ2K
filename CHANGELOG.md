@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Buttons take the app's corners and motion when pressed.
 - Source and extension icons are one component, with the app's corner.
 - Every checkbox, radio and switch row is the same component.
 - Text fields share one shape, and the search fields inside bars have no box or line.

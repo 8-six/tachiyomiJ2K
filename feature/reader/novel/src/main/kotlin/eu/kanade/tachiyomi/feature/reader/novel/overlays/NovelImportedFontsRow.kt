@@ -11,9 +11,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.importedFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontEvent
@@ -85,7 +85,7 @@ internal fun NovelImportedFontsRow(
             modifier = Modifier.padding(horizontal = spacing.large),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
-            OutlinedButton(
+            TachiOutlinedButton(
                 onClick = { picker.launch(arrayOf(ANY_FILE)) },
                 contentPadding = CompactButtonPadding,
                 modifier = Modifier.compactButton().testTag(NOVEL_READER_IMPORT_FONT_TAG),
@@ -94,7 +94,7 @@ internal fun NovelImportedFontsRow(
             }
 
             if (selected != null) {
-                TextButton(
+                TachiTextButton(
                     onClick = { removing = selected.name },
                     contentPadding = CompactButtonPadding,
                     modifier = Modifier.compactButton().testTag(NOVEL_READER_REMOVE_FONT_TAG),
@@ -159,10 +159,10 @@ private fun RemoveFontDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_reader_remove)) }
+            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_reader_remove)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
         },
         title = { Text(text = stringResource(R.string.novel_reader_remove_font_title, font.displayName)) },
         text = { Text(text = stringResource(R.string.novel_reader_remove_font_message)) },

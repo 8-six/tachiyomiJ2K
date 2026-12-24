@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,6 +21,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.markup.MarkupParser
 import eu.kanade.tachiyomi.core.ui.markup.linkedMarkup
 import eu.kanade.tachiyomi.data.updater.AppDownloadState
@@ -59,7 +59,7 @@ fun AppUpdateDialogContent(
                 null
             } else {
                 {
-                    TextButton(onClick = { onEvent(AppUpdateEvent.SkipClicked) }) {
+                    TachiTextButton(onClick = { onEvent(AppUpdateEvent.SkipClicked) }) {
                         Text(stringResource(R.string.app_update_skip))
                     }
                 }
@@ -138,7 +138,7 @@ private fun AppUpdateConfirmButton(
             }
         }
 
-    TextButton(onClick = { onEvent(event) }) {
+    TachiTextButton(onClick = { onEvent(event) }) {
         Text(stringResource(label))
     }
 }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +27,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.domain.library.SmartMergeMode
 import eu.kanade.tachiyomi.feature.manga.R
@@ -55,14 +55,14 @@ internal fun EntryScanlatorDialog(
         modifier = Modifier.testTag(ENTRY_SCANLATOR_DIALOG_TAG),
         title = { Text(stringResource(R.string.entry_scanlators)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onSave(ScanlatorEdit(mergeMode = mergeMode, priority = priority, hidden = hidden)) },
             ) {
                 Text(stringResource(R.string.entry_ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = { priority = emptyList() }) {
+            TachiTextButton(onClick = { priority = emptyList() }) {
                 Text(stringResource(R.string.entry_scanlator_priority_reset))
             }
         },

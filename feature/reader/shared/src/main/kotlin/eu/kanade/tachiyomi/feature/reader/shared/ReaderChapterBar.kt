@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 
 @Composable
 fun ReaderChapterBar(
@@ -24,7 +24,7 @@ fun ReaderChapterBar(
         modifier = modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        TextButton(
+        TachiTextButton(
             onClick = onPrevious,
             enabled = state.isEnabled && state.hasPreviousChapter,
             modifier = Modifier.heightIn(min = 48.dp),
@@ -32,7 +32,7 @@ fun ReaderChapterBar(
             Text(stringResource(R.string.reader_previous_chapter))
         }
 
-        TextButton(
+        TachiTextButton(
             onClick = onNext,
             enabled = state.isEnabled && state.hasNextChapter,
             modifier = Modifier.heightIn(min = 48.dp),

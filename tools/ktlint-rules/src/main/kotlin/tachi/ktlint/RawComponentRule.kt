@@ -47,9 +47,11 @@ class RawComponentRule :
             mapOf(
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
+                "$MATERIAL.Button" to "TachiFilledButton",
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.ContainedLoadingIndicator" to "TachiLoadingIndicator",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
+                "$MATERIAL.FilledTonalButton" to "TachiTonalButton",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.LinearProgressIndicator" to "TachiLinearProgress",
                 "$MATERIAL.ListItem" to "TachiListItem",
@@ -58,7 +60,9 @@ class RawComponentRule :
                 "$MATERIAL.ModalBottomSheet" to "TachiModalBottomSheet",
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
+                "$MATERIAL.OutlinedButton" to "TachiOutlinedButton",
                 "$MATERIAL.Switch" to "TachiSwitch",
+                "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",
             )
     }

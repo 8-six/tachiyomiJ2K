@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoEditor
@@ -61,7 +61,7 @@ internal fun RepoEditDialog(
             SideEffect(focus) { focus.requestFocus() }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(ReposEvent.EditSaved) },
                 enabled = !editor.isSaving,
                 modifier = Modifier.testTag(REPO_SAVE_TAG),
@@ -72,7 +72,7 @@ internal fun RepoEditDialog(
         dismissButton = {
             Row {
                 if (editor.original != null) {
-                    TextButton(
+                    TachiTextButton(
                         onClick = { onEvent(ReposEvent.RemoveClicked) },
                         enabled = !editor.isSaving,
                         modifier = Modifier.testTag(REPO_DELETE_TAG),
@@ -81,7 +81,7 @@ internal fun RepoEditDialog(
                     }
                 }
 
-                TextButton(onClick = { onEvent(ReposEvent.EditDismissed) }, enabled = !editor.isSaving) {
+                TachiTextButton(onClick = { onEvent(ReposEvent.EditDismissed) }, enabled = !editor.isSaving) {
                     Text(text = stringResource(R.string.extensions_cancel))
                 }
             }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -123,8 +123,8 @@ private fun ExportButtons(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.medium)) {
-        FilledTonalButton(onClick = { onExport(false) }) { Text(stringResource(R.string.novel_reader_save_image)) }
-        FilledTonalButton(onClick = { onExport(true) }) { Text(stringResource(R.string.novel_reader_share_image)) }
+        TachiTonalButton(onClick = { onExport(false) }) { Text(stringResource(R.string.novel_reader_save_image)) }
+        TachiTonalButton(onClick = { onExport(true) }) { Text(stringResource(R.string.novel_reader_share_image)) }
     }
 }
 

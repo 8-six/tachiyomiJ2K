@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.WorkerInfo
 import eu.kanade.tachiyomi.feature.settings.state.WorkerState
@@ -97,9 +97,10 @@ private fun WorkerActions(
         modifier = Modifier.padding(top = spacing.small),
     ) {
         if (worker.isRunnable) {
-            OutlinedButton(
+            TachiOutlinedButton(
                 onClick = onRun,
-                shapes = ButtonDefaults.shapes(),
+                // Narrower than the dialogs' padding, so both fit a row at large text.
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight),
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(WORKER_RUN_TAG),
             ) {
                 Text(text = stringResource(R.string.worker_run))
@@ -107,9 +108,9 @@ private fun WorkerActions(
         }
 
         if (worker.isCancellable) {
-            OutlinedButton(
+            TachiOutlinedButton(
                 onClick = onCancel,
-                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight),
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(WORKER_CANCEL_TAG),
             ) {
                 Text(text = stringResource(R.string.worker_cancel))

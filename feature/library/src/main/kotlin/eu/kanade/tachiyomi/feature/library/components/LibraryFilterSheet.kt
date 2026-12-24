@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -184,7 +184,7 @@ internal fun LibraryFilterSheetContent(
             )
 
             if (filter.isActive) {
-                TextButton(onClick = { onFilterChange(LibraryFilter()) }) {
+                TachiTextButton(onClick = { onFilterChange(LibraryFilter()) }) {
                     Text(stringResource(R.string.library_clear_filters))
                 }
             }
@@ -215,7 +215,7 @@ private fun SheetActionButton(
     label: String,
     onClick: () -> Unit,
 ) {
-    TextButton(
+    TachiTextButton(
         onClick = onClick,
         contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),

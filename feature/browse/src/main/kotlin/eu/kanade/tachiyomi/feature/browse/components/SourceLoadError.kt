@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,6 +8,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.browse.R
@@ -37,7 +37,7 @@ internal fun SourceLoadError(
         secondaryAction =
             onOpenWebView?.let { openWebView ->
                 {
-                    OutlinedButton(
+                    TachiOutlinedButton(
                         onClick = openWebView,
                         modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_ERROR_WEBVIEW_TAG),
                     ) {

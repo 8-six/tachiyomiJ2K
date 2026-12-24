@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -30,6 +29,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
@@ -267,7 +267,7 @@ private fun UpdateAllDialog(onEvent: (ExtensionsEvent) -> Unit) {
         title = { Text(text = stringResource(R.string.extensions_update_all)) },
         text = { Text(text = stringResource(R.string.extensions_update_all_notice)) },
         confirmButton = {
-            TextButton(onClick = { onEvent(ExtensionsEvent.UpdateAllConfirmed) }) {
+            TachiTextButton(onClick = { onEvent(ExtensionsEvent.UpdateAllConfirmed) }) {
                 Text(text = stringResource(android.R.string.ok))
             }
         },
@@ -284,7 +284,7 @@ private fun UninstallExtensionDialog(
         title = { Text(text = stringResource(R.string.extensions_uninstall_title, extension.name)) },
         text = { Text(text = stringResource(R.string.extensions_uninstall_message)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(ExtensionsEvent.UninstallConfirmed) },
                 modifier = Modifier.testTag(EXTENSIONS_UNINSTALL_CONFIRM_TAG),
             ) {
@@ -292,7 +292,7 @@ private fun UninstallExtensionDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(ExtensionsEvent.UninstallDismissed) }) {
+            TachiTextButton(onClick = { onEvent(ExtensionsEvent.UninstallDismissed) }) {
                 Text(text = stringResource(R.string.extensions_cancel))
             }
         },

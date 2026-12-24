@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.components.StatsBars
@@ -82,7 +82,7 @@ private fun LazyListScope.statsItems(
 ) {
     item(key = "totals") { Totals(state) }
     item(key = "details") {
-        FilledTonalButton(onClick = onOpenDetails, modifier = Modifier.padding(horizontal = 16.dp)) {
+        TachiTonalButton(onClick = onOpenDetails, modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(text = stringResource(R.string.stats_details))
         }
     }

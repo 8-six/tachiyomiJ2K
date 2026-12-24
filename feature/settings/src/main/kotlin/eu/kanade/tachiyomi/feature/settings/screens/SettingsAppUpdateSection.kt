@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -11,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
@@ -101,12 +101,12 @@ private fun BetaWarningDialog(onEvent: (SettingsEvent) -> Unit) {
         title = { Text(text = stringResource(R.string.warning)) },
         text = { Text(text = stringResource(R.string.warning_enroll_into_beta)) },
         confirmButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.BetaChanged(isEnabled = true)) }) {
+            TachiTextButton(onClick = { onEvent(SettingsEvent.BetaChanged(isEnabled = true)) }) {
                 Text(text = stringResource(android.R.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.BetaWarningDismissed) }) {
+            TachiTextButton(onClick = { onEvent(SettingsEvent.BetaWarningDismissed) }) {
                 Text(text = stringResource(android.R.string.cancel))
             }
         },

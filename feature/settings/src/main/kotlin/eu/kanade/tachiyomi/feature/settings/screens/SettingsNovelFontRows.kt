@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +35,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -187,7 +187,7 @@ private fun ImportedFontsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_fonts_close)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_fonts_close)) }
         },
     )
 }
@@ -203,10 +203,10 @@ private fun DeleteFontDialog(
         title = { Text(text = stringResource(R.string.novel_font_delete_title_, font.label)) },
         text = { Text(text = stringResource(R.string.novel_font_delete_message)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_font_delete)) }
+            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_font_delete)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(android.R.string.cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(android.R.string.cancel)) }
         },
     )
 }

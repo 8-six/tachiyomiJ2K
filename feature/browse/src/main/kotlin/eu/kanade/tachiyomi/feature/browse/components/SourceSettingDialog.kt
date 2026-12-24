@@ -7,7 +7,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +21,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
@@ -78,7 +78,9 @@ private fun SelectDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = item.title) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) } },
+        confirmButton = {
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
+        },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 item.options.forEach { option ->
@@ -106,14 +108,16 @@ private fun MultiSelectDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = item.title) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onChange(SourceSettingChange.MultiSelected(key = item.key, values = values.toSet())) },
                 modifier = Modifier.testTag(SOURCE_SETTING_CONFIRM_TAG),
             ) {
                 Text(text = stringResource(AndroidR.string.ok))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) } },
+        dismissButton = {
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
+        },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 item.options.forEach { option ->
@@ -143,14 +147,16 @@ private fun EditTextDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = item.title) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onChange(SourceSettingChange.TextChanged(key = item.key, text = text)) },
                 modifier = Modifier.testTag(SOURCE_SETTING_CONFIRM_TAG),
             ) {
                 Text(text = stringResource(AndroidR.string.ok))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) } },
+        dismissButton = {
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
+        },
         text = {
             TachiTextField(
                 value = text,

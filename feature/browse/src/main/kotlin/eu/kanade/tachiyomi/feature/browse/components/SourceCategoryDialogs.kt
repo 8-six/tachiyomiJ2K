@@ -12,7 +12,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
@@ -194,7 +194,7 @@ private fun ConfirmButton(
             is SourceCategoryPage.Deleting -> R.string.source_category_delete to SourceCategoryEvent.DeleteConfirmed
         }
 
-    TextButton(onClick = { onEvent(event) }, enabled = isEnabled) {
+    TachiTextButton(onClick = { onEvent(event) }, enabled = isEnabled) {
         Text(text = stringResource(label))
     }
 }
@@ -206,7 +206,7 @@ private fun DismissButton(
     onEvent: (SourceCategoryEvent) -> Unit,
 ) {
     if (page is SourceCategoryPage.Editing && !page.isNew) {
-        TextButton(onClick = { onEvent(SourceCategoryEvent.DeleteClicked) }) {
+        TachiTextButton(onClick = { onEvent(SourceCategoryEvent.DeleteClicked) }) {
             Text(text = stringResource(R.string.source_category_delete))
         }
     } else {
@@ -216,7 +216,7 @@ private fun DismissButton(
 
 @Composable
 private fun CancelButton(onEvent: (SourceCategoryEvent) -> Unit) {
-    TextButton(onClick = { onEvent(SourceCategoryEvent.Dismissed) }) {
+    TachiTextButton(onClick = { onEvent(SourceCategoryEvent.Dismissed) }) {
         Text(text = stringResource(R.string.source_cancel))
     }
 }

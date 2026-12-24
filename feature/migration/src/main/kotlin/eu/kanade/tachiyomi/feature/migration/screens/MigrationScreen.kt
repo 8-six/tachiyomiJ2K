@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -37,6 +36,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
@@ -122,7 +122,7 @@ private fun MigrationActions(
         }
 
         else -> {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(MigrationEvent.OptionsRequested) },
                 enabled = !state.isApplying,
             ) {
@@ -241,7 +241,7 @@ private fun MigrationForm(
         }
 
         item(key = "skip") {
-            TextButton(onClick = onSkip, enabled = !state.isApplying, modifier = Modifier.fillMaxWidth()) {
+            TachiTextButton(onClick = onSkip, enabled = !state.isApplying, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.migration_dont_migrate))
             }
         }

@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +15,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 
 const val READER_ERROR_RETRY_TAG = "reader_error_retry"
 const val READER_ERROR_WEBVIEW_TAG = "reader_error_webview"
@@ -43,7 +43,7 @@ fun ReaderErrorContent(
             textAlign = TextAlign.Center,
         )
 
-        FilledTonalButton(
+        TachiTonalButton(
             onClick = onRetry,
             modifier = Modifier.heightIn(min = 48.dp).testTag(READER_ERROR_RETRY_TAG),
         ) {
@@ -51,7 +51,7 @@ fun ReaderErrorContent(
         }
 
         if (error.isWebViewFixable && onOpenInWebView != null) {
-            OutlinedButton(
+            TachiOutlinedButton(
                 onClick = onOpenInWebView,
                 modifier = Modifier.heightIn(min = 48.dp).testTag(READER_ERROR_WEBVIEW_TAG),
             ) {

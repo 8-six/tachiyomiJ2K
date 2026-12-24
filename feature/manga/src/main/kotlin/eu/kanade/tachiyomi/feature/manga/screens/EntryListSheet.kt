@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
@@ -129,7 +129,7 @@ internal fun EntryListSheetContent(
         FilterSection(settings = settings, onEvent = onEvent)
 
         if (onScanlators != null) {
-            TextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = ButtonEdge)) {
+            TachiTextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = ButtonEdge)) {
                 Text(stringResource(R.string.entry_scanlators))
             }
         }
@@ -332,8 +332,8 @@ private fun DefaultButtons(
             modifier = Modifier.padding(horizontal = ButtonEdge),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = onSetAsDefault) { Text(stringResource(R.string.entry_set_as_default)) }
-            TextButton(onClick = onReset) { Text(stringResource(R.string.entry_reset)) }
+            TachiTextButton(onClick = onSetAsDefault) { Text(stringResource(R.string.entry_set_as_default)) }
+            TachiTextButton(onClick = onReset) { Text(stringResource(R.string.entry_reset)) }
         }
     }
 }

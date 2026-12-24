@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +11,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.RemovedDownloads
@@ -51,9 +51,9 @@ internal fun EntryRemovedDownloadsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { answer(true) }) { Text(stringResource(R.string.entry_delete)) } },
+        confirmButton = { TachiTextButton(onClick = { answer(true) }) { Text(stringResource(R.string.entry_delete)) } },
         dismissButton = {
-            TextButton(onClick = { answer(false) }) { Text(stringResource(R.string.entry_removed_keep)) }
+            TachiTextButton(onClick = { answer(false) }) { Text(stringResource(R.string.entry_removed_keep)) }
         },
     )
 }

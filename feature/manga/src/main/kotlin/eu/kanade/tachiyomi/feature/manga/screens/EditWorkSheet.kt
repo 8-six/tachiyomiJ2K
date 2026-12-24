@@ -19,12 +19,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +49,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.CoverFrameDialog
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
@@ -266,7 +266,7 @@ private fun ServiceButton(
 ) {
     val lookingUp = stringResource(R.string.entry_edit_looking_up)
 
-    FilledTonalButton(
+    TachiTonalButton(
         onClick = onClick,
         enabled = isEnabled,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -296,7 +296,7 @@ private fun DiscardDialog(
         onDismissRequest = onKeep,
         title = { Text(stringResource(R.string.entry_edit_discard_title)) },
         text = { Text(stringResource(R.string.entry_edit_discard_message)) },
-        confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.entry_edit_discard)) } },
-        dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.entry_edit_keep)) } },
+        confirmButton = { TachiTextButton(onClick = onDiscard) { Text(stringResource(R.string.entry_edit_discard)) } },
+        dismissButton = { TachiTextButton(onClick = onKeep) { Text(stringResource(R.string.entry_edit_keep)) } },
     )
 }

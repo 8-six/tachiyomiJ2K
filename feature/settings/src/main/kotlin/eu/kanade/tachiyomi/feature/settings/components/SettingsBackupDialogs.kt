@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -17,6 +16,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
@@ -60,10 +60,10 @@ internal fun SettingsBackupCreateDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onCreate) { Text(text = stringResource(R.string.create)) }
+            TachiTextButton(onClick = onCreate) { Text(text = stringResource(R.string.create)) }
         },
         dismissButton = {
-            TextButton(onClick = { onAction(SettingsBackupAction.DialogDismissed) }) {
+            TachiTextButton(onClick = { onAction(SettingsBackupAction.DialogDismissed) }) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }
         },
@@ -97,7 +97,7 @@ internal fun SettingsRestoreDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onAction(SettingsBackupAction.RestoreConfirmed) },
                 enabled = options.isNotEmpty(),
             ) {
@@ -105,7 +105,7 @@ internal fun SettingsRestoreDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onAction(SettingsBackupAction.DialogDismissed) }) {
+            TachiTextButton(onClick = { onAction(SettingsBackupAction.DialogDismissed) }) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }
         },
@@ -130,7 +130,7 @@ internal fun SettingsInvalidBackupDialog(
         title = { Text(text = stringResource(R.string.invalid_backup_file)) },
         text = message.takeIf { it.isNotBlank() }?.let { text -> { Text(text = text) } },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
         },
     )
 }
@@ -170,7 +170,7 @@ internal fun SettingsRestoreReportDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.ok)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.ok)) }
         },
     )
 }
@@ -187,7 +187,7 @@ internal fun SettingsBackupFailedDialog(
         title = { Text(text = stringResource(if (isRestore) R.string.restore_error else R.string.backup_failed)) },
         text = message.takeIf { it.isNotBlank() }?.let { text -> { Text(text = text) } },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.ok)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.ok)) }
         },
     )
 }

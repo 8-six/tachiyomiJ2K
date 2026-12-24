@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.more.R
 
 /** J2K's outlined chip that opens a menu under it; [menu] gets a way to close it. */
@@ -90,15 +91,17 @@ internal fun StatsMenuChip(
             )
 
             if (onClear != null) {
-                IconButton(
-                    onClick = onClear,
-                    modifier = Modifier.size(TachiTokens.TouchTarget),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.stats_filter_clear),
-                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                    )
+                TachiTooltip(label = stringResource(R.string.stats_filter_clear)) {
+                    IconButton(
+                        onClick = onClear,
+                        modifier = Modifier.size(TachiTokens.TouchTarget),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.stats_filter_clear),
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    }
                 }
             }
         }

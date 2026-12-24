@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilterPath
@@ -120,15 +121,17 @@ private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
 
         Spacer(modifier = Modifier.weight(1f))
 
-        IconButton(
-            onClick = { onEvent(SourceEvent.SaveSearchOpened) },
-            modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_FILTER_SAVE_TAG),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_save_outline_24dp),
-                contentDescription = stringResource(R.string.source_filter_save),
-                modifier = Modifier.size(TachiTokens.Icon),
-            )
+        TachiTooltip(label = stringResource(R.string.source_filter_save)) {
+            IconButton(
+                onClick = { onEvent(SourceEvent.SaveSearchOpened) },
+                modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_FILTER_SAVE_TAG),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_save_outline_24dp),
+                    contentDescription = stringResource(R.string.source_filter_save),
+                    modifier = Modifier.size(TachiTokens.Icon),
+                )
+            }
         }
 
         Button(

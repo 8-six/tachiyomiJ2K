@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
@@ -48,15 +49,17 @@ internal fun EntrySelectionToolbar(
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
     ) {
         state.bulkActions.forEach { action ->
-            IconButton(
-                onClick = {
-                    if (action == EntryBulkAction.DELETE_DOWNLOAD) isConfirmingDelete = true else onAction(action)
-                },
-            ) {
-                Icon(
-                    painter = painterResource(action.icon(isDescending)),
-                    contentDescription = stringResource(action.label),
-                )
+            TachiTooltip(label = stringResource(action.label)) {
+                IconButton(
+                    onClick = {
+                        if (action == EntryBulkAction.DELETE_DOWNLOAD) isConfirmingDelete = true else onAction(action)
+                    },
+                ) {
+                    Icon(
+                        painter = painterResource(action.icon(isDescending)),
+                        contentDescription = stringResource(action.label),
+                    )
+                }
             }
         }
     }

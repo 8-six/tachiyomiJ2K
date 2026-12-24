@@ -10,7 +10,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -19,7 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
@@ -67,11 +68,13 @@ internal fun LibraryDisplaySheetContent(
     ) {
         TachiSheetHeader(title = stringResource(R.string.library_display_options)) {
             onOpenSettings?.let { open ->
-                IconButton(onClick = open) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.library_more_settings),
-                    )
+                TachiTooltip(label = stringResource(R.string.library_more_settings)) {
+                    IconButton(onClick = open) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = stringResource(R.string.library_more_settings),
+                        )
+                    }
                 }
             }
         }
@@ -103,7 +106,7 @@ internal fun LibraryDisplaySheet(
     onDismiss: () -> Unit,
     onOpenSettings: (() -> Unit)? = null,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TachiModalBottomSheet(onDismissRequest = onDismiss) {
         LibraryDisplaySheetContent(
             state = state,
             onDisplayChange = onDisplayChange,

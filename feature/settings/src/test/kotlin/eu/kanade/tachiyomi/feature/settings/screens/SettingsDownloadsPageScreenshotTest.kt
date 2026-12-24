@@ -75,11 +75,10 @@ class SettingsDownloadsPageScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 TachiTheme(darkTheme = isDark, dynamicColor = false) {
-                    SettingsSourcesContent(
+                    SettingsDownloadsContent(
                         state = state,
                         onEvent = {},
                         onBack = {},
-                        initialTab = SettingsSourcesTab.DOWNLOADS,
                     )
                 }
             }

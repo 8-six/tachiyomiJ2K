@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The rows of the Downloads tab of Settings > Sources and downloads, in J2K's order. */
+/** The rows of Settings > Downloads, in J2K's order. */
 object SettingsDownloadItems {
     val onlyOverWifi = item(PreferenceKeys.DOWNLOAD_ONLY_OVER_WIFI, R.string.only_download_over_wifi)
 
@@ -106,9 +106,6 @@ object SettingsDownloadItems {
             deleteRemoved,
         )
 
-    /** Tells which tab a search hit opens. */
-    internal val keys: Set<String> = all.map { item -> item.key }.toSet()
-
     private fun item(
         key: String,
         @StringRes titleRes: Int,
@@ -116,10 +113,9 @@ object SettingsDownloadItems {
         @StringRes categoryRes: Int? = null,
     ) = SettingsItem(
         key = key,
-        section = SettingsSection.SOURCES,
+        section = SettingsSection.DOWNLOADS,
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = categoryRes,
-        tabRes = R.string.downloads,
     )
 }

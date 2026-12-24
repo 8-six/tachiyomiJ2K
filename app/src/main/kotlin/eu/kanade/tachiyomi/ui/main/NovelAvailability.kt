@@ -20,7 +20,6 @@ fun novelAvailabilityFlow(
         .combine(flow = hasInstalledPlugin) { inLibrary, hasPlugin -> inLibrary || hasPlugin }
         .distinctUntilChanged()
 
-fun LibraryRepository.favoriteNovelAvailability(): Flow<Boolean> =
-    getLibraryStream().map { works -> works.any { work -> work.kind == MediaKind.NOVEL && work.isFavorite } }
+fun LibraryRepository.favoriteNovelAvailability(): Flow<Boolean> = hasFavoriteWorkStream(MediaKind.NOVEL)
 
 fun NovelPluginManager.installedPluginAvailability(): Flow<Boolean> = installed.map { plugins -> plugins.isNotEmpty() }

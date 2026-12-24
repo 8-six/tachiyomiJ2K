@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.ColorSwatch
 import eu.kanade.tachiyomi.feature.reader.novel.screens.rememberCopy
@@ -63,11 +64,13 @@ internal fun NovelHighlightEditor(
                         maxLines = PASSAGE_LINES,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    IconButton(onClick = { copy(draft.passage) }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_novel_copy_24dp),
-                            contentDescription = stringResource(R.string.novel_reader_copy),
-                        )
+                    TachiTooltip(label = stringResource(R.string.novel_reader_copy)) {
+                        IconButton(onClick = { copy(draft.passage) }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_novel_copy_24dp),
+                                contentDescription = stringResource(R.string.novel_reader_copy),
+                            )
+                        }
                     }
                 }
 

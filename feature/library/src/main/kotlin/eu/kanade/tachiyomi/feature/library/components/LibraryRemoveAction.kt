@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 
@@ -41,11 +42,13 @@ internal fun LibraryRemoveAction(
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
-    IconButton(onClick = { isOpen = true }) {
-        Icon(
-            painter = painterResource(R.drawable.ic_delete_24dp),
-            contentDescription = stringResource(R.string.library_remove),
-        )
+    TachiTooltip(label = stringResource(R.string.library_remove)) {
+        IconButton(onClick = { isOpen = true }) {
+            Icon(
+                painter = painterResource(R.drawable.ic_delete_24dp),
+                contentDescription = stringResource(R.string.library_remove),
+            )
+        }
     }
 
     if (isOpen) {

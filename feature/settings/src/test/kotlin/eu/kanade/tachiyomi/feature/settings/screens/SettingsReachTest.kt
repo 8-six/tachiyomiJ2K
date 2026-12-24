@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
@@ -75,10 +76,16 @@ class SettingsReachTest {
     fun `library shows every row search opens`() = assertRowsShow(SettingsSection.LIBRARY)
 
     @Test
-    fun `sources and downloads shows every row search opens`() = assertRowsShow(SettingsSection.SOURCES)
+    fun `sources shows every row search opens`() = assertRowsShow(SettingsSection.SOURCES)
 
     @Test
-    fun `backup and storage shows every row search opens`() = assertRowsShow(SettingsSection.BACKUP)
+    fun `downloads shows every row search opens`() = assertRowsShow(SettingsSection.DOWNLOADS)
+
+    @Test
+    fun `storage shows every row search opens`() = assertRowsShow(SettingsSection.STORAGE)
+
+    @Test
+    fun `backup shows every row search opens`() = assertRowsShow(SettingsSection.BACKUP)
 
     @Test
     fun `security shows every row search opens`() = assertRowsShow(SettingsSection.SECURITY)
@@ -131,6 +138,21 @@ class SettingsReachTest {
 
             SettingsSection.SOURCES -> {
                 SettingsSourcesContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
+            }
+
+            SettingsSection.DOWNLOADS -> {
+                SettingsDownloadsContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
+            }
+
+            SettingsSection.STORAGE -> {
+                SettingsStorageContent(
+                    state = state,
+                    advanced = SettingsAdvancedUiState(),
+                    onEvent = {},
+                    onAdvancedEvent = {},
+                    onBack = {},
+                    highlightKey = highlightKey,
+                )
             }
 
             SettingsSection.BACKUP -> {

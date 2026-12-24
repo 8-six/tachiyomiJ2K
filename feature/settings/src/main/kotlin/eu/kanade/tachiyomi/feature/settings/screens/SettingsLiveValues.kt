@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderSet
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSecurityItems
+import eu.kanade.tachiyomi.feature.settings.state.SettingsStorageItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.value
 import eu.kanade.tachiyomi.feature.settings.state.values
@@ -169,10 +170,10 @@ private fun storageValues(
     val cache = advanced.chapterCacheBytes?.let { bytes -> Formatter.formatFileSize(context, bytes) }
 
     return mapOf(
-        SettingsBackupItems.downloadLocation.key to state.downloads.location,
-        SettingsBackupItems.storageUsage.key to
+        SettingsStorageItems.downloadLocation.key to state.downloads.location,
+        SettingsStorageItems.storageUsage.key to
             usage?.let { size -> resources.getString(R.string.storage_usage_total, size) }.orEmpty(),
-        SettingsBackupItems.clearChapterCache.key to
+        SettingsStorageItems.clearChapterCache.key to
             cache?.let { size -> resources.getString(R.string.used_, size) }.orEmpty(),
     )
 }

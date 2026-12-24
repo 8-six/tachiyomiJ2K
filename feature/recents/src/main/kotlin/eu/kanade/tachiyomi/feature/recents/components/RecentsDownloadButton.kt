@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
@@ -56,15 +57,17 @@ internal fun RecentsDownloadButton(
     val description = downloadDescription(download)
 
     Box(modifier = modifier) {
-        IconButton(
-            onClick = {
-                val action = download.tapAction
+        TachiTooltip(label = description) {
+            IconButton(
+                onClick = {
+                    val action = download.tapAction
 
-                if (action == null) isMenuShown = true else onAction(action)
-            },
-            modifier = Modifier.size(TachiTokens.TouchTarget).semantics { contentDescription = description },
-        ) {
-            DownloadIndicator(download = download)
+                    if (action == null) isMenuShown = true else onAction(action)
+                },
+                modifier = Modifier.size(TachiTokens.TouchTarget).semantics { contentDescription = description },
+            ) {
+                DownloadIndicator(download = download)
+            }
         }
 
         DropdownMenu(expanded = isMenuShown, onDismissRequest = { isMenuShown = false }) {

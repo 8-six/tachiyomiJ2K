@@ -27,7 +27,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.BACKUP_MIME
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedResultEffects
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackupCreateDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackupFailedDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -41,12 +40,9 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreReportDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
-import eu.kanade.tachiyomi.feature.settings.components.SettingsStorageSection
 import eu.kanade.tachiyomi.feature.settings.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.titleRes
-import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
-import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
@@ -61,8 +57,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * J2K's Settings > Backup and restore. [backup] is the manual backup, restore and database export, which [onAction]
- * drives; [fileName] and [databaseFileName] name the files the system creator suggests. [advanced] holds the caches of
- * the storage rows and the results of their cleanups.
+ * drives; [fileName] and [databaseFileName] name the files the system creator suggests.
  */
 @Suppress("LongParameterList") // Page state, job state, two callbacks, the file names and the page's usual ones.
 @Composable
@@ -76,8 +71,6 @@ fun SettingsBackupContent(
     highlightKey: String? = null,
     fileName: () -> String = { "" },
     databaseFileName: () -> String = { "" },
-    advanced: SettingsAdvancedUiState = SettingsAdvancedUiState(),
-    onAdvancedEvent: (SettingsAdvancedEvent) -> Unit = {},
 ) {
     val context = LocalContext.current
     val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
@@ -92,7 +85,6 @@ fun SettingsBackupContent(
 
     BackupMessages(backup = backup, snackbars = snackbars, onAction = onAction)
     SettingsExportMessages(backup = backup, snackbars = snackbars, onAction = onAction)
-    SettingsAdvancedResultEffects(state = advanced, snackbars = snackbars, onEvent = onAdvancedEvent)
 
     SettingsScaffold(
         titleRes = R.string.settings_backup,
@@ -121,13 +113,6 @@ fun SettingsBackupContent(
                 onPickFolder = { context.launchPicker { openFolder.launch(null) } },
             )
             SettingsInfoText(textRes = R.string.backup_info)
-            SettingsStorageSection(
-                downloads = state.downloads,
-                chapterCacheBytes = advanced.chapterCacheBytes,
-                onEvent = onEvent,
-                onAdvancedEvent = onAdvancedEvent,
-                marks = marks,
-            )
         }
     }
 

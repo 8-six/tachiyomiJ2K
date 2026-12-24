@@ -20,9 +20,6 @@
     <string name="lime_time">Lime Time</string>
     <string name="flat_lime">Flat Lime</string>
     <string name="yotsuba">Yotsuba</string>
-    <string name="follow_system_theme">Follow system theme</string>
-    <string name="light_theme">Light theme</string>
-    <string name="dark_theme">Dark theme</string>
     <string name="color_contrast">Color contrast</string>
     <string name="contrast_standard">Standard</string>
     <string name="contrast_medium">Medium</string>

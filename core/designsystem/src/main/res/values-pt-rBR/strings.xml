@@ -20,9 +20,6 @@
     <string name="lime_time">Tempo de Limão</string>
     <string name="flat_lime">Neko</string>
     <string name="yotsuba">Yotsuba</string>
-    <string name="follow_system_theme">Seguir tema do sistema</string>
-    <string name="light_theme">Tema claro</string>
-    <string name="dark_theme">Tema escuro</string>
     <string name="color_contrast">Contraste das cores</string>
     <string name="contrast_standard">Padrão</string>
     <string name="contrast_medium">Médio</string>

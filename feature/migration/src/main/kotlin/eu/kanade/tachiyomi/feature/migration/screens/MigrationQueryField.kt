@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.migration.R
 
 const val MIGRATION_QUERY_TAG = "migration_query"
@@ -34,11 +35,13 @@ internal fun MigrationQueryField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         trailingIcon = {
-            IconButton(onClick = onSearch) {
-                Icon(
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.migration_search_action),
-                )
+            TachiTooltip(label = stringResource(R.string.migration_search_action)) {
+                IconButton(onClick = onSearch) {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.migration_search_action),
+                    )
+                }
             }
         },
         modifier = modifier.fillMaxWidth().testTag(MIGRATION_QUERY_TAG),

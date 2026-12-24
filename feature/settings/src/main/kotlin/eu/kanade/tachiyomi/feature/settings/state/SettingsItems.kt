@@ -290,7 +290,6 @@ object SettingsItems {
             section = SettingsSection.SOURCES,
             titleRes = R.string.ext_installer_pref,
             categoryRes = R.string.settings_extensions,
-            tabRes = R.string.sources,
         )
 
     val hideNotificationContent =
@@ -406,7 +405,8 @@ object SettingsItems {
 
     val all: List<SettingsItem> =
         appearanceItems + libraryItems + SettingsReaderItems.all + SettingsNovelItems.all + sourceItems +
-            SettingsDownloadItems.all + SettingsBackupItems.all + securityItems + importLegacy +
+            SettingsDownloadItems.all + SettingsBackupItems.all + SettingsStorageItems.all + securityItems +
+            importLegacy +
             SettingsAdvancedItems.all + SettingsAppUpdateItems.all
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
@@ -417,8 +417,6 @@ object SettingsItems {
             displayOptions.key,
             findDuplicates.key,
             importLegacy.key,
-            SettingsBackupItems.downloadLocation.key,
-            SettingsBackupItems.storageUsage.key,
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
             SettingsBrowseItems.clearSearchHistory.key,
@@ -428,7 +426,8 @@ object SettingsItems {
             SettingsBrowseItems.matchPinnedSources.key,
             SettingsBrowseItems.matchEnabledSources.key,
             SettingsReaderItems.lut.key,
-        ) + SettingsNovelItems.actionKeys + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
+        ) + SettingsNovelItems.actionKeys + SettingsBackupItems.actionKeys + SettingsStorageItems.actionKeys +
+            SettingsAdvancedItems.actionKeys
 
     private fun appearance(
         key: String,

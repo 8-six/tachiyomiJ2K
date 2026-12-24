@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
@@ -93,7 +94,8 @@ internal fun LazyListScope.chapterRows(
                     isTitleHidden = state.listSettings.shown.isTitleHidden,
                     isSelecting = isSelecting,
                     isSelected = chapter.path in state.selection.paths,
-                    isDownloadable = !state.header.isLocal,
+                    isDownloadable =
+                        !state.header.isLocal && (!state.header.isSourceMissing || chapter.isDownloadTouched),
                     onClick = { actions.onChapterTap(chapter.path, isSelecting) },
                     onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
                     onEvent = actions.onChapterEvent,
@@ -127,3 +129,7 @@ private fun missingKey(
     chapter: EntryChapterRow,
     isAfter: Boolean,
 ): String = "missing-${if (isAfter) "after" else "before"}-${chapter.path}"
+
+// Queued, saved or failed: a state still worth showing when nothing more can be fetched.
+private val EntryChapterRow.isDownloadTouched: Boolean
+    get() = download != null && download.status != EntryDownloadStatus.NOT_DOWNLOADED

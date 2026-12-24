@@ -4,8 +4,11 @@ import android.util.Log
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.track.EnhancedTrackService
+import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 import eu.kanade.tachiyomi.core.track.TrackService
+import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.withNewTrackInfo
 import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
@@ -13,15 +16,18 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
 import eu.kanade.tachiyomi.feature.tracking.state.WorkTracking
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
  * J2K's `autoAddTrack`: a work added to the library from a source that a logged-in enhanced tracker knows (Komga,
  * Kavita, Suwayomi) is tracked without being asked, and its read chapters are synced both ways. It watches the
  * library, so every way of adding reaches it. The works already there when it starts are left as they are, and so
- * are the many a restore or an import brings at once: J2K does not track those.
+ * are the many a restore or an import brings at once: J2K does not track those. With no enhanced tracker logged in
+ * the library is not watched at all.
  */
 @Inject
 class EnhancedAutoTracker(
@@ -29,23 +35,31 @@ class EnhancedAutoTracker(
     private val catalog: Lazy<TrackerCatalog>,
     private val tracking: WorkTracking,
     private val sync: Lazy<LibraryTrackSync>,
+    private val preferences: Preferences,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     fun start() {
         scope.launch {
-            var known: Set<WorkKey>? = null
+            isAnyLoggedIn().collectLatest { isLogged -> if (isLogged) watchLibrary() }
+        }
+    }
 
-            library
-                .getLibraryStream()
-                .map { works -> works.mapTo(mutableSetOf()) { work -> work.key } }
-                .distinctUntilChanged()
-                .collect { keys ->
-                    val added = known?.let { before -> keys - before }.orEmpty()
+    // Read from the stored logins, so no tracker is built just to learn that nobody signed in to one.
+    private fun isAnyLoggedIn(): Flow<Boolean> =
+        combine(
+            ENHANCED_TRACKERS.map { id -> preferences.getStringPref(TrackPreferenceKeys.username(id)).changes() },
+        ) { names -> names.any(String::isNotEmpty) }.distinctUntilChanged()
 
-                    known = keys
+    private suspend fun watchLibrary() {
+        var known: Set<WorkKey>? = null
 
-                    if (added.size <= MAX_ADDED_AT_ONCE) added.forEach { key -> launch { track(key) } }
-                }
+        library.getLibraryKeysStream().collect { keys ->
+            val added = known?.let { before -> keys - before }.orEmpty()
+
+            known = keys
+
+            // In the app's scope: logging out stops the watching, not a tracking already under way.
+            if (added.size <= MAX_ADDED_AT_ONCE) added.forEach { key -> scope.launch { track(key) } }
         }
     }
 
@@ -85,5 +99,6 @@ class EnhancedAutoTracker(
     private companion object {
         const val TAG = "AutoTrack"
         const val MAX_ADDED_AT_ONCE = 5
+        val ENHANCED_TRACKERS = listOf(TrackerIds.KOMGA, TrackerIds.KAVITA, TrackerIds.SUWAYOMI)
     }
 }

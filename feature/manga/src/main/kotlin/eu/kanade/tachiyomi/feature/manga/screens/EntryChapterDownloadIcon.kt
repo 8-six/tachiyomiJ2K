@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
@@ -31,8 +32,8 @@ private val CircleSize = 28.dp
 private val GlyphSize = 18.dp
 
 /**
- * J2K's round download button on a chapter row: a filled arrow to queue it, the progress ring or the outlined arrow
- * to cancel it, a filled check once it is saved and a warning to retry after a failure.
+ * J2K's round download button on a chapter row: an outlined arrow to queue it, a greyed one or the progress ring to
+ * cancel it, a filled check once it is saved and a warning to retry after a failure.
  */
 @Composable
 internal fun ChapterDownloadIcon(
@@ -44,15 +45,17 @@ internal fun ChapterDownloadIcon(
     val action = status.rowAction()
     val label = stringResource(action?.label() ?: R.string.entry_downloaded)
 
-    IconButton(
-        onClick = {
-            action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
-        },
-        enabled = action != null,
-        modifier = modifier.semantics { contentDescription = label },
-    ) {
-        Crossfade(targetState = status, label = "download") { shown ->
-            DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f)
+    TachiTooltip(label = label, modifier = modifier) {
+        IconButton(
+            onClick = {
+                action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
+            },
+            enabled = action != null,
+            modifier = Modifier.semantics { contentDescription = label },
+        ) {
+            Crossfade(targetState = status, label = "download") { shown ->
+                DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f)
+            }
         }
     }
 }
@@ -72,18 +75,20 @@ private fun DownloadGlyph(
     progress: Float,
 ) {
     val colors = MaterialTheme.colorScheme
-    val isFilled = status == EntryDownloadStatus.NOT_DOWNLOADED || status == EntryDownloadStatus.DOWNLOADED
+    val isFilled = status == EntryDownloadStatus.DOWNLOADED
     val container =
-        when {
-            isFilled -> Modifier.background(colors.primary, CircleShape)
-            status == EntryDownloadStatus.QUEUED -> Modifier.border(1.5.dp, colors.primary, CircleShape)
-            else -> Modifier
+        when (status) {
+            EntryDownloadStatus.DOWNLOADED -> Modifier.background(colors.primary, CircleShape)
+            EntryDownloadStatus.NOT_DOWNLOADED -> Modifier.border(1.5.dp, colors.primary, CircleShape)
+            EntryDownloadStatus.QUEUED -> Modifier.border(1.5.dp, colors.outlineVariant, CircleShape)
+            EntryDownloadStatus.DOWNLOADING, EntryDownloadStatus.ERROR -> Modifier
         }
 
     val tint =
         when {
             isFilled -> colors.onPrimary
             status == EntryDownloadStatus.ERROR -> colors.error
+            status == EntryDownloadStatus.QUEUED -> colors.outline
             else -> colors.primary
         }
 

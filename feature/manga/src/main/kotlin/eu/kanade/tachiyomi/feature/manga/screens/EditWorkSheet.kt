@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +50,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.CoverFrameDialog
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
@@ -84,7 +84,7 @@ fun EditWorkSheet(
     val isChanged by rememberUpdatedState(edited != state.current || state.isCoverChanged)
     val close = { if (isChanged) isDiscardAsked = true else onEvent(EntryEditEvent.Dismissed) }
 
-    ModalBottomSheet(
+    TachiModalBottomSheet(
         onDismissRequest = { onEvent(EntryEditEvent.Dismissed) },
         sheetState =
             rememberBottomSheetState(

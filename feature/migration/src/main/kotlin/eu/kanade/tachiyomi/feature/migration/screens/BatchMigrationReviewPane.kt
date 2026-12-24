@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
@@ -147,11 +148,13 @@ private fun RowMenu(
     val isFound = item.status == BatchMigrationStatus.FOUND
 
     Box {
-        IconButton(onClick = { isExpanded = true }) {
-            Icon(
-                imageVector = Icons.Filled.MoreVert,
-                contentDescription = stringResource(R.string.migration_more_actions, item.title),
-            )
+        TachiTooltip(label = stringResource(R.string.migration_more_actions, item.title)) {
+            IconButton(onClick = { isExpanded = true }) {
+                Icon(
+                    imageVector = Icons.Filled.MoreVert,
+                    contentDescription = stringResource(R.string.migration_more_actions, item.title),
+                )
+            }
         }
 
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {

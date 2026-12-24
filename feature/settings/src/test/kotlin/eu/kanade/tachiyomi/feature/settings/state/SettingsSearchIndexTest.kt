@@ -118,7 +118,7 @@ class SettingsSearchIndexTest {
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals("Sources and downloads > Sources > Global search", hit.breadcrumb)
+            assertEquals("Sources > Global search", hit.breadcrumb)
         }
     }
 
@@ -136,7 +136,7 @@ class SettingsSearchIndexTest {
 
             assertEquals(item.key, hit.key)
             assertEquals(SettingsSection.SOURCES, hit.section)
-            assertEquals("Sources and downloads > Sources > Migration", hit.breadcrumb)
+            assertEquals("Sources > Migration", hit.breadcrumb)
         }
     }
 
@@ -154,7 +154,7 @@ class SettingsSearchIndexTest {
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals("Fontes e downloads > Fontes > Migração", hit.breadcrumb)
+            assertEquals("Fontes > Migração", hit.breadcrumb)
         }
     }
 
@@ -228,20 +228,19 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    fun `search finds the storage rows under backup and storage`() {
+    fun `search finds the storage rows in storage`() {
         val index = settingsSearchIndex(resources)
 
         listOf(
-            "chapter cache" to SettingsBackupItems.clearChapterCache,
-            "clean up downloaded chapters" to SettingsBackupItems.cleanDownloadedChapters,
-            "storage usage" to SettingsBackupItems.storageUsage,
-            "download cache" to SettingsBackupItems.refreshDownloads,
+            "chapter cache" to SettingsStorageItems.clearChapterCache,
+            "clean up downloaded chapters" to SettingsStorageItems.cleanDownloadedChapters,
+            "storage usage" to SettingsStorageItems.storageUsage,
+            "download cache" to SettingsStorageItems.refreshDownloads,
         ).forEach { (query, item) ->
             val hit = index.search(query).first()
 
             assertEquals(item.key, hit.key)
-            assertEquals(SettingsSection.BACKUP, hit.section)
-            assertEquals("Backup and storage > Storage", hit.breadcrumb)
+            assertEquals(SettingsSection.STORAGE, hit.section)
         }
     }
 
@@ -250,9 +249,9 @@ class SettingsSearchIndexTest {
     fun `the portuguese index finds the storage rows`() {
         val index = settingsSearchIndex(resources)
 
-        assertEquals(SettingsBackupItems.clearChapterCache.key, index.search("limpar cache de capitulo").first().key)
+        assertEquals(SettingsStorageItems.clearChapterCache.key, index.search("limpar cache de capitulo").first().key)
         assertEquals(
-            SettingsBackupItems.cleanDownloadedChapters.key,
+            SettingsStorageItems.cleanDownloadedChapters.key,
             index.search("limpar capitulos baixados").first().key,
         )
     }

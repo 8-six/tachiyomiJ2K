@@ -15,8 +15,8 @@ All notable changes to Tachi are recorded here. The format follows
   limited to, as in J2K. Settings search finds both.
 - Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
   new chapter whose number you already read arrives read and is not announced or downloaded.
-- Backup and storage: "Refresh the download cache" finds the downloads again after files changed
-  outside the app, and says how many it found.
+- Storage: "Refresh the download cache" finds the downloads again after files changed outside the
+  app, and says how many it found.
 - Settings search looks through what each row shows now, such as a folder, a category or a font, and
   through the Tracking and Tracker details rows, with each tracker and whether it is logged in.
 - Novel reader: any background and text color as a hex code, from the reader sheet and from
@@ -960,6 +960,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Library, Recents and Browse: the large title and the search card sit where J2K puts them, the
   same on the three tabs.
+- Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches
+  between the manga and the novel reader with a button group.
 - Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay
   in memory, as in J2K.
 - Library: each cover costs less to draw as it scrolls into view.
@@ -1057,9 +1059,17 @@ All notable changes to Tachi are recorded here. The format follows
 - Library: leaving the search shows the large title at once, without the small one flashing first.
 - Browse sheet: a tap that slides a little picks the tab instead of dragging the sheet, and the
   other tabs are in a neutral color.
+- Details: read chapters are dimmer, the download button of a chapter is an outline, and it is gone
+  when the source is not installed.
+- Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
+- Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
+  Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
 - Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.
-- Global search: a source's name is no longer drawn over another's covers while the results
-  arrive, and a list at its top stays there.
+- Migration: a source that is not installed showed its number as name and icon. It goes by the name
+  it had, from before it was removed, the repositories or a restored backup, with a generic icon.
+- App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
+  notification, so with notifications off the button did nothing. A failed install also says so.
+- Every icon button shows its name on a long press.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.
@@ -1095,8 +1105,6 @@ All notable changes to Tachi are recorded here. The format follows
 - Settings: opening a page read every setting once for each setting; it now reads them once.
 - Recents: the lists are no longer read again for each page saved while the reader covers them.
 - Downloads: the queue is prepared off the main thread as its progress moves.
-- Migration: a source that is not installed showed its number as name and icon. It goes by the name it
-  had, from before it was removed, the repositories or a restored backup, with a generic icon.
 - Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.

@@ -20,8 +20,8 @@ Referência: `master:ui/setting/*` e `feat/novel-support:ui/setting/*` (Reader c
 As seções são as do owner, agrupadas pelo que o usuário procura junto, e não pela ordem do J2K
 (D-270). Nenhuma preferência muda de chave nem de padrão.
 
-- **Shell:** tela principal com as seções em quatro cartões (Aparência, Biblioteca, Leitura; Fontes
-  e downloads, Rastreamento; Backup e armazenamento, Segurança; Avançado, Sobre) e ícones opcionais
+- **Shell:** tela principal com as seções em quatro cartões (Aparência, Biblioteca, Leitura; Fontes,
+  Downloads, Rastreamento; Backup, Armazenamento, Segurança; Avançado, Sobre) e ícones opcionais
   (`ui_settings_icons`), busca indexando título, resumo e valor atual de todas as linhas, com as de
   Rastreamento (D-322), indicação de preferência alterada (`*`) e botão de restaurar padrão como no
   J2K. Um resultado da busca abre a seção, a aba ou a parte recolhida que tem a linha, rola até ela
@@ -57,36 +57,35 @@ As seções são as do owner, agrupadas pelo que o usuário procura junto, e nã
   (`manga_suggestions`, `manga_suggestions_source`, `precache_cover_choices`, `manga_relations`).
   Layout, grade, capas, badges, ordenação e filtros ficam na folha de exibição da própria
   biblioteca.
-- **Leitura:** abas **Mangá | Novel** como `SettingsReaderController` do J2K, com todos os grupos e
-  chaves `pref_*`/`reader_*` do mangá (modo, orientação, escala/zoom, dupla página/split, cutout,
-  brilho/filtro/cor/contraste/LUT/nitidez/HDR, transições/flash, barras/botões, volume,
-  auto-scroll/auto-flip/duração, `preload_size`, margens/gap) e todas as chaves `novel_*` da branch
-  (modo contínuo/capítulo/paginado com `novel_page_animation` só no paginado,
-  `novel_keep_screen_on`, volume, tema/fundo/texto custom e temas salvos, fontes do
+- **Leitura:** uma página com um grupo de botões **Mangá | Novel**, um para cada leitor, com todos
+  os grupos e chaves `pref_*`/`reader_*` do mangá (modo, orientação, escala/zoom, dupla
+  página/split, cutout, brilho/filtro/cor/contraste/LUT/nitidez/HDR, transições/flash,
+  barras/botões, volume, auto-scroll/auto-flip/duração, `preload_size`, margens/gap) e todas as
+  chaves `novel_*` da branch (modo contínuo/capítulo/paginado com `novel_page_animation` só no
+  paginado, `novel_keep_screen_on`, volume, tema/fundo/texto custom e temas salvos, fontes do
   sistema/serifada/monoespaçada/Nunito/importadas com importar e remover,
   tamanho/entrelinha/espaçamento/parágrafo/recuo/margens/alinhamento/hifenização/biônico,
   auto-scroll e demais chaves `novel_*` com defaults do J2K). Escrita vertical segue o
   `writing-mode` do conteúdo, não é preferência.
-- **Fontes e downloads:** duas abas, como a página de leitura (D-273).
-  - **Fontes:** extensões (`automatic_ext_updates`, `auto_update_extensions`, repositórios,
-    `extension_installer`, revogar confiança), `show_nsfw_source`, navegação nas fontes
-    (`browse_hide_in_library_items`, `browse_show_duplicate_in_library_items`),
-    `only_search_pinned`, histórico de pesquisa (`show_browse_search_history`, limpar) e migração
-    (`skip_pre_migration`, usar fontes fixadas/ativadas).
-  - **Downloads:** `pref_download_only_over_wifi_key`, `save_chapter_as_cbz`, `split_tall_images`,
-    `concurrent_source_downloads`, `concurrent_page_downloads`,
-    `pref_remove_after_marked_as_read_key`, `remove_after_read_slots`, `download_new` + categorias,
-    `auto_download_while_reading`, `delete_removed_chapters`.
+- **Fontes:** extensões (`automatic_ext_updates`, `auto_update_extensions`, repositórios,
+  `extension_installer`, revogar confiança), `show_nsfw_source`, navegação nas fontes
+  (`browse_hide_in_library_items`, `browse_show_duplicate_in_library_items`), `only_search_pinned`,
+  histórico de pesquisa (`show_browse_search_history`, limpar) e migração (`skip_pre_migration`,
+  usar fontes fixadas/ativadas).
+- **Downloads:** `pref_download_only_over_wifi_key`, `save_chapter_as_cbz`, `split_tall_images`,
+  `concurrent_source_downloads`, `concurrent_page_downloads`,
+  `pref_remove_after_marked_as_read_key`, `remove_after_read_slots`, `download_new` + categorias,
+  `auto_download_while_reading`, `delete_removed_chapters`.
 - **Rastreamento:** lista dos nove serviços com login/logout, ícone/status; seção de serviços
   aprimorados (Komga, Kavita, Suwayomi) quando a fonte correspondente está instalada;
   `pref_auto_update_manga_sync_key`, `pref_auto_sync_progress_from_trackers_key`,
   `track_marked_as_read`, `pref_tracking_for_online`; tela de detalhes do tracker e opções de
   metadados conforme `SettingsTrackerDetailsController`/`TrackPreferences` do J2K.
-- **Backup e armazenamento:** criar backup (escolher inclusão de categorias, capítulos, histórico,
-  tracking, preferências, repositórios, source prefs, itens privados), restaurar (seletor SAF, flags
-  de restauração, progresso, relatório de itens ignorados/erros), backup automático (frequência,
-  número de slots, pasta SAF), aviso de dados sensíveis, lembrete de cópia externa; usa backend A4.
-  O grupo Armazenamento tem a pasta de downloads (`download_directory` via SAF), o uso por fonte, a
+- **Backup:** criar backup (escolher inclusão de categorias, capítulos, histórico, tracking,
+  preferências, repositórios, source prefs, itens privados), restaurar (seletor SAF, flags de
+  restauração, progresso, relatório de itens ignorados/erros), backup automático (frequência, número
+  de slots, pasta SAF), aviso de dados sensíveis, lembrete de cópia externa; usa backend A4.
+- **Armazenamento:** a pasta de downloads (`download_directory` via SAF), o uso por fonte, a
   atualização do cache de downloads (`force_download_cache_refresh`, D-323), a limpeza de capítulos
   baixados (`clean_downloaded_chapters`) e a dos caches de capítulos e de capas.
 - **Segurança:** `use_biometrics` + `lock_after` (BiometricPrompt com `BIOMETRIC_WEAK` ou

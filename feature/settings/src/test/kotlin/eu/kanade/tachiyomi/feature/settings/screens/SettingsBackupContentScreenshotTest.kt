@@ -10,7 +10,6 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
@@ -110,7 +109,6 @@ class SettingsBackupContentScreenshotTest {
                         onEvent = {},
                         onAction = {},
                         onBack = {},
-                        advanced = SettingsAdvancedUiState(chapterCacheBytes = 48_234_496L),
                     )
                 }
             }

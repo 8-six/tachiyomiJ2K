@@ -10,10 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
@@ -124,6 +127,20 @@ class EntryFastScrollerTest {
         val row = bubble.removePrefix("Row ")
 
         composeRule.onNodeWithText("item $row").assertTopPositionInRootIsEqualTo(BAR)
+    }
+
+    @Test
+    fun `a work whose source is missing offers no download on its rows`() {
+        val page = fullPage()
+
+        composeRule.setContent { EntryWithCover(state = page.copy(header = page.header.copy(isSourceMissing = true))) }
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performScrollToIndex(SCROLLED_INDEX)
+        composeRule.waitForIdle()
+
+        val inRows = hasContentDescription("Download") and hasAnyAncestor(hasTestTag(ENTRY_CHAPTERS_TAG))
+
+        composeRule.onAllNodes(inRows).assertCountEquals(0)
     }
 
     private fun show() {

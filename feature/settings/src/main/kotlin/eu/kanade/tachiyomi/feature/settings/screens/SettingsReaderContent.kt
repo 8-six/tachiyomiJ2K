@@ -11,15 +11,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
-import eu.kanade.tachiyomi.feature.settings.components.SettingsTabRow
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderChoice
@@ -34,12 +35,11 @@ import eu.kanade.tachiyomi.feature.settings.state.values
 // J2K's SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE, the only scale type landscape zoom applies to.
 private const val SCALE_TYPE_FIT_SCREEN = 1
 
-private val TAB_TITLES = SettingsReaderTab.entries.map { tab -> tab.titleRes }
-
 /**
- * J2K's Settings > Reader, with its Manga and Novel tabs. The manga rows set the defaults that an entry without its
- * own reading mode, orientation or viewer settings starts with; the reader sheet writes the same keys. [initialTab] is
- * the tab the page opens on: by default the one holding the row a search opened.
+ * J2K's Settings > Reader, one page whose button group switches between the manga and the novel reader. The manga rows
+ * set the defaults that an entry without its own reading mode, orientation or viewer settings starts with; the reader
+ * sheet writes the same keys. [initialTab] is the reader the page opens on: by default the one holding the row a search
+ * opened.
  */
 @Suppress("LongParameterList") // The page's two optional entry points: a search hit and a starting tab.
 @Composable
@@ -66,13 +66,13 @@ fun SettingsReaderContent(
                     .fillMaxSize()
                     .padding(padding),
         ) {
-            SettingsTabRow(
-                titles = TAB_TITLES,
+            TachiChoiceButtons(
+                options = SettingsReaderTab.entries.map { entry -> stringResource(entry.titleRes) },
                 selected = tab.ordinal,
                 onSelect = { index -> tab = SettingsReaderTab.entries[index] },
             )
 
-            // Each tab keeps its own scroll position, as J2K's pager does.
+            // Each reader keeps its own scroll position, as J2K's pager does.
             when (tab) {
                 SettingsReaderTab.MANGA -> {
                     TachiCardGroups(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {

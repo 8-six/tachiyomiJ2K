@@ -63,10 +63,7 @@
     <string name="entry_download_delete">Delete download</string>
     <string name="entry_download_retry">Retry download</string>
     <string name="entry_downloaded">Downloaded</string>
-    <string name="entry_download_queued">Queued</string>
-    <string name="entry_download_error">Download failed</string>
     <!-- %1$d: how much of the chapter has downloaded, from 0 to 100. -->
-    <string name="entry_downloading">Downloading %1$d%%</string>
     <string name="entry_sort">Sort</string>
     <string name="entry_sort_source">By source</string>
     <string name="entry_sort_number">By chapter number</string>

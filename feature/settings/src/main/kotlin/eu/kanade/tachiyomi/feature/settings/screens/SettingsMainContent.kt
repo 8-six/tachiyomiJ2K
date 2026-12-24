@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -56,6 +55,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsLinks
@@ -153,7 +153,7 @@ private fun SettingsSearchBar(
         focusRequester.requestFocus()
     }
 
-    TopAppBar(
+    TachiTopBar(
         title = {
             TachiBarField(
                 value = query,

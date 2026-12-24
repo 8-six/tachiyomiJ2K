@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.MigrationSourceItem
 import eu.kanade.tachiyomi.feature.migration.components.MigrationWorkItem
@@ -137,17 +137,9 @@ private fun MigrationSourcesTopBar(
     val isTitled = selected != null || !isEmbedded
     val uriHandler = LocalUriHandler.current
 
-    TopAppBar(
+    TachiTopBar(
         windowInsets = if (isEmbedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,
-        colors =
-            if (isEmbedded) {
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                )
-            } else {
-                TopAppBarDefaults.topAppBarColors()
-            },
+        isTransparent = isEmbedded,
         title = {
             if (isTitled) Text(selected?.displayName ?: stringResource(R.string.migration_sources_title))
         },

@@ -48,6 +48,7 @@ class RawComponentRule :
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.Button" to "TachiFilledButton",
+                "$MATERIAL.CenterAlignedTopAppBar" to "TachiTopBar",
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.ContainedLoadingIndicator" to "TachiLoadingIndicator",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
@@ -64,6 +65,7 @@ class RawComponentRule :
                 "$MATERIAL.Switch" to "TachiSwitch",
                 "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",
+                "$MATERIAL.TopAppBar" to "TachiTopBar",
             )
     }
 }

@@ -17,7 +17,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -40,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionDetailsHeader
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionIncognitoRow
@@ -143,7 +143,7 @@ private fun ExtensionDetailsTopBar(
     onBack: () -> Unit,
     onEvent: (ExtensionDetailsEvent) -> Unit,
 ) {
-    TopAppBar(
+    TachiTopBar(
         title = {
             Text(
                 text = state.details?.run { info.name } ?: stringResource(R.string.extensions_title),

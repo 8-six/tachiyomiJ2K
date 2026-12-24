@@ -21,7 +21,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +42,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -124,7 +124,7 @@ private fun WorkerInfoTopBar(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
 
-    TopAppBar(
+    TachiTopBar(
         title = {
             Text(text = stringResource(R.string.worker_info), maxLines = 2, overflow = TextOverflow.Ellipsis)
         },

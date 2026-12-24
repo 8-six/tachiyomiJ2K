@@ -35,7 +35,8 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
        volta.
 3. [x] Leitor paginado: página muito alta colada à direita; agora fica no centro.
 4. [x] Ao sair do leitor, a página de trás pulava quando as barras do sistema voltavam
-       (`keepBarSpace`).
+       (`keepBarSpace`). O QA viu o pulo ainda em telas com recorte de câmera: o espaço era somado
+       duas vezes. Corrigido; falta o QA repetir.
 5. [x] Leitor todo branco enquanto carrega, no tema escuro: o fundo do tema aparece até a página ser
        lida (`e54e1713`) e, agora, também na passagem entre capítulos.
 6. [x] Capas em Navegar usam o cliente e os cabeçalhos da fonte (`SourceCover`).
@@ -85,6 +86,8 @@ Limitações conhecidas:
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada
   capítulo como um texto só.
 - Downloads em pasta escolhida (SAF) não checam o espaço livre.
+- `NovelAvailabilityTest` falha ("No suitable driver") se só parte dos testes do `:app` roda; na
+  suíte inteira passa.
 - O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.
 
 ## Branches remotas
@@ -97,6 +100,8 @@ Limitações conhecidas:
 
 ## Ambiente na nuvem
 
+- Sessões novas usam o ambiente "Tachi": o script de configuração instala o Android SDK e aquece o
+  cache do Gradle. Cada sessão é uma VM nova; só o que o script grava é reaproveitado.
 - `ANDROID_HOME=/opt/android-sdk`, 4 CPUs e 15 GB: uma compilação do Gradle por vez.
 - O `dprint` não baixa os plugins: instale `@dprint/json`, `@dprint/markdown`, `@dprint/toml` e
   `dprint-plugin-yaml` do npm e passe os `.wasm` em `--plugins`.

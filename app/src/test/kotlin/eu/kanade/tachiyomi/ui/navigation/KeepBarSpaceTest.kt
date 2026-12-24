@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -70,7 +71,26 @@ class KeepBarSpaceTest {
         assertEquals(shown, hidden)
     }
 
-    private fun place(areShown: Boolean): DpRect {
+    @Test
+    fun `a page that keeps clear of the camera's cutout is not moved twice`() {
+        composeRule.setContent {
+            view = LocalView.current
+            Box(modifier = Modifier.fillMaxSize().keepBarSpace().safeDrawingPadding()) {
+                Box(modifier = Modifier.fillMaxSize().testTag(PAGE))
+            }
+        }
+
+        val shown = place(areShown = true, cutout = STATUS)
+        val hidden = place(areShown = false, cutout = STATUS)
+
+        assertTrue("$shown stands clear of the cutout", shown.top > 0.dp)
+        assertEquals(shown, hidden)
+    }
+
+    private fun place(
+        areShown: Boolean,
+        cutout: Int = 0,
+    ): DpRect {
         composeRule.runOnIdle {
             val status = Insets.of(0, STATUS, 0, 0)
             val navigation = Insets.of(0, 0, 0, NAVIGATION)
@@ -81,6 +101,7 @@ class KeepBarSpaceTest {
                     .setInsets(WindowInsetsCompat.Type.navigationBars(), if (areShown) navigation else Insets.NONE)
                     .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars(), status)
                     .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars(), navigation)
+                    .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(0, cutout, 0, 0))
                     .setVisible(WindowInsetsCompat.Type.statusBars(), areShown)
                     .setVisible(WindowInsetsCompat.Type.navigationBars(), areShown)
                     .build()

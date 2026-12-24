@@ -89,12 +89,15 @@ class SourceCatalogAdapterTest {
         runTest {
             source.failure = ExceptionInInitializerError(IllegalStateException("No registered instance"))
 
-            val failure =
-                runCatching { catalog.page(section = CatalogSection.Popular, page = 1, filters = emptyList()) }
-                    .exceptionOrNull()
+            val message =
+                try {
+                    catalog.page(section = CatalogSection.Popular, page = 1, filters = emptyList())
+                    null
+                } catch (error: BrokenExtensionException) {
+                    error.message
+                }
 
-            assertTrue(failure is BrokenExtensionException)
-            assertEquals("No registered instance", failure?.message)
+            assertEquals("No registered instance", message)
             assertEquals(emptyList<SourceFilter>(), catalog.defaultFilters())
         }
 

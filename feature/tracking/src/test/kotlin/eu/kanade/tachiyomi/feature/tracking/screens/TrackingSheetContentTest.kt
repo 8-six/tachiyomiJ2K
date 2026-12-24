@@ -54,7 +54,6 @@ class TrackingSheetContentTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<TrackingSheetEvent>()
-    private var logins = 0
 
     @Test
     fun `the cells of a linked tracker open their editors and an unlinked one adds`() {
@@ -80,7 +79,7 @@ class TrackingSheetContentTest {
     }
 
     @Test
-    fun `the card shows the linked work and a logged out tracker sends to the login`() {
+    fun `the card shows the linked work and a logged out tracker asks for its login`() {
         show(sheetState)
         composeRule.onNodeWithText("Blue Period").assertIsDisplayed()
         composeRule.onNodeWithText("Reading").assertIsDisplayed()
@@ -88,7 +87,7 @@ class TrackingSheetContentTest {
         composeRule.onNodeWithText("Not logged in").assertIsDisplayed()
         composeRule.onNodeWithText("Log in").performClick()
 
-        assertEquals(1, logins)
+        assertEquals(TrackingSheetEvent.LoginClicked(TrackerIds.KITSU), events.last())
     }
 
     @Test
@@ -253,7 +252,7 @@ class TrackingSheetContentTest {
         composeRule.setContent {
             SheetSample(
                 state = state,
-                actions = TrackingSheetActions(onEvent = { event -> events += event }, onLogin = { logins++ }),
+                actions = TrackingSheetActions(onEvent = { event -> events += event }),
             )
         }
     }

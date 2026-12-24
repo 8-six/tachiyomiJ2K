@@ -13,6 +13,8 @@ fun TrackingSheetUiState.reduce(event: TrackingSheetEvent): TrackingSheetUiState
 
         TrackingSheetEvent.MessageShown -> copy(message = null)
 
+        TrackingSheetEvent.AuthUrlOpened -> copy(authUrl = null)
+
         is TrackingSheetEvent.OpenDialog -> withLinkedDialog(event.dialog)
 
         TrackingSheetEvent.Opened -> copy(isEditing = false, dialog = null)
@@ -29,6 +31,8 @@ fun TrackingSheetUiState.reduce(event: TrackingSheetEvent): TrackingSheetUiState
         -> copy(dialog = null)
 
         TrackingSheetEvent.RefreshClicked,
+        is TrackingSheetEvent.LoginClicked,
+        is TrackingSheetEvent.CredentialsSubmitted,
         is TrackingSheetEvent.BrowserReturned,
         is TrackingSheetEvent.ChaptersStepped,
         is TrackingSheetEvent.ResultPicked,

@@ -190,6 +190,11 @@ sealed interface LibraryEvent {
         val selectedNovelCategoryId: Long?,
     ) : LoadEvent
 
+    /** A read the loader finished; the preferences that go with it are read when it is applied. */
+    data class EntriesRead(
+        val read: LibraryEntriesRead,
+    ) : LoadEvent
+
     data class StreamEntries(
         val entries: List<LibraryEntry>,
     ) : LoadEvent

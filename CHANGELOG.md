@@ -1061,6 +1061,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A tap in the Library no longer waits while the library is being read again.
 - Details: the reading button is there on a short screen too, and its label is never seen cut as it
   folds.
 - Details: a saved chapter shows J2K's filled arrow; the check only marks the moment it finishes.

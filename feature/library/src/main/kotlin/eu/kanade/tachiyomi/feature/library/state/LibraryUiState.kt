@@ -163,6 +163,7 @@ private fun LibraryUiState.reduceLoad(event: LibraryEvent.LoadEvent): LibraryUiS
 
         LibraryEvent.Resumed,
         is LibraryEvent.StreamEntries,
+        is LibraryEvent.EntriesRead,
         -> {
             this
         }

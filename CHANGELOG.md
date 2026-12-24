@@ -1051,6 +1051,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: nothing shows through the toolbar while the header scrolls under it fast.
 - Details: a description's Markdown is drawn: bold, italic, struck and code text, headings, lists,
   quotes and rules, also mixed with HTML. Folded, it keeps its line breaks and styles.
 - Details: the genre tags sit closer, as in J2K, and move to their places as the description folds

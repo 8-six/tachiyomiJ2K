@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
@@ -227,6 +228,8 @@ private fun EntryScaffold(
         derivedStateOf { listState.canScrollBackward || headerState.canScrollBackward }
     }
 
+    val barOpacity = rememberBarOpacity(listState = listState, headerState = headerState, distance = barPixels)
+
     val isReadButtonExpanded by remember {
         derivedStateOf { !listState.canScrollBackward || !listState.lastScrolledForward }
     }
@@ -381,7 +384,7 @@ private fun EntryScaffold(
                         EntryBarMode.DEFAULT -> {
                             EntryTopBar(
                                 state = state,
-                                isScrolled = isScrolled,
+                                opacity = barOpacity,
                                 isTitleShown = isTitleShown,
                                 actions = actions,
                                 onScanlators = { isScanlatorDialogOpen = true },
@@ -547,3 +550,22 @@ private fun EntryContentPreview() {
         )
     }
 }
+
+// Whichever pane is scrolled further under the bar. It is read while drawing, so scrolling recomposes nothing.
+@Composable
+private fun rememberBarOpacity(
+    listState: LazyListState,
+    headerState: LazyListState,
+    distance: Int,
+): () -> Float =
+    remember(key1 = listState, key2 = headerState, key3 = distance) {
+        {
+            maxOf(a = barOpacity(listState, distance), b = barOpacity(headerState, distance))
+        }
+    }
+
+private fun barOpacity(
+    state: LazyListState,
+    distance: Int,
+): Float =
+    barOpacity(index = state.firstVisibleItemIndex, offset = state.firstVisibleItemScrollOffset, distance = distance)

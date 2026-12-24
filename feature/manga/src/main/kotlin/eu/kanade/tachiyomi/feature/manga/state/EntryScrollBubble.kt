@@ -84,7 +84,7 @@ internal fun scrollBubbles(
     return bubbles
 }
 
-/** J2K's `get10sRange`: chapters 0-9, then each ten from 10-19 upwards. */
+/** J2K's `get10sRange`, naming the one ten: 0-9, 10-19 and up. J2K's own names two, past the last chapter. */
 internal fun tensRange(number: Double?): String {
     val value = number?.toInt() ?: 0
 
@@ -92,7 +92,7 @@ internal fun tensRange(number: Double?): String {
 
     val ten = value / CHAPTERS_PER_TENS
 
-    return "${ten}0-${ten + 1}9"
+    return "${ten}0-${ten}9"
 }
 
 private fun chapterName(

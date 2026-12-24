@@ -959,8 +959,8 @@ All notable changes to Tachi are recorded here. The format follows
 ### Changed
 
 - Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
-- Library, Recents and Browse: the large title and the search card sit where J2K puts them, the same
-  on the three tabs.
+- Library, Recents, Browse and the settings pages: the large title and the search card sit where J2K
+  puts them, the same on the three tabs.
 - Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches
   between the manga and the novel reader with a button group.
 - Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay

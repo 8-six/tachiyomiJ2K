@@ -41,7 +41,7 @@ abstract class ApkSizeCheckTask : DefaultTask() {
         if (overBudget.isNotEmpty()) {
             throw GradleException(
                 "APK size budget exceeded: ${overBudget.joinToString { it.name }}. " +
-                    "Shrink the APK or raise tachi.apkSizeBudgetKiB and record why in docs/references/performance.md.",
+                    "Shrink the APK, or ask the owner to raise tachi.apkSizeBudgetKiB.",
             )
         }
     }

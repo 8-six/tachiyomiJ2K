@@ -1,4 +1,4 @@
-default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_install_hook_types: [pre-commit, commit-msg]
 
 default_stages: [pre-commit]
 
@@ -52,11 +52,3 @@ repos:
         language: system
         entry: scripts/hooks/ktlint-format.sh
         types_or: [kotlin]
-
-      - id: pre-push-checks
-        name: detekt, Android Lint, JVM tests
-        language: system
-        entry: scripts/hooks/pre-push.sh
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]

@@ -2,7 +2,7 @@ package eu.kanade.tachiyomi.domain.migration
 
 /**
  * The data a migration carries to the destination, J2K's pre-migration checkboxes. History and downloads are
- * Tachi's own boxes; J2K moved history with chapters and never moved downloaded files (D-63).
+ * Tachi's own boxes; J2K moved history with chapters and never moved downloaded files.
  */
 data class MigrationFlags(
     val hasChapters: Boolean = true,

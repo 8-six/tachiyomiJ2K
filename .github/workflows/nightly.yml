@@ -1,5 +1,5 @@
 # The rolling Tachi nightly. It publishes under the tag `tachi-nightly`, never `nightly`: that one is the J2K app's,
-# built from master, and its in-app updater reads it (ADR 0015).
+# built from master, and its in-app updater reads it.
 name: Tachi Nightly
 
 on:

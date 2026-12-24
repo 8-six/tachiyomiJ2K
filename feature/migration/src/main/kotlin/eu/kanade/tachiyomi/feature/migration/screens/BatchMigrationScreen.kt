@@ -16,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
@@ -74,8 +74,8 @@ fun BatchMigrationContent(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(batchTitle(state)) },
+            TachiTopBar(
+                title = batchTitle(state),
                 navigationIcon = {
                     if (state.phase != BatchMigrationPhase.APPLYING) {
                         TachiTooltip(label = stringResource(R.string.migration_back)) {

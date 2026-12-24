@@ -1081,6 +1081,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: a series of an online source with no chapters no longer asks for files in a folder.
 - Manga reader: a tall page no longer sticks to one side of the screen in the paged modes.
 - Details: the chapter rows, header and gaps follow the app's density setting.
 - Migration: the gaps on its screens follow the app's density setting.

@@ -1064,6 +1064,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A long press now names the library's filter and search buttons and a source's Latest and Filter,
+  where the press does nothing else.
+- With button navigation, the filter strip and the Browse sheet no longer slide behind the system
+  bar as the bottom bar hides.
 - Details: the toolbar is solid before the cover or title pass under it, and unfolding the
   description no longer flies in tags that were off screen.
 - About: "Check for updates" answers on its row with progress, "no new updates" or why it failed,
@@ -1487,6 +1491,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- ktlint rule `tachi:raw-component`: a screen that imports a raw Material component `core/ui` has
+  fails the check.
 - `ProgressSnapshot.pagesLeft`, `TrackService.relations` and `TrackingRepository.libraryMediaIds`
   are new shared contracts; no DB migration. Tracker suggestions are cached on disk for 3 days (300
   files).

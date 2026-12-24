@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.SeriesType
@@ -242,26 +243,28 @@ internal fun LibraryFilterButton(
     val label = stringResource(R.string.library_filter)
     val clearLabel = stringResource(R.string.library_clear_filters)
 
-    Box(
-        modifier =
-            Modifier
-                .size(TachiTokens.TouchTarget)
-                .clip(CircleShape)
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    onLongClickLabel = clearLabel.takeIf { onLongClick != null },
-                    role = Role.Button,
-                    onClickLabel = label,
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_filter_list_24dp),
-            contentDescription = label,
-            tint = tint,
-            modifier = Modifier.size(TachiTokens.Icon),
-        )
+    TachiTooltip(label = label, isEnabled = onLongClick == null) {
+        Box(
+            modifier =
+                Modifier
+                    .size(TachiTokens.TouchTarget)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                        onLongClickLabel = clearLabel.takeIf { onLongClick != null },
+                        role = Role.Button,
+                        onClickLabel = label,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_filter_list_24dp),
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(TachiTokens.Icon),
+            )
+        }
     }
 }
 

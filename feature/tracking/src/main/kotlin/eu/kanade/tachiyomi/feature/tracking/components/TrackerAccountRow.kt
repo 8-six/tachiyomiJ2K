@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerAccount
@@ -47,7 +47,7 @@ internal fun TrackerAccountRow(
         trailingContent = {
             when {
                 account.isBusy -> {
-                    CircularProgressIndicator(modifier = Modifier.size(TachiTokens.Icon))
+                    TachiLoadingIndicator(modifier = Modifier.size(TachiTokens.Icon))
                 }
 
                 account.isLogged -> {

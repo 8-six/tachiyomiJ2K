@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.components.AboutLinksRow
@@ -105,7 +105,7 @@ private fun BuildItems(
         onClick = onCheckForUpdates.takeUnless { updateCheck == UpdateCheckStatus.CHECKING },
         trailing =
             if (updateCheck == UpdateCheckStatus.CHECKING) {
-                { LoadingIndicator(modifier = Modifier.size(TachiTokens.TouchTarget)) }
+                { TachiLoadingIndicator(modifier = Modifier.size(TachiTokens.TouchTarget)) }
             } else {
                 null
             },

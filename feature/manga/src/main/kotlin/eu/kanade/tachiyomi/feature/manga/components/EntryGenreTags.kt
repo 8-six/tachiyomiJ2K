@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -76,6 +77,8 @@ internal fun SharedTransitionScope.GenreTags(
                 visibility = this@AnimatedContent,
                 onGenreSearch = onGenreSearch,
                 isShared = genre in seen,
+                // The row leaving an unfold stands where the flow comes; what it cut would show there on its own.
+                isDropped = !isOpen && isExpanded && genre !in seen,
             )
         }
 
@@ -104,6 +107,7 @@ private fun SharedTransitionScope.MovingTag(
     visibility: AnimatedVisibilityScope,
     onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
     isShared: Boolean,
+    isDropped: Boolean,
 ) {
     val isReduced = LocalReduceMotion.current
     val bounds = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
@@ -119,7 +123,21 @@ private fun SharedTransitionScope.MovingTag(
             Modifier
         }
 
-    GenreTag(genre = genre, onGenreSearch = onGenreSearch, modifier = moving)
+    if (isDropped) {
+        Unplaced { GenreTag(genre = genre, onGenreSearch = onGenreSearch) }
+    } else {
+        GenreTag(genre = genre, onGenreSearch = onGenreSearch, modifier = moving)
+    }
+}
+
+// Takes the content's room without showing it, so the row's other tags stay where they are.
+@Composable
+private fun Unplaced(content: @Composable () -> Unit) {
+    Layout(content = content) { measurables, constraints ->
+        val placeables = measurables.map { measurable -> measurable.measure(constraints) }
+
+        layout(width = placeables.maxOf { it.width }, height = placeables.maxOf { it.height }) {}
+    }
 }
 
 @Composable

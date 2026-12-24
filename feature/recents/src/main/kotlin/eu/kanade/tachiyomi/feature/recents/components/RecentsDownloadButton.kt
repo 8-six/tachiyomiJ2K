@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiProgressRing
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
@@ -100,7 +100,7 @@ private fun DownloadIndicator(download: RecentsChapterDownload) {
 
         RecentsDownloadStatus.QUEUED -> {
             Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
+                TachiProgressRing(
                     modifier = Modifier.size(IndicatorSize),
                     color = colors.outline,
                     strokeWidth = RingWidth,
@@ -140,7 +140,7 @@ private fun DownloadIndicator(download: RecentsChapterDownload) {
 @Composable
 private fun DownloadingRing(progress: Float) {
     if (progress > 0f) {
-        CircularProgressIndicator(
+        TachiProgressRing(
             progress = { progress },
             modifier = Modifier.size(IndicatorSize),
             color = MaterialTheme.colorScheme.primary,
@@ -148,7 +148,7 @@ private fun DownloadingRing(progress: Float) {
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
     } else {
-        CircularProgressIndicator(
+        TachiProgressRing(
             modifier = Modifier.size(IndicatorSize),
             color = MaterialTheme.colorScheme.primary,
             strokeWidth = RingWidth,

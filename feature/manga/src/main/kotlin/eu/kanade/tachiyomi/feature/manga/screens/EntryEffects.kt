@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,9 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryLink
 import eu.kanade.tachiyomi.feature.manga.state.EntryMessage
 import eu.kanade.tachiyomi.feature.manga.state.EntrySyncResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val WEB_VIEW_OFFER_MILLIS = 6_000L
 
 @Composable
 internal fun EntryMessageEffect(
@@ -36,21 +40,38 @@ internal fun EntryMessageEffect(
     val action = message?.let(::actionEvent)
     val actionLabel = action?.let { event -> actionLabel(event) }
     val report by rememberUpdatedState(onWorkEvent)
+    val accessibility = LocalAccessibilityManager.current
 
     LaunchedEffect(message) {
         if (message != null && text != null) {
-            // A failed refresh that offers the site, or a read mark to undo, shows longer, so there is time to act.
             val result =
-                host.showSnackbar(
-                    message = text,
-                    actionLabel = actionLabel,
-                    duration =
-                        if (action == EntryWorkEvent.RefreshWebViewOpened || action == EntryWorkEvent.ReadUndone) {
-                            SnackbarDuration.Long
-                        } else {
-                            SnackbarDuration.Short
-                        },
-                )
+                if (action == EntryWorkEvent.RefreshWebViewOpened) {
+                    // It offers the site, but the page under it is in use: a limit of its own, between Material's two,
+                    // longer for whoever asked the system for more time.
+                    val limit =
+                        accessibility?.calculateRecommendedTimeoutMillis(
+                            originalTimeoutMillis = WEB_VIEW_OFFER_MILLIS,
+                            containsIcons = false,
+                            containsText = true,
+                            containsControls = true,
+                        ) ?: WEB_VIEW_OFFER_MILLIS
+
+                    withTimeoutOrNull(limit) {
+                        host.showSnackbar(
+                            message = text,
+                            actionLabel = actionLabel,
+                            duration = SnackbarDuration.Indefinite,
+                        )
+                    }
+                } else {
+                    // A read mark to undo shows longer, so there is time to act.
+                    host.showSnackbar(
+                        message = text,
+                        actionLabel = actionLabel,
+                        duration =
+                            if (action == EntryWorkEvent.ReadUndone) SnackbarDuration.Long else SnackbarDuration.Short,
+                    )
+                }
 
             if (result == SnackbarResult.ActionPerformed) action?.let(report)
             report(EntryWorkEvent.MessageShown)

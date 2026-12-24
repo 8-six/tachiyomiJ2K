@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
 - Library, Recents and Browse: the large title and the search card sit where J2K puts them, the same
   on the three tabs.
 - Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches

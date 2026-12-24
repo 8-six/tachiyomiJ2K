@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,6 +20,8 @@ fun TachiInputChip(
         label = {
             Text(
                 text = label,
+                // J2K's chips read a size under its buttons.
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = ChipTextSize),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

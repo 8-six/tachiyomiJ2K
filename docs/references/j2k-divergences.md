@@ -3738,3 +3738,10 @@ the notified set are wired.
 - **Why**: QA read the range past the last chapter as an error.
 - **Evidence**: `EntryScrollBubbleTest`.
 - **Risk**: none.
+
+### D-378 Updates install compiled
+
+- **J2K**: hands the installer the APK alone; Android compiles the app later, while the phone rests.
+- **Tachi**: from Android 12 an update from the app also carries its baseline profile, so the first
+  screens open without the cost of uncompiled code. Installing takes a few seconds longer.
+- **Risk**: low. Without the profile, or after an install that failed with it, the APK goes alone.

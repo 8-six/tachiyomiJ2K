@@ -32,9 +32,12 @@ class AppUpdateInstaller(
             val sessionId = installer.createSession(params)
 
             installer.openSession(sessionId).use { session ->
-                apk.inputStream().use { input ->
-                    session.openWrite(SESSION_FILE, 0, apk.length()).use { output -> input.copyTo(output) }
-                }
+                session.write(file = apk, name = SESSION_APK)
+
+                // With the profile Android compiles the app as it installs it; without it, not until the phone rests.
+                profileOf(apk)
+                    .takeIf { profile -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && profile.exists() }
+                    ?.let { profile -> session.write(file = profile, name = SESSION_PROFILE) }
 
                 session.commit(statusReceiver().intentSender)
             }
@@ -49,6 +52,15 @@ class AppUpdateInstaller(
         }
     }
 
+    private fun PackageInstaller.Session.write(
+        file: File,
+        name: String,
+    ) {
+        file.inputStream().use { input ->
+            openWrite(name, 0, file.length()).use { output -> input.copyTo(output) }
+        }
+    }
+
     // Mutable: the installer adds the status and the confirm intent to it.
     private fun statusReceiver(): PendingIntent =
         PendingIntent.getBroadcast(
@@ -58,9 +70,15 @@ class AppUpdateInstaller(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
         )
 
-    private companion object {
-        const val TAG = "AppUpdateInstaller"
-        const val SESSION_FILE = "package"
-        const val REQUEST_STATUS = 5010
+    companion object {
+        private const val TAG = "AppUpdateInstaller"
+        private const val REQUEST_STATUS = 5010
+
+        // The installer pairs a profile with the APK of the same name.
+        private const val SESSION_APK = "base.apk"
+        private const val SESSION_PROFILE = "base.dm"
+
+        /** Where the compile profile of [apk] is kept. */
+        fun profileOf(apk: File): File = File(apk.parentFile, "${apk.nameWithoutExtension}.dm")
     }
 }

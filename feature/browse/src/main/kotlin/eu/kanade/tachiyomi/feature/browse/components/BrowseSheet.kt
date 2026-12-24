@@ -139,7 +139,7 @@ private fun BrowseSheetTabs(
     PrimaryTabRow(
         selectedTabIndex = current,
         containerColor = Color.Transparent,
-        modifier = rememberShakyTaps(tabs = pages.size, onTap = onSelect),
+        modifier = Modifier.shakyTaps(tabs = pages.size, onTap = onSelect),
     ) {
         pages.forEachIndexed { index, entry ->
             Tab(

@@ -1061,6 +1061,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- About: "Check for updates" answers on its row with progress, "no new updates" or why it failed,
+  and the update dialog names a nightly by its day and commit.
+- The update dialog draws the release notes instead of showing their Markdown.
 - A tap in the Library no longer waits while the library is being read again.
 - Details: the reading button is there on a short screen too, and its label is never seen cut as it
   folds.

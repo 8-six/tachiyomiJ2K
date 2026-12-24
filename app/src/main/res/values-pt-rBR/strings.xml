@@ -145,8 +145,6 @@
     <string name="app_update_install_error">Não foi possível instalar a atualização. Tente novamente pelo aviso de atualização.</string>
     <string name="app_update_installed_title">Atualização concluída</string>
     <string name="app_update_installed">Atualizado para %1$s</string>
-    <string name="app_update_no_new">Nenhuma atualização disponível</string>
-    <string name="app_update_check_failed">Não foi possível verificar atualizações. Verifique a conexão e tente novamente.</string>
     <string name="download_warning_title">Aviso</string>
     <string name="download_queue_size_warning">Downloads em massa podem deixar as fontes lentas ou fazer com que bloqueiem o app.</string>
     <string name="download_notification_pause">Pausar</string>

@@ -3,13 +3,16 @@ package eu.kanade.tachiyomi.ui.updater
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.data.updater.AppDownloadState
 import eu.kanade.tachiyomi.data.updater.AppUpdateSource
+import eu.kanade.tachiyomi.feature.more.state.UpdateCheckStatus
+import eu.kanade.tachiyomi.updater.AppUpdateRateLimitedException
 import eu.kanade.tachiyomi.updater.AppUpdateResult
+import eu.kanade.tachiyomi.updater.GithubRelease
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -45,7 +48,7 @@ class AppUpdateViewModelTest {
                 ),
                 viewModel.dialog.value,
             )
-            assertFalse(viewModel.checkRunning.value)
+            assertEquals(UpdateCheckStatus.IDLE, viewModel.checkStatus.value)
         }
 
     @Test
@@ -70,17 +73,47 @@ class AppUpdateViewModelTest {
         }
 
     @Test
-    fun `a check the user asks for says when nothing is new or GitHub can't be read`() =
+    fun `every check the user asks for ends with an answer on the row`() =
         runTest(main.testDispatcher) {
-            var result: () -> AppUpdateResult = { AppUpdateResult.NoNewUpdate }
+            var result: suspend () -> AppUpdateResult = { AppUpdateResult.NoNewUpdate }
             val viewModel = AppUpdateViewModel(appUpdateCheck(source = AppUpdateSource { result() }), actions)
 
             viewModel.checkNow()
-            assertEquals(AppUpdateNotice.NoNewUpdate, viewModel.notices.first())
+            assertEquals(UpdateCheckStatus.UP_TO_DATE, viewModel.checkStatus.value)
 
             result = { throw IOException("offline") }
             viewModel.checkNow()
-            assertEquals(AppUpdateNotice.CheckFailed, viewModel.notices.first())
+            assertEquals(UpdateCheckStatus.FAILED, viewModel.checkStatus.value)
+
+            result = { throw AppUpdateRateLimitedException("GitHub answered HTTP 403") }
+            viewModel.checkNow()
+            assertEquals(UpdateCheckStatus.RATE_LIMITED, viewModel.checkStatus.value)
+
+            result = { awaitCancellation() }
+            viewModel.checkNow()
+            assertEquals(UpdateCheckStatus.CHECKING, viewModel.checkStatus.value)
+            advanceUntilIdle()
+            assertEquals(UpdateCheckStatus.FAILED, viewModel.checkStatus.value)
             assertNull(viewModel.dialog.value)
         }
+
+    @Test
+    fun `a nightly is named by its day and commit`() {
+        val release =
+            GithubRelease(
+                version = "tachi-nightly",
+                releaseLink = "https://example.test/nightly",
+                publishedAt = "2026-12-24T03:00:00Z",
+                assets =
+                    listOf(
+                        GithubRelease
+                            .Asset(name = "tachi-nightly-20261224-e510dc5-arm64-v8a.apk", downloadLink = "x"),
+                    ),
+            )
+        val found = AppUpdateResult.NewUpdate(release = release, apkUrl = "x", checksumsUrl = null)
+
+        val state = AppUpdateDialogState.fromUpdate(found, AppDownloadState.Idle)
+
+        assertEquals("2026-12-24 · e510dc5", state?.version)
+    }
 }

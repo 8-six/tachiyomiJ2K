@@ -41,16 +41,11 @@ internal class TrackCovers(
         }
     }
 
-    // Reads one byte past the limit, so a cover that is too large is told apart without loading all of it.
-    @Suppress("MissingUseCall") // The source belongs to the response, which `use` closes.
+    // One byte past the limit arrives, so a cover that is too large is told apart without loading all of it.
     private suspend fun download(request: Request): ByteArray =
-        client.awaitSuccess(syncId = NO_TRACKER, request = request).use { response ->
-            val source = response.body.source()
-            val limit = WorkCustomCover.MAX_BYTES + 1L
-
-            source.request(limit)
-            source.buffer.readByteArray(byteCount = minOf(a = source.buffer.size, b = limit))
-        }
+        client
+            .awaitSuccess(syncId = NO_TRACKER, request = request, maxBytes = WorkCustomCover.MAX_BYTES.toLong())
+            .use { response -> response.body.bytes() }
 
     private companion object {
         // Covers aren't a tracker's call; failures name the address instead.

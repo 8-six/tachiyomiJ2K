@@ -9,6 +9,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import java.io.IOException
 import kotlin.coroutines.resumeWithException
 
@@ -28,8 +29,13 @@ private const val MAX_RESPONSE_BYTES = 8L * 1024 * 1024
 
 private const val HTTP_UNAUTHORIZED = 401
 
-/** Runs the call without blocking a thread and cancels it when the coroutine is cancelled. */
-suspend fun Call.await(): Response =
+/**
+ * Runs the call without blocking a thread and cancels it when the coroutine is cancelled. The body, up to [maxBytes]
+ * and one more to tell a larger one, is read on OkHttp's thread: the caller can be on the main one, where Android
+ * refuses the network.
+ */
+@Suppress("MissingUseCall") // The caller closes what it is given.
+suspend fun Call.await(maxBytes: Long = MAX_RESPONSE_BYTES): Response =
     suspendCancellableCoroutine { continuation ->
         enqueue(
             object : Callback {
@@ -37,7 +43,16 @@ suspend fun Call.await(): Response =
                     call: Call,
                     response: Response,
                 ) {
-                    continuation.resume(response) { _, value, _ -> value.close() }
+                    val read =
+                        try {
+                            response.readAhead(maxBytes)
+                        } catch (e: IOException) {
+                            continuation.resumeWithException(e)
+
+                            return
+                        }
+
+                    continuation.resume(read) { _, value, _ -> value.close() }
                 }
 
                 override fun onFailure(
@@ -51,17 +66,31 @@ suspend fun Call.await(): Response =
         continuation.invokeOnCancellation { cancel() }
     }
 
+@Suppress("MissingUseCall") // The source belongs to the response, which `use` closes; the copy is in memory.
+private fun Response.readAhead(maxBytes: Long): Response =
+    use {
+        val source = body.source()
+        val limit = maxBytes + 1
+
+        source.request(limit)
+
+        val bytes = source.buffer.readByteString(byteCount = minOf(a = source.buffer.size, b = limit))
+
+        newBuilder().body(bytes.toResponseBody(body.contentType())).build()
+    }
+
 /**
  * Runs [request] for the tracker [syncId] and returns the response if it is a success. A 401 is
  * [TrackerException.Unauthorized] and any other failure is [TrackerException.Http]; the response is
- * closed in both cases.
+ * closed in both cases. [maxBytes] is what [await] takes of the body.
  */
 @Suppress("MissingUseCall") // A success is returned open for the caller; bodyText and parseAs close it.
 suspend fun OkHttpClient.awaitSuccess(
     syncId: Int,
     request: Request,
+    maxBytes: Long = MAX_RESPONSE_BYTES,
 ): Response {
-    val response = newCall(request).await()
+    val response = newCall(request).await(maxBytes)
 
     if (!response.isSuccessful) {
         response.close()

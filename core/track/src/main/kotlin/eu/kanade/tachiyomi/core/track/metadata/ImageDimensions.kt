@@ -4,7 +4,6 @@ import eu.kanade.tachiyomi.core.track.awaitSuccess
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.Response
 import java.io.IOException
 
 // The size is near the start of every supported format; JPEG metadata before its frame header needs the most room.
@@ -83,22 +82,13 @@ object ImageDimensions {
                 .build()
 
         return try {
-            client.awaitSuccess(syncId = syncId, request = request).use { response ->
-                parse(response.headBytes())
-            }
+            // The server may ignore the range and send everything, so only this much is taken.
+            client
+                .awaitSuccess(syncId = syncId, request = request, maxBytes = MEASURE_BYTES.toLong())
+                .use { response -> parse(response.body.bytes()) }
         } catch (_: IOException) {
             null
         }
-    }
-
-    // The server may ignore the range and send everything, so only this much is taken.
-    @Suppress("MissingUseCall") // The source belongs to the response, which the caller's `use` closes.
-    private fun Response.headBytes(): ByteArray {
-        val source = body.source()
-
-        source.request(MEASURE_BYTES.toLong())
-
-        return source.buffer.readByteArray(byteCount = minOf(a = source.buffer.size, b = MEASURE_BYTES.toLong()))
     }
 
     private fun ByteArray.isPng(): Boolean =

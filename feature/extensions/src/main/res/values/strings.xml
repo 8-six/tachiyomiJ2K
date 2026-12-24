@@ -112,4 +112,7 @@
     <string name="extensions_update_all_notice">Some extensions may still prompt to be installed first.</string>
     <string name="extensions_open_webview">Open in WebView</string>
     <string name="extensions_trust_title">Trust this extension?</string>
+    <string name="extensions_failed_load">Could not load</string>
+    <string name="extensions_failed_version">Unsupported version</string>
+    <string name="extensions_failed_unsigned">Not signed</string>
 </resources>

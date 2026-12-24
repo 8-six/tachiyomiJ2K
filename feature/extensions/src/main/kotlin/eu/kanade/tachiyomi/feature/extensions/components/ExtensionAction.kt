@@ -64,6 +64,10 @@ internal fun ExtensionAction(
             }
         }
 
+        extension.loadError != null -> {
+            FailedButtons(extension = extension, onUpdate = onInstall, onUninstall = onUninstall, modifier = tagged)
+        }
+
         extension.state == ExtensionState.UNTRUSTED -> {
             TrustButton(onTrust = onTrust, onUninstall = onUninstall, modifier = tagged)
         }
@@ -90,6 +94,31 @@ internal fun ExtensionAction(
         }
 
         else -> {}
+    }
+}
+
+// One that did not load can be replaced or removed, never used.
+@Composable
+private fun FailedButtons(
+    extension: ExtensionInfo,
+    onUpdate: () -> Unit,
+    onUninstall: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+        if (extension.state == ExtensionState.HAS_UPDATE) {
+            TachiIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_update_24dp),
+                contentDescription = stringResource(R.string.extensions_update),
+                onClick = onUpdate,
+            )
+        }
+
+        if (onUninstall != null) {
+            TachiOutlinedButton(onClick = onUninstall) {
+                Text(text = stringResource(R.string.extensions_uninstall))
+            }
+        }
     }
 }
 

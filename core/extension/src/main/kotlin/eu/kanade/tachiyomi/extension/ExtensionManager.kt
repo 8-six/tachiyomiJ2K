@@ -11,7 +11,7 @@ import java.util.logging.Level
 import java.util.logging.Logger
 
 /**
- * The state of installed, untrusted and available extensions, and the sources of the installed ones in [registry].
+ * The state of installed, untrusted, failed and available extensions, and the sources of the installed ones in [registry].
  *
  * One mutex serializes every change, so two package broadcasts or a broadcast and a refresh never interleave. A
  * package is read when its change runs, so the last change always sees the final state of the device.
@@ -37,16 +37,21 @@ class ExtensionManager(
     // Only read or written while holding [lock].
     private val installedByPackage = mutableMapOf<String, LoadedExtension>()
     private val untrustedByPackage = mutableMapOf<String, UntrustedExtension>()
+    private val failedByPackage = mutableMapOf<String, FailedExtension>()
     private var availableExtensions = emptyList<AvailableExtension>()
 
     private val _installed = MutableStateFlow(emptyList<LoadedExtension>())
     private val _untrusted = MutableStateFlow(emptyList<UntrustedExtension>())
     private val _available = MutableStateFlow(emptyList<AvailableExtension>())
+    private val _failed = MutableStateFlow(emptyList<FailedExtension>())
     private val _statuses = MutableStateFlow(emptyMap<String, ExtensionStatus>())
 
     val installed: StateFlow<List<LoadedExtension>> = _installed.asStateFlow()
     val untrusted: StateFlow<List<UntrustedExtension>> = _untrusted.asStateFlow()
     val available: StateFlow<List<AvailableExtension>> = _available.asStateFlow()
+
+    /** Installed extensions that could not load, but for those the NSFW setting keeps out on purpose. */
+    val failed: StateFlow<List<FailedExtension>> = _failed.asStateFlow()
     val statuses: StateFlow<Map<String, ExtensionStatus>> = _statuses.asStateFlow()
 
     /** Loads every installed extension again. Extensions that are gone leave the state and the registry. */
@@ -57,18 +62,18 @@ class ExtensionManager(
                     privateStore.recoverInterruptedRollbacks()
 
                     loader.loadAll(packages.all(), isInstalledByApp, ioDispatcher).map { result ->
-                        if (result is ExtensionLoadResult.Failed) recoverFailedLoad(result) else result
+                        described(if (result is ExtensionLoadResult.Failed) recoverFailedLoad(result) else result)
                     }
                 }
 
-            val present = results.mapTo(mutableSetOf()) { it.pkgName }
+            val present = results.mapTo(mutableSetOf()) { (result, _) -> result.pkgName }
 
-            for (gone in installedByPackage.keys + untrustedByPackage.keys - present) {
+            for (gone in installedByPackage.keys + untrustedByPackage.keys + failedByPackage.keys - present) {
                 apply(gone, result = null)
             }
 
-            for (result in results) {
-                apply(result.pkgName, result)
+            for ((result, failure) in results) {
+                apply(pkgName = result.pkgName, result = result, failed = failure)
             }
 
             publish()
@@ -143,10 +148,10 @@ class ExtensionManager(
             withContext(ioDispatcher) {
                 privateStore.recoverInterruptedRollbacks()
 
-                packages.find(pkgName)?.let { extension -> loadWithRecovery(extension) }
+                packages.find(pkgName)?.let { extension -> described(loadWithRecovery(extension)) }
             }
 
-        apply(pkgName, result)
+        apply(pkgName = pkgName, result = result?.first, failed = result?.second)
         publish()
     }
 
@@ -170,15 +175,44 @@ class ExtensionManager(
                 ?: failed
         }
 
+    // What to show of a failed load, read from the package that stayed after any rollback.
+    private fun described(result: ExtensionLoadResult): Pair<ExtensionLoadResult, FailedExtension?> {
+        val failure = (result as? ExtensionLoadResult.Failed)?.failure
+        val isSilent =
+            failure == null ||
+                ExtensionLoadRecovery.decide(failure, hasPreviousVersion = false) == ExtensionRecoveryAction.Ignore
+        val failed =
+            packages
+                .takeUnless { isSilent }
+                ?.find(result.pkgName)
+                ?.let { extension ->
+                    FailedExtension(
+                        name = extension.name,
+                        pkgName = extension.pkgName,
+                        versionName = extension.versionName.orEmpty(),
+                        versionCode = extension.versionCode,
+                        libVersion = libVersionOf(extension),
+                        isNsfw = extension.metadata.isNsfw,
+                        failure = checkNotNull(failure),
+                    )
+                }
+
+        return result to failed
+    }
+
+    private fun libVersionOf(extension: ExtensionPackage): Double? =
+        extension.versionName?.let(ExtensionLoader::libVersionOf)
+
     // A null result is a package that is gone or is not an extension. A failed load leaves nothing runnable either.
     private fun apply(
         pkgName: String,
         result: ExtensionLoadResult?,
+        failed: FailedExtension? = null,
     ) {
         val loaded = (result as? ExtensionLoadResult.Loaded)?.extension
         val untrusted = (result as? ExtensionLoadResult.Untrusted)?.extension
 
-        // A failed extension leaves the list, so the log is the only record of why.
+        // The list says only in short why it failed, so the log keeps the cause.
         if (result is ExtensionLoadResult.Failed) {
             val cause = (result.failure as? LoadFailure.SourceClassFailed)?.cause
 
@@ -187,6 +221,7 @@ class ExtensionManager(
 
         installedByPackage.putOrRemove(pkgName, loaded)
         untrustedByPackage.putOrRemove(pkgName, untrusted)
+        failedByPackage.putOrRemove(pkgName, failed)
 
         if (loaded == null) {
             registry.remove(pkgName)
@@ -208,6 +243,7 @@ class ExtensionManager(
         _installed.value = loaded
         _untrusted.value = untrustedByPackage.values.sortedBy { it.name.lowercase() }
         _available.value = availableExtensions
+        _failed.value = failedByPackage.values.sortedBy { it.name.lowercase() }
         _statuses.value = statusesOf(loaded, availableExtensions)
     }
 }

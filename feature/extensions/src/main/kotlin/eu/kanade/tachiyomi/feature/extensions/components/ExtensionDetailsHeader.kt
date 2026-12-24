@@ -99,7 +99,9 @@ internal fun ExtensionDetailsHeader(
             }
         }
 
-        warningText(info.state)?.let { text -> Warning(text = stringResource(text)) }
+        val warning = info.loadError?.let(::loadErrorText) ?: warningText(info.state)
+
+        warning?.let { text -> Warning(text = stringResource(text)) }
     }
 }
 

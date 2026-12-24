@@ -3745,3 +3745,12 @@ the notified set are wired.
 - **Tachi**: from Android 12 an update from the app also carries its baseline profile, so the first
   screens open without the cost of uncompiled code. Installing takes a few seconds longer.
 - **Risk**: low. Without the profile, or after an install that failed with it, the APK goes alone.
+
+### D-379 An extension that fails to load stays listed as installed
+
+- **J2K**: drops it from the installed list, so the repository offers Install again with no word why.
+- **Tachi**: it stays installed with a short reason (could not load, unsupported version, not signed),
+  with Uninstall and, when a repository has a newer one, Update. One the NSFW setting keeps out stays
+  unlisted, as before.
+- **Why**: a silent drop hid a real defect from the owner.
+- **Risk**: low. The cause stays in the log.

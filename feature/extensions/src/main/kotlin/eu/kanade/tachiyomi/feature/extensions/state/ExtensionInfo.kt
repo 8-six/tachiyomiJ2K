@@ -20,4 +20,6 @@ data class ExtensionInfo(
     val updatedAt: Long = 0L,
     /** The website of an extension still to install, which J2K offers to open in the WebView. */
     val websiteUrl: String? = null,
+    /** Set for an installed extension that failed to load. */
+    val loadError: ExtensionLoadError? = null,
 )

@@ -1,6 +1,11 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,8 +21,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -210,6 +217,27 @@ class SourceContentTest {
         composeRule
             .onNodeWithText("Could not connect to the site. Check the internet connection and try again.")
             .assertIsDisplayed()
+    }
+
+    @Test
+    @OptIn(ExperimentalTestApi::class)
+    fun `a search sent by a real keyboard does not move the focus to the back button`() {
+        val state = LOADED.copy(isSearchOpen = true)
+        var inputMode: InputModeManager? = null
+
+        composeRule.setContent {
+            inputMode = LocalInputModeManager.current
+            TachiTheme(dynamicColor = false) {
+                SourceContent(state = state, onEvent = {}, onBack = {}, onSettingsClick = {})
+            }
+        }
+
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).performClick()
+        composeRule.runOnIdle { assertTrue(checkNotNull(inputMode).requestInputMode(InputMode.Keyboard)) }
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).performTextInput("blue")
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).performKeyInput { pressKey(Key.Enter) }
+
+        composeRule.onNodeWithContentDescription("Back").assertIsNotFocused()
     }
 
     @Test

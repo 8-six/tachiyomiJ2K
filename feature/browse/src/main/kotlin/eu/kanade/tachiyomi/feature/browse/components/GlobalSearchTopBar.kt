@@ -20,13 +20,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
 import kotlinx.coroutines.flow.drop
@@ -63,18 +65,19 @@ private fun GlobalSearchInput(
     onEvent: (GlobalSearchEvent) -> Unit,
 ) {
     val field = rememberTextFieldState(initialText)
-    val focusManager = LocalFocusManager.current
+    val endTyping = rememberTypingEnd()
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val inputMode = LocalInputModeManager.current
     val latestOnEvent by rememberUpdatedState(onEvent)
 
     LaunchedEffect(field) {
         // An empty search waits for typing. One that runs shows its results with the keyboard closed, also the one
-        // the screen it came from had open.
-        if (initialText.isBlank()) {
-            focus.requestFocus()
-        } else {
-            focusManager.clearFocus()
+        // the screen it came from had open; a real keyboard goes on in this field, which replaced the one sent.
+        if (initialText.isBlank() || inputMode.inputMode == InputMode.Keyboard) focus.requestFocus()
+
+        if (initialText.isNotBlank()) {
+            endTyping()
             keyboard?.hide()
         }
 
@@ -87,7 +90,7 @@ private fun GlobalSearchInput(
         TachiBarSearchInput(
             state = field,
             onSearch = {
-                focusManager.clearFocus()
+                endTyping()
                 onEvent(GlobalSearchEvent.SearchSubmitted)
             },
             modifier = Modifier.weight(1f).focusRequester(focus).testTag(GLOBAL_SEARCH_FIELD_TAG),

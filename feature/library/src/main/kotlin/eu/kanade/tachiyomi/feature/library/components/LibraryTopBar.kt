@@ -62,6 +62,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
+import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -240,6 +241,7 @@ private fun LibrarySearchCard(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
+    val endTyping = rememberTypingEnd()
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isActive = isFocused || searchState.field.text.isNotEmpty()
@@ -255,7 +257,7 @@ private fun LibrarySearchCard(
     val search = { query: String ->
         searchState.field.setTextAndPlaceCursorAtEnd(query)
         searchState.onSubmit(query)
-        focusManager.clearFocus()
+        endTyping()
     }
 
     TachiSearchCard(modifier = modifier, elevation = elevation) {

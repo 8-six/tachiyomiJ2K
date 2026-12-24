@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -35,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
@@ -171,7 +171,7 @@ private fun SourceSearchInput(
     onEvent: (SourceEvent) -> Unit,
 ) {
     val field = rememberTextFieldState(initialText)
-    val focusManager = LocalFocusManager.current
+    val endTyping = rememberTypingEnd()
     val focus = remember { FocusRequester() }
     val latestOnEvent by rememberUpdatedState(onEvent)
 
@@ -188,7 +188,7 @@ private fun SourceSearchInput(
         TachiBarSearchInput(
             state = field,
             onSearch = {
-                focusManager.clearFocus()
+                endTyping()
                 onEvent(SourceEvent.SearchSubmitted)
             },
             modifier = Modifier.weight(1f).focusRequester(focus).testTag(SOURCE_SEARCH_TAG),

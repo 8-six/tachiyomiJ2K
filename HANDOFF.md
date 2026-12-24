@@ -23,9 +23,9 @@ Atualizado em 2026-12-24, 13h30 (Brasília).
 
 ## Estado
 
-Os itens 1 a 13 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
-dono, que só a VM do QA alcança; faltam ver no aparelho os itens 12 e 13. Em andamento: as medidas
-das quedas de quadro, no mesmo aparelho.
+Os itens 1 a 14 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
+dono, que só a VM do QA alcança; falta repetir dois pontos do item 12 e o 14. Em andamento: as
+medidas das quedas de quadro, no mesmo aparelho.
 
 ## Fazer agora, nesta ordem
 
@@ -55,10 +55,14 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 12. [x] Aparência, escolha do dono em 2026-12-24: faixa branca sob os três botões no tema claro
         (`NavigationBarStripEffect`), botão da barra da fonte redondo, colunas da grade iguais
         (`TachiGridCells`), abas da folha de Navegar sem corte, Recentes com espaço e chips que
-        esmaecem. Os ícones do sistema seguem o tema do app. Falta o QA ver no aparelho.
+        esmaecem. Os ícones do sistema seguem o tema do app. Passou no QA, menos a faixa, que
+        voltava antes de a barra sair, e o botão, quadrado enquanto apertado: corrigidos em
+        `db57819d`, falta repetir os dois.
 13. [x] Sem rede, os avisos de Detalhes, do catálogo e da busca global dizem para verificar a
         conexão, em vez do erro cru com o endereço do servidor (`CatalogWebIssue.NETWORK`); em
-        Detalhes, sem o botão do WebView. Falta o QA repetir.
+        Detalhes, sem o botão do WebView. Passou no QA.
+14. [x] Busca enviada por um teclado físico: o foco ia para o botão de voltar e a dica dele ficava
+        presa na tela (`rememberTypingEnd`). Falta o QA repetir.
 
 ## Agora: quedas de quadro
 

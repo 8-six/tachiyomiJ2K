@@ -8,12 +8,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
+import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
 
 const val BROWSE_SEARCH_TAG = "browse_search"
@@ -32,13 +32,13 @@ internal fun BrowseTopBar(
     onGlobalSearch: ((String) -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val focusManager = LocalFocusManager.current
+    val endTyping = rememberTypingEnd()
     val search =
         onGlobalSearch?.let { open ->
             {
                 val query = field.text.toString().trim()
 
-                focusManager.clearFocus()
+                endTyping()
 
                 if (query.isNotEmpty()) open(query)
             }
@@ -53,7 +53,7 @@ internal fun BrowseTopBar(
             field = field,
             hint = stringResource(R.string.browse_search),
             clearLabel = stringResource(R.string.browse_search_clear),
-            onSearch = search ?: { focusManager.clearFocus() },
+            onSearch = search ?: endTyping,
             modifier = place,
             fieldModifier = Modifier.testTag(BROWSE_SEARCH_TAG),
             typedActions = {

@@ -6,10 +6,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
+import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.recents.R
 
 /**
@@ -28,14 +28,14 @@ internal fun RecentsTopBar(
     onLibraryUpdate: () -> Unit = {},
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
-    val focusManager = LocalFocusManager.current
+    val endTyping = rememberTypingEnd()
 
     TachiTabHeader(title = title, scrollBehavior = scrollBehavior, modifier = modifier) { place ->
         TachiSearchBar(
             field = field,
             hint = stringResource(R.string.recents_search),
             clearLabel = stringResource(R.string.recents_search_clear),
-            onSearch = { focusManager.clearFocus() },
+            onSearch = endTyping,
             modifier = place,
             actions = {
                 actions()

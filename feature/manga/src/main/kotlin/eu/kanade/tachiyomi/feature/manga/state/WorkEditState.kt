@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 
 /**
  * The open edit dialog. [current] fills the fields, [source] gives what each field falls back to, and
@@ -38,13 +39,24 @@ data class WorkEditState(
 val WorkEditState.isCoverChanged: Boolean
     get() = cover != CoverChange.Keep || isCoverLoading
 
+private val WorkEditState.sourceThumbnail: Any?
+    get() = sourceCover(sourceId = key.sourceId, url = thumbnailUrl)
+
 /** What the dialog's cover shows: a picked file, the stored custom cover or the source thumbnail. */
 val WorkEditState.coverModel: Any?
     get() =
         when (val change = cover) {
-            is CoverChange.Replace -> change.bytes
-            CoverChange.Remove -> thumbnailUrl
-            CoverChange.Keep -> if (hasCustomCover) CustomCover(key = key, revision = coverRevision) else thumbnailUrl
+            is CoverChange.Replace -> {
+                change.bytes
+            }
+
+            CoverChange.Remove -> {
+                sourceThumbnail
+            }
+
+            CoverChange.Keep -> {
+                if (hasCustomCover) CustomCover(key = key, revision = coverRevision) else sourceThumbnail
+            }
         }
 
 /** Reset is offered while there is a picked file or a stored custom cover to drop. */

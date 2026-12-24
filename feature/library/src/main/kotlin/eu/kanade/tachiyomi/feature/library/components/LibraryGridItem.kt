@@ -43,6 +43,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.core.ui.cover.TileCoverFlight
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -371,4 +372,8 @@ private fun ComfortableGridItemPreview() {
 
 // The user's own cover wins over the source thumbnail, as J2K shows it.
 internal fun coverModel(entry: LibraryEntryItem): Any? =
-    if (entry.hasCustomCover) CustomCover(key = entry.key, revision = entry.customCoverRevision) else entry.coverUrl
+    if (entry.hasCustomCover) {
+        CustomCover(key = entry.key, revision = entry.customCoverRevision)
+    } else {
+        sourceCover(sourceId = entry.key.sourceId, url = entry.coverUrl)
+    }

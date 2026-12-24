@@ -46,6 +46,7 @@ One line per change that a user would notice.
   their description, tags and chapters.
 - What you read goes into the history, statistics and Continue reading again.
 - Chapters of MangaDex download again.
+- Covers are fetched as their source asks for them, so those that refuse a plain request show again.
 - Downloads limited to Wi-Fi say when there is none.
 - Manga reader: a tall narrow page is centered in the paged modes instead of stuck to the right.
 - The page behind the reader no longer jumps as the system bars come and go.

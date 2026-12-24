@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.cover.tileCoverFlight
 import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
 import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
@@ -312,7 +313,7 @@ private fun BoxScope.CoverPicture(
         val moving = Modifier.tileSharedCover(work = entry.item.key, origin = coverOrigin, shape = shape)
 
         CoverImage(
-            model = url,
+            model = sourceCover(sourceId = entry.item.key.sourceId, url = url),
             contentDescription = null,
             modifier = moving.alpha(strength).fillMaxSize(),
             shape = shape,

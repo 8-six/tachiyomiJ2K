@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.library.R
 
 private val COVER_WIDTH = 40.dp
@@ -192,7 +193,7 @@ private fun DuplicateRow(
         },
         leadingContent = {
             CoverImage(
-                model = entry.coverUrl,
+                model = sourceCover(sourceId = entry.key.sourceId, url = entry.coverUrl),
                 contentDescription = null,
                 modifier = Modifier.size(width = COVER_WIDTH, height = COVER_HEIGHT),
                 shape = MaterialTheme.shapes.small,

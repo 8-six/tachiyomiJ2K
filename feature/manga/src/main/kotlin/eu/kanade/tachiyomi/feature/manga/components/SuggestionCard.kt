@@ -21,8 +21,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionTarget
 import eu.kanade.tachiyomi.feature.manga.state.WorkRelation
 
 private const val COVER_RATIO = 2f / 3f
@@ -54,7 +56,7 @@ internal fun SuggestionCard(
     ) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(COVER_RATIO)) {
             CoverImage(
-                model = item.thumbnailUrl,
+                model = item.coverModel,
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(COVER_RATIO).alpha(item.coverAlpha()),
             )
@@ -116,3 +118,11 @@ internal fun WorkRelation.label(): Int =
         WorkRelation.ADAPTATION -> R.string.entry_relation_adaptation
         WorkRelation.OTHER -> R.string.entry_relation_other
     }
+
+// A tracker's cover is on the tracker's host, which gets no headers of the work's source.
+private val EntrySuggestion.coverModel: Any?
+    get() =
+        when (target) {
+            is EntrySuggestionTarget.Work -> sourceCover(sourceId = target.key.sourceId, url = thumbnailUrl)
+            is EntrySuggestionTarget.Tracker -> thumbnailUrl
+        }

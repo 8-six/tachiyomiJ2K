@@ -50,4 +50,4 @@ fun Modifier.sharedCover(
 }
 
 /** The key covers are cached under, so the header shows the tile's picture at once while it loads its own. */
-fun coverCacheKey(model: Any?): String? = model?.let { "cover:$it" }
+fun coverCacheKey(model: Any?): String? = model?.let { "cover:${if (it is SourceCover) it.url else it}" }

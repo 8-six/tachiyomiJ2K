@@ -124,7 +124,7 @@
     <string name="browse_repositories">Repositórios</string>
     <string name="source_local_help_guide">Guia sobre a fonte local</string>
     <string name="source_categories">Categorias de fontes</string>
-    <string name="source_categories_summary">Agrupe fontes para limitar Navegar ou a busca global a um grupo.</string>
+    <string name="source_categories_summary">Agrupe fontes para limitar Navegar ou a pesquisa global a um grupo.</string>
     <string name="source_category_none">Nenhuma</string>
     <string name="source_category_edit">Editar categorias</string>
     <string name="source_category_new">Nova categoria</string>

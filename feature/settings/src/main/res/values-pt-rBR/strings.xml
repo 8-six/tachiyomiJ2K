@@ -428,7 +428,7 @@
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
     <string name="backup_has_no_manga">O backup não contém nenhuma série.</string>
     <string name="restore_completed">Restauração concluída</string>
-    <plurals name="restore_completed_message">
+    <plurals name="restore_report_message">
         <item quantity="one">%1$d série restaurada, %2$d itens ignorados</item>
         <item quantity="many">%1$d séries restauradas, %2$d itens ignorados</item>
         <item quantity="other">%1$d séries restauradas, %2$d itens ignorados</item>
@@ -572,7 +572,7 @@
     <string name="reader_hdr_pages_summary">Permite que páginas Ultra HDR usem o brilho máximo da tela. Em alguns aparelhos, o resto do leitor fica mais escuro</string>
     <string name="reader_color_lut_file">Arquivo de LUT de cores (.cube)</string>
     <string name="reader_color_lut_loaded">LUT de cores carregada e ativada</string>
-    <string name="reader_color_lut_invalid">Não é um arquivo de LUT .cube válido</string>
+    <string name="reader_color_lut_unusable">Não é um arquivo de LUT .cube válido</string>
     <string name="vertical_seekbar">Usar barra de progresso vertical em</string>
     <string name="vertical_seekbar_height">Altura da barra vertical</string>
     <string name="vertical_seekbar_dock_left">Posição da barra vertical</string>

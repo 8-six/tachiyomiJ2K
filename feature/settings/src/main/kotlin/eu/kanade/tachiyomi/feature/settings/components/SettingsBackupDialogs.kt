@@ -149,7 +149,7 @@ internal fun SettingsRestoreReportDialog(
                 Text(
                     text =
                         pluralStringResource(
-                            id = R.plurals.restore_completed_message,
+                            id = R.plurals.restore_report_message,
                             count = report.restoredWorks,
                             report.restoredWorks,
                             report.ignored.size,

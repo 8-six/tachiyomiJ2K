@@ -60,4 +60,7 @@ One line per change that a user would notice.
 - No pale strip under the bottom bar with three-button navigation, and the system's icons follow the
   app's theme.
 - Library and sources: the covers of a row have one size and their titles line up.
+- Restoring a backup in Settings no longer crashes the app when it ends.
+- Extensions: the list no longer crashes when an extension is installed or trusted while it is open.
+- Trackers: a slow answer no longer crashes the app.
 - Browse: a large font no longer cuts the names of the sheet's tabs.

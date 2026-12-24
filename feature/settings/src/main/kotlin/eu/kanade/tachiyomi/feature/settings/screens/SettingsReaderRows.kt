@@ -169,7 +169,7 @@ internal fun ReaderLutRow(
                     if (status == SettingsLutStatus.LOADED) {
                         R.string.reader_color_lut_loaded
                     } else {
-                        R.string.reader_color_lut_invalid
+                        R.string.reader_color_lut_unusable
                     },
                 ),
             modifier =

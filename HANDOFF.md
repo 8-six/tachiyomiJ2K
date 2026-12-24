@@ -23,7 +23,7 @@ Atualizado em 2026-12-24, 13h30 (Brasília).
 
 ## Estado
 
-Os itens 1 a 14 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
+Os itens 1 a 15 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
 dono, que só a VM do QA alcança; falta repetir dois pontos do item 12 e o 14. Em andamento: as
 medidas das quedas de quadro, no mesmo aparelho.
 
@@ -64,6 +64,20 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 14. [x] Busca enviada por um teclado físico: o foco ia para o botão de voltar e a dica dele ficava
         presa na tela (`rememberTypingEnd`). Falta o QA repetir.
 
+15. [x] Crashes dos registros do dono (nightly `c1093e78`): o aviso de fim da restauração, com um
+        nome de texto repetido em dois módulos (`StringNamesTest` agora confere); a lista de
+        extensões com a mesma extensão duas vezes; e a resposta de um rastreador lida na thread
+        principal.
+16. [ ] Detalhes, pedido do dono com vídeo em 2026-12-24: botão de baixar menor, respiro no topo do
+        cabeçalho, esqueleto nas sugestões, sinopse e tags sem salto, sem o botão de pesquisar
+        capítulos, lista compacta, "N capítulos" no estilo de "Sugestões", barra de seleção embaixo
+        e nas cores da capa.
+17. [ ] Capa aberta: os três botões em um grupo e as capas dos rastreadores embaixo, para escolher.
+18. [ ] Folha de Rastreamento: cores da capa, mais compacta, animada, ícones nos menus e como
+        adicionar outros rastreadores (Desenvolvedor 2).
+19. [ ] Configurações: mesmo espaço em volta dos ícones; extensões, repositórios e migração em
+        linhas mais compactas (Desenvolvedor 2).
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -84,8 +98,11 @@ Nos dois primeiros, o quadro mais longo é a thread principal compondo e medindo
 sem esperar CPU nem coleta de lixo.
 
 - [x] Todas as páginas eram medidas duas vezes, paradas ou não: o `SharedTransitionLayout` da capa
-      que voa cobria o app inteiro. Agora o voo só desenha (`CoverFlights`). Falta o QA medir de
-      novo.
+      que voa cobria o app inteiro. Agora o voo só desenha (`CoverFlights`). O QA mediu: o pior
+      quadro da volta não baixou (46 a 57 ms antes, 48 a 65 depois).
+- [ ] Ao voltar, a aba é composta de novo do zero, e é esse o pior quadro. Em andamento: manter as
+      abas montadas (`KeptTab`). Junto, o voo que chega à Biblioteca antes de o gesto de voltar ser
+      solto.
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. Falta o

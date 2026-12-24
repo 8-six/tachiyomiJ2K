@@ -15,7 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
@@ -29,13 +31,16 @@ internal fun ReadButton(
     isExpanded: Boolean = true,
 ) {
     ReadAction(target = target, actions = actions) { label, onClick ->
+        // As J2K, the floating button shows the chapter alone; what a tap does is still read out.
+        val number = target.number?.takeIf { target.reread == EntryReread.NONE }
+        val shown = number?.let { stringResource(R.string.entry_chapter_number, it) } ?: label
+
         ExtendedFloatingActionButton(
             expanded = isExpanded,
             onClick = onClick,
-            // Shrunk on a scroll down, the icon alone still names the action.
-            icon = { Icon(Icons.Filled.PlayArrow, contentDescription = label.takeUnless { isExpanded }) },
-            text = { Text(label) },
-            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
+            icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+            text = { Text(shown, modifier = Modifier.clearAndSetSemantics {}) },
+            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG).semantics { contentDescription = label },
         )
     }
 }

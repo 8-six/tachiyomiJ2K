@@ -131,6 +131,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 | D-372 | feature:manga        | The suggestions row keeps its room, also when nothing is found                               | ui          |
 | D-373 | feature:tracking     | With no tracker signed in, the tracking sheet offers each one's login                        | feature     |
+| D-374 | feature:manga        | Genre tags travel between the folded row and the unfolded flow                               | ui          |
+| D-375 | feature:manga        | A folded description keeps its line breaks                                                   | ui          |
 
 ## core:extension
 
@@ -3697,3 +3699,20 @@ the notified set are wired.
 - **Why**: a first link needs no trip to the settings and back.
 - **Evidence**: `TrackingSheetViewModelTest`. Not run against a real tracker.
 - **Risk**: a second tracker is signed in from the settings only, as in J2K.
+
+### D-374 Genre tags travel between the folded row and the unfolded flow
+
+- **J2K**: the description's fold swaps one chip group for the other.
+- **Tachi**: each tag moves from its place in the one-line row to its place in the wrapped flow and
+  back; tags off the row fade in. With reduce motion the swap is immediate.
+- **Why**: the owner asked to follow the tags through the fold.
+- **Evidence**: `EntryGenreTagsTest`. Not seen on a device.
+- **Risk**: none for data; the motion is layout only.
+
+### D-375 A folded description keeps its line breaks
+
+- **J2K**: folded, every line break of the description becomes a space.
+- **Tachi**: the first lines are drawn as when unfolded, blank lines included.
+- **Why**: the owner asked for it; the spacing was lost.
+- **Evidence**: `EntryHeaderTest`.
+- **Risk**: a text with short paragraphs shows fewer words while folded.

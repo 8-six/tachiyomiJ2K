@@ -21,13 +21,13 @@ private val TapWander = 24.dp
  * instead of pulling the sheet. A longer move drags as usual.
  */
 @Composable
-internal fun rememberShakyTaps(
+internal fun Modifier.shakyTaps(
     tabs: Int,
     onTap: (Int) -> Unit,
 ): Modifier {
     val tap by rememberUpdatedState(onTap)
 
-    return Modifier.pointerInput(tabs) {
+    return pointerInput(tabs) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
 

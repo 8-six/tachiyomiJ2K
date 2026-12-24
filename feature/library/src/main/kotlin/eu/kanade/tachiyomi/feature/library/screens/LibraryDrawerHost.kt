@@ -75,6 +75,7 @@ internal fun LibraryFilterDrawerHost(
 
     // The grouping sheet takes the drawer's place, as in J2K; the display options take it too.
     val openGrouping = {
+        back.isReplaced = true
         onStageChange(LibraryDrawerStage.HIDDEN)
         onSheetChange(LibrarySheet.GROUPING)
     }

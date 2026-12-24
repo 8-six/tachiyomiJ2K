@@ -966,6 +966,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
 - Library, Recents, Browse and the settings pages: the large title and the search card sit where J2K
   puts them, the same on the three tabs.
+- Library, Recents and Browse: the large title and the search card sit where J2K puts them, the same
+  on the three tabs.
 - Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches
   between the manga and the novel reader with a button group.
 - Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay
@@ -1061,6 +1063,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Recents: "View all" and the rows are no longer drawn over each other as the list changes.
 - Global search: the keyboard closes when a search that already has its words opens.
+- Details: nothing shows through the toolbar while the header scrolls under it fast.
+- Details: a description's Markdown is drawn: bold, italic, struck and code text, headings, lists,
+  quotes and rules, also mixed with HTML. Folded, it keeps its line breaks and styles.
+- Details: the genre tags sit closer, as in J2K, and move to their places as the description folds
+  and unfolds.
+- Details: the reading button shows just the chapter, as in J2K.
+- Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
+- Library: the filter drawer leaves at once when display options or group by take its place.
 - Source categories: one name everywhere, a new category's field takes the focus and its button says
   Create, Cancel goes back one step, the dimming no longer flashes between steps, and the Browse
   menu's texts line up.

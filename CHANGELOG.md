@@ -1051,6 +1051,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the genre tags sit closer, as in J2K, and move to their places as the description folds
+  and unfolds.
 - Details: the reading button shows just the chapter, as in J2K.
 - Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
 - Library: the filter drawer leaves at once when display options or group by take its place.

@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -48,13 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -63,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
+import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
@@ -333,7 +329,6 @@ private fun SearchField(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     // While typing the hint is plain and the category line steps aside, so the cursor has the field alone.
@@ -343,25 +338,14 @@ private fun SearchField(
             ?.let { suggestion -> stringResource(R.string.library_search_suggestion_hint, suggestion) }
             ?: stringResource(R.string.library_search_hint)
 
-    BasicTextField(
+    TachiBarSearchInput(
         state = search.field,
+        onSearch = onSubmit,
         modifier = modifier,
         inputTransformation = search.eraser,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { onSubmit() },
+        textStyle = MaterialTheme.typography.bodyLarge,
         interactionSource = interactionSource,
-        cursorBrush = SolidColor(colors.primary),
-        decorator = { innerTextField ->
-            Box(contentAlignment = Alignment.CenterStart) {
-                if (search.field.text.isEmpty()) {
-                    SearchHint(hint = hint, subtitle = search.subtitle, isFocused = isFocused)
-                }
-
-                innerTextField()
-            }
-        },
+        hint = { SearchHint(hint = hint, subtitle = search.subtitle, isFocused = isFocused) },
     )
 }
 

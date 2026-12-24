@@ -135,6 +135,9 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-375 | feature:manga        | A folded description keeps its line breaks                                                   | ui          |
 | D-376 | core:ui              | A tapped cover moves into the details header and back                                        | ui          |
 | D-377 | feature:manga        | The scroll bubble names one ten of chapters                                                  | ui          |
+| D-378 | app                  | Updates install compiled                                                                     | feature     |
+| D-379 | core:extension       | An extension that fails to load stays listed as installed                                    | feature     |
+| D-380 | feature:reader:manga | No white before a page is read                                                               | ui          |
 
 ## core:extension
 
@@ -3708,7 +3711,7 @@ the notified set are wired.
 - **Tachi**: each tag moves from its place in the one-line row to its place in the wrapped flow and
   back; tags off the row fade in. With reduce motion the swap is immediate.
 - **Why**: the owner asked to follow the tags through the fold.
-- **Evidence**: `EntryGenreTagsTest`. Not seen on a device.
+- **Evidence**: `EntryGenreTagsTest`. Seen on the emulator (QA, 2026-12-24).
 - **Risk**: none for data; the motion is layout only.
 
 ### D-375 A folded description keeps its line breaks
@@ -3728,7 +3731,7 @@ the notified set are wired.
 - **Why**: the owner asked for it.
 - **Also**: the whole cover opens inside the page rather than in J2K's dialog, so the header's cover
   moves into it and back, following the back gesture.
-- **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Not seen on a device.
+- **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Seen on the emulator (QA, 2026-12-24).
 - **Risk**: the header is on a page that slides while the cover travels; watch the end of the push.
 
 ### D-377 The scroll bubble names one ten of chapters
@@ -3748,9 +3751,20 @@ the notified set are wired.
 
 ### D-379 An extension that fails to load stays listed as installed
 
-- **J2K**: drops it from the installed list, so the repository offers Install again with no word why.
-- **Tachi**: it stays installed with a short reason (could not load, unsupported version, not signed),
-  with Uninstall and, when a repository has a newer one, Update. One the NSFW setting keeps out stays
-  unlisted, as before.
+- **J2K**: drops it from the installed list, so the repository offers Install again with no word
+  why.
+- **Tachi**: it stays installed with a short reason (could not load, unsupported version, not
+  signed), with Uninstall and, when a repository has a newer one, Update. One the NSFW setting keeps
+  out stays unlisted, as before.
 - **Why**: a silent drop hid a real defect from the owner.
 - **Risk**: low. The cause stays in the log.
+
+### D-380 No white before a page is read
+
+- **J2K**: the smart page background, its default, is white until the page on screen has been read.
+- **Tachi**: the theme's background shows while the page has no image or its pixels are being read,
+  then the page's own colour. A page that gives no colour, and a chapter's transition, stay white as
+  in J2K.
+- **Why**: the white flash is harsh in the dark theme.
+- **Evidence**: `PageBackdropTest`.
+- **Risk**: low.

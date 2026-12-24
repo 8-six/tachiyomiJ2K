@@ -57,6 +57,7 @@ class AppChapterDownloadSource(
 ) : ChapterDownloadSource {
     private val prefetchRoot = File(application.cacheDir, PREFETCH_DIR)
     private val prefetched = ConcurrentHashMap<DownloadKey, File>()
+    private val resolvedPages = ResolvedPages()
 
     init {
         prefetchRoot.deleteRecursively()
@@ -93,7 +94,11 @@ class AppChapterDownloadSource(
 
                 if (source !is HttpSource) throw IOException("No content source for ${target.chapter.title}")
 
-                extensionCall { fetchImage(client = source.client, headers = source.headers, url = url) }
+                val page =
+                    resolvedPages.find(key = target.key, url = url)
+                        ?: throw IOException("Missing resolved page for ${target.chapter.title}")
+
+                extensionCall { fetchPage(source = source, page = page) }
             }
         }
 
@@ -112,13 +117,15 @@ class AppChapterDownloadSource(
                 resolvePageUrl(source = source, page = page, target = target, pageNumber = index + 1)
             }
 
+        resolvedPages.keep(key = target.key, pages = pages)
+
         val digits = maxOf(a = DEFAULT_DIGITS, b = urls.size.toString().length)
         val files =
             urls.mapIndexed { index, url ->
                 val name =
                     String.format(Locale.ROOT, "%0${digits}d.%s", index + 1, imageExtension(url = url, mime = null))
 
-                RemoteFile(url = url, fileName = name)
+                RemoteFile(url = ResolvedPages.urlOf(index), fileName = name)
             }
 
         return ChapterContentSource.Manga(pages = files)
@@ -234,11 +241,25 @@ class AppChapterDownloadSource(
             null
         }
 
-    private suspend fun fetchImage(
-        client: OkHttpClient,
-        headers: Headers,
-        url: String,
-    ): ByteArray = fetchImageBytes(client = client, headers = headers, url = url).first
+    // Through getImage, as the reader does: an extension may build the request itself, as MangaDex does with a page
+    // whose image URL is only a path.
+    @Suppress("MissingUseCall") // getImage returns the response closed by use below.
+    private suspend fun fetchPage(
+        source: HttpSource,
+        page: Page,
+    ): ByteArray {
+        val label = page.imageUrl.orEmpty()
+        val response =
+            try {
+                source.getImage(page)
+            } catch (error: IllegalArgumentException) {
+                throw IOException("Invalid image URL: $label", error)
+            } catch (error: HttpException) {
+                throw IOException("HTTP ${error.code} for $label", error)
+            }
+
+        return response.use { received -> readWithLimit(response = received, label = label) }
+    }
 
     @Suppress("MissingUseCall") // awaitSuccess returns the response closed by use below.
     private suspend fun fetchImageBytes(
@@ -384,19 +405,18 @@ class AppChapterDownloadSource(
         target: DownloadTarget,
         pageNumber: Int,
     ): String {
-        val direct =
-            page.imageUrl?.takeIf { value -> value.isNotBlank() }
-                ?: page.url.takeIf { value -> value.isNotBlank() }
-
-        if (direct != null) return direct
+        page.imageUrl?.takeIf { value -> value.isNotBlank() }?.let { direct -> return direct }
 
         val resolved =
             sourceCall("Cannot resolve page $pageNumber of ${target.chapter.title}") {
                 source.getImageUrl(page)
             }.takeIf { value -> value.isNotBlank() }
 
+        if (resolved == null) throw IOException("Page $pageNumber of ${target.chapter.title} has no image URL")
+
+        page.imageUrl = resolved
+
         return resolved
-            ?: throw IOException("Page $pageNumber of ${target.chapter.title} has no image URL")
     }
 
     @Suppress("DEPRECATION") // Installed extensions still read the deprecated SChapter.scanlator field.

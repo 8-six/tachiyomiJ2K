@@ -45,8 +45,8 @@ Scopes (optional, one per module or area): `app`, `designsystem`, `ui`, `common`
   or the changelog.
 - One coherent change per commit. Never mix formatting with logic in one commit.
 - Commit when the change builds and its checks pass (exit code 0).
-- Author and committer: `Mauricio Braz <165234226+8-six@users.noreply.github.com>` (the 8-six
-  identity), set per worktree with `git config --worktree`.
+- Author and committer: `8-six <8-six@users.noreply.github.com>` (the 8-six identity), set per
+  worktree with `git config --worktree`.
 - Commits are unsigned (`commit.gpgsign=false` in the worktree config). A plain `git commit` is
   enough.
 - Never add `Co-authored-by` trailers or any other trailer.

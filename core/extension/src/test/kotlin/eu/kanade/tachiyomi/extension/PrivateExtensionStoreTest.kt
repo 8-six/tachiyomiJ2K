@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.PosixFilePermission
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -54,7 +55,8 @@ class PrivateExtensionStoreTest {
         val file = store.file(TEST_PACKAGE)
 
         assertEquals("one", file.readText())
-        assertFalse(file.canWrite())
+        // canWrite() is always true for root, so look at the permissions themselves.
+        assertTrue(Files.getPosixFilePermissions(file.toPath()).none { it in WRITE_PERMISSIONS })
         assertEquals(listOf(file), store.files())
     }
 
@@ -306,5 +308,12 @@ class PrivateExtensionStoreTest {
     private companion object {
         const val PAUSE_SECONDS = 5L
         const val BLOCKED_MILLIS = 300L
+
+        val WRITE_PERMISSIONS =
+            setOf(
+                PosixFilePermission.OWNER_WRITE,
+                PosixFilePermission.GROUP_WRITE,
+                PosixFilePermission.OTHERS_WRITE,
+            )
     }
 }

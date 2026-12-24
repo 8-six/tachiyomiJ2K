@@ -1073,6 +1073,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: coming back from the reader, the chapter list is there at once and does not fade in.
 - A tile's badge and title fade with the page as its cover flies, its place stays empty until the
   cover is back, and the returning cover is never blank.
 - Opening details from Recents draws the header at once, so the cover flies there too.

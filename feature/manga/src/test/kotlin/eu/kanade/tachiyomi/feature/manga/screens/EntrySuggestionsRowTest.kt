@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_ALL_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_RETRY_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_TAG
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
+import eu.kanade.tachiyomi.feature.manga.components.SUGGESTIONS_SKELETON_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionTarget
@@ -118,6 +119,18 @@ class EntrySuggestionsRowTest {
         suggestions = EntrySuggestions(status = EntrySuggestions.Status.FAILED)
 
         assertEquals(loading.bottom, composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).getBoundsInRoot().bottom)
+    }
+
+    @Test
+    fun `cards stand in for the suggestions until they arrive`() {
+        var suggestions by mutableStateOf(EntrySuggestions(status = EntrySuggestions.Status.LOADING))
+
+        composeRule.setContent { EntryWithCover(state = suggestionsEntryState(), suggestions = suggestions) }
+        composeRule.onNodeWithTag(SUGGESTIONS_SKELETON_TAG).assertExists()
+
+        suggestions = loadedSuggestions()
+
+        composeRule.onNodeWithTag(SUGGESTIONS_SKELETON_TAG).assertDoesNotExist()
     }
 
     @Test

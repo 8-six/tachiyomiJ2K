@@ -82,7 +82,8 @@ you cannot fix it, say what failed and what you tried.
 - AboutLibraries for licenses, offline. `material-color-utilities` for palettes, not
   `material-kolor`. `androidx.window` only to keep clear of a fold.
 - `ca.mpreg:imagedecoder` ships only for extensions; the app decodes with Coil and the platform.
-- The editor offers tracker covers and details; nothing is stored before Save.
+- The editor offers tracker covers and details; nothing is stored before Save. A cover picked under
+  the full cover is stored at once.
 - Compose tracing lives only in the benchmark build.
 
 ## Kotlin

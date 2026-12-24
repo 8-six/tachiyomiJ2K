@@ -17,17 +17,24 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.horizontalSwipe
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryReread
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.ReadButtonSide
 
+/** It floats over the last chapters, with no room kept under them: a sideways drag moves it off what it covers. */
 @Composable
 internal fun ReadButton(
     target: EntryReadingTarget,
     actions: EntryActions,
+    side: ReadButtonSide,
     isExpanded: Boolean = true,
 ) {
+    val move = { step: Int -> actions.onListEvent(EntryListEvent.ReadButtonMoved(side.moved(step))) }
+
     ReadAction(target = target, actions = actions) { label, onClick ->
         // As J2K, the floating button shows the chapter alone; what a tap does is still read out.
         val number = target.number?.takeIf { target.reread == EntryReread.NONE }
@@ -39,7 +46,7 @@ internal fun ReadButton(
             label = shown,
             description = label,
             icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
+            modifier = Modifier.horizontalSwipe(move).testTag(ENTRY_READ_BUTTON_TAG),
         )
     }
 }

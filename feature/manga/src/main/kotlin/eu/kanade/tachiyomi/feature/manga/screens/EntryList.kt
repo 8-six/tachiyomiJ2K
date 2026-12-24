@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -32,7 +33,12 @@ import eu.kanade.tachiyomi.feature.manga.state.isAwaitingChapters
 import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
 import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 
-internal val ReadButtonClearance = 96.dp
+// The selection bar's two rows and the space around them.
+private val SelectionBarClearance = 152.dp
+
+/** The selection bar spans the list, so the last chapter scrolls clear of it. The read button moves aside instead. */
+internal val EntryUiState.listClearance: Dp
+    get() = if (selection.isActive) SelectionBarClearance else 0.dp
 
 // The suggestions and the relations rows.
 private const val SUGGESTION_ITEMS = 2
@@ -45,16 +51,15 @@ internal fun ChapterList(
     /** Null when the rows of related works show in the header's own pane. */
     suggestions: EntrySuggestions?,
     listState: LazyListState,
-    query: String?,
     stage: Int,
     barSpace: PaddingValues,
     onFilter: () -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(bottom = ReadButtonClearance),
+    contentPadding: PaddingValues = PaddingValues(bottom = state.listClearance),
     /** Null when the header has its own pane. */
     header: (@Composable () -> Unit)? = null,
 ) {
-    val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
+    val chapters = remember(state.chapters, stage) { state.chapters.revealedAt(stage) }
     // With the first rows: a block that came a frame later would push them down.
     val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ROWS }
     val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
@@ -68,7 +73,6 @@ internal fun ChapterList(
         }
 
     ChapterFastScroller(listState = listState, labels = bubbles, topSpace = barSpace, modifier = modifier) {
-        // The last rows scroll clear of the floating read button.
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),

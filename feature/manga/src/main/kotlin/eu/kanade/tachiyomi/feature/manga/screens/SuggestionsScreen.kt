@@ -42,11 +42,13 @@ import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionCard
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionCardItems
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionCardWidth
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionCards
+import eu.kanade.tachiyomi.feature.manga.components.SuggestionCardsSkeleton
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionRowHeight
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionsRow
@@ -239,12 +241,7 @@ private fun RowBody(
 ) {
     when {
         row.status == SuggestionsRow.Status.LOADING -> {
-            Box(
-                modifier = Modifier.fillMaxWidth().heightIn(min = SuggestionRowHeight),
-                contentAlignment = Alignment.Center,
-            ) {
-                TachiLoadingIndicator()
-            }
+            SuggestionCardsSkeleton(modifier = Modifier.heightIn(min = SuggestionRowHeight))
         }
 
         row.status == SuggestionsRow.Status.FAILED -> {
@@ -270,6 +267,7 @@ private fun RowBody(
             SuggestionCards(
                 cards = SuggestionCardItems(row.items),
                 onClick = { item -> onEvent(SuggestionsEvent.Clicked(item)) },
+                modifier = Modifier.tachiFadeIn(Unit),
             )
         }
     }

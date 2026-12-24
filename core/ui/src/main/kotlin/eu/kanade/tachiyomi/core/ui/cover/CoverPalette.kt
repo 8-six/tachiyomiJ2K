@@ -23,7 +23,9 @@ private const val GAMMA = 2.4f
 private const val LUMINANCE_RED = 0.2126f
 private const val LUMINANCE_GREEN = 0.7152f
 private const val LUMINANCE_BLUE = 0.0722f
-private const val SECONDARY_HUE_OFFSET = 30f
+
+// As Material's own palettes: the secondary keeps the cover's hue and is only calmer, so a selection stays in color.
+private const val SECONDARY_SATURATION_FACTOR = 0.45f
 private const val TERTIARY_HUE_OFFSET = 60f
 private const val VARIANT_SATURATION = 0.15f
 private const val OUTLINE_SATURATION = 0.20f
@@ -211,16 +213,16 @@ object CoverPalette {
         saturation: Float,
         tones: SchemeTones,
     ): ColorScheme {
-        val secondaryHue = shifted(hue = hue, offset = SECONDARY_HUE_OFFSET)
+        val calm = saturation * SECONDARY_SATURATION_FACTOR
         val tertiaryHue = shifted(hue = hue, offset = TERTIARY_HUE_OFFSET)
         val primary =
             Color.hsl(hue = hue, saturation = saturation, lightness = tones.primary)
         val primaryContainer =
             Color.hsl(hue = hue, saturation = saturation, lightness = tones.container)
         val secondary =
-            Color.hsl(hue = secondaryHue, saturation = saturation, lightness = tones.primary)
+            Color.hsl(hue = hue, saturation = calm, lightness = tones.primary)
         val secondaryContainer =
-            Color.hsl(hue = secondaryHue, saturation = saturation, lightness = tones.container)
+            Color.hsl(hue = hue, saturation = calm, lightness = tones.container)
         val tertiary =
             Color.hsl(hue = tertiaryHue, saturation = saturation, lightness = tones.primary)
         val tertiaryContainer =

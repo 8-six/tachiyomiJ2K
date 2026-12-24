@@ -41,6 +41,13 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 // Material's disabled strength, as J2K's hint color: a read chapter is told apart at a glance.
 private const val READ_ALPHA = 0.38f
 
+// On the selected row's color the disabled strength is too faint to read.
+private const val SELECTED_READ_ALPHA = 0.6f
+
+/** A chapter row, with [ChapterTextGap] over and under its two lines. */
+internal val ChapterRowHeight = 44.dp
+internal val ChapterTextGap = 4.dp
+
 /**
  * One chapter row, J2K's card: the title over the date and scanlator, and a round download button. While
  * [isSelecting], a tap picks or unpicks the row and the button gives way to a checkbox; a long press starts the
@@ -61,7 +68,13 @@ internal fun ChapterItem(
 ) {
     val haptics = LocalHapticFeedback.current
     val scheme = MaterialTheme.colorScheme
-    val alpha = if (chapter.isRead || chapter.isHidden) READ_ALPHA else 1f
+    val alpha =
+        when {
+            !chapter.isRead && !chapter.isHidden -> 1f
+            isSelected -> SELECTED_READ_ALPHA
+            else -> READ_ALPHA
+        }
+
     val title = chapterTitle(chapter, isTitleHidden)
     val hiddenLabel = stringResource(R.string.entry_chapter_hidden).takeIf { chapter.isHidden }
     val uploaded = uploadedLabel(chapter)
@@ -83,7 +96,7 @@ internal fun ChapterItem(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.rowHeight)
+                .heightIn(min = LocalTachiSpacing.current.scaled(ChapterRowHeight))
                 .background(container)
                 .semantics { if (isSelecting) selected = isSelected }
                 .combinedClickable(onClick = onClick, onLongClick = select, onLongClickLabel = selectLabel)
@@ -96,7 +109,7 @@ internal fun ChapterItem(
             }
         }
 
-        Column(modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(8.dp))) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(ChapterTextGap))) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,

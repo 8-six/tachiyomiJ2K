@@ -39,8 +39,10 @@ import kotlinx.coroutines.delay
 
 private const val SAVED_CHECK_MILLIS = 900L
 
-private val CircleSize = 28.dp
-private val GlyphSize = 18.dp
+private val CircleSize = 22.dp
+private val GlyphSize = 14.dp
+private val WarningSize = 20.dp
+private val RingWidth = 1.25.dp
 
 /**
  * J2K's round download button on a chapter row: an outlined arrow to queue it, a greyed one or the progress ring to
@@ -142,8 +144,8 @@ private fun DownloadGlyph(
     val container =
         when (status) {
             EntryDownloadStatus.DOWNLOADED -> Modifier.background(colors.primary, CircleShape)
-            EntryDownloadStatus.NOT_DOWNLOADED -> Modifier.border(1.5.dp, colors.primary, CircleShape)
-            EntryDownloadStatus.QUEUED -> Modifier.border(1.5.dp, colors.outlineVariant, CircleShape)
+            EntryDownloadStatus.NOT_DOWNLOADED -> Modifier.border(RingWidth, colors.primary, CircleShape)
+            EntryDownloadStatus.QUEUED -> Modifier.border(RingWidth, colors.outlineVariant, CircleShape)
             EntryDownloadStatus.DOWNLOADING, EntryDownloadStatus.ERROR -> Modifier
         }
 
@@ -166,7 +168,12 @@ private fun DownloadGlyph(
 
         when (status) {
             EntryDownloadStatus.ERROR -> {
-                Icon(Icons.Filled.Warning, contentDescription = null, tint = tint)
+                Icon(
+                    imageVector = Icons.Filled.Warning,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(WarningSize),
+                )
             }
 
             EntryDownloadStatus.NOT_DOWNLOADED,

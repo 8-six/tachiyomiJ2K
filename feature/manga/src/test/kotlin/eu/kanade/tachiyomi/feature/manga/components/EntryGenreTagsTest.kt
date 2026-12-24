@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -22,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -89,43 +91,94 @@ class EntryGenreTagsTest {
     @Test
     fun `a tag the folded row did not show appears in its place`() {
         show()
-        // Those past the row's end or cut by it.
         val hidden =
             genres.filter { genre ->
-                val node = composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().singleOrNull()
-
-                node == null || node.boundsInRoot.width < node.size.width
-            }
-
-        // Where the cut ones stand while folded; they are seen there until the unfold composes.
-        val folded =
-            hidden.associateWith { genre ->
-                val node = composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().singleOrNull()
-
-                node?.positionInRoot
+                composeRule
+                    .onAllNodesWithTag(entryGenreTag(genre))
+                    .fetchSemanticsNodes()
+                    .none { node -> node.boundsInRoot.width > 0f }
             }
 
         composeRule.mainClock.autoAdvance = false
 
         composeRule.runOnIdle { isExpanded = true }
-        val places = hidden.associateWith { mutableSetOf<Offset>() }
-
-        repeat(FRAMES) {
-            composeRule.mainClock.advanceTimeByFrame()
-            places.forEach { (genre, seen) ->
-                composeRule
-                    .onAllNodesWithTag(entryGenreTag(genre))
-                    .fetchSemanticsNodes()
-                    .filter { node -> node.layoutInfo.isPlaced }
-                    .forEach { node -> seen += node.positionInRoot }
+        // The tags leave the row once the unfold has moved.
+        composeRule.mainClock.advanceTimeUntil {
+            hidden.all { genre ->
+                composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().size == 1
             }
         }
 
-        // It is only ever in one place: nothing travels in from the edge, and no copy of the row's fades beside it.
-        val moved = places.filter { (genre, seen) -> seen.count { place -> place != folded[genre] } > 1 }
+        val columns = hidden.associateWith { mutableSetOf<Float>() }
 
-        assertTrue("$places", hidden.isNotEmpty() && moved.isEmpty())
+        repeat(FRAMES) {
+            composeRule.mainClock.advanceTimeByFrame()
+            columns.forEach { (genre, seen) ->
+                // One node: no copy of the row's fades beside it.
+                seen +=
+                    composeRule
+                        .onNodeWithTag(entryGenreTag(genre))
+                        .fetchSemanticsNode()
+                        .positionInRoot
+                        .x
+            }
+        }
+
+        // It goes down with the text above it, and nothing travels in from the edge.
+        assertTrue("$columns", hidden.isNotEmpty() && columns.values.all { seen -> seen.size == 1 })
     }
+
+    @Test
+    fun `the block and its tags unfold and fold together without a jump`() {
+        show()
+        val folded = frame()
+
+        composeRule.mainClock.autoAdvance = false
+
+        listOf(true, false).forEach { target ->
+            composeRule.runOnIdle { isExpanded = target }
+
+            val frames =
+                (0 until SETTLING_FRAMES).map {
+                    composeRule.mainClock.advanceTimeByFrame()
+                    frame()
+                }
+
+            val travel = frames.maxOf { it.height } - folded.height
+            val heights = frames.map { it.height }
+            val steps = heights.zipWithNext { from, to -> if (target) to - from else from - to }
+
+            assertTrue("$heights", steps.all { step -> step in -1f..travel * LONGEST_STEP })
+            assertTrue(
+                "$frames",
+                frames.zipWithNext { from, to -> to.tag - from.tag }.all { step -> abs(step) <= travel * LONGEST_STEP },
+            )
+        }
+
+        assertEquals(folded, frame())
+    }
+
+    private data class Frame(
+        val height: Float,
+        val tag: Float,
+    )
+
+    private fun frame(): Frame =
+        Frame(
+            height =
+                composeRule
+                    .onNodeWithTag(BLOCK_TAG)
+                    .fetchSemanticsNode()
+                    .size
+                    .height
+                    .toFloat(),
+            tag =
+                composeRule
+                    .onNodeWithTag(entryGenreTag(genres.first()))
+                    .fetchSemanticsNode()
+                    .positionInRoot
+                    .y,
+        )
 
     private fun bounds(genre: String) = composeRule.onNodeWithTag(entryGenreTag(genre)).getUnclippedBoundsInRoot()
 
@@ -140,6 +193,7 @@ class EntryGenreTagsTest {
                         isExpanded = isExpanded,
                         onToggle = {},
                         onGenreSearch = { _, _ -> },
+                        modifier = Modifier.testTag(BLOCK_TAG),
                     )
                 }
             }
@@ -147,7 +201,12 @@ class EntryGenreTagsTest {
     }
 
     private companion object {
+        const val BLOCK_TAG = "block"
         const val FRAMES = 40
+        const val SETTLING_FRAMES = 90
+
+        // The largest part of the way one frame of a smooth unfold covers.
+        const val LONGEST_STEP = 0.2f
         const val TOLERANCE = 0.6f
     }
 }

@@ -7,16 +7,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -32,6 +35,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -177,6 +181,34 @@ class EntrySelectionContentTest {
     }
 
     @Test
+    fun theArrowEndsTheSelectionBeforeItLeavesThePage() {
+        val events = mutableListOf<EntrySelectionEvent>()
+        var backs = 0
+
+        show(selecting, actions = EntryActions(onBack = { backs++ }, onSelectionEvent = { events += it }))
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(listOf(EntrySelectionEvent.Cleared), events)
+        assertEquals(0, backs)
+    }
+
+    @Test
+    fun theLastChapterScrollsClearOfTheBar() {
+        val many =
+            (1..30).map { number ->
+                EntryChapterRow(path = "/$number", title = "Chapter $number", isRead = false, position = 0)
+            }
+
+        show(loaded.copy(chapters = many, selection = EntrySelection(paths = setOf("/1"), anchor = "/1")))
+        repeat(FLINGS) { composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performTouchInput { swipeUp() } }
+
+        val row = composeRule.onNodeWithText("Chapter 30").getUnclippedBoundsInRoot()
+        val bar = composeRule.onNodeWithText("1 selected").getUnclippedBoundsInRoot()
+
+        assertTrue(row.bottom < bar.top)
+    }
+
+    @Test
     fun theToolbarOffersWhatChangesThePicksAndAsksBeforeDeleting() {
         val actions = mutableListOf<EntryBulkAction>()
 
@@ -184,9 +216,9 @@ class EntrySelectionContentTest {
         composeRule.onNodeWithContentDescription("Mark as unread").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Mark previous as read").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Mark as read").performClick()
-        composeRule.onNodeWithContentDescription("Bookmark").performClick()
+        composeRule.onNodeWithText("Bookmark").performClick()
         composeRule.onNodeWithContentDescription("Remove bookmark").performClick()
-        composeRule.onNodeWithContentDescription("Download").performClick()
+        composeRule.onNodeWithText("Download").performClick()
         composeRule.onNodeWithContentDescription("Delete downloads").performClick()
         composeRule.onNodeWithText("Delete the download of 1 chapter?").assertExists()
         composeRule.onNodeWithText("Delete").performClick()
@@ -282,5 +314,9 @@ class EntrySelectionContentTest {
                 EntryContent(state = state, actions = actions)
             }
         }
+    }
+
+    private companion object {
+        const val FLINGS = 8
     }
 }

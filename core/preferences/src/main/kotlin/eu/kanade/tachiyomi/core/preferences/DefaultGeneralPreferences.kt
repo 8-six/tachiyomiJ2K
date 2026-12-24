@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 private const val FULL_PERCENT = 100
+private const val READ_BUTTON_END = 2
 
 @Suppress("TooManyFunctions") // One accessor per J2K preference key in this category.
 internal class DefaultGeneralPreferences(
@@ -177,6 +178,8 @@ internal class DefaultGeneralPreferences(
     override fun precacheCoverChoices(): Preference<Int> = store.getInt("precache_cover_choices", 1)
 
     override fun showHiddenChapters(): Preference<Boolean> = store.getBoolean("show_hidden_chapters", false)
+
+    override fun readButtonSide(): Preference<Int> = store.getInt("ui_read_button_side", READ_BUTTON_END)
 
     override fun webhookEnabled(): Preference<Boolean> = store.getBoolean("webhook_enabled", false)
 

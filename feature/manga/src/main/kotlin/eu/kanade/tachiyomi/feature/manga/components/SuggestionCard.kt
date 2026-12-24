@@ -27,7 +27,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionTarget
 import eu.kanade.tachiyomi.feature.manga.state.WorkRelation
 
-private const val COVER_RATIO = 2f / 3f
+internal const val SUGGESTION_COVER_RATIO = 2f / 3f
 private const val TITLE_LINES = 2
 private const val IN_LIBRARY_ALPHA = 0.34f
 private val BadgePadding = 4.dp
@@ -54,11 +54,11 @@ internal fun SuggestionCard(
                 .semantics(mergeDescendants = true) { contentDescription = description }
                 .padding(bottom = 4.dp),
     ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(COVER_RATIO)) {
+        Box(modifier = Modifier.fillMaxWidth().aspectRatio(SUGGESTION_COVER_RATIO)) {
             CoverImage(
                 model = item.coverModel,
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(COVER_RATIO).alpha(item.coverAlpha()),
+                modifier = Modifier.fillMaxWidth().aspectRatio(SUGGESTION_COVER_RATIO).alpha(item.coverAlpha()),
             )
 
             if (item.isInLibrary) {

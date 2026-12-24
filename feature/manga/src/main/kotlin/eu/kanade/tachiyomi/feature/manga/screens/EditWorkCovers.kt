@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +50,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.components.CoverThumbnail
+import eu.kanade.tachiyomi.feature.manga.components.CoverThumbnailWidth
+import eu.kanade.tachiyomi.feature.manga.components.coverOutline
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
 import eu.kanade.tachiyomi.feature.manga.state.CoverSort
 import eu.kanade.tachiyomi.feature.manga.state.EntryCoverChoice
@@ -59,7 +61,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.sortedBy
 
-private val ThumbnailWidth = 64.dp
 private const val COVER_RATIO = 2f / 3f
 
 const val COVER_ROW_TAG = "cover_row"
@@ -91,7 +92,8 @@ internal fun OfferedCovers(
     ) {
         items(covers, key = { cover -> cover.url }) { cover ->
             CoverThumbnail(
-                cover = cover,
+                model = cover.url,
+                label = shortCoverLabel(cover),
                 isSelected = state.pickedCoverUrl == cover.url,
                 isLoading = state.loadingCoverUrl == cover.url,
                 onClick = { onEvent(EntryEditEvent.CoverChosen(cover.url)) },
@@ -100,50 +102,6 @@ internal fun OfferedCovers(
         }
 
         item(key = "see_all") { SeeAllCell(count = covers.size, onClick = { picker.isGalleryOpen = true }) }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun CoverThumbnail(
-    cover: EntryCoverChoice,
-    isSelected: Boolean,
-    isLoading: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shape = MaterialTheme.shapes.small
-
-    Column(
-        modifier =
-            modifier
-                .width(ThumbnailWidth)
-                .clip(shape)
-                .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            CoverImage(
-                model = cover.url,
-                contentDescription = null,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(COVER_RATIO)
-                        .clip(shape)
-                        .border(coverOutline(isSelected), shape),
-            )
-
-            if (isLoading) TachiLoadingIndicator(modifier = Modifier.size(32.dp))
-        }
-
-        Text(
-            text = shortCoverLabel(cover),
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -266,7 +224,7 @@ private fun SeeAllCell(
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.width(ThumbnailWidth).aspectRatio(COVER_RATIO),
+        modifier = Modifier.width(CoverThumbnailWidth).aspectRatio(COVER_RATIO),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(text = count.toString(), style = MaterialTheme.typography.titleMedium)
@@ -278,15 +236,6 @@ private fun SeeAllCell(
         }
     }
 }
-
-@Composable
-@ReadOnlyComposable
-private fun coverOutline(isSelected: Boolean): BorderStroke =
-    if (isSelected) {
-        BorderStroke(width = 2.dp, color = MaterialTheme.colorScheme.primary)
-    } else {
-        BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
-    }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Suppress("LongParameterList") // A cell is its picture and three captions.
@@ -356,7 +305,7 @@ private fun coverLabel(cover: EntryCoverChoice): String {
 // A small picture has room for the volume's number, not for the whole word in a large font.
 @Composable
 @ReadOnlyComposable
-private fun shortCoverLabel(cover: EntryCoverChoice): String =
+internal fun shortCoverLabel(cover: EntryCoverChoice): String =
     cover.index
         ?.takeIf { cover.type == "volume" }
         ?.let { index -> stringResource(R.string.entry_edit_cover_volume_short, index) }

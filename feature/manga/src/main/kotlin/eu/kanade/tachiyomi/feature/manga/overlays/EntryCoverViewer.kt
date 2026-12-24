@@ -1,14 +1,10 @@
 package eu.kanade.tachiyomi.feature.manga.overlays
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,11 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -30,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,11 +33,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.paneTitle
@@ -62,7 +53,6 @@ import coil3.size.Size
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.core.ui.cover.coverCacheKey
 import eu.kanade.tachiyomi.feature.manga.R
@@ -70,9 +60,6 @@ import eu.kanade.tachiyomi.feature.manga.components.CoverMenu
 import eu.kanade.tachiyomi.feature.manga.components.CoverViewerLink
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.LocalCoverViewerLink
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
@@ -93,8 +80,8 @@ internal fun EntryCoverViewer(
     model: Any,
     title: String,
     onDismiss: () -> Unit,
-    /** Picks another picture for the cover; null for a work outside the library. */
-    onReplace: (() -> Unit)? = null,
+    /** Null for a work outside the library, which keeps the source's cover. */
+    replacing: EntryCoverReplacing? = null,
     actions: EntryCoverActions = EntryCoverActions(),
 ) {
     // As J2K's full cover, it zooms; a single tap on it still closes.
@@ -129,22 +116,27 @@ internal fun EntryCoverViewer(
 
             Box(modifier = fading.fillMaxSize().background(Color.Black.copy(alpha = SCRIM_ALPHA)))
 
-            ViewerPicture(
-                model = model,
-                title = title,
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .safeDrawingPadding()
-                        .padding(16.dp)
-                        .zoomable(zoom = zoom, onTap = onDismiss, onLongPress = { isMenuOpen = true })
-                        .semantics {
-                            stateDescription = zoomLabel
-                            onLongClick(label = optionsLabel) {
-                                isMenuOpen = true
-                                true
-                            }
-                        },
+            PictureOverPanel(
+                picture = {
+                    ViewerPicture(
+                        model = model,
+                        title = title,
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .zoomable(zoom = zoom, onTap = onDismiss, onLongPress = { isMenuOpen = true })
+                                .semantics {
+                                    stateDescription = zoomLabel
+                                    onLongClick(label = optionsLabel) {
+                                        isMenuOpen = true
+                                        true
+                                    }
+                                },
+                    )
+                },
+                panel = {
+                    EntryCoverPanel(model = model, title = title, replacing = replacing, modifier = fading)
+                },
             )
 
             Box(modifier = fading.fillMaxSize()) {
@@ -153,28 +145,58 @@ internal fun EntryCoverViewer(
                     CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })
                 }
 
-                ViewerButtons(model = model, title = title, onDismiss = onDismiss, onReplace = onReplace, focus = focus)
+                CloseButton(onDismiss = onDismiss, focus = focus)
+            }
+        }
+    }
+}
+
+// The panel under the picture, or beside it on a window wider than high. One layout for both, so a turn of the phone
+// keeps the zoom and the strip where they were.
+@Composable
+private fun PictureOverPanel(
+    picture: @Composable () -> Unit,
+    panel: @Composable () -> Unit,
+) {
+    Layout(
+        contents = listOf(picture, panel),
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+    ) { (pictures, panels), constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val gap = 16.dp.roundToPx()
+        val isWide = width > height
+        val under =
+            panels.first().measure(
+                Constraints(maxWidth = if (isWide) (width - gap) / 2 else width, maxHeight = height),
+            )
+        val shown =
+            pictures.first().measure(
+                if (isWide) {
+                    Constraints.fixed(width = width - gap - under.width, height = height)
+                } else {
+                    Constraints.fixed(width = width, height = (height - gap - under.height).coerceAtLeast(0))
+                },
+            )
+
+        layout(width = width, height = height) {
+            shown.place(x = 0, y = 0)
+
+            if (isWide) {
+                under.place(x = shown.width + gap, y = (height - under.height) / 2)
+            } else {
+                under.place(x = (width - under.width) / 2, y = height - under.height)
             }
         }
     }
 }
 
 @Composable
-private fun BoxScope.ViewerButtons(
-    model: Any,
-    title: String,
+private fun BoxScope.CloseButton(
     onDismiss: () -> Unit,
-    onReplace: (() -> Unit)?,
     focus: FocusRequester,
 ) {
-    CoverActions(
-        model = model,
-        title = title,
-        onReplace = onReplace,
-        modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
-    )
-
-    // On the same container as the actions below: bare, it is lost on the scrim in the light theme.
+    // On the same container as the actions: bare, it is lost on the scrim in the light theme.
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
         TachiIconButton(
             icon = Icons.Filled.Close,
@@ -284,59 +306,3 @@ private fun Modifier.movedFrom(
             placeable.place(offset.round())
         }
     }
-
-// J2K's full cover offers save, share and replace; the result shows as a toast since the dialog covers the snackbar.
-@Composable
-private fun CoverActions(
-    model: Any,
-    title: String,
-    onReplace: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val saved = stringResource(R.string.entry_cover_saved)
-    val failed = stringResource(R.string.entry_cover_save_failed)
-
-    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        TachiTonalButton(
-            onClick = {
-                scope.launch {
-                    // Closing the viewer must not stop a save the user asked for.
-                    val isSaved =
-                        withContext(NonCancellable) {
-                            EntryCoverExport.save(context = context, model = model, title = title)
-                        }
-
-                    Toast.makeText(context, if (isSaved) saved else failed, Toast.LENGTH_SHORT).show()
-                }
-            },
-        ) {
-            Icon(painter = painterResource(R.drawable.ic_file_download_24dp), contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.entry_cover_save))
-        }
-
-        TachiTonalButton(
-            onClick = {
-                scope.launch {
-                    if (!EntryCoverExport.share(context = context, model = model, title = title)) {
-                        Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-        ) {
-            Icon(imageVector = Icons.Filled.Share, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.entry_cover_share))
-        }
-
-        onReplace?.let { replace ->
-            TachiTonalButton(onClick = replace) {
-                Icon(painter = painterResource(R.drawable.ic_add_photo_24dp), contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.entry_cover_replace))
-            }
-        }
-    }
-}

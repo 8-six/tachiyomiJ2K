@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,18 +16,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
@@ -40,12 +35,13 @@ const val ENTRY_RELATIONS_TAG = "entry_relations"
 
 internal val SuggestionCardWidth = 104.dp
 internal val SuggestionRowHeight = 196.dp
-private val RowEdge = 16.dp
+internal val SuggestionRowEdge = 16.dp
+internal val SuggestionCardGap = 8.dp
 
 /**
- * J2K's suggestions row under the header: a carousel of suggested works, a spinner while it searches, and a retry
- * when the first search failed. Its arrow opens every suggestion on a screen of their own. Nothing is drawn while
- * there is nothing to show.
+ * J2K's suggestions row under the header: a carousel of suggested works, placeholders shaped like them while it
+ * searches, and a retry when the first search failed. Its arrow opens every suggestion on a screen of their own.
+ * Nothing is drawn while there is nothing to show.
  */
 @Composable
 fun EntrySuggestionsRow(
@@ -66,19 +62,17 @@ fun EntrySuggestionsRow(
         // The search, its failure and its cards take the same room, so the chapters under them don't move.
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = SuggestionRowHeight)) {
             when (suggestions.status) {
-                EntrySuggestions.Status.PENDING -> {}
-
                 EntrySuggestions.Status.EMPTY -> {
                     Text(
                         text = stringResource(R.string.entry_suggestions_none),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = RowEdge),
+                        modifier = Modifier.padding(horizontal = SuggestionRowEdge),
                     )
                 }
 
-                EntrySuggestions.Status.LOADING -> {
-                    TachiLoadingIndicator(modifier = Modifier.align(Alignment.Center))
+                EntrySuggestions.Status.PENDING, EntrySuggestions.Status.LOADING -> {
+                    SuggestionCardsSkeleton()
                 }
 
                 EntrySuggestions.Status.FAILED -> {
@@ -86,7 +80,11 @@ fun EntrySuggestionsRow(
                 }
 
                 EntrySuggestions.Status.LOADED, EntrySuggestions.Status.HIDDEN -> {
-                    SuggestionCards(cards = SuggestionCardItems(suggestions.items), onClick = onClick)
+                    SuggestionCards(
+                        cards = SuggestionCardItems(suggestions.items),
+                        onClick = onClick,
+                        modifier = Modifier.tachiFadeIn(Unit),
+                    )
                 }
             }
         }
@@ -113,16 +111,7 @@ private fun SuggestionsHeading(
     text: String,
     onShowAll: (() -> Unit)?,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(start = RowEdge, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-
+    EntrySectionHeading(text = text) {
         if (onShowAll != null) {
             TachiTooltip(label = stringResource(R.string.entry_suggestions_show_all)) {
                 TachiIconButton(onClick = onShowAll, modifier = Modifier.testTag(ENTRY_SUGGESTIONS_ALL_TAG)) {
@@ -138,7 +127,7 @@ private fun SuggestionsHeading(
 
 @Composable
 private fun FailedSuggestions(onRetry: () -> Unit) {
-    Column(modifier = Modifier.padding(horizontal = RowEdge)) {
+    Column(modifier = Modifier.padding(horizontal = SuggestionRowEdge)) {
         Text(
             text = stringResource(R.string.entry_suggestions_failed),
             style = MaterialTheme.typography.bodyMedium,
@@ -158,8 +147,8 @@ internal fun SuggestionCards(
 ) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = RowEdge),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = SuggestionRowEdge),
+        horizontalArrangement = Arrangement.spacedBy(SuggestionCardGap),
     ) {
         items(cards.items, key = { item -> item.id }) { item ->
             SuggestionCard(item = item, onClick = { onClick(item) }, modifier = Modifier.width(SuggestionCardWidth))

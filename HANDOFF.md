@@ -3,7 +3,7 @@
 Leia isto primeiro ao continuar o Tachi em outra sessão. Depois leia o [AGENTS.md](AGENTS.md).
 Atualize este arquivo no mesmo commit de cada mudança: ele é o único registro do que falta.
 
-Atualizado em 2026-12-24, 13h30 (Brasília).
+Atualizado em 2026-12-24, 16h30 (Brasília).
 
 ## Como trabalhar
 
@@ -11,10 +11,13 @@ Atualizado em 2026-12-24, 13h30 (Brasília).
   só mudar arquivos `.md` ou `docs/`; o CI leva de 10 a 14. Um push novo cancela o nightly anterior
   ainda em andamento: espere ele sair.
 - Checagem antes do push (decisão do dono): compilar, testar e rodar o `typedDetekt` dos módulos
-  alterados. O resto fica com o CI. Se ele reprovar, corrija logo em seguida.
-- Duas sessões na nuvem, cada uma com a sua VM: "Tachi: Desenvolvedor" corrige o app na `next`;
+  alterados. O resto fica com o CI. Se ele reprovar, corrija logo em seguida. Planeje, faça todas as
+  mudanças juntas e só então compile, uma vez.
+- Três sessões na nuvem, cada uma com a sua VM: "Tachi: Desenvolvedor" corrige o app na `next` e
+  divide o trabalho com "Tachi: Desenvolvedor 2", que também publica nela (`git fetch` antes);
   "Tachi: QA" (Sonnet 5.6, esforço médio) testa no emulador, só na `work/qa` (workflows `qa-*`), e
-  relata. O desenvolvedor pede cada verificação e não testa por conta própria. Sem outros agentes.
+  relata. O desenvolvedor pede cada verificação e não testa por conta própria. Toda sessão tem
+  limite de 400 mil tokens de contexto (`.claude/settings.json`; vale para as que começam depois).
 - Escopo congelado, salvo o que o QA encontrar: corrija conforme chega, publique e avise o QA
   (decisão do dono, 2026-12-24). O resto que aparecer vira uma linha em "Pendências", salvo queda do
   app, perda de dados ou função que não abre.
@@ -68,11 +71,13 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         nome de texto repetido em dois módulos (`StringNamesTest` agora confere); a lista de
         extensões com a mesma extensão duas vezes; e a resposta de um rastreador lida na thread
         principal.
-16. [ ] Detalhes, pedido do dono com vídeo em 2026-12-24: botão de baixar menor, respiro no topo do
+16. [x] Detalhes, pedido do dono com vídeo em 2026-12-24: botão de baixar menor, respiro no topo do
         cabeçalho, esqueleto nas sugestões, sinopse e tags sem salto, sem o botão de pesquisar
         capítulos, lista compacta, "N capítulos" no estilo de "Sugestões", barra de seleção embaixo
-        e nas cores da capa.
-17. [ ] Capa aberta: os três botões em um grupo e as capas dos rastreadores embaixo, para escolher.
+        e nas cores da capa (`EntrySelectionBar`; o tom de seleção agora segue a capa,
+        `CoverPalette`). Falta o QA conferir.
+17. [x] Capa aberta: os três botões em um grupo e as capas dos rastreadores embaixo; um toque troca
+        a capa na hora, e "Original" volta à da fonte (`EntryCoverSwitch`). Falta o QA conferir.
 18. [x] Folha de Rastreamento: compacta, nas cores da capa (`EntryCoverThemed`), uma vista só com
         menos e mais no cartão, ícones nos menus, altura que desliza e "Adicionar outro rastreador"
         com os serviços sem login. Falta o QA conferir.
@@ -81,6 +86,33 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 20. [x] Listas mais compactas: extensões, repositórios, fontes de Navegar, downloads, migração e o
         que usa `TachiListItem` têm 48 dp na densidade padrão, com uma linha ou duas. Falta o QA
         conferir.
+
+21. [x] Detalhes: sem o vazio embaixo do último capítulo, e o botão "Capítulo N" pode ser arrastado
+        para a esquerda, o centro ou a direita, como o seletor de categoria da Biblioteca
+        (`ReadButtonSide`). O seletor, que parava atrás dos três botões do sistema ao rolar, agora
+        sai inteiro (`hopperExit`). Falta o QA conferir.
+22. [x] Falhas que os revisores provaram com teste em 2026-12-24, parte do desenvolvedor:
+    - Downloads: capítulo grande em CBZ estourava a memória ao baixar e ao ler (`CbzArchive.write` e
+      `read`, um arquivo por vez); baixar ou apagar o capítulo de um grupo apagava o mesmo capítulo
+      sem grupo; CBZ com nome fora de UTF-8 derrubava o leitor; título longo em japonês ou russo
+      passava do nome que o sistema aceita; atualizar o índice com o cartão fora o apagava
+      (`DownloadStorage.isReachable`).
+    - Leitores: recorte de bordas em página quase vazia, título "#12 - 20241218" e página muito fina
+      derrubavam o leitor; capítulo que falha prendia nele, e uma página quebrada fechava o capítulo
+      todo (agora ela mostra o erro com "Tentar de novo"); capítulo curto se pulava sozinho na faixa
+      longa; tabela de novel alta demais.
+    - Link ou seletor de arquivo sem app que o abra avisa em vez de derrubar (`ExternalApps.kt`).
+    - Capa escolhida com mais de 2 MB não podia ser lida, nem o backup feito
+      (`CURSOR_WINDOW_BYTES`); a mesma obra podia ser migrada duas vezes; extensão com duas fontes
+      do mesmo id derrubava a tela dela.
+    - EPUB local que não abre apagava os capítulos e o histórico do livro ao atualizar; agora a
+      atualização falha e diz qual arquivo (`LocalChapters`). Arquivo local apagado por outro app
+      derrubava a leitura (`DocumentTree`). Login recusado por um rastreador aparecia como erro de
+      rede (`UncaughtExceptionInterceptor`). Uma atualização automática que esperava outra perdia as
+      séries que ia atualizar (`LibraryUpdateRunState`).
+
+23. [ ] Fontes unidas, pedido do dono em 2026-12-24: refazer o visual (`MergedSourcesSheet`, a busca
+        de união e o que Detalhes mostra) e melhorar a função junto, simples e completa.
 
 ## Agora: quedas de quadro
 
@@ -104,9 +136,9 @@ sem esperar CPU nem coleta de lixo.
 - [x] Todas as páginas eram medidas duas vezes, paradas ou não: o `SharedTransitionLayout` da capa
       que voa cobria o app inteiro. Agora o voo só desenha (`CoverFlights`). O QA mediu: o pior
       quadro da volta não baixou (46 a 57 ms antes, 48 a 65 depois).
-- [ ] Ao voltar, a aba é composta de novo do zero, e é esse o pior quadro. Em andamento: manter as
-      abas montadas (`KeptTab`). Junto, o voo que chega à Biblioteca antes de o gesto de voltar ser
-      solto.
+- [x] Ao voltar, a aba era composta de novo do zero, e era esse o pior quadro: agora ela fica montada
+      e só deixa de ser desenhada (`KeptTab`). Junto, a capa acompanha o gesto de voltar em vez de
+      chegar antes dele (`SharedCoverPage`). Falta o QA medir.
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. Falta o
@@ -124,12 +156,19 @@ Conferir em um aparelho:
 - Passagem para o próximo capítulo no fim da faixa longa; atalhos do launcher; exportar EPUB;
   migração automática; login nos rastreadores e WebView do Cloudflare com contas de teste.
 - Dobráveis; teclado no modo anônimo.
+- Suspeitas dos revisores sem prova: sem WebView instalado o app pode cair ao abrir; renderizador do
+  WebView encerrado pelo Android (`onRenderProcessGone`); página decodificada acima de 100 MB; pasta
+  SAF com a permissão retirada com o app aberto; erro do banco ao guardar a capa de um rastreador
+  (`MetadataTrackLinkListener` só trata `IOException`).
+- Capítulo de número 0 de um backup antigo volta sem número até a obra ser atualizada
+  (`LegacyBackupDecoder`: 0 também é o valor de quem não tem número).
 - Layout da biblioteca com fonte grande (escala 2.0).
 
 Limitações conhecidas:
 
 - Séries que começaram a ser lidas sem as tags seguem no modo paginado: escolher "Faixa longa" uma
   vez em cada uma.
+- Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.
 - MANGA Plus fora do escopo, a pedido do dono.
 - Uma linha de Recentes pode continuar destacada ao voltar para ela.
 - Faixa longa com fundo automático: o texto entre capítulos sai preto sobre preto.

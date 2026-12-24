@@ -7,6 +7,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -99,6 +101,28 @@ class CoverPaletteTest {
             assertSchemeContrast(label = "light $rgb", scheme = light.scheme)
             assertSchemeContrast(label = "dark $rgb", scheme = dark.scheme)
         }
+    }
+
+    @Test
+    fun `a selection keeps the hue of the cover and is calmer than its accent`() {
+        val accent = Color(AndroidColor.rgb(20, 150, 200))
+
+        listOf(lightFallback to false, darkFallback to true).forEach { (fallback, isDark) ->
+            val scheme = CoverPalette.fromAccentColor(accent = accent, fallback = fallback, dark = isDark).scheme
+            val (accentHue, accentSaturation) = hueAndSaturation(scheme.primaryContainer)
+            val (hue, saturation) = hueAndSaturation(scheme.secondaryContainer)
+
+            assertEquals(accentHue, hue, HUE_TOLERANCE)
+            assertTrue(saturation < accentSaturation)
+        }
+    }
+
+    private fun hueAndSaturation(color: Color): Pair<Float, Float> {
+        val hsl = FloatArray(3)
+
+        ColorUtils.colorToHSL(color.toArgb(), hsl)
+
+        return hsl[0] to hsl[1]
     }
 
     @Test
@@ -313,6 +337,7 @@ class CoverPaletteTest {
     )
 
     private companion object {
+        const val HUE_TOLERANCE = 4f
         const val AA_TEXT = 4.5
         const val AA_GRAPHICS = 3.0
         const val BASE = 0.05

@@ -1,14 +1,15 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import android.net.Uri
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.snap
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,9 +68,9 @@ import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderTopGap
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
-import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverHost
+import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverReplacing
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -83,6 +85,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.ReadButtonSide
 import eu.kanade.tachiyomi.feature.manga.state.isRefreshIndicatorShown
 import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
@@ -202,8 +205,6 @@ private fun EntryScaffold(
     var isListSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isScanlatorDialogOpen by rememberSaveable { mutableStateOf(false) }
     var isCoverOpen by rememberSaveable { mutableStateOf(false) }
-    // Null while the search field is closed; J2K filters the rows by name and scanlator as you type.
-    var chapterQuery by rememberSaveable { mutableStateOf<String?>(null) }
     // J2K's toolbar names the work only once the header's own title has scrolled away.
     val isCompactHeight =
         with(LocalDensity.current) {
@@ -239,10 +240,6 @@ private fun EntryScaffold(
             }
         }
 
-    val isScrolled by remember {
-        derivedStateOf { listState.canScrollBackward || headerState.canScrollBackward }
-    }
-
     // Solid by the time the header's cover and title cross the bar's bottom edge.
     val topGap = LocalTachiSpacing.current.scaled(EntryHeaderTopGap)
     val headerGap = with(LocalDensity.current) { topGap.roundToPx() }
@@ -251,14 +248,6 @@ private fun EntryScaffold(
     val isReadButtonExpanded by remember {
         derivedStateOf { !listState.canScrollBackward || !listState.lastScrolledForward }
     }
-
-    val isReduced = LocalReduceMotion.current
-    val barMode =
-        when {
-            state.selection.isActive -> EntryBarMode.SELECTION
-            chapterQuery != null -> EntryBarMode.SEARCH
-            else -> EntryBarMode.DEFAULT
-        }
 
     val cover = state.header.cover?.model
     val replaceCover =
@@ -294,7 +283,14 @@ private fun EntryScaffold(
                     model = cover,
                     title = state.title,
                     onDismiss = { isCoverOpen = false },
-                    onReplace = replaceCover.takeIf { state.isFavorite },
+                    replacing =
+                        EntryCoverReplacing(
+                            onReplace = replaceCover,
+                            offers = state.coverOffers,
+                            sourceModel = state.header.cover.sourceModel,
+                            isSourceShown = state.header.cover.customRevision == null,
+                            onEvent = actions.onEditEvent,
+                        ).takeIf { state.isFavorite },
                     actions =
                         coverActions.copy(
                             // As J2K, pasting leaves the full cover for the editor.
@@ -312,22 +308,23 @@ private fun EntryScaffold(
     ) {
         TachiScaffold(
             snackbarHost = { TachiSnackbarHost(snackbar) },
-            // On a short window the read button would cover the header's actions, so it waits for a scroll.
+            floatingActionButtonPosition = state.readButtonSide.position,
             floatingActionButton = {
                 AnimatedVisibility(
-                    visible = isReadButtonShown || state.selection.isActive,
+                    visible = isReadButtonShown && !state.selection.isActive,
                     enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
                     exit = scaleOut() + fadeOut(),
                 ) {
-                    EntryFloatingAction(
-                        state = state,
-                        actions = actions,
-                        isExpanded = isReadButtonExpanded && hasRoomForLabel,
-                        hasReadButton = !isTwoPane,
-                    )
+                    state.readingTarget?.let { target ->
+                        ReadButton(
+                            target = target,
+                            actions = actions,
+                            side = state.readButtonSide,
+                            isExpanded = isReadButtonExpanded && hasRoomForLabel,
+                        )
+                    }
                 }
             },
-            floatingActionButtonPosition = if (state.selection.isActive) FabPosition.Center else FabPosition.End,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
         ) { padding ->
             EntryDialogs(state = state, actions = actions)
@@ -372,7 +369,6 @@ private fun EntryScaffold(
                         isTwoPane = isTwoPane,
                         listState = listState,
                         headerState = headerState,
-                        query = chapterQuery,
                         barSpace = barSpace,
                         cover = coverActions,
                         onFilter = { isListSheetOpen = true },
@@ -381,101 +377,77 @@ private fun EntryScaffold(
                 }
 
                 Column {
-                    AnimatedContent(
-                        targetState = barMode,
-                        transitionSpec = {
-                            if (isReduced) {
-                                fadeIn(snap()) togetherWith fadeOut(snap()) using null
-                            } else {
-                                fadeIn() togetherWith fadeOut()
-                            }
-                        },
-                        label = "bar",
-                    ) { mode ->
-                        when (mode) {
-                            EntryBarMode.SEARCH -> {
-                                EntryChapterSearchBar(
-                                    query = chapterQuery.orEmpty(),
-                                    onQueryChange = { text -> chapterQuery = text },
-                                    onClose = { chapterQuery = null },
-                                )
-                            }
-
-                            EntryBarMode.SELECTION -> {
-                                SelectionModeBar(state = state, actions = actions, isScrolled = isScrolled)
-                            }
-
-                            EntryBarMode.DEFAULT -> {
-                                EntryTopBar(
-                                    state = state,
-                                    opacity = barOpacity,
-                                    isTitleShown = isTitleShown,
-                                    actions = actions,
-                                    onScanlators = { isScanlatorDialogOpen = true },
-                                    onSearch = { chapterQuery = "" },
-                                )
-                            }
-                        }
-                    }
+                    EntryTopBar(
+                        state = state,
+                        opacity = barOpacity,
+                        isTitleShown = isTitleShown,
+                        actions = actions,
+                        onScanlators = { isScanlatorDialogOpen = true },
+                    )
 
                     EntryProgress(state = state)
                 }
+
+                SelectionModeBar(
+                    state = state,
+                    actions = actions,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
             }
         }
     }
 }
 
-private enum class EntryBarMode { DEFAULT, SEARCH, SELECTION }
+private val ReadButtonSide.position: FabPosition
+    get() =
+        when (this) {
+            ReadButtonSide.START -> FabPosition.Start
+            ReadButtonSide.CENTER -> FabPosition.Center
+            ReadButtonSide.END -> FabPosition.End
+        }
 
-// Selection mode swaps the top bar for J2K's action mode; one picked chapter brings its menu.
+// J2K's action mode, within the thumb's reach: it slides in over the end of the list while chapters are picked.
 @Composable
 private fun SelectionModeBar(
     state: EntryUiState,
     actions: EntryActions,
-    isScrolled: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    val picked = state.selection.paths.singleOrNull()
-    val chapter = picked?.let { path -> state.chapters.firstOrNull { row -> row.path == path } }
+    val isReduced = LocalReduceMotion.current
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    // The picks are gone while the bar leaves, so it leaves with the last ones.
+    var shown by remember { mutableStateOf(state) }
 
-    EntrySelectionBar(
-        count = state.selection.paths.size,
-        rangeHint =
-            state.selection.rangeAction?.let {
-                if (state.selection.paths.isEmpty()) R.string.entry_range_start else R.string.entry_range_end
-            },
-        onEvent = actions.onSelectionEvent,
-        isScrolled = isScrolled,
-        onExportEpub = { actions.onWorkEvent(EntryEpubEvent.Opened) }.takeIf { state.isSelectionEpubExportable },
-        chapterMenu =
-            chapter?.takeIf { state.selection.rangeAction == null }?.let { row ->
-                {
-                    ChapterMenu(
-                        chapter = row,
-                        isTitleHidden = state.listSettings.shown.isTitleHidden,
-                        onEvent = { event ->
-                            actions.onChapterEvent(event)
-                            actions.onSelectionEvent(EntrySelectionEvent.Cleared)
-                        },
-                    )
-                }
-            },
-    )
-}
+    if (state.selection.isActive) shown = state
 
-// The bulk actions take the read button's place while chapters are picked.
-@Composable
-private fun EntryFloatingAction(
-    state: EntryUiState,
-    actions: EntryActions,
-    isExpanded: Boolean,
-    hasReadButton: Boolean,
-) {
-    if (state.selection.rangeAction != null) {
-        // A custom range runs its action on the second tap; there is nothing to pick from in between.
-    } else if (state.selection.isActive) {
-        EntrySelectionToolbar(state = state, onAction = actions.onBulkAction)
-    } else if (hasReadButton) {
-        state.readingTarget?.let { target -> ReadButton(target, actions, isExpanded) }
+    AnimatedVisibility(
+        visible = state.selection.isActive,
+        modifier = modifier,
+        enter = if (isReduced) EnterTransition.None else slideInVertically(spatial) { height -> height } + fadeIn(),
+        exit = if (isReduced) ExitTransition.None else slideOutVertically(spatial) { height -> height } + fadeOut(),
+    ) {
+        val picked = shown.selection.paths.singleOrNull()
+        val chapter = picked?.let { path -> shown.chapters.firstOrNull { row -> row.path == path } }
+
+        EntrySelectionBar(
+            state = shown,
+            onEvent = actions.onSelectionEvent,
+            onAction = actions.onBulkAction,
+            onExportEpub = { actions.onWorkEvent(EntryEpubEvent.Opened) }.takeIf { shown.isSelectionEpubExportable },
+            chapterMenu =
+                chapter?.takeIf { shown.selection.rangeAction == null }?.let { row ->
+                    {
+                        ChapterMenu(
+                            chapter = row,
+                            isTitleHidden = shown.listSettings.shown.isTitleHidden,
+                            onEvent = { event ->
+                                actions.onChapterEvent(event)
+                                actions.onSelectionEvent(EntrySelectionEvent.Cleared)
+                            },
+                        )
+                    }
+                },
+        )
     }
 }
 

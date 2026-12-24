@@ -2,15 +2,12 @@ package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -113,20 +110,10 @@ internal fun ChapterCountRow(
     state: EntryUiState,
     onFilter: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier.fillMaxWidth().padding(
-                start = LocalTachiSpacing.current.scaled(16.dp),
-                top = LocalTachiSpacing.current.scaled(EntrySectionGap),
-                end = LocalTachiSpacing.current.scaled(8.dp),
-            ),
-        verticalAlignment = Alignment.CenterVertically,
+    EntrySectionHeading(
+        text = chapterCountText(state),
+        modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
     ) {
-        Text(
-            text = chapterCountText(state),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.weight(1f),
-        )
         TachiTooltip(label = stringResource(R.string.entry_filter_and_sort)) {
             TachiIconButton(onClick = onFilter) {
                 Icon(

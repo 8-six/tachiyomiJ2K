@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.chapter.ChapterFilterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.domain.chapter.edited
 import eu.kanade.tachiyomi.domain.library.LibrarySmartMerge
 
@@ -79,15 +80,26 @@ internal class EntryListActions(
                 preferences.showHiddenChapters().set(event.isShown)
             }
 
-            is EntryListEvent.ScanlatorsSaved -> {
-                val names =
-                    source.entry.chapters
-                        .flatMap { chapter -> LibrarySmartMerge.scanlators(chapter.scanlator) }
-                        .toSet()
+            is EntryListEvent.ReadButtonMoved -> {
+                preferences.readButtonSide().set(event.side.ordinal)
+            }
 
-                settings.setScanlators(key = key, settings = source.scanlators.edited(edit = event.edit, all = names))
+            is EntryListEvent.ScanlatorsSaved -> {
+                saveScanlators(source = source, edit = event.edit)
             }
         }
+    }
+
+    private suspend fun saveScanlators(
+        source: EntrySource,
+        edit: ScanlatorEdit,
+    ) {
+        val names =
+            source.entry.chapters
+                .flatMap { chapter -> LibrarySmartMerge.scanlators(chapter.scanlator) }
+                .toSet()
+
+        settings.setScanlators(key = key, settings = source.scanlators.edited(edit = edit, all = names))
     }
 
     private suspend fun save(flags: Int) {

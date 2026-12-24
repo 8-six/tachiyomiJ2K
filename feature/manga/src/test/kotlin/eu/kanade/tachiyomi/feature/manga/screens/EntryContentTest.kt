@@ -31,8 +31,10 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -46,6 +48,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
+import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
@@ -54,6 +57,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.ReadButtonSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -70,7 +74,7 @@ class EntryContentTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val topBarButtons = listOf("Back", "Search chapters", "Download", "More options")
+    private val topBarButtons = listOf("Back", "Download", "More options")
     private val loaded =
         EntryUiState(
             isLoading = false,
@@ -205,7 +209,7 @@ class EntryContentTest {
     }
 
     @Test
-    fun theTopBarHasBackSearchDownloadAndOverflow() {
+    fun theTopBarHasBackDownloadAndOverflow() {
         show(loaded)
 
         topBarButtons.forEach { label ->
@@ -254,7 +258,7 @@ class EntryContentTest {
     fun aLocalWorkHasNoDownloadButton() {
         show(loaded.copy(header = EntryHeader(isLocal = true)))
 
-        composeRule.onNodeWithContentDescription("Search chapters").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("More options").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Download").assertDoesNotExist()
     }
 
@@ -403,7 +407,7 @@ class EntryContentTest {
         repeat(FRAMES_TO_SWAP) { composeRule.mainClock.advanceTimeByFrame() }
 
         composeRule.onNodeWithContentDescription("Close selection").assertExists()
-        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("More options").assertDoesNotExist()
     }
 
     @Test
@@ -462,6 +466,40 @@ class EntryContentTest {
 
         list.performTouchInput { swipeDown(startY = centerY, endY = centerY + height / 4) }
         button.assertWidthIsEqualTo(expanded)
+    }
+
+    @Test
+    fun draggingTheReadButtonMovesItOnePlace() {
+        val events = mutableListOf<EntryListEvent>()
+
+        show(loaded, actions = EntryActions(onListEvent = { events += it }))
+        composeRule.onNodeWithTag(ENTRY_READ_BUTTON_TAG).performTouchInput { swipeLeft(endX = -width.toFloat()) }
+
+        assertEquals(listOf(EntryListEvent.ReadButtonMoved(ReadButtonSide.CENTER)), events)
+    }
+
+    @Test
+    fun theReadButtonFloatsWhereItWasLeft() {
+        show(loaded.copy(readButtonSide = ReadButtonSide.START))
+
+        val bounds = composeRule.onNodeWithTag(ENTRY_READ_BUTTON_TAG).getUnclippedBoundsInRoot()
+
+        assertEquals(16f, bounds.left.value, 0.5f)
+    }
+
+    @Test
+    fun noRoomIsLeftUnderTheLastChapter() {
+        val chapters = manyChapters()
+
+        show(loaded.copy(chapters = chapters))
+        val list = composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG)
+
+        repeat(10) { list.performTouchInput { swipeUp() } }
+
+        val title = composeRule.onNodeWithText(chapters.last().title).getUnclippedBoundsInRoot()
+        val gap = list.getUnclippedBoundsInRoot().bottom - title.bottom
+
+        assertTrue("The list ends $gap under the last title", gap < 40.dp)
     }
 
     @Test

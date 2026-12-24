@@ -11,9 +11,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +30,7 @@ private val CountPadding = 4.dp
 
 /**
  * The bar of every selection mode: close, what is picked, then the [actions]. [count] rolls up or down as it changes;
- * [label] names it, or says what to pick next.
+ * [label] names it, or says what to pick next. [color] is clear in a bar that is part of a larger surface.
  */
 @Suppress("LongParameterList") // The close button, the counted label and the actions slot.
 @Composable
@@ -38,13 +40,14 @@ fun TachiSelectionBar(
     closeDescription: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.secondaryContainer,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Surface(
         modifier = modifier.heightIn(min = BarHeight),
         shape = BarShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = color,
+        contentColor = contentColorFor(color),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TachiIconButton(icon = Icons.Default.Close, contentDescription = closeDescription, onClick = onClose)

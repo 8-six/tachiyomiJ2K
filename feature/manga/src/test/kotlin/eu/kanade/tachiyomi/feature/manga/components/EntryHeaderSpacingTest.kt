@@ -23,7 +23,7 @@ class EntryHeaderSpacingTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `the title starts at the cover's top with the author right under it`() {
+    fun `the title starts a little under the cover's top with the author right under it`() {
         val page = fullPage()
 
         composeRule.setContent { EntryWithCover(state = page) }
@@ -36,7 +36,7 @@ class EntryHeaderSpacingTest {
                 .onNodeWithText(checkNotNull(page.header.author), useUnmergedTree = true)
                 .getUnclippedBoundsInRoot()
 
-        assertEquals(cover.top.value, title.top.value, TOLERANCE)
+        assertEquals((cover.top + 8.dp).value, title.top.value, TOLERANCE)
         assertEquals((cover.right + 12.dp).value, title.left.value, TOLERANCE)
         assertEquals(title.bottom.value, author.top.value, TOLERANCE)
     }

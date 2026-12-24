@@ -142,6 +142,11 @@
         <item quantity="other">%1$d selecionados</item>
         <item quantity="many">%1$d selecionados</item>
     </plurals>
+    <string name="entry_action_read">Lido</string>
+    <string name="entry_action_unread">Não lido</string>
+    <string name="entry_action_previous">Anteriores</string>
+    <string name="entry_action_bookmark">Marcar</string>
+    <string name="entry_action_remove_bookmark">Desmarcar</string>
     <string name="entry_selection_close">Fechar seleção</string>
     <string name="entry_select">Selecionar</string>
     <string name="entry_select_all">Selecionar tudo</string>
@@ -238,8 +243,7 @@
     <string name="entry_text_copied">%1$s copiado para a área de transferência</string>
     <string name="entry_text_title">Título</string>
     <string name="entry_text_author">Autor</string>
-    <string name="entry_search_chapters">Pesquisar capítulos</string>
-    <string name="entry_search_clear">Limpar pesquisa</string>
+    <string name="entry_cover_original">Original</string>
     <string name="entry_cover_save">Salvar</string>
     <string name="entry_cover_share">Compartilhar</string>
     <string name="entry_cover_saved">Capa salva</string>

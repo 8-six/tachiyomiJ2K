@@ -34,6 +34,11 @@ sealed interface EntryListEvent {
         val isShown: Boolean,
     ) : EntryListEvent
 
+    /** The read button dragged to another place, remembered for every work. */
+    data class ReadButtonMoved(
+        val side: ReadButtonSide,
+    ) : EntryListEvent
+
     data class ScanlatorsSaved(
         val edit: ScanlatorEdit,
     ) : EntryListEvent

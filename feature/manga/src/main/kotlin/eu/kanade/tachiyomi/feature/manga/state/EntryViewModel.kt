@@ -46,7 +46,7 @@ class EntryViewModel(
                 preview = preview,
                 isCoverThemed = services.preferences.themeMangaDetails().get(),
                 accents = accents,
-            ),
+            ).copy(readButtonSide = ReadButtonSide.fromStored(services.preferences.readButtonSide().get())),
         )
     private val readFollowUp = EntryReadFollowUp(key = key, services = services)
     private val readMarks =
@@ -270,6 +270,8 @@ class EntryViewModel(
 
     fun onListEvent(event: EntryListEvent) {
         val source = _state.value.source ?: return
+
+        if (event is EntryListEvent.ReadButtonMoved) _state.update { it.copy(readButtonSide = event.side) }
 
         viewModelScope.launch {
             listActions.run(event = event, source = source)
@@ -559,7 +561,7 @@ class EntryViewModel(
     private fun onEditSaved(isCoverChanged: Boolean) {
         if (isCoverChanged) {
             coverRevision = null
-            _state.update { it.copy(coverAccent = null) }
+            _state.update { it.copy(coverAccent = null, coverOffers = it.coverOffers.copy(pickedUrl = null)) }
         }
 
         load()

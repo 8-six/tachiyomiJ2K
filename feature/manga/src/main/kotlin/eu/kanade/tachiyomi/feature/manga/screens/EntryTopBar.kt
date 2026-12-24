@@ -1,8 +1,13 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,18 +22,21 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
 /** J2K's 56 dp toolbar; the list reserves the same height under the status bar. */
 internal val EntryBarHeight = 56.dp
 
 /**
- * J2K's details toolbar: back, chapter search, download and the overflow menu. It is clear over the header's backdrop
- * and takes a surface color as the header scrolls under it, with the work's title once the header's own has passed.
+ * J2K's details toolbar: back, download and the overflow menu, which leave while chapters are picked. It is clear over
+ * the header's backdrop and takes a surface color as the header scrolls under it, with the work's title once the
+ * header's own has passed.
  */
 @Suppress("LongParameterList") // The bar callbacks are separate inputs.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,11 +48,7 @@ internal fun EntryTopBar(
     isTitleShown: Boolean,
     actions: EntryActions,
     onScanlators: () -> Unit,
-    onSearch: () -> Unit = {},
 ) {
-    val isLoaded = !state.isLoading && !state.isMissing
-    // Search and download keep their place from the first frame, off until there are chapters to act on.
-    val hasChapters = isLoaded && state.chapters.isNotEmpty()
     var pending by remember { mutableStateOf<EntryMassAction?>(null) }
     // J2K asks before removing downloads or marking every chapter; downloads start at once.
     val request = { action: EntryMassAction ->
@@ -65,23 +69,46 @@ internal fun EntryTopBar(
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.entry_back),
-                onClick = actions.onBack,
+                // As the system's back, it ends the selection first.
+                onClick =
+                    {
+                        if (state.selection.isActive) {
+                            actions.onSelectionEvent(EntrySelectionEvent.Cleared)
+                        } else {
+                            actions.onBack()
+                        }
+                    },
             )
         },
         actions = {
-            if (!state.isMissing) {
-                TachiIconButton(
-                    icon = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.entry_search_chapters),
-                    onClick = onSearch,
-                    enabled = hasChapters,
-                )
-            }
+            BarActions(state = state, actions = actions, onScanlators = onScanlators, onMassAction = request)
+        },
+        expandedHeight = EntryBarHeight,
+        isTransparent = true,
+    )
+}
 
+@Composable
+private fun BarActions(
+    state: EntryUiState,
+    actions: EntryActions,
+    onScanlators: () -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
+) {
+    val isLoaded = !state.isLoading && !state.isMissing
+    val isReduced = LocalReduceMotion.current
+
+    AnimatedVisibility(
+        visible = !state.selection.isActive,
+        enter = if (isReduced) EnterTransition.None else fadeIn(),
+        exit = if (isReduced) ExitTransition.None else fadeOut(),
+    ) {
+        Row {
+            // It keeps its place from the first frame, off until there are chapters to act on.
             if (!state.isMissing && !state.header.isLocal) {
                 EntryDownloadMenuButton(
-                    isEnabled = hasChapters,
-                    onAction = request,
+                    isEnabled = isLoaded && state.chapters.isNotEmpty(),
+                    onAction = onMassAction,
                     onSelectionEvent = actions.onSelectionEvent,
                 )
             }
@@ -90,12 +117,10 @@ internal fun EntryTopBar(
                 state = state.takeIf { isLoaded },
                 actions = actions,
                 onScanlators = onScanlators,
-                onMassAction = request,
+                onMassAction = onMassAction,
             )
-        },
-        expandedHeight = EntryBarHeight,
-        isTransparent = true,
-    )
+        }
+    }
 }
 
 @Composable

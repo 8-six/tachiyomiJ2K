@@ -67,6 +67,7 @@ internal val EntryHeaderTopGap = 8.dp
 
 private val CoverWidth = 100.dp
 private val InfoIconSize = 16.dp
+private val HeaderInfoTop = 8.dp
 private const val COVER_RATIO = 2f / 3f
 
 // J2K's backdrop: faint under a 20 px blur, fainter where Android has no blur, fading out over its lower part.
@@ -107,7 +108,7 @@ internal fun EntryHeaderTop(
     Box(modifier = modifier.fillMaxWidth().onPlaced { coordinates -> top = coordinates }) {
         if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
-        // As J2K, the title starts at the cover's top, 12 dp from it.
+        // The text starts a little under the cover's top, 12 dp from its side.
         Row(
             modifier =
                 Modifier.padding(
@@ -127,7 +128,11 @@ internal fun EntryHeaderTop(
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
                 titleModifier = titlePlace,
-                modifier = Modifier.weight(1f).padding(start = LocalTachiSpacing.current.scaled(12.dp)),
+                modifier =
+                    Modifier.weight(1f).padding(
+                        start = LocalTachiSpacing.current.scaled(12.dp),
+                        top = LocalTachiSpacing.current.scaled(HeaderInfoTop),
+                    ),
             )
         }
     }

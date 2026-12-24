@@ -56,7 +56,6 @@ internal fun EntryPanes(
     isTwoPane: Boolean,
     listState: LazyListState,
     headerState: LazyListState,
-    query: String?,
     barSpace: PaddingValues,
     cover: EntryCoverActions,
     onFilter: () -> Unit,
@@ -95,11 +94,10 @@ internal fun EntryPanes(
                 actions = actions,
                 suggestions = null,
                 listState = listState,
-                query = query,
                 stage = stage,
                 barSpace = barSpace,
                 modifier = Modifier.weight(1f - HEADER_PANE_WEIGHT),
-                contentPadding = barSpace + PaddingValues(end = ScrollerGutter, bottom = ReadButtonClearance),
+                contentPadding = barSpace + PaddingValues(end = ScrollerGutter, bottom = state.listClearance),
                 onFilter = onFilter,
             )
         }
@@ -109,7 +107,6 @@ internal fun EntryPanes(
             actions = actions,
             suggestions = suggestions,
             listState = listState,
-            query = query,
             stage = stage,
             barSpace = barSpace,
             header = header,

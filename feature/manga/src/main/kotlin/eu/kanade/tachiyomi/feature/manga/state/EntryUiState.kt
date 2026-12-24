@@ -17,6 +17,7 @@ data class EntryUiState(
     val coverAccent: Int? = null,
     val chapters: List<EntryChapterRow> = emptyList(),
     val readingTarget: EntryReadingTarget? = null,
+    val readButtonSide: ReadButtonSide = ReadButtonSide.END,
     val listSettings: EntryListSettings = EntryListSettings(),
     val scanlators: EntryScanlators = EntryScanlators(),
     val isRefreshing: Boolean = false,
@@ -28,6 +29,7 @@ data class EntryUiState(
     val message: EntryMessage? = null,
     val removedDownloads: RemovedDownloads? = null,
     val edit: WorkEditState? = null,
+    val coverOffers: EntryCoverOffers = EntryCoverOffers(),
     /** What [chapters] were built from, kept so a download change rebuilds them. */
     val source: EntrySource? = null,
     val downloads: Map<String, EntryChapterDownload> = emptyMap(),

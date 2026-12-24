@@ -124,6 +124,9 @@ interface GeneralPreferences {
 
     fun showHiddenChapters(): Preference<Boolean>
 
+    /** Where the read button floats over the chapters: 0 start, 1 center, 2 end. */
+    fun readButtonSide(): Preference<Int>
+
     fun webhookEnabled(): Preference<Boolean>
 
     fun webhookUrl(): Preference<String>

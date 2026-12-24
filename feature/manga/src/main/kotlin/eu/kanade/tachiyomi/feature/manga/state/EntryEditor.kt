@@ -11,7 +11,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -26,11 +25,12 @@ internal class EntryEditor(
     private val scope: CoroutineScope,
     private val onSaved: (isCoverChanged: Boolean) -> Unit,
 ) {
-    // One save at a time: a late cover reads the stored fields before it writes, and a save must not land in between.
-    private val writes = Mutex()
     private var lookupJob: Job? = null
     private val measured = mutableSetOf<String>()
     private val covers = EntryEditorCovers(stores = stores, scope = scope, updateEdit = ::updateEdit)
+
+    private val coverSwitch =
+        EntryCoverSwitch(key = key, stores = stores, state = state, scope = scope, onSaved = { onSaved(true) })
 
     fun onEvent(event: EntryEditEvent) {
         when (event) {
@@ -56,9 +56,18 @@ internal class EntryEditor(
 
             EntryEditEvent.LookupRetried -> lookUp()
 
+            is EntryCoverEvent -> switchCover(event)
+
             // Leaving the page right after Save must not lose the edit.
             is EntryEditEvent.Saved -> scope.launch { withContext(NonCancellable) { save(event.fields) } }
         }
+    }
+
+    // A pick wins over the cover an earlier save still waits for.
+    private fun switchCover(event: EntryCoverEvent) {
+        if (event != EntryCoverEvent.Opened) covers.handOver(isCoverChanged = true)
+
+        coverSwitch.onEvent(event)
     }
 
     private suspend fun open() {
@@ -146,7 +155,7 @@ internal class EntryEditor(
                 status = fields.status,
             )
 
-        val pending = writes.withLock { saveEdit(info) }
+        val pending = stores.writes.withLock { saveEdit(info) }
 
         if (pending != null) saveLoadedCover(load = pending, info = info)
     }
@@ -192,7 +201,7 @@ internal class EntryEditor(
     ) {
         val change = load.await()
 
-        writes.withLock {
+        stores.writes.withLock {
             if (covers.isAwaited(load)) {
                 val latest = stores.editing.custom.info(key = key, withCover = false) ?: info
                 val isSaved =

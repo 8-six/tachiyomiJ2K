@@ -37,11 +37,19 @@ One line per change that a user would notice.
 - Rows, gaps and headers follow the density setting, with J2K's sizes by default.
 - Tracking: a compact sheet in the cover's colors changes every value in place and offers the
   trackers you are not logged in to.
+- Details: picked chapters are handled in one bar at the bottom, in the cover's colors, over a more
+  compact chapter list; the description and tags unfold without a jump.
+- Details: the full cover shows the trackers' covers under it, and a tap on one replaces the cover.
+- Details: the button that continues reading can be dragged to either side or the center, and the
+  list ends at the last chapter.
+- Readers: a chapter that fails can be left for the next one, and a broken page offers a retry
+  without closing the chapter.
 - Settings: the icon of each section has the same room on its four sides.
 - Extensions, stores, sources, downloads and migration: shorter rows, so more fit on the screen.
 
 ### Removed
 
+- The chapter search of Details.
 - FlareSolverr, vertical writing for novels and Firebase telemetry.
 
 ### Fixed
@@ -68,3 +76,10 @@ One line per change that a user would notice.
 - Extensions: the list no longer crashes when an extension is installed or trusted while it is open.
 - Trackers: a slow answer no longer crashes the app.
 - Browse: a large font no longer cuts the names of the sheet's tabs.
+- Downloads: long chapters saved as CBZ no longer run out of memory, and one group's chapter is no
+  longer taken for another's.
+- Readers: nearly blank pages, very thin pages and dates in chapter titles no longer crash them.
+- A link or file with no app to open it says so instead of crashing the app.
+- Local EPUB: a book that cannot be read keeps its chapters and history.
+- Library: the category selector no longer stops halfway behind the three-button navigation.
+- The cover follows the back gesture instead of landing ahead of it.

@@ -429,6 +429,23 @@ class EntryViewModelTest {
         }
 
     @Test
+    fun `the read button stays where it was dragged, for every work`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                seeded()
+                val viewModel = viewModel()
+
+                assertEquals(ReadButtonSide.END, viewModel.state.value.readButtonSide)
+
+                viewModel.onListEvent(EntryListEvent.ReadButtonMoved(ReadButtonSide.START))
+                advanceUntilIdle()
+
+                assertEquals(ReadButtonSide.START, viewModel.state.value.readButtonSide)
+                assertEquals(ReadButtonSide.START, viewModel().state.value.readButtonSide)
+            }
+        }
+
+    @Test
     fun `sort and filters stay with the work until set as default`() =
         runTest(main.testDispatcher) {
             withFixture(this) {

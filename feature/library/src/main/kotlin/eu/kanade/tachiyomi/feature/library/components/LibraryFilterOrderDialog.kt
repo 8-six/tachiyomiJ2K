@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,7 @@ import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterItem
 import eu.kanade.tachiyomi.feature.library.state.moved
@@ -63,12 +63,12 @@ internal fun LibraryFilterOrderDialog(
         title = { Text(text = stringResource(R.string.library_reorder_filters)) },
         text = { FilterOrderList(items = items, onChange = { changed -> items = changed }) },
         confirmButton = {
-            TextButton(onClick = { onConfirm(items) }) {
+            TachiTextButton(onClick = { onConfirm(items) }) {
                 Text(text = stringResource(R.string.library_reorder))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.library_edit_cancel))
             }
         },

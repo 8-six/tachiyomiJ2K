@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +35,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
@@ -152,7 +152,7 @@ private fun DuplicateGroups(
             }
 
             item(key = "migrate-${entries.first().key}") {
-                TextButton(
+                TachiTextButton(
                     onClick = { onMigrate(entries.map { entry -> entry.key }) },
                     modifier = Modifier.padding(horizontal = spacing.small),
                 ) {

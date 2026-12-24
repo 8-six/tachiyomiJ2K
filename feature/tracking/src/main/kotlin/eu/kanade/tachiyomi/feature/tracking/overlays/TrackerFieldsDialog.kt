@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +19,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerLogo
 import eu.kanade.tachiyomi.feature.tracking.components.fieldsSummary
@@ -79,7 +79,7 @@ internal fun TrackerFieldsDialog(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { onEvent(TrackerDetailsEvent.DialogDismissed) }) {
+                TachiTextButton(onClick = { onEvent(TrackerDetailsEvent.DialogDismissed) }) {
                     Text(text = stringResource(R.string.tracking_ok))
                 }
             },

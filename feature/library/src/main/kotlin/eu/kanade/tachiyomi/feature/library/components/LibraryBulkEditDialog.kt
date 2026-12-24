@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryBulkEditForm
@@ -92,14 +92,14 @@ internal fun LibraryBulkEditDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(LibraryEvent.SelectionEdited(form.withTagsAdded(typedTag).toEdit())) },
             ) {
                 Text(stringResource(R.string.library_edit_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(LibraryEvent.BulkEditDismissed) }) {
+            TachiTextButton(onClick = { onEvent(LibraryEvent.BulkEditDismissed) }) {
                 Text(stringResource(R.string.library_edit_cancel))
             }
         },
@@ -134,7 +134,7 @@ private fun SharedTags(
             )
         }
 
-        FilledTonalButton(onClick = { onChange(form.withTagsReset()) }) {
+        TachiTonalButton(onClick = { onChange(form.withTagsReset()) }) {
             Text(stringResource(R.string.library_edit_reset_tags))
         }
     }

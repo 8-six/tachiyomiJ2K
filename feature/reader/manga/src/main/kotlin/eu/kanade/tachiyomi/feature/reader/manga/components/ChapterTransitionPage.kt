@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
@@ -87,7 +87,7 @@ internal fun ChapterTransitionPage(
 
             if (transition.missingChapters > 0) MissingChaptersWarning(count = transition.missingChapters)
 
-            FilledTonalButton(
+            TachiTonalButton(
                 onClick = onOpenChapter,
                 modifier = Modifier.sizeIn(minHeight = TachiTokens.TouchTarget),
             ) {

@@ -8,7 +8,6 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
@@ -73,7 +73,7 @@ internal fun EntrySelectionToolbar(
                 Text(pluralStringResource(R.plurals.entry_delete_downloads_question, count, count))
             },
             confirmButton = {
-                TextButton(
+                TachiTextButton(
                     onClick = {
                         isConfirmingDelete = false
                         onAction(EntryBulkAction.DELETE_DOWNLOAD)
@@ -83,7 +83,7 @@ internal fun EntrySelectionToolbar(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { isConfirmingDelete = false }) {
+                TachiTextButton(onClick = { isConfirmingDelete = false }) {
                     Text(stringResource(R.string.entry_edit_cancel))
                 }
             },

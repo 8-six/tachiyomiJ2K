@@ -7,7 +7,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.statusText
 import eu.kanade.tachiyomi.feature.tracking.state.ReadingDates
@@ -153,7 +153,7 @@ private fun ReadingDateDialog(
     DatePickerDialog(
         onDismissRequest = { onEvent(TrackingSheetEvent.DialogDismissed) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { pickerState.selectedDateMillis?.let { onEvent(TrackingSheetEvent.DatePicked(it)) } },
                 enabled = pickerState.selectedDateMillis != null,
                 modifier = Modifier.testTag(TRACKING_DIALOG_CONFIRM_TAG),
@@ -162,7 +162,7 @@ private fun ReadingDateDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
+            TachiTextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
                 Text(text = stringResource(R.string.tracking_cancel))
             }
         },
@@ -212,7 +212,7 @@ private fun RemoveDialog(
                 null
             },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(TrackingSheetEvent.RemoveConfirmed(isAlsoFromService)) },
                 modifier = Modifier.testTag(TRACKING_DIALOG_CONFIRM_TAG),
             ) {
@@ -220,7 +220,7 @@ private fun RemoveDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
+            TachiTextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
                 Text(text = stringResource(R.string.tracking_cancel))
             }
         },
@@ -239,7 +239,7 @@ private fun ReplaceDialog(
         title = { Text(text = stringResource(R.string.tracking_replace_title)) },
         text = {
             Column {
-                TextButton(
+                TachiTextButton(
                     onClick = { onEvent(TrackingSheetEvent.ReplaceChosen(isRemovingOld = true)) },
                     modifier = Modifier.fillMaxWidth().testTag(TRACKING_REPLACE_REMOVE_TAG),
                 ) {
@@ -250,7 +250,7 @@ private fun ReplaceDialog(
                     )
                 }
 
-                TextButton(
+                TachiTextButton(
                     onClick = { onEvent(TrackingSheetEvent.ReplaceChosen(isRemovingOld = false)) },
                     modifier = Modifier.fillMaxWidth().testTag(TRACKING_REPLACE_KEEP_TAG),
                 ) {
@@ -263,7 +263,7 @@ private fun ReplaceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
+            TachiTextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
                 Text(text = stringResource(R.string.tracking_cancel))
             }
         },

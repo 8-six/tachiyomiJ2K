@@ -17,7 +17,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -39,6 +38,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionDetailsHeader
@@ -297,7 +297,7 @@ private fun UninstallDialog(
         title = { Text(text = stringResource(R.string.extensions_uninstall_title, details.info.name)) },
         text = { Text(text = stringResource(R.string.extensions_uninstall_message)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(ExtensionDetailsEvent.UninstallConfirmed) },
                 modifier = Modifier.testTag(EXTENSION_UNINSTALL_CONFIRM_TAG),
             ) {
@@ -305,7 +305,7 @@ private fun UninstallDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(ExtensionDetailsEvent.UninstallDismissed) }) {
+            TachiTextButton(onClick = { onEvent(ExtensionDetailsEvent.UninstallDismissed) }) {
                 Text(text = stringResource(R.string.extensions_cancel))
             }
         },

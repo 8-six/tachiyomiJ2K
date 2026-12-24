@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
@@ -44,7 +44,7 @@ internal fun SourceRemoveDialog(
         title = { Text(text = stringResource(R.string.source_remove_title)) },
         text = { Text(text = item.title) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = onConfirm,
                 modifier = Modifier.testTag(SOURCE_REMOVE_CONFIRM_TAG),
             ) {
@@ -52,7 +52,7 @@ internal fun SourceRemoveDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.source_cancel))
             }
         },
@@ -85,7 +85,7 @@ internal fun SourceSaveSearchDialog(onEvent: (SourceEvent) -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(SourceEvent.SearchSaved(name = name.trim(), isOnAllSources = isOnAllSources)) },
                 enabled = name.isNotBlank(),
                 modifier = Modifier.testTag(SOURCE_SAVE_CONFIRM_TAG),
@@ -94,7 +94,7 @@ internal fun SourceSaveSearchDialog(onEvent: (SourceEvent) -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(SourceEvent.SaveSearchDismissed) }) {
+            TachiTextButton(onClick = { onEvent(SourceEvent.SaveSearchDismissed) }) {
                 Text(text = stringResource(R.string.source_cancel))
             }
         },
@@ -125,7 +125,7 @@ internal fun SourceCategoryDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onPick(picked.toSet()) },
                 modifier = Modifier.testTag(SOURCE_CATEGORIES_CONFIRM_TAG),
             ) {
@@ -133,7 +133,7 @@ internal fun SourceCategoryDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.source_cancel))
             }
         },

@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 
@@ -21,13 +21,13 @@ internal fun PageCoverDialog(
         onDismissRequest = { onEvent(MangaReaderEvent.CoverPromptDismissed) },
         title = { Text(text = stringResource(R.string.manga_reader_use_image_as_cover)) },
         confirmButton = {
-            TextButton(onClick = { onEvent(MangaReaderEvent.CoverConfirmed) }) {
+            TachiTextButton(onClick = { onEvent(MangaReaderEvent.CoverConfirmed) }) {
                 Text(text = stringResource(R.string.manga_reader_ok))
             }
         },
         modifier = modifier,
         dismissButton = {
-            TextButton(onClick = { onEvent(MangaReaderEvent.CoverPromptDismissed) }) {
+            TachiTextButton(onClick = { onEvent(MangaReaderEvent.CoverPromptDismissed) }) {
                 Text(text = stringResource(R.string.manga_reader_cancel))
             }
         },

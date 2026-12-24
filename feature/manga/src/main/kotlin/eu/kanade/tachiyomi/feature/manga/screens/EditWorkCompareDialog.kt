@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryCompareField
@@ -77,11 +77,11 @@ internal fun EditWorkCompareDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onApply(chosen) }, enabled = chosen != current) {
+            TachiTextButton(onClick = { onApply(chosen) }, enabled = chosen != current) {
                 Text(stringResource(R.string.entry_edit_compare_apply))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
     )
 }
 

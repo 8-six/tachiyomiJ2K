@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
@@ -120,7 +120,7 @@ private fun CardTrailing(
 
     when {
         !item.isLogged -> {
-            TextButton(
+            TachiTextButton(
                 onClick = { actions.onEvent(TrackingSheetEvent.LoginClicked(item.syncId)) },
                 modifier = Modifier.padding(end = CardPadding / 2),
             ) {
@@ -141,7 +141,7 @@ private fun AddButtons(
 ) {
     // Under the tracker's name, so a long label never squeezes the name: the text lines up with the name above it.
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(
+        TachiTextButton(
             onClick = { onEvent(TrackingSheetEvent.AddClicked(item.syncId)) },
             contentPadding = PaddingValues(end = CardPadding),
             modifier =

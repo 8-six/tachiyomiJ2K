@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsPeriod
 import java.time.Instant
@@ -115,7 +115,7 @@ private fun RangeSummary(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(onClick = onPickRange, modifier = Modifier.fillMaxWidth()) {
+        TachiTextButton(onClick = onPickRange, modifier = Modifier.fillMaxWidth()) {
             Text(text = stringResource(R.string.stats_period_pick_range))
         }
     }
@@ -173,7 +173,7 @@ private fun RangePickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = {
                     val start = pickerState.selectedStartDateMillis?.let(::pickerDate)
                     val end = pickerState.selectedEndDateMillis?.let(::pickerDate)
@@ -190,7 +190,7 @@ private fun RangePickerDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.stats_period_cancel))
             }
         },

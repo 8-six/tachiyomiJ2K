@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
@@ -102,7 +102,7 @@ private fun WebhookUrlDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onSave(value) },
                 modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_WEBHOOK_URL_SAVE_TAG),
             ) {
@@ -110,7 +110,7 @@ private fun WebhookUrlDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TachiTextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }
         },

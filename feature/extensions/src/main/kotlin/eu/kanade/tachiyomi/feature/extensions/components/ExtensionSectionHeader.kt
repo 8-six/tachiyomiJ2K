@@ -9,7 +9,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSection
 import eu.kanade.tachiyomi.feature.extensions.state.InstalledOrder
@@ -64,7 +64,7 @@ internal fun ExtensionSectionHeader(
 
         when (section) {
             is ExtensionSection.Updates -> {
-                TextButton(
+                TachiTextButton(
                     onClick = if (isUpdating) onUpdatesCancel else onUpdateAll,
                     modifier = Modifier.testTag(EXTENSIONS_UPDATE_ALL_TAG),
                 ) {

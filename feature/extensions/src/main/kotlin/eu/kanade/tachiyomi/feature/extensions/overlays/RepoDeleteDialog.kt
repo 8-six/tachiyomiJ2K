@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.feature.extensions.overlays
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
@@ -26,7 +26,7 @@ internal fun RepoDeleteDialog(
         title = { Text(text = stringResource(R.string.repos_delete_title)) },
         text = { Text(text = stringResource(R.string.repos_delete_message, repo.title)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(ReposEvent.RemoveConfirmed) },
                 modifier = Modifier.testTag(REPO_DELETE_CONFIRM_TAG),
             ) {
@@ -34,7 +34,7 @@ internal fun RepoDeleteDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(ReposEvent.RemoveDismissed) }) {
+            TachiTextButton(onClick = { onEvent(ReposEvent.RemoveDismissed) }) {
                 Text(text = stringResource(R.string.extensions_cancel))
             }
         },

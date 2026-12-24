@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -15,7 +13,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictKind
@@ -66,7 +66,7 @@ internal fun PlanSection(
                 MigrationMode.COPY -> stringResource(R.string.migration_confirm_copy)
             }
 
-        Button(
+        TachiFilledButton(
             onClick = { onEvent(MigrationEvent.ConfirmRequested) },
             enabled = plan != null && !state.isPlanning && !state.isApplying,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -123,8 +123,8 @@ private fun ConfirmDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.migration_cancel)) } },
+        confirmButton = { TachiTextButton(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.migration_cancel)) } },
     )
 }
 

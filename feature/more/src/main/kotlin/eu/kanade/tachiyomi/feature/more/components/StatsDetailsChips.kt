@@ -14,7 +14,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
@@ -47,7 +47,7 @@ internal fun StatsDetailsChips(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state.filters.any { group -> group.isActive }) {
-            TextButton(onClick = { onEvent(StatsDetailsEvent.FiltersCleared) }) {
+            TachiTextButton(onClick = { onEvent(StatsDetailsEvent.FiltersCleared) }) {
                 Text(text = stringResource(R.string.stats_filters_clear_all))
             }
         }

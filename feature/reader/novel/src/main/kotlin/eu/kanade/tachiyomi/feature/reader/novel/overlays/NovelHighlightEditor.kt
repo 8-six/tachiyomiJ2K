@@ -8,7 +8,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -52,9 +52,7 @@ internal fun NovelHighlightEditor(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.novel_reader_edit_highlight)) },
         text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(spacing.medium),
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
                 // J2K's sheet copies the passage from here too.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -89,12 +87,14 @@ internal fun NovelHighlightEditor(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(color, note) }) { Text(text = stringResource(R.string.novel_reader_save)) }
+            TachiTextButton(onClick = { onSave(color, note) }) {
+                Text(text = stringResource(R.string.novel_reader_save))
+            }
         },
         dismissButton = {
             Row {
                 if (onDelete != null) {
-                    TextButton(onClick = onDelete) {
+                    TachiTextButton(onClick = onDelete) {
                         Text(
                             text = stringResource(R.string.novel_reader_delete_highlight),
                             color = MaterialTheme.colorScheme.error,
@@ -102,7 +102,7 @@ internal fun NovelHighlightEditor(
                     }
                 }
 
-                TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
+                TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
             }
         },
     )

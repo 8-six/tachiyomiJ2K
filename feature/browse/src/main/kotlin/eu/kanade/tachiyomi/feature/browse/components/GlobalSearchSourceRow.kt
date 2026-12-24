@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.feature.browse.R
@@ -206,7 +206,7 @@ private fun RowFailure(
         }
 
     val retry: @Composable () -> Unit = {
-        TextButton(
+        TachiTextButton(
             onClick = { actions.onRetry(sourceId) },
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(globalSearchRetryTag(sourceId)),
         ) {
@@ -226,7 +226,7 @@ private fun RowFailure(
         Column(modifier = Modifier.fillMaxWidth().padding(start = RowPadding, end = 8.dp)) {
             FailureText(text = message)
             Row(modifier = Modifier.align(Alignment.End)) {
-                TextButton(
+                TachiTextButton(
                     onClick = { actions.onOpenWebView(row) },
                     modifier =
                         Modifier

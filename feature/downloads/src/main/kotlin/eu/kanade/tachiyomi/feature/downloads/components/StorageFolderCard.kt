@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
 
@@ -50,7 +50,7 @@ internal fun StorageFolderCard(
 
             Text(text = totalText, style = MaterialTheme.typography.bodyMedium)
 
-            OutlinedButton(
+            TachiOutlinedButton(
                 onClick = onChangeFolder,
                 modifier = Modifier.testTag(STORAGE_CHANGE_FOLDER_TAG),
             ) {

@@ -7,13 +7,13 @@ import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.library.LibrarySearchComparator
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibrarySearchInsert
@@ -99,12 +99,12 @@ private fun SearchPickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onApply?.invoke() }, enabled = onApply != null) {
+            TachiTextButton(onClick = { onApply?.invoke() }, enabled = onApply != null) {
                 Text(text = stringResource(R.string.library_search_apply))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.library_search_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.library_search_cancel)) }
         },
     ) {
         // The range picker takes all the height it gets, so it leaves room for the buttons.

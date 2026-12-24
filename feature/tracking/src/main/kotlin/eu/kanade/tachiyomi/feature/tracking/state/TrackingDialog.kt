@@ -4,6 +4,11 @@ package eu.kanade.tachiyomi.feature.tracking.state
 sealed interface TrackingDialog {
     val syncId: Int
 
+    /** The user name and password of a tracker that has no browser login. */
+    data class Login(
+        override val syncId: Int,
+    ) : TrackingDialog
+
     data class Status(
         override val syncId: Int,
     ) : TrackingDialog

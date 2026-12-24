@@ -626,5 +626,11 @@ private fun noTrackingSheet(
                 listener = { _, _ -> },
             ),
         refresher = OfflineTrackRefresher,
+        sessions =
+            TrackerLoginSessions(
+                TrackerCatalog(services = emptyList(), sources = noTrackerSources()),
+                CoroutineScope(dispatcher),
+                dispatcher,
+            ),
         ioDispatcher = dispatcher,
     )

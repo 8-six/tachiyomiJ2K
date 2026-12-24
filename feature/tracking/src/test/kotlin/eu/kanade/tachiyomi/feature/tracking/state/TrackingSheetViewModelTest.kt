@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -22,7 +23,7 @@ class TrackingSheetViewModelTest {
     val main = MainDispatcherExtension()
 
     @Test
-    fun `lists logged in trackers first and hides enhanced trackers of other sources`() =
+    fun `lists the signed in trackers and hides enhanced trackers of other sources`() =
         runTest(main.testDispatcher) {
             withFixture(this) {
                 browser.logIn()
@@ -33,9 +34,8 @@ class TrackingSheetViewModelTest {
 
                 val items = viewModel.state.value.items
 
-                assertEquals(listOf(2, 1), items.map { it.syncId })
+                assertEquals(listOf(2), items.map { it.syncId })
                 assertTrue(items[0].isLogged)
-                assertFalse(items[1].isLogged)
                 assertFalse(viewModel.state.value.isLoading)
 
                 sources.classNames = mapOf(key.sourceId to FakeEnhancedTracker.SOURCE_CLASS)
@@ -43,7 +43,7 @@ class TrackingSheetViewModelTest {
                 advanceUntilIdle()
 
                 assertEquals(
-                    listOf(2, 6, 1),
+                    listOf(2, 6),
                     viewModel.state.value.items
                         .map { it.syncId },
                 )
@@ -77,6 +77,76 @@ class TrackingSheetViewModelTest {
                     viewModel.state.value.items
                         .map { it.syncId },
                 )
+            }
+        }
+
+    @Test
+    fun `with a tracker signed in the sheet leaves the others out`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                tracker.logIn()
+                val viewModel = viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(1),
+                    viewModel.state.value.items
+                        .map { it.syncId },
+                )
+            }
+        }
+
+    @Test
+    fun `log in opens the tracker's browser page and the sheet takes the redirect`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                val viewModel = viewModel()
+
+                advanceUntilIdle()
+
+                viewModel.onEvent(TrackingSheetEvent.LoginClicked(2))
+                val url = checkNotNull(viewModel.state.value.authUrl)
+
+                viewModel.onEvent(TrackingSheetEvent.AuthUrlOpened)
+                sessions.complete("tachiyomij2k://fake-auth?code=1&state=${url.substringAfter("state=")}")
+                // The exchange runs in the background scope, which only an explicit run drives.
+                runCurrent()
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.authUrl)
+                assertEquals(
+                    listOf(2 to true),
+                    viewModel.state.value.items
+                        .map { it.syncId to it.isLogged },
+                )
+                assertTrue(sessions.statuses.value.isEmpty())
+            }
+        }
+
+    @Test
+    fun `log in asks for the password in the sheet and keeps asking after a wrong one`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                val viewModel = viewModel()
+
+                advanceUntilIdle()
+
+                viewModel.onEvent(TrackingSheetEvent.LoginClicked(1))
+                viewModel.onEvent(TrackingSheetEvent.CredentialsSubmitted(username = "reader", password = "wrong"))
+                advanceUntilIdle()
+
+                assertEquals(TrackingDialog.Login(1), viewModel.state.value.dialog)
+                assertTrue(viewModel.state.value.message is TrackingMessage.Failed)
+
+                viewModel
+                    .onEvent(
+                        TrackingSheetEvent.CredentialsSubmitted(username = "reader", password = FakeTracker.PASSWORD),
+                    )
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.dialog)
+                assertTrue(tracker.isLogged)
             }
         }
 

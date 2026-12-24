@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.statusText
@@ -52,12 +53,26 @@ internal fun TrackingSheetDialog(
     val dialog = state.dialog
     val item = dialog?.let { state.item(it.syncId) }
     val entry = item?.entry
+    val dismiss = { onEvent(TrackingSheetEvent.DialogDismissed) }
+
+    if (dialog is TrackingDialog.Login && item != null) {
+        CredentialsDialog(
+            serviceName = item.name,
+            isEmail = item.syncId == TrackerIds.KITSU,
+            isBusy = item.syncId in state.busy,
+            onSubmit = { username, password ->
+                onEvent(TrackingSheetEvent.CredentialsSubmitted(username = username, password = password))
+            },
+            onDismiss = dismiss,
+        )
+    }
 
     if (dialog == null || item == null || entry == null) return
 
-    val dismiss = { onEvent(TrackingSheetEvent.DialogDismissed) }
-
     when (dialog) {
+        // Shown above, with no linked entry.
+        is TrackingDialog.Login -> {}
+
         is TrackingDialog.Status -> {
             StatusDialog(item = item, entry = entry, onEvent = onEvent)
         }

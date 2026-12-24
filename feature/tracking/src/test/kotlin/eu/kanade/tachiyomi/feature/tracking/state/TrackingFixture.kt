@@ -29,6 +29,9 @@ internal class TrackingFixture(
     /** The user's tracker order the catalog reads. */
     var order: List<Int> = emptyList()
     val catalog = TrackerCatalog(services = listOf(tracker, browser, server), sources = sources, order = { order })
+    val sessions: TrackerLoginSessions by lazy {
+        TrackerLoginSessions(catalog = catalog, scope = scope.backgroundScope, ioDispatcher = dispatcher)
+    }
 
     /** The trackers the sheet linked, as the listener heard them. */
     val linked = mutableListOf<Int>()
@@ -102,6 +105,7 @@ internal class TrackingFixture(
             catalog = catalog,
             tracking = tracking,
             refresher = refresher,
+            logins = TrackingSheetLogins(catalog = catalog, sessions = sessions, ioDispatcher = dispatcher),
             ioDispatcher = dispatcher,
             zone = ZoneOffset.UTC,
         )

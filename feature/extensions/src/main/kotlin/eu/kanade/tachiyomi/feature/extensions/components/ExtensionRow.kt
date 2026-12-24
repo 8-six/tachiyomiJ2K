@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -80,7 +81,7 @@ internal fun ExtensionRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = rowModifier,
     ) {
-        ExtensionIcon(name = extension.name, url = extension.iconUrl)
+        TachiSourceIcon(name = extension.name, url = extension.iconUrl)
 
         Column(modifier = Modifier.weight(1f)) {
             Text(

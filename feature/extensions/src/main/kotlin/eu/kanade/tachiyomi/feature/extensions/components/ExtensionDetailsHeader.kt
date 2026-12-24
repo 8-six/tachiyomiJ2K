@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
@@ -58,7 +59,7 @@ internal fun ExtensionDetailsHeader(
             horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ExtensionIcon(name = info.name, url = info.iconUrl, size = HeaderIconSize)
+            TachiSourceIcon(name = info.name, url = info.iconUrl, size = HeaderIconSize)
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = info.name, style = MaterialTheme.typography.titleLarge)

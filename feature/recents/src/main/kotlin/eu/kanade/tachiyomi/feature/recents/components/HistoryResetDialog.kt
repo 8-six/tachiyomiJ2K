@@ -1,11 +1,6 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,12 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.feature.recents.R
 
 /**
@@ -42,19 +35,7 @@ internal fun HistoryResetDialog(
         text = {
             Column {
                 Text(text = stringResource(R.string.recents_reset_chapter_message, chapterTitle))
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = TachiTokens.TouchTarget)
-                            .toggleable(
-                                value = isWholeSeries,
-                                role = Role.Checkbox,
-                                onValueChange = { checked -> isWholeSeries = checked },
-                            ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = isWholeSeries, onCheckedChange = null)
+                TachiCheckRow(isChecked = isWholeSeries, onCheckedChange = { checked -> isWholeSeries = checked }) {
                     Text(
                         text = stringResource(R.string.recents_reset_all_for_series),
                         style = MaterialTheme.typography.bodyMedium,

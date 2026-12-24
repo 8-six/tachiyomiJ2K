@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -22,13 +21,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
-import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
@@ -129,13 +128,10 @@ private fun PerCategorySwitch(
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .toggleable(value = isChecked, role = Role.Switch, onValueChange = onCheckedChange)
-                .padding(horizontal = DisplaySheetEdge + 4.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiSwitchRow(
+        isChecked = isChecked,
+        onCheckedChange = onCheckedChange,
+        style = TachiRowStyle(edge = DisplaySheetEdge + 4.dp, gap = 0.dp, minHeight = 0.dp, vertical = 12.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -148,8 +144,6 @@ private fun PerCategorySwitch(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-
-        TachiSwitch(checked = isChecked)
     }
 }
 

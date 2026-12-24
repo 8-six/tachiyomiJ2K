@@ -1,31 +1,41 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
@@ -37,6 +47,7 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.RecentsGroupHeader
+import eu.kanade.tachiyomi.feature.recents.components.RecentsRowHorizontal
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
@@ -249,16 +260,39 @@ private fun LazyListScope.viewAllFooter(
         }
 
     item(key = "footer|$group", contentType = "footer") {
-        TextButton(
-            onClick = { onViewAll(group) },
-            modifier =
-                Modifier
-                    .animateItem()
-                    .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget),
-        ) {
-            Text(stringResource(label))
-        }
+        ViewAllLink(label = label, onClick = { onViewAll(group) }, modifier = Modifier.animateItem())
+    }
+}
+
+// J2K's footer: an arrow and the link, at the start of the row.
+@Composable
+private fun ViewAllLink(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .heightIn(min = TachiTokens.TouchTarget)
+                .padding(horizontal = RecentsRowHorizontal),
+        horizontalArrangement = Arrangement.spacedBy(spacing.large),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 

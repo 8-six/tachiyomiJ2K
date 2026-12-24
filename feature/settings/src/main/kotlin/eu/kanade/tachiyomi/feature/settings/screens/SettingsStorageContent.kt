@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -17,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedResultEffects
@@ -63,7 +63,7 @@ fun SettingsStorageContent(
         titleRes = R.string.storage,
         onBack = onBack,
         modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbars) },
+        snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
         TachiCardGroups(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),

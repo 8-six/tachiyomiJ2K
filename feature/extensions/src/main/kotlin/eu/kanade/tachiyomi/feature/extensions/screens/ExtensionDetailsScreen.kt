@@ -10,10 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,9 +32,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -111,10 +111,10 @@ fun ExtensionDetailsContent(
         if (state.isGone && hasClosed.compareAndSet(false, true)) latestOnBack()
     }
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier,
         topBar = { ExtensionDetailsTopBar(state = state, onBack = onBack, onEvent = onEvent) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         val details = state.details
 
@@ -256,7 +256,7 @@ private fun DetailsList(
 
         // J2K puts the switch between the header and the sources, which it pauses as a whole.
         item(key = "incognito", contentType = "incognito") {
-            HorizontalDivider()
+            TachiDivider()
             ExtensionIncognitoRow(
                 isIncognito = state.isIncognito,
                 onToggle = { isEnabled -> onEvent(ExtensionDetailsEvent.IncognitoToggled(isEnabled)) },
@@ -265,7 +265,7 @@ private fun DetailsList(
 
         if (details.sources.isNotEmpty()) {
             item(key = "sources", contentType = "title") {
-                HorizontalDivider()
+                TachiDivider()
                 Text(
                     text = stringResource(R.string.extensions_sources),
                     style = MaterialTheme.typography.labelLarge,

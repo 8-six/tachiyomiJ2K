@@ -2,13 +2,13 @@ package eu.kanade.tachiyomi.feature.settings.screens
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
@@ -38,7 +38,7 @@ fun SettingsSourcesContent(
         titleRes = R.string.settings_sources,
         onBack = onBack,
         modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbars) },
+        snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
         SettingsBrowsePage(
             state = state,

@@ -959,6 +959,8 @@ All notable changes to Tachi are recorded here. The format follows
 ### Changed
 
 - Chips are the app's own.
+- Dividers, cards, tabs, the date picker and tooltips are the app's own.
+- Page frames and snackbars are the app's own.
 - Menu entries are the app's own.
 - Every icon button follows the app's density.
 - Checkboxes and radio buttons are the app's own.

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -42,6 +41,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.MigrationSourceItem
@@ -102,7 +102,7 @@ fun MigrationSourcesContent(
 
     BackHandler(enabled = selected != null) { back() }
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
         contentWindowInsets = if (isEmbedded) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
         // In the sheet the page lies on the sheet's own colour.

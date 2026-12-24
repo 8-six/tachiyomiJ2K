@@ -40,6 +40,7 @@ class RawComponentRule :
     private companion object {
         const val MATERIAL = "androidx.compose.material3"
         const val TEST_IMPORT = "import org.junit."
+        const val TAB_ROW = "TachiTabRow"
 
         val COMPONENT_PACKAGES = listOf("eu.kanade.tachiyomi.core.ui", "eu.kanade.tachiyomi.core.designsystem")
 
@@ -49,16 +50,20 @@ class RawComponentRule :
                 "$MATERIAL.AssistChip" to "TachiAssistChip",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.Button" to "TachiFilledButton",
+                "$MATERIAL.Card" to "TachiCard",
                 "$MATERIAL.CenterAlignedTopAppBar" to "TachiTopBar",
                 "$MATERIAL.Checkbox" to "TachiCheckRow or TachiCheckbox",
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.ContainedLoadingIndicator" to "TachiLoadingIndicator",
+                "$MATERIAL.DatePickerDialog" to "TachiDatePickerDialog",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
                 "$MATERIAL.DropdownMenuItem" to "TachiMenuItem",
+                "$MATERIAL.ElevatedCard" to "TachiCard",
                 "$MATERIAL.ExtendedFloatingActionButton" to "TachiExtendedFab",
                 "$MATERIAL.FilledTonalButton" to "TachiTonalButton",
                 "$MATERIAL.FilledTonalIconButton" to "TachiTonalIconButton",
                 "$MATERIAL.FilterChip" to "TachiFilterChip",
+                "$MATERIAL.HorizontalDivider" to "TachiDivider",
                 "$MATERIAL.IconButton" to "TachiIconButton",
                 "$MATERIAL.InputChip" to "TachiInputChip",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
@@ -68,19 +73,29 @@ class RawComponentRule :
                 "$MATERIAL.MediumTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.ModalBottomSheet" to "TachiModalBottomSheet",
                 "$MATERIAL.OutlinedButton" to "TachiOutlinedButton",
+                "$MATERIAL.OutlinedCard" to "TachiOutlinedCard",
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
+                "$MATERIAL.PrimaryTabRow" to TAB_ROW,
                 "$MATERIAL.RadioButton" to "TachiRadioRow or TachiRadioButton",
                 "$MATERIAL.RangeSlider" to "TachiSlider",
                 "$MATERIAL.rememberSwipeToDismissBoxState" to "TachiSwipeRow",
+                "$MATERIAL.Scaffold" to "TachiScaffold",
+                "$MATERIAL.SecondaryTabRow" to TAB_ROW,
                 "$MATERIAL.Slider" to "TachiSlider",
+                "$MATERIAL.Snackbar" to "TachiSnackbarHost",
+                "$MATERIAL.SnackbarHost" to "TachiSnackbarHost",
                 "$MATERIAL.SuggestionChip" to "TachiSuggestionChip",
                 "$MATERIAL.SwipeToDismissBox" to "TachiSwipeRow",
                 "$MATERIAL.Switch" to "TachiSwitch",
+                "$MATERIAL.Tab" to "TachiTab",
+                "$MATERIAL.TabRow" to TAB_ROW,
                 "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",
+                "$MATERIAL.TooltipBox" to "TachiTooltip",
                 "$MATERIAL.TopAppBar" to "TachiTopBar",
                 "$MATERIAL.TriStateCheckbox" to "TachiTriStateCheckbox",
+                "$MATERIAL.VerticalDivider" to "TachiVerticalDivider",
                 "$MATERIAL.VerticalSlider" to "TachiVerticalSlider",
             )
     }

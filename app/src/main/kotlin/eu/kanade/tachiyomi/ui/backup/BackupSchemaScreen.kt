@@ -11,8 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +30,8 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import kotlinx.coroutines.launch
 
@@ -52,7 +52,7 @@ fun BackupSchemaScreen(
     val scope = rememberCoroutineScope()
     val title = stringResource(R.string.backup_schema)
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier,
         topBar = {
             TachiTopBar(
@@ -83,7 +83,7 @@ fun BackupSchemaScreen(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbars) },
+        snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
         SelectionContainer(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),

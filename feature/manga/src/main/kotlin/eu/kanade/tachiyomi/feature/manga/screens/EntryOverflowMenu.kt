@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -148,7 +148,7 @@ private fun ColumnScope.RootEntries(
             onPick { actions.onEditEvent(EntryEditEvent.Opened) }
         }
 
-        HorizontalDivider()
+        TachiDivider()
         Entry(R.string.entry_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
             onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) }
         }

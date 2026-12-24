@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedCard
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerItem
@@ -57,7 +57,7 @@ internal fun TrackerEditorRow(
 ) {
     val spacing = LocalTachiSpacing.current
 
-    OutlinedCard(modifier = modifier.fillMaxWidth().testTag(TRACKER_EDITOR_TAG + item.syncId)) {
+    TachiOutlinedCard(modifier = modifier.fillMaxWidth().testTag(TRACKER_EDITOR_TAG + item.syncId)) {
         Column(modifier = Modifier.padding(horizontal = spacing.medium, vertical = spacing.small)) {
             EditorTitle(item = item, entry = entry, status = status)
             EditorValues(item = item, entry = entry, onEvent = onEvent)

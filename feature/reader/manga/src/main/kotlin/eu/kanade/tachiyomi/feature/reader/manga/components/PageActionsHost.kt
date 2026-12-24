@@ -7,7 +7,6 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.PageActionsSheet
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.PageCoverDialog
@@ -54,7 +54,7 @@ internal fun PageActionsHost(
 
     PageActionMessageEffect(message = state.message, snackbar = snackbar, onEvent = onEvent)
     PageShareEffect(share = state.share, onEvent = onEvent)
-    SnackbarHost(hostState = snackbar, modifier = modifier.navigationBarsPadding())
+    TachiSnackbarHost(hostState = snackbar, modifier = modifier.navigationBarsPadding())
 }
 
 @Composable

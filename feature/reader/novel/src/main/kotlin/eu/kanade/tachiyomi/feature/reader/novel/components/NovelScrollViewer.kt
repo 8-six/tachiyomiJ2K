@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -225,7 +225,7 @@ private fun ChapterHeader(
         modifier = modifier.fillMaxWidth().padding(horizontal = margin.dp, vertical = spacing.large),
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
     ) {
-        HorizontalDivider(color = style.color.copy(alpha = DIVIDER_ALPHA))
+        TachiDivider(color = style.color.copy(alpha = DIVIDER_ALPHA))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontFamily = style.fontFamily, color = style.color),

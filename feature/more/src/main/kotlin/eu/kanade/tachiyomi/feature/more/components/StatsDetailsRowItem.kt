@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.StatsChartColors
+import eu.kanade.tachiyomi.core.ui.components.TachiCard
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsRow
 import eu.kanade.tachiyomi.feature.more.state.StatsLabel
@@ -63,7 +63,7 @@ internal fun StatsDetailsRowItem(
     val description = rowDescription(row = row, rank = rank, stat = stat, duration = duration, count = countPercentage)
     val cardShape = MaterialTheme.shapes.medium
 
-    Card(
+    TachiCard(
         modifier =
             modifier
                 .fillMaxWidth()

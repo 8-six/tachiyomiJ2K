@@ -158,7 +158,7 @@ internal fun ChapterFastScroller(
             } else {
                 val index =
                     fraction?.let { value -> scrollIndexForFraction(value, labels.items.size) }
-                        ?: listState.firstVisibleItemIndex
+                        ?: listState.firstIndexBelow(latestTopInset.value)
 
                 labels.items.getOrNull(index) ?: EntryScrollBubble.Top
             }
@@ -169,7 +169,10 @@ internal fun ChapterFastScroller(
 
     LaunchedEffect(key1 = listState, key2 = labels) {
         snapshotFlow { dragFraction.value?.let { fraction -> scrollIndexForFraction(fraction, labels.items.size) } }
-            .collectLatest { index -> if (index != null) listState.scrollToItem(index) }
+            .collectLatest { index ->
+                // The bar lies over the top of the list: the row the bubble names lands under its bottom edge.
+                if (index != null) listState.scrollToItem(index, -listState.coveredBy(latestTopInset.value))
+            }
     }
 
     Box(
@@ -279,6 +282,16 @@ internal fun ChapterFastScroller(
             }
         }
     }
+}
+
+private fun LazyListState.coveredBy(topInset: Float): Int =
+    (topInset.roundToInt() - layoutInfo.beforeContentPadding).coerceAtLeast(0)
+
+private fun LazyListState.firstIndexBelow(topInset: Float): Int {
+    val covered = coveredBy(topInset)
+
+    return layoutInfo.visibleItemsInfo.firstOrNull { item -> item.offset + item.size / 2 > covered }?.index
+        ?: firstVisibleItemIndex
 }
 
 /** Where the scroller and its handle were last placed, to find a touch that starts on the handle. */

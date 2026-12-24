@@ -1046,6 +1046,8 @@ All notable changes to Tachi are recorded here. The format follows
   suggestions no longer push the chapters down as they arrive.
 - Details: the cover's color was missing the first time a work was opened. It is applied in one step, and is
   there from the start when the work is opened again.
+- Details: the scroll bar names the chapter under the toolbar, and a drag lands that chapter there
+  instead of behind it.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.KeyboardType
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.tracking.R
 
 const val TRACKING_CHAPTERS_FIELD_TAG = "tracking_chapters_field"
@@ -48,7 +48,7 @@ internal fun ChaptersDialog(
                     contentDescription = stringResource(R.string.tracking_chapter_less),
                     onClick = { text = ((value ?: 0) - 1).coerceAtLeast(0).toString() },
                 )
-                OutlinedTextField(
+                TachiTextField(
                     value = text,
                     onValueChange = { input -> text = input.filter { char -> char.isDigit() } },
                     singleLine = true,

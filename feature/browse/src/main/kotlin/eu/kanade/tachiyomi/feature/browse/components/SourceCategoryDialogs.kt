@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryPage
@@ -138,7 +138,7 @@ private fun NameField(
 
     LaunchedEffect(focus) { focus.requestFocus() }
 
-    OutlinedTextField(
+    TachiTextField(
         value = name,
         onValueChange = onNameChange,
         label = { Text(text = stringResource(R.string.source_save_name)) },

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackSearchResult
@@ -67,7 +67,7 @@ internal fun TrackSearchPanel(
                 contentDescription = stringResource(R.string.tracking_close_search),
                 onClick = { onEvent(TrackingSheetEvent.SearchClosed) },
             )
-            OutlinedTextField(
+            TachiTextField(
                 value = search.query,
                 onValueChange = { onEvent(TrackingSheetEvent.QueryChanged(it)) },
                 placeholder = { Text(text = stringResource(R.string.tracking_search_hint, serviceName)) },

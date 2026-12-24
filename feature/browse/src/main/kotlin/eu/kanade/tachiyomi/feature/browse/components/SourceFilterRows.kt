@@ -18,7 +18,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
@@ -75,7 +75,7 @@ internal fun SourceFilterRow(
         }
 
         is SourceFilter.Text -> {
-            OutlinedTextField(
+            TachiTextField(
                 value = filter.text,
                 onValueChange = { text -> onChange(filter.copy(text = text)) },
                 label = { Text(text = filter.name) },

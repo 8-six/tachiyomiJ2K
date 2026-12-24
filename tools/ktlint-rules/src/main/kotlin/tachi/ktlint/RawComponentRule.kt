@@ -56,7 +56,10 @@ class RawComponentRule :
                 "$MATERIAL.LoadingIndicator" to "TachiLoadingIndicator",
                 "$MATERIAL.MediumTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.ModalBottomSheet" to "TachiModalBottomSheet",
+                "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
+                "$MATERIAL.OutlinedTextField" to "TachiTextField",
                 "$MATERIAL.Switch" to "TachiSwitch",
+                "$MATERIAL.TextField" to "TachiBarField",
             )
     }
 }

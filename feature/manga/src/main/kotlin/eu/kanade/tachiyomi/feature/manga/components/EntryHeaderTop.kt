@@ -169,11 +169,13 @@ private fun CoverCard(
     var isMenuOpen by remember { mutableStateOf(false) }
     val model = cover?.model
     val origin = LocalCoverOrigin.current
-    val shared = if (cover == null) Modifier else Modifier.sharedCover(work = cover.key, origin = origin)
+    val shape = MaterialTheme.shapes.medium
+    val shared =
+        if (cover == null) Modifier else Modifier.sharedCover(work = cover.key, origin = origin, shape = shape)
 
     Box {
         Surface(
-            shape = MaterialTheme.shapes.medium,
+            shape = shape,
             shadowElevation = 4.dp,
             modifier =
                 shared

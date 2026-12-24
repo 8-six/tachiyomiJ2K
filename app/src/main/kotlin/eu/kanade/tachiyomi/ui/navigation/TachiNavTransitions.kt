@@ -26,6 +26,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverPage
+import eu.kanade.tachiyomi.core.ui.cover.SharedCoverPage
+import eu.kanade.tachiyomi.core.ui.cover.sharedCoverPage
 import eu.kanade.tachiyomi.ui.main.NavigationPage
 
 private const val TAB_PAGE = "tachi.tabPage"
@@ -43,10 +45,14 @@ internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorat
     val motionDecorator =
         remember(motion) {
             NavEntryDecorator<NavKey> { entry ->
-                PageMotionLayer(motion) {
-                    NavigationPage(isTabPage = TAB_PAGE in entry.metadata, modifier = Modifier.fillMaxSize()) {
-                        val page = LocalNavAnimatedContentScope.current
+                val scope = LocalNavAnimatedContentScope.current
+                val page = remember(scope) { SharedCoverPage(scope) }
 
+                PageMotionLayer(motion) {
+                    NavigationPage(
+                        isTabPage = TAB_PAGE in entry.metadata,
+                        modifier = Modifier.fillMaxSize().sharedCoverPage(page),
+                    ) {
                         val place = if (FULL_SCREEN in entry.metadata) Modifier else Modifier.keepBarSpace()
 
                         CompositionLocalProvider(LocalSharedCoverPage provides page) {

@@ -1,52 +1,44 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
-/** The transition that covers move in, around the pages; null where none moves them. */
-@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage") // Set once by the shell around its pages.
-val LocalSharedCoverTransition = staticCompositionLocalOf<SharedTransitionScope?> { null }
-
-/** How the page a cover is on enters and leaves. */
-@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage") // Set once per page by the shell.
-val LocalSharedCoverPage = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
-
 /**
- * Moves this cover to the one with the same [work] and [origin] on the page that opens or closes, and back. It does
- * nothing without an origin, outside the shell's transition and with motion reduced, so the pages move as before.
- * A cover whose other end is not on screen stays with its page.
+ * Moves this cover to the one with the same [work] and [origin] on the page that opens or closes, and back, cut to
+ * [shape] on the way. It does nothing without an origin, outside the shell's pages and with motion reduced, so the
+ * pages move as before. A cover whose other end is not on screen stays with its page.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun Modifier.sharedCover(
     work: WorkKey,
     origin: String?,
+    shape: Shape = RectangleShape,
 ): Modifier {
-    val transition = LocalSharedCoverTransition.current
+    val flights = LocalCoverFlights.current
     val page = LocalSharedCoverPage.current
     val isReduced = LocalReduceMotion.current
 
     val key = origin?.takeUnless { isReduced }?.let { place -> SharedCoverKey(work = work, origin = place) }
 
-    if (transition == null || page == null || key == null) return this
+    if (flights == null || page == null || key == null) return this
 
-    val bounds = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
+    val motion = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    // On the page's own transition, so the flight follows the back gesture and turns round with it.
+    val arrival =
+        page.scope.transition.animateFloat(transitionSpec = { motion }, label = "cover flight") { state ->
+            if (state == EnterExitState.Visible) ARRIVED else 0f
+        }
 
-    return with(transition) {
-        this@sharedCover.sharedElement(
-            sharedContentState = rememberSharedContentState(key),
-            animatedVisibilityScope = page,
-            boundsTransform = { _, _ -> bounds },
-        )
-    }
+    val part = CoverFlightPart(key = key, page = page, shape = shape, arrival = arrival)
+
+    return this then CoverFlightElement(flights = flights, part = part)
 }
 
 /** The key covers are cached under, so the header shows the tile's picture at once while it loads its own. */

@@ -55,6 +55,7 @@ One line per change that a user would notice.
 - Browse shows the icons of the installed sources at once, also offline.
 - Library: a search with no results no longer blames filters that are off.
 - Details: the message of a failed refresh leaves after a few seconds.
+- Screens open, close and scroll with fewer dropped frames.
 - Without a connection, Details, sources and the global search say so instead of a raw server error.
 - No pale strip under the bottom bar with three-button navigation, and the system's icons follow the
   app's theme.

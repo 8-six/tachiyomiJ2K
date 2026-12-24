@@ -1,29 +1,31 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
@@ -36,27 +38,40 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
-@OptIn(ExperimentalSharedTransitionApi::class)
+/** Two green tiles of one work side by side, and a page that holds its red cover lower down. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h800dp-mdpi")
 class SharedCoverTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val work = WorkKey(sourceId = 1L, path = "/a")
     private var isOpen by mutableStateOf(false)
-    private var transition: SharedTransitionScope? = null
+    private val flights = CoverFlights()
     private val selection = SharedCoverSelection()
 
     @Test
     fun `the header's cover leaves from the tapped tile alone`() {
         show(origin = "second")
-
-        val start = openAndReadHeaderLeft()
+        move(open = true, frames = FIRST_FRAMES)
 
         // The same work shows in two tiles: the header starts at the tapped one, not the first.
-        assertTrue("$start", start > SECOND_LEFT / 2)
-        assertTrue(checkNotNull(transition).isTransitionActive)
+        val seen = screen()
+
+        assertTrue("$seen", seen.isRed(x = SECOND_LEFT + COVER / 2, y = COVER / 2))
+        assertFalse("$seen", seen.isRed(x = COVER / 2, y = COVER / 2))
+        assertTrue(isFlying("second"))
+
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        // Landed, it is drawn by its page again.
+        assertTrue(screen().isRed(x = COVER / 2, y = HEADER_TOP + COVER / 2))
+        assertFalse(isFlying("second"))
     }
 
     @Test
@@ -65,60 +80,43 @@ class SharedCoverTest {
 
         composeRule.onNodeWithTag(SECOND_TILE).performTouchInput { down(center) }
         composeRule.waitForIdle()
-
-        val start = openAndReadHeaderLeft()
+        move(open = true, frames = FIRST_FRAMES)
 
         assertEquals("second", selection.originOf(work = work, fallback = "none"))
-        assertTrue("$start", start > SECOND_LEFT / 2)
+        assertTrue(screen().isRed(x = SECOND_LEFT + COVER / 2, y = COVER / 2))
 
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
-        composeRule.mainClock.autoAdvance = false
-        composeRule.runOnUiThread {
-            isOpen = false
-            // Nothing here draws from the flag, so the frames alone would not see it change.
-            Snapshot.sendApplyNotifications()
-        }
-
-        repeat(RETURN_FRAMES) { composeRule.mainClock.advanceTimeByFrame() }
+        move(open = false, frames = RETURN_FRAMES)
 
         // On the way back the tile's cover is still between the header's place and its own.
-        val node =
-            composeRule
-                .onNodeWithTag(SECOND_TILE)
-                .fetchSemanticsNode()
-        val place = node.positionInRoot
-        val tile = with(composeRule.density) { place.y.toDp().value }
+        val seen = screen()
+        val greens =
+            (0 until seen.height).filter { y -> (0 until seen.width).any { x -> seen[x, y].isGreen() } }
 
-        assertTrue("$tile", tile > 0f && tile < SECOND_LEFT)
+        assertTrue("$greens", greens.last() in COVER + 1 until HEADER_TOP + COVER)
     }
 
     @Test
     fun `an untouched list shares nothing`() {
         show(origin = "second", isList = true)
-
-        assertEquals(0f, openAndReadHeaderLeft(), 0f)
-        assertFalse(checkNotNull(transition).isTransitionActive)
+        assertNothingFlies()
     }
 
     @Test
     fun `without an origin or a matching tile nothing is shared`() {
         show(origin = null)
-
-        assertEquals(0f, openAndReadHeaderLeft(), 0f)
-        assertFalse(checkNotNull(transition).isTransitionActive)
+        assertNothingFlies()
     }
 
     @Test
     fun `reduce motion leaves the covers where they are`() {
         show(origin = "second", isReduced = true)
-
-        assertEquals(0f, openAndReadHeaderLeft(), 0f)
-        assertFalse(checkNotNull(transition).isTransitionActive)
+        assertNothingFlies()
     }
 
     @Test
-    fun `outside a shared transition the modifier does nothing`() {
+    fun `outside the shell's pages the modifier does nothing`() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 Box(modifier = Modifier.sharedCover(work = work, origin = "first").size(COVER.dp).testTag(HEADER))
@@ -128,27 +126,38 @@ class SharedCoverTest {
         composeRule.onNodeWithTag(HEADER).assertExists()
     }
 
-    private fun openAndReadHeaderLeft(): Float {
-        composeRule.mainClock.autoAdvance = false
-        composeRule.runOnUiThread { isOpen = true }
-        // The first frame the header is there, before it has had time to travel.
-        var seen = emptyList<Float>()
-        var frames = 0
+    private fun assertNothingFlies() {
+        move(open = true, frames = FIRST_FRAMES)
 
-        while (seen.isEmpty() && frames < FRAMES) {
-            composeRule.mainClock.advanceTimeByFrame()
-            frames++
-            seen =
-                composeRule
-                    .onAllNodesWithTag(HEADER)
-                    .fetchSemanticsNodes()
-                    .map { node -> node.positionInRoot.x }
+        assertFalse(isFlying("second"))
+        assertFalse(screen().isRed(x = SECOND_LEFT + COVER / 2, y = COVER / 2))
+    }
+
+    private fun isFlying(origin: String): Boolean = flights.isFlying(SharedCoverKey(work = work, origin = origin))
+
+    private fun move(
+        open: Boolean,
+        frames: Int,
+    ) {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread {
+            isOpen = open
+            // Nothing here draws from the flag, so the frames alone would not see it change.
+            Snapshot.sendApplyNotifications()
         }
 
-        val left = seen.single()
-
-        return with(composeRule.density) { left.toDp().value }
+        repeat(frames) { composeRule.mainClock.advanceTimeByFrame() }
     }
+
+    private fun screen(): PixelMap = composeRule.onRoot().captureToImage().toPixelMap()
+
+    private fun PixelMap.isRed(
+        x: Int,
+        y: Int,
+    ): Boolean = this[x, y].let { color -> color.red > 0.9f && color.green < 0.1f && color.blue < 0.1f }
+
+    // Whole, not one that fades with its page.
+    private fun Color.isGreen(): Boolean = green > 0.9f && red < 0.1f && blue < 0.1f
 
     private fun show(
         origin: String?,
@@ -157,44 +166,41 @@ class SharedCoverTest {
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
-                    val host = this
-
-                    SideEffect { transition = host }
-
+                Box(modifier = Modifier.fillMaxSize().background(Color.White).drawsCoverFlights(flights)) {
                     AnimatedContent(
                         targetState = isOpen,
                         // A fade alone: the default's scale would move the pages themselves.
                         transitionSpec = { fadeIn() togetherWith fadeOut() },
                         label = "pages",
                     ) { isDetails ->
-                        val page = this
+                        val page = remember { SharedCoverPage(this) }
 
                         CompositionLocalProvider(
-                            LocalSharedCoverTransition provides host,
+                            LocalCoverFlights provides flights,
                             LocalSharedCoverPage provides page,
                             LocalReduceMotion provides isReduced,
                             LocalSharedCoverSelection provides selection,
                         ) {
-                            if (isDetails) {
-                                Box(modifier = Modifier.fillMaxSize()) {
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .offset(y = SECOND_LEFT.dp)
-                                                .sharedCover(work = work, origin = origin)
-                                                .size(COVER.dp)
-                                                .testTag(HEADER),
-                                    )
-                                }
-                            } else {
-                                Tiles(isList = isList)
+                            Box(modifier = Modifier.fillMaxSize().sharedCoverPage(page)) {
+                                if (isDetails) Header(origin = origin) else Tiles(isList = isList)
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    @Composable
+    private fun Header(origin: String?) {
+        Box(
+            modifier =
+                Modifier
+                    .offset(y = HEADER_TOP.dp)
+                    .sharedCover(work = work, origin = origin)
+                    .size(COVER.dp)
+                    .background(Color.Red),
+        )
     }
 
     @Composable
@@ -215,6 +221,7 @@ class SharedCoverTest {
                             .touchesSharedCover(work = work, origin = place)
                             .then(cover)
                             .size(COVER.dp)
+                            .background(Color.Green)
                             .testTag(place),
                 )
             }
@@ -226,7 +233,8 @@ class SharedCoverTest {
         const val SECOND_TILE = "second"
         const val COVER = 50
         const val SECOND_LEFT = 200
-        const val FRAMES = 30
+        const val HEADER_TOP = 200
+        const val FIRST_FRAMES = 2
         const val RETURN_FRAMES = 6
     }
 }

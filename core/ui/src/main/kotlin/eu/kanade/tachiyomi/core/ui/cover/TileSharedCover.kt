@@ -46,5 +46,5 @@ fun Modifier.tileSharedCover(
             derivedStateOf { selection.touched == SharedCoverKey(work = work, origin = origin) }
         }
 
-    return if (isTouched) sharedCover(work = work, origin = origin).clip(shape) else this
+    return if (isTouched) sharedCover(work = work, origin = origin, shape = shape).clip(shape) else this
 }

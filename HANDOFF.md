@@ -60,20 +60,31 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         conexão, em vez do erro cru com o endereço do servidor (`CatalogWebIssue.NETWORK`); em
         Detalhes, sem o botão do WebView. Falta o QA repetir.
 
-## Depois: quedas de quadro ocasionais
+## Agora: quedas de quadro
 
-Causa ainda não confirmada. O QA mediu no emulador, no `8a2e4dda` compilado, sem contar a GPU
-emulada:
+O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
+speed-profile -f`): instalado por `adb`, o app fica sem compilar e os números não valem. Uma causa
+por commit; só conta o ganho que se repete.
 
-- recomposição e medição ao chegar ou voltar de uma tela (até 121 ms ao voltar de Detalhes);
-- a thread principal espera a CPU, ocupada pelos trabalhos em segundo plano, ao abrir Detalhes e ao
-  sair do leitor;
-- coleta de lixo junto com as travadas, ao virar página, trocar de aba e rolar;
-- ícones vetoriais XML abertos na thread principal (10 a 18 ms);
-- redimensionamento da janela quando as barras do leitor somem ou voltam (27 ms).
+Antes das correções (`aa52e346`), cinco repetições, tempos em ms:
 
-Próximo passo: descobrir quais métodos ocupam o segundo plano e quais mais alocam memória. Só um
-aparelho com o build não depurável dá números válidos.
+| Percurso                      | Quadros lentos | p95     | Pior    |
+| ----------------------------- | -------------- | ------- | ------- |
+| Biblioteca, Detalhes e voltar | 4,0 a 7,3%     | 28 a 40 | 46 a 73 |
+| Detalhes, leitor e sair       | 3,2 a 5,8%     | 20 a 40 | 53 a 69 |
+| Trocar de aba                 | 3,0 a 4,5%     | -       | 48 a 53 |
+| Virar 15 páginas              | 1,2 a 2,0%     | 10 a 11 | 19 a 24 |
+| Rolar a lista de uma fonte    | 1,2 a 1,5%     | -       | 18 a 32 |
+
+Nos dois primeiros, o quadro mais longo é a thread principal compondo e medindo a página que chega,
+sem esperar CPU nem coleta de lixo.
+
+- [x] Todas as páginas eram medidas duas vezes, paradas ou não: o `SharedTransitionLayout` da capa
+      que voa cobria o app inteiro. Agora o voo só desenha (`CoverFlights`). Falta o QA medir de
+      novo.
+- [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
+- [ ] Ao abrir e fechar o leitor, a janela muda de tamanho (`relayoutWindow`, 8 a 12 ms).
+- [ ] Alocação de memória: ainda não medida.
 
 ## Pendências
 

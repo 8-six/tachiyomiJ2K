@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
@@ -119,20 +119,22 @@ class TileCoverFlightTest {
     private fun show() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SharedTransitionLayout(modifier = Modifier.fillMaxSize().background(Color.White)) {
-                    val host = this
+                val flights = remember { CoverFlights() }
 
+                Box(modifier = Modifier.fillMaxSize().background(Color.White).drawsCoverFlights(flights)) {
                     AnimatedContent(
                         targetState = isOpen,
                         transitionSpec = { fadeIn(tween(FADE_MILLIS)) togetherWith fadeOut(tween(FADE_MILLIS)) },
                         label = "pages",
                     ) { isDetails ->
+                        val page = remember { SharedCoverPage(this) }
+
                         CompositionLocalProvider(
-                            LocalSharedCoverTransition provides host,
-                            LocalSharedCoverPage provides this,
+                            LocalCoverFlights provides flights,
+                            LocalSharedCoverPage provides page,
                             LocalSharedCoverSelection provides selection,
                         ) {
-                            if (isDetails) Details() else Tile()
+                            Box(modifier = Modifier.sharedCoverPage(page)) { if (isDetails) Details() else Tile() }
                         }
                     }
                 }

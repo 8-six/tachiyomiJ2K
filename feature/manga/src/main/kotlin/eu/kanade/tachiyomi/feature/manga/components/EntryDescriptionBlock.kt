@@ -1,22 +1,18 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -24,9 +20,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,13 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -50,8 +42,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryDescription
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
@@ -68,6 +62,7 @@ private const val FADE_END_ALPHA = 0.85f
 
 // Far more than the folded lines hold on any screen width, so a cut text still reads as cut.
 private const val COLLAPSED_CHARS = 600
+
 private val PictureMaxHeight = 360.dp
 
 // The folded text leaves room for its chevron, so the arrow never covers a line.
@@ -80,7 +75,8 @@ private const val PLACEHOLDER_GAP_SHARE = 5
  * J2K's description: three folded lines over one scrolling row of genres; unfolded, the whole text with its links and
  * pictures over every genre. A tap on the text or the More and Less button folds and unfolds it, while [isFoldable].
  */
-@Suppress("LongParameterList") // The fold state and the two callbacks are separate inputs.
+@Suppress("LongParameterList", "CognitiveComplexMethod") // Separate inputs; the folded and unfolded parts.
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun EntryDescriptionBlock(
     header: EntryHeader,
@@ -98,39 +94,39 @@ internal fun EntryDescriptionBlock(
     val hasMore = isExpanded || isCut || description.images.isNotEmpty() || header.genres.isNotEmpty()
     val isToggleShown = isFoldable && hasMore
 
-    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize()) {
-        FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
-            DescriptionText(
-                description = description,
-                isExpanded = isExpanded,
-                onToggle = onToggle.takeIf { isToggleShown },
-                onCut = { cut -> isCut = cut },
-                modifier = textModifier,
-                isPending = isPending,
-            )
-        }
+    val isReduced = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
+    // One spec for the block's height and the tags, so nothing under them is overtaken.
+    val height = if (isReduced) snap<IntSize>() else motion.defaultSpatialSpec()
 
-        if (isExpanded) {
-            description.images.forEach { url -> DescriptionPicture(url = url) }
-            GenreFlow(header = header, onGenreSearch = onGenreSearch)
-        } else {
-            Row(
-                modifier = Modifier.padding(top = EntryTagsGap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                GenreRow(header = header, onGenreSearch = onGenreSearch, modifier = Modifier.weight(1f))
+    // Around the text too: the tags move from where the row was to where the flow is, past the text that grows.
+    SharedTransitionLayout(modifier = modifier) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize(height)) {
+            FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
+                DescriptionText(
+                    description = description,
+                    isExpanded = isExpanded,
+                    onToggle = onToggle.takeIf { isToggleShown },
+                    onCut = { cut -> isCut = cut },
+                    modifier = textModifier,
+                    isPending = isPending,
+                )
+            }
 
+            if (isExpanded) description.images.forEach { url -> DescriptionPicture(url = url) }
+
+            GenreTags(header = header, isExpanded = isExpanded, onGenreSearch = onGenreSearch) {
                 // A cut text has its chevron over the fade above; only tags or pictures to unfold put it here.
                 if (isToggleShown && !isCut) ToggleButton(isExpanded = false, onClick = onToggle)
             }
-        }
 
-        if (isExpanded && isFoldable) {
-            ToggleButton(
-                isExpanded = true,
-                onClick = onToggle,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
+            if (isExpanded && isFoldable) {
+                ToggleButton(
+                    isExpanded = true,
+                    onClick = onToggle,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
         }
     }
 }
@@ -262,80 +258,6 @@ private fun DescriptionPicture(url: String) {
                 .heightIn(max = PictureMaxHeight)
                 .padding(top = 8.dp),
     )
-}
-
-@Composable
-private fun GenreRow(
-    header: EntryHeader,
-    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val genres = header.genres
-
-    // A lazy row composes and measures only the tags on screen; a work with many genres made the
-    // scrolling Row lay out every tag in the entry's first frame.
-    LazyRow(
-        // Each tag's 48dp touch target already spaces it from the text.
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(genres, key = { genre -> genre }, contentType = { "genre" }) { genre ->
-            GenreTag(genre = genre, onGenreSearch = onGenreSearch)
-        }
-    }
-}
-
-@Composable
-private fun GenreFlow(
-    header: EntryHeader,
-    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
-) {
-    val genres = header.genres
-
-    if (genres.isEmpty()) return
-
-    FlowRow(
-        // Each tag's 48dp touch target already spaces the lines apart.
-        modifier = Modifier.fillMaxWidth().padding(top = EntryTagsGap),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        genres.forEach { genre -> GenreTag(genre = genre, onGenreSearch = onGenreSearch) }
-    }
-}
-
-// J2K's genre chips search the work's source on a tap and every source on a long press.
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun GenreTag(
-    genre: String,
-    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
-) {
-    val globalLabel = stringResource(R.string.entry_genre_search_all)
-
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = MaterialTheme.shapes.small,
-        modifier =
-            Modifier
-                .minimumInteractiveComponentSize()
-                .clip(MaterialTheme.shapes.small)
-                .testTag(entryGenreTag(genre))
-                .combinedClickable(
-                    onClickLabel = stringResource(R.string.entry_genre_search),
-                    role = Role.Button,
-                    onLongClickLabel = globalLabel,
-                    onLongClick = { onGenreSearch(genre, true) },
-                    onClick = { onGenreSearch(genre, false) },
-                ),
-    ) {
-        Text(
-            text = genre,
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        )
-    }
 }
 
 // J2K's chevron alone; its label stays for screen readers.

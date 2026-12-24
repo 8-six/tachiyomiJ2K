@@ -26,8 +26,10 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 
@@ -331,6 +333,29 @@ class LocalSourceTest {
         assertEquals("Volume One", chapter.name)
         assertEquals("Press", chapter.scanlator)
         assertEquals("T/Vol 1.epub", chapter.url)
+    }
+
+    @Test
+    fun `a novel whose book cannot be read keeps its chapters by failing`(
+        @TempDir root: File,
+    ) {
+        val sections = listOf(EpubSection("Start", "<p>${text()}</p>"))
+        val first = File(root, "N/b1.epub")
+        val second = File(root, "N/b2.epub")
+
+        writeEpub(first, title = "Book 1", sections = sections)
+        writeEpub(second, title = "Book 2", sections = sections)
+
+        runTest { assertEquals(2, source(root).getChapterList(manga("N")).size) }
+
+        val whole = second.readBytes()
+
+        second.writeBytes(whole.copyOf(whole.size / 2))
+        assertThrows<IOException> { runTest { source(root).getChapterList(manga("N")) } }
+
+        second.writeBytes(whole)
+        first.writeBytes(byteArrayOf(1, 2, 3))
+        assertThrows<IOException> { runTest { source(root).getChapterList(manga("N")) } }
     }
 
     @Test

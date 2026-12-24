@@ -48,7 +48,11 @@ class LibraryUpdateRunState {
 
     fun holdKeys(keys: Set<WorkKey>): String = UUID.randomUUID().toString().also { ticket -> heldKeys[ticket] = keys }
 
-    fun takeKeys(ticket: String): Set<WorkKey>? = heldKeys.remove(ticket)
+    fun keysOf(ticket: String): Set<WorkKey>? = heldKeys[ticket]
+
+    fun releaseKeys(ticket: String) {
+        heldKeys.remove(ticket)
+    }
 
     /** Runs [block] alone. Without [isWaiting] it returns null at once when another run holds the lock. */
     suspend fun <T> runExclusive(

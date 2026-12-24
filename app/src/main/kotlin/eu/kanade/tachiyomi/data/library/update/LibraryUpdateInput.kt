@@ -54,8 +54,10 @@ internal fun LibraryUpdateRequest.toInputData(keysTicket: String? = null): Data 
  * Null when the keys were held in memory by a process that has since died: the pick is lost, rather than widened to
  * the whole library.
  */
+internal fun Data.keysTicket(): String? = getString(KEY_TICKET)
+
 internal fun Data.toLibraryUpdateRequest(heldKeys: (String) -> Set<WorkKey>?): LibraryUpdateRequest? {
-    val ticket = getString(KEY_TICKET)
+    val ticket = keysTicket()
     val keys = (if (ticket != null) heldKeys(ticket) else inlineKeys()) ?: return null
 
     return LibraryUpdateRequest(

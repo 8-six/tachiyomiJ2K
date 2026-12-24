@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -43,6 +42,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.MigrationSourceItem
 import eu.kanade.tachiyomi.feature.migration.components.MigrationWorkItem
@@ -135,7 +135,7 @@ private fun MigrationSourcesTopBar(
 ) {
     val selected = state.selectedSource
     val isTitled = selected != null || !isEmbedded
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLinkHandler()
 
     TachiTopBar(
         windowInsets = if (isEmbedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,

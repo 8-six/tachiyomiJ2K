@@ -51,7 +51,11 @@ internal object ExtensionDetailsMapper {
                     info = info,
                     packageName = extension.pkgName,
                     isShared = extension.isShared,
-                    sources = extension.sources.map { source -> source.toInfo(hiddenSources) },
+                    // Two sources of one id are one source to the app, and one row on the screen.
+                    sources =
+                        extension.sources
+                            .distinctBy { source -> source.id }
+                            .map { source -> source.toInfo(hiddenSources) },
                     repoUrl = repoRoot(repoUrls[extension.pkgName]),
                 )
             }

@@ -47,6 +47,10 @@ internal class DocumentTree(
         } catch (error: SecurityException) {
             Log.w(TAG, "No access to $documentId", error)
             null
+        } catch (error: IllegalArgumentException) {
+            // What the system's provider throws for a document deleted by another app.
+            Log.w(TAG, "Cannot open $documentId", error)
+            null
         }
 
     @Suppress("MissingUseCall") // The cache closes the stream after copying it.

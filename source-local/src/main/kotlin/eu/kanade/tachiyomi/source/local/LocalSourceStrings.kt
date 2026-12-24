@@ -7,4 +7,7 @@ data class LocalSourceStrings(
     val orderByTitle: String = "Title",
     val orderByDate: String = "Date",
     val novelSection: (Int) -> String = { number -> "Section $number" },
+    val unreadableBook: (String) -> String = { name ->
+        "Cannot read $name. Check that the file is complete, then refresh."
+    },
 )

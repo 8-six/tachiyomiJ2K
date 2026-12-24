@@ -44,6 +44,9 @@ private const val LIBRARY_RELOAD_GAP_MILLIS = 500L
 @ContributesTo(AppScope::class)
 object DatabaseBindings {
     internal const val DATABASE_NAME = "tachi.db"
+
+    // Android's own 2 MB window cannot hold a row with a picked cover, which may have 4 MB.
+    internal const val CURSOR_WINDOW_BYTES = 6L * 1024L * 1024L
     private const val LEGACY_DATABASE_NAME = "tachiyomi.db"
     private const val LOCAL_SOURCE_LANGUAGE = "other"
 
@@ -64,6 +67,7 @@ object DatabaseBindings {
                             db.setForeignKeyConstraintsEnabled(true)
                         }
                     },
+                windowSizeBytes = CURSOR_WINDOW_BYTES,
             ),
         )
 

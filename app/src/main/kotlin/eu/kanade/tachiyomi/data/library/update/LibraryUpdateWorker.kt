@@ -15,9 +15,13 @@ class LibraryUpdateWorker(
     private val notifier: LibraryUpdateNotifier,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val request = inputData.toLibraryUpdateRequest(runState::takeKeys) ?: return Result.success()
+        val request = inputData.toLibraryUpdateRequest(runState::keysOf) ?: return Result.success()
+        val outcome = runner.run(request = request, onStart = ::startForeground)
 
-        return when (runner.run(request = request, onStart = ::startForeground)) {
+        // A busy run, or one that the system stops, comes back for its works.
+        if (outcome != LibraryUpdateOutcome.BUSY) inputData.keysTicket()?.let(runState::releaseKeys)
+
+        return when (outcome) {
             LibraryUpdateOutcome.DONE -> Result.success()
             LibraryUpdateOutcome.BUSY -> Result.retry()
             LibraryUpdateOutcome.NOT_ALLOWED -> Result.failure()

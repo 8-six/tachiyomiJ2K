@@ -19,6 +19,9 @@ class UncaughtExceptionInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response =
         try {
             chain.proceed(chain.request())
+        } catch (e: IOException) {
+            // Already a failed call; its type says why, as a tracker's rejected login does.
+            throw e
         } catch (e: Exception) {
             throw IOException(e)
         } catch (e: LinkageError) {

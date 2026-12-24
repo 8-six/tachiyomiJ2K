@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
+import kotlinx.coroutines.yield
 
 internal class FakeMigrationStore(
     var candidatesResult: MigrationCandidates? = null,
@@ -90,6 +91,7 @@ internal class FakeMigrationStore(
     }
 
     override suspend fun apply(plan: MigrationPlan): Result<MigrationApplyReport> {
+        yield()
         applied = plan
         appliedPlans += plan
 

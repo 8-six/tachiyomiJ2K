@@ -64,6 +64,20 @@ class ExtensionDetailsMapperTest {
     }
 
     @Test
+    fun `two sources of one id are one row`() {
+        val details =
+            ExtensionDetailsMapper.details(
+                info = info(id = "a", state = ExtensionState.INSTALLED),
+                installed = listOf(installed.copy(sources = installed.sources + FakeConfigurableSource(id = 2L))),
+                plugins = emptyList(),
+                hiddenSources = emptySet(),
+                isSharedPackage = { true },
+            )
+
+        assertEquals(listOf(1L, 2L), details?.run { sources.map { source -> source.id } })
+    }
+
+    @Test
     fun `an untrusted extension has no sources and asks Android whether it is shared`() {
         val details =
             ExtensionDetailsMapper.details(

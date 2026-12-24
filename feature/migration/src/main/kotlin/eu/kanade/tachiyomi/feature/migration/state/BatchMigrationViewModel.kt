@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * J2K's `MigrationListController`: searches each work in turn with the pre-migration options, lets the user skip,
@@ -39,6 +41,7 @@ class BatchMigrationViewModel(
     private val runner = MigrationBatchRunner(store = store, clock = clock)
     private val recorded = mutableListOf<Recorded>()
     private var manualCandidates: Map<WorkKey, MigrationOnlineCandidate> = emptyMap()
+    private val applying = Mutex()
     private var searchJob: Job? = null
     private var manualJob: Job? = null
 
@@ -165,35 +168,48 @@ class BatchMigrationViewModel(
         key: WorkKey,
         mode: MigrationMode,
     ) {
-        val item = _state.value.items.firstOrNull { candidate -> candidate.key == key } ?: return
-        val destination = item.foundDestination ?: return
+        applyInTurn {
+            // Gone when an earlier tap, or migrating all, already took it.
+            val item =
+                _state.value
+                    .takeIf { current -> current.phase != BatchMigrationPhase.REPORT }
+                    ?.run { items.firstOrNull { candidate -> candidate.key == key } }
 
-        viewModelScope.launch {
-            val report =
-                runner.apply(
-                    selections = listOf(MigrationBatchSelection(source = key, destination = destination)),
-                    mode = mode,
-                    flags = _state.value.options.values.flags,
-                )
+            val destination = item?.foundDestination
 
-            recorded += Recorded(item = item, result = report.results.single(), mode = mode)
-            onEvent(BatchMigrationEvent.ItemRemoved(key))
-
-            if (_state.value.items.isEmpty() && _state.value.isSearchFinished) finish()
+            if (destination != null) applyOne(item = item, destination = destination, mode = mode)
         }
     }
 
-    private fun applyAll(mode: MigrationMode) {
-        val items = _state.value.items
-        val selections =
-            items.map { item ->
-                MigrationBatchSelection(
-                    source = item.key,
-                    destination = item.foundDestination,
-                )
-            }
+    private suspend fun applyOne(
+        item: BatchMigrationItem,
+        destination: WorkKey,
+        mode: MigrationMode,
+    ) {
+        val report =
+            runner.apply(
+                selections = listOf(MigrationBatchSelection(source = item.key, destination = destination)),
+                mode = mode,
+                flags = _state.value.options.values.flags,
+            )
 
-        viewModelScope.launch {
+        recorded += Recorded(item = item, result = report.results.single(), mode = mode)
+        onEvent(BatchMigrationEvent.ItemRemoved(item.key))
+
+        if (_state.value.items.isEmpty() && _state.value.isSearchFinished) finish()
+    }
+
+    private fun applyAll(mode: MigrationMode) {
+        applyInTurn {
+            val items = _state.value.items
+            val selections =
+                items.map { item ->
+                    MigrationBatchSelection(
+                        source = item.key,
+                        destination = item.foundDestination,
+                    )
+                }
+
             val report =
                 runner.apply(
                     selections = selections,
@@ -210,6 +226,11 @@ class BatchMigrationViewModel(
 
             finish()
         }
+    }
+
+    // One migration at a time: a second run over the same work would move what the first one just wrote.
+    private fun applyInTurn(apply: suspend () -> Unit) {
+        viewModelScope.launch { applying.withLock { apply() } }
     }
 
     private fun runManualSearch() {

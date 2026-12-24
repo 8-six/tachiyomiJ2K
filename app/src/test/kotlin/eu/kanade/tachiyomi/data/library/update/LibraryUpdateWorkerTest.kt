@@ -149,6 +149,28 @@ class LibraryUpdateWorkerTest {
         }
 
     @Test
+    fun `a busy automatic run keeps its works for the retry`() =
+        runTest {
+            preferences.libraryUpdateDeviceRestriction().set(emptySet())
+            val release = CompletableDeferred<Unit>()
+            val running =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    runState.runExclusive(request = LibraryUpdateRequest(), isWaiting = true) { release.await() }
+                }
+
+            val engine = FakeLibraryUpdateEngine()
+            val request = LibraryUpdateRequest(keys = setOf(work.key), isAutomatic = true)
+            val input = request.toInputData(keysTicket = runState.holdKeys(setOf(work.key)))
+
+            assertEquals(ListenableWorker.Result.retry(), worker(engine = engine, input = input).doWork())
+            release.complete(Unit)
+            running.join()
+
+            assertEquals(ListenableWorker.Result.success(), worker(engine = engine, input = input).doWork())
+            assertEquals(listOf(request), engine.requests)
+        }
+
+    @Test
     fun `keys held by a process that died update nothing`() =
         runTest {
             val engine = FakeLibraryUpdateEngine()

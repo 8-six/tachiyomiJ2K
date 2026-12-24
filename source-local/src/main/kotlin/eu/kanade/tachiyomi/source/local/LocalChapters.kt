@@ -7,6 +7,7 @@ package eu.kanade.tachiyomi.source.local
 
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import java.io.IOException
 
 internal const val SECTION_SEPARATOR = '#'
 
@@ -25,12 +26,16 @@ internal class LocalChapters(
     fun files(manga: SManga): List<LocalFile> =
         roots.children(manga.url).filter { LocalFormat.detect(it) != null }.distinctBy { it.name }
 
-    /** Newest first: highest number first, then name in natural order. */
+    /**
+     * Newest first: highest number first, then name in natural order. A book that cannot be read now fails the whole
+     * list: a list without its sections would remove those chapters, and their history, from the library.
+     */
+    @Throws(IOException::class)
     fun list(
         manga: SManga,
         files: List<LocalFile> = files(manga),
     ): List<SChapter> =
-        if (isNovel(manga, files)) {
+        if (novelOverride(manga) ?: detectNovel(files) ?: throw unreadable(firstBook(files))) {
             novelChapters(manga, files.filter { it.extension.equals("epub", ignoreCase = true) }).asReversed()
         } else {
             val order =
@@ -43,16 +48,21 @@ internal class LocalChapters(
     fun isNovel(
         manga: SManga,
         files: List<LocalFile> = files(manga),
-    ): Boolean = novelOverride(manga) ?: detectNovel(files)
+    ): Boolean = novelOverride(manga) ?: (detectNovel(files) == true)
 
-    private fun detectNovel(files: List<LocalFile>): Boolean {
+    // Null when the book that decides cannot be read.
+    private fun detectNovel(files: List<LocalFile>): Boolean? {
         val hasOnlyBooks =
             files.isNotEmpty() && files.all { !it.isDirectory && it.extension.equals("epub", ignoreCase = true) }
 
-        val first = if (hasOnlyBooks) files.minBy { it.name.lowercase() } else null
-
-        return first?.asDiskFile()?.let { EpubBook.open(it) }?.use { it.isProtected || it.isBook() } == true
+        return if (hasOnlyBooks) {
+            firstBook(files).asDiskFile()?.let { EpubBook.open(it) }?.use { it.isProtected || it.isBook() }
+        } else {
+            false
+        }
     }
+
+    private fun unreadable(file: LocalFile) = IOException(strings.unreadableBook(file.name))
 
     private fun comicChapter(
         manga: SManga,
@@ -117,10 +127,10 @@ internal class LocalChapters(
 
         for (file in files.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })) {
             val url = "${manga.url}/${file.name}"
-            val book = file.asDiskFile()?.let { EpubBook.open(it) }
-            val title = book?.run { metadata.title } ?: file.nameWithoutExtension
+            val book = file.asDiskFile()?.let { EpubBook.open(it) } ?: throw unreadable(file)
+            val title = book.metadata.title ?: file.nameWithoutExtension
             val volume = title.takeIf { files.size > 1 }
-            val sections = if (book == null || book.isProtected) emptyList() else book.sections
+            val sections = if (book.isProtected) emptyList() else book.sections
 
             if (sections.isEmpty()) {
                 chapters +=
@@ -146,27 +156,29 @@ internal class LocalChapters(
                     )
             }
 
-            book?.close()
+            book.close()
         }
 
         return chapters
     }
+}
 
-    private fun novelChapter(
-        url: String,
-        name: String,
-        volume: String?,
-        number: Int,
-        file: LocalFile,
-    ): SChapter {
-        val chapter = SChapter.create()
+private fun firstBook(files: List<LocalFile>): LocalFile = files.minBy { it.name.lowercase() }
 
-        chapter.url = url
-        chapter.name = name
-        chapter.scanlator = volume
-        chapter.chapter_number = number.toFloat()
-        chapter.date_upload = file.lastModified
+private fun novelChapter(
+    url: String,
+    name: String,
+    volume: String?,
+    number: Int,
+    file: LocalFile,
+): SChapter {
+    val chapter = SChapter.create()
 
-        return chapter
-    }
+    chapter.url = url
+    chapter.name = name
+    chapter.scanlator = volume
+    chapter.chapter_number = number.toFloat()
+    chapter.date_upload = file.lastModified
+
+    return chapter
 }

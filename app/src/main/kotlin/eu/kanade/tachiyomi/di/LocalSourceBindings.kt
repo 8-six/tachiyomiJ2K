@@ -9,12 +9,15 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import eu.kanade.tachiyomi.feature.browse.R as BrowseR
 
-/** The local source's name in the app's language, so Browse and the work header agree. */
+/** The local source's texts in the app's language, so Browse and the work header agree on its name. */
 @BindingContainer
 @ContributesTo(AppScope::class)
 object LocalSourceBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideLocalSourceStrings(application: Application): LocalSourceStrings =
-        LocalSourceStrings(sourceName = application.getString(BrowseR.string.browse_local_source))
+        LocalSourceStrings(
+            sourceName = application.getString(BrowseR.string.browse_local_source),
+            unreadableBook = { name -> application.getString(BrowseR.string.browse_local_unreadable_book, name) },
+        )
 }

@@ -197,6 +197,31 @@ class BatchMigrationViewModelTest {
             assertEquals(listOf(frieren), store.requests.map { request -> request.source })
         }
 
+    @Test
+    fun `a work is migrated once however often it is asked for`() =
+        runTest(main.testDispatcher) {
+            val store = store()
+            val viewModel = viewModel(store = store)
+
+            advanceUntilIdle()
+            viewModel.onEvent(BatchMigrationEvent.StartClicked)
+            advanceUntilIdle()
+            repeat(2) {
+                viewModel.onEvent(BatchMigrationEvent.MigrateNowClicked(key = frieren, mode = MigrationMode.MOVE))
+            }
+
+            viewModel.onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.MOVE))
+            viewModel.onEvent(BatchMigrationEvent.ApplyConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(listOf(frieren), store.requests.map { request -> request.source })
+            assertEquals(
+                1,
+                viewModel.state.value.report
+                    ?.migrated,
+            )
+        }
+
     private fun viewModel(
         store: FakeMigrationStore,
         settings: MigrationSettings = InMemoryMigrationSettings(),

@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
+import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -44,6 +45,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okhttp3.Headers
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.Response
 import okio.Buffer
 import org.junit.After
@@ -384,6 +386,50 @@ class AppChapterDownloadSourceTest {
         }
 
     @Test
+    fun `manga page with an address of its own still asks the source for its image`() =
+        runTest {
+            val source =
+                TestHttpSource(
+                    baseUrl = baseUrl,
+                    httpClient = client,
+                    parsePages = { listOf(Page(url = "$baseUrl/viewer/1", imageUrl = null)) },
+                    imageUrlHandler = { "$baseUrl/img/1.png" },
+                )
+
+            textRoute(path = "/chapter/c1", text = "ignored")
+            textRoute(path = "/viewer/1", text = "a web page")
+            bytesRoute(path = "/img/1.png", bytes = "one".encodeToByteArray())
+            val target = target(sourceId = source.id, workPath = "/manga/1", chapterPath = "/chapter/c1", key = "view")
+
+            assertTrue(downloader(registry(source)).download(target) is DownloadOutcome.Downloaded)
+            val chapterDir = layout.chapterDir(target.work, target.chapter)
+
+            assertEquals("one", storage.readBytes(chapterDir.child("001.png"))?.decodeToString())
+        }
+
+    @Test
+    fun `manga page downloads through the request its source builds`() =
+        runTest {
+            val source =
+                TestHttpSource(
+                    baseUrl = baseUrl,
+                    httpClient = client,
+                    parsePages = { listOf(Page(url = baseUrl, imageUrl = "/data/hash/1.png")) },
+                    imageRequestHandler = { page -> GET(page.url + page.imageUrl) },
+                )
+
+            textRoute(path = "/chapter/c1", text = "ignored")
+            bytesRoute(path = "/data/hash/1.png", bytes = "one".encodeToByteArray())
+            val target = target(sourceId = source.id, workPath = "/manga/1", chapterPath = "/chapter/c1", key = "path")
+            val outcome = downloader(registry(source)).download(target)
+
+            assertTrue("outcome=$outcome", outcome is DownloadOutcome.Downloaded)
+            val chapterDir = layout.chapterDir(target.work, target.chapter)
+
+            assertEquals("one", storage.readBytes(chapterDir.child("001.png"))?.decodeToString())
+        }
+
+    @Test
     fun `unsupported source type fails with no content source`() =
         runTest {
             val unsupported =
@@ -721,10 +767,9 @@ class AppChapterDownloadSourceTest {
             .filter { it.isNotBlank() }
             .forEach { line ->
                 val parts = line.split('|')
-                val pageUrl = resolve(parts[0])
-                val imageUrl = parts.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let(::resolve)
+                val imageUrl = parts.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: parts[0]
 
-                pages += Page(url = pageUrl, imageUrl = imageUrl)
+                pages += Page(url = resolve(parts[0]), imageUrl = resolve(imageUrl))
             }
 
         return pages
@@ -774,6 +819,7 @@ class AppChapterDownloadSourceTest {
         private val httpClient: OkHttpClient,
         private val parsePages: (Response) -> List<Page>,
         private val imageUrlHandler: (suspend (Page) -> String)? = null,
+        private val imageRequestHandler: ((Page) -> Request)? = null,
     ) : HttpSource() {
         override val name: String = "Download test"
 
@@ -790,6 +836,8 @@ class AppChapterDownloadSourceTest {
         override fun pageListParse(response: Response): List<Page> = parsePages(response)
 
         override suspend fun getImageUrl(page: Page): String = imageUrlHandler?.invoke(page) ?: super.getImageUrl(page)
+
+        override fun imageRequest(page: Page): Request = imageRequestHandler?.invoke(page) ?: super.imageRequest(page)
     }
 
     private class TestNovelHttpSource(

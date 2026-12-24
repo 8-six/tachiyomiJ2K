@@ -1080,6 +1080,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Chapters of sources that build their own image requests, such as MangaDex, download again.
 - An installed extension that fails to load says why and can be updated or removed, instead of
   showing Install again.
 - Lists with swipe actions do less work for each row as they scroll.

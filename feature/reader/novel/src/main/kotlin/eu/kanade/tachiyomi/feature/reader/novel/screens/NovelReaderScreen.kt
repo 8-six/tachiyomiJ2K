@@ -12,9 +12,13 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
@@ -283,11 +287,8 @@ private fun NovelReaderBody(
         }
 
         else -> {
-            // The room of the system bars is kept while they are hidden, so showing them does not move the text.
-            val viewerModifier =
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
+            val (reserved, scrolledUnder) = viewerInsets(mode = mode, isFullscreen = state.settings.isFullscreen)
+            val viewerModifier = Modifier.fillMaxSize().windowInsetsPadding(reserved)
 
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
             key(mode) {
@@ -304,9 +305,43 @@ private fun NovelReaderBody(
                             ),
                     )
                 } else {
-                    NovelScrollViewer(state = state, style = style, onEvent = onEvent, modifier = viewerModifier)
+                    NovelScrollViewer(
+                        state = state,
+                        style = style,
+                        onEvent = onEvent,
+                        modifier = viewerModifier,
+                        insets = scrolledUnder.asPaddingValues(),
+                    )
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun viewerInsets(
+    mode: NovelReadingMode,
+    isFullscreen: Boolean,
+): Pair<WindowInsets, WindowInsets> {
+    // The room the viewer reserves and, apart from it, the room the scrolled text runs under. Neither follows the
+    // bars' visibility, so showing them does not move the text.
+    val bars = WindowInsets.systemBarsIgnoringVisibility
+    val cutout = WindowInsets.displayCutout
+    val none = WindowInsets()
+
+    return when {
+        !isFullscreen -> {
+            bars.union(cutout) to none
+        }
+
+        mode == NovelReadingMode.PAGED -> {
+            bars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).union(cutout) to none
+        }
+
+        else -> {
+            bars.only(WindowInsetsSides.Horizontal).union(cutout) to
+                bars.exclude(cutout).only(WindowInsetsSides.Vertical)
         }
     }
 }

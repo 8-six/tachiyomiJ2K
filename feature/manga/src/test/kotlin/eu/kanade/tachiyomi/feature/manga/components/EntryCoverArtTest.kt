@@ -25,6 +25,7 @@ import coil3.fetch.ImageFetchResult
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.manga.screens.WithPaintedCovers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +41,9 @@ import org.robolectric.annotation.GraphicsMode
 class EntryCoverArtTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    private var model by mutableStateOf<String?>("cover://red")
+    private var work by mutableStateOf("first")
 
     // The setting arrives with the stored work, which is often after the cover is already on screen.
     @Test
@@ -69,26 +73,54 @@ class EntryCoverArtTest {
 
     @OptIn(DelicateCoilApi::class)
     @Test
-    fun `a shown picture stays when the next one fails or is gone`() {
-        SingletonImageLoader.setUnsafe(oneRedCover(RuntimeEnvironment.getApplication()))
-        var model by mutableStateOf<String?>("cover://red")
+    fun `a shown picture stays when the next one fails`() {
+        showRed()
 
+        model = "cover://missing"
+        composeRule.waitForIdle()
+
+        assertEquals(Color.RED, cornerColor())
+        SingletonImageLoader.reset()
+    }
+
+    @OptIn(DelicateCoilApi::class)
+    @Test
+    fun `a removed cover shows the placeholder, also once another is asked for`() {
+        showRed()
+
+        listOf(null, "cover://missing").forEach { next ->
+            model = next
+            composeRule.waitForIdle()
+
+            assertNotEquals(Color.RED, cornerColor())
+        }
+
+        SingletonImageLoader.reset()
+    }
+
+    @OptIn(DelicateCoilApi::class)
+    @Test
+    fun `another work starts from the placeholder`() {
+        showRed()
+
+        work = "second"
+        model = "cover://missing"
+        composeRule.waitForIdle()
+
+        assertNotEquals(Color.RED, cornerColor())
+        SingletonImageLoader.reset()
+    }
+
+    @OptIn(DelicateCoilApi::class)
+    private fun showRed() {
+        SingletonImageLoader.setUnsafe(oneRedCover(RuntimeEnvironment.getApplication()))
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                EntryCoverArt(model = model, modifier = Modifier.size(100.dp).testTag(ART))
+                EntryCoverArt(model = model, work = work, modifier = Modifier.size(100.dp).testTag(ART))
             }
         }
 
         composeRule.waitUntil { cornerColor() == Color.RED }
-
-        listOf("cover://missing" to "failed", null to "gone").forEach { (next, case) ->
-            model = next
-            composeRule.waitForIdle()
-
-            assertEquals(case, Color.RED, cornerColor())
-        }
-
-        SingletonImageLoader.reset()
     }
 
     private fun cornerColor(): Int {

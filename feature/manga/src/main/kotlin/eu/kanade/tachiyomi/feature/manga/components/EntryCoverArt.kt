@@ -46,14 +46,17 @@ internal fun EntryCoverArt(
     isBackdrop: Boolean = false,
     /** A cover whose color may be read, now or once the setting is known: it loads as a readable bitmap. */
     isAccentSource: Boolean = false,
+    /** The work on the page: a picture of one is never kept for another. */
+    work: Any? = null,
 ) {
     val context = LocalPlatformContext.current
     val report by rememberUpdatedState(onAccent)
     val isReadingAccent = onAccent != null
     // Coil does not load again when only the bitmap's kind changes, so the picture is kept and read when asked.
     var picture by remember(model) { mutableStateOf<coil3.Image?>(null) }
-    // Outlives a change of model: a picture on screen is never traded for the placeholder.
-    var lastShown by remember { mutableStateOf<coil3.Image?>(null) }
+    // Outlives a change of model, so a picture on screen is not traded for the placeholder while the next one loads.
+    // A work left without a cover forgets it.
+    var lastShown by remember(key1 = work, key2 = model == null) { mutableStateOf<coil3.Image?>(null) }
     val request =
         remember(context, model, isAccentSource, isBackdrop) {
             ImageRequest
@@ -82,7 +85,7 @@ internal fun EntryCoverArt(
             modifier = Modifier.align(Alignment.Center).size(TachiTokens.Icon),
         )
 
-        // Under the next picture until that one draws, and for good when it fails or the work loses its cover.
+        // Under the next picture until that one draws, and for good when it fails.
         val kept = lastShown
 
         if (kept != null && picture == null) {

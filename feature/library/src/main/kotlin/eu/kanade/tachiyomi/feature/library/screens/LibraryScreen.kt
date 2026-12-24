@@ -213,6 +213,8 @@ fun LibraryContent(
     val model = hopperState.model
     val sections = hopperState.sections
     val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
+    // J2K names the category on screen under the search hint whenever the list shows several.
+    val named = sections?.takeIf { found -> state.display.isAllCategoriesShown && found.titles.size > 1 }
     var searchRequest by remember { mutableIntStateOf(0) }
     val searchEraser = remember { LibrarySearchTermEraser() }
     val sortSheet = rememberLibrarySortSheetTarget()
@@ -259,7 +261,7 @@ fun LibraryContent(
             LibraryScreenTopBar(
                 state = state,
                 searchField = searchField,
-                subtitle = sections?.takeIf { state.display.isCurrentCategoryShown }?.run { titles.getOrNull(current) },
+                subtitle = named?.run { titles.getOrNull(current) },
                 searchFocusRequest = searchRequest,
                 searchEraser = searchEraser,
                 onSearchBuilderClick = { shownSheet = LibrarySheet.SEARCH_BUILDER },
@@ -305,34 +307,45 @@ fun LibraryContent(
             )
         },
     ) { padding ->
-        LibraryScreenBody(
-            state = state,
-            model = model,
-            scroller = scroller,
-            searchField = searchField,
-            pullState = pullState,
-            bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + drawerHeightDp,
-            callbacks =
-                LibraryBodyCallbacks(
-                    onEvent = onEvent,
-                    onMoveEvent = moves.onEvent,
-                    onEntryClick = onEntryClick,
-                    onBrowseClick = onBrowseClick,
-                    onSortClick = sortSheet::open,
-                    onStageChange = openDrawer,
-                    onSheetChange = { sheet -> shownSheet = sheet },
-                    onDrawerHeightChange = { height -> drawerHeight = height },
-                    onGlobalSearch = onGlobalSearch,
-                ),
-            drawer = drawer,
-            drawerBack = drawerBack,
-            isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
-            onFilterTipDismiss = {
-                isFilterTipOpen = false
-                onEvent(LibraryEvent.FilterTutorialDismissed)
-            },
-            modifier = Modifier.padding(padding).fillMaxSize(),
-        )
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            LibraryScreenBody(
+                state = state,
+                model = model,
+                scroller = scroller,
+                searchField = searchField,
+                pullState = pullState,
+                bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + drawerHeightDp,
+                callbacks =
+                    LibraryBodyCallbacks(
+                        onEvent = onEvent,
+                        onMoveEvent = moves.onEvent,
+                        onEntryClick = onEntryClick,
+                        onBrowseClick = onBrowseClick,
+                        onSortClick = sortSheet::open,
+                        onStageChange = openDrawer,
+                        onSheetChange = { sheet -> shownSheet = sheet },
+                        onDrawerHeightChange = { height -> drawerHeight = height },
+                        onGlobalSearch = onGlobalSearch,
+                    ),
+                drawer = drawer,
+                drawerBack = drawerBack,
+                isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
+                onFilterTipDismiss = {
+                    isFilterTipOpen = false
+                    onEvent(LibraryEvent.FilterTutorialDismissed)
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            named?.takeIf { state.display.isCurrentCategoryShown }?.let { found ->
+                LibraryCategoryCardHost(
+                    sections = found,
+                    scroller = scroller,
+                    onSelectSingle = hopperState.onSelectSingle,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
+        }
     }
 
     LibrarySheetHost(

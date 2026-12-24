@@ -13,20 +13,23 @@ import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.PackageChangeReceiver
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.scheduleExtensionUpdateCheck
+import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.protobuf.ProtoBuf
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.fullType
 
 /**
  * Prepares what extensions need and loads the installed ones. Called once from [Application.onCreate].
  *
- * Extensions read the application, the network helper and Json from Injekt in their constructors, so they go in before
- * the first load.
+ * Extensions read their collaborators from Injekt in their constructors, so [provideToExtensions] runs before the first
+ * load.
  */
 @Inject
 @Suppress("LongParameterList") // Each parameter is a graph collaborator; a holder class would add nothing.
@@ -51,9 +54,7 @@ class ExtensionStartup(
             },
         )
 
-        Injekt.addSingleton(fullType<Application>(), application)
-        Injekt.addSingleton(fullType<NetworkHelper>(), networkHelper)
-        Injekt.addSingleton(fullType<Json>(), json)
+        provideToExtensions(application = application, networkHelper = networkHelper, json = json)
 
         // Registered first, so a package that changes during the first load is read again afterwards.
         receiver.register(application)
@@ -108,4 +109,18 @@ class ExtensionStartup(
     private companion object {
         const val TAG = "ExtensionStartup"
     }
+}
+
+/** Everything of J2K's Injekt module that the extension libraries let an extension ask for. */
+@OptIn(ExperimentalSerializationApi::class) // Only the instance is passed on.
+internal fun provideToExtensions(
+    application: Application,
+    networkHelper: NetworkHelper,
+    json: Json,
+) {
+    Injekt.addSingleton(fullType<Application>(), application)
+    Injekt.addSingleton(fullType<NetworkHelper>(), networkHelper)
+    Injekt.addSingleton(fullType<JavaScriptEngine>(), JavaScriptEngine(application))
+    Injekt.addSingleton(fullType<Json>(), json)
+    Injekt.addSingleton(fullType<ProtoBuf>(), ProtoBuf)
 }

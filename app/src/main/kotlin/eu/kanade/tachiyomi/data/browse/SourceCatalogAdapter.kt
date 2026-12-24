@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.extension.novel.NovelPluginSource
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.browse.state.SourceCatalog
@@ -55,26 +56,30 @@ internal class SourceCatalogAdapter(
         filters: List<SourceFilter>,
     ): CatalogPage =
         withContext(ioDispatcher) {
-            val result =
-                when (section) {
-                    CatalogSection.Popular -> {
-                        source.getPopularManga(page)
-                    }
+            extensionCall { fetch(section = section, page = page, filters = filters) }.toCatalogPage()
+        }
 
-                    CatalogSection.Latest -> {
-                        source.getLatestUpdates(page)
-                    }
+    private suspend fun fetch(
+        section: CatalogSection,
+        page: Int,
+        filters: List<SourceFilter>,
+    ): MangasPage =
+        when (section) {
+            CatalogSection.Popular -> {
+                source.getPopularManga(page)
+            }
 
-                    is CatalogSection.Search -> {
-                        source.getSearchManga(
-                            page = page,
-                            query = section.query,
-                            filters = source.getFilterList().applied(filters),
-                        )
-                    }
-                }
+            CatalogSection.Latest -> {
+                source.getLatestUpdates(page)
+            }
 
-            result.toCatalogPage()
+            is CatalogSection.Search -> {
+                source.getSearchManga(
+                    page = page,
+                    query = section.query,
+                    filters = source.getFilterList().applied(filters),
+                )
+            }
         }
 
     private fun MangasPage.toCatalogPage(): CatalogPage =

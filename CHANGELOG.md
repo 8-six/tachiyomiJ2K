@@ -1075,6 +1075,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Extensions that read ProtoBuf, such as MANGA Plus, open again, and an extension that does not fit
+  the app shows an error instead of closing it.
 - Details: scrolling the chapter list does about a seventh less work for each new row.
 - Details: coming back from the reader, the chapter list is there at once and does not fade in.
 - Extensions that set the request headers of their source by reflection, such as MangaDex, load

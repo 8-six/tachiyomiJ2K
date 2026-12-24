@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.core.download.RemoteFile
 import eu.kanade.tachiyomi.data.reader.NovelLocalImages
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.HttpException
@@ -92,7 +93,7 @@ class AppChapterDownloadSource(
 
                 if (source !is HttpSource) throw IOException("No content source for ${target.chapter.title}")
 
-                fetchImage(client = source.client, headers = source.headers, url = url)
+                extensionCall { fetchImage(client = source.client, headers = source.headers, url = url) }
             }
         }
 
@@ -221,8 +222,8 @@ class AppChapterDownloadSource(
     ): Pair<ByteArray, String>? =
         try {
             val httpSource = source as? HttpSource
-            val client = httpSource?.client ?: networkHelper.client
-            val headers = httpSource?.headers ?: Headers.Builder().build()
+            val client = extensionCall { httpSource?.client } ?: networkHelper.client
+            val headers = extensionCall { httpSource?.headers } ?: Headers.Builder().build()
 
             fetchImageBytes(client = client, headers = headers, url = url).let { (bytes, mime) ->
                 bytes to imageExtension(url = url, mime = mime)
@@ -370,7 +371,7 @@ class AppChapterDownloadSource(
         block: suspend () -> T,
     ): T =
         try {
-            block()
+            extensionCall { block() }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

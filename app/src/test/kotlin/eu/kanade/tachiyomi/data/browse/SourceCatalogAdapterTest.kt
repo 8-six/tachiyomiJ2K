@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import eu.kanade.tachiyomi.extension.BrokenExtensionException
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
 import eu.kanade.tachiyomi.network.CloudflareChallengeException
 import eu.kanade.tachiyomi.network.HttpException
@@ -84,6 +85,20 @@ class SourceCatalogAdapterTest {
         }
 
     @Test
+    fun `extension code that does not fit the app fails the page and not the app`() =
+        runTest {
+            source.failure = ExceptionInInitializerError(IllegalStateException("No registered instance"))
+
+            val failure =
+                runCatching { catalog.page(section = CatalogSection.Popular, page = 1, filters = emptyList()) }
+                    .exceptionOrNull()
+
+            assertTrue(failure is BrokenExtensionException)
+            assertEquals("No registered instance", failure?.message)
+            assertEquals(emptyList<SourceFilter>(), catalog.defaultFilters())
+        }
+
+    @Test
     fun `latest and search reach their own source calls`() =
         runTest {
             catalog.page(section = CatalogSection.Latest, page = 2, filters = emptyList())
@@ -126,7 +141,7 @@ class SourceCatalogAdapterTest {
     @Suppress("DEPRECATION") // The fake fills the legacy genre string older extensions still use.
     private class FakeSource : Source {
         val calls = mutableListOf<String>()
-        var failure: Exception? = null
+        var failure: Throwable? = null
         var lastFilters = FilterList()
         var filterLists = 0
 

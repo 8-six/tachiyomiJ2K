@@ -253,14 +253,18 @@ private fun LibraryUiState.reduceSelection(event: LibraryEvent.SelectionEvent): 
         }
 
         is LibraryEvent.CategorySelected -> {
-            val next =
-                when (selectedKind) {
-                    MediaKind.MANGA -> copy(selectedMangaCategoryId = event.categoryId)
-                    MediaKind.NOVEL -> copy(selectedNovelCategoryId = event.categoryId)
-                }
-
-            next.withDerived()
+            withCategory(event.categoryId).withDerived()
         }
+
+        is LibraryEvent.CategoryReached -> {
+            withCategory(event.categoryId)
+        }
+    }
+
+private fun LibraryUiState.withCategory(categoryId: Long?): LibraryUiState =
+    when (selectedKind) {
+        MediaKind.MANGA -> copy(selectedMangaCategoryId = categoryId)
+        MediaKind.NOVEL -> copy(selectedNovelCategoryId = categoryId)
     }
 
 private fun LibraryUiState.reduceSearch(event: LibraryEvent.SearchEvent): LibraryUiState =

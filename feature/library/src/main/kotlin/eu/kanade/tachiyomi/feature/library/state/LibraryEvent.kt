@@ -223,6 +223,11 @@ sealed interface LibraryEvent {
         val categoryId: Long?,
     ) : SelectionEvent
 
+    /** The list of every category came to rest on this one, null for the default one. */
+    data class CategoryReached(
+        val categoryId: Long?,
+    ) : SelectionEvent
+
     data class SearchQueryChanged(
         val query: String,
     ) : SearchEvent

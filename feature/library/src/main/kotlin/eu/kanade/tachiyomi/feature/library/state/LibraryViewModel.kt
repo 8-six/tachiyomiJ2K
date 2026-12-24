@@ -395,7 +395,7 @@ class LibraryViewModel(
                 reloadPreferences()
             }
 
-            is LibraryEvent.CategorySelected -> {
+            is LibraryEvent.CategorySelected, is LibraryEvent.CategoryReached -> {
                 val state = reduceState(event)
 
                 if (state.scope == null) adapter.persistCategorySelection(state)

@@ -129,6 +129,10 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         devolver todas à biblioteca, com categorias, lidos e rastreadores (`MergeUndo`). Detalhes
         mostra os nomes das fontes, e um gênero busca em todas. Falta o QA conferir.
 
+24. [x] Biblioteca: trocar de aba a levava ao topo; como no J2K, ela abre na última categoria vista
+        (`LastCategoryEffect`). E puxar para atualizar, com todas as categorias à vista, atualizava
+        só uma; agora atualiza a biblioteca toda.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -157,8 +161,7 @@ sem esperar CPU nem coleta de lixo.
       65 ms para 36 a 61, quase sempre perto de 45. Achou também uma queda do app ao voltar ("no
       event up from DESTROYED", o lugar novo da aba começa abaixo de `CREATED`) e o selo da grade no
       ar durante o gesto; as duas corrigidas com teste.
-- [ ] Trocar de aba ainda compõe a outra aba inteira (42 a 69 ms), e a Biblioteca volta ao topo; o
-      J2K volta à última categoria vista (`last_used_category`).
+- [ ] Trocar de aba ainda compõe a outra aba inteira (42 a 69 ms).
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. O QA

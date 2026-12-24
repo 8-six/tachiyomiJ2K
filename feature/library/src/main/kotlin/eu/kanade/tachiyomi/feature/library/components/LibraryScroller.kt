@@ -114,12 +114,27 @@ internal class LibraryScroller(
                 LibraryScrollKind.STAGGERED -> staggered.layoutInfo.totalItemsCount
             } - 1
 
+    val isScrolling: Boolean
+        get() =
+            when (kind) {
+                LibraryScrollKind.LIST -> list.isScrollInProgress
+                LibraryScrollKind.GRID -> grid.isScrollInProgress
+                LibraryScrollKind.STAGGERED -> staggered.isScrollInProgress
+            }
+
     suspend fun scrollBy(pixels: Float) {
         when (kind) {
             LibraryScrollKind.LIST -> list.scrollBy(pixels)
             LibraryScrollKind.GRID -> grid.scrollBy(pixels)
             LibraryScrollKind.STAGGERED -> staggered.scrollBy(pixels)
         }
+    }
+
+    /** Puts [index] at the top from the next layout on, whichever of the lists that is. */
+    fun startAt(index: Int) {
+        list.requestScrollToItem(index)
+        grid.requestScrollToItem(index)
+        staggered.requestScrollToItem(index)
     }
 
     suspend fun scrollTo(index: Int) {

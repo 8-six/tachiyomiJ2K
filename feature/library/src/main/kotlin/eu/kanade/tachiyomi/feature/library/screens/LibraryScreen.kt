@@ -218,6 +218,14 @@ fun LibraryContent(
         )
     val model = hopperState.model
     val sections = hopperState.sections
+
+    LastCategoryEffect(
+        state = state,
+        sections = sections,
+        scroller = scroller,
+        onReach = { id -> onEvent(LibraryEvent.CategoryReached(id)) },
+    )
+
     val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
     // J2K names the category on screen under the search hint whenever the list shows several.
     val named = sections?.takeIf { found -> state.display.isAllCategoriesShown && found.titles.size > 1 }

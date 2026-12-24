@@ -1061,6 +1061,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A page that fits on the screen keeps its big title when dragged up.
 - A tap in the Library no longer waits while the library is being read again.
 - Recents: "View all" and the rows are no longer drawn over each other as the list changes.
 - Global search: the keyboard closes when a search that already has its words opens.

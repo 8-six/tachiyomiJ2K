@@ -101,11 +101,13 @@ class EntrySuggestionsViewModelTest {
         }
 
     @Test
-    fun `no results, a missing source or the setting keep the row hidden`() =
+    fun `a search with no results keeps the row's room and the setting hides the row`() =
         runTest(main.testDispatcher) {
             withFixture(this) {
                 val empty = suggestionsViewModel()
 
+                advanceUntilIdle()
+                assertEquals(EntrySuggestions.Status.PENDING, empty.state.value.status)
                 empty.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
                 advanceUntilIdle()
                 search.isSourceMissing = true
@@ -119,8 +121,8 @@ class EntrySuggestionsViewModelTest {
                 off.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
                 advanceUntilIdle()
 
-                assertEquals(EntrySuggestions.Status.HIDDEN, empty.state.value.status)
-                assertEquals(EntrySuggestions.Status.HIDDEN, missing.state.value.status)
+                assertEquals(EntrySuggestions.Status.EMPTY, empty.state.value.status)
+                assertEquals(EntrySuggestions.Status.EMPTY, missing.state.value.status)
                 assertEquals(EntrySuggestions.Status.HIDDEN, off.state.value.status)
                 assertFalse(off.state.value.isRowEnabled)
                 // Three keywords for the empty source, one for the missing one, none when turned off.

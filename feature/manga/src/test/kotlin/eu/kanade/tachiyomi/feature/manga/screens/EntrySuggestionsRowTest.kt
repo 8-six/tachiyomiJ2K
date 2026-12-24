@@ -1,10 +1,13 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -48,6 +51,32 @@ class EntrySuggestionsRowTest {
 
         assertEquals(setOf(EntrySuggestionsEvent.Shown("Blue Period")), events.toSet())
         composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).assertDoesNotExist()
+    }
+
+    // The chapters under the row stay where they are from before the search to after it found nothing.
+    @Test
+    fun `the row takes the same room before, during and after an empty search`() {
+        var suggestions by mutableStateOf(EntrySuggestions(status = EntrySuggestions.Status.PENDING))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                Column {
+                    EntrySuggestionsRow(suggestions = suggestions, onClick = {}, onRetry = {})
+                    Text("Below")
+                }
+            }
+        }
+
+        val below = composeRule.onNodeWithText("Below")
+        val top = below.getUnclippedBoundsInRoot().top
+
+        listOf(EntrySuggestions.Status.LOADING, EntrySuggestions.Status.EMPTY).forEach { status ->
+            suggestions = EntrySuggestions(status = status)
+
+            assertEquals(top, below.getUnclippedBoundsInRoot().top)
+        }
+
+        composeRule.onNodeWithText("No suggestions for this title.").assertIsDisplayed()
     }
 
     @Test

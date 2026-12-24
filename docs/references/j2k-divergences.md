@@ -129,6 +129,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-365 | core:designsystem    | Component motion uses the Material standard scheme                                           | ui          |
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 | D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
+| D-372 | feature:manga        | The suggestions row keeps its room, also when nothing is found                               | ui          |
 
 ## core:extension
 
@@ -3560,6 +3561,16 @@ the notified set are wired.
   meant to open the menu removed the tag.
 - **Evidence**: `EditWorkSheetTest`. Not run on a device.
 - **Risk**: removing a tag takes two taps.
+
+### D-372 The suggestions row keeps its room, also when nothing is found
+
+- **J2K**: the row is added when suggestions arrive and is absent otherwise, so what is under it
+  moves.
+- **Tachi**: a row that will be searched for takes its height with the first chapters, and a search
+  that finds nothing says so in that space. Offline with nothing cached there is no row.
+- **Why**: the chapters moved by about 200 dp under the reader's finger.
+- **Evidence**: `EntrySuggestionsViewModelTest`, `EntrySuggestionsRowTest`. Not run on a device.
+- **Risk**: a work without suggestions shows an almost empty block.
 
 ### D-343 The search card is lighter than the background on pure black
 

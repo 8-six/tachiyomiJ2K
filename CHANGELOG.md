@@ -1046,6 +1046,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the page no longer says there is no description while it is still being fetched, and the
+  suggestions no longer push the chapters down as they arrive.
 - Details: the cover's color was missing the first time a work was opened. It is applied in one
   step, and is there from the start when the work is opened again.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no

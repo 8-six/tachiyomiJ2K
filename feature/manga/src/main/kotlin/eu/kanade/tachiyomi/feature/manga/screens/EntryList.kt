@@ -54,7 +54,8 @@ internal fun ChapterList(
     header: (@Composable () -> Unit)? = null,
 ) {
     val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
-    val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ALL }
+    // With the first rows: a block that came a frame later would push them down.
+    val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ROWS }
     val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
     val isAwaiting = state.isAwaitingChapters
     val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL && !isAwaiting) 1 else 0

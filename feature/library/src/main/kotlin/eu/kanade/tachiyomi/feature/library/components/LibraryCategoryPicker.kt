@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryPick
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryPicks
@@ -56,11 +57,13 @@ internal fun LibraryMoveToCategoriesAction(
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
-    IconButton(onClick = { isOpen = true }) {
-        Icon(
-            painter = painterResource(R.drawable.ic_label_24dp),
-            contentDescription = stringResource(R.string.library_move_to_categories),
-        )
+    TachiTooltip(label = stringResource(R.string.library_move_to_categories)) {
+        IconButton(onClick = { isOpen = true }) {
+            Icon(
+                painter = painterResource(R.drawable.ic_label_24dp),
+                contentDescription = stringResource(R.string.library_move_to_categories),
+            )
+        }
     }
 
     if (isOpen) {

@@ -16,6 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
@@ -57,11 +58,13 @@ internal fun EntryDownloadMenuButton(
     }
 
     Box {
-        IconButton(onClick = { isOpen = true }, enabled = isEnabled) {
-            Icon(
-                painter = painterResource(UiR.drawable.ic_file_download_24dp),
-                contentDescription = stringResource(R.string.entry_download),
-            )
+        TachiTooltip(label = stringResource(R.string.entry_download)) {
+            IconButton(onClick = { isOpen = true }, enabled = isEnabled) {
+                Icon(
+                    painter = painterResource(UiR.drawable.ic_file_download_24dp),
+                    contentDescription = stringResource(R.string.entry_download),
+                )
+            }
         }
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {

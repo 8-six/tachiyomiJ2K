@@ -258,6 +258,15 @@ class SourceContentTest {
         composeRule.onNodeWithTag(SOURCE_FILTER_SAVED_TAG).assertDoesNotExist()
     }
 
+    @Test
+    fun `an opening source shows its loader from the first frame`() {
+        composeRule.mainClock.autoAdvance = false
+
+        show(SourceUiState(title = "Source"))
+
+        composeRule.onNodeWithContentDescription("Loading").assertExists()
+    }
+
     private fun show(
         state: SourceUiState,
         onEvent: (SourceEvent) -> Unit = {},

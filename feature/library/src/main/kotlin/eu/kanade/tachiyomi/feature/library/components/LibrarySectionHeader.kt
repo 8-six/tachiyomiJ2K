@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibrarySort
@@ -205,13 +206,15 @@ private fun SectionUpdateButton(
     // The icon turns while this section's update runs, and the button waits until it is done.
     val angle = if (isUpdating) rememberSpinAngle() else null
 
-    IconButton(onClick = onClick, enabled = !isUpdating, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-        Icon(
-            imageVector = Icons.Default.Refresh,
-            contentDescription = stringResource(R.string.library_update_section, title),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(TachiTokens.Icon).graphicsLayer { rotationZ = angle?.value ?: 0f },
-        )
+    TachiTooltip(label = stringResource(R.string.library_update_section, title)) {
+        IconButton(onClick = onClick, enabled = !isUpdating, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+            Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = stringResource(R.string.library_update_section, title),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(TachiTokens.Icon).graphicsLayer { rotationZ = angle?.value ?: 0f },
+            )
+        }
     }
 }
 
@@ -230,30 +233,37 @@ private fun SectionSelectButton(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    IconToggleButton(
-        checked = isSelected,
-        onCheckedChange = { onClick() },
-        modifier = Modifier.size(TachiTokens.TouchTarget),
-    ) {
-        val scale by animateFloatAsState(
-            targetValue = if (isSelected) 1f else UNSELECTED_SCALE,
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            label = "select circle",
-        )
+    TachiTooltip(label = stringResource(R.string.library_select_section)) {
+        IconToggleButton(
+            checked = isSelected,
+            onCheckedChange = { onClick() },
+            modifier = Modifier.size(TachiTokens.TouchTarget),
+        ) {
+            val scale by animateFloatAsState(
+                targetValue = if (isSelected) 1f else UNSELECTED_SCALE,
+                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                label = "select circle",
+            )
 
-        Icon(
-            painter =
-                painterResource(
-                    if (isSelected) R.drawable.ic_check_circle_24dp else R.drawable.ic_radio_button_unchecked_24dp,
-                ),
-            contentDescription = stringResource(R.string.library_select_section),
-            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier =
-                Modifier.size(TachiTokens.Icon).graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                },
-        )
+            Icon(
+                painter =
+                    painterResource(
+                        if (isSelected) R.drawable.ic_check_circle_24dp else R.drawable.ic_radio_button_unchecked_24dp,
+                    ),
+                contentDescription = stringResource(R.string.library_select_section),
+                tint =
+                    if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                modifier =
+                    Modifier.size(TachiTokens.Icon).graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    },
+            )
+        }
     }
 }
 

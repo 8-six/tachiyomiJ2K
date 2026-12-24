@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
@@ -257,13 +258,15 @@ internal fun ResetButton(
     name: String,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick) {
-        Icon(
-            painter = painterResource(R.drawable.ic_history_24dp),
-            contentDescription = stringResource(R.string.entry_edit_reset_field, name),
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp),
-        )
+    TachiTooltip(label = stringResource(R.string.entry_edit_reset_field, name)) {
+        IconButton(onClick = onClick) {
+            Icon(
+                painter = painterResource(R.drawable.ic_history_24dp),
+                contentDescription = stringResource(R.string.entry_edit_reset_field, name),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 

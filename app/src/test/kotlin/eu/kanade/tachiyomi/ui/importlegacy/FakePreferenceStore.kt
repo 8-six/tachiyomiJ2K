@@ -10,6 +10,7 @@ internal class FakePreferenceStore(
     initial: Map<String, Boolean> = emptyMap(),
 ) : PreferenceStore {
     private val booleans = initial.toMutableMap()
+    private val stringSets = mutableMapOf<String, Set<String>>()
 
     var readFailure: Throwable? = null
 
@@ -41,7 +42,7 @@ internal class FakePreferenceStore(
     override fun getStringSet(
         key: String,
         defaultValue: Set<String>,
-    ): Preference<Set<String>> = error("FakePreferenceStore only supports boolean preferences: $key=$defaultValue")
+    ): Preference<Set<String>> = StringSetPreference(key = key, fallback = defaultValue)
 
     override fun getAll(): Map<String, *> = booleans.toMap()
 
@@ -55,6 +56,29 @@ internal class FakePreferenceStore(
 
     override fun writeAll(values: Map<String, PreferenceValue>) {
         error("FakePreferenceStore only supports boolean preferences: ${values.keys}")
+    }
+
+    private inner class StringSetPreference(
+        private val key: String,
+        private val fallback: Set<String>,
+    ) : Preference<Set<String>> {
+        override fun key(): String = key
+
+        override fun get(): Set<String> = stringSets.getOrElse(key) { fallback }
+
+        override fun set(value: Set<String>) {
+            stringSets[key] = value
+        }
+
+        override fun isSet(): Boolean = key in stringSets
+
+        override fun delete() {
+            stringSets.remove(key)
+        }
+
+        override fun defaultValue(): Set<String> = fallback
+
+        override fun changes(): Flow<Set<String>> = flowOf(get())
     }
 
     private inner class BooleanPreference(

@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
@@ -104,6 +105,9 @@ fun MigrationSourcesContent(
     Scaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
         contentWindowInsets = if (isEmbedded) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
+        // In the sheet the page lies on the sheet's own colour.
+        containerColor = if (isEmbedded) Color.Transparent else MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         topBar = {
             MigrationSourcesTopBar(
                 state = state,
@@ -135,6 +139,15 @@ private fun MigrationSourcesTopBar(
 
     TopAppBar(
         windowInsets = if (isEmbedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,
+        colors =
+            if (isEmbedded) {
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                )
+            } else {
+                TopAppBarDefaults.topAppBarColors()
+            },
         title = {
             if (isTitled) Text(selected?.displayName ?: stringResource(R.string.migration_sources_title))
         },

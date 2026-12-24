@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -129,25 +130,27 @@ private fun WorkerInfoTopBar(
         },
         navigationIcon = { SettingsBackButton(onBack = onBack) },
         actions = {
-            IconButton(
-                onClick = {
-                    val text = copyText()
+            TachiTooltip(label = stringResource(R.string.worker_copy)) {
+                IconButton(
+                    onClick = {
+                        val text = copyText()
 
-                    scope.launch {
-                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Worker info", text)))
+                        scope.launch {
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Worker info", text)))
 
-                        // Android 13 shows its own confirmation for a copy.
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            snackbars.showSnackbar(resources.getString(R.string.copied_to_clipboard))
+                            // Android 13 shows its own confirmation for a copy.
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                snackbars.showSnackbar(resources.getString(R.string.copied_to_clipboard))
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.size(TachiTokens.TouchTarget),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_content_copy_24dp),
-                    contentDescription = stringResource(R.string.worker_copy),
-                )
+                    },
+                    modifier = Modifier.size(TachiTokens.TouchTarget),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_content_copy_24dp),
+                        contentDescription = stringResource(R.string.worker_copy),
+                    )
+                }
             }
         },
     )

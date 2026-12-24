@@ -61,14 +61,9 @@
     <string name="stats_status_on_hiatus">Em hiato</string>
     <string name="stats_downloaded">Capítulos baixados</string>
     <string name="stats_details">Detalhes das estatísticas</string>
-    <string name="stats_view_details">Ver estatísticas detalhadas</string>
-    <string name="stats_general">Geral</string>
-    <string name="stats_status_distribution">Distribuição de status</string>
-    <string name="stats_score_distribution">Distribuição de notas</string>
     <string name="stats_search">Buscar</string>
     <string name="stats_search_close">Fechar busca</string>
     <string name="stats_search_clear">Limpar busca</string>
-    <string name="stats_sort_by">Ordenar por</string>
     <string name="stats_count">Contagem</string>
     <string name="stats_chapters_read">Capítulos lidos</string>
     <string name="stats_percent_zero">(0%)</string>

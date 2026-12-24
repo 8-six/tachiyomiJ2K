@@ -45,6 +45,12 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 summaryRes = R.string.settings_sources_summary,
             ),
             SettingsSectionEntry(
+                section = SettingsSection.DOWNLOADS,
+                iconRes = R.drawable.ic_download_24dp,
+                titleRes = R.string.downloads,
+                summaryRes = R.string.settings_downloads_summary,
+            ),
+            SettingsSectionEntry(
                 section = SettingsSection.TRACKING,
                 iconRes = R.drawable.ic_sync_24dp,
                 titleRes = R.string.settings_tracking,
@@ -57,6 +63,12 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 iconRes = R.drawable.ic_backup_restore_24dp,
                 titleRes = R.string.settings_backup,
                 summaryRes = R.string.settings_backup_summary,
+            ),
+            SettingsSectionEntry(
+                section = SettingsSection.STORAGE,
+                iconRes = R.drawable.ic_storage_24dp,
+                titleRes = R.string.storage,
+                summaryRes = R.string.settings_storage_summary,
             ),
             SettingsSectionEntry(
                 section = SettingsSection.SECURITY,

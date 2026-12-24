@@ -93,7 +93,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-270 | feature:settings     | Settings sections follow what belongs together, not the J2K order                            | feature     |
 | D-271 | feature:settings     | One theme picker sets the light and the dark theme together                                  | feature     |
 | D-272 | feature:settings     | Contrast, palette, corners and density are folded under Advanced appearance                  | feature     |
-| D-273 | feature:settings     | Browse and Downloads settings are one page with two tabs                                     | feature     |
+| D-273 | feature:settings     | Downloads and storage each have their own settings page                                      | feature     |
 | D-274 | feature:settings     | App update settings are on the About page                                                    | feature     |
 | D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
 | D-276 | feature:recents      | The Recents modes share one page and cross-fade their lists                                  | feature     |
@@ -3267,12 +3267,12 @@ the notified set are wired.
 
 - **J2K**: General, Appearance, Library, Reader, Downloads, Browse, Tracking, Backup and restore,
   Security and privacy, Advanced, About.
-- **Tachi**: Appearance, Library, Reading, Sources and downloads, Tracking, Backup and storage,
-  Security, Advanced, About. General is gone: start screen, shortcuts, language and date format are
-  in Appearance, notifications in Security. Details page options and suggestions are in Library, and
-  the download folder, its usage and the cache cleanups are in Backup and storage. In Reading, the
-  group J2K calls General is named after its rows: "Reading mode and buttons" for manga, "Reading
-  mode and screen" for novels.
+- **Tachi**: Appearance, Library, Reading, Sources, Downloads, Tracking, Backup, Storage, Security,
+  Advanced, About. General is gone: start screen, shortcuts, language and date format are in
+  Appearance, notifications in Security. Details page options and suggestions are in Library, and
+  the download folder, its usage and the cache cleanups are in Storage. In Reading, the group J2K
+  calls General is named after its rows: "Reading mode and buttons" for manga, "Reading mode and
+  screen" for novels.
 - **Why**: the owner asked for groups by subject.
 - **Evidence**: `SettingsReachTest` checks that every earlier row is still indexed and that its
   section shows it. Not run on a device.
@@ -3299,12 +3299,15 @@ the notified set are wired.
 - **Evidence**: `SettingsScreenTest`, `SettingsReachTest`.
 - **Risk**: none; no key or default changes.
 
-### D-273 Browse and Downloads settings are one page
+### D-273 Downloads and storage each have their own page
 
-- **J2K**: two sections.
-- **Tachi**: Sources and downloads has a Sources and a Downloads tab. A search hit opens its tab.
-- **Why**: the owner asked for one section.
-- **Evidence**: `SettingsBrowsePageTest`, `SettingsDownloadsPageTest`, `SettingsReachTest`.
+- **J2K**: Browse and Downloads are two sections. The download folder is in Downloads, the storage
+  usage and the cache cleanups in Advanced.
+- **Tachi**: Sources, Downloads, Backup and Storage are four sections. Storage has the download
+  folder, the space used, the cache refresh and the cleanups.
+- **Why**: the owner asked for one page per subject.
+- **Evidence**: `SettingsBrowsePageTest`, `SettingsDownloadsPageTest`, `SettingsStorageContentTest`,
+  `SettingsReachTest`.
 - **Risk**: none.
 
 ### D-274 App update settings are on the About page
@@ -3404,12 +3407,12 @@ the notified set are wired.
 
 - **J2K**: `DownloadCache.forceRenewCache` runs in the background, and the row only shows "Finding
   downloads". The row is in Advanced.
-- **Tachi**: the row is in Backup and storage, beside the other download rows. It also says how many
-  chapters it found. When the folder is gone or cannot be read, it says so and the known downloads
-  stay listed. An archive still being written is not counted.
+- **Tachi**: the row is in Storage, beside the other download rows. It also says how many chapters
+  it found. When the folder is gone or cannot be read, it says so and the known downloads stay
+  listed. An archive still being written is not counted.
 - **Why**: a revoked folder permission would otherwise look like a library without downloads.
 - **Evidence**: `DownloadManagerRefreshTest`, `AppDownloadIndexRefresherTest`,
-  `SettingsAdvancedViewModelTest`, `SettingsStorageSectionTest`. Not run on a device.
+  `SettingsAdvancedViewModelTest`, `SettingsStorageContentTest`. Not run on a device.
 - **Risk**: library badges follow at the next library change or opening.
 
 ### D-290 Trackers are read again when their sheet opens

@@ -6,7 +6,7 @@ import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
 /**
- * The rows of the Sources tab of Settings > Sources and downloads beside the extension installer, and the
+ * The rows of Settings > Sources beside the extension installer, and the
  * suggestions, which show on a work's page and so sit in Settings > Library.
  */
 object SettingsBrowseItems {
@@ -179,6 +179,5 @@ object SettingsBrowseItems {
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = categoryRes,
-        tabRes = R.string.sources,
     )
 }

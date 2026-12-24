@@ -42,7 +42,7 @@ O owner aceitou as sugestões abaixo e a ordem de trabalho.
 - Tema: um carrossel, cada cartão mostrando claro e escuro, modo Auto por padrão.
 - Transições do J2K (eixo compartilhado, fade through, voltar preditivo).
 - Configurações: Aparência (tema, tamanho, animação, barra, idioma, data), Biblioteca, Leitura
-  (mangá e novel), Fontes e downloads, Rastreamento, Backup e armazenamento, Segurança, Avançado,
+  (mangá e novel), Fontes, Downloads, Rastreamento, Backup, Armazenamento, Segurança, Avançado,
   Sobre. A seção Geral deixa de existir.
 - Calendário: filtro "Próximos" em Recentes, mês no topo e lista por dia, data estimada pelo
   intervalo entre os últimos capítulos das obras em andamento, marcada como "previsto".

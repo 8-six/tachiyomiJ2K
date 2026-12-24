@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsLinks
@@ -130,11 +131,13 @@ fun SettingsMainContent(
 
 @Composable
 private fun HelpButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
-        Icon(
-            painter = painterResource(R.drawable.ic_help_outline_24dp),
-            contentDescription = stringResource(R.string.help),
-        )
+    TachiTooltip(label = stringResource(R.string.help)) {
+        IconButton(onClick = onClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+            Icon(
+                painter = painterResource(R.drawable.ic_help_outline_24dp),
+                contentDescription = stringResource(R.string.help),
+            )
+        }
     }
 }
 
@@ -173,8 +176,10 @@ private fun SettingsSearchBar(
         navigationIcon = { SettingsBackButton(onBack = { onEvent(SettingsEvent.SearchClosed) }) },
         actions = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onEvent(SettingsEvent.SearchQueryChanged("")) }) {
-                    Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.clear))
+                TachiTooltip(label = stringResource(R.string.clear)) {
+                    IconButton(onClick = { onEvent(SettingsEvent.SearchQueryChanged("")) }) {
+                        Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.clear))
+                    }
                 }
             }
         },

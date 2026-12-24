@@ -47,8 +47,7 @@ Cobre o antigo §3 (Design system: §3.1 a §3.5), o parágrafo introdutório do
 
 - Ícones são vetores Material Symbols/Material Icons; ícones específicos do J2K são copiados como
   vetores para o módulo dono ou `:core:designsystem` (`ic_novels_filled_24dp`,
-  `ic_novels_outline_24dp`, `ic_novels_selector_24dp`, `ic_auto_scroll_24dp`,
-  `ic_format_size_24dp`). Todo botão de ícone tem `contentDescription` ou `null` se decorativo.
+  `ic_novels_outline_24dp`). Todo botão de ícone tem `contentDescription` ou `null` se decorativo.
 - Capas e imagens usam Coil 3 (`coil-compose`, `coil-network-okhttp`) com placeholders de tema,
   recorte e crossfade curto quando o J2K usa. Imagens de capítulos baixados usam o
   `OfflineChapterReader` existente, sem rede.

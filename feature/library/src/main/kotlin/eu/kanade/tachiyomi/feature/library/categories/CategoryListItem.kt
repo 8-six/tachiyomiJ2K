@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 
 private val DepthIndent = 20.dp
@@ -73,18 +74,22 @@ internal fun CategoryListItem(
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onEdit, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_edit_24dp),
-                        contentDescription = stringResource(R.string.library_manage_category),
-                    )
+                TachiTooltip(label = stringResource(R.string.library_manage_category)) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edit_24dp),
+                            contentDescription = stringResource(R.string.library_manage_category),
+                        )
+                    }
                 }
 
-                IconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete_24dp),
-                        contentDescription = stringResource(R.string.library_delete),
-                    )
+                TachiTooltip(label = stringResource(R.string.library_delete)) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete_24dp),
+                            contentDescription = stringResource(R.string.library_delete),
+                        )
+                    }
                 }
             }
         },

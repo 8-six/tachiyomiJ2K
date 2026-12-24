@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 
 private const val NEW_CATEGORY = -1L
@@ -180,19 +181,23 @@ private fun CategoriesTopBar(
             Text(text = stringResource(title))
         },
         navigationIcon = {
-            IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.library_back),
-                )
+            TachiTooltip(label = stringResource(R.string.library_back)) {
+                IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.library_back),
+                    )
+                }
             }
         },
         actions = {
-            IconButton(onClick = onSortClick, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_sort_24dp),
-                    contentDescription = stringResource(R.string.library_sort_categories),
-                )
+            TachiTooltip(label = stringResource(R.string.library_sort_categories)) {
+                IconButton(onClick = onSortClick, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_sort_24dp),
+                        contentDescription = stringResource(R.string.library_sort_categories),
+                    )
+                }
             }
         },
     )

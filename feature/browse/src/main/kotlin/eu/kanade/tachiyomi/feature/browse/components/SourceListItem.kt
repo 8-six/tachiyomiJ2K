@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
@@ -75,18 +76,29 @@ internal fun SourceListItem(
             }
         }
 
-        IconToggleButton(
-            checked = row.isPinned,
-            onCheckedChange = { onPinClick() },
-            modifier = Modifier.size(TachiTokens.TouchTarget),
-        ) {
-            Icon(
-                painter = painterResource(if (row.isPinned) R.drawable.ic_pin_24dp else R.drawable.ic_pin_outline_24dp),
-                contentDescription = stringResource(if (row.isPinned) R.string.browse_unpin else R.string.browse_pin),
-                tint =
-                    if (row.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(TachiTokens.Icon),
-            )
+        val pinLabel = stringResource(if (row.isPinned) R.string.browse_unpin else R.string.browse_pin)
+
+        TachiTooltip(label = pinLabel) {
+            IconToggleButton(
+                checked = row.isPinned,
+                onCheckedChange = { onPinClick() },
+                modifier = Modifier.size(TachiTokens.TouchTarget),
+            ) {
+                Icon(
+                    painter =
+                        painterResource(
+                            if (row.isPinned) R.drawable.ic_pin_24dp else R.drawable.ic_pin_outline_24dp,
+                        ),
+                    contentDescription = pinLabel,
+                    tint =
+                        if (row.isPinned) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    modifier = Modifier.size(TachiTokens.Icon),
+                )
+            }
         }
     }
 }

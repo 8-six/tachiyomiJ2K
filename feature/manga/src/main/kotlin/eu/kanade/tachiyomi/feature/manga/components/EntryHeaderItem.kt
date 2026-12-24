@@ -18,6 +18,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryActions
@@ -119,17 +120,19 @@ internal fun ChapterCountRow(
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onFilter) {
-            Icon(
-                painter = painterResource(R.drawable.ic_filter_list_24dp),
-                contentDescription = stringResource(R.string.entry_filter_and_sort),
-                tint =
-                    if (state.listSettings.shown.hasFilter) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            )
+        TachiTooltip(label = stringResource(R.string.entry_filter_and_sort)) {
+            IconButton(onClick = onFilter) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_filter_list_24dp),
+                    contentDescription = stringResource(R.string.entry_filter_and_sort),
+                    tint =
+                        if (state.listSettings.shown.hasFilter) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                )
+            }
         }
     }
 }

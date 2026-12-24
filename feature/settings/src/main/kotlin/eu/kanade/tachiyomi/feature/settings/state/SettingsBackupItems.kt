@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The rows of Settings > Backup and storage, with J2K's keys: the backups, then the folders and caches. */
+/** The rows of Settings > Backup, with J2K's keys. */
 object SettingsBackupItems {
     val create =
         item(
@@ -50,71 +50,10 @@ object SettingsBackupItems {
             categoryRes = R.string.automatic_backups,
         )
 
-    // An action: it opens the download storage page, which picks the folder and moves nothing by itself.
-    val downloadLocation =
-        item(
-            key = PreferenceKeys.DOWNLOADS_DIRECTORY,
-            titleRes = R.string.download_location,
-            categoryRes = R.string.storage,
-        )
-
-    // An action as well: it opens the same storage page, where the usage of each work folder is listed.
-    val storageUsage =
-        item(
-            key = "pref_storage_usage",
-            titleRes = R.string.storage_usage,
-            summaryRes = R.string.storage_usage_summary,
-            categoryRes = R.string.storage,
-        )
-
-    /** J2K's row has no key of its own; this one is only for search and the highlight. */
-    val refreshDownloads =
-        item(
-            key = "force_download_cache_refresh",
-            titleRes = R.string.force_download_cache_refresh,
-            summaryRes = R.string.force_download_cache_refresh_summary,
-            categoryRes = R.string.storage,
-        )
-
-    val cleanDownloadedChapters =
-        item(
-            key = "clean_downloaded_chapters",
-            titleRes = R.string.clean_up_downloaded_chapters,
-            summaryRes = R.string.delete_unused_chapters,
-            categoryRes = R.string.storage,
-        )
-
-    val clearChapterCache =
-        item(
-            key = "pref_clear_cache_key",
-            titleRes = R.string.clear_chapter_cache,
-            categoryRes = R.string.storage,
-        )
-
-    /** J2K's two cover cleanups are one row: Coil's disk cache keeps library and browse covers together. */
-    val clearCoverCache =
-        item(
-            key = "clear_cached_not_library",
-            titleRes = R.string.clear_cover_cache,
-            summaryRes = R.string.clear_cover_cache_summary,
-            categoryRes = R.string.storage,
-        )
-
-    private val storage: List<SettingsItem> =
-        listOf(
-            downloadLocation,
-            storageUsage,
-            refreshDownloads,
-            cleanDownloadedChapters,
-            clearChapterCache,
-            clearCoverCache,
-        )
-
-    val all: List<SettingsItem> = listOf(create, restore, exportDatabase, interval, location, slots) + storage
+    val all: List<SettingsItem> = listOf(create, restore, exportDatabase, interval, location, slots)
 
     /** Rows that run an action instead of holding a value. */
-    val actionKeys: Set<String> =
-        setOf(create.key, restore.key, exportDatabase.key, location.key) + storage.map { item -> item.key }
+    val actionKeys: Set<String> = setOf(create.key, restore.key, exportDatabase.key, location.key)
 
     private fun item(
         key: String,

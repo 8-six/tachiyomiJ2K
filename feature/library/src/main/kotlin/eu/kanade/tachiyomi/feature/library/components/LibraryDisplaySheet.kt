@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
@@ -67,11 +68,13 @@ internal fun LibraryDisplaySheetContent(
     ) {
         TachiSheetHeader(title = stringResource(R.string.library_display_options)) {
             onOpenSettings?.let { open ->
-                IconButton(onClick = open) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.library_more_settings),
-                    )
+                TachiTooltip(label = stringResource(R.string.library_more_settings)) {
+                    IconButton(onClick = open) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = stringResource(R.string.library_more_settings),
+                        )
+                    }
                 }
             }
         }

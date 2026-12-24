@@ -48,7 +48,6 @@
     <string name="ext_installer_summary">Permite instalar extensões sem a necessidade de confirmação do usuário e ativa atualizações automáticas para dispositivos anteriores ao Android 12</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instale e inicie o Shizuku para utilizá-lo como o instalador de extensões.</string>
     <string name="ext_installer_shizuku_download">Baixar</string>
-    <string name="search">Pesquisar</string>
     <string name="help">Ajuda</string>
     <string name="search_settings">Pesquisar configurações</string>
     <string name="clear">Limpar</string>
@@ -390,7 +389,7 @@
     <string name="hide_notification_content">Esconder o conteúdo das notificações</string>
     <string name="hide_notification_content_summary">Esconde os nomes das séries e capítulos nas notificações de atualização e download</string>
     <!-- Backup e restauração -->
-    <string name="settings_backup_summary">Backups, pasta de downloads, caches</string>
+    <string name="settings_backup_summary">Criar, restaurar, backups automáticos</string>
     <string name="create_backup">Criar backup</string>
     <string name="can_be_used_to_restore">Pode ser usado para restaurar a biblioteca atual</string>
     <string name="restore_backup">Restaurar backup</string>
@@ -658,12 +657,14 @@
     </string-array>
     <string name="settings_reading">Leitura</string>
     <string name="settings_reading_summary">Mangás e novels: modo, exibição, texto, navegação</string>
-    <string name="settings_sources">Fontes e downloads</string>
-    <string name="settings_sources_summary">Extensões, pesquisa, migração, downloads</string>
-    <string name="sources">Fontes</string>
-    <string name="settings_backup">Backup e armazenamento</string>
+    <string name="settings_sources">Fontes</string>
+    <string name="settings_sources_summary">Extensões, pesquisa, migração</string>
+    <string name="settings_backup">Backup</string>
     <string name="notifications">Notificações</string>
     <string name="storage">Armazenamento</string>
+    <string name="settings_downloads_summary">Rede, formato, downloads automáticos, remoção</string>
+    <string name="settings_storage_summary">Pasta de downloads, espaço usado, caches</string>
+    <string name="caches">Caches</string>
     <string name="organization">Organização</string>
     <string name="browsing_a_source">Navegação nas fontes</string>
     <string name="size_and_motion">Tamanho e movimento</string>

@@ -35,8 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
@@ -183,8 +183,10 @@ private fun SourceBody(
             .isNotEmpty()
 
     when {
+        // A source's pages come over the network: the loader is there from the first frame, as J2K shows it, and it
+        // is the same one while the source opens and while a page loads.
         state.isOpening -> {
-            DelayedLoadingState(modifier = fill)
+            LoadingState(modifier = fill, label = stringResource(R.string.source_loading))
         }
 
         state.isUnavailable -> {
@@ -228,7 +230,7 @@ private fun SourceBody(
         }
 
         else -> {
-            DelayedLoadingState(modifier = fill, label = stringResource(R.string.source_loading))
+            LoadingState(modifier = fill, label = stringResource(R.string.source_loading))
         }
     }
 }

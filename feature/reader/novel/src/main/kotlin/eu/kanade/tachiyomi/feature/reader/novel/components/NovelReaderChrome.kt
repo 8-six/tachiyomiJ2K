@@ -59,6 +59,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
@@ -234,12 +235,14 @@ private fun ChapterButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(
-        onClick = onClick,
-        modifier = modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-        enabled = isEnabled,
-    ) {
-        Icon(painter = painter, contentDescription = description)
+    TachiTooltip(label = description, modifier = modifier) {
+        FilledTonalIconButton(
+            onClick = onClick,
+            modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
+            enabled = isEnabled,
+        ) {
+            Icon(painter = painter, contentDescription = description)
+        }
     }
 }
 
@@ -284,15 +287,20 @@ private fun AutoScrollButton(
             if (isRunning) R.string.novel_reader_auto_scroll_stop else R.string.novel_reader_auto_scroll_start,
         )
 
-    IconButton(
-        onClick = { onEvent(NovelReaderEvent.AutoScrollToggled) },
-        modifier = modifier.testTag(NOVEL_READER_AUTO_SCROLL_TAG),
-        enabled = isRunning || state.isReady,
-    ) {
-        Icon(
-            painter = painterResource(if (isRunning) R.drawable.ic_novel_pause_24dp else R.drawable.ic_novel_play_24dp),
-            contentDescription = label,
-        )
+    TachiTooltip(label = label, modifier = modifier) {
+        IconButton(
+            onClick = { onEvent(NovelReaderEvent.AutoScrollToggled) },
+            modifier = Modifier.testTag(NOVEL_READER_AUTO_SCROLL_TAG),
+            enabled = isRunning || state.isReady,
+        ) {
+            Icon(
+                painter =
+                    painterResource(
+                        if (isRunning) R.drawable.ic_novel_pause_24dp else R.drawable.ic_novel_play_24dp,
+                    ),
+                contentDescription = label,
+            )
+        }
     }
 }
 

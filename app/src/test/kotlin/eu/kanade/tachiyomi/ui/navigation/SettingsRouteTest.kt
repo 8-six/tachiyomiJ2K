@@ -21,7 +21,7 @@ class SettingsRouteTest {
 
     @Test
     fun `a removed section opens the main settings page`() {
-        val removed = listOf("GENERAL", "BROWSE", "DOWNLOADS")
+        val removed = listOf("GENERAL", "BROWSE")
 
         assertEquals(
             removed.map { SettingsRoute() },

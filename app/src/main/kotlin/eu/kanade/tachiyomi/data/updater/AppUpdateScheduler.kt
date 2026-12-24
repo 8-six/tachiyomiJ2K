@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.updater.AppUpdateChannel
 import eu.kanade.tachiyomi.updater.AppUpdateResult
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
@@ -44,6 +45,7 @@ class AppUpdateScheduler(
     private val installer: AppUpdateInstaller,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) : AppUpdateActions {
+    private var installJob: Job? = null
     private val workManager: WorkManager by lazy { WorkManager.getInstance(application) }
 
     fun startScheduling() {
@@ -78,7 +80,8 @@ class AppUpdateScheduler(
             putBoolean(AppUpdateReceiver.NOTIFY_ON_INSTALL_KEY, true)
         }
 
-        installQuietly(apk)
+        // Copying the APK into the installer takes a second or more; a second tap meanwhile changes nothing.
+        if (installJob?.isActive != true) installJob = scope.launch { installQuietly(apk) }
     }
 
     /** J2K's idle auto-update installs without the "updated" notice. */

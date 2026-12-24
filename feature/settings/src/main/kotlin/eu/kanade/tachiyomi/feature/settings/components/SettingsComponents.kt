@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
@@ -61,14 +62,16 @@ internal fun SettingsBackButton(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
-        onClick = onBack,
-        modifier = modifier.size(TachiTokens.TouchTarget),
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.back),
-        )
+    TachiTooltip(label = stringResource(R.string.back), modifier = modifier) {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.size(TachiTokens.TouchTarget),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+            )
+        }
     }
 }
 
@@ -180,15 +183,17 @@ internal fun RestoreButton(
             stringResource(R.string.restore_default_, defaultLabel)
         }
 
-    IconButton(
-        onClick = { marks.onRestore(item.key) },
-        modifier = modifier.size(TachiTokens.TouchTarget),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_restore_default_24dp),
-            contentDescription = description,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    TachiTooltip(label = description, modifier = modifier) {
+        IconButton(
+            onClick = { marks.onRestore(item.key) },
+            modifier = Modifier.size(TachiTokens.TouchTarget),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_restore_default_24dp),
+                contentDescription = description,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

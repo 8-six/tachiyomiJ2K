@@ -15,6 +15,7 @@ internal fun groupBySource(
             MigrationSourceGroup(
                 sourceId = sourceId,
                 name = first.sourceName,
+                savedName = first.savedSourceName,
                 language = first.sourceLanguage,
                 works = sourceWorks.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, MigrationLibraryWork::title)),
                 isObsolete = first.isSourceObsolete,

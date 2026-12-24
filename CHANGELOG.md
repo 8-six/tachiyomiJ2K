@@ -15,8 +15,8 @@ All notable changes to Tachi are recorded here. The format follows
   limited to, as in J2K. Settings search finds both.
 - Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
   new chapter whose number you already read arrives read and is not announced or downloaded.
-- Backup and storage: "Refresh the download cache" finds the downloads again after files changed
-  outside the app, and says how many it found.
+- Storage: "Refresh the download cache" finds the downloads again after files changed outside the
+  app, and says how many it found.
 - Settings search looks through what each row shows now, such as a folder, a category or a font, and
   through the Tracking and Tracker details rows, with each tracker and whether it is logged in.
 - Novel reader: any background and text color as a hex code, from the reader sheet and from
@@ -958,6 +958,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches
+  between the manga and the novel reader with a button group.
 - Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay
   in memory, as in J2K.
 - Library: each cover costs less to draw as it scrolls into view.
@@ -1049,12 +1051,6 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
-- Details: the page no longer says there is no description while it is still being fetched, and the
-  suggestions no longer push the chapters down as they arrive.
-- Details: the cover's color was missing the first time a work was opened. It is applied in one step, and is
-  there from the start when the work is opened again.
-- Details: the scroll bar names the chapter under the toolbar, and a drag lands that chapter there
-  instead of behind it.
 - Details: read chapters are dimmer, the download button of a chapter is an outline, and it is gone
   when the source is not installed.
 - Details: the reading button shows just the chapter, as in J2K.
@@ -1072,17 +1068,34 @@ All notable changes to Tachi are recorded here. The format follows
 - Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
 - Library: the filter drawer leaves at once when display options or group by take its place.
 - Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
+- Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
+- Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
+  Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
+- Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.
+- Migration: a source that is not installed showed its number as name and icon. It goes by the name
+  it had, from before it was removed, the repositories or a restored backup, with a generic icon.
+- App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
+  notification, so with notifications off the button did nothing. A failed install also says so.
+- Every icon button shows its name on a long press.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.
 - Tracking: "Log in" in the tracking sheet starts that login and stays on the work instead of
   opening the settings. With a tracker signed in, the sheet lists only the signed in ones.
+- Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
+  longer moves as the system bars hide.
+- Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.
+- Novel reader: rotating keeps the reading position.
+- Details: the scroll bar names the chapter under the toolbar, and a drag lands that chapter there
+  instead of behind it.
+- Details: the page no longer says there is no description while it is still being fetched, and the
+  suggestions no longer push the chapters down as they arrive.
 - Details: the cover's color was missing the first time a work was opened. It is applied in one
   step, and is there from the start when the work is opened again.
+- Details: unfolding the description moves the chapter count and the chapters with it; rows no
+  longer cross over them.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.
 - Novel reader: the text no longer moves when the system bars show or hide.
-- Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
-  Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
 - Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
   side rail moves.
 - Scrolling hides the bottom bar without resizing the page: lists run behind it, and the buttons and

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -70,26 +71,32 @@ internal fun EntrySelectionBar(
             modifier = Modifier.fillMaxWidth(),
         ) {
             onExportEpub?.let { onClick ->
-                IconButton(onClick = onClick) {
+                TachiTooltip(label = stringResource(R.string.entry_export_epub)) {
+                    IconButton(onClick = onClick) {
+                        Icon(
+                            painter = painterResource(UiR.drawable.ic_book_24dp),
+                            contentDescription = stringResource(R.string.entry_export_epub),
+                        )
+                    }
+                }
+            }
+
+            TachiTooltip(label = stringResource(R.string.entry_select_all)) {
+                IconButton(onClick = { onEvent(EntrySelectionEvent.AllSelected) }) {
                     Icon(
-                        painter = painterResource(UiR.drawable.ic_book_24dp),
-                        contentDescription = stringResource(R.string.entry_export_epub),
+                        painter = painterResource(R.drawable.ic_select_all_24dp),
+                        contentDescription = stringResource(R.string.entry_select_all),
                     )
                 }
             }
 
-            IconButton(onClick = { onEvent(EntrySelectionEvent.AllSelected) }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_select_all_24dp),
-                    contentDescription = stringResource(R.string.entry_select_all),
-                )
-            }
-
-            IconButton(onClick = { onEvent(EntrySelectionEvent.Inverted) }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_flip_to_back_24dp),
-                    contentDescription = stringResource(R.string.entry_select_inverse),
-                )
+            TachiTooltip(label = stringResource(R.string.entry_select_inverse)) {
+                IconButton(onClick = { onEvent(EntrySelectionEvent.Inverted) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_flip_to_back_24dp),
+                        contentDescription = stringResource(R.string.entry_select_inverse),
+                    )
+                }
             }
 
             chapterMenu?.invoke()

@@ -430,7 +430,10 @@ private fun SearchFold(
         val state = scrollBehavior.state
         val target = searchFoldTarget(isActive = isActive, isLargeToolbar = isLargeToolbar, state = state)
 
-        if (target != null) {
+        // Opening again it jumps: on the way the folded bar's small centered title would flash before the large one.
+        if (target != null && !isActive) state.heightOffset = target
+
+        if (target != null && isActive) {
             animate(initialValue = state.heightOffset, targetValue = target, animationSpec = foldSpec) { value, _ ->
                 state.heightOffset = value
             }

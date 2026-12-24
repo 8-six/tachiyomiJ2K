@@ -1049,6 +1049,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: leaving the search shows the large title at once, without the small one flashing first.
 - Browse sheet: a tap that slides a little picks the tab instead of dragging the sheet, and the
   other tabs are in a neutral color.
 - Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -55,6 +57,10 @@ const val LIBRARY_GRID_TAG = "library_grid"
 
 private const val HEADER_CONTENT_TYPE = "header"
 private val GridPadding = 4.dp
+
+// Composes, and so loads the covers of, a screenful past the one shown, and keeps half a screenful behind.
+@OptIn(ExperimentalFoundationApi::class)
+private val CoverWindow = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f)
 
 /**
  * The library sections as the J2K list, uniform grid or staggered grid. Each section starts with
@@ -175,7 +181,12 @@ private class LibraryGridItems(
         CompositionLocalProvider(LocalCoverSizeKey provides display.gridSize) {
             when (kind) {
                 LibraryScrollKind.LIST -> {
-                    LazyColumn(modifier = modifier, state = scroller.list, contentPadding = contentPadding) {
+                    LazyColumn(
+                        modifier = modifier,
+                        state = scroller.list,
+                        contentPadding = contentPadding,
+                        cacheWindow = CoverWindow,
+                    ) {
                         listContent(this)
                     }
                 }
@@ -203,6 +214,7 @@ private class LibraryGridItems(
                         modifier = modifier,
                         state = scroller.grid,
                         contentPadding = contentPadding,
+                        cacheWindow = CoverWindow,
                     ) {
                         gridContent(this)
                     }

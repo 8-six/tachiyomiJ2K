@@ -1,9 +1,5 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
@@ -13,12 +9,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,14 +30,15 @@ internal val EntryBarHeight = 56.dp
 
 /**
  * J2K's details toolbar: back, chapter search, download and the overflow menu. It is clear over the header's backdrop
- * and takes a surface color, with the work's title, once the header scrolls away.
+ * and takes a surface color as the header scrolls under it, with the work's title once the header's own has passed.
  */
 @Suppress("LongParameterList") // The bar callbacks are separate inputs.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EntryTopBar(
     state: EntryUiState,
-    isScrolled: Boolean,
+    /** The bar's opacity for where the list is scrolled to; read only while drawing. */
+    opacity: () -> Float,
     isTitleShown: Boolean,
     actions: EntryActions,
     onScanlators: () -> Unit,
@@ -54,18 +53,16 @@ internal fun EntryTopBar(
         if (action.isConfirmed) pending = action else actions.onMassAction(action)
     }
 
-    val container by barColor(isScrolled)
+    val surface = MaterialTheme.colorScheme.surfaceContainer
 
     pending?.let { action ->
         PendingMassAction(action = action, onConfirm = actions.onMassAction, onClose = { pending = null })
     }
 
     TopAppBar(
-        title = {
-            AnimatedVisibility(visible = isTitleShown, enter = fadeIn(), exit = fadeOut()) {
-                Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        },
+        // Drawn here, not by the bar, so scrolling repaints it and recomposes nothing.
+        modifier = Modifier.drawBehind { drawRect(color = surface, alpha = opacity()) },
+        title = { if (isTitleShown) BarTitle(title = state.title, opacity = opacity) },
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
@@ -101,8 +98,8 @@ internal fun EntryTopBar(
         expandedHeight = EntryBarHeight,
         colors =
             TopAppBarDefaults.topAppBarColors(
-                containerColor = container,
-                scrolledContainerColor = container,
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
                 navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
                 actionIconContentColor = MaterialTheme.colorScheme.onSurface,
             ),
@@ -110,15 +107,28 @@ internal fun EntryTopBar(
 }
 
 @Composable
-private fun barColor(isScrolled: Boolean): State<Color> {
-    val surface = MaterialTheme.colorScheme.surfaceContainer
-
-    return animateColorAsState(
-        targetValue = if (isScrolled) surface else surface.copy(alpha = 0f),
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "bar",
+private fun BarTitle(
+    title: String,
+    opacity: () -> Float,
+) {
+    Text(
+        text = title,
+        modifier = Modifier.graphicsLayer { alpha = opacity() },
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
+
+/**
+ * How opaque the bar is: it follows the first [distance] pixels of scroll, so it is solid before the header's actions
+ * reach it, and is solid at once when the list is past the header.
+ */
+internal fun barOpacity(
+    index: Int,
+    offset: Int,
+    distance: Int,
+): Float =
+    if (index > 0 || distance <= 0) 1f else (offset.toFloat() / distance).coerceIn(minimumValue = 0f, maximumValue = 1f)
 
 @Composable
 private fun PendingMassAction(

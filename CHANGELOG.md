@@ -1060,6 +1060,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the reading button shows just the chapter, as in J2K.
 - Details: the genre tags sit closer, as in J2K, and move to their places as the description folds
   and unfolds.
+- Details: nothing shows through the toolbar while the header scrolls under it fast.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
 - Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.

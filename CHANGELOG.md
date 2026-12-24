@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library: each cover costs less to draw as it scrolls into view.
 - Extensions have one list, the Browse sheet's, as in J2K: a long press on Browse, the update
   notification and repository links open it there, and the separate page is gone. The progress line
   of a read lies over the list instead of pushing it down.

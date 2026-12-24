@@ -1,20 +1,17 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
+import android.content.res.Resources
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 
 /** What a screen reader says for one entry: title, author and unread count, as SPEC §4.2 asks. */
-@Composable
-internal fun libraryEntryDescription(entry: LibraryEntryItem): String {
+internal fun libraryEntryDescription(
+    entry: LibraryEntryItem,
+    resources: Resources,
+): String {
     val unread =
         if (entry.unreadCount > 0) {
-            pluralStringResource(
-                id = R.plurals.library_entry_unread,
-                count = entry.unreadCount,
-                entry.unreadCount,
-            )
+            resources.getQuantityString(R.plurals.library_entry_unread, entry.unreadCount, entry.unreadCount)
         } else {
             null
         }

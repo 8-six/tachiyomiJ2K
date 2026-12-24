@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -16,8 +17,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,8 +38,21 @@ internal fun BoxScope.StartReadingButton(
     isVisible: Boolean,
     onClick: () -> Unit,
 ) {
+    // Most buttons never change while their tile is on screen; only one that does pays for a transition.
+    val isShownFromStart = remember { isVisible }
+
+    if (!remember { Latch() }.set(isNow = isVisible != isShownFromStart)) {
+        if (isVisible) PlayButton(onClick = onClick, modifier = Modifier.align(Alignment.BottomEnd))
+
+        return
+    }
+
+    val visibility = remember { MutableTransitionState(isShownFromStart) }
+
+    visibility.targetState = isVisible
+
     AnimatedVisibility(
-        visible = isVisible,
+        visibleState = visibility,
         modifier = Modifier.align(Alignment.BottomEnd),
         enter =
             scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) +
@@ -48,23 +61,31 @@ internal fun BoxScope.StartReadingButton(
             scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) +
                 fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
     ) {
+        PlayButton(onClick = onClick)
+    }
+}
+
+@Composable
+private fun PlayButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.size(TachiTokens.TouchTarget).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
         Box(
-            modifier = Modifier.size(TachiTokens.TouchTarget).clickable(role = Role.Button, onClick = onClick),
+            modifier =
+                Modifier
+                    .size(StartReadingSize)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(StartReadingSize)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = stringResource(R.string.library_start_reading),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = stringResource(R.string.library_start_reading),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
     }
 }

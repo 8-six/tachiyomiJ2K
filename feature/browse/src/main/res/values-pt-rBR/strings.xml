@@ -104,6 +104,7 @@
     <string name="source_categories_add">Adicionar</string>
     <string name="source_add_to_library">Adicionar à biblioteca</string>
     <string name="source_remove_from_library">Remover da biblioteca</string>
+    <string name="global_search_merged">Mesclada</string>
     <string name="global_search_title">Pesquisar em todas as fontes</string>
     <string name="global_search_hint">Pesquisar em todas as fontes…</string>
     <string name="global_search_pinned_only">Só fixadas</string>

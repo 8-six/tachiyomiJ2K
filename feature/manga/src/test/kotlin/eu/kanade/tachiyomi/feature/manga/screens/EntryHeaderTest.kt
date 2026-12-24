@@ -60,6 +60,27 @@ class EntryHeaderTest {
     }
 
     @Test
+    fun `a merged work names its sources, and a tap opens them`() {
+        var opened = 0
+
+        composeRule.setContent {
+            EntryWithCover(
+                state = headerState(),
+                actions =
+                    EntryActions(
+                        merge =
+                            EntryMerge(isMerged = true, sourceNames = "MangaDex, ComicK", onClick = { opened++ }),
+                    ),
+            )
+        }
+
+        composeRule.onNodeWithText("MangaDex").assertDoesNotExist()
+        composeRule.onNodeWithText("MangaDex, ComicK").performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
     fun `a missing source and description say so`() {
         show(headerState(header = EntryHeader(isLocal = true)))
 

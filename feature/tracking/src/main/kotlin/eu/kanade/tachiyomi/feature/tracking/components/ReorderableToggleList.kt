@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,38 +14,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.track.metadata.OrderedSelection
+import eu.kanade.tachiyomi.core.ui.components.ReorderDrag
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.reorderActions
+import eu.kanade.tachiyomi.core.ui.components.reorderHandle
+import eu.kanade.tachiyomi.core.ui.components.reorderedRow
 import eu.kanade.tachiyomi.feature.tracking.R
 
 const val ORDERED_SELECTION_ROW_TAG = "ordered_selection_row_"
 const val ORDERED_SELECTION_HANDLE_TAG = "ordered_selection_handle_"
-
-private val DragElevation = 6.dp
 
 /**
  * J2K's reorderable list where each entry has a switch. Dragging a handle moves its row one place each time it passes
@@ -64,7 +53,7 @@ internal fun ReorderableToggleList(
 ) {
     val current by rememberUpdatedState(items)
     val currentOnChange by rememberUpdatedState(onChange)
-    val drag = remember { ToggleListDrag() }
+    val drag = remember { ReorderDrag() }
     val enabledCount = items.count { it.isEnabled }
     val moveLabels =
         stringResource(R.string.ordered_selection_move_up) to stringResource(R.string.ordered_selection_move_down)
@@ -81,7 +70,7 @@ internal fun ReorderableToggleList(
                         { isOn: Boolean -> onChange(items.toggled(item.key, isOn)) }
                             .takeIf { !item.isEnabled || enabledCount > minEnabled },
                     handleModifier =
-                        Modifier.dragHandle(item.key, drag) { by ->
+                        Modifier.reorderHandle(key = item.key, drag = drag) { by ->
                             val from = current.indexOfFirst { it.key == item.key }
                             val to = from + by
 
@@ -89,8 +78,8 @@ internal fun ReorderableToggleList(
                         },
                     modifier =
                         Modifier
-                            .dragged(isDragged = drag.key == item.key, drag = drag)
-                            .moveActions(
+                            .reorderedRow(key = item.key, drag = drag)
+                            .reorderActions(
                                 labels = moveLabels,
                                 index = index,
                                 lastIndex = items.lastIndex,
@@ -148,91 +137,6 @@ private fun ToggleListRow(
         TachiSwitch(checked = item.isEnabled, enabled = onToggle != null)
     }
 }
-
-/** The row being dragged, how far it moved since its last swap, and a row's height. */
-@Stable
-private class ToggleListDrag {
-    var key by mutableStateOf<String?>(null)
-    var offset by mutableFloatStateOf(0f)
-    var rowHeight by mutableIntStateOf(0)
-
-    /** Adds [delta] and returns how many places the row moves: one up (-1), one down (1) or none. */
-    fun drag(delta: Float): Int {
-        offset += delta
-        val half = rowHeight / 2f
-        val by =
-            when {
-                rowHeight == 0 -> 0
-                offset > half -> 1
-                offset < -half -> -1
-                else -> 0
-            }
-
-        offset -= by * rowHeight
-
-        return by
-    }
-
-    fun end() {
-        key = null
-        offset = 0f
-    }
-}
-
-private fun Modifier.dragged(
-    isDragged: Boolean,
-    drag: ToggleListDrag,
-): Modifier =
-    onSizeChanged { drag.rowHeight = it.height }
-        .zIndex(if (isDragged) 1f else 0f)
-        .graphicsLayer {
-            translationY = if (isDragged) drag.offset else 0f
-            shadowElevation = if (isDragged) DragElevation.toPx() else 0f
-        }
-
-// A move past the list's ends is ignored by the caller; the row stays under the finger after a swap.
-private fun Modifier.dragHandle(
-    key: String,
-    drag: ToggleListDrag,
-    onMove: (Int) -> Unit,
-): Modifier =
-    pointerInput(key) {
-        detectDragGestures(
-            onDragStart = {
-                drag.key = key
-                drag.offset = 0f
-            },
-            onDrag = { change, amount ->
-                change.consume()
-                val by = drag.drag(amount.y)
-
-                if (by != 0) onMove(by)
-            },
-            onDragEnd = drag::end,
-            onDragCancel = drag::end,
-        )
-    }
-
-// Screen readers move a row one place at a time; the first and last rows offer only the way they can go.
-private fun Modifier.moveActions(
-    labels: Pair<String, String>,
-    index: Int,
-    lastIndex: Int,
-    onMove: (Int) -> Unit,
-): Modifier =
-    semantics {
-        customActions =
-            listOfNotNull(
-                CustomAccessibilityAction(labels.first) {
-                    onMove(index - 1)
-                    true
-                }.takeIf { index > 0 },
-                CustomAccessibilityAction(labels.second) {
-                    onMove(index + 1)
-                    true
-                }.takeIf { index < lastIndex },
-            )
-    }
 
 internal fun List<OrderedSelection.Item>.moved(
     from: Int,

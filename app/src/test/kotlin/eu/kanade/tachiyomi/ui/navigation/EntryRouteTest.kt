@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.navigation
 
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
@@ -79,5 +80,25 @@ class EntryRouteTest {
         assertTrue(plain.isFor(key))
         assertTrue(plain.copy(title = "Blue Period").isFor(key))
         assertFalse(plain.copy(path = "/other").isFor(key))
+    }
+
+    // The source of a merged work has no search of its own.
+    @Test
+    fun `a genre searches the work's source, and every source for a merged work`() {
+        val route = EntryRoute(sourceId = 1L, path = "/blue")
+        val merged = route.copy(sourceId = MERGED_SOURCE_ID)
+
+        assertEquals(
+            SourceRoute(
+                sourceId = 1L,
+                name = "MangaDex",
+                search = SearchHistoryEntry(id = 0L, query = "Drama", sourceId = 1L),
+            ),
+            searchRoute(route = route, query = "Drama", sourceName = "MangaDex"),
+        )
+        assertEquals(
+            GlobalSearchRoute("Drama"),
+            searchRoute(route = merged, query = "Drama", sourceName = "Merged"),
+        )
     }
 }

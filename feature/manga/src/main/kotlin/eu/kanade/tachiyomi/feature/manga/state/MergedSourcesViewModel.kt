@@ -3,27 +3,34 @@ package eu.kanade.tachiyomi.feature.manga.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.MergeRepository
+import eu.kanade.tachiyomi.core.data.MergedChapterCount
 import eu.kanade.tachiyomi.core.data.MergedMemberRecord
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * J2K's merged sources sheet: the members of [mergeKey], their priority, info member and chapter updates. As in J2K,
  * every change refreshes the merged work with [refresh], so the details screen shows the new chapters and details.
+ * [sourceName] is null for a source that is not installed.
  */
 class MergedSourcesViewModel(
     private val mergeKey: WorkKey,
     private val repository: MergeRepository,
-    private val sourceName: (sourceId: Long) -> String,
+    private val sourceName: (sourceId: Long) -> String?,
     private val refresh: suspend (WorkKey) -> Unit = {},
     private val deleteDownloads: suspend (chapterPaths: List<String>) -> Unit = {},
 ) : ViewModel() {
     private val _state = MutableStateFlow(MergedSourcesUiState())
+    private val writes = Mutex()
     private var members: List<MergedMemberRecord> = emptyList()
+    private var refreshing: Job? = null
 
     val state: StateFlow<MergedSourcesUiState> = _state.asStateFlow()
 
@@ -33,12 +40,21 @@ class MergedSourcesViewModel(
 
     fun onEvent(event: MergedSourcesEvent) {
         when (event) {
-            MergedSourcesEvent.Opened -> {
-                viewModelScope.launch { reload() }
+            MergedSourcesEvent.Opened -> viewModelScope.launch { reload() }
+            MergedSourcesEvent.RestoredOpened -> _state.update { current -> current.copy(restoredKey = null) }
+            is MergedSourcesEvent.Change -> onChange(event)
+            is MergedSourcesEvent.Question -> onQuestion(event)
+        }
+    }
+
+    private fun onChange(event: MergedSourcesEvent.Change) {
+        when (event) {
+            is MergedSourcesEvent.Moved -> {
+                _state.update { current -> current.copy(rows = current.rows.moved(key = event.key, by = event.by)) }
             }
 
-            is MergedSourcesEvent.Moved -> {
-                save(moved(key = event.key, isUp = event.isUp))
+            MergedSourcesEvent.OrderSettled -> {
+                save(members.inOrderOf(_state.value.rows))
             }
 
             is MergedSourcesEvent.InfoPicked -> {
@@ -48,15 +64,17 @@ class MergedSourcesViewModel(
             is MergedSourcesEvent.UpdatesToggled -> {
                 save(
                     members.map { member ->
-                        if (member.memberKey == event.key) {
-                            member.copy(getChapterUpdates = !member.getChapterUpdates)
-                        } else {
-                            member
-                        }
+                        val isToggled = member.memberKey == event.key
+
+                        member.copy(getChapterUpdates = member.getChapterUpdates != isToggled)
                     },
                 )
             }
+        }
+    }
 
+    private fun onQuestion(event: MergedSourcesEvent.Question) {
+        when (event) {
             is MergedSourcesEvent.RemoveAsked -> {
                 _state.update { current ->
                     current.copy(pendingRemoval = current.rows.firstOrNull { row -> row.key == event.key })
@@ -71,43 +89,29 @@ class MergedSourcesViewModel(
                 _state.update { current -> current.copy(isUnmergeAsked = true) }
             }
 
-            MergedSourcesEvent.UnmergeConfirmed -> {
-                unmerge()
+            is MergedSourcesEvent.UnmergeConfirmed -> {
+                unmerge(event.isKeepingAll)
             }
 
             MergedSourcesEvent.DialogDismissed -> {
                 _state.update { current -> current.copy(pendingRemoval = null, isUnmergeAsked = false) }
             }
-
-            MergedSourcesEvent.RestoredOpened -> {
-                _state.update { current -> current.copy(restoredKey = null) }
-            }
         }
     }
 
-    // Priorities are renumbered from 0 so equal ones can't get in the way, as J2K's moveMember does.
-    private fun moved(
-        key: WorkKey,
-        isUp: Boolean,
-    ): List<MergedMemberRecord> {
-        val index = members.indexOfFirst { member -> member.memberKey == key }
-        val target = if (isUp) index - 1 else index + 1
-
-        if (index < 0 || target !in members.indices) return members
-
-        return members
-            .toMutableList()
-            .apply { add(target, removeAt(index)) }
-            .mapIndexed { priority, member -> member.copy(priority = priority) }
-    }
-
+    // The list shows the change at once, so the next one builds on it while this one is being written.
     private fun save(updated: List<MergedMemberRecord>) {
         if (updated == members) return
 
+        refreshing?.cancel()
+        members = updated
+        _state.update { current ->
+            current.copy(rows = current.rows.mapNotNull { row -> updated.recordOf(row.key)?.let(row::updatedBy) })
+        }
+
         viewModelScope.launch {
-            repository.replaceMembers(mergeKey = mergeKey, members = updated)
-            reload()
-            refresh(mergeKey)
+            writes.withLock { repository.replaceMembers(mergeKey = mergeKey, members = updated) }
+            refreshMerge()
         }
     }
 
@@ -118,39 +122,58 @@ class MergedSourcesViewModel(
 
         if (!_state.value.isRemovable) return
 
+        refreshing?.cancel()
         viewModelScope.launch {
-            // The removed member's chapters leave the merge with their downloads; the downloads go first, while the
-            // chapters that name them are still stored.
-            deleteDownloads(repository.chapterPaths(mergeKey = mergeKey, memberKey = removal.key))
-            repository.deleteMember(mergeKey = mergeKey, memberKey = removal.key)
+            writes.withLock {
+                // The removed member's chapters leave the merge with their downloads; the downloads go first, while
+                // the chapters that name them are still stored.
+                deleteDownloads(repository.chapterPaths(mergeKey = mergeKey, memberKey = removal.key))
+                repository.deleteMember(mergeKey = mergeKey, memberKey = removal.key)
+            }
+
             reload()
-            refresh(mergeKey)
+            refreshMerge()
         }
     }
 
-    private fun unmerge() {
+    private fun unmerge(isKeepingAll: Boolean) {
         _state.update { current -> current.copy(isUnmergeAsked = false) }
+        refreshing?.cancel()
         viewModelScope.launch {
-            deleteDownloads(repository.chapterPaths(mergeKey))
-            val restored = repository.unmerge(mergeKey)
+            writes.withLock {
+                deleteDownloads(repository.chapterPaths(mergeKey))
+                val restored = repository.unmerge(mergeKey = mergeKey, isKeepingAll = isKeepingAll)
 
-            _state.update { current -> current.copy(restoredKey = restored) }
+                _state.update { current -> current.copy(restoredKey = restored) }
+            }
         }
+    }
+
+    // Only the last change's refresh runs to its end: the ones before it would show an order already gone.
+    private fun refreshMerge() {
+        refreshing?.cancel()
+        _state.update { current -> current.copy(isRefreshing = true) }
+        refreshing =
+            viewModelScope.launch {
+                refresh(mergeKey)
+                reload()
+                _state.update { current -> current.copy(isRefreshing = false) }
+            }
     }
 
     private suspend fun reload() {
-        members = repository.getMembers(mergeKey)
+        val stored = repository.getMembers(mergeKey)
+        val counts = repository.chapterCounts(mergeKey)
+
+        members = stored
         _state.update { current ->
             current.copy(
                 isLoading = false,
                 rows =
-                    members.map { member ->
-                        MergedSourceRow(
-                            key = member.memberKey,
-                            title = member.title,
+                    stored.map { member ->
+                        member.toRow(
                             sourceName = sourceName(member.memberKey.sourceId),
-                            isInfo = member.isInfo,
-                            hasChapterUpdates = member.getChapterUpdates,
+                            chapters = counts[member.memberKey] ?: MergedChapterCount(),
                         )
                     },
             )

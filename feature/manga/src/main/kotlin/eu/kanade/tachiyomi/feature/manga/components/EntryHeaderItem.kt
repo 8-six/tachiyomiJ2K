@@ -64,6 +64,7 @@ internal fun EntryHeaderItem(
                 header = header,
                 isLoading = state.isLoading,
                 cover = cover.copy(onAccent = onAccent),
+                merge = actions.merge,
                 onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
                 topSpace = topSpace,
                 onTitlePlace = onTitlePlace,

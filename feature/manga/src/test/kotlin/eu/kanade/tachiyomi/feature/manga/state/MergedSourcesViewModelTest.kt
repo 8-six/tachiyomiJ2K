@@ -31,6 +31,7 @@ class MergedSourcesViewModelTest {
     private val first = WorkKey(sourceId = 1L, path = "/first")
     private val second = WorkKey(sourceId = 2L, path = "/second")
     private val third = WorkKey(sourceId = 3L, path = "/third")
+    private val novel = WorkKey(sourceId = 4L, path = "/novel")
     private val refreshed = mutableListOf<WorkKey>()
     private val deletedDownloads = mutableListOf<List<String>>()
 
@@ -55,33 +56,73 @@ class MergedSourcesViewModelTest {
         }
 
     @Test
-    fun `moving, picking the info member and toggling updates are saved`() =
+    fun `a dragged order is saved once the finger lifts, then the info member and the updates`() =
         runTest(main.testDispatcher) {
             val mergeKey = merged()
             val viewModel = viewModel(mergeKey)
+            val stored = suspend { MergeRepository(database, main.testDispatcher).getMembers(mergeKey) }
 
             advanceUntilIdle()
-            viewModel.onEvent(MergedSourcesEvent.Moved(key = third, isUp = true))
+            viewModel.onEvent(MergedSourcesEvent.Moved(key = third, by = -1))
+            // Past the end: ignored.
+            viewModel.onEvent(MergedSourcesEvent.Moved(key = first, by = -1))
             advanceUntilIdle()
-            viewModel.onEvent(MergedSourcesEvent.Moved(key = first, isUp = true))
+
+            assertEquals(listOf(first, third, second), keys(viewModel))
+            assertEquals(listOf(first, second, third), stored().map { member -> member.memberKey })
+            assertEquals(emptyList<WorkKey>(), refreshed)
+
+            viewModel.onEvent(MergedSourcesEvent.OrderSettled)
             advanceUntilIdle()
             viewModel.onEvent(MergedSourcesEvent.InfoPicked(third))
             advanceUntilIdle()
             viewModel.onEvent(MergedSourcesEvent.UpdatesToggled(second))
             advanceUntilIdle()
 
+            assertEquals(listOf(first, third, second), stored().map { member -> member.memberKey })
+            assertEquals(listOf(0, 1, 2), stored().map { member -> member.priority })
+            assertEquals(listOf(false, true, false), stored().map { member -> member.isInfo })
+            assertEquals(listOf(true, true, false), stored().map { member -> member.getChapterUpdates })
+            assertEquals(List(size = 3) { mergeKey }, refreshed)
+            assertEquals(listOf(first, third, second), keys(viewModel))
+        }
+
+    @Test
+    fun `two changes in a row are both kept`() =
+        runTest(main.testDispatcher) {
+            val mergeKey = merged()
+            val viewModel = viewModel(mergeKey)
+
+            advanceUntilIdle()
+            viewModel.onEvent(MergedSourcesEvent.UpdatesToggled(first))
+            viewModel.onEvent(MergedSourcesEvent.UpdatesToggled(second))
+            advanceUntilIdle()
+
             val stored = MergeRepository(database, main.testDispatcher).getMembers(mergeKey)
 
-            assertEquals(listOf(first, third, second), stored.map { member -> member.memberKey })
-            assertEquals(listOf(0, 1, 2), stored.map { member -> member.priority })
-            assertEquals(listOf(false, true, false), stored.map { member -> member.isInfo })
-            assertEquals(listOf(true, true, false), stored.map { member -> member.getChapterUpdates })
-            assertEquals(List(size = 3) { mergeKey }, refreshed)
-            assertEquals(
-                stored.map { member -> member.memberKey },
-                viewModel.state.value.rows
-                    .map { it.key },
-            )
+            assertEquals(listOf(false, false, true), stored.map { member -> member.getChapterUpdates })
+            assertFalse(viewModel.state.value.isRefreshing)
+        }
+
+    @Test
+    fun `a member says how many of its chapters the merge shows, and whether its source is installed`() =
+        runTest(main.testDispatcher) {
+            val mergeKey = merged()
+
+            storeChapter(mergeKey = mergeKey, memberKey = second)
+            storeOwnChapter(second, path = "/1")
+            storeOwnChapter(second, path = "/2")
+
+            val viewModel = viewModel(mergeKey, sourceName = { id -> "Source $id".takeIf { id != 3L } })
+
+            advanceUntilIdle()
+
+            val rows = viewModel.state.value.rows
+
+            assertEquals(listOf(0, 2, 0), rows.map { row -> row.chapterCount })
+            assertEquals(listOf(0, 1, 0), rows.map { row -> row.usedCount })
+            assertEquals(listOf(true, true, false), rows.map { row -> row.isInstalled })
+            assertEquals("Source 1, Source 2, 3", viewModel.state.value.sourceNames)
         }
 
     @Test
@@ -134,11 +175,17 @@ class MergedSourcesViewModelTest {
 
             assertTrue(viewModel.state.value.isUnmergeAsked)
 
-            viewModel.onEvent(MergedSourcesEvent.UnmergeConfirmed)
+            viewModel.onEvent(MergedSourcesEvent.UnmergeConfirmed(isKeepingAll = true))
             advanceUntilIdle()
 
             assertFalse(viewModel.state.value.isUnmergeAsked)
             assertEquals(first, viewModel.state.value.restoredKey)
+            assertEquals(
+                listOf(true, true, true),
+                listOf(first, second, third).map { key ->
+                    database.libraryQueries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne().favorite
+                },
+            )
             assertEquals(listOf(listOf(chapter)), deletedDownloads)
 
             viewModel.onEvent(MergedSourcesEvent.RestoredOpened)
@@ -147,9 +194,49 @@ class MergedSourcesViewModelTest {
         }
 
     @Test
-    fun `picking a work merges it, and a pair that can't merge is rejected`() =
+    fun `the picked works merge together, and one that can't be merged is counted`() =
+        runTest(main.testDispatcher) {
+            listOf(first, second, third).forEach(::storeWork)
+            storeWork(novel, kind = "NOVEL")
+
+            val repository = MergeRepository(database, main.testDispatcher)
+            val pick =
+                MergePickViewModel(baseKey = first, repository = repository, refresh = { key -> refreshed += key })
+
+            advanceUntilIdle()
+            listOf(first, third, novel, second, second, second).forEach(pick::toggle)
+
+            // The work itself is never picked, and a second tap takes a pick back.
+            assertEquals(listOf(third, novel, second), pick.state.value.picked)
+
+            pick.merge()
+            // The picks are being merged: a tap changes nothing.
+            pick.toggle(second)
+            advanceUntilIdle()
+
+            val result = checkNotNull(pick.state.value.result)
+            val mergedKey = checkNotNull(result.mergedKey)
+
+            assertEquals(1, result.rejectedCount)
+            assertEquals(
+                listOf(first, third, second),
+                repository.getMembers(mergedKey).map { member -> member.memberKey },
+            )
+            // Once, with everything in it.
+            assertEquals(listOf(mergedKey), refreshed)
+
+            pick.consumeResult()
+
+            assertNull(pick.state.value.result)
+        }
+
+    @Test
+    fun `what is merged already can't be picked again, and picks that all fail merge nothing`() =
         runTest(main.testDispatcher) {
             val mergeKey = merged()
+
+            storeWork(novel, kind = "NOVEL")
+
             val pick =
                 MergePickViewModel(
                     baseKey = mergeKey,
@@ -157,39 +244,47 @@ class MergedSourcesViewModelTest {
                     refresh = { key -> refreshed += key },
                 )
 
-            pick.pick(mergeKey)
+            advanceUntilIdle()
+            pick.toggle(second)
+
+            assertEquals(setOf(mergeKey, first, second, third), pick.state.value.members)
+            assertEquals(emptyList<WorkKey>(), pick.state.value.picked)
+
+            pick.toggle(novel)
+            pick.merge()
             advanceUntilIdle()
 
-            assertTrue(pick.state.value.isRejected)
-
-            pick.consume()
-            pick.pick(first)
-            advanceUntilIdle()
-
-            assertEquals(mergeKey, pick.state.value.mergedKey)
-            assertFalse(pick.state.value.isRejected)
-            // Only the merge that went through is refreshed.
-            assertEquals(listOf(mergeKey), refreshed)
+            assertEquals(MergePickResult(mergedKey = null, rejectedCount = 1), pick.state.value.result)
+            assertEquals(emptyList<WorkKey>(), refreshed)
         }
+
+    private fun keys(viewModel: MergedSourcesViewModel): List<WorkKey> =
+        viewModel.state.value.rows
+            .map { row -> row.key }
+
+    private fun storeWork(
+        key: WorkKey,
+        kind: String = "MANGA",
+    ) {
+        database.libraryQueries.insertWork(
+            source_id = key.sourceId,
+            path = key.path,
+            title = "Work ${key.sourceId}",
+            kind = kind,
+            favorite = true,
+            artist = null,
+            author = null,
+            description = null,
+            status = 0L,
+            thumbnail_url = null,
+            date_added = 0L,
+            chapter_flags = 0L,
+            viewer_flags = 0L,
+        )
+    }
 
     private suspend fun merged(): WorkKey {
-        listOf(first, second, third).forEach { key ->
-            database.libraryQueries.insertWork(
-                source_id = key.sourceId,
-                path = key.path,
-                title = "Work ${key.sourceId}",
-                kind = "MANGA",
-                favorite = true,
-                artist = null,
-                author = null,
-                description = null,
-                status = 0L,
-                thumbnail_url = null,
-                date_added = 0L,
-                chapter_flags = 0L,
-                viewer_flags = 0L,
-            )
-        }
+        listOf(first, second, third).forEach(::storeWork)
 
         val repository = MergeRepository(database, main.testDispatcher)
         val mergeKey = checkNotNull(repository.merge(baseKey = first, otherKey = second))
@@ -197,11 +292,14 @@ class MergedSourcesViewModelTest {
         return checkNotNull(repository.merge(baseKey = mergeKey, otherKey = third))
     }
 
-    private fun viewModel(mergeKey: WorkKey): MergedSourcesViewModel =
+    private fun viewModel(
+        mergeKey: WorkKey,
+        sourceName: (Long) -> String? = { sourceId -> "Source $sourceId" },
+    ): MergedSourcesViewModel =
         MergedSourcesViewModel(
             mergeKey = mergeKey,
             repository = MergeRepository(database, main.testDispatcher),
-            sourceName = { sourceId -> "Source $sourceId" },
+            sourceName = sourceName,
             refresh = { key -> refreshed += key },
             deleteDownloads = { paths -> deletedDownloads += paths },
         )
@@ -225,5 +323,22 @@ class MergedSourcesViewModelTest {
         )
 
         return path
+    }
+
+    private fun storeOwnChapter(
+        memberKey: WorkKey,
+        path: String,
+    ) {
+        val queries = database.libraryQueries
+
+        queries.insertChapter(
+            work_id = queries.workByKey(source_id = memberKey.sourceId, path = memberKey.path).executeAsOne().id,
+            path = path,
+            title = "Chapter $path",
+            source_order = 0L,
+            position = 0L,
+            read = false,
+            bookmarked = false,
+        )
     }
 }

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.data
 
+import eu.kanade.tachiyomi.core.data.merge.MergeUndo
 import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.data.merge.MergedReadProgress
 import eu.kanade.tachiyomi.core.data.merge.MergedWorkWriter
@@ -15,6 +16,7 @@ class MergeRepository(
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val mergedWorkWriter = MergedWorkWriter(queries)
+    private val undo = MergeUndo(queries)
     private val progress = MergedReadProgress(queries)
 
     /**
@@ -58,6 +60,31 @@ class MergeRepository(
 
             paths.orEmpty().filter { path ->
                 memberKey == null || MergedChapterPath.decode(path)?.memberKey == memberKey
+            }
+        }
+
+    /** The chapters of each member, and how many of them no member before it had. */
+    suspend fun chapterCounts(mergeKey: WorkKey): Map<WorkKey, MergedChapterCount> =
+        withContext(ioDispatcher) {
+            val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
+
+            if (merge == null) {
+                emptyMap()
+            } else {
+                val used =
+                    queries
+                        .chapters(merge.id)
+                        .executeAsList()
+                        .mapNotNull { chapter -> MergedChapterPath.decode(chapter.path)?.memberKey }
+                        .groupingBy { key -> key }
+                        .eachCount()
+
+                undo.members(merge).associate { member ->
+                    val key = WorkKey(sourceId = member.source_id, path = member.path)
+                    val stored = queries.chapters(member.id).executeAsList().size
+
+                    key to MergedChapterCount(stored = stored, used = used[key] ?: 0)
+                }
             }
         }
 
@@ -189,7 +216,7 @@ class MergeRepository(
 
                     if (isInfoLeaving) passInfoOn(merge.id)
                     deleteMergedChaptersOf(mergeId = merge.id, memberKey = memberKey)
-                    mergedWorkWriter.deleteIfOrphan(memberWork)
+                    undo.deleteIfOrphan(memberWork)
                     true
                 }
             }
@@ -204,29 +231,34 @@ class MergeRepository(
             queries.transactionWithResult {
                 val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
 
-                merge?.let(mergedWorkWriter::deleteMerge) != null
+                merge?.let { work -> undo.deleteMerge(work) } != null
             }
         }
 
     /**
      * J2K's MergeManager.unmerge: the info member takes the merged work's place in the library (favourite, categories
-     * and tracking it lacks), then the merge is deleted as [deleteMerge] does. Returns the info member's key, or null
-     * when [mergeKey] is not stored or has no members.
+     * and tracking it lacks), then the merge is deleted as [deleteMerge] does. [isKeepingAll] puts every other member
+     * back beside it, in the same categories. Returns the info member's key, or null when [mergeKey] is not stored or
+     * has no members.
      */
-    suspend fun unmerge(mergeKey: WorkKey): WorkKey? =
+    suspend fun unmerge(
+        mergeKey: WorkKey,
+        isKeepingAll: Boolean = false,
+    ): WorkKey? =
         withContext(ioDispatcher) {
             queries.transactionWithResult {
                 val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
-                val primary = merge?.let(mergedWorkWriter::restoreInfoMember)
-                val primaryWork =
-                    primary?.let { key -> queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne() }
+                val primary = merge?.let(undo::restorePrimary)
 
-                if (merge != null && primaryWork != null) {
-                    progress.exportTo(mergeId = merge.id, member = primaryWork)
-                    mergedWorkWriter.deleteMerge(merge)
+                if (merge != null && primary != null) {
+                    val others =
+                        if (isKeepingAll) undo.restoreOthers(merge = merge, primary = primary) else emptyList()
+
+                    for (member in others + primary) progress.exportTo(mergeId = merge.id, member = member)
+                    undo.deleteMerge(merge = merge, keptId = primary.id)
                 }
 
-                primary
+                primary?.let { work -> WorkKey(sourceId = work.source_id, path = work.path) }
             }
         }
 

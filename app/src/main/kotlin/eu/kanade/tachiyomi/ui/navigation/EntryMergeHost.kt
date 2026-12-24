@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -12,6 +13,7 @@ import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.overlays.MergedSourcesSheet
 import eu.kanade.tachiyomi.feature.manga.screens.EntryMerge
+import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesViewModel
 import eu.kanade.tachiyomi.source.local.LocalSource
 
 /**
@@ -20,6 +22,7 @@ import eu.kanade.tachiyomi.source.local.LocalSource
  */
 @Composable
 internal fun rememberEntryMerge(
+    graph: AppGraph,
     route: EntryRoute,
     backStack: NavBackStack<NavKey>,
     title: () -> String,
@@ -28,11 +31,13 @@ internal fun rememberEntryMerge(
     val latestTitle by rememberUpdatedState(title)
     val latestOnSourcesOpen by rememberUpdatedState(onSourcesOpen)
 
-    return remember(route, backStack) {
-        val isMerged = route.sourceId == MERGED_SOURCE_ID
+    val isMerged = route.sourceId == MERGED_SOURCE_ID
+    val sourceNames = if (isMerged) mergedSourceNames(graph = graph, route = route) else ""
 
+    return remember(route, backStack, sourceNames) {
         EntryMerge(
             isMerged = isMerged,
+            sourceNames = sourceNames,
             onClick = {
                 if (isMerged) {
                     latestOnSourcesOpen()
@@ -42,6 +47,23 @@ internal fun rememberEntryMerge(
             },
         ).takeIf { route.sourceId != LocalSource.ID }
     }
+}
+
+// The view model the sheet shows, so the header follows what the sheet changes.
+@Composable
+private fun mergedSourcesViewModel(
+    graph: AppGraph,
+    route: EntryRoute,
+): MergedSourcesViewModel = viewModel { (graph as EntryGraph).mergedSourcesViewModelFactory.create(route.key()) }
+
+@Composable
+private fun mergedSourceNames(
+    graph: AppGraph,
+    route: EntryRoute,
+): String {
+    val state by mergedSourcesViewModel(graph = graph, route = route).state.collectAsStateWithLifecycle()
+
+    return state.sourceNames
 }
 
 /** The merged sources sheet; after an unmerge the restored work takes the merged work's place. */
@@ -54,7 +76,7 @@ internal fun MergedSourcesHost(
     onDismiss: () -> Unit,
 ) {
     MergedSourcesSheet(
-        viewModel = viewModel { (graph as EntryGraph).mergedSourcesViewModelFactory.create(route.key()) },
+        viewModel = mergedSourcesViewModel(graph = graph, route = route),
         onDismiss = onDismiss,
         onRestore = { key ->
             onDismiss()
@@ -64,6 +86,10 @@ internal fun MergedSourcesHost(
         onAddSource = {
             onDismiss()
             backStack.add(MergeSearchRoute(sourceId = route.sourceId, path = route.path, query = title()))
+        },
+        onOpen = { key ->
+            onDismiss()
+            backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path))
         },
     )
 }

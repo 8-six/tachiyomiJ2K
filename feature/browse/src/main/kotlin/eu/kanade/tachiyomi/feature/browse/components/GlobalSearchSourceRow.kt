@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,7 @@ internal fun GlobalSearchSourceRow(
     actions: GlobalSearchRowActions,
     modifier: Modifier = Modifier,
     isDuplicate: (CatalogEntry) -> Boolean = { false },
+    pick: GlobalSearchPick? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth().testTag(globalSearchRowTag(row.source.id))) {
         RowTitle(row = row, onClick = { actions.onOpenSource(row) })
@@ -80,15 +82,25 @@ internal fun GlobalSearchSourceRow(
                     horizontalArrangement = Arrangement.spacedBy(CoverGap),
                 ) {
                     items(items = status.entries, key = { entry -> entry.item.key.path }) { entry ->
-                        SourceGridItem(
-                            coverOrigin = CoverOrigins.GLOBAL_SEARCH,
-                            entry = entry,
-                            display = CoverDisplay,
-                            onClick = actions.onClick,
-                            onLongClick = actions.onLongClick,
-                            modifier = Modifier.width(CoverWidth).testTag(sourceEntryTag(entry.item.key.path)),
-                            isDuplicate = isDuplicate(entry),
-                        )
+                        val isPicked = pick != null && entry.item.key in pick.picked
+                        val isMerged = pick != null && entry.item.key in pick.merged
+
+                        Box {
+                            SourceGridItem(
+                                coverOrigin = CoverOrigins.GLOBAL_SEARCH,
+                                entry = entry,
+                                display = CoverDisplay,
+                                onClick = actions.onClick,
+                                onLongClick = actions.onLongClick,
+                                modifier =
+                                    Modifier
+                                        .width(CoverWidth)
+                                        .testTag(sourceEntryTag(entry.item.key.path))
+                                        .pickSemantics(isPicking = pick != null, isPicked = isPicked || isMerged),
+                                isDuplicate = isDuplicate(entry),
+                            )
+                            PickMark(isPicked = isPicked, isMerged = isMerged)
+                        }
                     }
                 }
             }
@@ -107,6 +119,12 @@ internal fun GlobalSearchSourceRow(
         }
     }
 }
+
+// Outside a pick the tile opens its work, so it has no state to say.
+private fun Modifier.pickSemantics(
+    isPicking: Boolean,
+    isPicked: Boolean,
+): Modifier = if (isPicking) semantics { selected = isPicked } else this
 
 @Composable
 private fun RowTitle(

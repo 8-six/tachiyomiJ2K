@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data.merge
 
 import eu.kanade.tachiyomi.core.data.MergeRepository
+import eu.kanade.tachiyomi.core.data.MergedChapterCount
 import eu.kanade.tachiyomi.core.data.WorkSeed
 import eu.kanade.tachiyomi.core.data.attachCategory
 import eu.kanade.tachiyomi.core.data.insertCategoryRow
@@ -173,6 +174,75 @@ class MergeCreationTest {
                     queries.categoriesByWork(workId(fixture, other)).executeAsList().map { it.name },
                 )
                 assertNull(repository.unmerge(mergedKey))
+            }
+        }
+
+    @Test
+    fun `unmerging can put every member back in the library, with its category and what was read`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            MergeFixture(dispatcher).use { fixture ->
+                val queries = fixture.queries
+                val category = queries.insertCategoryRow(name = "Reading", kind = MediaKind.MANGA)
+
+                fixture.work(base, isFavorite = true)
+                fixture.work(other, isFavorite = false)
+                fixture.store(other, 1.0)
+
+                val repository = MergeRepository(fixture.database, dispatcher)
+                val mergedKey = checkNotNull(repository.merge(baseKey = base, otherKey = other))
+                val mergeId = workId(fixture, mergedKey)
+
+                queries.attachCategory(workId = mergeId, categoryId = category)
+                queries.insertChapter(
+                    work_id = mergeId,
+                    path = MergedChapterPath.encode(other, "/b/1.0"),
+                    title = "Chapter 1",
+                    source_order = 0L,
+                    position = 0L,
+                    read = true,
+                    bookmarked = false,
+                )
+
+                assertEquals(
+                    mapOf(base to MergedChapterCount(), other to MergedChapterCount(stored = 1, used = 1)),
+                    repository.chapterCounts(mergedKey),
+                )
+                assertEquals(base, repository.unmerge(mergeKey = mergedKey, isKeepingAll = true))
+
+                for (key in listOf(base, other)) {
+                    assertTrue(isFavorite(fixture, key))
+                    assertEquals(
+                        listOf("Reading"),
+                        queries.categoriesByWork(workId(fixture, key)).executeAsList().map { it.name },
+                    )
+                }
+
+                assertTrue(
+                    queries
+                        .chapters(workId(fixture, other))
+                        .executeAsList()
+                        .single()
+                        .read,
+                )
+            }
+        }
+
+    @Test
+    fun `a merge out of the library leaves the work it gives back`() =
+        runTest {
+            MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->
+                fixture.work(base, isFavorite = false)
+                fixture.work(other, isFavorite = false)
+
+                val repository = MergeRepository(fixture.database, StandardTestDispatcher(testScheduler))
+                val mergedKey = checkNotNull(repository.merge(baseKey = base, otherKey = other))
+
+                assertEquals(base, repository.unmerge(mergedKey))
+                // It is opened in the merge's place, so it has to be there.
+                assertTrue(fixture.exists(base))
+                assertFalse(fixture.exists(other))
             }
         }
 

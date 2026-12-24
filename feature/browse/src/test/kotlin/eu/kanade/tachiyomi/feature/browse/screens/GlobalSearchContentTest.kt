@@ -1,10 +1,13 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -22,6 +25,7 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_CATEGORY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_HAS_RESULTS_TAG
@@ -77,6 +81,16 @@ class GlobalSearchContentTest {
             listOf(GlobalSearchEvent.EntryClicked(item), GlobalSearchEvent.EntryLongClicked(item)),
             events.filterIsInstance<GlobalSearchEvent.Entries>(),
         )
+    }
+
+    @Test
+    fun `a search that picks says what is picked and what is merged already`() {
+        show(RESULTS, pick = PICK)
+
+        composeRule.onNodeWithTag(sourceEntryTag(MANGADEX_ENTRIES[1].item.key.path)).assertIsSelected()
+        composeRule.onNodeWithTag(sourceEntryTag(MANGADEX_ENTRIES[2].item.key.path)).assertIsNotSelected()
+        composeRule.onNodeWithText("Merged").assertExists()
+        composeRule.onNodeWithText("Pick bar").assertIsDisplayed()
     }
 
     @Test
@@ -238,10 +252,17 @@ class GlobalSearchContentTest {
         state: GlobalSearchUiState,
         onEvent: (GlobalSearchEvent) -> Unit = {},
         onSourceClick: (BrowseSource, SearchHistoryEntry) -> Unit = { _, _ -> },
+        pick: GlobalSearchPick? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                GlobalSearchContent(state = state, onEvent = onEvent, onBack = {}, onSourceClick = onSourceClick)
+                GlobalSearchContent(
+                    state = state,
+                    onEvent = onEvent,
+                    onBack = {},
+                    onSourceClick = onSourceClick,
+                    pick = pick,
+                )
             }
         }
     }
@@ -275,6 +296,12 @@ class GlobalSearchContentTest {
                         GlobalSearchRow(source = BATO, isPinned = false, status = GlobalSearchRowStatus.Empty),
                     ),
             )
+
+        val PICK =
+            GlobalSearchPick(
+                picked = setOf(MANGADEX_ENTRIES[1].item.key),
+                merged = setOf(MANGADEX_ENTRIES[0].item.key),
+            ) { Text(text = "Pick bar") }
 
         val PARTIAL =
             RESULTS.copy(

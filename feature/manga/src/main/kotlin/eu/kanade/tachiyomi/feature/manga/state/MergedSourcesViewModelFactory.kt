@@ -16,7 +16,7 @@ class MergedSourcesViewModelFactory(
         MergedSourcesViewModel(
             mergeKey = mergeKey,
             repository = repository,
-            sourceName = { sourceId -> sources.sourceName(sourceId) ?: sourceId.toString() },
+            sourceName = sources::sourceName,
             refresh = { key -> refresher.refresh(key) },
             deleteDownloads = { paths ->
                 if (paths.isNotEmpty()) {

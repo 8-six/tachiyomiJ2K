@@ -108,7 +108,7 @@ jobs:
   static:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     # The two halves of `quality` (ktlint runs in the format job) take about the same time on their own machines.
     strategy:
       fail-fast: false
@@ -144,7 +144,7 @@ jobs:
   test:
     name: JVM tests and screenshots
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,7 +172,7 @@ jobs:
   assemble:
     name: Assemble and APK size
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

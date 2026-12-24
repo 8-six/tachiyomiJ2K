@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.components
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
@@ -56,6 +58,7 @@ import eu.kanade.tachiyomi.core.ui.cover.sharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
+import eu.kanade.tachiyomi.feature.manga.screens.EntryMerge
 import eu.kanade.tachiyomi.feature.manga.screens.label
 import eu.kanade.tachiyomi.feature.manga.state.EntryCover
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
@@ -95,6 +98,7 @@ internal fun EntryHeaderTop(
     isLoading: Boolean = false,
     /** Where the title ends, in pixels from the header's top, each time it is placed. */
     onTitlePlace: (bottom: Int) -> Unit = {},
+    merge: EntryMerge? = null,
 ) {
     val model = header.cover?.model
     var top by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -128,6 +132,7 @@ internal fun EntryHeaderTop(
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
                 titleModifier = titlePlace,
+                merge = merge,
                 modifier =
                     Modifier.weight(1f).padding(
                         start = LocalTachiSpacing.current.scaled(12.dp),
@@ -252,6 +257,7 @@ private fun HeaderInfo(
     onGlobalSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
+    merge: EntryMerge? = null,
 ) {
     // J2K's spacing: the author right under the title, a little room over the status.
     Column(modifier = modifier) {
@@ -287,7 +293,9 @@ private fun HeaderInfo(
             )
         }
 
-        if (!isLoading) {
+        if (merge != null && merge.sourceNames.isNotEmpty()) {
+            MergedSourceNames(merge = merge)
+        } else if (!isLoading) {
             Text(
                 text = header.sourceName ?: stringResource(R.string.entry_source_missing),
                 style = MaterialTheme.typography.bodyMedium,
@@ -297,6 +305,23 @@ private fun HeaderInfo(
             )
         }
     }
+}
+
+// Where a merged work comes from, which a tap opens to change.
+@Composable
+private fun MergedSourceNames(merge: EntryMerge) {
+    InfoLine(
+        icon = painterResource(R.drawable.ic_call_merge_24dp),
+        text = merge.sourceNames,
+        modifier =
+            Modifier
+                .clip(MaterialTheme.shapes.extraSmall)
+                .clickable(
+                    onClickLabel = stringResource(R.string.entry_merged_sources),
+                    role = Role.Button,
+                    onClick = merge.onClick,
+                ).padding(vertical = LocalTachiSpacing.current.scaled(4.dp)),
+    )
 }
 
 @Composable

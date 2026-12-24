@@ -102,6 +102,7 @@
     <string name="source_categories_add">Add</string>
     <string name="source_add_to_library">Add to library</string>
     <string name="source_remove_from_library">Remove from library</string>
+    <string name="global_search_merged">Merged</string>
     <string name="global_search_title">Search all sources</string>
     <string name="global_search_hint">Search all sources…</string>
     <string name="global_search_pinned_only">Pinned only</string>

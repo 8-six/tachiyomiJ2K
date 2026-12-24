@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
@@ -58,6 +59,7 @@ internal fun EntryDestination(
     var isMergedSourcesOpen by rememberSaveable { mutableStateOf(false) }
     val merge =
         rememberEntryMerge(
+            graph = graph,
             route = route,
             backStack = backStack,
             title = { entryViewModel.state.value.title },
@@ -153,13 +155,13 @@ internal fun EntryDestination(
     }
 }
 
-// The work's own source by its name, or every source when the name is null.
-private fun searchRoute(
+// The work's own source by its name, or every source when the name is null or the work is merged of several.
+internal fun searchRoute(
     route: EntryRoute,
     query: String,
     sourceName: String?,
 ): NavKey =
-    sourceName?.let { name ->
+    sourceName?.takeUnless { route.sourceId == MERGED_SOURCE_ID }?.let { name ->
         SourceRoute(
             sourceId = route.sourceId,
             name = name,

@@ -7,6 +7,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 data class MergedSourcesUiState(
     val rows: List<MergedSourceRow> = emptyList(),
     val isLoading: Boolean = true,
+    /** The members are being asked for their chapters again after a change. */
+    val isRefreshing: Boolean = false,
     /** The member whose removal waits for the user's confirmation. */
     val pendingRemoval: MergedSourceRow? = null,
     val isUnmergeAsked: Boolean = false,
@@ -15,4 +17,7 @@ data class MergedSourcesUiState(
 ) {
     // A merge keeps at least one member; unmerging is the way to end it.
     val isRemovable: Boolean get() = rows.size > 1
+
+    /** The sources' names in priority order, each once. */
+    val sourceNames: String get() = rows.map { row -> row.sourceName }.distinct().joinToString()
 }

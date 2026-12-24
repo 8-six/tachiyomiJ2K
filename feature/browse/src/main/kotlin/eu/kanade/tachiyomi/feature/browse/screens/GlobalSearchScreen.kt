@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchFilterChips
+import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchRowActions
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchSourceRow
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchTopBar
@@ -80,6 +81,8 @@ fun GlobalSearchScreen(
     onSourceClick: (source: BrowseSource, search: SearchHistoryEntry) -> Unit,
     onWebViewClick: (source: BrowseSource, url: String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Set while the search picks works: [onEntryClick] then picks one instead of opening it. */
+    pick: GlobalSearchPick? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val latestOnEntryClick by rememberUpdatedState(onEntryClick)
@@ -117,9 +120,11 @@ fun GlobalSearchScreen(
         onBack = onBack,
         onSourceClick = onSourceClick,
         modifier = modifier,
+        pick = pick,
     )
 }
 
+@Suppress("LongParameterList") // The state, where it leads and what a pick marks.
 @Composable
 fun GlobalSearchContent(
     state: GlobalSearchUiState,
@@ -127,6 +132,7 @@ fun GlobalSearchContent(
     onBack: () -> Unit,
     onSourceClick: (source: BrowseSource, search: SearchHistoryEntry) -> Unit,
     modifier: Modifier = Modifier,
+    pick: GlobalSearchPick? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
 
@@ -145,6 +151,7 @@ fun GlobalSearchContent(
         topBar = {
             GlobalSearchTopBar(query = state.query, searchText = state.searchText, onEvent = onEvent, onBack = onBack)
         },
+        bottomBar = { pick?.bar?.invoke() },
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         when {
@@ -171,7 +178,7 @@ fun GlobalSearchContent(
                 Column(modifier = Modifier.padding(padding).fillMaxSize()) {
                     GlobalSearchFilterChips(state = state, onEvent = onEvent, modifier = Modifier.fillMaxWidth())
                     SearchProgress(state = state)
-                    GlobalSearchBody(state = state, onEvent = onEvent, onSourceClick = onSourceClick)
+                    GlobalSearchBody(state = state, onEvent = onEvent, onSourceClick = onSourceClick, pick = pick)
                 }
             }
         }
@@ -204,6 +211,7 @@ private fun GlobalSearchBody(
     state: GlobalSearchUiState,
     onEvent: (GlobalSearchEvent) -> Unit,
     onSourceClick: (source: BrowseSource, search: SearchHistoryEntry) -> Unit,
+    pick: GlobalSearchPick?,
 ) {
     val request = state.request
     val duplicateKeys = state.duplicateKeys
@@ -260,6 +268,7 @@ private fun GlobalSearchBody(
                         row = row,
                         actions = actions,
                         isDuplicate = { entry -> entry.item.key in duplicateKeys },
+                        pick = pick,
                     )
                 }
 

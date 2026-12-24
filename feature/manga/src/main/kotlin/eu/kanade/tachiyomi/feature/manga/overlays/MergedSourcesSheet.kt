@@ -1,53 +1,44 @@
 package eu.kanade.tachiyomi.feature.manga.overlays
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.ReorderDrag
+import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
-import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
-import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.components.AddMergedSourceRow
+import eu.kanade.tachiyomi.feature.manga.components.MergedSourceItem
+import eu.kanade.tachiyomi.feature.manga.components.MergedSourcePlace
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesUiState
@@ -56,7 +47,17 @@ import kotlinx.coroutines.flow.mapNotNull
 
 const val MERGED_SOURCES_TAG = "merged_sources"
 
-/** J2K's merged sources sheet over a merged work's details; [onRestore] opens the work an unmerge put back. */
+private const val HINT_KEY = "hint"
+private const val ADD_KEY = "add"
+
+private val HintEdge = 24.dp
+private val ListEnd = 16.dp
+private val ProgressHeight = 4.dp
+
+/**
+ * J2K's merged sources sheet over a merged work's details; [onRestore] opens the work an unmerge put back, and
+ * [onOpen] a member in its own source.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MergedSourcesSheet(
@@ -64,6 +65,7 @@ fun MergedSourcesSheet(
     onDismiss: () -> Unit,
     onRestore: (WorkKey) -> Unit,
     onAddSource: () -> Unit,
+    onOpen: (WorkKey) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val latestOnRestore by rememberUpdatedState(onRestore)
@@ -80,7 +82,7 @@ fun MergedSourcesSheet(
     }
 
     TachiModalBottomSheet(onDismissRequest = onDismiss) {
-        MergedSourcesContent(state = state, onEvent = viewModel::onEvent, onAddSource = onAddSource)
+        MergedSourcesContent(state = state, onEvent = viewModel::onEvent, onAddSource = onAddSource, onOpen = onOpen)
     }
 }
 
@@ -89,51 +91,51 @@ fun MergedSourcesContent(
     state: MergedSourcesUiState,
     onEvent: (MergedSourcesEvent) -> Unit,
     modifier: Modifier = Modifier,
-    /** Opens the merge search, whose pick joins this merge. */
+    /** Opens the merge search, whose picks join this merge. */
     onAddSource: () -> Unit = {},
+    onOpen: (WorkKey) -> Unit = {},
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp)
-                .testTag(MERGED_SOURCES_TAG),
-    ) {
-        TachiSheetHeader(title = stringResource(R.string.entry_merged_sources))
+    val drag = remember { ReorderDrag() }
 
-        state.rows.forEachIndexed { index, row ->
-            if (index > 0) TachiDivider(modifier = Modifier.padding(horizontal = 16.dp))
-
-            MemberRow(
-                row = row,
-                isFirst = index == 0,
-                isLast = index == state.rows.lastIndex,
-                isRemovable = state.isRemovable,
-                onEvent = onEvent,
-            )
+    Column(modifier = modifier.fillMaxWidth().testTag(MERGED_SOURCES_TAG)) {
+        TachiSheetHeader(title = stringResource(R.string.entry_merged_sources)) {
+            TachiTextButton(onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) }) {
+                Text(stringResource(R.string.entry_merged_unmerge))
+            }
         }
 
-        if (!state.isLoading && !state.isRemovable) {
-            Text(
-                text = stringResource(R.string.entry_merged_last_member),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            )
-        }
+        RefreshProgress(isShown = state.isRefreshing)
 
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            TachiTonalButton(onClick = onAddSource) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.entry_merged_add), modifier = Modifier.padding(start = 8.dp))
+        LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = ListEnd)) {
+            // The first item of the list, so a source dragged to the top does not take the scroll along.
+            item(key = HINT_KEY) { OrderHint(state = state) }
+
+            itemsIndexed(state.rows, key = { _, row -> row.key.toString() }) { index, row ->
+                val isDragged = drag.key == row.key
+
+                MergedSourceItem(
+                    row = row,
+                    place = MergedSourcePlace(index = index, count = state.rows.size),
+                    drag = drag,
+                    onEvent = onEvent,
+                    onOpen = { onOpen(row.key) },
+                    modifier =
+                        Modifier
+                            .placedIn(scope = this, isDragged = isDragged)
+                            .testTag(MERGED_SOURCES_TAG + row.key.sourceId),
+                )
             }
 
-            TachiOutlinedButton(onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) }) {
-                Text(stringResource(R.string.entry_merged_unmerge))
+            if (!state.isLoading) {
+                item(key = ADD_KEY) {
+                    AddMergedSourceRow(
+                        onClick = onAddSource,
+                        modifier =
+                            Modifier
+                                .placedIn(scope = this, isDragged = false)
+                                .tachiCardRow(isFirst = state.rows.isEmpty(), isLast = true),
+                    )
+                }
             }
         }
     }
@@ -141,131 +143,42 @@ fun MergedSourcesContent(
     MergedSourcesDialogs(state = state, onEvent = onEvent)
 }
 
+// Its room is always there, so the list does not move as a refresh starts and ends.
 @Composable
-private fun MemberRow(
-    row: MergedSourceRow,
-    isFirst: Boolean,
-    isLast: Boolean,
-    isRemovable: Boolean,
-    onEvent: (MergedSourcesEvent) -> Unit,
-) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(
-                    text = row.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = row.sourceName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+private fun RefreshProgress(isShown: Boolean) {
+    val label = stringResource(R.string.entry_merged_refreshing)
 
-            TachiIconButton(
-                icon = Icons.Filled.KeyboardArrowUp,
-                contentDescription = stringResource(R.string.entry_merged_move_up, row.sourceName),
-                onClick = { onEvent(MergedSourcesEvent.Moved(key = row.key, isUp = true)) },
-                enabled = !isFirst,
-            )
-            TachiIconButton(
-                icon = Icons.Filled.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.entry_merged_move_down, row.sourceName),
-                onClick = { onEvent(MergedSourcesEvent.Moved(key = row.key, isUp = false)) },
-                enabled = !isLast,
-            )
-            TachiIconButton(
-                icon = Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.entry_merged_remove, row.sourceName),
-                onClick = { onEvent(MergedSourcesEvent.RemoveAsked(row.key)) },
-                enabled = isRemovable,
-            )
-        }
-
-        MemberOptions(row = row, onEvent = onEvent)
-    }
-}
-
-@Composable
-private fun MemberOptions(
-    row: MergedSourceRow,
-    onEvent: (MergedSourcesEvent) -> Unit,
-) {
-    Column {
-        TachiRadioRow(
-            isSelected = row.isInfo,
-            onClick = { onEvent(MergedSourcesEvent.InfoPicked(row.key)) },
-            style = TachiRowStyle(minHeight = LocalTachiSpacing.current.rowHeight),
-        ) {
-            Text(stringResource(R.string.entry_merged_info), style = MaterialTheme.typography.bodyMedium)
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                    .toggleable(
-                        value = row.hasChapterUpdates,
-                        role = Role.Switch,
-                        onValueChange = { onEvent(MergedSourcesEvent.UpdatesToggled(row.key)) },
-                    ),
-        ) {
-            Text(
-                text = stringResource(R.string.entry_merged_updates),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f).padding(start = 8.dp),
-            )
-            TachiSwitch(checked = row.hasChapterUpdates)
+    Box(modifier = Modifier.fillMaxWidth().height(ProgressHeight).padding(horizontal = HintEdge)) {
+        if (isShown) {
+            TachiLinearProgress(modifier = Modifier.fillMaxWidth().semantics { contentDescription = label })
         }
     }
 }
 
 @Composable
-private fun MergedSourcesDialogs(
-    state: MergedSourcesUiState,
-    onEvent: (MergedSourcesEvent) -> Unit,
-) {
-    val dismiss = { onEvent(MergedSourcesEvent.DialogDismissed) }
+private fun OrderHint(state: MergedSourcesUiState) {
+    val hint =
+        when {
+            state.isLoading -> null
+            state.isRemovable -> R.string.entry_merged_order_hint
+            else -> R.string.entry_merged_last_member
+        }
 
-    state.pendingRemoval?.let { row ->
-        ConfirmDialog(
-            text = stringResource(R.string.entry_merged_remove_question, row.sourceName),
-            confirmLabel = stringResource(R.string.entry_merged_remove_confirm),
-            onConfirm = { onEvent(MergedSourcesEvent.RemoveConfirmed) },
-            onDismiss = dismiss,
-        )
-    }
-
-    if (state.isUnmergeAsked) {
-        ConfirmDialog(
-            text = stringResource(R.string.entry_merged_unmerge_question),
-            confirmLabel = stringResource(R.string.entry_merged_unmerge),
-            onConfirm = { onEvent(MergedSourcesEvent.UnmergeConfirmed) },
-            onDismiss = dismiss,
-        )
-    }
-}
-
-@Composable
-private fun ConfirmDialog(
-    text: String,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    TachiAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.entry_merged_sources)) },
-        text = { Text(text) },
-        confirmButton = { TachiTextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
+    Text(
+        text = hint?.let { text -> stringResource(text) }.orEmpty(),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = HintEdge, end = HintEdge, bottom = 8.dp),
     )
 }
+
+// The others slide out of the way of the dragged row, which its own finger moves.
+@Composable
+@ReadOnlyComposable
+private fun Modifier.placedIn(
+    scope: LazyItemScope,
+    isDragged: Boolean,
+): Modifier = if (isDragged || LocalReduceMotion.current) this else with(scope) { animateItem() }
 
 @Preview
 @Composable
@@ -286,6 +199,8 @@ private fun previewState(): MergedSourcesUiState =
                     sourceName = "MangaDex",
                     isInfo = true,
                     hasChapterUpdates = true,
+                    chapterCount = 70,
+                    usedCount = 70,
                 ),
                 MergedSourceRow(
                     key = WorkKey(sourceId = 2L, path = "/b"),
@@ -293,6 +208,8 @@ private fun previewState(): MergedSourcesUiState =
                     sourceName = "Comick",
                     isInfo = false,
                     hasChapterUpdates = false,
+                    chapterCount = 82,
+                    usedCount = 12,
                 ),
             ),
     )

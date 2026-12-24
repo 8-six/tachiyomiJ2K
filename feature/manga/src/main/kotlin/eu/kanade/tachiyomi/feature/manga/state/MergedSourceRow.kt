@@ -9,4 +9,9 @@ data class MergedSourceRow(
     val sourceName: String,
     val isInfo: Boolean,
     val hasChapterUpdates: Boolean,
+    val coverUrl: String? = null,
+    val chapterCount: Int = 0,
+    /** How many of its chapters the merged work shows: a member before it may have the rest. */
+    val usedCount: Int = 0,
+    val isInstalled: Boolean = true,
 )

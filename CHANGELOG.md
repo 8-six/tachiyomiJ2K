@@ -962,6 +962,9 @@ All notable changes to Tachi are recorded here. The format follows
 - Every alert dialog is the app's own, with the theme's corner.
 - Top bars are one component, with a long title cut to one line.
 - Text fields share one shape, and the search fields inside bars have no box or line.
+- Updates installed from the app are compiled as they install (Android 12 and newer), so the first
+  screens after an update no longer stutter. The build that installs the update must have this too.
+- Every switch is the same one, with the check in its thumb while on.
 - Library, Recents, source results and global search: the tapped cover moves into the details page
   and back.
 - Library: the search card names the category on screen whenever there are several, and "Always show
@@ -1067,6 +1070,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A tile's badge and title fade with the page as its cover flies, its place stays empty until the
+  cover is back, and the returning cover is never blank.
+- Opening details from Recents draws the header at once, so the cover flies there too.
+- The details' cover no longer turns into the placeholder when its picture is being replaced; a
+  removed cover still does.
+- Settings pages: the folded title sits beside the back arrow, as in J2K, and not in the middle.
+- Details: the whole cover's close button stands out on the dark background.
 - A long press now names the library's filter and search buttons and a source's Latest and Filter,
   where the press does nothing else.
 - With button navigation, the filter strip and the Browse sheet no longer slide behind the system
@@ -1108,28 +1118,6 @@ All notable changes to Tachi are recorded here. The format follows
   other tabs are in a neutral color.
 - Details: read chapters are dimmer, the download button of a chapter is an outline, and it is gone
   when the source is not installed.
-- Details: the reading button shows just the chapter, as in J2K.
-- Details: the genre tags sit closer, as in J2K, and move to their places as the description folds
-  and unfolds.
-- Details: nothing shows through the toolbar while the header scrolls under it fast.
-- Details: the title starts at the top of the cover, and the author follows it, as in J2K.
-- Details: the reading button is there on a short screen too, and its label is never seen cut as it
-  folds.
-- Details: a saved chapter shows J2K's filled arrow; the check only marks the moment it finishes.
-- Details: the scroll bubble names one ten of chapters, not one past the last.
-- Details: the toolbar is solid before the cover or title pass under it, and unfolding the
-  description no longer flies in tags that were off screen.
-- Details: unfolding the description moves the chapter count and the chapters with it; rows no
-  longer cross over them.
-- Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.
-- Novel reader: rotating keeps the reading position.
-- Manga reader: the bottom controls stay put as the system bars hide.
-- Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
-  longer moves as the system bars hide.
-- Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
-- Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
-- Library: the filter drawer leaves at once when display options or group by take its place.
-- Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
 - Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
 - Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
   Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.

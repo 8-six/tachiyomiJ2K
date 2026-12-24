@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -68,5 +69,19 @@ internal fun entryRoute(
         title = found?.run { item.title },
         coverUrl = found?.run { item.thumbnailUrl },
         isFavorite = found?.isInLibrary == true,
+        coverOrigin = coverOrigin,
+    )
+
+/** The route to [work], with what a Recents row shows of it. */
+internal fun entryRoute(
+    work: RecentsWork,
+    coverOrigin: String? = null,
+): EntryRoute =
+    EntryRoute(
+        sourceId = work.key.sourceId,
+        path = work.key.path,
+        title = work.title,
+        coverUrl = work.coverUrl,
+        isFavorite = work.isFavorite,
         coverOrigin = coverOrigin,
     )

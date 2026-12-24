@@ -10,6 +10,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -95,17 +96,49 @@ class AppUpdateDownloaderTest {
             assertFalse(target.exists())
         }
 
-    private fun update(checksums: Boolean) =
-        AppUpdateResult.NewUpdate(
-            release = UpdaterFixtures.release("latest_release.json"),
-            apkUrl = server.url("/download/$APK_NAME").toString(),
-            checksumsUrl = if (checksums) server.url("/download/SHA256SUMS").toString() else null,
-        )
+    @Test
+    fun `the profile is downloaded and verified as the file is`() =
+        runTest {
+            server.enqueue(text("${sha256(apk)}  ./$PROFILE_NAME\n"))
+            server.enqueue(bytes(apk))
+
+            assertTrue(downloader.downloadProfile(update(checksums = true, profile = true), target))
+            assertArrayEquals(apk, target.readBytes())
+        }
+
+    @Test
+    fun `an update goes on without a profile that can't be had, and none stays from the last one`() =
+        runTest {
+            target.writeText("old")
+            assertFalse(downloader.downloadProfile(update(checksums = true), target))
+            assertFalse(target.exists())
+
+            target.writeText("old")
+            server.enqueue(status(404))
+            assertFalse(downloader.downloadProfile(update(checksums = false, profile = true), target))
+            assertFalse(target.exists())
+
+            server.enqueue(text("${"0".repeat(64)}  ./$PROFILE_NAME\n"))
+            server.enqueue(bytes(apk))
+            assertFalse(downloader.downloadProfile(update(checksums = true, profile = true), target))
+            assertFalse(target.exists())
+        }
+
+    private fun update(
+        checksums: Boolean,
+        profile: Boolean = false,
+    ) = AppUpdateResult.NewUpdate(
+        release = UpdaterFixtures.release("latest_release.json"),
+        apkUrl = server.url("/download/$APK_NAME").toString(),
+        checksumsUrl = if (checksums) server.url("/download/SHA256SUMS").toString() else null,
+        profileUrl = if (profile) server.url("/download/$PROFILE_NAME").toString() else null,
+    )
 
     private fun sha256(content: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { byte -> "%02x".format(byte) }
 
     private companion object {
         const val APK_NAME = "tachi-v1.3.0-arm64-v8a.apk"
+        const val PROFILE_NAME = "tachi-v1.3.0.dm"
     }
 }

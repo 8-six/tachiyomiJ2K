@@ -209,7 +209,7 @@ class UpcomingContentTest {
     fun `a row opens the details`() {
         val opened = mutableListOf<WorkKey>()
 
-        show(state = loaded, onWorkClick = { key -> opened += key })
+        show(state = loaded, onWorkClick = { work -> opened += work.key })
         composeRule
             .onNode(hasTestTag(UPCOMING_LIST_TAG))
             .performScrollToNode(hasText("Lord of Mysteries"))
@@ -256,7 +256,7 @@ class UpcomingContentTest {
         state: UpcomingUiState,
         darkTheme: Boolean = false,
         onEvent: (UpcomingEvent) -> Unit = {},
-        onWorkClick: (WorkKey) -> Unit = {},
+        onWorkClick: (RecentsWork) -> Unit = {},
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 

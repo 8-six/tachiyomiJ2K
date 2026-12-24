@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
@@ -229,7 +229,7 @@ private fun MemberOptions(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
-            Switch(checked = row.hasChapterUpdates, onCheckedChange = null)
+            TachiSwitch(checked = row.hasChapterUpdates)
         }
     }
 }

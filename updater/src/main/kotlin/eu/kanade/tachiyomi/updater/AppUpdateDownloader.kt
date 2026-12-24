@@ -32,13 +32,45 @@ class AppUpdateDownloader(
         target: File,
         onProgress: (Int) -> Unit = {},
     ): File =
+        fetchVerified(
+            url = update.apkUrl,
+            checksumsUrl = update.checksumsUrl,
+            target = target,
+            onProgress = onProgress,
+        )
+
+    /**
+     * Downloads the compile profile of [update] to [target], verified as the APK is. False, with nothing at [target],
+     * when the release has none or it can't be had: the update installs without it.
+     */
+    suspend fun downloadProfile(
+        update: AppUpdateResult.NewUpdate,
+        target: File,
+    ): Boolean {
+        withContext(ioDispatcher) { target.delete() }
+        val url = update.profileUrl ?: return false
+
+        return try {
+            fetchVerified(url = url, checksumsUrl = update.checksumsUrl, target = target)
+            true
+        } catch (_: IOException) {
+            false
+        }
+    }
+
+    private suspend fun fetchVerified(
+        url: String,
+        checksumsUrl: String?,
+        target: File,
+        onProgress: (Int) -> Unit = {},
+    ): File =
         withContext(ioDispatcher) {
-            val fileName = update.apkUrl.substringAfterLast('/')
-            val expected = update.checksumsUrl?.let { url -> expectedHash(checksumsUrl = url, fileName = fileName) }
+            val fileName = url.substringAfterLast('/')
+            val expected = checksumsUrl?.let { sums -> expectedHash(checksumsUrl = sums, fileName = fileName) }
             val partial = File(target.parentFile, "${target.name}.part")
 
             try {
-                val actual = fetch(url = update.apkUrl, file = partial, onProgress = onProgress)
+                val actual = fetch(url = url, file = partial, onProgress = onProgress)
 
                 if (expected != null && expected != actual) {
                     throw AppUpdateVerificationException("$fileName doesn't match its SHA-256 in the release")

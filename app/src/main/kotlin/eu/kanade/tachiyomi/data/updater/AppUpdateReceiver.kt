@@ -12,6 +12,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
+import java.io.File
 
 /** J2K's `AppUpdateBroadcast`: the installer's outcome, and the "updated" notice once the new build runs. */
 class AppUpdateReceiver : BroadcastReceiver() {
@@ -63,6 +64,8 @@ class AppUpdateReceiver : BroadcastReceiver() {
             }
 
             else -> {
+                // Should Android have refused the profile, the next try goes without it.
+                AppUpdateInstaller.profileOf(File(context.cacheDir, AppUpdateDownloadWorker.APK_PATH)).delete()
                 prefs(context).edit { remove(NOTIFY_ON_INSTALL_KEY) }
                 notifier.onInstallError()
                 // As in J2K: the notification alone goes unseen where the user turned notifications off.

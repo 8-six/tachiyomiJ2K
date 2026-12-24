@@ -43,7 +43,10 @@ private val ShortTitleGap = 12.dp
 private val ShortWindow = 600.dp
 private val SmallTitleSize = 20.sp
 
-// The centered toolbar title comes in over the second half of the fold.
+// Beside the way back, as in J2K off its main pages and in the app's other toolbars.
+private val SmallTitleStart = 52.dp
+
+// The toolbar title comes in over the second half of the fold.
 private const val SMALL_FADE_FROM = 0.5f
 
 /** The header of a page with a way back: the toolbar row stays, and the big title under it folds into it. */
@@ -80,8 +83,8 @@ internal fun TachiPageHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier =
                         Modifier
-                            .align(Alignment.Center)
-                            .padding(horizontal = ToolbarHeight)
+                            .align(Alignment.CenterStart)
+                            .padding(start = SmallTitleStart, end = ToolbarHeight)
                             .graphicsLayer {
                                 alpha = (state.collapsedFraction - SMALL_FADE_FROM) / (1f - SMALL_FADE_FROM)
                             },

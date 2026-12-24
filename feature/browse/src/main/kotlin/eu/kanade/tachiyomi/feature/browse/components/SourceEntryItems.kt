@@ -19,10 +19,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.tileCoverFlight
 import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
 import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
@@ -89,7 +92,7 @@ internal fun SourceGridItem(
             isOutlined = display.isOutlined,
             isTitleBehind = !display.isCompactGrid,
             modifier = Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT),
-        ) {
+        ) { over ->
             if (display.isCompactGrid) {
                 Text(
                     text = entry.item.title,
@@ -100,6 +103,7 @@ internal fun SourceGridItem(
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
+                            .then(over)
                             .fillMaxWidth()
                             .background(TachiCoverOverlay.Scrim)
                             .padding(
@@ -235,21 +239,22 @@ private fun SourceCover(
     isTitleBehind: Boolean,
     modifier: Modifier = Modifier,
     isBadgeShown: Boolean = true,
-    overlay: @Composable BoxScope.() -> Unit = {},
+    overlay: @Composable BoxScope.(over: Modifier) -> Unit = {},
 ) {
-    val outline =
-        if (isOutlined) Modifier.border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier
+    val flight = tileCoverFlight(work = entry.item.key, origin = coverOrigin, shape = shape)
+    val isDimmed = entry.isInLibrary || isDuplicate
+    val ground = MaterialTheme.colorScheme.surfaceContainerHigh
 
     Box(
         modifier =
             modifier
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .then(outline),
+                .background(if (flight.isMoving) Color.Transparent else ground)
+                .coverOutline(isShown = isOutlined && !flight.isMoving, shape = shape),
     ) {
-        Box(modifier = Modifier.fillMaxSize().alpha(if (entry.isInLibrary || isDuplicate) IN_LIBRARY_ALPHA else 1f)) {
+        Box(modifier = Modifier.fillMaxSize().alpha(if (isDimmed) IN_LIBRARY_ALPHA else 1f)) {
             // The title stays readable behind a cover that is missing or still loading.
-            if (isTitleBehind) {
+            if (isTitleBehind && !flight.isMoving) {
                 Text(
                     text = entry.item.title,
                     style = MaterialTheme.typography.bodySmall,
@@ -268,25 +273,49 @@ private fun SourceCover(
             }
         }
 
-        overlay()
+        DimVeil(isShown = isDimmed && flight.isMoving, ground = ground, modifier = flight.overCover)
 
-        val badgeModifier = Modifier.align(Alignment.TopStart).padding(BadgePadding)
+        overlay(flight.overCover)
 
-        when {
-            !isBadgeShown -> {}
-
-            entry.isInLibrary -> {
-                CoverBadge(text = stringResource(R.string.source_in_library), modifier = badgeModifier)
-            }
-
-            isDuplicate -> {
-                CoverBadge(
-                    text = stringResource(R.string.source_duplicate),
-                    isDuplicate = true,
-                    modifier = badgeModifier,
-                )
-            }
+        if (isBadgeShown) {
+            CoverStateBadge(entry = entry, isDuplicate = isDuplicate, modifier = flight.over)
         }
+    }
+}
+
+@Composable
+private fun BoxScope.CoverStateBadge(
+    entry: CatalogEntry,
+    isDuplicate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val placed = Modifier.align(Alignment.TopStart).padding(BadgePadding).then(modifier)
+
+    if (entry.isInLibrary) {
+        CoverBadge(text = stringResource(R.string.source_in_library), modifier = placed)
+    } else if (isDuplicate) {
+        CoverBadge(text = stringResource(R.string.source_duplicate), isDuplicate = true, modifier = placed)
+    }
+}
+
+@ReadOnlyComposable
+@Composable
+private fun Modifier.coverOutline(
+    isShown: Boolean,
+    shape: Shape,
+): Modifier = if (isShown) border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else this
+
+// The flying cover is at full strength, so the dim leaves over it rather than at once.
+@Composable
+private fun BoxScope.DimVeil(
+    isShown: Boolean,
+    ground: Color,
+    modifier: Modifier = Modifier,
+) {
+    if (isShown) {
+        val veil = ground.copy(alpha = 1f - IN_LIBRARY_ALPHA)
+
+        Box(modifier = Modifier.matchParentSize().then(modifier).background(veil))
     }
 }
 

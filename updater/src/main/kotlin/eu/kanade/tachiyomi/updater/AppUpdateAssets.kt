@@ -27,6 +27,10 @@ object AppUpdateAssets {
             ?: apks.firstOrNull()
     }
 
+    /** The compile profile of the release's APKs, `tachi-<label>.dm`, if it has one: the same for every ABI. */
+    fun profileFor(release: GithubRelease): GithubRelease.Asset? =
+        release.assets.find { asset -> asset.fileName.startsWith(TACHI_PREFIX) && asset.fileName.endsWith(".dm") }
+
     /** The release's `SHA256SUMS`, if it has one. */
     fun checksumsFor(release: GithubRelease): GithubRelease.Asset? =
         release.assets.find { asset -> asset.fileName == CHECKSUMS }

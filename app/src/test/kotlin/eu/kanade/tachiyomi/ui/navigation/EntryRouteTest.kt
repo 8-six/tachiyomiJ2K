@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.navigation
 
+import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -48,6 +49,25 @@ class EntryRouteTest {
         assertEquals(
             EntryPreview(title = "Blue Period", coverUrl = "cover://1"),
             entryRoute(key = key, found = CatalogEntry(item = item, isInLibrary = false)).preview(),
+        )
+    }
+
+    // The details draw their header, and the cover has where to fly to, before anything is read.
+    @Test
+    fun `a recents row gives its title and cover`() {
+        val work =
+            RecentsWork(
+                id = 1L,
+                key = key,
+                title = "Blue Period",
+                kind = MediaKind.MANGA,
+                coverUrl = "cover://1",
+                isFavorite = true,
+            )
+
+        assertEquals(
+            EntryPreview(title = "Blue Period", coverUrl = "cover://1", isFavorite = true),
+            entryRoute(work = work).preview(),
         )
     }
 

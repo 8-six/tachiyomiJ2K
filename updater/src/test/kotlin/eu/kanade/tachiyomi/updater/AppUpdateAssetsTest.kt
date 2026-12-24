@@ -23,6 +23,14 @@ class AppUpdateAssetsTest {
     }
 
     @Test
+    fun `finds the compile profile when the release has one`() {
+        val profile = asset("tachi-v1.3.0.dm")
+
+        assertNull(AppUpdateAssets.profileFor(release))
+        assertEquals(profile, AppUpdateAssets.profileFor(release.copy(assets = release.assets + profile)))
+    }
+
+    @Test
     fun `falls back to the universal file`() {
         assertEquals("tachi-v1.3.0-universal.apk", AppUpdateAssets.apkFor(release, listOf("mips"))?.fileName)
         assertEquals("tachi-v1.3.0-universal.apk", AppUpdateAssets.apkFor(release, emptyList())?.fileName)

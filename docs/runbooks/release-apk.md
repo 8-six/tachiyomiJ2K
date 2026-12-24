@@ -97,6 +97,10 @@ commit. CI runs the check on every push and pull request; the release workflow r
 
 Assets: `tachi-<version>-<abi>.apk` for each ABI, `tachi-<version>-universal.apk` and `SHA256SUMS`.
 The updater picks the APK for the phone's ABI and checks it against `SHA256SUMS`.
+`tachi-<version>.dm` is the APKs' baseline profile: from Android 12 the updater hands it to the
+installer with the APK, so the app is compiled when it opens (`dumpsys package dexopt` shows
+`speed-profile`, `install-dm`). To install by hand the same way, name both files alike and run `adb
+install-multiple x.apk x.dm`.
 
 ## Before a release
 

@@ -5,9 +5,7 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocation
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
-import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadChapterMove
 import eu.kanade.tachiyomi.core.download.DownloadIndex
 import eu.kanade.tachiyomi.core.download.DownloadIndexStore
@@ -17,6 +15,7 @@ import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.DownloadWorkKey
+import eu.kanade.tachiyomi.data.library.update.toDownloadChapter
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import kotlinx.coroutines.CoroutineDispatcher
@@ -171,16 +170,6 @@ class AppMigrationDownloadRelocator(
             Log.w(TAG, "Cannot save the download index after migration", error)
         }
     }
-
-    private fun Chapter.toDownloadChapter(): DownloadChapter =
-        DownloadChapter(
-            path = path,
-            title = title,
-            scanlator = null,
-            sourceOrder = sourceOrder,
-            dateUpload = dateUpload,
-            chapterNumber = chapterNumber,
-        )
 
     private companion object {
         const val TAG = "TachiDownload"

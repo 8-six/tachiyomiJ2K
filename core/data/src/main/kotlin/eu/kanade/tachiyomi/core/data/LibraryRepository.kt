@@ -133,7 +133,7 @@ class LibraryRepository(
             snapshotReader.metadata(key)
         }
 
-    /** Titles and chapter order for one chapter, or null when the work or chapter is not stored. */
+    /** What names one chapter's download, or null when the work or chapter is not stored. */
     suspend fun chapterDownloadInfo(
         key: WorkKey,
         chapterPath: String,
@@ -151,6 +151,7 @@ class LibraryRepository(
                 DownloadChapterInfo(
                     workTitle = info.work_title,
                     chapterTitle = info.chapter_title,
+                    scanlator = info.scanlator,
                     sourceOrder = info.source_order,
                 )
             }

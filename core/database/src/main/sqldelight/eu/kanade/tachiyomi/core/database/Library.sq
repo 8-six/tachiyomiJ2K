@@ -407,7 +407,7 @@ chapterByKey:
 SELECT * FROM chapter WHERE work_id = ? AND path = ?;
 
 chapterDownloadInfo:
-SELECT work.title AS work_title, chapter.title AS chapter_title, chapter.source_order
+SELECT work.title AS work_title, chapter.title AS chapter_title, chapter.scanlator, chapter.source_order
 FROM chapter
 JOIN work ON work.id = chapter.work_id
 WHERE work.source_id = :sourceId AND work.path = :workPath AND chapter.path = :chapterPath;

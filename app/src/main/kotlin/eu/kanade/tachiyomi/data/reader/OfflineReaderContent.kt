@@ -120,7 +120,7 @@ internal class OfflineReaderContent(
                     DownloadChapter(
                         path = chapterPath,
                         title = info.chapterTitle,
-                        scanlator = null,
+                        scanlator = info.scanlator,
                         sourceOrder = info.sourceOrder,
                     ),
             )

@@ -30,7 +30,12 @@ class LibraryDownloadInfoTest {
                 val repository = LibraryRepository(database, dispatcher)
 
                 assertEquals(
-                    DownloadChapterInfo(workTitle = "Work", chapterTitle = "Chapter", sourceOrder = 7L),
+                    DownloadChapterInfo(
+                        workTitle = "Work",
+                        chapterTitle = "Chapter",
+                        scanlator = null,
+                        sourceOrder = 7L,
+                    ),
                     repository.chapterDownloadInfo(key = key, chapterPath = "/ch1"),
                 )
                 assertNull(repository.chapterDownloadInfo(key = key, chapterPath = "/missing"))

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.migration
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.LibraryState
 import eu.kanade.tachiyomi.core.data.WorkMetadata
@@ -85,6 +86,29 @@ class AppMigrationDownloadRelocatorTest {
 
                 assertEquals(setOf("chapter 1"), persisted[destinationWork.key])
                 assertTrue(persisted[sourceWork.key].orEmpty().isEmpty())
+            }
+        }
+
+    @Test
+    fun `a chapter saved under its group's name moves to the destination's`() =
+        runTest {
+            withStack(StandardTestDispatcher(testScheduler), scanlator = "Group") { stack ->
+                val sourceWork = stack.work(id = 1L, name = sourceName, title = "Obra")
+                val sourceChapter = DownloadChapter(path = "/s1", title = "Chapter 1", scanlator = "Group")
+
+                stack.writePage(sourceWork, chapter = sourceChapter)
+
+                assertEquals(setOf("/s1"), stack.relocator.downloadedChapterPaths(sourceKey))
+
+                val report = stack.repository.apply(stack.plan(mode = MigrationMode.MOVE)).getOrThrow()
+                val moved =
+                    stack.layout.chapterDir(
+                        stack.work(id = 2L, name = destinationName, title = "Outra"),
+                        DownloadChapter(path = "/d1", title = "Chapter 1", scanlator = "Group"),
+                    )
+
+                assertEquals(1, report.downloadRelocation.reassociated)
+                assertEquals("page", stack.storage.readBytes(moved.child("01.jpg"))?.decodeToString())
             }
         }
 
@@ -180,6 +204,7 @@ class AppMigrationDownloadRelocatorTest {
 
     private suspend fun withStack(
         dispatcher: TestDispatcher,
+        scanlator: String? = null,
         block: suspend (Stack) -> Unit,
     ) {
         // Register SQLite JDBC in this classloader even when Robolectric tests ran earlier in the same worker.
@@ -229,7 +254,7 @@ class AppMigrationDownloadRelocatorTest {
                     downloadRelocator = relocator,
                 )
 
-            library.restore(seedState())
+            library.restore(seedState(scanlator))
             block(
                 Stack(
                     repository = repository,
@@ -243,25 +268,32 @@ class AppMigrationDownloadRelocatorTest {
         }
     }
 
-    private fun seedState(): LibraryState =
+    private fun seedState(scanlator: String?): LibraryState =
         LibraryState(
             works =
                 listOf(
                     WorkRecord(
                         work = Work(key = sourceKey, title = "Obra", kind = MediaKind.MANGA, isFavorite = true),
                         metadata = WorkMetadata(author = "Ana", dateAdded = 42L),
-                        chapters = listOf(chapter(path = "/s1")),
+                        chapters = listOf(chapter("/s1")),
+                        chapterDetails = listOf(details(path = "/s1", scanlator = scanlator)),
                     ),
                     WorkRecord(
                         work = Work(key = destinationKey, title = "Outra", kind = MediaKind.MANGA, isFavorite = true),
                         metadata = WorkMetadata(author = "Ana", dateAdded = 10L),
-                        chapters = listOf(chapter(path = "/d1")),
+                        chapters = listOf(chapter("/d1")),
+                        chapterDetails = listOf(details(path = "/d1", scanlator = scanlator)),
                     ),
                 ),
         )
 
     private fun List<LibraryEntry>.downloadedChapters(key: WorkKey): Int =
         single { entry -> entry.work.key == key }.details.activity.downloadedChapters
+
+    private fun details(
+        path: String,
+        scanlator: String?,
+    ): ChapterRecord = ChapterRecord(path = path, title = "Chapter 1", sourceOrder = 1L, scanlator = scanlator)
 
     private fun chapter(path: String): Chapter =
         Chapter(

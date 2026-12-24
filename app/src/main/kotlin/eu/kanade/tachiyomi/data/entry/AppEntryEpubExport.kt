@@ -140,7 +140,7 @@ class AppEntryEpubExport(
                     DownloadChapter(
                         path = path,
                         title = info.chapterTitle,
-                        scanlator = null,
+                        scanlator = info.scanlator,
                         sourceOrder = info.sourceOrder,
                     ),
             )

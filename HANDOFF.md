@@ -22,8 +22,8 @@ Atualizado em 2026-12-24, 11h (Brasília).
 
 ## Estado
 
-Os itens 1 a 9 estão na `next`. Falta o QA final (item 10): nada dessas correções foi visto em um
-aparelho.
+Os itens 1 a 9 e 11 estão na `next`. O QA final (item 10) está em andamento, no emulador; nada
+dessas correções foi visto em um aparelho.
 
 ## Fazer agora, nesta ordem
 
@@ -45,7 +45,13 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
        (`ExtensionIconFetcher`).
 9. [x] Busca na biblioteca sem resultado só fala de filtros quando há algum ligado.
 10. [ ] QA final no nightly com tudo isso: MangaDex, uma fonte do Keiyoushi, ler um capítulo e ver
-        Histórico, Continuar lendo e Estatísticas; download até o fim; Desfazer da marca de lido.
+        Histórico, Continuar lendo e Estatísticas; download até o fim; Desfazer da marca de lido. Já
+        passaram: tema escuro sem branco, ícone e capas do MangaDex, Histórico, Continuar lendo,
+        Estatísticas, Desfazer, busca vazia e nenhuma queda. Faltam a saída do leitor (item 4), um
+        capítulo baixado sem internet (item 11), o aviso de erro que sai (item 7) e uma fonte do
+        Keiyoushi.
+11. [x] Capítulo baixado com grupo de tradução era lido da internet, e a migração e o EPUB não o
+        achavam: o arquivo leva o nome do grupo e a busca não. Falta o QA repetir.
 
 ## Depois: quedas de quadro ocasionais
 
@@ -86,8 +92,6 @@ Limitações conhecidas:
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada
   capítulo como um texto só.
 - Downloads em pasta escolhida (SAF) não checam o espaço livre.
-- `NovelAvailabilityTest` falha ("No suitable driver") se só parte dos testes do `:app` roda; na
-  suíte inteira passa.
 - O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.
 
 ## Branches remotas
@@ -103,7 +107,8 @@ Limitações conhecidas:
 - Sessões novas usam o ambiente "Tachi": o script de configuração instala o Android SDK e aquece o
   cache do Gradle. Cada sessão é uma VM nova; só o que o script grava é reaproveitado.
 - `ANDROID_HOME=/opt/android-sdk`, 4 CPUs e 15 GB: uma compilação do Gradle por vez.
-- O `dprint` não baixa os plugins: instale `@dprint/json`, `@dprint/markdown`, `@dprint/toml` e
-  `dprint-plugin-yaml` do npm e passe os `.wasm` em `--plugins`.
+- O `dprint` já vem no ambiente "Tachi". Em um sem acesso livre à internet ele não baixa os plugins:
+  instale `@dprint/json`, `@dprint/markdown`, `@dprint/toml` e `dprint-plugin-yaml` do npm e passe
+  os `.wasm` em `--plugins`.
 - O repositório é público: nada de contas, chaves, prints ou vídeos do dono, nem títulos e capas de
   fontes reais.

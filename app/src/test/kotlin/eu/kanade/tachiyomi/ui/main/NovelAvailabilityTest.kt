@@ -42,6 +42,9 @@ class NovelAvailabilityTest {
     @Test
     fun `a favorite novel work makes novels available`() =
         runTest {
+            // Register SQLite JDBC in this classloader even when Robolectric tests ran earlier in the same worker.
+            Class.forName("org.sqlite.JDBC")
+
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
                 val database = TachiDatabase(driver)
                 val library = LibraryRepository(database, UnconfinedTestDispatcher(testScheduler))

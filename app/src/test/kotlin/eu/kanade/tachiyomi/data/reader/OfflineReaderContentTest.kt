@@ -4,13 +4,15 @@ import android.app.Application
 import android.graphics.Bitmap
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.LibraryState
+import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
-import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.CbzArchive
 import eu.kanade.tachiyomi.core.download.DownloadLayout
@@ -140,6 +142,36 @@ class OfflineReaderContentTest {
 
             loader.prefetchMangaPage(key = key, chapterPath = chapterPath, name = "0")
 
+            assertEquals(0, source.pageListCalls)
+        }
+
+    @Test
+    fun `a chapter saved under its group's name is read without the network`() =
+        runTest {
+            val source = CountingHttpSource()
+            val key = WorkKey(sourceId = source.id, path = "/work/group")
+            val chapterPath = "/chapter/group"
+
+            seed(
+                key = key,
+                workTitle = "Group Work",
+                chapterPath = chapterPath,
+                kind = MediaKind.MANGA,
+                scanlator = "Group",
+            )
+            writeDownloaded(
+                path = "Counting Source/Group Work/Group_Chapter 1.cbz",
+                bytes = CbzArchive.encode(mapOf("001.png" to pngBytes(width = 3, height = 2))),
+            )
+
+            val loader = loader(registry = registry(source))
+
+            assertTrue(loader.isChapterDownloaded(key = key, chapterPath = chapterPath))
+            assertEquals(
+                ChapterContentResult.Ready(listOf("001.png")),
+                loader.mangaPageNames(key = key, chapterPath = chapterPath),
+            )
+            assertEquals(3, ready(loader.mangaPage(key = key, chapterPath = chapterPath, name = "001.png")).width)
             assertEquals(0, source.pageListCalls)
         }
 
@@ -476,25 +508,25 @@ class OfflineReaderContentTest {
         workTitle: String,
         chapterPath: String,
         kind: MediaKind,
+        scanlator: String? = null,
     ) {
-        library.restoreMissing(
-            listOf(
-                WorkChapters(
-                    work = Work(key = key, title = workTitle, kind = kind, isFavorite = true),
-                    chapters =
-                        listOf(
-                            Chapter(
-                                path = chapterPath,
-                                title = "Chapter 1",
-                                sourceOrder = 0L,
-                                position = ReadingPosition.Page(0),
-                                isRead = false,
-                                isBookmarked = false,
-                            ),
-                        ),
-                ),
-            ),
-        )
+        val chapter =
+            Chapter(
+                path = chapterPath,
+                title = "Chapter 1",
+                sourceOrder = 0L,
+                position = ReadingPosition.Page(0),
+                isRead = false,
+                isBookmarked = false,
+            )
+        val record =
+            WorkRecord(
+                work = Work(key = key, title = workTitle, kind = kind, isFavorite = true),
+                chapters = listOf(chapter),
+                chapterDetails = listOf(ChapterRecord(path = chapterPath, title = "Chapter 1", scanlator = scanlator)),
+            )
+
+        library.restore(LibraryState(works = listOf(record)))
     }
 
     private fun writeDownloaded(

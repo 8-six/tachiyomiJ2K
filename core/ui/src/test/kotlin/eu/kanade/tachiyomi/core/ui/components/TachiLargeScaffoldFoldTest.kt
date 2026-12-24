@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -38,6 +39,14 @@ class TachiLargeScaffoldFoldTest {
         assertTrue("$before to $after", after < before)
     }
 
+    @Test
+    fun `the folded title sits beside the way back`() {
+        swipeUp(rows = 100)
+        val title = composeRule.onAllNodesWithText("Title")[0].getUnclippedBoundsInRoot()
+
+        assertEquals(TITLE_START, title.left.value, 1f)
+    }
+
     // The top of the list's box before and after a drag up: it rises as the bar folds.
     private fun swipeUp(rows: Int): Pair<Float, Float> {
         composeRule.setContent {
@@ -61,5 +70,6 @@ class TachiLargeScaffoldFoldTest {
 
     private companion object {
         const val LIST = "list"
+        const val TITLE_START = 56f
     }
 }

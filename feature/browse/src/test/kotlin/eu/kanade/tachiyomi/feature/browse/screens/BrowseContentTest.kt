@@ -280,7 +280,7 @@ class BrowseContentTest {
 
         // Every entry has an icon, as the app's own entries under them do, so their texts share one edge.
         val grouping = composeRule.onNodeWithText("Group by repository", useUnmergedTree = true)
-        val categories = composeRule.onNodeWithText("Source category", useUnmergedTree = true)
+        val categories = composeRule.onNodeWithText("Source categories", useUnmergedTree = true)
 
         assertEquals(grouping.getUnclippedBoundsInRoot().left, categories.getUnclippedBoundsInRoot().left)
         assertTrue(grouping.getUnclippedBoundsInRoot().left > composeRule.iconEdge(BROWSE_GROUPING_TAG))

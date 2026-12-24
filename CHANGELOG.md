@@ -1049,6 +1049,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library: Reorder filters is done by dragging, as in J2K, not with arrows.
 - Tracking: "Log in" in the tracking sheet starts that login and stays on the work instead of
   opening the settings. With a tracker signed in, the sheet lists only the signed in ones.
 - Manga reader: a chapter that fails to load shows its title and no page slider, and the message no

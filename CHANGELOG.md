@@ -1081,6 +1081,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Details: the whole cover grows out of the header's and goes back into it, also with the back
   gesture.
 - Pages with a large title keep it when their content fits the screen.
+- About: the version row says each thing once, and the update switches keep their height.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

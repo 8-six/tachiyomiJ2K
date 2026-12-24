@@ -1,12 +1,19 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.height
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAppUpdateState
@@ -42,6 +49,29 @@ class SettingsAppUpdateSectionTest {
             listOf(SettingsEvent.BetaWarningRequested, SettingsEvent.NightlyChanged(isEnabled = true)),
             events,
         )
+    }
+
+    // Narrow, with large text: where the button's room makes the summary wrap.
+    @Test
+    @Config(qualifiers = "w320dp-h640dp", fontScale = 1.3f)
+    fun `switching off nightlies does not change the row's height`() {
+        var state by mutableStateOf(SettingsUiState())
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) { SettingsAppUpdateContent(state = state, onEvent = {}) }
+        }
+
+        val row = composeRule.onNode(isToggleable() and hasText("Nightly", substring = true))
+        val before = row.getUnclippedBoundsInRoot().height
+
+        state =
+            SettingsUiState(
+                appUpdate = SettingsAppUpdateState(isNightlyChecked = false),
+                modifiedKeys = setOf("check_for_nightly"),
+            )
+        composeRule.waitForIdle()
+
+        assertEquals(before, row.getUnclippedBoundsInRoot().height)
     }
 
     @Test

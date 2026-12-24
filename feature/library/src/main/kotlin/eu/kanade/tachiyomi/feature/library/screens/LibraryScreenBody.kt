@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterTip
@@ -71,6 +72,7 @@ internal fun LibraryScreenBody(
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
+                            .bottomBarPadding()
                             .padding(16.dp)
                             .fillMaxWidth(),
                 )
@@ -83,7 +85,7 @@ internal fun LibraryScreenBody(
                 onEvent = callbacks.onEvent,
                 onStageChange = callbacks.onStageChange,
                 onSheetChange = callbacks.onSheetChange,
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).bottomBarPadding(),
                 onHeightChange = callbacks.onDrawerHeightChange,
             )
         }

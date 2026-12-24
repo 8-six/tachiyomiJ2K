@@ -5,13 +5,17 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.unit.IntOffset
@@ -103,4 +107,41 @@ fun tachiBottomBarExit(isReduced: Boolean): ExitTransition =
         ExitTransition.None
     } else {
         slideOutVertically(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height }
+    }
+
+/** The bottom bar's own timing, for what rests on it and moves with it. */
+fun tachiBottomBarSlideSpec(
+    isShown: Boolean,
+    isReduced: Boolean,
+): FiniteAnimationSpec<Float> =
+    when {
+        isReduced -> snap()
+        isShown -> tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)
+        else -> tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)
+    }
+
+/** The side rail slides in from the start edge, as the bottom bar slides up. */
+fun tachiSideRailEnter(
+    isReduced: Boolean,
+    isRightToLeft: Boolean,
+): EnterTransition =
+    if (isReduced) {
+        EnterTransition.None
+    } else {
+        slideInHorizontally(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { width ->
+            if (isRightToLeft) width else -width
+        }
+    }
+
+/** The side rail slides out past the start edge. */
+fun tachiSideRailExit(
+    isReduced: Boolean,
+    isRightToLeft: Boolean,
+): ExitTransition =
+    if (isReduced) {
+        ExitTransition.None
+    } else {
+        slideOutHorizontally(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { width ->
+            if (isRightToLeft) width else -width
+        }
     }

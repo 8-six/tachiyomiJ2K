@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateWork
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -70,16 +71,21 @@ class NewChapterDownloadsTest {
         included: Set<Long> = emptySet(),
         excluded: Set<Long> = emptySet(),
         isDownloadable: Boolean = true,
-    ) = newChapterTargets(
-        updates = listOf(update),
-        entries = entries,
-        includedCategoryIds = included,
-        excludedCategoryIds = excluded,
-        downloadWork = { entry ->
-            DownloadWork(source = DownloadSource(id = 1L, name = "Source"), path = entry.key.path, title = entry.title)
-                .takeIf { isDownloadable }
-        },
-    )
+    ) = runBlocking {
+        newChapterTargets(
+            updates = listOf(update),
+            entries = entries,
+            categories = NewChapterCategories(includedIds = included, excludedIds = excluded),
+            downloadWork = { entry ->
+                DownloadWork(
+                    source = DownloadSource(id = 1L, name = "Source"),
+                    path = entry.key.path,
+                    title = entry.title,
+                ).takeIf { isDownloadable }
+            },
+            chaptersOf = { chapters },
+        )
+    }
 
     private fun entry(
         categoryId: Long? = null,

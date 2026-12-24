@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.main
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -10,6 +12,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.ui.main.components.PlaceholderScaffold
 import org.junit.Rule
 import org.junit.Test
@@ -118,10 +121,15 @@ class MainContentScreenshotTest {
                         onEvent = {},
                         onDestinationSelect = {},
                     ) {
-                        PlaceholderScaffold(
-                            titleRes = R.string.library,
-                            messageRes = R.string.recents_placeholder,
-                        )
+                        // As a tab page of the display, which keeps its content above the bar.
+                        NavigationPage(isTabPage = true) {
+                            Box(modifier = Modifier.bottomBarPadding()) {
+                                PlaceholderScaffold(
+                                    titleRes = R.string.library,
+                                    messageRes = R.string.recents_placeholder,
+                                )
+                            }
+                        }
                     }
                 }
             }

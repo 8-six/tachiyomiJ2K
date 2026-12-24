@@ -958,6 +958,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay
+  in memory, as in J2K.
+- Library: each cover costs less to draw as it scrolls into view.
+- Extensions have one list, the Browse sheet's, as in J2K: a long press on Browse, the update
+  notification and repository links open it there, and the separate page is gone. The progress line
+  of a read lies over the list instead of pushing it down.
+- Library: loading is faster, as the database now counts the chapters.
 - Controls and lists move with less bounce: the app uses Material's standard motion, as the compact
   style asks. The animation speed setting still applies.
 - Bottom sheets open with a small title in one style: display options, chapter filter and sort,
@@ -1056,12 +1063,33 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: rotating keeps the reading position.
 - Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
   longer moves as the system bars hide.
+- Global search: a source's name is no longer drawn over another's covers while the results arrive,
+  and a list at its top stays there.
+- Library: Reorder filters is done by dragging, as in J2K, not with arrows.
 - Tracking: "Log in" in the tracking sheet starts that login and stays on the work instead of
   opening the settings. With a tracker signed in, the sheet lists only the signed in ones.
+- Details: the cover's color was missing the first time a work was opened. It is applied in one
+  step, and is there from the start when the work is opened again.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.
 - Novel reader: the text no longer moves when the system bars show or hide.
 - Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
   Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
+- Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
+  side rail moves.
+- Scrolling hides the bottom bar without resizing the page: lists run behind it, and the buttons and
+  the filter drawer slide down with it.
+- Library search: the hints no longer overlap as they change, the search across all sources keeps up
+  with the typing, and categories without a match are not listed.
+- Library: folding or unfolding a category moves everything at once, with no header drawn over
+  fading covers and no gap left behind.
+- Starting the app does less before the first screen: the background jobs are scheduled and the
+  launcher shortcuts are published off the main thread.
+- Library: the grid size text matches the columns on screen, covers no longer fly over each other
+  when the columns change, and large covers are sharp.
+- Novel reader: progress is saved at most once a second while scrolling, not at every line.
+- Settings: opening a page read every setting once for each setting; it now reads them once.
+- Recents: the lists are no longer read again for each page saved while the reader covers them.
+- Downloads: the queue is prepared off the main thread as its progress moves.
 - Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.
@@ -1073,20 +1101,14 @@ All notable changes to Tachi are recorded here. The format follows
   for very tall pages.
 - The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
   settings ahead of use instead of while you scroll.
+- Details: the chapter list is prepared off the main thread, so a long series opens without that
+  stall.
 - Categories: subcategories are listed right after their parent everywhere, the selector names the
   parent and the category dialogs indent. Dragging moves a category with its subcategories.
 - Details: scrolling a long chapter list no longer redraws the scroll handle at every frame.
 - Details: a running download no longer rebuilds the whole chapter list at each step of its
   progress.
 - Novel reader: scrolling no longer redraws the whole reader at every line.
-- Details: the chapter list is prepared off the main thread, so a long series opens without that
-  stall.
-- Novel reader: progress is saved at most once a second while scrolling, not at every line.
-- Settings: opening a page read every setting once for each setting; it now reads them once.
-- Recents: the lists are no longer read again for each page saved while the reader covers them.
-- Downloads: the queue is prepared off the main thread as its progress moves.
-- Starting the app does less before the first screen: the background jobs are scheduled and the
-  launcher shortcuts are published off the main thread.
 - Details: picking chapters at the top of the list no longer cuts the backdrop with a hard edge
   under the selection bar.
 - Details: a work opened from a source could show "0 chapters" for a long while. The chapters are

@@ -118,6 +118,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-345 | app                  | Safe Browsing stays on for pages opened in the app                                           | limitation  |
 | D-346 | core:ui              | "New category" in the category dialogs asks only for a name                                  | ui          |
 | D-347 | core:data            | Subcategories are listed right after their parent                                            | ui          |
+| D-348 | feature:library      | The grid size text only counts the columns of the screen as it is                            | ui          |
 | D-350 | feature:reader:manga | A spread's two pages keep clear of a fold                                                    | ui          |
 | D-351 | feature:manga        | The details page shows the chapters before the details arrive                                | ui          |
 | D-360 | app                  | The notification permission is asked from the app shell, with a toast on refusal             | feature     |
@@ -3614,6 +3615,14 @@ the notified set are wired.
 - **Why**: QA-32: the indent alone read as the wrong parent.
 - **Risk**: a saved order that split a family is no longer shown that way. Nothing is rewritten
   until the user moves a category.
+
+### D-348 The grid size text only counts the columns of the screen as it is
+
+- **J2K**: shows this orientation's columns, and while the slider moves both orientations'.
+- **Tachi**: always "N per row", counted from the grid's own width.
+- **Why**: two formats that swap while dragging read as a fault, and the turned screen's count is a
+  guess that can disagree with the grid after the turn.
+- **Risk**: the other orientation is seen only by turning the device.
 
 ### D-350 A spread's two pages keep clear of a fold
 

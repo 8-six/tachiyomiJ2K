@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.main
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
-import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
 import eu.kanade.tachiyomi.ui.navigation.ReposRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
@@ -30,7 +29,7 @@ class DeepLinksTest {
             requestFor(DeepLinkIntent(SHORTCUT_DOWNLOADS)),
         )
         assertEquals(
-            MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute())),
+            MainRequest(MainDestination.BROWSE, sheet = BrowseSheetRequest()),
             requestFor(DeepLinkIntent(SHORTCUT_EXTENSIONS)),
         )
     }
@@ -133,8 +132,8 @@ class DeepLinksTest {
     @Test
     fun `a shared repository link opens the repositories with the address filled in`() {
         val link = DeepLinkIntent(action = "android.intent.action.VIEW", repoUrl = "https://example.org/index.min.json")
-        val routes = listOf(ExtensionsRoute(), ReposRoute(addUrl = "https://example.org/index.min.json"))
+        val routes = listOf(ReposRoute(addUrl = "https://example.org/index.min.json"))
 
-        assertEquals(MainRequest(MainDestination.BROWSE, routes), requestFor(link))
+        assertEquals(MainRequest(MainDestination.BROWSE, routes, sheet = BrowseSheetRequest()), requestFor(link))
     }
 }

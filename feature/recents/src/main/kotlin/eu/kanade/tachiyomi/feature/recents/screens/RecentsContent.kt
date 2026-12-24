@@ -31,6 +31,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
@@ -137,11 +139,14 @@ private fun RecentsBody(
 ) {
     when {
         state.isLoading -> {
-            DelayedLoadingState(modifier = modifier.fillMaxSize())
+            DelayedLoadingState(modifier = modifier.fillMaxSize().bottomBarPadding())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_error), modifier = modifier.fillMaxSize())
+            ErrorState(
+                title = stringResource(R.string.recents_error),
+                modifier = modifier.fillMaxSize().bottomBarPadding(),
+            )
         }
 
         state.sections.isEmpty() -> {
@@ -150,7 +155,7 @@ private fun RecentsBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_recents else R.string.recents_no_results,
                     ),
-                modifier = modifier.fillMaxSize(),
+                modifier = modifier.fillMaxSize().bottomBarPadding(),
                 icon = if (state.query.isBlank()) Icons.Outlined.Info else Icons.Default.Search,
             )
         }
@@ -199,7 +204,7 @@ private fun RecentsList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().testTag(RECENTS_LIST_TAG),
-        contentPadding = PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarPadding.current),
     ) {
         state.sections.forEach { section ->
             recentsSection(section = section, styles = styles, downloads = state.downloads, actions = actions)

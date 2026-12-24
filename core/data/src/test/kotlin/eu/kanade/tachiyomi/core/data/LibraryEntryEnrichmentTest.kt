@@ -42,10 +42,11 @@ class LibraryEntryEnrichmentTest {
                         downloadedChapters = { workKey -> if (workKey == key) 2 else 0 },
                     )
                 val entry = library.getLibraryEntries().single()
-                val byPath = entry.chapters.associateBy { chapter -> chapter.path }
+                val chapters = checkNotNull(library.getWork(key)).chapters
+                val byPath = chapters.associateBy { chapter -> chapter.path }
 
                 assertEquals(workId, entry.id)
-                assertEquals(listOf("/ch2", "/ch1"), entry.chapters.map { chapter -> chapter.path })
+                assertEquals(listOf("/ch2", "/ch1"), chapters.map { chapter -> chapter.path })
                 assertEquals("A & B", byPath.getValue("/ch1").scanlator)
                 assertEquals(12.5, byPath.getValue("/ch1").chapterNumber)
                 assertEquals(0xFFE53935.toInt(), byPath.getValue("/ch1").bookmarkColor)

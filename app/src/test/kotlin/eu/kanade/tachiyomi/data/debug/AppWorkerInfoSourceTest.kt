@@ -28,10 +28,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
+// The plain application: the real one schedules its own work in the background, which would be listed here too.
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class AppWorkerInfoSourceTest {
     private val application = RuntimeEnvironment.getApplication() as Application
     private val libraryRequests = mutableListOf<LibraryUpdateRequest>()

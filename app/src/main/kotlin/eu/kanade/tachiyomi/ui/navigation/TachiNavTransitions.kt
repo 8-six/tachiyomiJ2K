@@ -24,12 +24,24 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.ui.main.NavigationPage
+
+private const val TAB_PAGE = "tachi.tabPage"
+
+/** Marks a route the bottom bar and the side rail belong to, so its page leaves them their room. */
+internal val TabPageMetadata: Map<String, Any> = mapOf(TAB_PAGE to true)
 
 @Composable
 internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorator<NavKey>> {
     val motionDecorator =
         remember(motion) {
-            NavEntryDecorator<NavKey> { entry -> PageMotionLayer(motion) { entry.Content() } }
+            NavEntryDecorator<NavKey> { entry ->
+                PageMotionLayer(motion) {
+                    NavigationPage(isTabPage = TAB_PAGE in entry.metadata, modifier = Modifier.fillMaxSize()) {
+                        entry.Content()
+                    }
+                }
+            }
         }
 
     return listOf(

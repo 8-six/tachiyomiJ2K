@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySearchInsert
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.searchBuilderState
 
+@Suppress("LongParameterList") // The sheet to show, its state, its callbacks and the grid's width.
 @Composable
 internal fun LibrarySheetHost(
     sheet: LibrarySheet,
@@ -17,6 +18,7 @@ internal fun LibrarySheetHost(
     onEvent: (LibraryEvent) -> Unit,
     onSheetChange: (LibrarySheet) -> Unit,
     onSearchInsert: (LibrarySearchInsert) -> Unit = {},
+    gridWidthPx: Int = 0,
 ) {
     when (sheet) {
         LibrarySheet.NONE -> {
@@ -25,7 +27,7 @@ internal fun LibrarySheetHost(
 
         LibrarySheet.DISPLAY -> {
             LibraryDisplaySheet(
-                state = state.displaySheetState(),
+                state = state.displaySheetState(gridWidthPx = gridWidthPx),
                 onDisplayChange = { display -> onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
                 onBadgesChange = { badges -> onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
                 onEditCategories = {

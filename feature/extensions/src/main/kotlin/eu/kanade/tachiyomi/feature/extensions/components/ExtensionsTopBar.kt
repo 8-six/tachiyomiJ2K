@@ -8,13 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,56 +29,8 @@ import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 
 const val EXTENSIONS_REFRESH_TAG = "extensions_refresh"
 const val EXTENSIONS_SEARCH_TAG = "extensions_search"
-const val EXTENSIONS_REPOS_TAG = "extensions_repos"
 const val EXTENSIONS_SETTINGS_TAG = "extensions_settings"
 const val EXTENSIONS_LANGUAGES_TAG = "extensions_languages"
-
-/**
- * Back, title, J2K's stores action, refresh and the extension settings, then J2K's extension search and, with both
- * kinds present, the type chips.
- */
-@Suppress("LongParameterList") // The state, its events and one callback for each place the bar leads to.
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun ExtensionsTopBar(
-    state: ExtensionsUiState,
-    onEvent: (ExtensionsEvent) -> Unit,
-    onBack: () -> Unit,
-    onReposClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        TopAppBar(
-            title = { Text(text = stringResource(R.string.extensions_title)) },
-            navigationIcon = {
-                TachiIconButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.extensions_back),
-                    onClick = onBack,
-                )
-            },
-            actions = {
-                LanguagesAction(onEvent = onEvent)
-                TachiIconButton(
-                    icon = ImageVector.vectorResource(R.drawable.ic_extension_repos_24dp),
-                    contentDescription = stringResource(R.string.repos_title),
-                    onClick = onReposClick,
-                    modifier = Modifier.testTag(EXTENSIONS_REPOS_TAG),
-                )
-                RefreshAction(state = state, onEvent = onEvent)
-                SettingsAction(onClick = onSettingsClick)
-            },
-        )
-
-        ExtensionsSearch(
-            state = state,
-            onEvent = onEvent,
-            modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin),
-        )
-        ExtensionsStatus(state = state, onEvent = onEvent)
-    }
-}
 
 /** The header of the Extensions page in the Browse sheet: the search and its actions on one row. */
 @Composable
@@ -123,7 +70,7 @@ private fun ExtensionsSearch(
     )
 }
 
-// The type chips when both kinds are listed, then the progress of a running read.
+// The type chips when both kinds are listed.
 @Composable
 private fun ExtensionsStatus(
     state: ExtensionsUiState,
@@ -131,10 +78,6 @@ private fun ExtensionsStatus(
 ) {
     if (state.isShowingKinds) {
         KindChips(selected = state.kind, onPick = { onEvent(ExtensionsEvent.KindPicked(it)) })
-    }
-
-    if (state.isRefreshing) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
     }
 }
 

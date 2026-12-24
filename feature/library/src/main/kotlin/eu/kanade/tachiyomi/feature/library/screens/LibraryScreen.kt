@@ -48,6 +48,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
@@ -274,7 +276,7 @@ fun LibraryContent(
             )
         },
         snackbarHost = {
-            SnackbarHost(moves.host, modifier = Modifier.padding(bottom = drawerHeightDp))
+            SnackbarHost(moves.host, modifier = Modifier.bottomBarPadding().padding(bottom = drawerHeightDp))
         },
         floatingActionButtonPosition =
             state.display.copy(hopperGravity = hopperSide).hopperPosition(),
@@ -297,6 +299,7 @@ fun LibraryContent(
                 modifier =
                     Modifier
                         .offset(y = -drawerHeightDp)
+                        .bottomBarPadding()
                         .horizontalSwipe(state.display.moveSelectorAction(shownAt = hopperSide, onEvent = onEvent))
                         .hopperWiggle(state.display.isHopperTipPending),
             )
@@ -341,6 +344,7 @@ fun LibraryContent(
             searchEraser.insert(field = searchField, insert = insert)
             searchRequest++
         },
+        gridWidthPx = scroller.gridWidthPx,
     )
     LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)
@@ -477,17 +481,25 @@ internal fun LibraryBody(
     onGlobalSearch: ((String) -> Unit)? = null,
 ) {
     val hasEntries = state.hasEntries
-    val globalQuery = state.searchQuery.trim().takeIf { query -> query.isNotEmpty() && onGlobalSearch != null }
+    // The field itself, not the state's copy of it: the row must keep up with the typing.
+    val globalQuery =
+        searchField.text
+            .toString()
+            .trim()
+            .takeIf { query -> query.isNotEmpty() && onGlobalSearch != null }
+
+    // What the navigation bar covers: the grid scrolls behind it, and the states centre above it.
+    val barPadding = LocalBottomBarPadding.current
 
     when {
         state.isLoading && !hasEntries -> {
-            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(modifier = modifier.fillMaxSize().bottomBarPadding(), contentAlignment = Alignment.Center) {
                 DelayedLoadingState()
             }
         }
 
         state.error != null && !hasEntries -> {
-            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(modifier = modifier.fillMaxSize().bottomBarPadding(), contentAlignment = Alignment.Center) {
                 ErrorState(
                     title = stringResource(R.string.library_error),
                     onRetry = { onEvent(LibraryEvent.RetryRequested) },
@@ -507,7 +519,12 @@ internal fun LibraryBody(
                     onEvent = onEvent,
                     scroller = scroller,
                     contentPadding =
-                        PaddingValues(start = GridEdge, top = GridEdge, end = GridEdge, bottom = bottomPadding),
+                        PaddingValues(
+                            start = GridEdge,
+                            top = GridEdge,
+                            end = GridEdge,
+                            bottom = bottomPadding + barPadding,
+                        ),
                     onSortClick = onSortClick,
                     modifier = gridModifier.horizontalSwipe(state.categorySwitcher?.swipeAction(onEvent)),
                 )
@@ -522,7 +539,7 @@ internal fun LibraryBody(
                 onBrowseClick = onBrowseClick,
                 globalQuery = globalQuery,
                 onGlobalSearch = onGlobalSearch,
-                modifier = modifier,
+                modifier = modifier.bottomBarPadding(),
             )
         }
     }

@@ -177,6 +177,7 @@ fun FilteredLibraryContent(
         state = state,
         onEvent = onEvent,
         onSheetChange = { sheet -> shownSheet = sheet },
+        gridWidthPx = scroller.gridWidthPx,
     )
     LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)

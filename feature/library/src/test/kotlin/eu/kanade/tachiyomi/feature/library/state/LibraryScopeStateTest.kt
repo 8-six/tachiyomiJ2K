@@ -87,6 +87,18 @@ class LibraryScopeStateTest {
 
     private fun drama(): LibraryScope = LibraryScope(tags = listOf("Drama"))
 
+    @Test
+    fun `a search drops the categories without a match even when filtering shows empty ones`() {
+        val folded =
+            library.copy(
+                display = library.display.copy(isShowingEmptyCategoriesWhileFiltering = true),
+                collapsedCategoryIds = setOf(2L),
+            )
+        val searched = folded.reduce(LibraryEvent.SearchQueryChanged("Gintama"))
+
+        assertEquals(listOf("Reading"), searched.sections.map { section -> section.title })
+    }
+
     private fun entry(
         title: String,
         tag: String,

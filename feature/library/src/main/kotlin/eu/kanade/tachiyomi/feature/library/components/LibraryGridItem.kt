@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -16,18 +14,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,18 +36,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -63,17 +58,11 @@ internal const val UNIFORM_COVER_ASPECT = 15f / 22f
 
 private const val MIN_COVER_ASPECT = 0.3f
 private const val MAX_COVER_ASPECT = 1.5f
-private const val COMPACT_AUTHOR_ALPHA = 0.7f
-private const val COMPACT_AUTHOR_SIZE = 0.85f
-private const val COMPACT_TITLE_LINES = 2
-private const val COMPACT_TITLE_WITH_AUTHOR_LINES = 3
 private const val BEHIND_TITLE_LINES = 3
 private const val COMFORTABLE_TITLE_LINES = 2
 
 private val ItemPadding = 4.dp
 private val OverlayPadding = 4.dp
-private val CompactTitlePadding = 8.dp
-private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
 private val BadgeInsetStart = 3.dp
 private val BadgeInsetTop = 3.dp
@@ -100,16 +89,16 @@ internal fun LibraryGridItem(
     isStartReadingShown: Boolean = false,
     onStartReading: () -> Unit = {},
 ) {
-    val description = libraryEntryDescription(entry)
+    val resources = LocalResources.current
     val corner = MaterialTheme.shapes.medium
-    val author = entry.authorText()
+    val author = remember(entry) { entry.authorText() }
     // A picked tile sits in a soft secondary container frame, as in J2K.
-    val frameColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "selection frame",
-    )
-    val frame = Modifier.background(frameColor, MaterialTheme.shapes.large)
+    val frame =
+        Modifier.selectionFrame(
+            progress = selectionProgress(isSelected, MaterialTheme.motionScheme.fastEffectsSpec()),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = MaterialTheme.shapes.large,
+        )
     val isPlayShown = isStartReadingShown && entry.unreadCount > 0 && !isSelected
     val startLabel = stringResource(R.string.library_start_reading)
 
@@ -121,7 +110,8 @@ internal fun LibraryGridItem(
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(LocalTachiSpacing.current.gridGap / 2)
                 .clearAndSetSemantics {
-                    contentDescription = description
+                    // Built only when something reads it, not for every tile that scrolls in.
+                    contentDescription = libraryEntryDescription(entry, resources)
                     role = Role.Button
                     selected = isSelected
 
@@ -181,11 +171,7 @@ private fun BoxScope.GridCoverOverlay(
         )
     }
 
-    val checkProgress by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "selection check",
-    )
+    val checkProgress = selectionProgress(isSelected, MaterialTheme.motionScheme.fastSpatialSpec())?.value ?: 0f
 
     if (checkProgress > 0f) {
         Box(
@@ -245,6 +231,10 @@ private fun ComfortableText(
     }
 }
 
+/** Changes when the grid's cells change size, so covers are decoded again for the new one. */
+@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage") // Saves threading it to every cover.
+internal val LocalCoverSizeKey = compositionLocalOf { 0f }
+
 @Suppress("LongParameterList") // The grid and the list share this cover with different parts shown.
 @Composable
 internal fun LibraryCover(
@@ -291,12 +281,15 @@ internal fun LibraryCover(
             val cover = coverModel(entry)
 
             if (cover != null) {
-                AsyncImage(
-                    model = cover,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                // Coil takes the size to decode from the first layout, so a resized grid asks again.
+                key(LocalCoverSizeKey.current) {
+                    AsyncImage(
+                        model = cover,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
 
             overlay()
@@ -326,50 +319,6 @@ private fun BoxScope.CoverSourceBadge(sourceName: String) {
             modifier = Modifier.align(Alignment.TopEnd).padding(SourceBadgeInset),
         )
     }
-}
-
-// The scrim spans the cover; only the text keeps the [endClearance] free for the play button.
-@Composable
-private fun CompactTitle(
-    title: String,
-    author: String?,
-    endClearance: Dp,
-    modifier: Modifier = Modifier,
-) {
-    val text =
-        buildAnnotatedString {
-            append(title)
-
-            if (author != null) {
-                append('\n')
-                withStyle(
-                    SpanStyle(
-                        color = TachiCoverOverlay.Text.copy(alpha = COMPACT_AUTHOR_ALPHA),
-                        fontSize = COMPACT_AUTHOR_SIZE.em,
-                    ),
-                ) {
-                    append(author)
-                }
-            }
-        }
-
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium.copy(shadow = TachiCoverOverlay.TextShadow),
-        color = TachiCoverOverlay.Text,
-        maxLines = if (author == null) COMPACT_TITLE_LINES else COMPACT_TITLE_WITH_AUTHOR_LINES,
-        overflow = TextOverflow.Ellipsis,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(TachiCoverOverlay.Scrim)
-                .padding(
-                    start = CompactTitlePadding,
-                    end = CompactTitlePadding + endClearance,
-                    bottom = CompactTitlePadding,
-                    top = ScrimTopPadding,
-                ),
-    )
 }
 
 /** Width-to-height ratio of an entry's cover: the J2K uniform cover, or its own when the grid is staggered. */

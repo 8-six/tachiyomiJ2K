@@ -4,10 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -16,11 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,7 +35,6 @@ import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSectionHeader
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsSheetHeader
-import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
@@ -49,76 +46,8 @@ import kotlinx.coroutines.withContext
 const val EXTENSIONS_LIST_TAG = "extensions_list"
 const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
-@Suppress("LongParameterList") // The view model and one callback for each place the list leads to.
-@Composable
-fun ExtensionsScreen(
-    viewModel: ExtensionsViewModel,
-    onBack: () -> Unit,
-    onExtensionClick: (String) -> Unit,
-    onReposClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onSettingsClick: () -> Unit = {},
-    isUpdateAllRequested: Boolean = false,
-    onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    var isUpdateAllDone by rememberSaveable { mutableStateOf(false) }
-
-    // The "update all" link waits for the repositories, which say what has an update, then presses the button once.
-    SideEffect(key1 = state.isRead) {
-        if (isUpdateAllRequested && !isUpdateAllDone && state.isRead) {
-            isUpdateAllDone = true
-            viewModel.onEvent(ExtensionsEvent.UpdateAll)
-        }
-    }
-
-    ExtensionsContent(
-        state = state,
-        onEvent = { event -> viewModel.route(event = event, onWebsiteClick = onWebsiteClick) },
-        onBack = onBack,
-        onExtensionClick = onExtensionClick,
-        onReposClick = onReposClick,
-        onSettingsClick = onSettingsClick,
-        modifier = modifier,
-    )
-}
-
-// The list's state, its events and the four places it leads to.
-@Suppress("LongParameterList")
-@Composable
-fun ExtensionsContent(
-    state: ExtensionsUiState,
-    onEvent: (ExtensionsEvent) -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    onExtensionClick: (String) -> Unit = {},
-    onReposClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
-) {
-    val snackbar = remember { SnackbarHostState() }
-
-    ExtensionsMessageEffect(state = state, host = snackbar, onEvent = onEvent)
-
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            ExtensionsTopBar(
-                state = state,
-                onEvent = onEvent,
-                onBack = onBack,
-                onReposClick = onReposClick,
-                onSettingsClick = onSettingsClick,
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        ExtensionsBody(state = state, onEvent = onEvent, onExtensionClick = onExtensionClick, contentPadding = padding)
-    }
-
-    ExtensionsDialogs(state = state, onEvent = onEvent)
-}
-
-/** The Extensions page of the Browse sheet: the full screen's list under a compact header. */
+/** J2K's extension list: the first page of the Browse sheet, under a compact header. */
+@Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
 @Composable
 fun ExtensionsPane(
     viewModel: ExtensionsViewModel,
@@ -126,8 +55,18 @@ fun ExtensionsPane(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
+    isUpdateAllRequested: Boolean = false,
+    onUpdateAllHandle: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // The "update all" link waits for the repositories, which say what has an update, then presses the button once.
+    SideEffect(key1 = state.isRead to isUpdateAllRequested) {
+        if (isUpdateAllRequested && state.isRead) {
+            onUpdateAllHandle()
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+        }
+    }
 
     ExtensionsPaneContent(
         state = state,
@@ -153,13 +92,17 @@ fun ExtensionsPaneContent(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             ExtensionsSheetHeader(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick)
-            ExtensionsBody(
-                state = state,
-                onEvent = onEvent,
-                onExtensionClick = onExtensionClick,
-                contentPadding = PaddingValues(),
-                modifier = Modifier.weight(1f),
-            )
+            // The progress of a read lies over the list, so it neither pushes the rows down nor drops them back.
+            Box(modifier = Modifier.weight(1f)) {
+                ExtensionsBody(
+                    state = state,
+                    onEvent = onEvent,
+                    onExtensionClick = onExtensionClick,
+                    contentPadding = PaddingValues(),
+                )
+
+                if (state.isRefreshing) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
         }
 
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))

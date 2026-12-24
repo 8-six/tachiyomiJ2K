@@ -202,6 +202,15 @@ class LibraryContentTest {
     }
 
     @Test
+    fun `the search across all sources follows the typing without waiting for the results`() {
+        // Nothing answers the events here, so the state never learns what was typed.
+        show(loaded, onGlobalSearch = {})
+        composeRule.onNodeWithText("Search title, tags, source").performTextInput("blue")
+
+        composeRule.onNodeWithText("Search all sources for “blue”").assertExists()
+    }
+
+    @Test
     fun `typing in the search card searches the library and the keyboard action saves it`() {
         val events = mutableListOf<LibraryEvent>()
 

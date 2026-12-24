@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.library.update
 
 import eu.kanade.tachiyomi.core.domain.Chapter
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadWork
@@ -12,15 +13,16 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
  * The new chapters to queue under J2K's Download new chapters rules: a library work in an included category (any,
  * when none is included) and in no excluded one, where a work without a category counts as the default one. Each work
  * queues oldest first, without the chapters already read (a tracker sync may have marked them) or filtered out.
- * [entries] is the library after the update, one entry per category of a work. [downloadWork] is null for a work that
- * cannot be downloaded, such as a local one.
+ * [entries] is the library after the update, one entry per category of a work; they only count chapters, so
+ * [chaptersOf] reads those of each work that is wanted. [downloadWork] is null for a work that cannot be downloaded,
+ * such as a local one.
  */
-internal fun newChapterTargets(
+internal suspend fun newChapterTargets(
     updates: List<LibraryUpdateNewChapters>,
     entries: List<LibraryEntry>,
-    includedCategoryIds: Set<Long>,
-    excludedCategoryIds: Set<Long>,
+    categories: NewChapterCategories,
     downloadWork: (LibraryEntry) -> DownloadWork?,
+    chaptersOf: suspend (WorkKey) -> List<Chapter>,
 ): List<DownloadTarget> {
     val entriesByKey = entries.groupBy { entry -> entry.key }
 
@@ -32,15 +34,15 @@ internal fun newChapterTargets(
             shouldDownloadNewChapters(
                 isFavorite = workEntries.any { found -> found.work.isFavorite },
                 downloadNewChapters = true,
-                includedCategoryIds = includedCategoryIds,
-                excludedCategoryIds = excludedCategoryIds,
+                includedCategoryIds = categories.includedIds,
+                excludedCategoryIds = categories.excludedIds,
                 workCategoryIds = workEntries.mapNotNullTo(mutableSetOf()) { found -> found.details.category?.id },
             )
 
         if (entry == null || work == null || !isWanted) {
             emptyList()
         } else {
-            targets(work = work, chapters = entry.chapters, newPaths = update.chapterPaths.toSet())
+            targets(work = work, chapters = chaptersOf(entry.key), newPaths = update.chapterPaths.toSet())
         }
     }
 }

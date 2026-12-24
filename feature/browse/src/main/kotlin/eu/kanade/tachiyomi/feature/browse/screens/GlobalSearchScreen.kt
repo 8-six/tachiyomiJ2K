@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.LinearProgressIndicator
@@ -18,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -244,7 +247,11 @@ private fun GlobalSearchBody(
         }
 
         else -> {
+            val list = rememberLazyListState()
+
+            KeepAtTop(list = list, rows = state.shownRows)
             LazyColumn(
+                state = list,
                 modifier = Modifier.fillMaxSize().testTag(GLOBAL_SEARCH_LIST_TAG),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
@@ -252,7 +259,6 @@ private fun GlobalSearchBody(
                     GlobalSearchSourceRow(
                         row = row,
                         actions = actions,
-                        modifier = Modifier.animateItem(),
                         isDuplicate = { entry -> entry.item.key in duplicateKeys },
                     )
                 }
@@ -262,6 +268,21 @@ private fun GlobalSearchBody(
                     item(key = FOOTER_KEY) { LoadingState(label = stringResource(R.string.global_search_searching)) }
                 }
             }
+        }
+    }
+}
+
+// As J2K's list, rows that get results jump to their new places: sliding, one source's header crossed over
+// another's covers. A list at its top stays there instead of following the row it showed first.
+@Suppress("UnstableCollections") // The rows come from the screen state and change with it.
+@Composable
+private fun KeepAtTop(
+    list: LazyListState,
+    rows: List<GlobalSearchRow>,
+) {
+    remember(rows) {
+        Snapshot.withoutReadObservation {
+            if (list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0) list.requestScrollToItem(0)
         }
     }
 }

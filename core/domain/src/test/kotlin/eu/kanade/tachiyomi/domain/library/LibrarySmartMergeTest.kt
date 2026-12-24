@@ -131,7 +131,7 @@ class LibrarySmartMergeTest {
         assertEquals(1, arranged.readCount)
         assertEquals(0, arranged.unreadCount)
         assertEquals(LibraryUnreadBadge.Hidden, badge.unread)
-        assertEquals(3, entry.chapters.size)
+        assertEquals(3, entry.chapters.listed)
     }
 
     @Test
@@ -217,8 +217,7 @@ class LibrarySmartMergeTest {
                 details = base.copy(smartMergeMode = SmartMergeMode.ENABLED),
                 chapters = chapters,
             ).applySmartMerge(LibrarySmartMergeSettings(isEnabledGlobally = false))
-                .chapters
-                .size,
+                .totalChapters,
         )
         assertEquals(
             2,
@@ -228,8 +227,7 @@ class LibrarySmartMergeTest {
                 details = base.copy(smartMergeMode = SmartMergeMode.DISABLED),
                 chapters = chapters,
             ).applySmartMerge(LibrarySmartMergeSettings(isEnabledGlobally = true))
-                .chapters
-                .size,
+                .totalChapters,
         )
     }
 }

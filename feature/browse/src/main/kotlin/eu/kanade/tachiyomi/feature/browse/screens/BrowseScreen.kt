@@ -10,6 +10,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -19,10 +20,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarHidden
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.domain.browse.BrowseGrouping
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -61,6 +66,8 @@ fun BrowseScreen(
     onGlobalSearch: ((String) -> Unit)? = null,
     sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    isSheetRequested: Boolean = false,
+    onSheetRequestHandle: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -75,6 +82,8 @@ fun BrowseScreen(
         onGlobalSearch = onGlobalSearch,
         sheetPage = sheetPage,
         overflowItems = overflowItems,
+        isSheetRequested = isSheetRequested,
+        onSheetRequestHandle = onSheetRequestHandle,
     )
 }
 
@@ -92,6 +101,8 @@ fun BrowseContent(
     onGlobalSearch: ((String) -> Unit)? = null,
     sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    isSheetRequested: Boolean = false,
+    onSheetRequestHandle: () -> Unit = {},
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -100,24 +111,31 @@ fun BrowseContent(
     val snackbar = remember { SnackbarHostState() }
     val onHide = rememberBrowseSourceHiding(host = snackbar, onEvent = onEvent)
     val actions =
-        remember(onEvent, onSourceClick, onHide, onSourceSettingsClick) {
-            BrowseListActions(
-                onEvent = onEvent,
-                onOpen = { source, isLatest ->
-                    onEvent(BrowseEvent.SourceOpened(source))
-                    onSourceClick(source, isLatest)
-                },
-                onHide = onHide,
-                onSettings = onSourceSettingsClick,
-            )
-        }
+        rememberBrowseActions(
+            onEvent = onEvent,
+            onSourceClick = onSourceClick,
+            onHide = onHide,
+            onSettings = onSourceSettingsClick,
+        )
 
     val sheet = rememberBottomSheetScaffoldState()
+    val barPadding = LocalBottomBarPadding.current
+    val restingBar = restingBarHeight(barPadding)
 
     BottomSheetScaffold(
         scaffoldState = sheet,
-        sheetContent = { sheetPage?.let { page -> BrowseSheet(sheetState = sheet.bottomSheetState, page = page) } },
-        sheetPeekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight,
+        sheetContent = {
+            sheetPage?.let { page ->
+                BrowseSheet(
+                    sheetState = sheet.bottomSheetState,
+                    page = page,
+                    isExtensionsRequested = isSheetRequested,
+                    onRequestHandle = onSheetRequestHandle,
+                    modifier = Modifier.padding(bottom = barPadding),
+                )
+            }
+        },
+        sheetPeekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight + restingBar,
         sheetDragHandle = null,
         modifier = modifier.testTag(BROWSE_SCREEN_TAG),
         topBar = {
@@ -139,20 +157,74 @@ fun BrowseContent(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         // Only the list collapses the title: scrolling inside the sheet leaves it alone.
-        Column(modifier = Modifier.padding(padding).fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection)) {
-            if (state.isShowingContentTypeFilter) {
-                BrowseContentTypeChips(
-                    selected = state.contentType,
-                    onSelect = { type -> onEvent(BrowseEvent.ContentTypeSelected(type)) },
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
-
-            BrowseBody(state = state, actions = actions, modifier = Modifier.weight(1f))
-        }
+        BrowseList(
+            state = state,
+            actions = actions,
+            onEvent = onEvent,
+            hasSheet = sheetPage != null,
+            modifier = Modifier.padding(padding).fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection),
+        )
     }
 
     SourceCategoryDialogs(state = state.category, onEvent = { event -> onEvent(BrowseEvent.Category(event)) })
+}
+
+// What a source row does, with the source recorded as opened on the way.
+@Composable
+private fun rememberBrowseActions(
+    onEvent: (BrowseEvent) -> Unit,
+    onSourceClick: (source: BrowseSource, isLatest: Boolean) -> Unit,
+    onHide: (BrowseSource) -> Unit,
+    onSettings: ((BrowseSource) -> Unit)?,
+): BrowseListActions =
+    remember(onEvent, onSourceClick, onHide, onSettings) {
+        BrowseListActions(
+            onEvent = onEvent,
+            onOpen = { source, isLatest ->
+                onEvent(BrowseEvent.SourceOpened(source))
+                onSourceClick(source, isLatest)
+            },
+            onHide = onHide,
+            onSettings = onSettings,
+        )
+    }
+
+// The content type chips over the sources.
+@Composable
+private fun BrowseList(
+    state: BrowseUiState,
+    actions: BrowseListActions,
+    onEvent: (BrowseEvent) -> Unit,
+    hasSheet: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        if (state.isShowingContentTypeFilter) {
+            BrowseContentTypeChips(
+                selected = state.contentType,
+                onSelect = { type -> onEvent(BrowseEvent.ContentTypeSelected(type)) },
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
+
+        // With no sheet, as in previews, the list itself stays above the bar.
+        val listModifier = Modifier.weight(1f)
+
+        BrowseBody(
+            state = state,
+            actions = actions,
+            modifier = if (hasSheet) listModifier else listModifier.bottomBarPadding(),
+        )
+    }
+}
+
+// The resting sheet sits on the navigation bar and goes down with it, as J2K's does.
+@Composable
+private fun restingBarHeight(barPadding: Dp): Dp {
+    val barHidden = LocalBottomBarHidden.current
+    val isShown by remember(barHidden) { derivedStateOf { barHidden() < 0.5f } }
+
+    return if (isShown) barPadding else 0.dp
 }
 
 @Composable

@@ -16,6 +16,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.components.RecentsModeTabs
@@ -68,7 +69,7 @@ internal fun RecentsPage(
                 overflowItems = overflowItems,
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.bottomBarPadding()) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             RecentsModeTabs(selected = tab, onSelect = onTabSelect, scroll = header.tabsScroll)

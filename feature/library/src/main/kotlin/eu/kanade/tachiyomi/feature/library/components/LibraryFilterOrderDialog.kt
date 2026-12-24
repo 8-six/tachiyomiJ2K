@@ -92,8 +92,11 @@ private fun FilterOrderList(
             key(item) {
                 val step = { by: Int ->
                     val from = current.indexOf(item)
+                    val isInside = from + by in current.indices
 
-                    if (from + by in current.indices) currentOnChange(current.moved(from = from, to = from + by))
+                    if (isInside) currentOnChange(current.moved(from = from, to = from + by))
+
+                    isInside
                 }
 
                 FilterOrderRow(item = item, items = items, drag = drag, onStep = step)
@@ -108,7 +111,7 @@ private fun FilterOrderRow(
     item: LibraryFilterItem,
     items: List<LibraryFilterItem>,
     drag: FilterDrag,
-    onStep: (Int) -> Unit,
+    onStep: (Int) -> Boolean,
 ) {
     val step by rememberUpdatedState(onStep)
     val index = items.indexOf(item)
@@ -130,11 +133,9 @@ private fun FilterOrderRow(
                         listOfNotNull(
                             CustomAccessibilityAction(moveUp) {
                                 step(-1)
-                                true
                             }.takeIf { index > 0 },
                             CustomAccessibilityAction(moveDown) {
                                 step(1)
-                                true
                             }.takeIf { index < items.lastIndex },
                         )
                 },
@@ -169,8 +170,11 @@ private class FilterDrag {
     var offset by mutableFloatStateOf(0f)
     var rowHeight = 0
 
-    /** Adds [delta] and returns how many places the row moves: one up (-1), one down (1) or none. */
-    fun drag(delta: Float): Int {
+    /** Adds [delta] and asks [onStep] for one place up (-1) or down (1); at either end the row stops there. */
+    fun drag(
+        delta: Float,
+        onStep: (Int) -> Boolean,
+    ) {
         offset += delta
 
         val half = rowHeight / 2f
@@ -182,9 +186,7 @@ private class FilterDrag {
                 else -> 0
             }
 
-        offset -= by * rowHeight
-
-        return by
+        if (by != 0) offset = if (onStep(by)) offset - by * rowHeight else by * half
     }
 
     fun end() {
@@ -197,16 +199,13 @@ private fun Modifier.filterDrag(
     item: LibraryFilterItem,
     drag: FilterDrag,
     isAfterLongPress: Boolean,
-    onStep: (Int) -> Unit,
+    onStep: (Int) -> Boolean,
 ): Modifier =
     pointerInput(item) {
         val start: (Offset) -> Unit = { drag.item = item }
         val move: (PointerInputChange, Offset) -> Unit = { change, amount ->
             change.consume()
-
-            val by = drag.drag(amount.y)
-
-            if (by != 0) onStep(by)
+            drag.drag(delta = amount.y, onStep = onStep)
         }
 
         if (isAfterLongPress) {

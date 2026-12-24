@@ -1052,6 +1052,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.
 - Global search: a source's name is no longer drawn over another's covers while the results
   arrive, and a list at its top stays there.
+- Global search: a source's name is no longer drawn over another's covers while the results arrive,
+  and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.
 - Tracking: "Log in" in the tracking sheet starts that login and stays on the work instead of
   opening the settings. With a tracker signed in, the sheet lists only the signed in ones.

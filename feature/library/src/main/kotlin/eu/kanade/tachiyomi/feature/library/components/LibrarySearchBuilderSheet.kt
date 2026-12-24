@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -167,7 +167,7 @@ private fun SearchOptionChip(
 ) {
     when (option.kind) {
         LibrarySearchOption.Kind.TEXT -> {
-            AssistChip(
+            TachiAssistChip(
                 onClick = { onInsert(LibrarySearchInsert.text(option)) },
                 label = { Text(stringResource(option.label)) },
             )
@@ -217,7 +217,7 @@ private fun MenuChip(
     var isExpanded by remember { mutableStateOf(false) }
 
     Box {
-        AssistChip(
+        TachiAssistChip(
             onClick = { isExpanded = true },
             label = { Text(stringResource(label)) },
             trailingIcon = {

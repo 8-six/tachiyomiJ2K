@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 
@@ -37,7 +37,7 @@ internal fun DrawerTrackers(
             val filter = state.filter
             val isPicked = filter.trackerId == tracker.id
 
-            FilterChip(
+            TachiFilterChip(
                 selected = isPicked,
                 onClick = { onFilterChange(filter.copy(trackerId = tracker.id.takeUnless { isPicked })) },
                 label = { Text(tracker.name) },

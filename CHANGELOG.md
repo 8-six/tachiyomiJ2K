@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Chips are the app's own.
 - Every icon button follows the app's density.
 - Checkboxes and radio buttons are the app's own.
 - Sliders and labelled floating buttons are the app's own.

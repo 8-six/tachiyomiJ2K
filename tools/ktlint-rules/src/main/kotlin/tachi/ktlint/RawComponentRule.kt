@@ -46,6 +46,7 @@ class RawComponentRule :
         val REPLACEMENTS =
             mapOf(
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
+                "$MATERIAL.AssistChip" to "TachiAssistChip",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.Button" to "TachiFilledButton",
                 "$MATERIAL.CenterAlignedTopAppBar" to "TachiTopBar",
@@ -56,7 +57,9 @@ class RawComponentRule :
                 "$MATERIAL.ExtendedFloatingActionButton" to "TachiExtendedFab",
                 "$MATERIAL.FilledTonalButton" to "TachiTonalButton",
                 "$MATERIAL.FilledTonalIconButton" to "TachiTonalIconButton",
+                "$MATERIAL.FilterChip" to "TachiFilterChip",
                 "$MATERIAL.IconButton" to "TachiIconButton",
+                "$MATERIAL.InputChip" to "TachiInputChip",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.LinearProgressIndicator" to "TachiLinearProgress",
                 "$MATERIAL.ListItem" to "TachiListItem",
@@ -69,6 +72,7 @@ class RawComponentRule :
                 "$MATERIAL.RadioButton" to "TachiRadioRow or TachiRadioButton",
                 "$MATERIAL.RangeSlider" to "TachiSlider",
                 "$MATERIAL.Slider" to "TachiSlider",
+                "$MATERIAL.SuggestionChip" to "TachiSuggestionChip",
                 "$MATERIAL.Switch" to "TachiSwitch",
                 "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",

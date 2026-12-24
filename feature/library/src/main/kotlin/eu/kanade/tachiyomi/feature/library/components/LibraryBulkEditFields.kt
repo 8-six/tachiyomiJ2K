@@ -10,7 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -18,7 +17,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +33,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
+import eu.kanade.tachiyomi.core.ui.components.TachiInputChip
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesType
@@ -109,7 +109,7 @@ internal fun LibraryBulkTagChip(
     tag: LibraryBulkTag,
     onRemove: () -> Unit,
 ) {
-    InputChip(
+    TachiInputChip(
         selected = tag.isCustom,
         onClick = onRemove,
         label = { Text(tag.name) },
@@ -156,7 +156,7 @@ internal fun LibraryAddTagChip(
             onDispose {}
         }
     } else {
-        AssistChip(
+        TachiAssistChip(
             onClick = { isTyping = true },
             label = { Text(stringResource(R.string.library_edit_add_tag)) },
             leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },

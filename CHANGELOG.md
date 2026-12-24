@@ -960,6 +960,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 - One loading spinner across the app, and shared progress bars and rings.
 - Every alert dialog is the app's own, with the theme's corner.
+- The search fields in the library, source and global search bars are one component.
 - Dividers, cards, tabs, the date picker and tooltips are the app's own.
 - Page frames and snackbars are the app's own.
 - Menu entries are the app's own.

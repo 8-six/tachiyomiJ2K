@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -24,12 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.browse.R
@@ -89,30 +84,20 @@ private fun GlobalSearchInput(
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BasicTextField(
+        TachiBarSearchInput(
             state = field,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            onKeyboardAction = {
+            onSearch = {
                 focusManager.clearFocus()
                 onEvent(GlobalSearchEvent.SearchSubmitted)
             },
             modifier = Modifier.weight(1f).focusRequester(focus).testTag(GLOBAL_SEARCH_FIELD_TAG),
-            decorator = { innerTextField ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (field.text.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.global_search_hint),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
-
-                    innerTextField()
-                }
+            hint = {
+                Text(
+                    text = stringResource(R.string.global_search_hint),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             },
         )
 

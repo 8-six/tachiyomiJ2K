@@ -5,9 +5,11 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
+import android.graphics.drawable.Drawable
 import android.os.Build
 import java.io.File
 
+@Suppress("TooManyFunctions") // Each package read has an old and a new form of the platform's call.
 class AndroidExtensionPackages(
     private val packageManager: PackageManager,
     private val privateStore: PrivateExtensionStore,
@@ -32,6 +34,21 @@ class AndroidExtensionPackages(
             }
 
         return selectExtensionPackage(shared = shared(pkgName), private = privatePackage)
+    }
+
+    /** The icon in the APK that runs for [pkgName], or null when the package is gone. */
+    fun icon(pkgName: String): Drawable? {
+        val extension = find(pkgName) ?: return null
+        val info =
+            if (extension.isShared) {
+                packageInfo(pkgName).applicationInfo
+            } else {
+                packageManager.getPackageArchiveInfo(extension.sourceDir, 0)?.applicationInfo?.apply {
+                    fixBasePaths(extension.sourceDir)
+                }
+            }
+
+        return info?.loadUnbadgedIcon(packageManager)
     }
 
     override fun all(): List<ExtensionPackage> {

@@ -9,7 +9,7 @@ import eu.kanade.tachiyomi.feature.browse.state.BrowseSourceIcons
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Icons from the repository indexes, which Coil caches; an extension no repository lists has none. */
+/** Icons of the installed extensions, which need no repository read, and of the plugins from their index. */
 @Inject
 @ContributesBinding(AppScope::class)
 class ExtensionBrowseSourceIcons(
@@ -17,11 +17,7 @@ class ExtensionBrowseSourceIcons(
     plugins: NovelPluginManager,
 ) : BrowseSourceIcons {
     override val icons: Flow<Map<Long, String>> =
-        combine(
-            flow = extensions.installed,
-            flow2 = extensions.available,
-            flow3 = plugins.installed,
-        ) { installed, available, novels ->
-            browseSourceIconsOf(extensions = installed, available = available, plugins = novels)
+        combine(flow = extensions.installed, flow2 = plugins.installed) { installed, novels ->
+            browseSourceIconsOf(extensions = installed, plugins = novels)
         }
 }

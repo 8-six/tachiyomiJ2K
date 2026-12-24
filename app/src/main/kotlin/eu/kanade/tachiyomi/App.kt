@@ -11,6 +11,7 @@ import coil3.SingletonImageLoader
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.tachiyomi.core.ui.cover.CoverImageLoader
 import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
+import eu.kanade.tachiyomi.data.browse.ExtensionIconFetcher
 import eu.kanade.tachiyomi.data.network.AppSourceCoverRequests
 import eu.kanade.tachiyomi.di.AppGraph
 import kotlinx.coroutines.launch
@@ -69,5 +70,6 @@ class App :
             customCovers = { key -> graph.libraryEditing.custom.cover(key) },
             callFactory = { graph.networkHelper.client },
             sourceCovers = AppSourceCoverRequests(graph.sourceRegistry) { graph.extensionStartup.awaitFirstLoad() },
+            components = { add(ExtensionIconFetcher.Factory(graph.extensionPackages::icon)) },
         )
 }

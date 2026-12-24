@@ -1,14 +1,18 @@
 package eu.kanade.tachiyomi.extension
 
+import android.content.pm.ApplicationInfo
 import android.content.pm.FeatureInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.content.pm.SigningInfo
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -17,6 +21,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowSigningInfo
 import java.io.File
@@ -142,5 +147,26 @@ class AndroidExtensionPackagesTest {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
             ExtensionSignatures.sha256("abc".toByteArray()),
         )
+    }
+
+    @Test
+    fun `an installed extension gives its own icon and one that is gone gives none`() {
+        val pkgName = "org.example.source"
+        val icon = ColorDrawable(Color.RED)
+        val info = PackageInfo()
+
+        info.packageName = pkgName
+        info.applicationInfo = ApplicationInfo().apply { packageName = pkgName }
+        info.reqFeatures = arrayOf(FeatureInfo().apply { name = AndroidExtensionPackages.EXTENSION_FEATURE })
+
+        val shadow = Shadows.shadowOf(packageManager)
+
+        shadow.installPackage(info)
+        shadow.setUnbadgedApplicationIcon(pkgName, icon)
+
+        val packages = packages()
+
+        assertSame(icon, packages.icon(pkgName))
+        assertNull(packages.icon("org.example.gone"))
     }
 }

@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.data.shortcut.AppShortcuts
 import eu.kanade.tachiyomi.data.track.EnhancedAutoTracker
 import eu.kanade.tachiyomi.data.updater.AppUpdateCheck
 import eu.kanade.tachiyomi.data.updater.AppUpdateScheduler
+import eu.kanade.tachiyomi.extension.AndroidExtensionPackages
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionRepoClient
@@ -62,6 +63,8 @@ interface AppGraph {
     val extensionOpenCheck: ExtensionOpenCheck
 
     val extensionManager: ExtensionManager
+
+    val extensionPackages: AndroidExtensionPackages
 
     val novelPluginManager: NovelPluginManager
 

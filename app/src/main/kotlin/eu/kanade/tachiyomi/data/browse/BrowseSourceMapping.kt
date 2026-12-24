@@ -33,19 +33,16 @@ internal fun browseSourcesOf(
     }.distinctBy { source -> source.id }
 }
 
-/** The repository icon of each extension source and the index icon of each plugin source. */
+/** The icon in the APK of each extension source, as J2K shows it, and the index icon of each plugin source. */
 internal fun browseSourceIconsOf(
     extensions: List<LoadedExtension>,
-    available: List<AvailableExtension>,
     plugins: List<InstalledNovelPlugin>,
-): Map<Long, String> {
-    val icons = available.associate { extension -> extension.pkgName to extension.iconUrl }
-
-    return buildMap {
+): Map<Long, String> =
+    buildMap {
         extensions.forEach { extension ->
-            icons[extension.pkgName]?.takeIf { url -> url.isNotBlank() }?.let { url ->
-                extension.sources.forEach { source -> put(source.id, url) }
-            }
+            val url = extensionIconUrl(pkgName = extension.pkgName, versionCode = extension.versionCode)
+
+            extension.sources.forEach { source -> put(source.id, url) }
         }
 
         plugins.forEach { plugin ->
@@ -54,7 +51,6 @@ internal fun browseSourceIconsOf(
                 ?.let { url -> put(plugin.entry.sourceId, url) }
         }
     }
-}
 
 private fun extensionSources(
     extension: LoadedExtension,

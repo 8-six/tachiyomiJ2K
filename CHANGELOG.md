@@ -1046,6 +1046,12 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the cover's color was missing the first time a work was opened. It is applied in one step, and is
+  there from the start when the work is opened again.
+- Details: unfolding the description moves the chapter count and the chapters with it; rows no
+  longer cross over them.
+- Novel reader: Nunito drew extra light; it has its regular and bold weights now.
+- Novel reader: the text no longer moves when the system bars show or hide.
 - Library search: the hints no longer overlap as they change, the search across all sources keeps up
   with the typing, and categories without a match are not listed.
 - Library: folding or unfolding a category moves everything at once, with no header drawn over

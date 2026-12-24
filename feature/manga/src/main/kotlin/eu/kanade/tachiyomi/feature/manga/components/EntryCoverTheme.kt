@@ -16,14 +16,16 @@ internal fun EntryCoverTheme(
     content: @Composable () -> Unit,
 ) {
     val base = MaterialTheme.colorScheme
-    val scheme =
+    val themed =
         remember(key1 = accent, key2 = base) {
             accent?.let { color ->
                 val isDark = base.surface.luminance() < DARK_LUMINANCE
 
                 CoverPalette.fromAccentColor(accent = Color(color), fallback = base, dark = isDark).scheme
-            } ?: base
+            }
         }
+
+    val scheme = themed ?: base
 
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
         content()

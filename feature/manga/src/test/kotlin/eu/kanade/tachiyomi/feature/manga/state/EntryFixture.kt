@@ -29,6 +29,7 @@ internal class EntryFixture(
     val database = TachiDatabase(driver)
     val queries = database.libraryQueries
     val dispatcher = StandardTestDispatcher(scope.testScheduler)
+    val accents = CoverAccents()
     val preferences =
         Preferences(store = FakePreferenceStore(), defaults = PreferenceDefaults(isDynamicColorAvailable = false))
     val editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher)
@@ -164,6 +165,7 @@ internal class EntryFixture(
                     ),
                 preview = preview,
                 defaultDispatcher = buildDispatcher ?: dispatcher,
+                accents = accents,
             )
 
         scope.advanceUntilIdle()

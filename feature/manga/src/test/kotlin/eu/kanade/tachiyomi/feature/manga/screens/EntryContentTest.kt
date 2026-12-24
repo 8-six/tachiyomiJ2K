@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -30,12 +31,14 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Dp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
@@ -120,6 +123,35 @@ class EntryContentTest {
         list.performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> assertTrue(scroll(0f, TITLE_SCROLL_PIXELS)) }
         title.assertCountEquals(2)
     }
+
+    @Test
+    fun theChaptersStayUnderTheCountWhileTheDescriptionUnfolds() {
+        var state by mutableStateOf(loaded.copy(header = sampleHeader(description = "A long story. ".repeat(60))))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryContent(
+                    state = state,
+                    actions = EntryActions(onWorkEvent = { state = state.copy(isDescriptionExpanded = true) }),
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+        val gap = { gapUnderCount() }
+        val before = gap()
+
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithTag(ENTRY_DESCRIPTION_TOGGLE_TAG).performClick()
+        repeat(UNFOLD_FRAMES) {
+            composeRule.mainClock.advanceTimeByFrame()
+            assertEquals(before.value, gap().value, 1f)
+        }
+    }
+
+    private fun gapUnderCount(): Dp =
+        composeRule.onNodeWithText("Chapter 3").getUnclippedBoundsInRoot().top -
+            composeRule.onNodeWithText("3 chapters").getUnclippedBoundsInRoot().bottom
 
     @Test
     fun clickingAChapterReportsItsPath() {
@@ -539,6 +571,7 @@ class EntryContentTest {
     }
 
     private companion object {
+        const val UNFOLD_FRAMES = 20
         const val SHORT_SCROLL_PIXELS = 30f
         const val TITLE_SCROLL_PIXELS = 400f
         const val SETTLE_MILLIS = 1_000L

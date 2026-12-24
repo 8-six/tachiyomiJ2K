@@ -5,11 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.widget.Toast
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.R
 
 /** J2K's `AppUpdateBroadcast`: the installer's outcome, and the "updated" notice once the new build runs. */
 class AppUpdateReceiver : BroadcastReceiver() {
@@ -48,7 +50,7 @@ class AppUpdateReceiver : BroadcastReceiver() {
 
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                confirmIntent(intent)?.let(notifier::onInstallReady)
+                confirmIntent(intent)?.let { confirm -> confirmInstall(context, confirm, notifier) }
             }
 
             PackageInstaller.STATUS_SUCCESS -> {
@@ -63,8 +65,21 @@ class AppUpdateReceiver : BroadcastReceiver() {
             else -> {
                 prefs(context).edit { remove(NOTIFY_ON_INSTALL_KEY) }
                 notifier.onInstallError()
+                // As in J2K: the notification alone goes unseen where the user turned notifications off.
+                Toast.makeText(context, R.string.app_update_install_error, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    // As in J2K the system's question opens at once. Android drops that start while the app is in the background, so a
+    // notification leads to the question too; the installer's answer removes it.
+    private fun confirmInstall(
+        context: Context,
+        confirm: Intent,
+        notifier: AppUpdateNotifier,
+    ) {
+        notifier.onInstallReady(confirm)
+        context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     // The old process is gone by now, so the flag lives in preferences.

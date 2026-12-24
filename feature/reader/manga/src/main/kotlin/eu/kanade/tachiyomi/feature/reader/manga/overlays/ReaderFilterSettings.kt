@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.isHdrSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
@@ -326,7 +326,7 @@ internal fun ValueSlider(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         spec.initial?.let { text -> Text(text = text, style = MaterialTheme.typography.labelLarge) }
-        Slider(
+        TachiSlider(
             state = slider,
             onValueChange = { moved ->
                 val rounded = moved.roundToInt()
@@ -338,7 +338,6 @@ internal fun ValueSlider(
             modifier =
                 Modifier
                     .weight(1f)
-                    .sizeIn(minHeight = TachiTokens.TouchTarget)
                     .semantics { contentDescription = spec.label },
             enabled = isEnabled,
         )

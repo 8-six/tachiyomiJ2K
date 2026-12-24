@@ -4,10 +4,8 @@ import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import kotlin.math.roundToInt
@@ -77,7 +76,7 @@ internal fun SettingsSliderRow(
                 SettingsTitle(item = item, isModified = isModified)
             }
 
-            Slider(
+            TachiSlider(
                 state = slider,
                 onValueChange = { moved -> slider.value = moved },
                 onValueChangeFinished = {
@@ -88,7 +87,6 @@ internal fun SettingsSliderRow(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = TachiTokens.TouchTarget)
                         .padding(horizontal = TachiTokens.ListHorizontalMargin)
                         .semantics { contentDescription = title }
                         .testTag(SETTINGS_SLIDER_TAG + item.key),

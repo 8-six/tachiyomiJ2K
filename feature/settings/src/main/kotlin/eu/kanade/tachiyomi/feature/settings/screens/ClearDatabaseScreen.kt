@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
@@ -161,11 +161,15 @@ private fun ClearDatabaseFab(
 ) {
     if (state.selected.isEmpty()) return
 
-    ExtendedFloatingActionButton(
+    val label = stringResource(R.string.clear)
+
+    TachiExtendedFab(
+        expanded = true,
         onClick = { onEvent(ClearDatabaseEvent.ClearRequested) },
-        icon = { Icon(imageVector = Icons.Default.Delete, contentDescription = null) },
-        text = { Text(text = stringResource(R.string.clear)) },
+        label = label,
+        description = label,
         modifier = Modifier.testTag(CLEAR_DATABASE_FAB_TAG),
+        icon = { Icon(imageVector = Icons.Default.Delete, contentDescription = null) },
     )
 }
 

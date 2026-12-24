@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -79,7 +80,7 @@ class AppAboutPageTest {
 
         composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.search_settings)).performClick()
-        composeRule.onNode(hasSetTextAction()).performTextInput(title)
+        composeRule.onNode(hasSetTextAction() and isFocused()).performTextInput(title)
         composeRule.onNode(hasText(title) and !hasSetTextAction()).performClick()
         composeRule.waitForIdle()
 
@@ -103,7 +104,7 @@ class AppAboutPageTest {
 
         composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.search_settings)).performClick()
-        composeRule.onNode(hasSetTextAction()).performTextInput(title)
+        composeRule.onNode(hasSetTextAction() and isFocused()).performTextInput(title)
 
         composeRule.onNode(hasText(title) and !hasSetTextAction()).assertIsDisplayed()
         composeRule.onNodeWithText("Tracking > Tracker details > Syncing").assertIsDisplayed()

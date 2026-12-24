@@ -1049,6 +1049,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Browse sheet: a tap that slides a little picks the tab instead of dragging the sheet, and the
+  other tabs are in a neutral color.
 - Sources: the loader shows at once, not after a blank page, when opening one or switching feeds.
 - Global search: a source's name is no longer drawn over another's covers while the results
   arrive, and a list at its top stays there.

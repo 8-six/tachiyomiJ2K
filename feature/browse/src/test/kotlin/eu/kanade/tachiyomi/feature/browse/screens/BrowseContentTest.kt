@@ -283,6 +283,22 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `a tap that slides a little picks its tab instead of dragging the sheet`() {
+        val shown = mutableListOf<BrowseSheetPage>()
+
+        show(loaded, sheetPage = { page -> SideEffect { shown += page } })
+        composeRule.onNodeWithTag(browseSheetTabTag(BrowseSheetPage.MIGRATION)).performTouchInput {
+            down(center)
+            moveBy(Offset(x = 2f, y = -viewConfiguration.touchSlop * 1.2f))
+            up()
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(BrowseSheetPage.MIGRATION, shown.last())
+    }
+
+    @Test
     fun `the sheet peeks with its three tabs and composes a page only once opened`() {
         val shown = mutableListOf<BrowseSheetPage>()
 

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +43,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.manga.R
@@ -195,20 +195,11 @@ private fun MemberOptions(
     onEvent: (MergedSourcesEvent) -> Unit,
 ) {
     Column {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                    .selectable(
-                        selected = row.isInfo,
-                        role = Role.RadioButton,
-                        onClick = { onEvent(MergedSourcesEvent.InfoPicked(row.key)) },
-                    ),
+        TachiRadioRow(
+            isSelected = row.isInfo,
+            onClick = { onEvent(MergedSourcesEvent.InfoPicked(row.key)) },
+            style = TachiRowStyle(minHeight = LocalTachiSpacing.current.rowHeight),
         ) {
-            RadioButton(selected = row.isInfo, onClick = null)
             Text(stringResource(R.string.entry_merged_info), style = MaterialTheme.typography.bodyMedium)
         }
 

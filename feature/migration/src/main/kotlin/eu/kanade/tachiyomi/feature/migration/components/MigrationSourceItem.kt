@@ -8,8 +8,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -18,9 +22,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
+
+const val MIGRATION_GENERIC_ICON_TAG = "migration_generic_icon"
 
 /**
  * J2K's `SourceHolder`: the source icon, "Name (count)", the language or a red "not installed" (with a red "ORPHANED"
@@ -39,7 +46,7 @@ internal fun MigrationSourceItem(
 
     TachiListItem(
         // A source that is not installed has no icon of its own, and a letter of its name or id would read as one.
-        leadingContent = { MigrationSourceIcon(name = group.displayName.takeIf { group.isInstalled }, url = iconUrl) },
+        leadingContent = { GroupIcon(name = group.displayName.takeIf { group.isInstalled }, url = iconUrl) },
         supportingContent =
             when {
                 !group.isInstalled -> {
@@ -97,4 +104,20 @@ private fun LanguageWithOrphanedLabel(language: String?) {
         }
 
     Text(text = text)
+}
+
+// J2K's `SourceHolder` icon: a source that is no longer installed draws the generic extension icon.
+@Composable
+private fun GroupIcon(
+    name: String?,
+    url: String?,
+) {
+    val generic = ImageVector.vectorResource(R.drawable.ic_migration_source_24dp)
+
+    TachiSourceIcon(
+        name = name,
+        url = url,
+        modifier = if (name == null) Modifier.testTag(MIGRATION_GENERIC_ICON_TAG) else Modifier,
+        fallback = if (name == null) rememberVectorPainter(generic) else null,
+    )
 }

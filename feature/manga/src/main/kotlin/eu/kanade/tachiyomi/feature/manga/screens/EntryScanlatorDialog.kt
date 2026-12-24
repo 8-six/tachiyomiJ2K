@@ -4,15 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,13 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.domain.library.SmartMergeMode
 import eu.kanade.tachiyomi.feature.manga.R
@@ -102,16 +99,12 @@ private fun MergeModeRow(
             SmartMergeMode.DISABLED -> R.string.entry_merge_disabled
         }
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiRadioRow(
+        isSelected = isSelected,
+        onClick = onClick,
+        style = TachiRowStyle(gap = 16.dp, minHeight = LocalTachiSpacing.current.rowHeight),
     ) {
-        RadioButton(selected = isSelected, onClick = null)
-        Text(text = stringResource(label), modifier = Modifier.padding(start = 16.dp))
+        Text(text = stringResource(label))
     }
 }
 
@@ -127,16 +120,13 @@ private fun ScanlatorRow(
         modifier = Modifier.fillMaxWidth().heightIn(min = LocalTachiSpacing.current.rowHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                    .toggleable(value = isShown, onValueChange = onShownChange, role = Role.Checkbox),
-            verticalAlignment = Alignment.CenterVertically,
+        TachiCheckRow(
+            isChecked = isShown,
+            onCheckedChange = onShownChange,
+            modifier = Modifier.weight(1f),
+            style = TachiRowStyle(gap = 16.dp, minHeight = LocalTachiSpacing.current.rowHeight),
         ) {
-            Checkbox(checked = isShown, onCheckedChange = null)
-            Text(text = name, modifier = Modifier.padding(start = 16.dp))
+            Text(text = name)
         }
 
         TachiIconButton(

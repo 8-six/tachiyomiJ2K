@@ -24,12 +24,14 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
 import java.util.Locale
 
+private val SourceIconSize = 36.dp
 private val RowSpacing = 16.dp
 
 /**
@@ -59,7 +61,7 @@ internal fun SourceListItem(
         horizontalArrangement = Arrangement.spacedBy(RowSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SourceIcon(name = name, url = iconUrl, isLocal = row.source.isLocal)
+        RowIcon(name = name, url = iconUrl, isLocal = row.source.isLocal)
 
         Text(
             text = name,
@@ -133,4 +135,19 @@ private fun SourceListItemPreview() {
             onPinClick = {},
         )
     }
+}
+
+// Local shows J2K's local library icon instead of one of its own.
+@Composable
+private fun RowIcon(
+    name: String,
+    url: String?,
+    isLocal: Boolean,
+) {
+    TachiSourceIcon(
+        name = name,
+        url = url.takeUnless { isLocal },
+        size = SourceIconSize,
+        fallback = if (isLocal) painterResource(R.drawable.ic_local_library_24dp) else null,
+    )
 }

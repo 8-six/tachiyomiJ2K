@@ -2,29 +2,21 @@ package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
@@ -237,21 +229,12 @@ private fun CheckOption(
     onCheckedChange: (Boolean) -> Unit,
     isEnabled: Boolean = true,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .toggleable(
-                    value = checked,
-                    enabled = isEnabled,
-                    role = Role.Checkbox,
-                    onValueChange = onCheckedChange,
-                ),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiCheckRow(
+        isChecked = checked,
+        onCheckedChange = onCheckedChange,
+        isEnabled = isEnabled,
+        style = TachiRowStyle(gap = LocalTachiSpacing.current.small),
     ) {
-        Checkbox(checked = checked, onCheckedChange = null, enabled = isEnabled)
-        Spacer(modifier = Modifier.width(LocalTachiSpacing.current.small))
         Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
     }
 }

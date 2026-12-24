@@ -961,6 +961,8 @@ All notable changes to Tachi are recorded here. The format follows
 - One loading spinner across the app, and shared progress bars and rings.
 - Every alert dialog is the app's own, with the theme's corner.
 - Sliders and labelled floating buttons are the app's own.
+- Source and extension icons are one component, with the app's corner.
+- Every checkbox, radio and switch row is the same component.
 - Top bars are one component, with a long title cut to one line.
 - Text fields share one shape, and the search fields inside bars have no box or line.
 - Updates installed from the app are compiled as they install (Android 12 and newer), so the first

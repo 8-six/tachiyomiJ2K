@@ -48,9 +48,9 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsViewModel
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 const val EXTENSION_DETAILS_LIST_TAG = "extension_details_list"
 const val EXTENSION_UNINSTALL_CONFIRM_TAG = "extension_uninstall_confirm"

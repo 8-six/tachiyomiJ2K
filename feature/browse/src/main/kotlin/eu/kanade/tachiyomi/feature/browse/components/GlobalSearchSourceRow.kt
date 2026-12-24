@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.FilterApplyResult
@@ -80,6 +81,7 @@ internal fun GlobalSearchSourceRow(
                 ) {
                     items(items = status.entries, key = { entry -> entry.item.key.path }) { entry ->
                         SourceGridItem(
+                            coverOrigin = CoverOrigins.GLOBAL_SEARCH,
                             entry = entry,
                             display = CoverDisplay,
                             onClick = actions.onClick,

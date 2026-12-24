@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
@@ -22,13 +23,17 @@ internal fun EntryProviderScope<NavKey>.recentsEntries(
     onViewJump: (MainDestination) -> Unit,
 ) {
     val page: @Composable (NavKey) -> Unit = { route ->
+        val covers = LocalSharedCoverSelection.current
+
         RecentsScreen(
             graph = graph as RecentsGraph,
             tab = recentsTabOf(route),
             onTabSelect = { tab -> onViewPick(tab.destination()) },
             onTabJump = { tab -> onViewJump(tab.destination()) },
             onWorkClick = { key ->
-                backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path, coverOrigin = CoverOrigins.RECENTS))
+                val origin = covers?.originOf(work = key, fallback = CoverOrigins.RECENTS) ?: CoverOrigins.RECENTS
+
+                backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path, coverOrigin = origin))
             },
             onChapterClick = { work, chapterPath ->
                 val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)

@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Browse and Extensions: each section's rows sit together in a card, as in J2K.
 - Recents: larger section headings and row titles, and "View all" at the start of its row, as in
   J2K.
 - Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.

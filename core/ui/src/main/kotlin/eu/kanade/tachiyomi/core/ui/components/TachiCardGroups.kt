@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -10,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
@@ -105,6 +107,24 @@ private fun Placeable.PlacementScope.placeCard(
         shape = RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
         clip = true
     }
+}
+
+/**
+ * One row of a card group in a lazy list, shaped as [TachiCardGroups] shapes its cards: the group's margins, the
+ * line between its rows and the larger corners at its two ends.
+ */
+@Composable
+@ReadOnlyComposable
+fun Modifier.tachiCardRow(
+    isFirst: Boolean,
+    isLast: Boolean,
+): Modifier {
+    val top = if (isFirst) OuterCorner else InnerCorner
+    val bottom = if (isLast) OuterCorner else InnerCorner
+
+    return padding(start = CardEdge, end = CardEdge, top = if (isFirst) 0.dp else CardGap)
+        .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom))
+        .background(tachiCardColor())
 }
 
 /** The space between two groups that have no title. */

@@ -40,6 +40,7 @@ class RawComponentRule :
     private companion object {
         const val MATERIAL = "androidx.compose.material3"
         const val TEST_IMPORT = "import org.junit."
+        const val TAB_ROW = "TachiTabRow"
 
         val COMPONENT_PACKAGES = listOf("eu.kanade.tachiyomi.core.ui", "eu.kanade.tachiyomi.core.designsystem")
 
@@ -75,12 +76,12 @@ class RawComponentRule :
                 "$MATERIAL.OutlinedCard" to "TachiOutlinedCard",
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
-                "$MATERIAL.PrimaryTabRow" to "TachiTabRow",
+                "$MATERIAL.PrimaryTabRow" to TAB_ROW,
                 "$MATERIAL.RadioButton" to "TachiRadioRow or TachiRadioButton",
                 "$MATERIAL.RangeSlider" to "TachiSlider",
                 "$MATERIAL.rememberSwipeToDismissBoxState" to "TachiSwipeRow",
                 "$MATERIAL.Scaffold" to "TachiScaffold",
-                "$MATERIAL.SecondaryTabRow" to "TachiTabRow",
+                "$MATERIAL.SecondaryTabRow" to TAB_ROW,
                 "$MATERIAL.Slider" to "TachiSlider",
                 "$MATERIAL.Snackbar" to "TachiSnackbarHost",
                 "$MATERIAL.SnackbarHost" to "TachiSnackbarHost",
@@ -88,7 +89,7 @@ class RawComponentRule :
                 "$MATERIAL.SwipeToDismissBox" to "TachiSwipeRow",
                 "$MATERIAL.Switch" to "TachiSwitch",
                 "$MATERIAL.Tab" to "TachiTab",
-                "$MATERIAL.TabRow" to "TachiTabRow",
+                "$MATERIAL.TabRow" to TAB_ROW,
                 "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",
                 "$MATERIAL.TooltipBox" to "TachiTooltip",

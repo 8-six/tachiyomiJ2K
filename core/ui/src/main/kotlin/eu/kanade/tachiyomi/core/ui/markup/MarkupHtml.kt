@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.manga.state
+package eu.kanade.tachiyomi.core.ui.markup
 
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -8,11 +8,11 @@ import org.jsoup.select.NodeVisitor
 private const val LINK = "a"
 private const val RULE = "———"
 
-/** Walks a description's HTML: blocks and `<br>` break lines, `<a>` keeps its address and `<img>` its picture. */
-internal class DescriptionHtml : NodeVisitor {
+/** Walks the HTML: blocks and `<br>` break lines, `<a>` keeps its address and `<img>` its picture. */
+internal class MarkupHtml : NodeVisitor {
     val text = StringBuilder()
-    val styles = mutableListOf<DescriptionStyle>()
-    val links = mutableListOf<DescriptionLink>()
+    val styles = mutableListOf<MarkupStyle>()
+    val links = mutableListOf<MarkupLink>()
     val images = mutableListOf<String>()
     private val starts = ArrayDeque<Int>()
 
@@ -89,9 +89,9 @@ internal class DescriptionHtml : NodeVisitor {
         val url = element.attr("href")
 
         if (mark != null) {
-            styles += DescriptionStyle(start = from, end = to, mark = mark)
+            styles += MarkupStyle(start = from, end = to, mark = mark)
         } else if (isWebAddress(url)) {
-            links += DescriptionLink(start = from, end = to, url = url)
+            links += MarkupLink(start = from, end = to, url = url)
         }
     }
 
@@ -118,16 +118,16 @@ internal class DescriptionHtml : NodeVisitor {
         val BLOCKS = setOf("div", "li", "tr", "section", "article", "header", "footer")
         val MARKS =
             mapOf(
-                "b" to DescriptionMark.BOLD,
-                "strong" to DescriptionMark.BOLD,
-                "i" to DescriptionMark.ITALIC,
-                "em" to DescriptionMark.ITALIC,
-                "blockquote" to DescriptionMark.ITALIC,
-                "s" to DescriptionMark.STRIKE,
-                "del" to DescriptionMark.STRIKE,
-                "strike" to DescriptionMark.STRIKE,
-                "code" to DescriptionMark.CODE,
-            ) + HEADINGS.associateWith { DescriptionMark.HEADING }
+                "b" to MarkupMark.BOLD,
+                "strong" to MarkupMark.BOLD,
+                "i" to MarkupMark.ITALIC,
+                "em" to MarkupMark.ITALIC,
+                "blockquote" to MarkupMark.ITALIC,
+                "s" to MarkupMark.STRIKE,
+                "del" to MarkupMark.STRIKE,
+                "strike" to MarkupMark.STRIKE,
+                "code" to MarkupMark.CODE,
+            ) + HEADINGS.associateWith { MarkupMark.HEADING }
     }
 }
 

@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.manga.state
+package eu.kanade.tachiyomi.core.ui.markup
 
 private const val HOLD_START = '\uE000'
 private const val HOLD_END = '\uE001'
@@ -9,11 +9,11 @@ private const val STRONG = "strong"
 private const val ESCAPED_TAG = "&lt;"
 
 /**
- * Writes the Markdown of a description as HTML, so one reader handles both and a source may mix them. It knows what
+ * Writes Markdown as HTML, so one reader handles both and a source may mix them. It knows what
  * descriptions use: headings, lists, quotes, rules, emphasis, strike, code, links and pictures. Tables and reference
  * links stay as they are written.
  */
-internal class DescriptionMarkdown {
+internal class MarkupMarkdown {
     // Tags, addresses and code are set aside while the emphasis is read: an address may hold any of its marks.
     private val held = mutableListOf<String>()
 

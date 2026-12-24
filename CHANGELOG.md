@@ -1125,6 +1125,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Sources and global search show one kind of loading indicator.
 - About: "Check for updates" answers on its row with progress, "no new updates" or why it failed,
   and the update dialog names a nightly by its day and commit.
+- The update dialog draws the release notes instead of showing their Markdown.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

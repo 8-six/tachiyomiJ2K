@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.data.WorkMetadata
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.markup.MarkupParser
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 
 internal const val LOCAL_SOURCE_ID = 0L
@@ -37,7 +38,7 @@ internal fun buildHeader(
         sourceName = inputs.sourceName,
         genres = (custom?.genres ?: metadata.genres).mapNotNull { genre -> genre.trim().ifEmpty { null } }.distinct(),
         description =
-            DescriptionParser
+            MarkupParser
                 .parse(raw = custom?.description ?: metadata.description, withImages = inputs.isShowingImages),
         isLocal = key.sourceId == LOCAL_SOURCE_ID,
         isSourceMissing = inputs.sourceName == null && key.sourceId != LOCAL_SOURCE_ID,

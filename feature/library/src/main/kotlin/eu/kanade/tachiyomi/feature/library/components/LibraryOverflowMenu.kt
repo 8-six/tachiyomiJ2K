@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.library.R
 
 const val LIBRARY_MORE_TAG = "library_more_action"
@@ -51,7 +51,7 @@ internal fun LibraryOverflowMenu(
                 modifier = Modifier.padding(vertical = 4.dp),
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.library_import_backup)) },
                 leadingIcon = {
                     Icon(painter = painterResource(R.drawable.ic_library_import_24dp), contentDescription = null)

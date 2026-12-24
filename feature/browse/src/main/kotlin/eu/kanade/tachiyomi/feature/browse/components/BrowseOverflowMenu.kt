@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.browse.R
 
 const val BROWSE_MORE_TAG = "browse_more_action"
@@ -54,7 +54,7 @@ internal fun BrowseOverflowMenu(
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.browse_group_by_repository)) },
                 leadingIcon = { MenuIcon(R.drawable.ic_view_list_24dp) },
                 trailingIcon =
@@ -70,7 +70,7 @@ internal fun BrowseOverflowMenu(
                 modifier = Modifier.testTag(BROWSE_GROUPING_TAG),
             )
 
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.source_categories)) },
                 leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
                 trailingIcon =
@@ -118,7 +118,7 @@ private fun ClosingMenuItem(
     onClick: () -> Unit,
     onClose: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(stringResource(label)) },
         leadingIcon = { MenuIcon(icon) },
         onClick = {

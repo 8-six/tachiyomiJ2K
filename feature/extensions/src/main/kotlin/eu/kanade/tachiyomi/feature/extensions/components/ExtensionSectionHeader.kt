@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -122,7 +122,7 @@ private fun SortMenu(
         )
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             InstalledOrder.entries.forEach { entry ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(text = stringResource(entry.label())) },
                     leadingIcon = { TachiRadioButton(selected = entry == order) },
                     onClick = {

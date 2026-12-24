@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,9 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.R as UiR
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
@@ -23,7 +24,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
-import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val NEXT_FIVE = 5
 
@@ -144,7 +144,7 @@ private fun MassEntry(
     icon: Int,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
         onClick = onClick,

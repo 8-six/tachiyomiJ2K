@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
@@ -41,33 +39,28 @@ internal fun SwipeableSourceItem(
     actions: BrowseListActions,
     modifier: Modifier = Modifier,
 ) {
-    val swipeState = rememberSwipeToDismissBoxState()
     var isMenuOpen by rememberSaveable { mutableStateOf(false) }
     val onSettings = actions.onSettings?.takeIf { row.source.isConfigurable }
 
-    SwipeToDismissBox(
-        state = swipeState,
+    TachiSwipeRow(
+        onSwipe = { actions.onHide(row.source) },
         modifier = modifier,
-        enableDismissFromStartToEnd = false,
-        onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) actions.onHide(row.source) },
-        backgroundContent = {
-            // Only a row off its place shows it: at rest it would show through while the row fades in.
-            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
-                Box(
-                    modifier =
-                        Modifier
-                            .testTag(BROWSE_SWIPE_BACKGROUND_TAG)
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_visibility_off_24dp),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(end = SwipeIconPadding),
-                    )
-                }
+        isStartToEndEnabled = false,
+        background = { _, _ ->
+            Box(
+                modifier =
+                    Modifier
+                        .testTag(BROWSE_SWIPE_BACKGROUND_TAG)
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_visibility_off_24dp),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(end = SwipeIconPadding),
+                )
             }
         },
     ) {

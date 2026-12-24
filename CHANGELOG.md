@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Menu entries are the app's own.
 - Every icon button follows the app's density.
 - Checkboxes and radio buttons are the app's own.
 - Sliders and labelled floating buttons are the app's own.
@@ -1076,6 +1077,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Lists with swipe actions do less work for each row as they scroll.
 - Details: scrolling the chapter list does about a seventh less work for each new row.
 - Details: coming back from the reader, the chapter list is there at once and does not fade in.
 - Extensions that set the request headers of their source by reflection, such as MangaDex, load

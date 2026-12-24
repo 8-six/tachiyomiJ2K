@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -48,9 +48,9 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsViewModel
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
 
 const val EXTENSION_DETAILS_LIST_TAG = "extension_details_list"
 const val EXTENSION_UNINSTALL_CONFIRM_TAG = "extension_uninstall_confirm"
@@ -220,7 +220,7 @@ private fun MenuAction(
     onClick: () -> Unit,
     onClose: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(text = stringResource(label)) },
         onClick = {
             onClose()

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
@@ -158,22 +158,22 @@ private fun RowMenu(
         }
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.migration_search_label)) },
                 enabled = item.status != BatchMigrationStatus.MISSING,
                 onClick = { pick(BatchMigrationEvent.ManualSearchOpened(item.key)) },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.migration_dont_migrate)) },
                 enabled = item.status != BatchMigrationStatus.SKIPPED,
                 onClick = { pick(BatchMigrationEvent.SkipClicked(item.key)) },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.migration_migrate_now)) },
                 enabled = isFound,
                 onClick = { pick(BatchMigrationEvent.MigrateNowClicked(key = item.key, mode = MigrationMode.MOVE)) },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.migration_copy_now)) },
                 enabled = isFound,
                 onClick = { pick(BatchMigrationEvent.MigrateNowClicked(key = item.key, mode = MigrationMode.COPY)) },

@@ -134,6 +134,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-374 | feature:manga        | Genre tags travel between the folded row and the unfolded flow                               | ui          |
 | D-375 | feature:manga        | A folded description keeps its line breaks                                                   | ui          |
 | D-376 | core:ui              | A tapped cover moves into the details header and back                                        | ui          |
+| D-377 | feature:manga        | The scroll bubble names one ten of chapters                                                  | ui          |
 
 ## core:extension
 
@@ -3729,3 +3730,11 @@ the notified set are wired.
   moves into it and back, following the back gesture.
 - **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Not seen on a device.
 - **Risk**: the header is on a page that slides while the cover travels; watch the end of the push.
+
+### D-377 The scroll bubble names one ten of chapters
+
+- **J2K**: `get10sRange` names two tens, so chapter 95 of 100 reads "90-109".
+- **Tachi**: it names the chapter's own ten, "90-99".
+- **Why**: QA read the range past the last chapter as an error.
+- **Evidence**: `EntryScrollBubbleTest`.
+- **Risk**: none.

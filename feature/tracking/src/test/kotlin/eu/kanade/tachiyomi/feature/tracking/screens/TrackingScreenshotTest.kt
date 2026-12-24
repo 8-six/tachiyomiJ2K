@@ -1,12 +1,14 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -122,7 +124,7 @@ class TrackingScreenshotTest {
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackingMoreTrackersDark() {
         composeRule.setContent { SheetSample(state = sheetState, darkTheme = true) }
-        composeRule.onNodeWithTag(TRACKER_MORE_TRACKERS_TAG).performClick()
+        open(TRACKER_MORE_TRACKERS_TAG)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -370,13 +372,21 @@ class TrackingScreenshotTest {
         captureScreenRoboImage()
     }
 
+    // A touch would leave its ripple in the image, never the same twice.
+    private fun open(tag: String) {
+        // An icon button's tag is on the tooltip around it.
+        val tagged = hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag))
+
+        composeRule.onNode(hasClickAction() and tagged).performSemanticsAction(SemanticsActions.OnClick)
+    }
+
     @OptIn(ExperimentalRoborazziApi::class)
     private fun menu(
         tag: String,
         darkTheme: Boolean = false,
     ) {
         composeRule.setContent { SheetSample(state = sheetState, darkTheme = darkTheme) }
-        composeRule.onNodeWithTag(tag).performClick()
+        open(tag)
         composeRule.waitForIdle()
         captureScreenRoboImage()
     }

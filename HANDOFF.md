@@ -95,6 +95,22 @@ Limitações conhecidas:
 - Downloads em pasta escolhida (SAF) não checam o espaço livre.
 - O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.
 
+Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono ainda não disse o que entra:
+
+- Fonte: o botão escolhido da barra flutuante tem canto pequeno dentro de uma pílula toda redonda.
+- "Selecionado" tem duas cores: azul forte (barra da fonte, botões das Configurações) e cinza
+  azulado (barra inferior, chips de Recentes).
+- Navegar: "Repositórios" cortado nas abas da folha, com fonte 1,3; margens laterais diferentes
+  entre busca, cabeçalhos e cartões.
+- Recentes: "Continuar lendo" colado nos chips. Os chips, e as tags de Detalhes, terminam cortados
+  na borda.
+- Grade da Biblioteca: a primeira coluna sai cerca de 2 px maior e desalinha os títulos.
+- Biblioteca: vazio acima dos chips da folha de filtro, com espaços desiguais; na capa, os selos de
+  não lidos e de "Na biblioteca" seguem estilos diferentes.
+- Estatísticas: cartões de larguras soltas e título menor que o das Configurações.
+- Tema claro: a barra inferior do app é cinza e a do sistema, branca.
+- O botão "Latest" da fonte se chama "Recentes" em português, como a aba; o J2K faz igual.
+
 ## Branches remotas
 
 - Podem ser apagadas: `claude/beautiful-planck-dxnwio`, `work/audit-a`, `work/audit-b`,

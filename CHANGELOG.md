@@ -1052,6 +1052,8 @@ All notable changes to Tachi are recorded here. The format follows
   longer cross over them.
 - Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.
 - Novel reader: rotating keeps the reading position.
+- Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
+  longer moves as the system bars hide.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.
 - Novel reader: the text no longer moves when the system bars show or hide.
 - Library: during a library update it is read at most twice a second, not without pause.

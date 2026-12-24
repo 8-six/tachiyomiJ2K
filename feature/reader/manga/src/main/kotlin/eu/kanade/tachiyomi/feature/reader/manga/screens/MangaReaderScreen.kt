@@ -10,6 +10,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -432,7 +435,6 @@ private fun MangaReaderBody(
         error != null -> {
             MangaReaderError(
                 error = error,
-                isCutoutPadded = isCutoutPadded,
                 onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) },
                 onOpenInWebView = onOpenInWebView,
             )
@@ -524,15 +526,16 @@ private fun MangaReaderContentPreview() {
     }
 }
 
-// The message sits inside the area the reader's own controls leave free: past the cutout, the system bars and the rail.
+// The message sits past the cutout, the system bars and the rail. The reader hides the bars as it opens, so their
+// room is kept whether they show or not, and the message stays where it first showed.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MangaReaderError(
     error: ReaderError,
-    isCutoutPadded: Boolean,
     onRetry: () -> Unit,
     onOpenInWebView: (() -> Unit)?,
 ) {
-    val cutoutPadding = if (isCutoutPadded) Modifier.windowInsetsPadding(WindowInsets.displayCutout) else Modifier
+    val kept = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ReaderErrorContent(
@@ -541,8 +544,7 @@ private fun MangaReaderError(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .then(cutoutPadding)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .windowInsetsPadding(kept)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 72.dp, vertical = 24.dp),
             onOpenInWebView = onOpenInWebView,

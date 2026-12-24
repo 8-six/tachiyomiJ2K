@@ -374,7 +374,7 @@ class MangaReaderViewModel(
                 }
 
                 is ReadingSessionResult.Failed -> {
-                    onEvent(MangaReaderEvent.LoadFailed(opened.failure.toReaderError()))
+                    onEvent(MangaReaderEvent.LoadFailed(opened.failure.toReaderError(), title = workTitle))
                 }
 
                 is ReadingSessionResult.Ready -> {
@@ -468,13 +468,19 @@ class MangaReaderViewModel(
 
         when {
             result is ChapterContentResult.Failed -> {
-                onEvent(MangaReaderEvent.LoadFailed(result.reason.toReaderError()))
+                onEvent(
+                    MangaReaderEvent.LoadFailed(
+                        error = result.reason.toReaderError(),
+                        title = workTitle,
+                        chapterTitle = chapter.title,
+                    ),
+                )
             }
 
             page == null -> {
                 val error = if (pages.isEmpty()) ReaderError.CONTENT_EMPTY else ReaderError.SESSION_FAILED
 
-                onEvent(MangaReaderEvent.LoadFailed(error))
+                onEvent(MangaReaderEvent.LoadFailed(error = error, title = workTitle, chapterTitle = chapter.title))
             }
 
             else -> {

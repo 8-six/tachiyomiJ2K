@@ -342,6 +342,12 @@ class MangaReaderViewModelTest {
                 advanceUntilIdle()
 
                 assertEquals(ReaderError.CONTENT_RATE_LIMITED, viewModel.state.value.error)
+                // The bar names the work and the chapter that failed.
+                assertEquals("Chapter 1", viewModel.state.value.chapterTitle)
+                assertTrue(
+                    viewModel.state.value.title
+                        .isNotEmpty(),
+                )
 
                 viewModel.onEvent(MangaReaderEvent.RetryRequested)
                 advanceUntilIdle()

@@ -44,6 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.manga.R
@@ -72,7 +74,7 @@ internal fun EntryHeaderActions(
     tracking: EntryTracking? = null,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = LocalTachiSpacing.current.scaled(8.dp)),
     ) {
         FavoriteAction(
             isFavorite = isFavorite,
@@ -210,7 +212,7 @@ private fun HeaderAction(
                 .heightIn(min = ActionMinHeight)
                 .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp)),
     ) {
         Icon(
             painter = icon,

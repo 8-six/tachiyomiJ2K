@@ -50,7 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
@@ -233,7 +235,8 @@ private fun EntryScaffold(
     }
 
     // Solid by the time the header's cover and title cross the bar's bottom edge.
-    val headerGap = with(LocalDensity.current) { EntryHeaderTopGap.roundToPx() }
+    val topGap = LocalTachiSpacing.current.scaled(EntryHeaderTopGap)
+    val headerGap = with(LocalDensity.current) { topGap.roundToPx() }
     val barOpacity = rememberBarOpacity(listState = listState, headerState = headerState, distance = headerGap)
 
     val isReadButtonExpanded by remember {

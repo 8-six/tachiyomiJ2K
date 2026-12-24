@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import kotlinx.coroutines.delay
 import eu.kanade.tachiyomi.core.ui.R as CoreUiR
@@ -86,7 +87,10 @@ private fun SkeletonRow(modifier: Modifier = Modifier) {
             modifier
                 .fillMaxWidth()
                 .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(
+                    horizontal = LocalTachiSpacing.current.scaled(16.dp),
+                    vertical = LocalTachiSpacing.current.scaled(8.dp),
+                ),
         verticalArrangement = Arrangement.spacedBy(space = 6.dp, alignment = Alignment.CenterVertically),
     ) {
         SkeletonBar(width = TITLE_WIDTH, modifier = Modifier.height(TitleHeight))

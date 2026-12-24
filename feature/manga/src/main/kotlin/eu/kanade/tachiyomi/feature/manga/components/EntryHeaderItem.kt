@@ -17,6 +17,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
@@ -98,7 +100,7 @@ private fun HeaderBody(
             isExpanded = isPane || state.isDescriptionExpanded,
             onToggle = { actions.onWorkEvent(EntryWorkEvent.DescriptionToggled) },
             onGenreSearch = actions.onGenreSearch,
-            modifier = Modifier.padding(top = EntrySectionGap),
+            modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
             isFoldable = !isPane,
             isPending = state.isLoading || state.isRefreshing,
         )
@@ -112,7 +114,12 @@ internal fun ChapterCountRow(
     onFilter: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = EntrySectionGap, end = 8.dp),
+        modifier =
+            Modifier.fillMaxWidth().padding(
+                start = LocalTachiSpacing.current.scaled(16.dp),
+                top = LocalTachiSpacing.current.scaled(EntrySectionGap),
+                end = LocalTachiSpacing.current.scaled(8.dp),
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

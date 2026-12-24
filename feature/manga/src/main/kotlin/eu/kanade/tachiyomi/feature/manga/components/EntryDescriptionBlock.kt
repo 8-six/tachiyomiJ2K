@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.markup.MarkupText
@@ -97,7 +99,13 @@ internal fun EntryDescriptionBlock(
 
     // Around the text too: the tags move from where the row was to where the flow is, past the text that grows.
     SharedTransitionLayout(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).followHeight(height)) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LocalTachiSpacing.current.scaled(16.dp))
+                    .followHeight(height),
+        ) {
             FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
                 DescriptionText(
                     description = description,
@@ -241,7 +249,7 @@ private fun DescriptionPicture(url: String) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(max = PictureMaxHeight)
-                .padding(top = 8.dp),
+                .padding(top = LocalTachiSpacing.current.scaled(8.dp)),
     )
 }
 

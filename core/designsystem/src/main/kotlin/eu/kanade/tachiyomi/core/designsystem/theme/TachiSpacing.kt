@@ -35,6 +35,8 @@ data class TachiSpacing(
     val itemVertical: Dp,
     val twoLineRowHeight: Dp,
     val control: Dp,
+    /** How far the density in use is from the app's default one. */
+    val fromDefault: Float = 1f,
 ) {
     companion object {
         fun forDensity(density: ThemeDensity): TachiSpacing {
@@ -51,9 +53,13 @@ data class TachiSpacing(
                 itemVertical = BaseItemVertical * scale,
                 twoLineRowHeight = RowHeightFloor + RowHeightSpan * scale + TwoLineExtra,
                 control = ControlFloor + ControlSpan * scale,
+                fromDefault = scale / ThemeDensity.COMFORTABLE.scale,
             )
         }
     }
 }
+
+/** [size], as a screen draws it at the app's default density, at the density in use. */
+fun TachiSpacing.scaled(size: Dp): Dp = size * fromDefault
 
 val LocalTachiSpacing = staticCompositionLocalOf { TachiSpacing.forDensity(ThemeDensity.COMFORTABLE) }

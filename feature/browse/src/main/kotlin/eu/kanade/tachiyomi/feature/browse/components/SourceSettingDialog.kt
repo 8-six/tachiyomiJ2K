@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
@@ -152,7 +152,7 @@ private fun EditTextDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) } },
         text = {
-            OutlinedTextField(
+            TachiTextField(
                 value = text,
                 onValueChange = { value -> text = value },
                 modifier = Modifier.fillMaxWidth().testTag(SOURCE_SETTING_TEXT_FIELD_TAG),

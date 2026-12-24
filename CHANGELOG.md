@@ -959,6 +959,8 @@ All notable changes to Tachi are recorded here. The format follows
 ### Changed
 
 - Every checkbox, radio and switch row is the same component.
+- Text fields share one shape, and the search fields inside bars have no box or line.
+- Every alert dialog is the app's own, with the theme's corner.
 - Updates installed from the app are compiled as they install (Android 12 and newer), so the first
   screens after an update no longer stutter. The build that installs the update must have this too.
 - One loading spinner across the app, and shared progress bars and rings.
@@ -1073,6 +1075,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Opening details from Recents draws the header at once, so the cover flies there too.
 - The details' cover no longer turns into the placeholder when its picture is being replaced; a
   removed cover still does.
+- Settings pages: the folded title sits beside the back arrow, as in J2K, and not in the middle.
+- Details: the whole cover's close button stands out on the dark background.
 - A long press now names the library's filter and search buttons and a source's Latest and Filter,
   where the press does nothing else.
 - With button navigation, the filter strip and the Browse sheet no longer slide behind the system

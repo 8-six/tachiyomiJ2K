@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -26,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
@@ -114,7 +114,7 @@ internal fun ClearDatabaseConfirmDialog(
     isKeepingRead: Boolean,
     onEvent: (ClearDatabaseEvent) -> Unit,
 ) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(ClearDatabaseEvent.ClearDismissed) },
         title = {
             Text(text = pluralStringResource(id = R.plurals.clear_database_title, count = sourceCount, sourceCount))

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoEditor
 import eu.kanade.tachiyomi.feature.extensions.state.RepoError
@@ -97,7 +97,7 @@ private fun UrlField(
 ) {
     val error = editor.error
 
-    OutlinedTextField(
+    TachiTextField(
         value = editor.text,
         onValueChange = { text -> onEvent(ReposEvent.TextChanged(text)) },
         modifier = modifier.testTag(REPO_URL_FIELD_TAG),

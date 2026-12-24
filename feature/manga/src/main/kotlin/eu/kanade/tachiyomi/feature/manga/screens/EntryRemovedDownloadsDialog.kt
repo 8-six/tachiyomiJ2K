@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -40,7 +40,7 @@ internal fun EntryRemovedDownloadsDialog(
         onWorkEvent(EntryWorkEvent.RemovedDownloadsAnswered(isDeleted = isDeleted, isRemembered = isRemembered))
     }
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = {},
         title = { Text(stringResource(R.string.entry_removed_title)) },
         text = {

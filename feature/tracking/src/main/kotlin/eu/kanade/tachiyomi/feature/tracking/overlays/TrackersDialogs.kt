@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +20,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersEvent
@@ -95,7 +95,7 @@ internal fun CredentialsDialog(
         title = { Text(text = stringResource(R.string.tracking_log_in_to, serviceName)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                TachiTextField(
                     value = username,
                     onValueChange = { username = it },
                     label = {
@@ -112,7 +112,7 @@ internal fun CredentialsDialog(
                         ),
                     modifier = Modifier.fillMaxWidth().testTag(TRACKERS_USERNAME_TAG),
                 )
-                OutlinedSecureTextField(
+                TachiPasswordField(
                     state = password,
                     label = { Text(text = stringResource(R.string.tracking_password)) },
                     enabled = !isBusy,

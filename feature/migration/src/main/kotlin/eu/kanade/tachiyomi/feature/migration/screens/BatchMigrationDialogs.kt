@@ -1,10 +1,10 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
@@ -29,7 +29,7 @@ internal fun BatchMigrationDialogs(
     }
 
     if (state.isStopConfirming) {
-        AlertDialog(
+        TachiAlertDialog(
             onDismissRequest = { onEvent(BatchMigrationEvent.StopDismissed) },
             title = { Text(stringResource(R.string.migration_stop_title)) },
             text = { Text(stringResource(R.string.migration_stop_text)) },
@@ -63,7 +63,7 @@ private fun ApplyAllDialog(
             MigrationMode.COPY -> stringResource(R.string.migration_mode_copy)
         }
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text =

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -120,7 +120,7 @@ private fun BackgroundActivityRows(
 
 @Composable
 private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(SettingsAdvancedEvent.ClearWebViewDismissed) },
         title = { Text(text = stringResource(R.string.clear_webview_data)) },
         text = { Text(text = stringResource(R.string.clear_webview_data_confirm)) },

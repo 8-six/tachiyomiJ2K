@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.importlegacy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +21,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportError
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportReport
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 
 @Composable
@@ -57,7 +57,7 @@ fun LegacyImportDialogContent(
 
     val isImporting = state == LegacyImportUiState.Importing
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(LegacyImportEvent.DismissRequested) },
         modifier = modifier,
         properties =

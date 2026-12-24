@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import eu.kanade.tachiyomi.core.data.CategoryDetails
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.library.R
 
 /**
@@ -120,7 +120,7 @@ private fun CategoryNameField(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
+    TachiTextField(
         value = name,
         onValueChange = onNameChange,
         modifier = modifier,

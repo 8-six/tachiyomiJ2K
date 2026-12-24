@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
@@ -67,7 +67,7 @@ internal fun EntrySelectionToolbar(
     if (isConfirmingDelete) {
         val count = state.downloadedPickCount
 
-        AlertDialog(
+        TachiAlertDialog(
             onDismissRequest = { isConfirmingDelete = false },
             title = {
                 Text(pluralStringResource(R.plurals.entry_delete_downloads_question, count, count))

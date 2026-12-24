@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -9,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.WorkerAction
 import eu.kanade.tachiyomi.feature.settings.state.WorkerActionType
@@ -43,7 +43,7 @@ internal fun WorkerActionDialog(
             }
         }
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(WorkerInfoEvent.ActionDismissed) },
         title = { Text(text = stringResource(titleRes)) },
         text = { Text(text = stringResource(messageRes, name)) },

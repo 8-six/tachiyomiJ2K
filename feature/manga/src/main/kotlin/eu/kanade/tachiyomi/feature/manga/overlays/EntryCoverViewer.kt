@@ -14,14 +14,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -170,17 +174,21 @@ private fun BoxScope.ViewerButtons(
         modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
     )
 
-    TachiIconButton(
-        icon = Icons.Filled.Close,
-        contentDescription = stringResource(R.string.entry_close),
-        onClick = onDismiss,
-        modifier =
-            Modifier
-                .align(Alignment.TopEnd)
-                .safeDrawingPadding()
-                .padding(8.dp)
-                .focusRequester(focus),
-    )
+    // On the same container as the actions below: bare, it is lost on the scrim in the light theme.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
+        TachiIconButton(
+            icon = Icons.Filled.Close,
+            contentDescription = stringResource(R.string.entry_close),
+            onClick = onDismiss,
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .safeDrawingPadding()
+                    .padding(8.dp)
+                    .background(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape)
+                    .focusRequester(focus),
+        )
+    }
 }
 
 // The picture at its own shape. It grows out of the header's cover and returns to it, its corners straightening on

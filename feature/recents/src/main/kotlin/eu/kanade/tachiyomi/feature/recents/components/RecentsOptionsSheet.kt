@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Tab
@@ -22,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptions
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsEvent
@@ -41,7 +41,7 @@ internal fun RecentsOptionsSheet(
     onEvent: (RecentsOptionsEvent) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
+    TachiModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState =
             rememberBottomSheetState(

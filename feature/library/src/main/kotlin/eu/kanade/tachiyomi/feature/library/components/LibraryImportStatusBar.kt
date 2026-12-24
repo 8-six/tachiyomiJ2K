@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
@@ -23,7 +23,7 @@ internal fun LibraryImportStatusBar(
         LibraryImportStatus.Idle -> {}
 
         LibraryImportStatus.Running -> {
-            LinearProgressIndicator(modifier = modifier.fillMaxWidth())
+            TachiLinearProgress(modifier = modifier.fillMaxWidth())
         }
 
         is LibraryImportStatus.Done -> {

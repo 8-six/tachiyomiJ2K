@@ -84,12 +84,12 @@ class EntryGenreTagsTest {
                 node == null || node.boundsInRoot.width < node.size.width
             }
 
-        // Where the row's own copy of a cut tag stands while it fades out.
-        val rowPlaces =
+        // Where the cut ones stand while folded; they are seen there until the unfold composes.
+        val folded =
             hidden.associateWith { genre ->
                 val node = composeRule.onAllNodesWithTag(entryGenreTag(genre)).fetchSemanticsNodes().singleOrNull()
 
-                node?.run { positionInRoot.x }
+                node?.positionInRoot
             }
 
         composeRule.mainClock.autoAdvance = false
@@ -103,12 +103,13 @@ class EntryGenreTagsTest {
                 composeRule
                     .onAllNodesWithTag(entryGenreTag(genre))
                     .fetchSemanticsNodes()
+                    .filter { node -> node.layoutInfo.isPlaced }
                     .forEach { node -> seen += node.positionInRoot }
             }
         }
 
-        // Apart from the fading copy, a tag is only ever in one place: nothing travels in from the edge.
-        val moved = places.filter { (genre, seen) -> seen.filter { it.x != rowPlaces[genre] }.distinct().size > 1 }
+        // It is only ever in one place: nothing travels in from the edge, and no copy of the row's fades beside it.
+        val moved = places.filter { (genre, seen) -> seen.count { place -> place != folded[genre] } > 1 }
 
         assertTrue("$places", hidden.isNotEmpty() && moved.isEmpty())
     }

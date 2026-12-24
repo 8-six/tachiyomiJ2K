@@ -958,6 +958,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Updates installed from the app are compiled as they install (Android 12 and newer), so the first
+  screens after an update no longer stutter. The build that installs the update must have this too.
+- One loading spinner across the app, and shared progress bars and rings.
 - Every switch is the same one, with the check in its thumb while on.
 - Library, Recents, source results and global search: the tapped cover moves into the details page
   and back.

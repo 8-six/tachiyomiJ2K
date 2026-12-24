@@ -52,6 +52,20 @@ make_apks() {
     [ -f dist/tachi-nightly-20261215-abc1234-universal.apk ]
 }
 
+@test "collect-apks publishes the compile profile once, with its checksum" {
+    make_apks nightly ""
+    mkdir -p app/build/outputs/apk/nightly/baselineProfiles/0
+    printf profile >app/build/outputs/apk/nightly/baselineProfiles/0/app-universal-nightly.dm
+    printf profile >app/build/outputs/apk/nightly/baselineProfiles/0/app-x86-nightly.dm
+
+    run "${SCRIPTS}/collect-apks.sh" nightly nightly-20261215-abc1234
+
+    [ "${status}" -eq 0 ]
+    [ "$(cat dist/tachi-nightly-20261215-abc1234.dm)" = "profile" ]
+    [ "$(wc -l <dist/SHA256SUMS)" -eq 6 ]
+    grep -q 'tachi-nightly-20261215-abc1234.dm$' dist/SHA256SUMS
+}
+
 @test "decode-keystore --optional skips without secrets" {
     export RUNNER_TEMP="${BATS_TEST_TMPDIR}" GITHUB_ENV="${BATS_TEST_TMPDIR}/env"
 

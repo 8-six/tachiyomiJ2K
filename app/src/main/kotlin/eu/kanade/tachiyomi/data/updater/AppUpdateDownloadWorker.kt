@@ -59,8 +59,11 @@ class AppUpdateDownloadWorker(
 
         return try {
             setForeground(foregroundInfo(percent = 0))
+            val target = File(applicationContext.cacheDir, APK_PATH)
+
+            downloader.downloadProfile(update = update, target = AppUpdateInstaller.profileOf(target))
             val apk =
-                downloader.download(update = update, target = File(applicationContext.cacheDir, APK_PATH)) { percent ->
+                downloader.download(update = update, target = target) { percent ->
                     check.onDownload(AppDownloadState.Running(percent))
                     setForegroundAsync(foregroundInfo(percent))
                 }
@@ -101,9 +104,10 @@ class AppUpdateDownloadWorker(
         const val KEY_IDLE = "idle_run"
         private const val KEY_APK_URL = "apk_url"
         private const val KEY_CHECKSUMS_URL = "checksums_url"
+        private const val KEY_PROFILE_URL = "profile_url"
         private const val KEY_VERSION = "version"
         private const val KEY_RELEASE_LINK = "release_link"
-        private const val APK_PATH = "app_update.apk"
+        const val APK_PATH = "app_update.apk"
 
         fun inputOf(update: AppUpdateResult.NewUpdate): Data =
             Data
@@ -129,6 +133,7 @@ class AppUpdateDownloadWorker(
                     ),
                 apkUrl = apkUrl,
                 checksumsUrl = read(KEY_CHECKSUMS_URL),
+                profileUrl = read(KEY_PROFILE_URL),
             )
         }
 
@@ -136,6 +141,7 @@ class AppUpdateDownloadWorker(
             listOf(
                 KEY_APK_URL to update.apkUrl,
                 KEY_CHECKSUMS_URL to update.checksumsUrl,
+                KEY_PROFILE_URL to update.profileUrl,
                 KEY_VERSION to update.release.version,
                 KEY_RELEASE_LINK to update.release.releaseLink,
             )

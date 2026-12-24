@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -12,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
@@ -42,7 +42,7 @@ private fun OnlineDestinations(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             state.isSearchingOnline -> {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                TachiLinearProgress(modifier = Modifier.fillMaxWidth())
                 Text(
                     text = stringResource(R.string.migration_online_searching),
                     style = MaterialTheme.typography.bodyMedium,

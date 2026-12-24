@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -19,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.get
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.reader.manga.state.ContentBounds
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageSide
@@ -43,7 +43,7 @@ internal fun MangaPage(
             modifier = modifier.semantics { this.contentDescription = contentDescription },
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator()
+            TachiLoadingIndicator()
         }
     } else {
         val bounds by rememberContentBounds(image = image, isEnabled = drawing.isBorderCropped)

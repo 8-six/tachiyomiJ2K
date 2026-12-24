@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,6 +41,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionCard
 import eu.kanade.tachiyomi.feature.manga.components.SuggestionCardItems
@@ -130,7 +130,7 @@ fun SuggestionsContent(
 
         when {
             state.isLoadingRows -> {
-                Box(modifier = content, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(modifier = content, contentAlignment = Alignment.Center) { TachiLoadingIndicator() }
             }
 
             state.rows.isEmpty() -> {
@@ -243,7 +243,7 @@ private fun RowBody(
                 modifier = Modifier.fillMaxWidth().heightIn(min = SuggestionRowHeight),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                TachiLoadingIndicator()
             }
         }
 

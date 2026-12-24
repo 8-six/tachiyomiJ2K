@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
@@ -135,7 +135,7 @@ private fun CoverThumbnail(
                         .border(coverOutline(isSelected), shape),
             )
 
-            if (isLoading) LoadingIndicator(modifier = Modifier.size(32.dp))
+            if (isLoading) TachiLoadingIndicator(modifier = Modifier.size(32.dp))
         }
 
         Text(
@@ -321,7 +321,7 @@ private fun CoverCell(
                         .border(coverOutline(isSelected), shape),
             )
 
-            if (isLoading) LoadingIndicator(modifier = Modifier.size(40.dp))
+            if (isLoading) TachiLoadingIndicator(modifier = Modifier.size(40.dp))
         }
 
         Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

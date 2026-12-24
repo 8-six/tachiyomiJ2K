@@ -104,6 +104,7 @@ class AppUpdateChecker(
                 release = release,
                 apkUrl = apk.downloadLink,
                 checksumsUrl = AppUpdateAssets.checksumsFor(release)?.downloadLink,
+                profileUrl = AppUpdateAssets.profileFor(release)?.downloadLink,
             )
         }
 

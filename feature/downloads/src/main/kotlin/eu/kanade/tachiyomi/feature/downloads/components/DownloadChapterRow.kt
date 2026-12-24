@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
@@ -107,9 +107,9 @@ private fun DownloadChapterStatus(
 
         if (isDownloading) {
             if (item.totalPages == 0) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                TachiLinearProgress(modifier = Modifier.fillMaxWidth())
             } else {
-                LinearProgressIndicator(progress = { item.progress }, modifier = Modifier.fillMaxWidth())
+                TachiLinearProgress(progress = { item.progress }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

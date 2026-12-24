@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import eu.kanade.tachiyomi.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +17,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -53,5 +56,20 @@ class AppUpdateReceiverTest {
 
         assertEquals(application.getString(R.string.app_update_install_error), ShadowToast.getTextOfLatestToast())
         assertEquals(1, shadowOf(manager).allNotifications.size)
+    }
+
+    @Test
+    fun `after a failed install the next try goes without the profile`() {
+        val apk = File(application.cacheDir, AppUpdateDownloadWorker.APK_PATH).apply { writeText("apk") }
+        val profile = AppUpdateInstaller.profileOf(apk).apply { writeText("profile") }
+
+        AppUpdateReceiver().onReceive(
+            application,
+            Intent(AppUpdateReceiver.ACTION_INSTALL_STATUS)
+                .putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE_INVALID),
+        )
+
+        assertFalse(profile.exists())
+        assertTrue(apk.exists())
     }
 }

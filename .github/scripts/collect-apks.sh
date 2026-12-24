@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# collect-apks.sh - Copy the APKs of one build type to dist/ with their published names.
+# collect-apks.sh - Copy the APKs of one build type, and their compile profile, to dist/ with their published names.
 #
 # Usage: collect-apks.sh <build-type> <label>
 #   collect-apks.sh release v1.2.0               -> tachi-v1.2.0-arm64-v8a.apk ... tachi-v1.2.0-universal.apk
@@ -23,8 +23,23 @@ main() {
         cp "${apk}" "dist/$(published_name "${apk}" "${build_type}" "${label}")"
     done
 
-    (cd dist && sha256sum ./*.apk >SHA256SUMS)
+    collect_profile "${build_type}" "${label}"
+    (cd dist && sha256sum ./tachi-* >SHA256SUMS)
     ls -l dist
+}
+
+# The profile Android 12 and newer compile the app by as it installs. Every ABI has the same dex, so one file does.
+collect_profile() {
+    local profiles="app/build/outputs/apk/$1/baselineProfiles/0"
+    local profile
+
+    for profile in "${profiles}"/app-universal-*.dm; do
+        if [ -f "${profile}" ]; then
+            cp "${profile}" "dist/${APP_NAME}-$2.dm"
+        else
+            echo "::warning::No compile profile in ${profiles}: updates install uncompiled"
+        fi
+    done
 }
 
 published_name() {

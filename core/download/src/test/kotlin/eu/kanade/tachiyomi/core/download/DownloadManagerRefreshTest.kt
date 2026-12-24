@@ -67,6 +67,24 @@ class DownloadManagerRefreshTest {
         }
 
     @Test
+    fun `a folder that reads as empty because its card is out keeps the known downloads`() =
+        runTest {
+            val emptied = FakeDownloadStorage().apply { createDirectories(layout.root) }
+            val gone =
+                object : DownloadStorage by emptied {
+                    override fun isReachable(): Boolean = false
+                }
+
+            indexStore.withLockedIndex { index -> index.addChapter(work, "Chapter 1") }
+
+            assertNull(createManager(this, storage = gone).refreshIndex(listOf(work)))
+            assertEquals(
+                mapOf(work.key to setOf("chapter 1")),
+                indexStore.withLockedIndex { index -> index.snapshot() },
+            )
+        }
+
+    @Test
     fun `nothing downloaded yet finds nothing`() =
         runTest {
             assertEquals(0, createManager(this).refreshIndex(listOf(work)))
@@ -83,7 +101,10 @@ class DownloadManagerRefreshTest {
             assertEquals(setOf(work.key), indexStore.withLockedIndex { index -> index.snapshot().keys })
         }
 
-    private fun createManager(scope: TestScope): DownloadManager =
+    private fun createManager(
+        scope: TestScope,
+        storage: DownloadStorage = this.storage,
+    ): DownloadManager =
         DownloadManager(
             storage = storage,
             layout = layout,

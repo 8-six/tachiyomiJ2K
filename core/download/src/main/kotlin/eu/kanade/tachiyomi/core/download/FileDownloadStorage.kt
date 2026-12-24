@@ -3,10 +3,13 @@ package eu.kanade.tachiyomi.core.download
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+@Suppress("TooManyFunctions") // One function per operation of DownloadStorage.
 class FileDownloadStorage(
     private val root: File,
 ) : DownloadStorage {
@@ -44,6 +47,25 @@ class FileDownloadStorage(
 
         ensureParent(file)
         FileOutputStream(file).use { output -> output.write(bytes) }
+    }
+
+    override fun writeStream(
+        path: DownloadPath,
+        write: (OutputStream) -> Unit,
+    ) {
+        val file = resolve(path)
+
+        ensureParent(file)
+        FileOutputStream(file).buffered().use(write)
+    }
+
+    override fun <T> readStream(
+        path: DownloadPath,
+        read: (InputStream) -> T,
+    ): T? {
+        val file = resolve(path)
+
+        return if (file.isFile) file.inputStream().use(read) else null
     }
 
     override fun createDirectories(path: DownloadPath) {

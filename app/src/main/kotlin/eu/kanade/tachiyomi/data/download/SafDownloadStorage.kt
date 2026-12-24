@@ -7,11 +7,14 @@ import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.StorageEntry
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 
 /**
  * [DownloadStorage] on a folder the user picked through the Storage Access Framework. [tree] is a tree URI with a
  * persisted read and write grant.
  */
+@Suppress("TooManyFunctions") // One function per operation of DownloadStorage.
 class SafDownloadStorage(
     private val resolver: ContentResolver,
     val tree: Uri,
@@ -42,15 +45,38 @@ class SafDownloadStorage(
         path: DownloadPath,
         bytes: ByteArray,
     ) {
+        writeStream(path) { output -> output.write(bytes) }
+    }
+
+    override fun <T> readStream(
+        path: DownloadPath,
+        read: (InputStream) -> T,
+    ): T? {
+        val file = documents.find(path)?.takeUnless { it.isDirectory } ?: return null
+
+        return resolver.openInputStream(documents.uriOf(file.id)).use { input ->
+            read(input ?: throw IOException("Cannot open ${path.value}"))
+        }
+    }
+
+    override fun writeStream(
+        path: DownloadPath,
+        write: (OutputStream) -> Unit,
+    ) {
         val name = checkNotNull(path.name) { "Cannot write to the root" }
         val parent = documents.directoryId(path.parent())
         val existing = documents.children(parent).firstOrNull { it.name == name }
         val id = existing?.id ?: documents.create(parentId = parent, mime = BINARY_MIME, name = name)
 
         // "wt" truncates; plain "w" leaves old bytes past the new end on some providers.
-        resolver.openOutputStream(documents.uriOf(id), "wt")?.use { it.write(bytes) }
-            ?: throw IOException("Cannot write ${path.value}")
+        resolver.openOutputStream(documents.uriOf(id), "wt").use { output ->
+            if (output == null) throw IOException("Cannot write ${path.value}")
+
+            output.buffered().use(write)
+        }
     }
+
+    override fun isReachable(): Boolean = documents.isReachable()
 
     override fun createDirectories(path: DownloadPath) {
         documents.directoryId(path)

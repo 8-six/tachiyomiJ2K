@@ -41,6 +41,11 @@ class DownloadLayout(
         chapter: DownloadChapter,
     ): DownloadPath = workDir(work).child("${chapterDirName(chapter)}$CBZ_SUFFIX$TMP_SUFFIX")
 
+    /** The folder names only [chapter] uses. The bare title may be the same chapter of another group. */
+    internal fun ownChapterDirNames(chapter: DownloadChapter): List<String> =
+        listOf(chapterDirName(chapter), chapterDirName(chapter, includeBlank = true)).distinct()
+
+    /** Every folder name that counts as [chapter], the best match first, as J2K looks for them. */
     fun validChapterDirNames(chapter: DownloadChapter): List<String> =
         listOf(
             chapterDirName(chapter),

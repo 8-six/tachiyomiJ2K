@@ -9,13 +9,7 @@ internal class IndexedDownloadFiles(
         target: DownloadTarget,
     ): Int {
         val names = index.snapshot()[target.work.key] ?: return 0
-        val validNames = layout.validChapterDirNames(target.chapter).map { name -> name.lowercase() }
-        val matching =
-            names.filterTo(mutableSetOf()) { name ->
-                validNames.any { valid ->
-                    name == valid || name == "$valid${DownloadLayout.CBZ_SUFFIX}"
-                }
-            }
+        val matching = layout.storedNames(names = names, chapter = target.chapter)
 
         return if (matching.isEmpty()) {
             index.removeChapters(listOf(target), layout)

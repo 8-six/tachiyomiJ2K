@@ -73,15 +73,15 @@ class OfflineChapterReader(
         name: String,
         expectedPageCount: Int?,
     ): OfflineRead<OfflineMangaPage> {
-        val entries = readArchive(artifact)
-        val pages = pagesFromNames(artifact = artifact, names = entries.keys.filter(::isImageName).sorted())
+        val contents = readArchive(artifact) { entry -> entry == name }
+        val pages = pagesFromNames(artifact = artifact, names = contents.names.filter(::isImageName))
         val failure = validatePages(artifact = artifact, pages = pages, expectedPageCount = expectedPageCount)
         val page = pages.firstOrNull { candidate -> candidate.name == name }
 
         return when {
             failure != null -> OfflineRead.Failed(failure)
             page == null -> OfflineRead.Failed(OfflineReadFailure.PageMissing(name))
-            else -> OfflineRead.Ready(OfflineMangaPage(page = page, bytes = entries.getValue(page.name)))
+            else -> OfflineRead.Ready(OfflineMangaPage(page = page, bytes = contents.entries.getValue(page.name)))
         }
     }
 
@@ -138,7 +138,7 @@ class OfflineChapterReader(
     private fun readMangaPages(artifact: ChapterArtifact): List<OfflinePage> {
         val names =
             if (artifact.isArchive) {
-                readArchive(artifact).keys.filter(::isImageName).sorted()
+                readArchive(artifact) { false }.names.filter(::isImageName)
             } else {
                 storage
                     .list(artifact.path)
@@ -166,21 +166,18 @@ class OfflineChapterReader(
         }
 
     private fun readNovelArchive(artifact: ChapterArtifact): OfflineRead<NovelOfflineChapter> {
-        val entries = readArchive(artifact)
+        val contents = readArchive(artifact) { name -> name in DOCUMENT_NAMES }
         val documentName =
-            DOCUMENT_NAMES.firstOrNull { name -> entries.containsKey(name) }
+            DOCUMENT_NAMES.firstOrNull { name -> name in contents.names }
                 ?: return OfflineRead.Failed(
                     OfflineReadFailure.Incomplete("No novel content file found in ${artifact.path.value}"),
                 )
-        val documentBytes = entries.getValue(documentName)
+        val documentBytes = contents.entries.getValue(documentName)
         val document = documentFrom(documentName, documentBytes)
         val resources =
-            entries.keys
-                .asSequence()
+            contents.names
                 .filter { name -> name != documentName }
-                .sorted()
                 .map { name -> OfflineResource(name = name, path = artifact.path, archiveEntry = name) }
-                .toList()
 
         return OfflineRead.Ready(NovelOfflineChapter(document = document, resources = resources))
     }
@@ -211,11 +208,13 @@ class OfflineChapterReader(
         return OfflineRead.Ready(NovelOfflineChapter(document = document, resources = resources))
     }
 
-    private fun readArchive(artifact: ChapterArtifact): Map<String, ByteArray> {
-        val bytes = storage.readBytes(artifact.path) ?: throw IOException("Archive is missing: ${artifact.path.value}")
-
-        return CbzArchive.decode(bytes)
-    }
+    // Every page asks for the archive again, so only what it needs is kept in memory.
+    private fun readArchive(
+        artifact: ChapterArtifact,
+        isKept: (String) -> Boolean,
+    ): CbzArchive.Contents =
+        storage.readStream(artifact.path) { input -> CbzArchive.read(input = input, isKept = isKept) }
+            ?: throw IOException("Archive is missing: ${artifact.path.value}")
 
     private fun documentFrom(
         name: String,
@@ -248,7 +247,9 @@ class OfflineChapterReader(
         }
 
         return try {
-            storage.readBytes(path)?.let { bytes -> CbzArchive.decode(bytes)[archiveEntry] }
+            storage.readStream(path) { input ->
+                CbzArchive.read(input = input) { name -> name == archiveEntry }.entries[archiveEntry]
+            }
         } catch (_: IOException) {
             null
         }

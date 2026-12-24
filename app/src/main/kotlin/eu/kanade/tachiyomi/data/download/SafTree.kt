@@ -60,9 +60,26 @@ internal class SafTree(
         return id
     }
 
+    /** Whether the provider still answers for the tree; it does not once its card is out or its grant is gone. */
+    fun isReachable(): Boolean =
+        try {
+            query(rootId)?.use { true } == true
+        } catch (_: SecurityException) {
+            false
+        }
+
+    @Suppress("MissingUseCall") // Both callers close it.
+    private fun query(parentId: String): Cursor? =
+        resolver.query(
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId),
+            PROJECTION,
+            null,
+            null,
+            null,
+        )
+
     fun children(parentId: String): List<SafNode> {
-        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId)
-        val cursor = resolver.query(uri, PROJECTION, null, null, null)
+        val cursor = query(parentId)
         val nodes =
             cursor?.use { rows ->
                 buildList {

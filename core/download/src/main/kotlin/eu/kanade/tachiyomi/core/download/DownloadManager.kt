@@ -405,7 +405,7 @@ class DownloadManager(
                     val before = index.snapshot()
 
                     // A folder nothing was downloaded to yet may not exist; with an index, it is gone or unreadable.
-                    if (before.isNotEmpty() && !storage.isDirectory(layout.root)) {
+                    if (before.isNotEmpty() && !(storage.isReachable() && storage.isDirectory(layout.root))) {
                         null
                     } else {
                         index.refresh(works = works, storage = storage, layout = layout)

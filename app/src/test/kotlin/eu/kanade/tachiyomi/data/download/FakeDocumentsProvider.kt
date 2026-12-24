@@ -40,6 +40,7 @@ class FakeDocumentsProvider(
             .getDeclaredField("mAuthorities")
             .apply { isAccessible = true }
             .set(this, arrayOf(authority))
+        ensureCallingSource()
     }
 
     private val nodes =
@@ -47,6 +48,12 @@ class FakeDocumentsProvider(
             treeId to Node(id = treeId, name = "", mime = Document.MIME_TYPE_DIR, parentId = null),
         )
     private var nextId = 1
+
+    /** The card with the folder was taken out: the system answers without a cursor. */
+    var isRemoved = false
+
+    /** Another app deleted the documents: the system's provider throws this, not a missing file. */
+    var isForgetful = false
 
     fun treeUri(): Uri =
         Uri
@@ -65,8 +72,11 @@ class FakeDocumentsProvider(
         selection: String?,
         selectionArgs: Array<out String>?,
         sortOrder: String?,
-    ): Cursor {
+    ): Cursor? {
         ensureCallingSource()
+
+        if (isRemoved) return null
+
         val parentId = DocumentsContract.getDocumentId(uri)
         val columns = projection ?: DEFAULT_PROJECTION
         val cursor = MatrixCursor(columns)
@@ -133,6 +143,9 @@ class FakeDocumentsProvider(
     ): ParcelFileDescriptor {
         ensureCallingSource()
         val id = DocumentsContract.getDocumentId(uri)
+
+        require(!isForgetful) { "Missing file for $id" }
+
         val node = nodes[id] ?: throw FileNotFoundException("Missing document $id")
 
         if (node.mime == Document.MIME_TYPE_DIR) throw FileNotFoundException("Cannot open directory $id")

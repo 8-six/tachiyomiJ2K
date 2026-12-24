@@ -101,10 +101,11 @@ class DownloadIndexTest {
         index.removeChapters(listOf(DownloadTarget(work = work, chapter = chapter)), layout)
 
         assertFalse(index.snapshot().getValue(work.key).contains("scan_chapter_ 1"))
-        assertFalse(index.snapshot().getValue(work.key).contains("chapter_ 1"))
+        // The bare title may be another group's download, which stays on disk too.
+        assertTrue(index.snapshot().getValue(work.key).contains("chapter_ 1"))
         assertTrue(index.snapshot().getValue(work.key).contains("keep"))
 
-        index.removeFolders(listOf("Keep", "Missing"), work)
+        index.removeFolders(listOf("Chapter_ 1", "Keep", "Missing"), work)
         assertTrue(index.snapshot().getValue(work.key).isEmpty())
 
         index.removeWork(work)

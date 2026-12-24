@@ -268,10 +268,9 @@ class ChapterWriter(
                 }
 
                 DownloadFormat.CBZ -> {
-                    val entries = buildEntries(temp.dir)
                     val archive = layout.chapterArchive(work, chapter)
 
-                    storage.writeBytes(temp.archive, CbzArchive.encode(entries))
+                    pack(temp)
                     removeExistingArtifacts(work, chapter)
                     storage.move(from = temp.archive, to = archive)
                     ChapterArtifact(path = archive, isArchive = true)
@@ -281,19 +280,19 @@ class ChapterWriter(
         return artifact
     }
 
-    private fun buildEntries(tempDir: DownloadPath): Map<String, ByteArray> {
-        val entries = mutableMapOf<String, ByteArray>()
+    // The pages go into the archive one by one: a long chapter does not fit the memory.
+    private fun pack(temp: TempPaths) {
+        val names =
+            storage
+                .list(temp.dir)
+                .filterNot { entry -> entry.isDirectory }
+                .map { entry -> entry.name }
 
-        for (entry in storage.list(tempDir)) {
-            if (entry.isDirectory) continue
-            val bytes =
-                storage.readBytes(tempDir.child(entry.name))
-                    ?: throw IOException("Temporary file disappeared: ${entry.name}")
-
-            entries[entry.name] = bytes
+        storage.writeStream(temp.archive) { output ->
+            CbzArchive.write(output = output, names = names) { name ->
+                storage.readBytes(temp.dir.child(name)) ?: throw IOException("Temporary file disappeared: $name")
+            }
         }
-
-        return entries
     }
 
     private fun prepare(content: ChapterContentSource): Prepared {
@@ -331,7 +330,7 @@ class ChapterWriter(
     ) {
         val workDir = layout.workDir(work)
 
-        for (name in layout.validChapterDirNames(chapter)) {
+        for (name in layout.ownChapterDirNames(chapter)) {
             storage.delete(workDir.child(name))
             storage.delete(workDir.child("$name${DownloadLayout.CBZ_SUFFIX}"))
         }

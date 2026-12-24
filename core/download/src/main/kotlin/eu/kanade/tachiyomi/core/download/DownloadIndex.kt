@@ -126,10 +126,7 @@ class DownloadIndex {
         for (target in targets) {
             val names = downloads[target.work.key] ?: continue
 
-            for (name in layout.validChapterDirNames(target.chapter)) {
-                names.remove(name.lowercase())
-                names.remove("$name${DownloadLayout.CBZ_SUFFIX}".lowercase())
-            }
+            names.removeAll(layout.storedNames(names = names, chapter = target.chapter))
         }
     }
 

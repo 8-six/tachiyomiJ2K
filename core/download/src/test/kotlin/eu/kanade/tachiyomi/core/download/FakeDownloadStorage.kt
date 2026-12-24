@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.core.download
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 
 class FakeDownloadStorage(
     private val capacityBytes: Long? = null,
@@ -62,6 +65,18 @@ class FakeDownloadStorage(
         createParentDirectories(path)
         files[path.value] = bytes.copyOf()
     }
+
+    override fun writeStream(
+        path: DownloadPath,
+        write: (OutputStream) -> Unit,
+    ) {
+        writeBytes(path = path, bytes = ByteArrayOutputStream().also(write).toByteArray())
+    }
+
+    override fun <T> readStream(
+        path: DownloadPath,
+        read: (InputStream) -> T,
+    ): T? = readBytes(path)?.run { inputStream().use(read) }
 
     @Synchronized override fun createDirectories(path: DownloadPath) {
         directories.add("")

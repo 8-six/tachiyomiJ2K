@@ -10,6 +10,8 @@ import eu.kanade.tachiyomi.source.local.LocalFormat
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
+import org.jsoup.nodes.Document
+import java.io.IOException
 
 /** Local chapters, read from the same roots the local source browses and the library update scans. */
 internal class LocalReaderContent(
@@ -47,15 +49,28 @@ internal class LocalReaderContent(
             }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
 
+    // The bytes are read as they are inflated, so a damaged archive shows only here.
     fun pageBytes(
         chapterPath: String,
         name: String,
     ): ChapterContentResult<ByteArray> =
         localSource.openPages(readerChapter(chapterPath))?.use { opened ->
-            val bytes = if (name in opened.names) opened.open(name)?.use { stream -> stream.readBytes() } else null
-
-            if (bytes == null) failed(ChapterContentFailure.FILE_NOT_FOUND) else ChapterContentResult.Ready(bytes)
+            if (name in opened.names) {
+                orNullOnReadError { opened.open(name)?.use { stream -> stream.readBytes() } }
+                    ?.let { bytes -> ChapterContentResult.Ready(bytes) }
+                    ?: failed(ChapterContentFailure.UNREADABLE)
+            } else {
+                failed(ChapterContentFailure.FILE_NOT_FOUND)
+            }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
+
+    @Suppress("SwallowedException") // The reader says that the page cannot be read.
+    private inline fun <T> orNullOnReadError(block: () -> T?): T? =
+        try {
+            block()
+        } catch (error: IOException) {
+            null
+        }
 
     // Only the asked section is read; its images are copied out of the EPUB so the reader loads them as files. The book
     // stays open in [books], so the next section does not open the archive and parse its package document again.
@@ -79,25 +94,20 @@ internal class LocalReaderContent(
                         .asDiskFile()
                         ?.let { file -> books.withBook(file) { book -> readSection(book, chapterPath, section) } }
 
-                val bytes = read?.first
-                val paragraphs = bytes?.let(::htmlParagraphs).orEmpty()
+                val text = read?.let { page -> chapterText(page.document) }
 
                 when {
-                    read == null || bytes == null -> {
+                    read == null -> {
                         failed(ChapterContentFailure.UNREADABLE)
                     }
 
-                    paragraphs.isEmpty() -> {
+                    text == null -> {
                         failed(ChapterContentFailure.EMPTY)
                     }
 
                     else -> {
                         ChapterContentResult.Ready(
-                            NovelChapterContent(
-                                text = paragraphs.joinToString(separator = "\n\n"),
-                                html = bytes.decodeToString(),
-                                localImages = read.second,
-                            ),
+                            NovelChapterContent(text = text, html = read.html, localImages = read.localImages),
                         )
                     }
                 }
@@ -109,20 +119,25 @@ internal class LocalReaderContent(
         book: EpubBook,
         chapterPath: String,
         section: String,
-    ): Pair<ByteArray?, Map<String, String>> {
-        val bytes = book.readBytes(section)
+    ): Section? {
+        val document = book.readBytes(section)?.let(NovelLocalImages::epubPage) ?: return null
+        val html = document.outerHtml()
         val localImages =
-            bytes?.let { html ->
-                images.resolve(
-                    html = html.decodeToString(),
-                    chapterId = "$LOCAL_PREFIX$chapterPath",
-                    documentPath = section,
-                    read = { path -> book.readBytes(path = path, limit = NovelLocalImages.MAX_IMAGE_BYTES) },
-                )
-            }
+            images.resolve(
+                html = html,
+                chapterId = "$LOCAL_PREFIX$chapterPath",
+                documentPath = section,
+                read = { path -> book.readBytes(path = path, limit = NovelLocalImages.MAX_IMAGE_BYTES) },
+            )
 
-        return bytes to localImages.orEmpty()
+        return Section(document = document, html = html, localImages = localImages)
     }
+
+    private data class Section(
+        val document: Document,
+        val html: String,
+        val localImages: Map<String, String>,
+    )
 
     private companion object {
         const val LOCAL_PREFIX = "local:"

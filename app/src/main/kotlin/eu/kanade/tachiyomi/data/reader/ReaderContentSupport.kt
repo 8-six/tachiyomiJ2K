@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
@@ -11,9 +12,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import java.io.ByteArrayInputStream
 
 internal fun failed(reason: ChapterContentFailure): ChapterContentResult.Failed =
     ChapterContentResult.Failed(reason = reason)
@@ -52,10 +51,24 @@ internal suspend fun <T> callSource(block: suspend () -> T): Result<T> =
         Result.failure(exception)
     }
 
-internal fun htmlParagraphs(bytes: ByteArray): List<String> =
-    htmlParagraphs(Jsoup.parse(ByteArrayInputStream(bytes), null, ""))
+/** The flat text of a chapter, or null when it has nothing to show. */
+internal fun chapterText(document: Document): String? =
+    chapterText(paragraphs = htmlParagraphs(document), hasPicture = hasPicture(document))
 
-internal fun htmlParagraphs(html: String): List<String> = htmlParagraphs(Jsoup.parse(html))
+// A chapter with only pictures, such as a cover or a map, has no flat text: one character stands for it, as an image
+// does in the parsed chapter.
+internal fun chapterText(
+    paragraphs: List<String>,
+    hasPicture: Boolean,
+): String? =
+    when {
+        paragraphs.isNotEmpty() -> paragraphs.joinToString(separator = "\n\n")
+        hasPicture -> NovelImageBlock.OBJECT.toString()
+        else -> null
+    }
+
+internal fun hasPicture(document: Document): Boolean =
+    document.select("img").any { image -> NovelLocalImages.sourceOf(image) != null }
 
 internal fun htmlParagraphs(document: Document): List<String> {
     val blocks =

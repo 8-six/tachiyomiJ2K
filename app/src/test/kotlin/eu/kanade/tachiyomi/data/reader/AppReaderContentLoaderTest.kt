@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.data.local.AppLocalRoots
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -37,6 +38,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -131,6 +133,48 @@ class AppReaderContentLoaderTest {
                 loader.novelText(key = key, chapterPath = "/chapter"),
             )
             assertEquals(1, novel.textCalls)
+        }
+
+    @Test
+    fun `a novel chapter with only a picture opens`() =
+        runTest {
+            val novel = TestNovelSource { """<div><img src="https://example.org/map.png"></div>""" }
+            val result = loader(registry(novel)).novelChapter(key = WorkKey(novel.id, "work"), chapterPath = "/map")
+
+            assertEquals(NovelImageBlock.OBJECT.toString(), ready(result).text)
+        }
+
+    @Test
+    fun `a source that times out by itself fails the chapter`() =
+        runTest {
+            val novel = TestNovelSource { withTimeout(0) { "<p>late</p>" } }
+            val result = loader(registry(novel)).novelChapter(key = WorkKey(novel.id, "work"), chapterPath = "/slow")
+
+            assertEquals(ChapterContentResult.Failed(ChapterContentFailure.TIMEOUT), result)
+        }
+
+    @Test
+    fun `a damaged page of a local archive is unreadable and does not throw`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val archive = checkNotNull(application.getExternalFilesDir(null)).resolve("local/damaged/chapter.cbz")
+
+            check(archive.parentFile?.mkdirs() == true)
+
+            try {
+                archive.writeBytes(damagedArchive(page = "page.png"))
+
+                assertEquals(
+                    ChapterContentResult.Failed(ChapterContentFailure.UNREADABLE),
+                    loader().mangaPageBytes(
+                        key = WorkKey(sourceId = LocalSource.ID, path = "damaged"),
+                        chapterPath = "damaged/chapter.cbz",
+                        name = "page.png",
+                    ),
+                )
+            } finally {
+                archive.parentFile?.deleteRecursively()
+            }
         }
 
     @Test
@@ -994,6 +1038,23 @@ class AppReaderContentLoaderTest {
         }
 
         return output.toByteArray()
+    }
+
+    // The entry is listed, but the start of its compressed data is not a block any inflater accepts.
+    private fun damagedArchive(page: String): ByteArray {
+        val output = ByteArrayOutputStream()
+
+        ZipOutputStream(output).use { zip ->
+            zip.putNextEntry(ZipEntry(page))
+            zip.write(ByteArray(4_096) { index -> index.toByte() })
+            zip.closeEntry()
+        }
+
+        val headerBytes = 30 + page.length
+
+        return output.toByteArray().also { bytes ->
+            bytes.fill(element = -1, fromIndex = headerBytes, toIndex = headerBytes + 16)
+        }
     }
 
     private fun epubBytes(

@@ -88,3 +88,6 @@ One line per change that a user would notice.
 - Backups: large libraries are backed up, categories keep their entries, and an automatic backup
   that is interrupted no longer pushes a good one out.
 - Trackers: logging in and searching Kitsu no longer crash the app on Android 10 to 12.
+- Extensions: one with broken code no longer crashes the app or keeps the others from loading.
+- Novels: chapters with only a picture, such as a cover, open, and old EPUB files keep their
+  accents.

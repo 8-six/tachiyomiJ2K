@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Response
+import org.jsoup.Jsoup
 import java.io.ByteArrayOutputStream
 
 @Suppress("TooManyFunctions") // Each reader entry point resolves a merged chapter to its member before loading.
@@ -346,14 +347,14 @@ internal class RemoteReaderContent(
         }.fold(
             onFailure = { error -> failed(sourceFailure(error)) },
             onSuccess = { html ->
-                val paragraphs = htmlParagraphs(html)
+                val text = chapterText(Jsoup.parse(html))
 
-                if (paragraphs.isEmpty()) {
+                if (text == null) {
                     failed(ChapterContentFailure.EMPTY)
                 } else {
                     ChapterContentResult.Ready(
                         NovelChapterContent(
-                            text = paragraphs.joinToString(separator = "\n\n"),
+                            text = text,
                             html = html,
                             baseUrl = chapterBaseUrl(source = source, chapterPath = chapterPath),
                         ),

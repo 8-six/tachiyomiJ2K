@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.download.CbzArchive
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.data.local.AppLocalRoots
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -328,6 +329,35 @@ class OfflineReaderContentTest {
             assertEquals(setOf("/OEBPS/Text/../Images/cover.png", "/OEBPS/Images/cover.png"), chapter.localImages.keys)
             chapter.localImages.values.forEach { uri ->
                 assertEquals(image.toList(), File(uri.removePrefix("file://")).readBytes().toList())
+            }
+
+            assertEquals(0, source.textCalls)
+        }
+
+    @Test
+    fun `downloaded novel chapters with only a picture open`() =
+        runTest {
+            val source = FakeNovelSource(id = 18L, name = "Picture Source")
+            val html = WorkKey(sourceId = source.id, path = "/novel/html")
+            val epub = WorkKey(sourceId = source.id, path = "/novel/epub")
+            val image = pngBytes(width = 2, height = 2)
+            val picture = """<html><body><img src="Images/cover.png"/></body></html>"""
+
+            seed(key = html, workTitle = "Html", chapterPath = "/c1", kind = MediaKind.NOVEL)
+            seed(key = epub, workTitle = "Epub", chapterPath = "/c1", kind = MediaKind.NOVEL)
+            writeDownloaded(path = "Picture Source/Html/Chapter 1/content.html", bytes = picture.toByteArray())
+            writeDownloaded(
+                path = "Picture Source/Epub/Chapter 1/content.epub",
+                bytes = folderEpubBytes(sections = mapOf("one.xhtml" to picture), image = image),
+            )
+
+            val loader = loader(registry = registry(source))
+
+            for (key in listOf(html, epub)) {
+                assertEquals(
+                    ChapterContentResult.Ready(NovelImageBlock.OBJECT.toString()),
+                    loader.novelText(key = key, chapterPath = "/c1"),
+                )
             }
 
             assertEquals(0, source.textCalls)

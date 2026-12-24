@@ -13,11 +13,13 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.data.browse.SourceCatalogAdapter
 import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.local.EpubBook
 import eu.kanade.tachiyomi.source.local.LocalRoots
@@ -39,6 +41,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.nio.charset.Charset
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createTempDirectory
@@ -133,6 +136,23 @@ class LocalEpubNovelTest {
             val chapter = localSource().getChapterList(manga("Tiny")).single()
 
             assertEquals("Hello, tiny book.", readyText(WorkKey(sourceId = LocalSource.ID, path = "Tiny"), chapter.url))
+        }
+
+    @Test
+    fun `a cover page opens with its picture and an old encoding keeps its accents in the html`() =
+        runTest {
+            writeEpub(File(root, "Old/old.epub"), oldBook(), Charsets.ISO_8859_1)
+
+            val (cover, text) =
+                localSource().getChapterList(manga("Old")).reversed().map { chapter ->
+                    ready(path = "Old", chapterPath = chapter.url)
+                }
+
+            assertEquals(NovelImageBlock.OBJECT.toString(), cover.text)
+            assertEquals(setOf("cover.png"), cover.localImages.keys)
+            assertTrue(checkNotNull(cover.html).contains("""<img src="cover.png">"""))
+            assertTrue(text.text.startsWith("Olá, coração.\n\n"))
+            assertTrue(checkNotNull(text.html).contains("Olá, coração."))
         }
 
     @Test
@@ -255,9 +275,20 @@ class LocalEpubNovelTest {
     private suspend fun readyText(
         key: WorkKey,
         chapterPath: String,
-    ): String =
-        when (val result = loader().novelChapter(key = key, chapterPath = chapterPath)) {
-            is ChapterContentResult.Ready -> result.content.text
+    ): String = ready(path = key.path, chapterPath = chapterPath).text
+
+    private suspend fun ready(
+        path: String,
+        chapterPath: String,
+    ): NovelChapterContent =
+        when (
+            val result =
+                loader().novelChapter(
+                    key = WorkKey(sourceId = LocalSource.ID, path = path),
+                    chapterPath = chapterPath,
+                )
+        ) {
+            is ChapterContentResult.Ready -> result.content
             is ChapterContentResult.Failed -> throw AssertionError("$chapterPath failed with ${result.reason}")
         }
 
@@ -286,6 +317,7 @@ class LocalEpubNovelTest {
     private fun writeEpub(
         file: File,
         entries: Map<String, String>,
+        charset: Charset = Charsets.UTF_8,
     ) {
         check(file.parentFile?.mkdirs() == true)
 
@@ -294,7 +326,7 @@ class LocalEpubNovelTest {
 
             for ((name, text) in all) {
                 zip.putNextEntry(ZipEntry(name))
-                zip.write(text.toByteArray())
+                zip.write(text.toByteArray(charset))
                 zip.closeEntry()
             }
         }
@@ -354,6 +386,29 @@ class LocalEpubNovelTest {
                 """<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>One</title></head>
 <body><p>Hello, tiny book.</p></body></html>""",
+        )
+
+    // As older tools write a book: the cover drawn by an SVG, and text in Latin-1.
+    private fun oldBook(): Map<String, String> =
+        mapOf(
+            "OEBPS/content.opf" to
+                """<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="2.0">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Old</dc:title></metadata>
+<manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/>
+<item id="c2" href="c2.xhtml" media-type="application/xhtml+xml"/>
+<item id="i1" href="cover.png" media-type="image/png"/></manifest>
+<spine><itemref idref="c1"/><itemref idref="c2"/></spine></package>""",
+            "OEBPS/cover.png" to "picture",
+            "OEBPS/c1.xhtml" to
+                """<?xml version="1.0" encoding="ISO-8859-1"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Cover</title></head>
+<body><div><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 6 8">
+<image width="6" height="8" xlink:href="cover.png"/></svg></div></body></html>""",
+            "OEBPS/c2.xhtml" to
+                """<?xml version="1.0" encoding="ISO-8859-1"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>One</title></head>
+<body><p>Olá, coração.</p><p>${"Uma frase da história. ".repeat(PARAGRAPHS)}</p></body></html>""",
         )
 
     private fun chapterXhtml(number: Int): String =

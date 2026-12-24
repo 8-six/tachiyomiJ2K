@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.data.reader
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.net.URLDecoder
@@ -60,11 +62,7 @@ internal class NovelLocalImages(
         val wanted = linkedMapOf<String, String>()
 
         for (image in Jsoup.parse(html).select("img").take(MAX_IMAGES)) {
-            val source =
-                IMAGE_ATTRIBUTES
-                    .map { attribute -> image.attr(attribute).trim() }
-                    .firstOrNull { value -> value.isNotEmpty() }
-
+            val source = sourceOf(image)
             val downloaded = image.attr(LOCAL_IMAGE_ATTRIBUTE).trim().takeIf { name -> name.isNotEmpty() }
             val path =
                 when {
@@ -126,6 +124,32 @@ internal class NovelLocalImages(
 
         private fun isRelative(source: String): Boolean =
             !source.startsWith("//") && !source.startsWith("#") && !SCHEME.containsMatchIn(source)
+
+        /** The source of an img element, as written there. */
+        internal fun sourceOf(image: Element): String? =
+            IMAGE_ATTRIBUTES
+                .map { attribute -> image.attr(attribute).trim() }
+                .firstOrNull { value -> value.isNotEmpty() }
+
+        /**
+         * The page of an EPUB, in the encoding it declares. Books often draw their cover with an SVG around one image,
+         * which the chapter parser does not read: the image takes its place.
+         */
+        internal fun epubPage(bytes: ByteArray): Document {
+            val document = Jsoup.parse(ByteArrayInputStream(bytes), null, "")
+
+            for (drawing in document.select("svg:has(image)")) {
+                for (image in drawing.select("image")) {
+                    val source = image.attr("xlink:href").ifBlank { image.attr("href") }
+
+                    if (source.isNotBlank()) drawing.before(Element("img").attr("src", source))
+                }
+
+                drawing.remove()
+            }
+
+            return document
+        }
 
         /**
          * Rewrites the relative image sources of [document], whose path in its container is [documentPath], to paths

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import org.jsoup.Jsoup
 
 /**
  * Reads chapters already downloaded to the device. A null result means the chapter has no downloaded artifact, the
@@ -180,7 +181,9 @@ internal class OfflineReaderContent(
     private fun textOf(document: NovelDocument.Text): ChapterContentResult<String> =
         when (document.format) {
             NovelTextFormat.HTML -> {
-                paragraphsText(paragraphs = htmlParagraphs(document.text))
+                chapterText(Jsoup.parse(document.text))
+                    ?.let { text -> ChapterContentResult.Ready(text) }
+                    ?: failed(ChapterContentFailure.EMPTY)
             }
 
             NovelTextFormat.TEXT -> {
@@ -188,13 +191,6 @@ internal class OfflineReaderContent(
 
                 if (text.isEmpty()) failed(ChapterContentFailure.EMPTY) else ChapterContentResult.Ready(text)
             }
-        }
-
-    private fun paragraphsText(paragraphs: List<String>): ChapterContentResult<String> =
-        if (paragraphs.isEmpty()) {
-            failed(ChapterContentFailure.EMPTY)
-        } else {
-            ChapterContentResult.Ready(paragraphs.joinToString(separator = "\n\n"))
         }
 
     companion object {

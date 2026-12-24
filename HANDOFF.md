@@ -133,6 +133,15 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         (`LastCategoryEffect`). E puxar para atualizar, com todas as categorias à vista, atualizava
         só uma; agora atualiza a biblioteca toda.
 
+25. [x] As dez últimas suspeitas dos revisores, conferidas uma a uma. Tinham razão, e foram
+        corrigidas com teste: código não terminado de uma extensão (`TODO()`), pilha estourada ou
+        `id` com erro derrubava o app ou a carga de todas (`extensionCall`, `ExtensionLoader`); o
+        prazo que uma fonte dá a si mesma deixava o leitor carregando sem fim; imagem danificada de
+        um CBZ local fechava o app ao salvar ou compartilhar; capítulo de novel só com imagem, como
+        a capa de um EPUB, não abria; EPUB em codificação antiga perdia os acentos; e com o relógio
+        adiantado por engano, atualizações de categorias e do app paravam. O resto está em
+        "Pendências".
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -187,8 +196,13 @@ Conferir em um aparelho:
   (`LegacyBackupDecoder`: 0 também é o valor de quem não tem número).
 - Layout da biblioteca com fonte grande (escala 2.0).
 
+- Botões das notificações ("Marcar como lido", pausar downloads): um erro do banco ali fecharia o
+  app (não reproduzido).
+
 Limitações conhecidas:
 
+- As categorias escolhidas para atualizar e baixar são guardadas pelo número: restauradas em outro
+  aparelho, podem apontar para outra categoria, como no J2K. Corrigir pede um campo novo no backup.
 - Séries que começaram a ser lidas sem as tags seguem no modo paginado: escolher "Faixa longa" uma
   vez em cada uma.
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.

@@ -4,8 +4,6 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.local.EpubBook
-import org.jsoup.Jsoup
-import java.io.ByteArrayInputStream
 
 /**
  * A chapter downloaded as an EPUB: its sections joined into one HTML page, each in a section element, so the reader
@@ -37,6 +35,7 @@ internal class DownloadedEpubContent(
         val paragraphs = mutableListOf<String>()
         val html = StringBuilder(HTML_START)
         var totalBytes = 0L
+        var hasPicture = false
         var failure: ChapterContentFailure? = null
 
         for (section in book.sections) {
@@ -53,10 +52,11 @@ internal class DownloadedEpubContent(
                     }
 
                     else -> {
-                        val document = Jsoup.parse(ByteArrayInputStream(sectionBytes), null, "")
+                        val document = NovelLocalImages.epubPage(sectionBytes)
 
                         totalBytes += sectionBytes.size
                         paragraphs += htmlParagraphs(document)
+                        hasPicture = hasPicture || hasPicture(document)
                         NovelLocalImages.rootImageSources(document = document, documentPath = section.path)
                         html.append("<section>").append(document.body().html()).append("</section>")
                         null
@@ -66,12 +66,12 @@ internal class DownloadedEpubContent(
             if (failure != null) break
         }
 
-        val reason = failure ?: ChapterContentFailure.EMPTY.takeIf { paragraphs.isEmpty() }
+        val text = chapterText(paragraphs = paragraphs, hasPicture = hasPicture)
 
-        return if (reason != null) {
-            failed(reason)
+        return if (failure != null || text == null) {
+            failed(failure ?: ChapterContentFailure.EMPTY)
         } else {
-            chapter(book = book, text = paragraphs.joinToString(separator = "\n\n"), html = html, id = chapterId)
+            chapter(book = book, text = text, html = html, id = chapterId)
         }
     }
 

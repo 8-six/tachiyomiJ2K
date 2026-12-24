@@ -12,7 +12,7 @@ internal data class LibraryUpdatePick(
 
 /** J2K's pull: the shown category, or the whole library while every category shows. */
 internal fun LibraryUiState.pulledUpdate(): LibraryUpdatePick {
-    val categoryId = categorySwitcher?.currentId ?: selectedCategoryId
+    val categoryId = if (isOneCategoryShown()) categorySwitcher?.currentId ?: selectedCategoryId else null
     val tab = currentCategories.firstOrNull { category -> category.id == categoryId }
 
     val section = sections.singleOrNull()?.takeIf { categorySwitcher?.currentId == UNCATEGORIZED_CATEGORY_ID }

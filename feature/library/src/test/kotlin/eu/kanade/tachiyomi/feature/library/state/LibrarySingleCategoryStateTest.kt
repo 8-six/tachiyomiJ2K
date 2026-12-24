@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -108,6 +109,15 @@ class LibrarySingleCategoryStateTest {
 
         assertEquals("Reading", state.pulledUpdate().name)
         assertEquals(reading.id, state.pulledUpdate().request.categoryId)
+    }
+
+    @Test
+    fun `a pull updates the whole library while every category shows`() {
+        // J2K's `last_used_category` starts as 0, the first category, and follows the scroll.
+        val every = library.copy(display = library.display.copy(isAllCategoriesShown = true))
+        val state = every.copy(selectedMangaCategoryId = reading.id).derived()
+
+        assertEquals(LibraryUpdatePick(request = LibraryUpdateRequest(), name = null), state.pulledUpdate())
     }
 
     private fun library(

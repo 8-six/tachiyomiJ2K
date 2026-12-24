@@ -52,6 +52,8 @@ class LibraryViewModelUpdateTest {
     fun `pulling on one category updates that category and names it`() =
         runTest(main.testDispatcher) {
             withLibrary { fixture ->
+                fixture.store.put("show_all_categories", false)
+
                 val viewModel = fixture.viewModel()
 
                 advanceUntilIdle()
@@ -167,7 +169,7 @@ class LibraryViewModelUpdateTest {
     ) {
         private val dispatcher = StandardTestDispatcher(testScope.testScheduler)
         private val queries = database.libraryQueries
-        private val store = FakePreferenceStore().apply { put("last_used_category", -1) }
+        val store = FakePreferenceStore().apply { put("last_used_category", -1) }
         val updates = FakeLibraryUpdateStarter()
         val downloads = FakeLibraryDownloads()
         val reading = createCategory(name = "Reading", order = 0L)

@@ -10,7 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiInputChip
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesType
@@ -197,7 +197,7 @@ private fun PickItem(
     @StringRes label: Int,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(stringResource(label)) },
         onClick = onClick,
         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,

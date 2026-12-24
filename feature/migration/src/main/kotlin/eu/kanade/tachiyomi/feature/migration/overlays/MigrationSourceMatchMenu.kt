@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.migration.overlays
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceMatch
 
@@ -34,7 +34,7 @@ internal fun MigrationSourceMatchMenu(
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             MigrationSourceMatch.entries.forEach { match ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(match.label())) },
                     onClick = {
                         isExpanded = false

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.browse.SourcesSort
@@ -71,7 +71,7 @@ private fun SortMenu(
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             SourcesSort.entries.forEach { option ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(option.labelRes())) },
                     leadingIcon = { TachiRadioButton(selected = option == sort) },
                     onClick = {
@@ -97,14 +97,14 @@ private fun AllMenu(onAllToggle: (Boolean) -> Unit) {
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.browse_enable_all)) },
                 onClick = {
                     isExpanded = false
                     onAllToggle(true)
                 },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.browse_disable_all)) },
                 onClick = {
                     isExpanded = false

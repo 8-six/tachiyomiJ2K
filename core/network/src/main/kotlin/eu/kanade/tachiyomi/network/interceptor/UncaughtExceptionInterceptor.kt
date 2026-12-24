@@ -21,5 +21,8 @@ class UncaughtExceptionInterceptor : Interceptor {
             chain.proceed(chain.request())
         } catch (e: Exception) {
             throw IOException(e)
+        } catch (e: LinkageError) {
+            // An extension's own interceptor that does not fit this app.
+            throw IOException(e)
         }
 }

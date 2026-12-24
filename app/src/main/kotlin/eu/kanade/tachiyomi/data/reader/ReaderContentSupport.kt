@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -44,7 +45,7 @@ internal fun readyPage(bitmap: Bitmap): ChapterContentResult<ImageBitmap> {
 @Suppress("TooGenericExceptionCaught") // Extension code may throw any runtime exception on malformed pages.
 internal suspend fun <T> callSource(block: suspend () -> T): Result<T> =
     try {
-        Result.success(block())
+        Result.success(extensionCall { block() })
     } catch (error: CancellationException) {
         throw error
     } catch (exception: Exception) {

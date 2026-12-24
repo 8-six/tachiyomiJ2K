@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
@@ -107,7 +107,7 @@ private fun FilterChip(
     ) { close ->
         group.choices.forEach { choice ->
             // The menu stays open, so several values can be picked in a row.
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(text = choice.label.text()) },
                 onClick = { onEvent(StatsDetailsEvent.FilterToggled(choice.key)) },
                 leadingIcon = { TachiCheckbox(checked = choice.isSelected) },
@@ -116,7 +116,7 @@ private fun FilterChip(
 
         if (group.isActive) {
             HorizontalDivider()
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(text = stringResource(R.string.stats_filter_clear)) },
                 onClick = {
                     close()
@@ -143,7 +143,7 @@ private fun ChoiceItem(
     isChosen: Boolean,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(text = text) },
         onClick = onClick,
         modifier = Modifier.semantics { selected = isChosen },

@@ -9,15 +9,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowAction
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
@@ -41,34 +38,26 @@ internal fun SwipeableUpdatesRow(
     body: UpdatesRowBody = UpdatesRowBody.UpdateDate,
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
-    val swipeState = rememberSwipeToDismissBoxState()
-
-    // The row stays in the list after a read change, so the swipe springs back once it is handled.
-    LaunchedEffect(item.chapter.isRead) { swipeState.reset() }
-
-    SwipeToDismissBox(
-        state = swipeState,
+    TachiSwipeRow(
+        onSwipe = { actions.onSwipe(item) },
         modifier = modifier,
-        enableDismissFromStartToEnd = false,
-        onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) actions.onSwipe(item) },
-        backgroundContent = {
-            // Only a row off its place shows it: at rest it would show through while the row fades in.
-            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
-                Box(
-                    modifier =
-                        Modifier
-                            .testTag(UPDATES_SWIPE_BACKGROUND_TAG)
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    Icon(
-                        imageVector = if (item.chapter.isRead) Icons.Default.Close else Icons.Default.Done,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(end = 24.dp),
-                    )
-                }
+        isStartToEndEnabled = false,
+        isSpringingBack = true,
+        background = { _, _ ->
+            Box(
+                modifier =
+                    Modifier
+                        .testTag(UPDATES_SWIPE_BACKGROUND_TAG)
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    imageVector = if (item.chapter.isRead) Icons.Default.Close else Icons.Default.Done,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(end = 24.dp),
+                )
             }
         },
     ) {

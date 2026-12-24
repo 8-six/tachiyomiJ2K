@@ -8,14 +8,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowAction
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
@@ -38,31 +36,25 @@ internal fun SwipeableHistoryRow(
     modifier: Modifier = Modifier,
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
-    val swipeState = rememberSwipeToDismissBoxState()
-
-    SwipeToDismissBox(
-        state = swipeState,
+    TachiSwipeRow(
+        onSwipe = { actions.onSwipe(item) },
         modifier = modifier,
-        enableDismissFromStartToEnd = false,
-        onDismiss = { value -> if (value == SwipeToDismissBoxValue.EndToStart) actions.onSwipe(item) },
-        backgroundContent = {
-            // Only a row off its place shows it: at rest it would show through while the row fades in.
-            if (swipeState.dismissDirection != SwipeToDismissBoxValue.Settled) {
-                Box(
-                    modifier =
-                        Modifier
-                            .testTag(HISTORY_SWIPE_BACKGROUND_TAG)
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.errorContainer),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(end = 24.dp),
-                    )
-                }
+        isStartToEndEnabled = false,
+        background = { _, _ ->
+            Box(
+                modifier =
+                    Modifier
+                        .testTag(HISTORY_SWIPE_BACKGROUND_TAG)
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.errorContainer),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(end = 24.dp),
+                )
             }
         },
     ) {

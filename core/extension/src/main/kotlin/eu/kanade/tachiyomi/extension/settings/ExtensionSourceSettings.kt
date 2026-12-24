@@ -11,6 +11,7 @@ import androidx.preference.PreferenceScreen
 import androidx.preference.TwoStatePreference
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.preferenceKey
 
@@ -47,7 +48,7 @@ class ExtensionSourceSettings(
 
         val screen = newScreen(source)
 
-        source.setupPreferenceScreen(screen)
+        extensionCall { source.setupPreferenceScreen(screen) }
         screens[source.id] = source to screen
 
         return screen

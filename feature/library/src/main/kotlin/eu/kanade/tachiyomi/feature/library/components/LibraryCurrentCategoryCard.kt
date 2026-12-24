@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 
 internal const val LIBRARY_CATEGORY_CARD_TAG = "library_category_card"
 
@@ -60,7 +60,7 @@ internal fun LibraryCurrentCategoryCard(
 
         TachiDropdownMenu(expanded = isPicking, onDismissRequest = { isPicking = false }) {
             sections.titles.forEachIndexed { index, name ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(name) },
                     onClick = {
                         isPicking = false

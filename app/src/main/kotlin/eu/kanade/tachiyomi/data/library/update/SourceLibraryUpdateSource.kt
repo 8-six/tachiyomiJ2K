@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.local.LocalRoots
@@ -65,12 +66,14 @@ class SourceLibraryUpdateSource(
         key: WorkKey,
         isDetails: Boolean,
     ): SMangaUpdate =
-        source(key).getMangaUpdate(
-            manga = key.toSManga(),
-            chapters = emptyList(),
-            fetchDetails = isDetails,
-            fetchChapters = !isDetails,
-        )
+        extensionCall {
+            source(key).getMangaUpdate(
+                manga = key.toSManga(),
+                chapters = emptyList(),
+                fetchDetails = isDetails,
+                fetchChapters = !isDetails,
+            )
+        }
 
     private fun source(key: WorkKey): Source =
         if (key.sourceId == LocalSource.ID) {

@@ -8,12 +8,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -26,6 +21,8 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeDirection
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.library.R
 
 private val SwipeIconEdge = 24.dp
@@ -45,24 +42,17 @@ internal fun LibrarySwipeHeader(
     val haptics = LocalHapticFeedback.current
     val currentUpdate by rememberUpdatedState(onUpdate)
     val currentEdit by rememberUpdatedState(onEditCategories)
-    val state = rememberSwipeToDismissBoxState()
-
-    // The swipe settles on a side, runs its action and springs back, so the header is never left aside.
-    LaunchedEffect(key1 = state.currentValue) {
-        val action = swipeAction(value = state.currentValue, onUpdate = currentUpdate, onEdit = currentEdit)
-
-        if (action != null) {
-            action()
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            state.reset()
-        }
-    }
-
     val refreshLabel = stringResource(R.string.library_swipe_refresh)
     val editLabel = stringResource(R.string.library_add_edit_categories)
 
-    SwipeToDismissBox(
-        state = state,
+    TachiSwipeRow(
+        // The action runs and the header springs back, so it is never left aside.
+        onSwipe = { direction ->
+            swipeAction(direction = direction, onUpdate = currentUpdate, onEdit = currentEdit)?.let { run ->
+                run()
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+        },
         // The swipe has a spoken twin: the same two actions, named, for screen readers.
         modifier =
             modifier.semantics {
@@ -73,38 +63,37 @@ internal fun LibrarySwipeHeader(
                         edit = SwipeLabeledAction(editLabel, onEditCategories),
                     )
             },
-        enableDismissFromStartToEnd = isEnabled && onUpdate != null,
-        enableDismissFromEndToStart = isEnabled,
-        backgroundContent = { SwipeBackground(state = state) },
-        content = { content() },
+        isStartToEndEnabled = isEnabled && onUpdate != null,
+        isEndToStartEnabled = isEnabled,
+        isSpringingBack = true,
+        background = { direction, progress -> SwipeBackground(direction = direction, progress = progress) },
+        content = content,
     )
 }
 
 private fun swipeAction(
-    value: SwipeToDismissBoxValue,
+    direction: TachiSwipeDirection,
     onUpdate: (() -> Unit)?,
     onEdit: () -> Unit,
 ): (() -> Unit)? =
-    when (value) {
-        SwipeToDismissBoxValue.StartToEnd -> onUpdate
-        SwipeToDismissBoxValue.EndToStart -> onEdit
-        SwipeToDismissBoxValue.Settled -> null
+    when (direction) {
+        TachiSwipeDirection.START_TO_END -> onUpdate
+        TachiSwipeDirection.END_TO_START -> onEdit
     }
 
-// At rest the progress reads full, so the icon would show through the header; it is drawn only mid swipe.
 @Composable
-private fun SwipeBackground(state: SwipeToDismissBoxState) {
-    val isRefresh = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-    val isResting = state.dismissDirection == SwipeToDismissBoxValue.Settled
+private fun SwipeBackground(
+    direction: TachiSwipeDirection,
+    progress: () -> Float,
+) {
+    val isRefresh = direction == TachiSwipeDirection.START_TO_END
 
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
                 .padding(horizontal = SwipeIconEdge)
-                .graphicsLayer {
-                    alpha = if (isResting) 0f else state.progress.coerceIn(minimumValue = 0f, maximumValue = 1f)
-                },
+                .graphicsLayer { alpha = progress().coerceIn(minimumValue = 0f, maximumValue = 1f) },
         contentAlignment = if (isRefresh) Alignment.CenterStart else Alignment.CenterEnd,
     ) {
         Icon(

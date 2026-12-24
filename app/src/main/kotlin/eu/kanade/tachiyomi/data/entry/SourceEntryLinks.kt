@@ -6,6 +6,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -53,7 +54,7 @@ class SourceEntryLinks(
 
         return withContext(ioDispatcher) {
             try {
-                block(source)?.takeIf { url -> url.isNotBlank() }
+                extensionCall { block(source) }?.takeIf { url -> url.isNotBlank() }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

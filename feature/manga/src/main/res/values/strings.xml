@@ -33,6 +33,8 @@
     <string name="entry_remove_from_library">Remove from library</string>
     <string name="entry_removed_from_library">Removed from library</string>
     <string name="entry_undo">Undo</string>
+    <string name="entry_marked_read">Marked as read</string>
+    <string name="entry_marked_unread">Marked as unread</string>
     <string name="entry_more">More options</string>
     <string name="entry_refresh">Refresh</string>
     <string name="entry_share">Share</string>

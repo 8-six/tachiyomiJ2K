@@ -48,7 +48,11 @@ class EntryViewModel(
                 accents = accents,
             ),
         )
-    private val chapterActions = EntryChapterActions(key = key, services = services)
+    private val readFollowUp = EntryReadFollowUp(key = key, services = services)
+    private val readMarks =
+        EntryReadMarks(key = key, chapters = services.chapters, followUp = readFollowUp, scope = viewModelScope)
+    private val chapterActions =
+        EntryChapterActions(key = key, services = services, followUp = readFollowUp, readMarks = readMarks)
     private val massActions = EntryMassActions(key = key, services = services, chapterActions = chapterActions)
     private val listActions =
         EntryListActions(key = key, settings = editing.chapterSettings, preferences = services.preferences)
@@ -137,11 +141,7 @@ class EntryViewModel(
             }
 
             is EntryWorkEvent.RereadStarted -> {
-                viewModelScope.launch {
-                    chapterActions.markAllUnread(_state.value)
-                    load()
-                    event.then()
-                }
+                startReread(event.then)
             }
 
             is EntryTrackingEvent -> {
@@ -152,8 +152,12 @@ class EntryViewModel(
                 workLink(isShare = event == EntryWorkEvent.Shared)
             }
 
-            EntryWorkEvent.LinkHandled, EntryWorkEvent.MessageShown -> {
-                onEvent(event.handled())
+            EntryWorkEvent.LinkHandled -> {
+                onEvent(EntryEvent.LinkHandled)
+            }
+
+            is EntryReadMarkEvent -> {
+                onReadMarkEvent(event)
             }
 
             EntryWorkEvent.CategoriesEditOpened -> {
@@ -179,6 +183,36 @@ class EntryViewModel(
                 onEpubEvent(event)
             }
         }
+    }
+
+    private fun startReread(then: () -> Unit) {
+        viewModelScope.launch {
+            chapterActions.markAllUnread(_state.value)
+            load()
+            then()
+        }
+    }
+
+    private fun onReadMarkEvent(event: EntryReadMarkEvent) {
+        when (event) {
+            EntryWorkEvent.MessageShown -> {
+                readMarks.settle()
+                onEvent(EntryEvent.MessageShown)
+            }
+
+            EntryWorkEvent.ReadUndone -> {
+                readMarks.takeBack()?.let { chapter ->
+                    withWork {
+                        readMarks.restore(chapter)
+                        null
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        readMarks.settle()
     }
 
     private fun onAccentRead(accent: Int?) {
@@ -542,7 +576,3 @@ private fun Preferences.chapterDefaults(): ChapterListSettings =
         bookmarked = ChapterFilterFlags.bookmarked(filterChapterByBookmarked().get()),
         isTitleHidden = hideChapterTitlesByDefault().get(),
     )
-
-// What the reducer hears once the screen has used the link or the message.
-private fun EntryWorkEvent.handled(): EntryEvent =
-    if (this == EntryWorkEvent.LinkHandled) EntryEvent.LinkHandled else EntryEvent.MessageShown

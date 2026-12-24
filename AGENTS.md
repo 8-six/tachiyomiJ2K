@@ -75,7 +75,7 @@ Full table with responsibilities: [module-map.md](docs/references/module-map.md)
 - Release APKs stay within 64 MiB. Releases stay disabled: never set `RELEASES_ENABLED`. Only the
   `tachi-nightly` prerelease is published (ADR 0015).
 - Commits: Conventional Commits, subject only, lower case, at most 72 characters, no body, no
-  trailers, unsigned, author `Mauricio Braz <165234226+8-six@users.noreply.github.com>`.
+  trailers, unsigned, author `8-six <8-six@users.noreply.github.com>`.
 - Docs and agent files: lowercase-hyphen names, frontmatter in `docs/`, LF, no absolute paths,
   private IPs or secrets.
 

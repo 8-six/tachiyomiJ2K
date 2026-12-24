@@ -612,6 +612,10 @@ UPDATE chapter
 SET read = :read, position = CASE WHEN :read THEN position ELSE 0 END
 WHERE work_id = :work_id AND path = :path AND read != :read;
 
+-- Undo of a read mark: the chapter goes back to where it was.
+restoreChapterRead:
+UPDATE chapter SET read = ?, position = ? WHERE work_id = ? AND path = ?;
+
 deleteChapter:
 DELETE FROM chapter WHERE work_id = ? AND path = ?;
 

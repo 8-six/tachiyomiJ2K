@@ -83,9 +83,9 @@ Esta seção permite retomar a migração sem o histórico de conversa do ambien
      decisões, riscos e medições em `TODO.md`, `CHANGELOG.md`, `docs/j2k-divergences.md` e no
      journal local, se existir.
   3. Commits usam Conventional Commits (assunto imperativo, minúsculo, ≤72 caracteres, sem corpo),
-     identidade `Mauricio Braz <165234226+8-six@users.noreply.github.com>`, sem `Co-authored-by`.
-     Nunca commite `.agents/docs/`, `local.properties` ou segredos. Só faça push em `next` com o
-     gate verde e autorização explícita do owner registrada em `TODO.md`/journal.
+     identidade `8-six <8-six@users.noreply.github.com>`, sem `Co-authored-by`. Nunca commite
+     `.agents/docs/`, `local.properties` ou segredos. Só faça push em `next` com o gate verde e
+     autorização explícita do owner registrada em `TODO.md`/journal.
   4. Atualize `TODO.md` (status permitidos: `pendente`, `em execução`, `bloqueado`, `verificado`),
      `CHANGELOG.md` curto e `docs/j2k-divergences.md` (novo `D-xx`) na mesma entrega. Em paralelo,
      reserve faixas de IDs de divergência distintas e reconcilie-as no merge.

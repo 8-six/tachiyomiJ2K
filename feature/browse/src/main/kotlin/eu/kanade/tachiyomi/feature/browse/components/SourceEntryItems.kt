@@ -20,6 +20,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,6 +46,7 @@ import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.core.ui.cover.tileCoverFlight
 import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
 import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
+import eu.kanade.tachiyomi.core.ui.cover.underCover
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
@@ -252,34 +257,67 @@ private fun SourceCover(
                 .background(if (flight.isMoving) Color.Transparent else ground)
                 .coverOutline(isShown = isOutlined && !flight.isMoving, shape = shape),
     ) {
-        Box(modifier = Modifier.fillMaxSize().alpha(if (isDimmed) IN_LIBRARY_ALPHA else 1f)) {
-            // The title stays readable behind a cover that is missing or still loading.
-            if (isTitleBehind && !flight.isMoving) {
-                Text(
-                    text = entry.item.title,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = BEHIND_TITLE_LINES,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.Center).padding(OverlayPadding),
-                )
-            }
+        CoverPicture(
+            entry = entry,
+            coverOrigin = coverOrigin,
+            shape = shape,
+            isTitleBehind = isTitleBehind && !flight.isMoving,
+            // On the picture itself, so the cover that flies back is as dim as it lands.
+            strength = if (isDimmed) IN_LIBRARY_ALPHA else 1f,
+        )
 
-            entry.item.thumbnailUrl?.let { url ->
-                val moving = Modifier.tileSharedCover(work = entry.item.key, origin = coverOrigin, shape = shape)
+        // Only on the way there: the header's picture is at full strength, and the dim leaves over it.
+        val isVeiled = isDimmed && flight.isMoving && !flight.isReturning
 
-                CoverImage(model = url, contentDescription = null, modifier = moving.fillMaxSize(), shape = shape)
-            }
-        }
-
-        DimVeil(isShown = isDimmed && flight.isMoving, ground = ground, modifier = flight.overCover)
+        DimVeil(isShown = isVeiled, ground = ground, modifier = flight.overCover)
 
         overlay(flight.overCover)
 
         if (isBadgeShown) {
             CoverStateBadge(entry = entry, isDuplicate = isDuplicate, modifier = flight.over)
         }
+    }
+}
+
+// The title stays readable behind a cover that is missing or still loading.
+@Composable
+private fun BoxScope.CoverPicture(
+    entry: CatalogEntry,
+    coverOrigin: String,
+    shape: Shape,
+    isTitleBehind: Boolean,
+    strength: Float,
+) {
+    val url = entry.item.thumbnailUrl
+    var isCoverDrawn by remember(url) { mutableStateOf(false) }
+
+    if (isTitleBehind) {
+        Text(
+            text = entry.item.title,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = BEHIND_TITLE_LINES,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .alpha(strength)
+                    .align(Alignment.Center)
+                    .padding(OverlayPadding)
+                    .underCover { isCoverDrawn },
+        )
+    }
+
+    if (url != null) {
+        val moving = Modifier.tileSharedCover(work = entry.item.key, origin = coverOrigin, shape = shape)
+
+        CoverImage(
+            model = url,
+            contentDescription = null,
+            modifier = moving.alpha(strength).fillMaxSize(),
+            shape = shape,
+            onLoad = { isCoverDrawn = true },
+        )
     }
 }
 
@@ -305,7 +343,6 @@ private fun Modifier.coverOutline(
     shape: Shape,
 ): Modifier = if (isShown) border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else this
 
-// The flying cover is at full strength, so the dim leaves over it rather than at once.
 @Composable
 private fun BoxScope.DimVeil(
     isShown: Boolean,

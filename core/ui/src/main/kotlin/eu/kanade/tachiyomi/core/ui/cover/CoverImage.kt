@@ -44,6 +44,7 @@ fun CoverImage(
     contentScale: ContentScale = ContentScale.Crop,
     crossfadeMillis: Int = DEFAULT_CROSSFADE_MILLIS,
     shape: Shape = MaterialTheme.shapes.medium,
+    onLoad: () -> Unit = {},
 ) {
     val context = LocalPlatformContext.current
     // Previews and screenshots draw the final cover at once; Coil's crossfade runs on the wall clock.
@@ -78,6 +79,7 @@ fun CoverImage(
         contentDescription = null,
         modifier = modifier.clip(shape).then(semanticsModifier),
         contentScale = contentScale,
+        onSuccess = { onLoad() },
         loading = { state ->
             // A picture kept in memory shows while the request runs.
             if (state.painter != null) {

@@ -31,6 +31,8 @@
     <string name="entry_remove_from_library">Remover da biblioteca</string>
     <string name="entry_removed_from_library">Removida da biblioteca</string>
     <string name="entry_undo">Desfazer</string>
+    <string name="entry_marked_read">Marcado como lido</string>
+    <string name="entry_marked_unread">Marcado como não lido</string>
     <string name="entry_more">Mais opções</string>
     <string name="entry_refresh">Atualizar</string>
     <string name="entry_share">Compartilhar</string>

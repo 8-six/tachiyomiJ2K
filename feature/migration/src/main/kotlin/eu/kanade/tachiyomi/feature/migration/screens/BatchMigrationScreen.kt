@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
@@ -151,8 +153,8 @@ private fun ApplyingPane(
     contentPadding: PaddingValues,
 ) {
     Column(
-        modifier = Modifier.padding(contentPadding).padding(24.dp).fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        modifier = Modifier.padding(contentPadding).padding(LocalTachiSpacing.current.scaled(24.dp)).fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(12.dp), Alignment.CenterVertically),
     ) {
         TachiLinearProgress(
             progress = { if (state.applyTotal == 0) 0f else state.applied.toFloat() / state.applyTotal },

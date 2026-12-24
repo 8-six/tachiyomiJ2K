@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationApplySummary
@@ -26,8 +28,8 @@ internal fun MigrationResult(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(contentPadding).padding(16.dp).fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.padding(contentPadding).padding(LocalTachiSpacing.current.scaled(16.dp)).fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
         Text(text = stringResource(R.string.migration_result_title), style = MaterialTheme.typography.headlineSmall)
         Text(

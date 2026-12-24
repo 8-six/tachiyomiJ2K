@@ -7,12 +7,14 @@ Atualizado em 2026-12-24, 11h (Brasília).
 
 ## Como trabalhar
 
-- Direto na branch `next`. Cada push nela publica o `tachi-nightly` em cerca de 6 minutos; o CI leva
-  de 10 a 14. Um push novo cancela o nightly anterior ainda em andamento: espere ele sair.
-- Checagem antes do push (decisão do dono): compilar e rodar os testes dos módulos alterados. Estilo
-  e análise ficam com o CI. Se ele reprovar, corrija logo em seguida.
-- Uma sessão corrige e um agente de QA testa no emulador (`work/qa`, workflows `qa-*`). Sem outros
-  agentes.
+- Direto na branch `next`. Cada push nela publica o `tachi-nightly` em cerca de 6 minutos, salvo se
+  só mudar arquivos `.md` ou `docs/`; o CI leva de 10 a 14. Um push novo cancela o nightly anterior
+  ainda em andamento: espere ele sair.
+- Checagem antes do push (decisão do dono): compilar, testar e rodar o `typedDetekt` dos módulos
+  alterados. O resto fica com o CI. Se ele reprovar, corrija logo em seguida.
+- Duas sessões na nuvem, cada uma com a sua VM: "Tachi: Desenvolvedor" corrige o app na `next`;
+  "Tachi: QA" (Sonnet 5.6, esforço médio) testa no emulador, só na `work/qa` (workflows `qa-*`), e
+  relata. O desenvolvedor pede cada verificação e não testa por conta própria. Sem outros agentes.
 - Escopo congelado. Só entram correções da lista abaixo; o que aparecer depois vira uma linha em
   "Pendências", salvo queda do app, perda de dados ou função que não abre.
 - Responda em português. Commits com autor `8-six <8-six@users.noreply.github.com>`, só o assunto.
@@ -96,7 +98,6 @@ Limitações conhecidas:
 ## Ambiente na nuvem
 
 - `ANDROID_HOME=/opt/android-sdk`, 4 CPUs e 15 GB: uma compilação do Gradle por vez.
-- `:core:extension`, `PrivateExtensionStoreTest`, falha só porque o container roda como root.
 - O `dprint` não baixa os plugins: instale `@dprint/json`, `@dprint/markdown`, `@dprint/toml` e
   `dprint-plugin-yaml` do npm e passe os `.wasm` em `--plugins`.
 - O repositório é público: nada de contas, chaves, prints ou vídeos do dono, nem títulos e capas de

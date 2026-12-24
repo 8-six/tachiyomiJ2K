@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
+import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
@@ -228,7 +228,7 @@ private fun GridSizeRow(
             }
         }
 
-        Slider(
+        TachiSlider(
             state = slider,
             onValueChange = { value -> slider.value = value },
             onValueChangeFinished = { onGridSizeChange(gridStepToSize(slider.value)) },

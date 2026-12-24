@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +26,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadsTopBar
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
@@ -144,11 +143,13 @@ private fun PauseButton(
     val icon =
         if (isPaused) Icons.Default.PlayArrow else ImageVector.vectorResource(R.drawable.ic_pause_24dp)
 
-    ExtendedFloatingActionButton(
-        text = { Text(text = label) },
-        icon = { Icon(imageVector = icon, contentDescription = null) },
+    TachiExtendedFab(
+        expanded = true,
         onClick = onClick,
+        label = label,
+        description = label,
         modifier = Modifier.testTag(DOWNLOADS_PAUSE_TAG),
+        icon = { Icon(imageVector = icon, contentDescription = null) },
     )
 }
 

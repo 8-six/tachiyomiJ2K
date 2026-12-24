@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
@@ -58,7 +58,7 @@ internal fun ClearDatabaseSourceRow(
 
     SettingsListItem(
         supportingContent = { Text(text = supporting) },
-        trailingContent = { Checkbox(checked = isSelected, onCheckedChange = null) },
+        trailingContent = { TachiCheckbox(checked = isSelected) },
         modifier =
             modifier
                 .fillMaxWidth()
@@ -85,7 +85,7 @@ internal fun ClearDatabaseMenu(
             ClearDatabaseSort.entries.forEach { sort ->
                 DropdownMenuItem(
                     text = { Text(text = stringResource(sort.labelRes())) },
-                    leadingIcon = { RadioButton(selected = state.sort == sort, onClick = null) },
+                    leadingIcon = { TachiRadioButton(selected = state.sort == sort) },
                     onClick = {
                         isExpanded = false
                         onEvent(ClearDatabaseEvent.Sort(sort))

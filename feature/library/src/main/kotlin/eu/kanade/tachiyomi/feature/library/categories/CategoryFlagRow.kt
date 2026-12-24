@@ -11,7 +11,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.feature.library.R
 
 private val BoxSize = 18.dp
@@ -66,7 +66,7 @@ internal fun CategoryFlagRow(
             if (flag == CategoryFlag.EXCLUDED) {
                 ExcludedBox()
             } else {
-                Checkbox(checked = flag == CategoryFlag.INCLUDED, onCheckedChange = null)
+                TachiCheckbox(checked = flag == CategoryFlag.INCLUDED)
             }
         }
 

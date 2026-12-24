@@ -102,7 +102,7 @@ class DownloadsContentTest {
     @Test
     fun `a paused queue says so and offers resume`() {
         show(loaded.copy(isPaused = true))
-        composeRule.onNodeWithText("Resume", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Resume").assertIsDisplayed()
         composeRule.onNodeWithTag(DOWNLOADS_PAUSE_TAG).performClick()
 
         composeRule.onNodeWithText("Downloads paused").assertIsDisplayed()

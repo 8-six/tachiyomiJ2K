@@ -25,7 +25,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,6 +52,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -209,7 +209,7 @@ private fun ProgressSlider(
     }
 
     // Like J2K's seekbar, the text follows the thumb while it is dragged.
-    Slider(
+    TachiSlider(
         state = slider,
         onValueChange = { value ->
             slider.value = value
@@ -217,7 +217,6 @@ private fun ProgressSlider(
         },
         modifier =
             modifier
-                .sizeIn(minHeight = TachiTokens.TouchTarget)
                 .testTag(NOVEL_READER_SLIDER_TAG)
                 .semantics { contentDescription = description },
         enabled = state.isReady && length > 0,

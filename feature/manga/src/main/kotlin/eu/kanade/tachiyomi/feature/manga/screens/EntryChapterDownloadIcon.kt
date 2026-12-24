@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -63,12 +65,38 @@ internal fun ChapterDownloadIcon(
             enabled = action != null,
             modifier = Modifier.semantics { contentDescription = label },
         ) {
-            val isJustSaved = rememberJustSaved(status)
-
-            Crossfade(targetState = status to isJustSaved, label = "download") { (shown, hasCheck) ->
-                DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f, hasCheck = hasCheck)
-            }
+            FadingGlyph(
+                shown = status to rememberJustSaved(status),
+                progress = chapter.download?.progress ?: 0f,
+            )
         }
+    }
+}
+
+// The glyph, fading from one state to the next. Most rows never change while they are on screen, and a crossfade
+// costs a row's composition a transition, so it is made at the first change, starting from what was on screen.
+@Composable
+private fun FadingGlyph(
+    shown: Pair<EntryDownloadStatus, Boolean>,
+    progress: Float,
+) {
+    val first = remember { shown }
+    var hasChanged by remember { mutableStateOf(false) }
+
+    if (shown != first) hasChanged = true
+
+    if (!hasChanged) {
+        DownloadGlyph(status = first.first, progress = progress, hasCheck = first.second)
+
+        return
+    }
+
+    val state = remember { MutableTransitionState(first) }
+
+    state.targetState = shown
+
+    rememberTransition(transitionState = state, label = "download").Crossfade { (status, hasCheck) ->
+        DownloadGlyph(status = status, progress = progress, hasCheck = hasCheck)
     }
 }
 

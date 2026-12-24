@@ -959,6 +959,8 @@ All notable changes to Tachi are recorded here. The format follows
 ### Changed
 
 - Every icon button follows the app's density.
+- Checkboxes and radio buttons are the app's own.
+- Sliders and labelled floating buttons are the app's own.
 - Buttons take the app's corners and motion when pressed.
 - Source and extension icons are one component, with the app's corner.
 - Every checkbox, radio and switch row is the same component.
@@ -1074,6 +1076,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: scrolling the chapter list does about a seventh less work for each new row.
+- Details: coming back from the reader, the chapter list is there at once and does not fade in.
 - Extensions that set the request headers of their source by reflection, such as MangaDex, load
   again: the release build renamed the field they look for.
 - A tile's badge and title fade with the page as its cover flies, its place stays empty until the

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
@@ -115,7 +115,7 @@ internal fun ChapterItem(
 
         // The checkbox only shows the pick; the whole row takes the tap.
         if (isSelecting) {
-            Checkbox(checked = isSelected, onCheckedChange = null, modifier = Modifier.padding(horizontal = 14.dp))
+            TachiCheckbox(checked = isSelected, modifier = Modifier.padding(horizontal = 14.dp))
         } else if (isDownloadable) {
             // A local chapter is already a file on the device, so J2K shows no download button.
             ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)

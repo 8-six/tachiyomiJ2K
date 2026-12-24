@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.downloads.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 
 /**
  * An overflow button with [count] menu entries; [label] names entry `index` and [onSelect] receives the picked index.
@@ -43,7 +43,7 @@ internal fun DownloadOverflowMenu(
             repeat(count) { index ->
                 val isHeadingEntry = isHeading(index)
 
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(label(index))) },
                     onClick = {
                         if (!isHeadingEntry) {

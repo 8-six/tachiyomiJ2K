@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.more.R
 
 /** J2K's sort control: the chosen sort and its icon at the right above the chart. */
@@ -65,7 +65,7 @@ internal fun StatsSortRow(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             StatsSort.entries.forEach { choice ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(text = stringResource(sortName(choice))) },
                     onClick = {
                         isOpen = false

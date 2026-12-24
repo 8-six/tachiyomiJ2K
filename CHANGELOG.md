@@ -960,6 +960,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 - One loading spinner across the app, and shared progress bars and rings.
 - Every alert dialog is the app's own, with the theme's corner.
+- Menu entries are the app's own.
 - Checkboxes and radio buttons are the app's own.
 - Sliders and labelled floating buttons are the app's own.
 - Source and extension icons are one component, with the app's corner.

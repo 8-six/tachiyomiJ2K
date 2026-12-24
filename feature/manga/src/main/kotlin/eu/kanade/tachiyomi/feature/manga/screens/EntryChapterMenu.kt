@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
@@ -102,7 +102,7 @@ internal fun ChapterMenu(
                     icon = if (chapter.isBookmarked) R.drawable.ic_bookmark_off_24dp else R.drawable.ic_bookmark_24dp,
                     onClick = { send(EntryChapterEvent.BookmarkToggled(path)) },
                 )
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(R.string.entry_bookmark_color)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark_24dp), contentDescription = null) },
                     trailingIcon = {
@@ -126,7 +126,7 @@ internal fun ChapterMenu(
                 )
 
                 HorizontalDivider()
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(R.string.entry_share)) },
                     leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                     onClick = { send(EntryChapterEvent.Shared(path)) },
@@ -190,7 +190,7 @@ private fun BookmarkColorItems(onPick: (Int) -> Unit) {
     BookmarkColorNames.forEach { (name, label) ->
         val color = LibraryBookmarkColors.colorForName(name) ?: 0
 
-        DropdownMenuItem(
+        TachiMenuItem(
             text = { Text(stringResource(label)) },
             leadingIcon = { BookmarkIcon(color = color) },
             onClick = { onPick(color) },
@@ -204,7 +204,7 @@ private fun MenuItem(
     icon: Int,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(stringResource(label)) },
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
         onClick = onClick,

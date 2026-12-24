@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.screens.MoreActions
@@ -38,7 +38,7 @@ fun MoreMenuItems(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        DropdownMenuItem(
+        TachiMenuItem(
             text = {
                 Column {
                     Text(stringResource(R.string.more_incognito))
@@ -102,7 +102,7 @@ private fun MenuEntry(
     tag: String,
     onClick: () -> Unit,
 ) {
-    DropdownMenuItem(
+    TachiMenuItem(
         text = { Text(stringResource(title)) },
         leadingIcon = { MenuIcon(icon) },
         onClick = onClick,

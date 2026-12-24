@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
@@ -344,7 +344,7 @@ private fun ReadingModeShortcut(
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             (listOf(null) + NovelReadingMode.entries).forEach { mode ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(text = stringResource(mode.labelRes())) },
                     onClick = {
                         isExpanded = false
@@ -381,7 +381,7 @@ private fun NovelReaderOverflow(
         )
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = {
                     Text(
                         stringResource(
@@ -392,7 +392,7 @@ private fun NovelReaderOverflow(
                 enabled = state.currentChapterPath.isNotEmpty(),
                 onClick = { pick { onEvent(NovelReaderEvent.BookmarkToggled) } },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.novel_reader_chapter_start)) },
                 enabled = state.isReady,
                 onClick = {
@@ -402,13 +402,13 @@ private fun NovelReaderOverflow(
                     }
                 },
             )
-            DropdownMenuItem(
+            TachiMenuItem(
                 text = { Text(stringResource(R.string.novel_reader_reload)) },
                 enabled = state.isReady,
                 onClick = { pick { onEvent(NovelReaderEvent.ReloadRequested) } },
             )
             onOpenInWebView?.let { open ->
-                DropdownMenuItem(
+                TachiMenuItem(
                     text = { Text(stringResource(R.string.novel_reader_webview)) },
                     onClick = { pick(open) },
                 )

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -33,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.library.R
 
 /**
@@ -147,7 +147,7 @@ private fun CategoryMenu(
             )
         }
 
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             sections.titles.forEachIndexed { index, title ->
                 DropdownMenuItem(
                     modifier = Modifier.semantics { selected = index == sections.current },

@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
@@ -133,7 +133,7 @@ internal fun ChoiceRow(
             Text(text = choice.labels[choice.selected], style = MaterialTheme.typography.bodyLarge)
         }
 
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             choice.labels.forEachIndexed { index, label ->
                 DropdownMenuItem(
                     text = { Text(label) },

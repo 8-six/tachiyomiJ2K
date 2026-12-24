@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -33,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
@@ -132,7 +132,7 @@ private fun CoverMenu(
     val isFocused = LocalWindowInfo.current.isWindowFocused
     val hasPicture = remember(isFocused) { EntryCoverClipboard.hasPicture(context) }
 
-    DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
+    TachiDropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
         CoverMenuItem(text = R.string.entry_edit_cover_from_gallery, icon = R.drawable.ic_add_photo_24dp) {
             onDismiss()
             onPickCover()

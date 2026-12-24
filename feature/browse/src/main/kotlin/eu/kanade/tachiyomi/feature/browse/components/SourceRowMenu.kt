@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.browse.R
 
 const val SOURCE_MENU_PIN_TAG = "source_menu_pin"
@@ -21,7 +21,7 @@ internal fun SourceRowMenu(
     onPinClick: () -> Unit,
     onSettingsClick: (() -> Unit)?,
 ) {
-    DropdownMenu(expanded = isExpanded, onDismissRequest = onDismiss) {
+    TachiDropdownMenu(expanded = isExpanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
             text = { Text(stringResource(if (isPinned) R.string.browse_unpin else R.string.browse_pin)) },
             onClick = {

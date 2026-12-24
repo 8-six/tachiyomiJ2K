@@ -18,7 +18,8 @@ internal class DescriptionMarkdown {
     private val held = mutableListOf<String>()
 
     fun toHtml(raw: String): String {
-        val text = AUTO_LINK.replace(input = raw.replace(oldValue = "\r\n", newValue = "\n")) { match -> match.groupValues[1] }
+        val lines = raw.replace(oldValue = "\r\n", newValue = "\n")
+        val text = AUTO_LINK.replace(input = lines) { match -> match.groupValues[1] }
         val isHtml = HTML_TAG.containsMatchIn(text)
         val hasOwnBreaks = HTML_BREAK.containsMatchIn(text)
 
@@ -42,7 +43,11 @@ internal class DescriptionMarkdown {
 
     private fun holdInline(text: String): String {
         val code =
-            CODE.replace(input = text) { match -> hold("<code>${match.groupValues[1].replace("<", ESCAPED_TAG)}</code>") }
+            CODE.replace(input = text) { match ->
+                val content = match.groupValues[1].replace(oldValue = "<", newValue = ESCAPED_TAG)
+
+                hold("<code>$content</code>")
+            }
 
         val escaped = ESCAPE.replace(input = code) { match -> hold("&#${match.groupValues[1].first().code};") }
         val pictures = IMAGE.replace(input = escaped) { match -> hold("""<img src="${address(match)}">""") }
@@ -56,7 +61,8 @@ internal class DescriptionMarkdown {
         return BARE_ADDRESS.replace(input = tags) { match -> hold(match.value) }
     }
 
-    private fun address(match: MatchResult): String = match.groupValues.last().replace(oldValue = "\"", newValue = "&quot;")
+    private fun address(match: MatchResult): String =
+        match.groupValues.last().replace(oldValue = "\"", newValue = "&quot;")
 
     private fun block(line: String): String {
         val heading = HEADING.matchEntire(line)

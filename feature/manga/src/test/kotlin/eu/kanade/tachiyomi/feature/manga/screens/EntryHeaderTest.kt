@@ -103,12 +103,9 @@ class EntryHeaderTest {
                 .single()
 
         assertEquals("One\n\nTwo", shown.text)
-        assertEquals(
-            FontWeight.Bold,
-            shown.spanStyles
-                .single()
-                .item.fontWeight,
-        )
+        val style = shown.spanStyles.single().item
+
+        assertEquals(FontWeight.Bold, style.fontWeight)
     }
 
     @Test

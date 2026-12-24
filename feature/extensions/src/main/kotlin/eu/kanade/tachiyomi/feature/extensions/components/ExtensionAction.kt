@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -107,7 +107,7 @@ private fun TrustButton(
     }
 
     if (isAsking) {
-        AlertDialog(
+        TachiAlertDialog(
             onDismissRequest = { isAsking = false },
             title = { Text(text = stringResource(R.string.extensions_trust_title)) },
             text = { Text(text = stringResource(R.string.extensions_trust_warning)) },

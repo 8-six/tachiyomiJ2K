@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsStorageItems
@@ -80,7 +80,7 @@ private fun CleanDownloadsDialog(
         )
     var picked by remember { mutableStateOf(options.indices.toSet()) }
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.clean_up_downloaded_chapters)) },
         text = {

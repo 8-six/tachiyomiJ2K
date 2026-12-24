@@ -45,6 +45,7 @@ class RawComponentRule :
 
         val REPLACEMENTS =
             mapOf(
+                "$MATERIAL.AlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",

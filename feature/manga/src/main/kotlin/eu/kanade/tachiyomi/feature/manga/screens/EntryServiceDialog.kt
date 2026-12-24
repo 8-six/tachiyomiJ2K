@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
@@ -31,7 +31,7 @@ internal fun EntryServiceDialog(
     val dismiss = { onWorkEvent(EntryTrackingEvent.PreferredServiceDismissed) }
     val choices = listOf(0 to stringResource(R.string.entry_preferred_default)) + pick.services.map { it.id to it.name }
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = dismiss,
         title = { Text(stringResource(R.string.entry_tracking_preferred)) },
         text = {

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +20,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.markup.MarkupParser
 import eu.kanade.tachiyomi.core.ui.markup.linkedMarkup
@@ -47,7 +47,7 @@ fun AppUpdateDialogContent(
 ) {
     val isRunning = state.download is AppDownloadState.Running
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(AppUpdateEvent.SkipClicked) },
         modifier = modifier,
         properties = DialogProperties(dismissOnBackPress = !isRunning, dismissOnClickOutside = !isRunning),

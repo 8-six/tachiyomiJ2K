@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -10,6 +9,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -96,7 +96,7 @@ fun SettingsAppUpdateContent(
 
 @Composable
 private fun BetaWarningDialog(onEvent: (SettingsEvent) -> Unit) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(SettingsEvent.BetaWarningDismissed) },
         title = { Text(text = stringResource(R.string.warning)) },
         text = { Text(text = stringResource(R.string.warning_enroll_into_beta)) },

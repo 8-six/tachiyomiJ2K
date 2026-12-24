@@ -959,6 +959,7 @@ All notable changes to Tachi are recorded here. The format follows
 ### Changed
 
 - One loading spinner across the app, and shared progress bars and rings.
+- Every alert dialog is the app's own, with the theme's corner.
 - Library, Recents, source results and global search: the tapped cover moves into the details page
   and back.
 - Library: the search card names the category on screen whenever there are several, and "Always show

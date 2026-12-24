@@ -2,13 +2,13 @@ package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
 
@@ -21,7 +21,7 @@ internal fun NovelPopupLayer(
 ) {
     when (popup) {
         is NovelPopup.Footnote -> {
-            AlertDialog(
+            TachiAlertDialog(
                 onDismissRequest = onDismiss,
                 title = { Text(stringResource(R.string.novel_reader_note)) },
                 text = { Text(text = popup.text, modifier = Modifier.verticalScroll(rememberScrollState())) },
@@ -53,7 +53,7 @@ private fun ExternalLinkDialog(
 ) {
     val uriHandler = LocalUriHandler.current
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.novel_reader_open_link)) },
         text = { Text(url) },

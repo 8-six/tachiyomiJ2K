@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -48,7 +47,7 @@ internal fun ChapterList(
     listState: LazyListState,
     query: String?,
     stage: Int,
-    barHeight: Dp,
+    barSpace: PaddingValues,
     onFilter: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(bottom = ReadButtonClearance),
@@ -68,7 +67,7 @@ internal fun ChapterList(
             EntryScrollLabels { scrollBubbles(chapters, scrollMode(state.chapters), leadingItems) }
         }
 
-    ChapterFastScroller(listState = listState, labels = bubbles, topInset = barHeight, modifier = modifier) {
+    ChapterFastScroller(listState = listState, labels = bubbles, topSpace = barSpace, modifier = modifier) {
         // The last rows scroll clear of the floating read button.
         LazyColumn(
             state = listState,

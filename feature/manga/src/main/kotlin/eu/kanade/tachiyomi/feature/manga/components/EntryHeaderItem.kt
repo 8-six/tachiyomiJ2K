@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,7 +16,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -47,7 +47,7 @@ internal fun EntryHeaderItem(
     modifier: Modifier = Modifier,
     isBodyShown: Boolean = true,
     isPane: Boolean = false,
-    topInset: Dp = 0.dp,
+    topSpace: PaddingValues = PaddingValues(),
     onTitlePlace: (bottom: Int) -> Unit = {},
 ) {
     val header = state.header
@@ -68,7 +68,7 @@ internal fun EntryHeaderItem(
                 isLoading = state.isLoading,
                 cover = cover.copy(onAccent = onAccent),
                 onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
-                topInset = topInset,
+                topSpace = topSpace,
                 onTitlePlace = onTitlePlace,
             )
         }

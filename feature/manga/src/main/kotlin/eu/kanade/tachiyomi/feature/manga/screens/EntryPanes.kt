@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -16,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -57,7 +57,7 @@ internal fun EntryPanes(
     listState: LazyListState,
     headerState: LazyListState,
     query: String?,
-    barHeight: Dp,
+    barSpace: PaddingValues,
     cover: EntryCoverActions,
     onFilter: () -> Unit,
     onTitlePlace: (bottom: Int) -> Unit = {},
@@ -70,7 +70,7 @@ internal fun EntryPanes(
             cover = cover,
             isBodyShown = stage >= REVEAL_ROWS,
             isPane = isTwoPane,
-            topInset = barHeight,
+            topSpace = barSpace,
             onTitlePlace = onTitlePlace,
         )
     }
@@ -97,9 +97,9 @@ internal fun EntryPanes(
                 listState = listState,
                 query = query,
                 stage = stage,
-                barHeight = barHeight,
+                barSpace = barSpace,
                 modifier = Modifier.weight(1f - HEADER_PANE_WEIGHT),
-                contentPadding = PaddingValues(top = barHeight, end = ScrollerGutter, bottom = ReadButtonClearance),
+                contentPadding = barSpace + PaddingValues(end = ScrollerGutter, bottom = ReadButtonClearance),
                 onFilter = onFilter,
             )
         }
@@ -111,7 +111,7 @@ internal fun EntryPanes(
             listState = listState,
             query = query,
             stage = stage,
-            barHeight = barHeight,
+            barSpace = barSpace,
             header = header,
             onFilter = onFilter,
         )

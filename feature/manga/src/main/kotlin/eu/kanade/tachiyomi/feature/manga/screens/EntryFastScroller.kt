@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -45,7 +46,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
@@ -76,7 +76,7 @@ private const val NANOS_PER_SECOND = 1_000_000_000f
 internal fun ChapterFastScroller(
     listState: LazyListState,
     labels: EntryScrollLabels,
-    topInset: Dp,
+    topSpace: PaddingValues,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -116,7 +116,7 @@ internal fun ChapterFastScroller(
 
     val bounds = remember { HandleBounds() }
     val latestHeight = rememberUpdatedState(heightPx)
-    val latestTopInset = rememberUpdatedState(with(density) { topInset.toPx() })
+    val latestTopInset = rememberUpdatedState { with(density) { topSpace.calculateTopPadding().toPx() } }
 
     LaunchedEffect(key1 = listState, key2 = rowHeightPx, key3 = fastThresholdPx) {
         snapshotFlow { listState.isScrollInProgress }.collectLatest { isScrolling ->
@@ -158,7 +158,7 @@ internal fun ChapterFastScroller(
             } else {
                 val index =
                     fraction?.let { value -> scrollIndexForFraction(value, labels.items.size) }
-                        ?: listState.firstIndexBelow(latestTopInset.value)
+                        ?: listState.firstIndexBelow(latestTopInset.value())
 
                 labels.items.getOrNull(index) ?: EntryScrollBubble.Top
             }
@@ -171,7 +171,7 @@ internal fun ChapterFastScroller(
         snapshotFlow { dragFraction.value?.let { fraction -> scrollIndexForFraction(fraction, labels.items.size) } }
             .collectLatest { index ->
                 // The bar lies over the top of the list: the row the bubble names lands under its bottom edge.
-                if (index != null) listState.scrollToItem(index, -listState.coveredBy(latestTopInset.value))
+                if (index != null) listState.scrollToItem(index, -listState.coveredBy(latestTopInset.value()))
             }
     }
 
@@ -185,7 +185,7 @@ internal fun ChapterFastScroller(
                         bounds = bounds,
                         onDrag = { y ->
                             val maxTopPx = (latestHeight.value - handleSizePx).coerceAtLeast(0f)
-                            val top = y - latestTopInset.value - handleSizePx / 2f
+                            val top = y - latestTopInset.value() - handleSizePx / 2f
 
                             dragFraction.value =
                                 if (maxTopPx >
@@ -202,7 +202,7 @@ internal fun ChapterFastScroller(
     ) {
         content()
 
-        val track = Modifier.matchParentSize().padding(top = topInset)
+        val track = Modifier.matchParentSize().padding(topSpace)
 
         Box(modifier = track.onSizeChanged { size -> heightPx = size.height }) {
             if (isScrollable && heightPx > 0) {

@@ -35,8 +35,9 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
        volta.
 3. [x] Leitor paginado: página muito alta colada à direita; agora fica no centro.
 4. [x] Ao sair do leitor, a página de trás pulava quando as barras do sistema voltavam
-       (`keepBarSpace`). O QA viu o pulo ainda em telas com recorte de câmera: o espaço era somado
-       duas vezes. Corrigido; falta o QA repetir.
+       (`keepBarSpace`). Em telas com recorte de câmera o espaço era somado duas vezes; e em
+       Detalhes a altura da barra era lida um quadro depois do resto (`barSpace`). Recentes passou
+       no QA; falta repetir Detalhes.
 5. [x] Leitor todo branco enquanto carrega, no tema escuro: o fundo do tema aparece até a página ser
        lida (`e54e1713`) e, agora, também na passagem entre capítulos.
 6. [x] Capas em Navegar usam o cliente e os cabeçalhos da fonte (`SourceCover`).

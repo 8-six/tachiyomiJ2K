@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
@@ -96,7 +97,7 @@ class EntryFastScrollerTest {
                 remember { EntryScrollLabels { List(ROWS) { row -> EntryScrollBubble.Chapter(null, "Row $row") } } }
 
             TachiTheme(dynamicColor = false) {
-                ChapterFastScroller(listState = listState, labels = labels, topInset = BAR) {
+                ChapterFastScroller(listState = listState, labels = labels, topSpace = PaddingValues(top = BAR)) {
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                         items(ROWS) { row -> Text(text = "item $row", modifier = Modifier.height(ROW)) }
                     }

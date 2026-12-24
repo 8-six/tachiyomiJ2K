@@ -11,12 +11,16 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -45,7 +49,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -221,13 +224,19 @@ private fun EntryScaffold(
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
     EntryEpubExportEffect(request = state.epubRequest, onWorkEvent = actions.onWorkEvent)
 
-    // The bar floats over the header's backdrop, so the list reserves its height itself.
-    val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + EntryBarHeight
-    val barPixels = with(LocalDensity.current) { barHeight.roundToPx() }
+    // The bar floats over the header's backdrop, so the list reserves its height itself. Only layout reads it: the
+    // status bar's return moves the other paddings in layout, and a height composed a frame later would shake the page.
+    val statusBar = WindowInsets.statusBars.only(WindowInsetsSides.Top).asPaddingValues()
+    val barSpace = remember(statusBar) { statusBar + PaddingValues(top = EntryBarHeight) }
+    val density = LocalDensity.current
     // The bar names the work once the header's own title has passed under it.
     val isTitleShown by
-        remember(titleState, barPixels) {
-            derivedStateOf { isHeaderGone || titleState.firstVisibleItemScrollOffset >= titleBottom - barPixels }
+        remember(titleState, barSpace, density) {
+            derivedStateOf {
+                val barPixels = with(density) { barSpace.calculateTopPadding().roundToPx() }
+
+                isHeaderGone || titleState.firstVisibleItemScrollOffset >= titleBottom - barPixels
+            }
         }
 
     val isScrolled by remember {
@@ -355,7 +364,7 @@ private fun EntryScaffold(
             }
 
             Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-                EntryBody(state = state, actions = actions, barHeight = barHeight) {
+                EntryBody(state = state, actions = actions, barSpace = barSpace) {
                     EntryPanes(
                         state = state,
                         actions = actions,
@@ -364,7 +373,7 @@ private fun EntryScaffold(
                         listState = listState,
                         headerState = headerState,
                         query = chapterQuery,
-                        barHeight = barHeight,
+                        barSpace = barSpace,
                         cover = coverActions,
                         onFilter = { isListSheetOpen = true },
                         onTitlePlace = { bottom -> titleBottom = bottom },
@@ -475,7 +484,7 @@ private fun EntryFloatingAction(
 private fun EntryBody(
     state: EntryUiState,
     actions: EntryActions,
-    barHeight: Dp,
+    barSpace: PaddingValues,
     modifier: Modifier = Modifier,
     list: @Composable () -> Unit,
 ) {
@@ -490,7 +499,7 @@ private fun EntryBody(
         state.isMissing -> {
             Text(
                 text = stringResource(R.string.entry_missing),
-                modifier = modifier.padding(start = 16.dp, end = 16.dp, top = barHeight + 16.dp),
+                modifier = modifier.padding(barSpace + PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp)),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -504,7 +513,7 @@ private fun EntryBody(
                     PullToRefreshDefaults.Indicator(
                         state = refresh,
                         isRefreshing = state.isRefreshIndicatorShown,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = barHeight),
+                        modifier = Modifier.align(Alignment.TopCenter).padding(barSpace),
                     )
                 },
                 isRefreshing = state.isRefreshIndicatorShown,

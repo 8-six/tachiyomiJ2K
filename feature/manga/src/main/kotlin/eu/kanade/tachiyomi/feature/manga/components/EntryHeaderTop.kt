@@ -5,11 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -44,7 +46,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -87,8 +88,8 @@ internal fun EntryHeaderTop(
     cover: EntryCoverActions,
     modifier: Modifier = Modifier,
     onGlobalSearch: (String) -> Unit = {},
-    /** The height of the bar over the header: the backdrop runs under it and the cover starts below. */
-    topInset: Dp = 0.dp,
+    /** The room of the bar over the header: the backdrop runs under it and the cover starts below. */
+    topSpace: PaddingValues = PaddingValues(),
     /** The stored work is still being read, so what it does not have yet is not called missing. */
     isLoading: Boolean = false,
     /** Where the title ends, in pixels from the header's top, each time it is placed. */
@@ -110,10 +111,13 @@ internal fun EntryHeaderTop(
         Row(
             modifier =
                 Modifier.padding(
-                    start = LocalTachiSpacing.current.scaled(16.dp),
-                    end = LocalTachiSpacing.current.scaled(16.dp),
-                    top = topInset + LocalTachiSpacing.current.scaled(EntryHeaderTopGap),
-                    bottom = LocalTachiSpacing.current.scaled(8.dp),
+                    topSpace +
+                        PaddingValues(
+                            start = LocalTachiSpacing.current.scaled(16.dp),
+                            end = LocalTachiSpacing.current.scaled(16.dp),
+                            top = LocalTachiSpacing.current.scaled(EntryHeaderTopGap),
+                            bottom = LocalTachiSpacing.current.scaled(8.dp),
+                        ),
                 ),
         ) {
             CoverCard(cover = header.cover, title = title, actions = cover)

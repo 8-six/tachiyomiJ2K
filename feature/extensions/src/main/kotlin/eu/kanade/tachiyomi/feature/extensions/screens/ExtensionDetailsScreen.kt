@@ -12,8 +12,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +36,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -111,10 +111,10 @@ fun ExtensionDetailsContent(
         if (state.isGone && hasClosed.compareAndSet(false, true)) latestOnBack()
     }
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier,
         topBar = { ExtensionDetailsTopBar(state = state, onBack = onBack, onEvent = onEvent) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         val details = state.details
 

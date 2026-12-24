@@ -10,8 +10,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +28,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.domain.browse.local.LocalFolderStatus
 import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.feature.browse.R
@@ -101,7 +101,7 @@ fun LocalFoldersContent(
         }
     }
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier.testTag(LOCAL_FOLDERS_SCREEN_TAG),
         topBar = { BrowseBackTopBar(title = stringResource(R.string.browse_local_folders), onBack = onBack) },
         floatingActionButton = {
@@ -116,7 +116,7 @@ fun LocalFoldersContent(
                 icon = { Icon(imageVector = Icons.Default.Add, contentDescription = null) },
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         when {
             state.isLoading -> {

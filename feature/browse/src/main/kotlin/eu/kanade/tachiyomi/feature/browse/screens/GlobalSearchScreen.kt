@@ -11,8 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,6 +35,8 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
@@ -140,12 +140,12 @@ fun GlobalSearchContent(
         )
     }
 
-    Scaffold(
+    TachiScaffold(
         modifier = modifier.testTag(GLOBAL_SEARCH_SCREEN_TAG),
         topBar = {
             GlobalSearchTopBar(query = state.query, searchText = state.searchText, onEvent = onEvent, onBack = onBack)
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         when {
             state.isHistoryShown -> {

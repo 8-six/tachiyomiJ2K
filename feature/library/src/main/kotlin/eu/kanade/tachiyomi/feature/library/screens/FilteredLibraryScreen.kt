@@ -11,8 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -35,7 +33,9 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.feature.library.R
@@ -116,7 +116,7 @@ fun FilteredLibraryContent(
     val sortSheet = rememberLibrarySortSheetTarget()
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
 
-    Scaffold(
+    TachiScaffold(
         modifier = if (isHopperHiding) modifier.nestedScroll(hopperScroll) else modifier,
         topBar = {
             FilteredLibraryTopBar(
@@ -127,7 +127,7 @@ fun FilteredLibraryContent(
                 onBack = onBack,
             )
         },
-        snackbarHost = { SnackbarHost(moves.host) },
+        snackbarHost = { TachiSnackbarHost(moves.host) },
         floatingActionButtonPosition = state.display.hopperPosition(),
         floatingActionButton = {
             LibraryHopperFab(

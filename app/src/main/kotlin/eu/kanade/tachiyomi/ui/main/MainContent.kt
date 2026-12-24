@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -35,6 +34,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarExit
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarSlideSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSideRailEnter
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSideRailExit
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.ui.main.components.BottomBarStyle
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
@@ -188,7 +188,7 @@ private fun MainBottomScaffold(
 
     val readBarHidden = rememberBarHidden(isShown = state.isBottomNavVisible, isReduced = isReduced)
 
-    Scaffold(
+    TachiScaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(left = 0, top = 0, right = 0, bottom = 0),
         bottomBar = {

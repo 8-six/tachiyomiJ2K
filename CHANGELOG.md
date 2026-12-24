@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Page frames and snackbars are the app's own.
 - Menu entries are the app's own.
 - Every icon button follows the app's density.
 - Checkboxes and radio buttons are the app's own.

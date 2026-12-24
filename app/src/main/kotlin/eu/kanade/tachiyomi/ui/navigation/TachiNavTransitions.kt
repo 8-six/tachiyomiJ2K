@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.navigation
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -41,25 +43,21 @@ private const val FULL_SCREEN = "tachi.fullScreen"
 internal val FullScreenMetadata: Map<String, Any> = mapOf(FULL_SCREEN to true)
 
 @Composable
-internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorator<NavKey>> {
+internal fun tachiEntryDecorators(
+    motion: PageMotionState,
+    tabs: KeptTabs,
+): List<NavEntryDecorator<NavKey>> {
     val motionDecorator =
-        remember(motion) {
-            NavEntryDecorator<NavKey> { entry ->
-                val scope = LocalNavAnimatedContentScope.current
-                val page = remember(scope) { SharedCoverPage(scope) }
+        remember(motion, tabs) {
+            NavEntryDecorator<NavKey>(onPop = tabs::drop) { entry ->
+                if (TAB_PAGE in entry.metadata) {
+                    KeptTabPlace(tabs = tabs, motion = motion, entry = entry)
+                } else {
+                    val scope = LocalNavAnimatedContentScope.current
+                    val page = remember(scope) { SharedCoverPage(scope = scope, dragSpec = motion::dragSpec) }
 
-                PageMotionLayer(motion) {
-                    NavigationPage(
-                        isTabPage = TAB_PAGE in entry.metadata,
-                        modifier = Modifier.fillMaxSize().sharedCoverPage(page),
-                    ) {
-                        val place = if (FULL_SCREEN in entry.metadata) Modifier else Modifier.keepBarSpace()
-
-                        CompositionLocalProvider(LocalSharedCoverPage provides page) {
-                            Box(modifier = Modifier.fillMaxSize().then(place), propagateMinConstraints = true) {
-                                entry.Content()
-                            }
-                        }
+                    PageMotionLayer(motion = motion, transition = scope.transition) {
+                        EntryPage(entry = entry, page = page)
                     }
                 }
             }
@@ -72,14 +70,45 @@ internal fun tachiEntryDecorators(motion: PageMotionState): List<NavEntryDecorat
     )
 }
 
-// Moves one page with layer properties alone. `ModulateAlpha` applies the fade to each draw call, so no
-// full-screen offscreen layer is made: those took 28 ms a frame on a Moto G53.
 @Composable
-private fun PageMotionLayer(
+internal fun EntryPage(
+    entry: NavEntry<NavKey>,
+    page: SharedCoverPage,
+) {
+    NavigationPage(
+        isTabPage = TAB_PAGE in entry.metadata,
+        modifier = Modifier.fillMaxSize().sharedCoverPage(page),
+    ) {
+        val place = if (FULL_SCREEN in entry.metadata) Modifier else Modifier.keepBarSpace()
+
+        CompositionLocalProvider(LocalSharedCoverPage provides page) {
+            Box(modifier = Modifier.fillMaxSize().then(place), propagateMinConstraints = true) {
+                entry.Content()
+            }
+        }
+    }
+}
+
+/** Moves [content] as the page of [transition] comes and goes; a page without one is covered and at rest. */
+@Composable
+internal fun PageMotionLayer(
     motion: PageMotionState,
+    transition: Transition<EnterExitState>?,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val transition = LocalNavAnimatedContentScope.current.transition
+    val moving = if (transition == null) Modifier else Modifier.pageMotion(motion = motion, transition = transition)
+
+    Box(modifier = modifier.fillMaxSize().then(moving)) { content() }
+}
+
+// Layer properties alone. `ModulateAlpha` applies the fade to each draw call, so no full-screen offscreen layer is
+// made: those took 28 ms a frame on a Moto G53.
+@Composable
+private fun Modifier.pageMotion(
+    motion: PageMotionState,
+    transition: Transition<EnterExitState>,
+): Modifier {
     val isReduced = LocalReduceMotion.current
     val away by transition.animateFloat(
         transitionSpec = { pageSpec(isInstant = isReduced) },
@@ -93,34 +122,29 @@ private fun PageMotionLayer(
 
     val tab = transition.animateTabFade(isInstant = isReduced)
 
-    Box(
-        modifier =
-            Modifier.fillMaxSize().graphicsLayer {
-                compositingStrategy = CompositingStrategy.ModulateAlpha
+    return graphicsLayer {
+        compositingStrategy = CompositingStrategy.ModulateAlpha
 
-                val alphaNow = tab.alpha.value
-                val scaleNow = tab.scale.value
+        val alphaNow = tab.alpha.value
+        val scaleNow = tab.scale.value
 
-                if (motion.kind == PageMotionKind.TAB) {
-                    draw(PageFrame(alpha = alphaNow, scale = scaleNow))
-                } else if (away != 0f) {
-                    val isEntering = transition.targetState == EnterExitState.Visible
+        if (motion.kind == PageMotionKind.TAB) {
+            draw(PageFrame(alpha = alphaNow, scale = scaleNow))
+        } else if (away != 0f) {
+            val isEntering = transition.targetState == EnterExitState.Visible
 
-                    draw(
-                        pageFrame(
-                            kind = motion.kind,
-                            isEntering = isEntering,
-                            fraction = if (isEntering) 1f - away else away,
-                        ),
-                    )
-                }
-            },
-    ) {
-        content()
+            draw(
+                pageFrame(
+                    kind = motion.kind,
+                    isEntering = isEntering,
+                    fraction = if (isEntering) 1f - away else away,
+                ),
+            )
+        }
     }
 }
 
-private fun pageSpec(isInstant: Boolean): FiniteAnimationSpec<Float> =
+internal fun pageSpec(isInstant: Boolean): FiniteAnimationSpec<Float> =
     if (isInstant) snap() else tween(durationMillis = PAGE_DURATION_MILLIS, easing = LinearEasing)
 
 private fun GraphicsLayerScope.draw(frame: PageFrame) {

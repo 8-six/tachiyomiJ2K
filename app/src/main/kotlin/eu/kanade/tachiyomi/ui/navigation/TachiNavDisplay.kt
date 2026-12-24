@@ -83,6 +83,7 @@ fun TachiNavDisplay(
     SideEffect(currentDestination) { latestOnEvent(MainEvent.DestinationShown(currentDestination)) }
 
     val motion = remember { PageMotionState() }
+    val tabs = rememberKeptTabs()
 
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
@@ -125,7 +126,7 @@ fun TachiNavDisplay(
                 transitionSpec = { motion.onPush(isRoot = backStack.size == 1) },
                 popTransitionSpec = { motion.onPop() },
                 predictivePopTransitionSpec = { motion.onPredictivePop() },
-                entryDecorators = tachiEntryDecorators(motion),
+                entryDecorators = tachiEntryDecorators(motion = motion, tabs = tabs),
                 entryProvider =
                     entryProvider {
                         tachiEntries(
@@ -142,6 +143,7 @@ fun TachiNavDisplay(
                         )
                     },
             )
+            KeptTabPages(tabs = tabs, motion = motion)
         }
     }
 }

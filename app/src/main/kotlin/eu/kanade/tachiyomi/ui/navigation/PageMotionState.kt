@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.navigation
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.togetherWith
 
 // The pages animate themselves in the entry decorator; the display keeps the one that leaves until its
@@ -34,6 +35,10 @@ internal class PageMotionState {
 
         return PageTransform
     }
+
+    /** For what moves with the page: the page's own motion while a back gesture drags it, else null. */
+    fun dragSpec(): FiniteAnimationSpec<Float>? =
+        if (kind == PageMotionKind.PREDICTIVE) pageSpec(isInstant = false) else null
 
     /** A page at rest ends the gesture, so a later back button moves as a pop. */
     fun onSettled() {

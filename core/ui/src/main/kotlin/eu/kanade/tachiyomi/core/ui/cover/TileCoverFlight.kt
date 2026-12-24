@@ -48,15 +48,17 @@ fun tileCoverFlight(
 
     val flights = LocalCoverFlights.current.takeIf { isTouched && !LocalReduceMotion.current }
     val page = LocalSharedCoverPage.current
+    // Read by the touched tile alone, so the others are not composed again as their page comes back.
+    val scope = flights?.let { page?.scope }
 
-    if (flights == null || page == null) return Still
+    if (flights == null || page == null || scope == null) return Still
 
     val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val key = SharedCoverKey(work = work, origin = origin)
     val part = CoverFlightPart(key = key, page = page, shape = shape, arrival = null)
     val overlaid = Modifier then CoverFlightElement(flights = flights, part = part)
-    val over = with(page.scope) { overlaid.animateEnterExit(enter = fadeIn(fade), exit = fadeOut(fade)) }
-    val transition = page.scope.transition
+    val over = with(scope) { overlaid.animateEnterExit(enter = fadeIn(fade), exit = fadeOut(fade)) }
+    val transition = scope.transition
     // The flight runs on the page's transition, which turns first, in the frame the page starts to come or go.
     val isMoving = transition.currentState != transition.targetState
 

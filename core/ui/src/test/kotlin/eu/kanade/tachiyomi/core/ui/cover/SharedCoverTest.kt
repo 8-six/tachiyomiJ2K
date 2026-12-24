@@ -1,6 +1,15 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Transition
+import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -11,7 +20,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,6 +109,35 @@ class SharedCoverTest {
     }
 
     @Test
+    fun `a back gesture carries the cover at its own pace`() {
+        val pages = SeekableTransitionState(true)
+
+        var dragged by mutableFloatStateOf(0f)
+
+        composeRule.setContent {
+            LaunchedEffect(dragged) { if (dragged > 0f) pages.seekTo(fraction = dragged, targetState = false) }
+            Pages(
+                transition = rememberTransition(transitionState = pages, label = "pages"),
+                origin = "second",
+                dragSpec = { tween(durationMillis = DRAG_MILLIS, easing = LinearEasing) },
+            )
+        }
+
+        // A finger never starts halfway.
+        for (fraction in listOf(HALFWAY / 2f, HALFWAY)) {
+            composeRule.runOnIdle { dragged = fraction }
+            composeRule.waitForIdle()
+        }
+
+        val seen = screen()
+        val top =
+            (0 until seen.height).first { y -> (0 until seen.width).any { x -> seen[x, y].isGreen() } }
+
+        // About halfway from the header's place to the tile's, at the top; a spring would be there already.
+        assertTrue("$top", top in HEADER_TOP / 3..HEADER_TOP * 2 / 3)
+    }
+
+    @Test
     fun `an untouched list shares nothing`() {
         show(origin = "second", isList = true)
         assertNothingFlies()
@@ -165,25 +205,42 @@ class SharedCoverTest {
         isList: Boolean = false,
     ) {
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                Box(modifier = Modifier.fillMaxSize().background(Color.White).drawsCoverFlights(flights)) {
-                    AnimatedContent(
-                        targetState = isOpen,
-                        // A fade alone: the default's scale would move the pages themselves.
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "pages",
-                    ) { isDetails ->
-                        val page = remember { SharedCoverPage(this) }
+            Pages(
+                transition = updateTransition(targetState = isOpen, label = "pages"),
+                origin = origin,
+                isReduced = isReduced,
+                isList = isList,
+            )
+        }
+    }
 
-                        CompositionLocalProvider(
-                            LocalCoverFlights provides flights,
-                            LocalSharedCoverPage provides page,
-                            LocalReduceMotion provides isReduced,
-                            LocalSharedCoverSelection provides selection,
-                        ) {
-                            Box(modifier = Modifier.fillMaxSize().sharedCoverPage(page)) {
-                                if (isDetails) Header(origin = origin) else Tiles(isList = isList)
-                            }
+    @Suppress("LongParameterList") // What each test sets of the two pages.
+    @Composable
+    private fun Pages(
+        transition: Transition<Boolean>,
+        origin: String?,
+        isReduced: Boolean = false,
+        isList: Boolean = false,
+        dragSpec: () -> FiniteAnimationSpec<Float>? = { null },
+    ) {
+        val fade = dragSpec() ?: spring(stiffness = Spring.StiffnessMediumLow)
+
+        TachiTheme(dynamicColor = false) {
+            Box(modifier = Modifier.fillMaxSize().background(Color.White).drawsCoverFlights(flights)) {
+                transition.AnimatedContent(
+                    // A fade alone: the default's scale would move the pages themselves.
+                    transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
+                ) { isDetails ->
+                    val page = remember { SharedCoverPage(scope = this, dragSpec = dragSpec) }
+
+                    CompositionLocalProvider(
+                        LocalCoverFlights provides flights,
+                        LocalSharedCoverPage provides page,
+                        LocalReduceMotion provides isReduced,
+                        LocalSharedCoverSelection provides selection,
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize().sharedCoverPage(page)) {
+                            if (isDetails) Header(origin = origin) else Tiles(isList = isList)
                         }
                     }
                 }
@@ -236,5 +293,7 @@ class SharedCoverTest {
         const val HEADER_TOP = 200
         const val FIRST_FRAMES = 2
         const val RETURN_FRAMES = 6
+        const val DRAG_MILLIS = 300
+        const val HALFWAY = 0.5f
     }
 }

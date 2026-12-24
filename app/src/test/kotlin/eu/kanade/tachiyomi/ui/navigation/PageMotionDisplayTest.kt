@@ -29,7 +29,7 @@ class PageMotionDisplayTest {
                 backStack = backStack,
                 onBack = {},
                 transitionSpec = { motion.onPush(isRoot = false) },
-                entryDecorators = tachiEntryDecorators(motion),
+                entryDecorators = tachiEntryDecorators(motion = motion, tabs = rememberKeptTabs()),
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute> { Text(text = "first") }
@@ -69,7 +69,7 @@ class PageMotionDisplayTest {
                 backStack = backStack,
                 onBack = {},
                 transitionSpec = { motion.onPush(isRoot = true) },
-                entryDecorators = tachiEntryDecorators(motion),
+                entryDecorators = tachiEntryDecorators(motion = motion, tabs = rememberKeptTabs()),
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute>(clazzContentKey = { "recents" }, content = page)

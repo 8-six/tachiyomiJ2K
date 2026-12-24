@@ -27,12 +27,14 @@ fun Modifier.sharedCover(
 
     val key = origin?.takeUnless { isReduced }?.let { place -> SharedCoverKey(work = work, origin = place) }
 
-    if (flights == null || page == null || key == null) return this
+    val transition = page?.scope?.transition
+
+    if (flights == null || transition == null || key == null) return this
 
     val motion = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     // On the page's own transition, so the flight follows the back gesture and turns round with it.
     val arrival =
-        page.scope.transition.animateFloat(transitionSpec = { motion }, label = "cover flight") { state ->
+        transition.animateFloat(transitionSpec = { page.dragSpec() ?: motion }, label = "cover flight") { state ->
             if (state == EnterExitState.Visible) ARRIVED else 0f
         }
 

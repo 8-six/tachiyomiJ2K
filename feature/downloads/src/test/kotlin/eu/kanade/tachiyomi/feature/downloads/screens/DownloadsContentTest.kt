@@ -63,6 +63,13 @@ class DownloadsContentTest {
         DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(downloading, queued, failed, completed)))
 
     @Test
+    fun `a queue waiting for Wi-Fi says there is none`() {
+        show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued), isWaitingForWifi = true)))
+
+        composeRule.onNodeWithText("No Wi-Fi connection available").assertExists()
+    }
+
+    @Test
     fun `a row at rest draws nothing behind it until it is swiped`() {
         show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued))))
 

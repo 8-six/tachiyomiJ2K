@@ -86,6 +86,8 @@ class RawComponentRule :
                 "$MATERIAL.rememberSwipeToDismissBoxState" to "TachiSwipeRow",
                 "$MATERIAL.Scaffold" to "TachiScaffold",
                 "$MATERIAL.SecondaryTabRow" to TAB_ROW,
+                "$MATERIAL.SegmentedButton" to "TachiSegmentedButtons",
+                "$MATERIAL.SingleChoiceSegmentedButtonRow" to "TachiSegmentedButtons",
                 "$MATERIAL.Slider" to "TachiSlider",
                 "$MATERIAL.Snackbar" to "TachiSnackbarHost",
                 "$MATERIAL.SnackbarHost" to "TachiSnackbarHost",

@@ -224,6 +224,27 @@ class DownloadCoordinatorTest {
         }
 
     @Test
+    fun `a queue limited to Wi-Fi says so while there is none`() =
+        runTest {
+            preferences.downloadOnlyOverWifi().set(true)
+            var isAllowed = false
+            val coordinator =
+                coordinator(
+                    manager = manager(scope = this, source = contentSource(), networkAllowed = { isAllowed }),
+                    scheduler = RecordingScheduler(workManager, preferences),
+                    networkStatus = networkStatus { isAllowed },
+                    notifier = RecordingNotifier(),
+                )
+
+            coordinator.onNetworkChanged()
+            assertTrue(coordinator.waitingForWifi.value)
+
+            isAllowed = true
+            coordinator.onNetworkChanged()
+            assertFalse(coordinator.waitingForWifi.value)
+        }
+
+    @Test
     fun `network changes only refresh and schedule on transitions`() =
         runTest {
             var isAllowed = false

@@ -16,6 +16,9 @@ import eu.kanade.tachiyomi.core.download.hasPending
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -39,9 +42,14 @@ class DownloadCoordinator(
 ) {
     private val policyMutex = Mutex()
     private var isLastNetworkAllowed: Boolean? = null
+    private val _waitingForWifi = MutableStateFlow(false)
+
+    /** True while downloads are limited to Wi-Fi and there is none. */
+    val waitingForWifi: StateFlow<Boolean> = _waitingForWifi.asStateFlow()
 
     fun start() {
         notifier.dismissProgress()
+        readWifi()
         scope.launch {
             preferences
                 .downloadOnlyOverWifi()
@@ -120,6 +128,7 @@ class DownloadCoordinator(
 
     suspend fun onNetworkChanged() {
         policyMutex.withLock {
+            readWifi()
             val isAllowed = networkAllowed()
 
             if (isAllowed == isLastNetworkAllowed) return
@@ -138,6 +147,7 @@ class DownloadCoordinator(
 
     internal suspend fun onPreferencesChanged() {
         policyMutex.withLock {
+            readWifi()
             isLastNetworkAllowed = networkAllowed()
             manager.refreshNetworkPolicy()
             val state = manager.state.value
@@ -158,6 +168,11 @@ class DownloadCoordinator(
         val perSource = waiting.groupingBy { task -> task.target.work.source.id }.eachCount()
 
         return waiting.size > QUEUE_WARNING_SIZE || perSource.values.any { count -> count > SOURCE_WARNING_SIZE }
+    }
+
+    private fun readWifi() {
+        _waitingForWifi.value =
+            preferences.downloadOnlyOverWifi().get() && !networkStatus.isAllowed(onlyOverWifi = true)
     }
 
     private fun networkAllowed(): Boolean = networkStatus.isAllowed(preferences.downloadOnlyOverWifi().get())

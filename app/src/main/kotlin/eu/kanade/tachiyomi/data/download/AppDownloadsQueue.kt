@@ -16,9 +16,9 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadsQueue
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 
 /**
  * The queue screen over the download manager. Reads and reorders go to the manager; actions that change pending work
@@ -34,7 +34,7 @@ class AppDownloadsQueue(
     // Progress arrives many times a second, so a long queue is mapped off the main thread, the newest state first.
     override val snapshots: Flow<DownloadsSnapshot> =
         manager.state
-            .map { state -> state.toSnapshot() }
+            .combine(downloads.waitingForWifi) { state, isWaiting -> state.toSnapshot(isWaiting) }
             .conflate()
             .flowOn(defaultDispatcher)
 
@@ -75,8 +75,12 @@ class AppDownloadsQueue(
     }
 }
 
-internal fun DownloadQueueState.toSnapshot(): DownloadsSnapshot =
-    DownloadsSnapshot(items = tasks.map { task -> task.toItem() }, isPaused = isPaused)
+internal fun DownloadQueueState.toSnapshot(isWaitingForWifi: Boolean = false): DownloadsSnapshot =
+    DownloadsSnapshot(
+        items = tasks.map { task -> task.toItem() },
+        isPaused = isPaused,
+        isWaitingForWifi = isWaitingForWifi,
+    )
 
 private fun DownloadTask.toItem(): DownloadItem =
     DownloadItem(

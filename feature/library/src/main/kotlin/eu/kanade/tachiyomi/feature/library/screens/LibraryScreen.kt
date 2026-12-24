@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
@@ -527,6 +529,8 @@ internal fun LibraryBody(
                 onGlobalSearch = onGlobalSearch,
                 modifier = modifier,
             ) { gridModifier ->
+                val edge = LocalTachiSpacing.current.scaled(GridEdge)
+
                 LibrarySectionsGrid(
                     model = model,
                     onEntryClick = onEntryClick,
@@ -534,9 +538,9 @@ internal fun LibraryBody(
                     scroller = scroller,
                     contentPadding =
                         PaddingValues(
-                            start = GridEdge,
-                            top = GridEdge,
-                            end = GridEdge,
+                            start = edge,
+                            top = edge,
+                            end = edge,
                             bottom = bottomPadding + barPadding,
                         ),
                     onSortClick = onSortClick,

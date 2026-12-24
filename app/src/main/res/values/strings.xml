@@ -179,4 +179,5 @@
     <string name="s_pen_back">Back</string>
     <string name="s_pen_next_chapter">Next chapter</string>
     <string name="s_pen_previous_chapter">Previous chapter</string>
+    <string name="download_notification_no_wifi">No Wi-Fi connection available</string>
 </resources>

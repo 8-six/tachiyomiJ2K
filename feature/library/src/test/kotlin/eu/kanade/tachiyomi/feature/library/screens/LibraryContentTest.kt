@@ -38,6 +38,7 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
@@ -550,6 +551,18 @@ class LibraryContentTest {
     }
 
     @Test
+    fun libraryCompactDensity() {
+        show(loaded, density = ThemeDensity.COMPACT)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun librarySpaciousDensity() {
+        show(loaded, density = ThemeDensity.SPACIOUS)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun libraryLight() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
@@ -630,6 +643,7 @@ class LibraryContentTest {
         reselectEvents: Flow<Unit> = emptyFlow(),
         onGlobalSearch: ((String) -> Unit)? = null,
         covers: SharedCoverSelection? = null,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -639,7 +653,7 @@ class LibraryContentTest {
                 LocalSharedCoverSelection provides covers,
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
-                TachiTheme(darkTheme = darkTheme, dynamicColor = false, amoled = amoled) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false, amoled = amoled, density = density) {
                     LibraryContent(
                         state = state,
                         onEvent = onEvent,

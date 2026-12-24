@@ -7,4 +7,6 @@ import androidx.compose.runtime.Immutable
 data class DownloadsSnapshot(
     val items: List<DownloadItem> = emptyList(),
     val isPaused: Boolean = false,
+    /** Downloads are limited to Wi-Fi and there is none. */
+    val isWaitingForWifi: Boolean = false,
 )

@@ -188,6 +188,6 @@ class LibraryBackupInputTest {
     }
 
     private companion object {
-        const val MAX_BYTES = 32 * 1024 * 1024
+        val MAX_BYTES = MAX_RESTORE_BYTES.toInt()
     }
 }

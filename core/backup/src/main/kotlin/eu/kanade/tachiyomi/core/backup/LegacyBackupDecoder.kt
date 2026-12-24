@@ -257,18 +257,13 @@ internal class LegacyBackupDecoder {
         val seen = mutableSetOf<CategoryKey>()
 
         for (order in entry.categories) {
-            val matches = categoriesByOrder[Pair(kind, order)]
-            val reason =
-                when {
-                    matches == null -> "unknown category order $order"
-                    matches.size != 1 -> "ambiguous category order $order"
-                    else -> null
-                }
+            // J2K takes the first of the categories that share an order too.
+            val match = categoriesByOrder[Pair(kind, order)]?.firstOrNull()
 
-            if (reason != null) {
-                ignored += BackupIgnoredItem(location = location, reason = reason)
-            } else if (matches != null) {
-                val key = CategoryKey(kind = kind, name = matches.single().name)
+            if (match == null) {
+                ignored += BackupIgnoredItem(location = location, reason = "unknown category order $order")
+            } else {
+                val key = CategoryKey(kind = kind, name = match.name)
 
                 if (seen.add(key)) {
                     keys += key
@@ -399,6 +394,7 @@ internal class LegacyBackupDecoder {
             val trackLocation = "$location track ${track.syncId}"
             val reason =
                 when {
+                    !track.lastChapterRead.isFinite() || !track.score.isFinite() -> "tracking value is not a number"
                     track.lastChapterRead < 0 || track.totalChapters < 0 -> "negative tracking value"
                     !seen.add(track.syncId) -> "duplicate tracking service"
                     else -> null

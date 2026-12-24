@@ -15,15 +15,10 @@ internal class LegacyBackupEncoder {
         flags: Int = BackupConst.BACKUP_ALL,
     ): LegacyBackup {
         val hasCategories = flags has BackupConst.BACKUP_CATEGORY
-        val categories = if (hasCategories) state.categories.map(::toLegacyCategory) else emptyList()
+        val records = if (hasCategories) withOwnOrders(state.categories) else emptyList()
+        val categories = records.map(::toLegacyCategory)
         val orderByKey =
-            if (hasCategories) {
-                state.categories.associate { category ->
-                    CategoryKey(kind = category.kind, name = category.name) to category.order
-                }
-            } else {
-                emptyMap()
-            }
+            records.associate { category -> CategoryKey(kind = category.kind, name = category.name) to category.order }
 
         val hasRead = flags has BackupConst.BACKUP_READ_MANGA
         val selected =
@@ -227,3 +222,15 @@ internal class LegacyBackupEncoder {
         const val LEGACY_NOVEL = 1
     }
 }
+
+// A work names its categories by their order alone, and restoring into a library that has some repeats orders.
+private fun withOwnOrders(categories: List<CategoryRecord>): List<CategoryRecord> =
+    categories.groupBy { category -> category.kind }.values.flatMap { sameKind ->
+        if (sameKind.distinctBy { category -> category.order }.size == sameKind.size) {
+            sameKind
+        } else {
+            sameKind
+                .sortedWith(compareBy({ category -> category.order }, { category -> category.name }))
+                .mapIndexed { index, category -> category.copy(order = index) }
+        }
+    }

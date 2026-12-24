@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.backup
 
+import android.app.Application
 import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
@@ -17,7 +18,7 @@ class BackupWorker(
     override suspend fun doWork(): Result {
         val folder =
             automaticBackupFolder(
-                resolver = applicationContext.contentResolver,
+                application = applicationContext as Application,
                 stored = preferences.backupsDirectory().get(),
                 fallback =
                     applicationContext.getExternalFilesDir(BACKUP_FOLDER)

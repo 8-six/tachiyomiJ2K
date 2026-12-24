@@ -20,6 +20,9 @@ import java.io.PushbackInputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
+/** The largest backup read, unpacked. The file, its growing copy and what it decodes to are in memory together. */
+internal val MAX_RESTORE_BYTES = maxOf(a = 32L * 1024 * 1024, b = Runtime.getRuntime().maxMemory() / 8)
+
 class LibraryBackup(
     private val library: LibraryRepository,
     private val ioDispatcher: CoroutineDispatcher,
@@ -141,6 +144,7 @@ class LibraryBackup(
             }
         }
 
+    /** Writes the backup and closes [output], also when it fails. */
     @Suppress("TooGenericExceptionCaught") // Boundary maps any store or database failure to Result.failure.
     suspend fun write(
         output: OutputStream,
@@ -148,28 +152,9 @@ class LibraryBackup(
     ): Result<Unit> =
         withContext(ioDispatcher) {
             try {
-                val state = library.fullSnapshot()
-                val encoded = encoder.encode(state = state, flags = flags)
-                val sourceIds = encoded.entries.mapTo(linkedSetOf()) { entry -> entry.source }
-                val sources =
-                    sourceIds.map { sourceId ->
-                        LegacySource(
-                            name = sourceNameProvider?.name(sourceId).orEmpty(),
-                            sourceId = sourceId,
-                        )
-                    }
-
-                val backup =
-                    encoded.copy(
-                        sources = sources,
-                        preferences = preferenceHelper.encode(flags = flags),
-                        sourcePreferences = preferenceHelper.encodeSource(flags = flags),
-                    )
-                val bytes = ProtoBuf.encodeToByteArray(LegacyBackup.serializer(), backup)
-
-                if (bytes.size > MAX_BYTES) throw IOException("Library backup exceeds $MAX_BYTES bytes")
-
                 output.use { raw ->
+                    val bytes = encode(flags)
+
                     GZIPOutputStream(raw).use { compressed -> compressed.write(bytes) }
                 }
 
@@ -181,6 +166,24 @@ class LibraryBackup(
                 Result.failure(error)
             }
         }
+
+    private suspend fun encode(flags: Int): ByteArray {
+        val encoded = encoder.encode(state = library.fullSnapshot(), flags = flags)
+        val sourceIds = encoded.entries.mapTo(linkedSetOf()) { entry -> entry.source }
+        val sources =
+            sourceIds.map { sourceId ->
+                LegacySource(name = sourceNameProvider?.name(sourceId).orEmpty(), sourceId = sourceId)
+            }
+
+        val backup =
+            encoded.copy(
+                sources = sources,
+                preferences = preferenceHelper.encode(flags = flags),
+                sourcePreferences = preferenceHelper.encodeSource(flags = flags),
+            )
+
+        return ProtoBuf.encodeToByteArray(LegacyBackup.serializer(), backup)
+    }
 
     private fun rollbackPreferences(
         restore: LibraryBackupPreferenceRestore,
@@ -237,8 +240,8 @@ class LibraryBackup(
 
             total += count
 
-            if (total > MAX_BYTES) {
-                throw IOException("Library backup exceeds $MAX_BYTES bytes")
+            if (total > MAX_RESTORE_BYTES) {
+                throw IOException("Library backup exceeds $MAX_RESTORE_BYTES bytes")
             }
 
             output.write(buffer, 0, count)
@@ -250,7 +253,6 @@ class LibraryBackup(
     private infix fun Int.has(flag: Int): Boolean = and(flag) == flag
 
     private companion object {
-        const val MAX_BYTES = 32 * 1024 * 1024
         const val BUFFER_BYTES = 8192
         const val GZIP_MAGIC_0 = 0x1f
         const val GZIP_MAGIC_1 = 0x8b

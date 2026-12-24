@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.data.backup
 
 import eu.kanade.tachiyomi.core.backup.BackupConst
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,6 +57,34 @@ class AutomaticBackupWriterTest {
 
             assertTrue(result.isFailure)
             assertTrue(folder.files.isEmpty())
+        }
+
+    @Test
+    fun `backups that the system stops do not push the good one out`() =
+        runTest {
+            val good = "eu.kanade.tachiyomi_2026-12-17_10-00.tachibk"
+
+            folder.files += good to "good"
+            val writer = AutomaticBackupWriter { _, _ -> throw CancellationException("stopped") }
+
+            for (day in listOf("18", "19")) {
+                val name = "eu.kanade.tachiyomi_2026-12-${day}_10-00.tachibk"
+
+                launch { writer.run(folder = folder, slots = 2, fileName = name) }.join()
+            }
+
+            assertEquals(mapOf(good to "good"), folder.files.toMap())
+        }
+
+    @Test
+    fun `a failed write keeps the only backup there is`() =
+        runTest {
+            folder.files += "eu.kanade.tachiyomi_2026-12-17_10-00.tachibk" to "good"
+            val writer = AutomaticBackupWriter { _, _ -> Result.failure(IOException("disk full")) }
+
+            writer.run(folder = folder, slots = 1, fileName = NEW)
+
+            assertEquals(setOf("eu.kanade.tachiyomi_2026-12-17_10-00.tachibk"), folder.files.keys)
         }
 
     private fun write(

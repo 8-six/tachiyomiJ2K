@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,7 +104,7 @@ internal fun SourceTopBar(
             // J2K's Open in WebView: the source's site, to log in or pass a check before the list loads.
             if (state.webUrl != null && !state.isSearchOpen) {
                 TachiTooltip(label = stringResource(R.string.source_open_in_webview)) {
-                    IconButton(
+                    TachiIconButton(
                         onClick = { onEvent(SourceEvent.WebViewOpened) },
                         modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_WEBVIEW_TAG),
                     ) {
@@ -138,7 +137,7 @@ private fun LocalSourceHelpButton() {
     val uriHandler = LocalUriHandler.current
 
     TachiTooltip(label = stringResource(R.string.source_local_help_guide)) {
-        IconButton(
+        TachiIconButton(
             onClick = { uriHandler.openUri(LOCAL_SOURCE_HELP_URL) },
             modifier = Modifier.size(TachiTokens.TouchTarget),
         ) {
@@ -157,7 +156,7 @@ private fun DisplayToggle(
     onEvent: (SourceEvent) -> Unit,
 ) {
     TachiTooltip(label = stringResource(if (isList) R.string.source_display_grid else R.string.source_display_list)) {
-        IconButton(
+        TachiIconButton(
             onClick = { onEvent(SourceEvent.DisplayModeToggled) },
             modifier = Modifier.size(TachiTokens.TouchTarget),
         ) {

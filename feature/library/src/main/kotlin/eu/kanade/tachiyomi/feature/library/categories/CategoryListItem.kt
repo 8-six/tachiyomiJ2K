@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
@@ -75,7 +75,7 @@ internal fun CategoryListItem(
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TachiTooltip(label = stringResource(R.string.library_manage_category)) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    TachiIconButton(onClick = onEdit, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                         Icon(
                             painter = painterResource(R.drawable.ic_edit_24dp),
                             contentDescription = stringResource(R.string.library_manage_category),
@@ -84,7 +84,7 @@ internal fun CategoryListItem(
                 }
 
                 TachiTooltip(label = stringResource(R.string.library_delete)) {
-                    IconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    TachiIconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                         Icon(
                             painter = painterResource(R.drawable.ic_delete_24dp),
                             contentDescription = stringResource(R.string.library_delete),

@@ -2,14 +2,19 @@ package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
+/** The app's icon button. It names itself from [contentDescription] on a long press. */
 @Composable
 fun TachiIconButton(
     icon: ImageVector,
@@ -37,4 +42,38 @@ fun TachiIconButton(
     } else {
         TachiTooltip(label = contentDescription, modifier = modifier, content = button)
     }
+}
+
+/**
+ * The app's icon button around a [content] of its own, such as a drawable or a badge. It has no name to show, so wrap
+ * it in a [TachiTooltip] when the content does not say what it does.
+ */
+@Suppress("LongParameterList") // The parts of Material's button that screens change.
+@Composable
+fun TachiIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
+    content: @Composable () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(LocalTachiSpacing.current.control),
+        enabled = enabled,
+        colors = colors,
+        content = content,
+    )
+}
+
+/** The app's icon button on a tonal ground. */
+@NonRestartableComposable
+@Composable
+fun TachiTonalIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    FilledTonalIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
 }

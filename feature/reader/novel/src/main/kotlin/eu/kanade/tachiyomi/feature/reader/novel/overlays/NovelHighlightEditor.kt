@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -63,7 +63,7 @@ internal fun NovelHighlightEditor(
                         overflow = TextOverflow.Ellipsis,
                     )
                     TachiTooltip(label = stringResource(R.string.novel_reader_copy)) {
-                        IconButton(onClick = { copy(draft.passage) }) {
+                        TachiIconButton(onClick = { copy(draft.passage) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_novel_copy_24dp),
                                 contentDescription = stringResource(R.string.novel_reader_copy),

@@ -55,6 +55,8 @@ class RawComponentRule :
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
                 "$MATERIAL.ExtendedFloatingActionButton" to "TachiExtendedFab",
                 "$MATERIAL.FilledTonalButton" to "TachiTonalButton",
+                "$MATERIAL.FilledTonalIconButton" to "TachiTonalIconButton",
+                "$MATERIAL.IconButton" to "TachiIconButton",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.LinearProgressIndicator" to "TachiLinearProgress",
                 "$MATERIAL.ListItem" to "TachiListItem",

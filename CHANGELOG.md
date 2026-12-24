@@ -1065,6 +1065,7 @@ All notable changes to Tachi are recorded here. The format follows
   longer moves as the system bars hide.
 - Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
 - Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
+- Library: the filter drawer leaves at once when display options or group by take its place.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

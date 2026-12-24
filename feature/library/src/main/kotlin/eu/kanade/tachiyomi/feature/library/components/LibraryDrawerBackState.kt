@@ -17,6 +17,9 @@ internal class LibraryDrawerBackState {
         private set
     private val heights = mutableMapOf<LibraryDrawerStage, Int>()
 
+    /** A sheet took the drawer's place: it leaves at once, so the two are never seen moving together. */
+    var isReplaced by mutableStateOf(false)
+
     fun follow(
         stage: LibraryDrawerStage,
         fraction: Float,
@@ -33,6 +36,8 @@ internal class LibraryDrawerBackState {
     /** Drops a finished gesture once the drawer is on a stage other than the one it led to. */
     fun onStageShown(stage: LibraryDrawerStage) {
         val start = from
+
+        if (stage != LibraryDrawerStage.HIDDEN) isReplaced = false
 
         if (start != null && stage != start && stage != start.swipedDown()) clear()
     }

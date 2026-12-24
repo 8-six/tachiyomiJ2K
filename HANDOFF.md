@@ -26,15 +26,14 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
        called concurrently" (`LibraryUpdateSource.together`).
 2. [x] O que se lê volta a entrar no Histórico (`ReaderHistorySession`). O que foi lido antes não
        volta.
-3. [ ] Leitor paginado: página muito alta colada à direita. Pronto em `work/details-reader`
-       (`732a4c9fd`), falta o merge.
+3. [x] Leitor paginado: página muito alta colada à direita; agora fica no centro.
 4. [ ] Ao sair do leitor, a página de trás pula quando as barras do sistema voltam. Em
        `work/details-reader`.
 5. [ ] Leitor todo branco enquanto carrega, no tema escuro: conferir se ainda acontece.
 6. [ ] Capas do MangaDex não carregam em Navegar: falta usar o cliente e os cabeçalhos da fonte. Em
        `work/gaps`.
-7. [ ] Aviso de erro ao atualizar fica tempo demais sobre a lista; e "para uma série local" aparece
-       em série de fonte online. Em `work/details-reader`.
+7. [ ] Aviso de erro ao atualizar fica tempo demais sobre a lista de capítulos. Em
+       `work/details-reader`.
 8. [ ] Navegar mostra letras em vez dos ícones das fontes até abrir a folha de extensões. Em
        `work/gaps`.
 9. [ ] Busca na biblioteca vazia culpa filtros que não estão ligados. Em `work/gaps`.

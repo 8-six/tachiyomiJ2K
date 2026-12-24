@@ -2,7 +2,8 @@
 <resources>
     <string name="entry_migrate">Migrate</string>
     <string name="entry_missing">This entry is no longer in the library.</string>
-    <string name="entry_no_chapters">No chapters. For a local entry, add chapter files to its folder.</string>
+    <string name="entry_no_chapters">No chapters.</string>
+    <string name="entry_no_chapters_local">No chapters. For a local entry, add chapter files to its folder.</string>
     <string name="entry_chapter_read">Read</string>
     <!-- %1$d: the page number where reading stopped. -->
     <string name="entry_chapter_page">Page %1$d</string>

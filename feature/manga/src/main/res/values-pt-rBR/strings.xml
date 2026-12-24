@@ -2,7 +2,8 @@
 <resources>
     <string name="entry_migrate">Migrar</string>
     <string name="entry_missing">Esta série não está mais na biblioteca.</string>
-    <string name="entry_no_chapters">Sem capítulos. Para uma série local, adicione os arquivos dos capítulos à pasta dela.</string>
+    <string name="entry_no_chapters">Sem capítulos.</string>
+    <string name="entry_no_chapters_local">Sem capítulos. Para uma série local, adicione os arquivos dos capítulos à pasta dela.</string>
     <string name="entry_chapter_read">Lido</string>
     <string name="entry_chapter_page">Página %1$d</string>
     <string name="entry_chapter_started">Em andamento</string>

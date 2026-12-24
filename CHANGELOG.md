@@ -47,3 +47,4 @@ One line per change that a user would notice.
 - What you read goes into the history, statistics and Continue reading again.
 - Chapters of MangaDex download again.
 - Downloads limited to Wi-Fi say when there is none.
+- Manga reader: a tall narrow page is centered in the paged modes instead of stuck to the right.

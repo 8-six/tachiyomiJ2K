@@ -26,13 +26,7 @@ class EntrySuggestionsViewModel(
     private val editing: LibraryEditingRepository,
     libraryIndex: Flow<EntryLibraryIndex>,
 ) : ViewModel() {
-    private val found =
-        MutableStateFlow(
-            EntrySuggestions(
-                isRowToggleable = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID,
-                isRowEnabled = loader.isRowEnabled,
-            ),
-        )
+    private val found = MutableStateFlow(opening())
     private var rowJob: Job? = null
     private var title: String? = null
 
@@ -73,6 +67,19 @@ class EntrySuggestionsViewModel(
                 found.update { current -> current.copy(searchedTitle = null) }
             }
         }
+    }
+
+    // A row that will be searched for takes its room from the first frame; offline only cached answers can show.
+    private fun opening(): EntrySuggestions {
+        val isToggleable = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID
+        val isEnabled = loader.isRowEnabled
+        val isSearched = isToggleable && isEnabled && loader.isNetworkAllowed()
+
+        return EntrySuggestions(
+            status = if (isSearched) EntrySuggestions.Status.PENDING else EntrySuggestions.Status.HIDDEN,
+            isRowToggleable = isToggleable,
+            isRowEnabled = isEnabled,
+        )
     }
 
     private fun loadRow() {
@@ -132,8 +139,23 @@ class EntrySuggestionsViewModel(
 
     private fun EntrySuggestions.withFound(found: List<EntrySuggestion>?): EntrySuggestions =
         when {
-            found == null -> copy(status = EntrySuggestions.Status.FAILED, items = emptyList())
-            found.isEmpty() -> copy(status = EntrySuggestions.Status.HIDDEN, items = emptyList())
-            else -> copy(status = EntrySuggestions.Status.LOADED, items = found)
+            found == null -> {
+                copy(status = EntrySuggestions.Status.FAILED, items = emptyList())
+            }
+
+            found.isEmpty() -> {
+                val kept =
+                    if (status == EntrySuggestions.Status.LOADING) {
+                        EntrySuggestions.Status.EMPTY
+                    } else {
+                        EntrySuggestions.Status.HIDDEN
+                    }
+
+                copy(status = kept, items = emptyList())
+            }
+
+            else -> {
+                copy(status = EntrySuggestions.Status.LOADED, items = found)
+            }
         }
 }

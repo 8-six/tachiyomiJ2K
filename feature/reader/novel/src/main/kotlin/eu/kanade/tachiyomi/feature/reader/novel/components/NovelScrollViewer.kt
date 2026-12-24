@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -68,6 +69,7 @@ internal fun NovelScrollViewer(
     style: TextStyle,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
+    insets: PaddingValues = PaddingValues(),
 ) {
     val listState = rememberLazyListState()
     // A new style makes every stored layout stale, so the map starts over with it.
@@ -118,7 +120,7 @@ internal fun NovelScrollViewer(
             modifier
                 .testTag(NOVEL_READER_LIST_TAG)
                 .pointerInput(Unit) { detectTapGestures { currentOnEvent(NovelReaderEvent.MenuToggled) } },
-        contentPadding = PaddingValues(vertical = state.settings.verticalMargin.dp),
+        contentPadding = insets.plusVertical(state.settings.verticalMargin.dp),
     ) {
         chapterItems(
             state = state,
@@ -257,6 +259,9 @@ private fun LazyListScope.chapterItems(
         }
     }
 }
+
+private fun PaddingValues.plusVertical(margin: Dp) =
+    PaddingValues(top = calculateTopPadding() + margin, bottom = calculateBottomPadding() + margin)
 
 private suspend fun LazyListState.scrollToJump(
     index: Int,

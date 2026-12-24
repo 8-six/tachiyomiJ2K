@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -36,9 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -70,6 +73,8 @@ private val PictureMaxHeight = 360.dp
 // The folded text leaves room for its chevron, so the arrow never covers a line.
 private val FoldedSpace = 20.dp
 private val ChevronDrop = 12.dp
+private val PlaceholderWidths = listOf(1f, 1f, 0.6f)
+private const val PLACEHOLDER_GAP_SHARE = 5
 
 /**
  * J2K's description: three folded lines over one scrolling row of genres; unfolded, the whole text with its links and
@@ -84,6 +89,8 @@ internal fun EntryDescriptionBlock(
     onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     isFoldable: Boolean = true,
+    /** The description may still arrive, so its absence is not said yet. */
+    isPending: Boolean = false,
 ) {
     val description = header.description
     // Whether the folded text was cut; only a cut text, pictures or genres give the button something to unfold.
@@ -99,6 +106,7 @@ internal fun EntryDescriptionBlock(
                 onToggle = onToggle.takeIf { isToggleShown },
                 onCut = { cut -> isCut = cut },
                 modifier = textModifier,
+                isPending = isPending,
             )
         }
 
@@ -122,6 +130,30 @@ internal fun EntryDescriptionBlock(
                 isExpanded = true,
                 onClick = onToggle,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
+    }
+}
+
+// The folded description's three lines, held while the work's details are on their way.
+@Composable
+private fun DescriptionPlaceholder(modifier: Modifier = Modifier) {
+    val line =
+        with(LocalDensity.current) {
+            MaterialTheme.typography.bodyMedium.lineHeight
+                .toDp()
+        }
+
+    // The chapters' placeholder under it says that the page is loading.
+    Column(modifier = modifier.fillMaxWidth()) {
+        PlaceholderWidths.forEach { width ->
+            Box(
+                modifier =
+                    Modifier
+                        .padding(vertical = line / PLACEHOLDER_GAP_SHARE)
+                        .fillMaxWidth(width)
+                        .height(line - line / PLACEHOLDER_GAP_SHARE * 2)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.extraSmall),
             )
         }
     }
@@ -156,7 +188,7 @@ private fun FadedDescription(
     }
 }
 
-@Suppress("CognitiveComplexMethod") // The empty, folded and selectable expanded states.
+@Suppress("CognitiveComplexMethod", "LongParameterList") // The empty, awaited, folded and selectable states.
 @Composable
 private fun DescriptionText(
     description: EntryDescription,
@@ -164,8 +196,11 @@ private fun DescriptionText(
     onToggle: (() -> Unit)?,
     onCut: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    isPending: Boolean = false,
 ) {
-    if (description.isBlank) {
+    if (description.isBlank && isPending) {
+        DescriptionPlaceholder(modifier = modifier)
+    } else if (description.isBlank) {
         Text(
             modifier = modifier,
             text = stringResource(R.string.entry_no_description),

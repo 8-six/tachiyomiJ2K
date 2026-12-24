@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
+import eu.kanade.tachiyomi.feature.manga.state.CoverAccents
 import eu.kanade.tachiyomi.feature.manga.state.CoverFile
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
@@ -199,6 +200,7 @@ internal fun graphWithLibrary(
                     metadata = noEntryMetadata(),
                 ),
             defaultDispatcher = dispatcher,
+            accents = CoverAccents(),
         )
 
     val trackingSheetViewModelFactory = noTrackingSheet(library, database, dispatcher)

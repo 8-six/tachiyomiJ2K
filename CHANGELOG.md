@@ -1046,6 +1046,16 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the scroll bar names the chapter under the toolbar, and a drag lands that chapter there
+  instead of behind it.
+- Details: the page no longer says there is no description while it is still being fetched, and the
+  suggestions no longer push the chapters down as they arrive.
+- Details: the cover's color was missing the first time a work was opened. It is applied in one
+  step, and is there from the start when the work is opened again.
+- Details: unfolding the description moves the chapter count and the chapters with it; rows no
+  longer cross over them.
+- Novel reader: Nunito drew extra light; it has its regular and bold weights now.
+- Novel reader: the text no longer moves when the system bars show or hide.
 - Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
   side rail moves.
 - Scrolling hides the bottom bar without resizing the page: lists run behind it, and the buttons and

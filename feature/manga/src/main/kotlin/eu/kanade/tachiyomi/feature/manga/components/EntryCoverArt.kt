@@ -8,14 +8,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import coil3.Image
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -24,7 +27,6 @@ import coil3.toBitmap
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.cover.CoverPalette
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -32,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
  * The cover picture over a placeholder. With [onAccent] set the picture loads as a software bitmap so its color can
  * be read, as J2K reads the cover's palette for `theme_manga_details`.
  */
+@Suppress("LongParameterList") // How the one picture is shown and read.
 @Composable
 internal fun EntryCoverArt(
     model: Any?,
@@ -39,20 +42,33 @@ internal fun EntryCoverArt(
     contentScale: ContentScale = ContentScale.Crop,
     onAccent: ((Int?) -> Unit)? = null,
     isBackdrop: Boolean = false,
+    /** A cover whose color may be read, now or once the setting is known: it loads as a readable bitmap. */
+    isAccentSource: Boolean = false,
 ) {
     val context = LocalPlatformContext.current
-    val scope = rememberCoroutineScope()
     val report by rememberUpdatedState(onAccent)
     val isReadingAccent = onAccent != null
+    // Coil does not load again when only the bitmap's kind changes, so the picture is kept and read when asked.
+    var picture by remember(model) { mutableStateOf<Image?>(null) }
     val request =
-        remember(context, model, isReadingAccent, isBackdrop) {
+        remember(context, model, isAccentSource, isBackdrop) {
             ImageRequest
                 .Builder(context)
                 .data(model)
-                .allowHardware(!isReadingAccent)
+                .allowHardware(!isAccentSource)
                 .apply { if (isBackdrop) size(BACKDROP_PIXELS, BACKDROP_PIXELS) }
                 .build()
         }
+
+    LaunchedEffect(picture, isReadingAccent) {
+        val shown = picture
+
+        if (isReadingAccent && shown != null) {
+            val accent = accentOf(shown.toBitmap())
+
+            report?.invoke(accent)
+        }
+    }
 
     Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Icon(
@@ -68,13 +84,7 @@ internal fun EntryCoverArt(
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = Modifier.fillMaxSize(),
-                onSuccess = { success ->
-                    report?.let { callback ->
-                        val bitmap = success.result.image.toBitmap()
-
-                        scope.launch { callback(accentOf(bitmap)) }
-                    }
-                },
+                onSuccess = { success -> picture = success.result.image },
             )
         }
     }

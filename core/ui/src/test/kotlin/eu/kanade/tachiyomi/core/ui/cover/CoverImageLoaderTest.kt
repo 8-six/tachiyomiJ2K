@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import android.graphics.Bitmap
+import coil3.memory.MemoryCache
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.Options
@@ -22,6 +23,20 @@ import java.io.ByteArrayOutputStream
 class CoverImageLoaderTest {
     private val context = RuntimeEnvironment.getApplication()
     private val key = WorkKey(sourceId = 1L, path = "/work")
+
+    @Test
+    fun `decoded covers get J2K's share of the app's memory`() {
+        val context = RuntimeEnvironment.getApplication()
+        val loader = CoverImageLoader.create(context = context, customCovers = { null })
+        val expected =
+            MemoryCache
+                .Builder()
+                .maxSizePercent(context, 0.4)
+                .build()
+                .maxSize
+
+        assertEquals(expected, loader.memoryCache?.maxSize)
+    }
 
     @Test
     fun `a custom cover loads from storage`() =

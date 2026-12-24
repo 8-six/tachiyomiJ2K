@@ -25,11 +25,11 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
-import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_CATEGORY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_HAS_RESULTS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_PINNED_TAG
+import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchOpenTag
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchRetryTag
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchWebViewTag

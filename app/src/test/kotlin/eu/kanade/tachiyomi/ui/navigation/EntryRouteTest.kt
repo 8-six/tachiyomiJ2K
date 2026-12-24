@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.library.LibraryCover
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.state.EntryPreview
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

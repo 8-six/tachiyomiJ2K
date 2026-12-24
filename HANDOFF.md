@@ -13,6 +13,8 @@ Atualizado em 2026-12-24, 16h30 (Brasília).
 - Checagem antes do push (decisão do dono): compilar, testar e rodar o `typedDetekt` dos módulos
   alterados. O resto fica com o CI. Se ele reprovar, corrija logo em seguida. Planeje, faça todas as
   mudanças juntas e só então compile, uma vez.
+- Tempos-limite perto do tempo normal de cada passo (compilação local: 6 minutos). Um limite alto
+  esconde o erro: estourar é falha a investigar, não motivo para esperar mais (decisão do dono).
 - Três sessões na nuvem, cada uma com a sua VM: "Tachi: Desenvolvedor" corrige o app na `next` e
   divide o trabalho com "Tachi: Desenvolvedor 2", que também publica nela (`git fetch` antes);
   "Tachi: QA" (Sonnet 5.6, esforço médio) testa no emulador, só na `work/qa` (workflows `qa-*`), e
@@ -80,9 +82,11 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         a capa na hora, e "Original" volta à da fonte (`EntryCoverSwitch`). Falta o QA conferir.
 18. [x] Folha de Rastreamento: compacta, nas cores da capa (`EntryCoverThemed`), uma vista só com
         menos e mais no cartão, ícones nos menus, altura que desliza e "Adicionar outro rastreador"
-        com os serviços sem login. Falta o QA conferir.
+        com os serviços sem login. O texto na cor da capa tem sempre contraste de 4,5:1
+        (`CoverPalette`). Falta conferir com conta.
 19. [x] Configurações: o espaço em volta do ícone é o mesmo dos quatro lados (`SettingsListItem`), e
-        também o dos logos em Rastreamento. Falta o QA conferir.
+        também o dos logos em Rastreamento; em linha de texto quebrado o ícone fica no topo. Falta o
+        QA conferir.
 20. [x] Listas mais compactas: extensões, repositórios, fontes de Navegar, downloads, migração e o
         que usa `TachiListItem` têm 48 dp na densidade padrão, com uma linha ou duas. Falta o QA
         conferir.
@@ -110,9 +114,20 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
       derrubava a leitura (`DocumentTree`). Login recusado por um rastreador aparecia como erro de
       rede (`UncaughtExceptionInterceptor`). Uma atualização automática que esperava outra perdia as
       séries que ia atualizar (`LibraryUpdateRunState`).
+    - Backup: um automático interrompido deixava um arquivo vazio que depois expulsava o bom
+      (`AutomaticBackupWriter` só apaga os antigos depois de gravar o novo); categorias com a mesma
+      ordem perdiam as obras ao restaurar; biblioteca com mais de 32 MiB não tinha backup (o limite
+      de leitura agora segue a memória, `MAX_RESTORE_BYTES`); nota que não é número desfazia a
+      restauração inteira; pasta vinda das configurações de outro aparelho parava o backup.
+    - Login nos rastreadores e busca do Kitsu fechavam o app no Android 10 a 12L: usavam chamadas do
+      Android 13 (`AndroidApiLevelTest`). Falta o QA conferir em um emulador com API 29 a 32.
 
-23. [ ] Fontes unidas, pedido do dono em 2026-12-24: refazer o visual (`MergedSourcesSheet`, a busca
-        de união e o que Detalhes mostra) e melhorar a função junto, simples e completa.
+23. [x] Obras mescladas, pedido do dono em 2026-12-24. A folha (`MergedSourcesSheet`) tem uma linha
+        por fonte, com capa, quantos capítulos dela aparecem e se está instalada; arrasta-se para a
+        ordem, um toque abre a obra e o menu escolhe os detalhes, os capítulos novos ou remove. A
+        busca de união marca várias obras e mescla todas de uma vez (`MergePickBar`). Desfazer pode
+        devolver todas à biblioteca, com categorias, lidos e rastreadores (`MergeUndo`). Detalhes
+        mostra os nomes das fontes, e um gênero busca em todas. Falta o QA conferir.
 
 ## Agora: quedas de quadro
 

@@ -197,7 +197,7 @@ class MergeCreationTest {
                 queries.attachCategory(workId = mergeId, categoryId = category)
                 queries.insertChapter(
                     work_id = mergeId,
-                    path = MergedChapterPath.encode(other, "/b/1.0"),
+                    path = MergedChapterPath.encode(other, fixture.chapterPaths(other).single()),
                     title = "Chapter 1",
                     source_order = 0L,
                     position = 0L,

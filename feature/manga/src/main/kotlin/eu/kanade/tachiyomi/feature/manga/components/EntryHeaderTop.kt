@@ -310,17 +310,17 @@ private fun HeaderInfo(
 // Where a merged work comes from, which a tap opens to change.
 @Composable
 private fun MergedSourceNames(merge: EntryMerge) {
+    val margin = LocalTachiSpacing.current.scaled(4.dp)
+    val label = stringResource(R.string.entry_merged_sources)
+
     InfoLine(
         icon = painterResource(R.drawable.ic_call_merge_24dp),
         text = merge.sourceNames,
         modifier =
             Modifier
                 .clip(MaterialTheme.shapes.extraSmall)
-                .clickable(
-                    onClickLabel = stringResource(R.string.entry_merged_sources),
-                    role = Role.Button,
-                    onClick = merge.onClick,
-                ).padding(vertical = LocalTachiSpacing.current.scaled(4.dp)),
+                .clickable(onClickLabel = label, role = Role.Button, onClick = merge.onClick)
+                .padding(vertical = margin),
     )
 }
 

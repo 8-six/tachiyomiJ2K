@@ -44,6 +44,8 @@ One line per change that a user would notice.
   list ends at the last chapter.
 - Readers: a chapter that fails can be left for the next one, and a broken page offers a retry
   without closing the chapter.
+- Merged entries: pick several results at once, drag the sources into order, see how many chapters
+  each gives, and unmerge back to every entry with what was read.
 - Settings: the icon of each section has the same room on its four sides.
 - Extensions, stores, sources, downloads and migration: shorter rows, so more fit on the screen.
 
@@ -83,3 +85,6 @@ One line per change that a user would notice.
 - Local EPUB: a book that cannot be read keeps its chapters and history.
 - Library: the category selector no longer stops halfway behind the three-button navigation.
 - The cover follows the back gesture instead of landing ahead of it.
+- Backups: large libraries are backed up, categories keep their entries, and an automatic backup
+  that is interrupted no longer pushes a good one out.
+- Trackers: logging in and searching Kitsu no longer crash the app on Android 10 to 12.

@@ -151,7 +151,7 @@ fun GlobalSearchContent(
         topBar = {
             GlobalSearchTopBar(query = state.query, searchText = state.searchText, onEvent = onEvent, onBack = onBack)
         },
-        bottomBar = { pick?.bar?.invoke() },
+        bottomBar = { pick?.run { bar() } },
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         when {
@@ -207,6 +207,25 @@ private fun SearchProgress(state: GlobalSearchUiState) {
 }
 
 @Composable
+private fun rememberRowActions(
+    request: GlobalSearchRequest,
+    onEvent: (GlobalSearchEvent) -> Unit,
+    onSourceClick: (source: BrowseSource, search: SearchHistoryEntry) -> Unit,
+): GlobalSearchRowActions =
+    remember(onEvent, onSourceClick, request) {
+        GlobalSearchRowActions(
+            onOpenSource = { row ->
+                onEvent(GlobalSearchEvent.SourceOpened(row.source.id))
+                onSourceClick(row.source, request.asSourceSearch())
+            },
+            onRetry = { sourceId -> onEvent(GlobalSearchEvent.RetryRequested(sourceId)) },
+            onOpenWebView = { row -> onEvent(GlobalSearchEvent.WebViewOpened(row.source.id)) },
+            onClick = { item -> onEvent(GlobalSearchEvent.EntryClicked(item)) },
+            onLongClick = { item -> onEvent(GlobalSearchEvent.EntryLongClicked(item)) },
+        )
+    }
+
+@Composable
 private fun GlobalSearchBody(
     state: GlobalSearchUiState,
     onEvent: (GlobalSearchEvent) -> Unit,
@@ -215,19 +234,7 @@ private fun GlobalSearchBody(
 ) {
     val request = state.request
     val duplicateKeys = state.duplicateKeys
-    val actions =
-        remember(onEvent, onSourceClick, request) {
-            GlobalSearchRowActions(
-                onOpenSource = { row ->
-                    onEvent(GlobalSearchEvent.SourceOpened(row.source.id))
-                    onSourceClick(row.source, request.asSourceSearch())
-                },
-                onRetry = { sourceId -> onEvent(GlobalSearchEvent.RetryRequested(sourceId)) },
-                onOpenWebView = { row -> onEvent(GlobalSearchEvent.WebViewOpened(row.source.id)) },
-                onClick = { item -> onEvent(GlobalSearchEvent.EntryClicked(item)) },
-                onLongClick = { item -> onEvent(GlobalSearchEvent.EntryLongClicked(item)) },
-            )
-        }
+    val actions = rememberRowActions(request = request, onEvent = onEvent, onSourceClick = onSourceClick)
 
     when {
         request.isEmpty -> {

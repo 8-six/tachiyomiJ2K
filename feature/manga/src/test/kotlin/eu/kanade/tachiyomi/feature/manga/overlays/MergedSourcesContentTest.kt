@@ -71,7 +71,12 @@ class MergedSourcesContentTest {
         val events = mutableListOf<MergedSourcesEvent>()
 
         show(state(), onEvent = events::add)
-        composeRule.onNodeWithTag(MERGED_SOURCE_HANDLE_TAG + second.sourceId).performTouchInput {
+
+        // The row a tap opens takes its handle in.
+        val handle =
+            composeRule.onNodeWithTag(testTag = MERGED_SOURCE_HANDLE_TAG + second.sourceId, useUnmergedTree = true)
+
+        handle.performTouchInput {
             down(center)
             moveBy(Offset(x = 0f, y = -viewConfiguration.touchSlop - 1f))
             moveBy(Offset(x = 0f, y = -height.toFloat()))
@@ -79,7 +84,7 @@ class MergedSourcesContentTest {
 
         assertEquals(listOf(MergedSourcesEvent.Moved(key = second, by = -1)), events)
 
-        composeRule.onNodeWithTag(MERGED_SOURCE_HANDLE_TAG + second.sourceId).performTouchInput { up() }
+        handle.performTouchInput { up() }
 
         assertEquals(MergedSourcesEvent.OrderSettled, events.last())
     }
@@ -132,7 +137,9 @@ class MergedSourcesContentTest {
     fun `the last source can be neither removed nor moved`() {
         show(state().copy(rows = state().rows.take(1)))
 
-        composeRule.onNodeWithTag(MERGED_SOURCE_HANDLE_TAG + first.sourceId).assertDoesNotExist()
+        composeRule
+            .onNodeWithTag(testTag = MERGED_SOURCE_HANDLE_TAG + first.sourceId, useUnmergedTree = true)
+            .assertDoesNotExist()
         composeRule.onNodeWithText("A merge keeps at least one source. Unmerge to end it.").assertExists()
         openMenu("MangaDex")
         composeRule.onNodeWithText("Remove").assertDoesNotExist()

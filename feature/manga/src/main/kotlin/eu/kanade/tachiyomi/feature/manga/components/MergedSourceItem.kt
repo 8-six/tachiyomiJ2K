@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,6 +69,12 @@ internal fun MergedSourceItem(
 ) {
     val isDragged = drag.key == row.key
     val labels = stringResource(R.string.entry_merged_move_up) to stringResource(R.string.entry_merged_move_down)
+    val openLabel = stringResource(R.string.entry_merged_open, row.sourceName)
+    val onSettled = { onEvent(MergedSourcesEvent.OrderSettled) }
+    val onMoveTo = { to: Int ->
+        onEvent(MergedSourcesEvent.Moved(key = row.key, by = to - place.index))
+        onSettled()
+    }
 
     Row(
         modifier =
@@ -75,28 +82,21 @@ internal fun MergedSourceItem(
                 .reorderedRow(key = row.key, drag = drag, elevation = 0.dp)
                 // Lifted out of the card, the dragged row has all its corners.
                 .tachiCardRow(isFirst = place.index == 0 || isDragged, isLast = isDragged)
-                .clickable(
-                    onClickLabel = stringResource(R.string.entry_merged_open, row.sourceName),
-                    role = Role.Button,
-                    onClick = onOpen,
-                ).reorderActions(labels = labels, index = place.index, lastIndex = place.count - 1) { to ->
-                    onEvent(MergedSourcesEvent.Moved(key = row.key, by = to - place.index))
-                    onEvent(MergedSourcesEvent.OrderSettled)
-                }.fillMaxWidth(),
+                .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)
+                .reorderActions(labels = labels, index = place.index, lastIndex = place.count - 1, onMove = onMoveTo)
+                .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (place.isAlone) {
             Box(modifier = Modifier.width(TextGap))
         } else {
+            val onMove = { by: Int -> onEvent(MergedSourcesEvent.Moved(key = row.key, by = by)) }
+
             DragHandle(
                 modifier =
                     Modifier
-                        .reorderHandle(
-                            key = row.key,
-                            drag = drag,
-                            onEnd = { onEvent(MergedSourcesEvent.OrderSettled) },
-                            onMove = { by -> onEvent(MergedSourcesEvent.Moved(key = row.key, by = by)) },
-                        ).testTag(MERGED_SOURCE_HANDLE_TAG + row.key.sourceId),
+                        .testTag(MERGED_SOURCE_HANDLE_TAG + row.key.sourceId)
+                        .reorderHandle(key = row.key, drag = drag, onEnd = onSettled, onMove = onMove),
             )
         }
 
@@ -110,7 +110,13 @@ internal fun MergedSourceItem(
                     .aspectRatio(COVER_RATIO),
             shape = MaterialTheme.shapes.extraSmall,
         )
-        MemberText(row = row, modifier = Modifier.weight(1f).padding(horizontal = TextGap))
+        MemberText(
+            row = row,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = TextGap, vertical = LocalTachiSpacing.current.scaled(RowRoom)),
+        )
         MergedSourceMenu(row = row, isRemovable = !place.isAlone, onEvent = onEvent)
     }
 }
@@ -190,6 +196,7 @@ private fun MemberText(
 }
 
 @Composable
+@ReadOnlyComposable
 private fun chapterText(row: MergedSourceRow): String =
     if (row.usedCount < row.chapterCount) {
         pluralStringResource(

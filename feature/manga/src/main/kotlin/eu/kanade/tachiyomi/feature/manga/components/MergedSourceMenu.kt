@@ -52,10 +52,11 @@ internal fun MergedSourceMenu(
                 )
             }
 
+            val hasUpdates = row.hasChapterUpdates
+
             MenuItem(
-                label = if (row.hasChapterUpdates) R.string.entry_merged_stop_updates else R.string.entry_merged_updates,
-                icon =
-                    painterResource(if (row.hasChapterUpdates) R.drawable.ic_block_24dp else R.drawable.ic_sync_24dp),
+                label = if (hasUpdates) R.string.entry_merged_stop_updates else R.string.entry_merged_updates,
+                icon = painterResource(if (hasUpdates) R.drawable.ic_block_24dp else R.drawable.ic_sync_24dp),
                 onClick = { pick(MergedSourcesEvent.UpdatesToggled(row.key)) },
             )
 

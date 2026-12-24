@@ -183,7 +183,10 @@ class MergedSourcesViewModelTest {
             assertEquals(
                 listOf(true, true, true),
                 listOf(first, second, third).map { key ->
-                    database.libraryQueries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne().favorite
+                    database.libraryQueries
+                        .workByKey(source_id = key.sourceId, path = key.path)
+                        .executeAsOne()
+                        .favorite
                 },
             )
             assertEquals(listOf(listOf(chapter)), deletedDownloads)

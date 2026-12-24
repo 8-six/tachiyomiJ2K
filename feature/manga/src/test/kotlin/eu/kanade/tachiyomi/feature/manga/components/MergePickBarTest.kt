@@ -61,6 +61,7 @@ class MergePickBarTest {
                 }
             }
         }
+
         composeRule.onRoot().captureRoboImage()
     }
 

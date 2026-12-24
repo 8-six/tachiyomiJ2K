@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
@@ -276,6 +278,13 @@ class BrowseContentTest {
 
         assertTrue(appItemTop > groupingTop)
 
+        // Every entry has an icon, as the app's own entries under them do, so their texts share one edge.
+        val grouping = composeRule.onNodeWithText("Group by repository", useUnmergedTree = true)
+        val categories = composeRule.onNodeWithText("Source category", useUnmergedTree = true)
+
+        assertEquals(grouping.getUnclippedBoundsInRoot().left, categories.getUnclippedBoundsInRoot().left)
+        assertTrue(grouping.getUnclippedBoundsInRoot().left > composeRule.iconEdge(BROWSE_GROUPING_TAG))
+
         composeRule.onNodeWithTag(APP_ITEM_TAG).performClick()
 
         assertTrue(isAppItemClicked)
@@ -427,4 +436,8 @@ class BrowseContentTest {
             }
         }
     }
+
+    // Past the 24dp icon: a text with no icon would start at the item's padding.
+    private fun ComposeContentTestRule.iconEdge(tag: String) =
+        onNodeWithTag(tag).getUnclippedBoundsInRoot().left + 24.dp
 }

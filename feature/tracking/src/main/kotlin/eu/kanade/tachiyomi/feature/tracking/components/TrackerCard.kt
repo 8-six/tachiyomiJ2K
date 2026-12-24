@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
@@ -221,7 +221,7 @@ private fun EntryMenu(
             modifier = Modifier.testTag(TRACKER_MENU_TAG + item.syncId),
         )
 
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             if (entry.url.isNotBlank()) {
                 MenuItem(R.string.tracking_open_in_browser) {
                     isOpen = false

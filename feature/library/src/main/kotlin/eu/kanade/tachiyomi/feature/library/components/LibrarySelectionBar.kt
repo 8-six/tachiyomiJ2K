@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.feature.library.R
@@ -84,7 +84,7 @@ private fun LibrarySelectionMenu(
             onClick = { isExpanded = true },
         )
 
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             SelectionMenuItem(label = R.string.library_select_all, icon = R.drawable.ic_select_all_24dp) {
                 pick(LibraryEvent.AllSelected)
             }

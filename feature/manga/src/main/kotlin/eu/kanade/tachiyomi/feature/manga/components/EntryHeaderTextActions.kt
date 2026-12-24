@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.manga.R
 import kotlinx.coroutines.launch
 
@@ -50,7 +50,7 @@ internal fun EntryTextActions(
             ),
         )
 
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.entry_text_global_search)) },
                 onClick = {

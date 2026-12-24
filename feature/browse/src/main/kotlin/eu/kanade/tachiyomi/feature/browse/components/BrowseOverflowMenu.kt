@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.browse.R
 
@@ -53,7 +53,7 @@ internal fun BrowseOverflowMenu(
             modifier = Modifier.testTag(BROWSE_MORE_TAG),
         )
 
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browse_group_by_repository)) },
                 leadingIcon = { MenuIcon(R.drawable.ic_view_list_24dp) },
@@ -72,7 +72,7 @@ internal fun BrowseOverflowMenu(
 
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.source_categories)) },
-                leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
+                leadingIcon = { MenuIcon(R.drawable.ic_label_outline_24dp) },
                 trailingIcon =
                     if (isCategoryActive) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }

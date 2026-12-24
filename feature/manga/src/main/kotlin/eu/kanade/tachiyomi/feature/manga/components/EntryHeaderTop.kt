@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
@@ -187,7 +187,7 @@ internal fun CoverMenu(
     val context = LocalContext.current
     val hasPicture = remember(isOpen) { isOpen && EntryCoverClipboard.hasPicture(context) }
 
-    DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
+    TachiDropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.entry_cover_copy)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_content_copy_24dp), contentDescription = null) },

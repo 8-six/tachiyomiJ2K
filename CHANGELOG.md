@@ -1054,6 +1054,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
 - Details: nothing shows through the toolbar while the header scrolls under it fast.
 - Details: a description's Markdown is drawn: bold, italic, struck and code text, headings, lists,
   quotes and rules, also mixed with HTML. Folded, it keeps its line breaks and styles.

@@ -20,7 +20,7 @@ sealed interface EntryWorkEvent {
 
     data object RemovalUndone : EntryWorkEvent
 
-    data object ReadUndone : EntryWorkEvent
+    data object ReadUndone : EntryReadMarkEvent
 
     /** J2K's pull to refresh: details and chapters from the source. */
     data object Refreshed : EntryRefreshEvent
@@ -46,7 +46,7 @@ sealed interface EntryWorkEvent {
         val isRemembered: Boolean,
     ) : EntryRefreshEvent
 
-    data object MessageShown : EntryWorkEvent
+    data object MessageShown : EntryReadMarkEvent
 
     /** J2K's long press on the favorite button, or "Edit categories" in its menu: the category sheet for this work. */
     data object CategoriesEditOpened : EntryWorkEvent

@@ -91,7 +91,7 @@ class EntryReadUndoTest {
             withFixture(this) {
                 downloaded()
                 val viewModel = viewModel()
-                val store = ViewModelStore().also { it.put("entry", viewModel) }
+                val store = ViewModelStore().apply { put("entry", viewModel) }
 
                 viewModel.onChapterEvent(EntryChapterEvent.ReadToggled("/1"))
                 advanceUntilIdle()

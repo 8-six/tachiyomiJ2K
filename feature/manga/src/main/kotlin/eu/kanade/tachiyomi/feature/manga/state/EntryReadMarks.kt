@@ -41,7 +41,7 @@ internal class EntryReadMarks(
 
     /** The mark stays: its message is gone, another one took its place, or the page closed. */
     fun settle() {
-        pending?.isKept?.complete(true)
+        pending?.run { outcome.complete(true) }
         pending = null
     }
 
@@ -50,9 +50,11 @@ internal class EntryReadMarks(
         val mark = pending
 
         pending = null
-        mark?.isKept?.complete(false)
 
-        return mark?.chapter
+        return mark?.run {
+            outcome.complete(false)
+            chapter
+        }
     }
 
     suspend fun restore(chapter: Chapter) {
@@ -71,15 +73,15 @@ internal class EntryReadMarks(
     ) {
         scope.launch {
             withContext(NonCancellable) {
-                if (mark.isKept.await()) followUp.run(chapters = listOf(mark.chapter), downloads = downloads)
+                if (mark.outcome.await()) followUp.run(chapters = listOf(mark.chapter), downloads = downloads)
             }
         }
     }
 
-    private class Pending(
+    private data class Pending(
         /** As it was before the mark. */
         val chapter: Chapter,
-    ) {
-        val isKept = CompletableDeferred<Boolean>()
-    }
+        /** True once the mark stays, false once it is taken back. */
+        val outcome: CompletableDeferred<Boolean> = CompletableDeferred(),
+    )
 }

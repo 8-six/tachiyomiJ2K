@@ -113,7 +113,7 @@ private fun messageText(message: EntryMessage): String =
         }
 
         is EntryMessage.ChapterMarked -> {
-            stringResource(if (message.isRead) R.string.entry_marked_read else R.string.entry_marked_unread)
+            chapterMarkedText(message)
         }
 
         is EntryMessage.EpubExported -> {
@@ -125,10 +125,20 @@ private fun messageText(message: EntryMessage): String =
         }
 
         is EntryMessage.EpubExportFailed -> {
-            message.reason?.let { reason -> stringResource(R.string.entry_epub_failed_reason, reason) }
-                ?: stringResource(R.string.entry_epub_failed)
+            epubFailedText(message)
         }
     }
+
+@Composable
+@ReadOnlyComposable
+private fun chapterMarkedText(message: EntryMessage.ChapterMarked): String =
+    stringResource(if (message.isRead) R.string.entry_marked_read else R.string.entry_marked_unread)
+
+@Composable
+@ReadOnlyComposable
+private fun epubFailedText(message: EntryMessage.EpubExportFailed): String =
+    message.reason?.let { reason -> stringResource(R.string.entry_epub_failed_reason, reason) }
+        ?: stringResource(R.string.entry_epub_failed)
 
 @Composable
 @ReadOnlyComposable

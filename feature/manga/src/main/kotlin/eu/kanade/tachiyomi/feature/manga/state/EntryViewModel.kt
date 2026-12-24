@@ -136,25 +136,12 @@ class EntryViewModel(
                 withWork { favorites.undoRemoval() }
             }
 
-            EntryWorkEvent.ReadUndone -> {
-                readMarks.takeBack()?.let { chapter ->
-                    withWork {
-                        readMarks.restore(chapter)
-                        null
-                    }
-                }
-            }
-
             is EntryRefreshEvent -> {
                 onRefreshEvent(event)
             }
 
             is EntryWorkEvent.RereadStarted -> {
-                viewModelScope.launch {
-                    chapterActions.markAllUnread(_state.value)
-                    load()
-                    event.then()
-                }
+                startReread(event.then)
             }
 
             is EntryTrackingEvent -> {
@@ -165,9 +152,12 @@ class EntryViewModel(
                 workLink(isShare = event == EntryWorkEvent.Shared)
             }
 
-            EntryWorkEvent.LinkHandled, EntryWorkEvent.MessageShown -> {
-                if (event == EntryWorkEvent.MessageShown) readMarks.settle()
-                onEvent(event.handled())
+            EntryWorkEvent.LinkHandled -> {
+                onEvent(EntryEvent.LinkHandled)
+            }
+
+            is EntryReadMarkEvent -> {
+                onReadMarkEvent(event)
             }
 
             EntryWorkEvent.CategoriesEditOpened -> {
@@ -191,6 +181,32 @@ class EntryViewModel(
 
             is EntryEpubEvent -> {
                 onEpubEvent(event)
+            }
+        }
+    }
+
+    private fun startReread(then: () -> Unit) {
+        viewModelScope.launch {
+            chapterActions.markAllUnread(_state.value)
+            load()
+            then()
+        }
+    }
+
+    private fun onReadMarkEvent(event: EntryReadMarkEvent) {
+        when (event) {
+            EntryWorkEvent.MessageShown -> {
+                readMarks.settle()
+                onEvent(EntryEvent.MessageShown)
+            }
+
+            EntryWorkEvent.ReadUndone -> {
+                readMarks.takeBack()?.let { chapter ->
+                    withWork {
+                        readMarks.restore(chapter)
+                        null
+                    }
+                }
             }
         }
     }
@@ -560,7 +576,3 @@ private fun Preferences.chapterDefaults(): ChapterListSettings =
         bookmarked = ChapterFilterFlags.bookmarked(filterChapterByBookmarked().get()),
         isTitleHidden = hideChapterTitlesByDefault().get(),
     )
-
-// What the reducer hears once the screen has used the link or the message.
-private fun EntryWorkEvent.handled(): EntryEvent =
-    if (this == EntryWorkEvent.LinkHandled) EntryEvent.LinkHandled else EntryEvent.MessageShown

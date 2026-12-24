@@ -1078,6 +1078,8 @@ All notable changes to Tachi are recorded here. The format follows
   notification, so with notifications off the button did nothing. A failed install also says so.
 - Every icon button shows its name on a long press.
 - Details: the header cover keeps its picture when coming back from the reader.
+- Details: the whole cover grows out of the header's and goes back into it, also with the back
+  gesture.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

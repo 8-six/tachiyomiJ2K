@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.cover.sharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
@@ -172,7 +173,12 @@ private fun CoverCard(
                         onClick = actions.onOpen,
                     ),
         ) {
-            EntryCoverArt(model = model, onAccent = actions.onAccent, isAccentSource = true)
+            EntryCoverArt(
+                model = model,
+                modifier = Modifier.coverViewerSource(isReduced = LocalReduceMotion.current),
+                onAccent = actions.onAccent,
+                isAccentSource = true,
+            )
         }
 
         CoverMenu(isOpen = isMenuOpen, actions = actions, onDismiss = { isMenuOpen = false })

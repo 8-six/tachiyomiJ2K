@@ -3715,5 +3715,7 @@ the notified set are wired.
   back gesture. It takes `Modifier.sharedCover(work, origin)` on the tile; a tile without it, or
   no longer on screen, keeps the page motion alone. With reduce motion nothing is shared.
 - **Why**: the owner asked for it.
-- **Evidence**: `SharedCoverTest`. Not seen on a device.
+- **Also**: the whole cover opens inside the page rather than in J2K's dialog, so the header's
+  cover moves into it and back, following the back gesture.
+- **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Not seen on a device.
 - **Risk**: the header is on a page that slides while the cover travels; watch the end of the push.

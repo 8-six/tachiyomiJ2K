@@ -87,7 +87,11 @@ sem esperar CPU nem coleta de lixo.
       que voa cobria o app inteiro. Agora o voo só desenha (`CoverFlights`). Falta o QA medir de
       novo.
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
-- [ ] Ao abrir e fechar o leitor, a janela muda de tamanho (`relayoutWindow`, 8 a 12 ms).
+- [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
+      (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. Falta o
+      QA medir.
+- [ ] Ao abrir e fechar o leitor, esconder as barras do sistema ainda custa uma espera
+      (`relayoutWindow`, 10 ms).
 - [ ] Alocação de memória: ainda não medida.
 
 ## Pendências

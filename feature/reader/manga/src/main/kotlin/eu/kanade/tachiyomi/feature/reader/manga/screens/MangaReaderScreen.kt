@@ -72,7 +72,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffec
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
-import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
 import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.contentColor
@@ -103,6 +102,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
 
@@ -122,13 +122,9 @@ fun MangaReaderScreen(
         onPauseOrDispose { viewModel.onEvent(MangaReaderEvent.PauseRequested) }
     }
 
-    val windowSize = LocalWindowInfo.current.containerSize
-    val isLandscape = windowSize.width > windowSize.height
-
-    ReaderWindowEffects(
+    ReaderSystemWindowEffects(
         isKeepScreenOn = settings.isKeepScreenOn,
         isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
-        cutoutBehavior = settings.cutoutFor(isLandscape = isLandscape),
         orientation = state.orientation,
     )
     ReaderBrightnessEffect(windowBrightness = settings.windowBrightness())

@@ -42,12 +42,11 @@ fun ReaderSystemWindowEffects(
     }
 
     DisposableEffect(activity, orientation) {
-        val previous = activity?.requestedOrientation
+        // Only the readers lock the orientation, and even asking for it is a call to the system.
+        val locked = activity.takeIf { orientation != ReaderOrientation.FREE }
 
-        activity?.requestedOrientation = orientation.activityOrientation
+        locked?.requestedOrientation = orientation.activityOrientation
 
-        onDispose {
-            if (activity != null && previous != null) activity.requestedOrientation = previous
-        }
+        onDispose { locked?.requestedOrientation = ReaderOrientation.FREE.activityOrientation }
     }
 }

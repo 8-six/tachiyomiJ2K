@@ -16,4 +16,6 @@ data class MigrationLibraryWork(
     val sourceLanguage: String = "",
     val coverUrl: String? = null,
     val isSourceObsolete: Boolean = false,
+    /** The name of a source that is not installed, when one is known. */
+    val savedSourceName: String? = null,
 )

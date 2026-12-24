@@ -1085,6 +1085,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Settings: opening a page read every setting once for each setting; it now reads them once.
 - Recents: the lists are no longer read again for each page saved while the reader covers them.
 - Downloads: the queue is prepared off the main thread as its progress moves.
+- Migration: a source that is not installed showed its number as name and icon. It goes by the name it
+  had, from before it was removed, the repositories or a restored backup, with a generic icon.
 - Library: during a library update it is read at most twice a second, not without pause.
 - Library: it was read again in the background at every page the reader saved. It now waits until
   its screen is shown.

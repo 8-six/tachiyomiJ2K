@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.feature.migration.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,7 +38,8 @@ internal fun MigrationSourceItem(
     val allDescription = stringResource(R.string.migration_source_all_description, group.displayName)
 
     TachiListItem(
-        leadingContent = { MigrationSourceIcon(name = group.displayName, url = iconUrl) },
+        // A source that is not installed has no icon of its own, and a letter of its name or id would read as one.
+        leadingContent = { MigrationSourceIcon(name = group.displayName.takeIf { group.isInstalled }, url = iconUrl) },
         supportingContent =
             when {
                 !group.isInstalled -> {
@@ -69,6 +72,7 @@ internal fun MigrationSourceItem(
                 Text(stringResource(R.string.migration_source_all))
             }
         },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
     ) {
         Text(

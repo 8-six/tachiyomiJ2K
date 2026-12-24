@@ -29,7 +29,7 @@ class MigrationRepository(
     private val onlineSource: MigrationOnlineSource? = null,
     private val downloadRelocator: MigrationDownloadRelocator? = null,
     private val enhancedTrackers: List<MigrationEnhancedTracker> = emptyList(),
-    private val obsoleteSourceIds: () -> Set<Long> = { emptySet() },
+    private val sources: MigrationSourceFacts = MigrationSourceFacts(),
 ) : MigrationStore {
     private val libraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(libraryQueries)
@@ -103,7 +103,9 @@ class MigrationRepository(
         val installed =
             MediaKind.entries.associateWith { kind -> sources(kind).associateBy(MigrationSourceOption::id) }
 
-        val obsolete = obsoleteSourceIds()
+        val obsolete = sources.obsoleteIds()
+
+        sources.names.remember(installed.values.flatMap { found -> found.values }.associate { it.id to it.name })
 
         return rows.map { row ->
             val kind = MediaKind.valueOf(row.kind)
@@ -117,6 +119,7 @@ class MigrationRepository(
                 sourceLanguage = source?.language.orEmpty(),
                 coverUrl = row.thumbnail_url,
                 isSourceObsolete = source != null && row.source_id in obsolete,
+                savedSourceName = if (source == null) sources.names.name(row.source_id) else null,
             )
         }
     }

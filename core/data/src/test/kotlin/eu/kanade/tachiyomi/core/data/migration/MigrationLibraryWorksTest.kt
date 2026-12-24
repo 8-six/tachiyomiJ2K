@@ -84,7 +84,7 @@ class MigrationLibraryWorksTest {
                         database = database,
                         ioDispatcher = dispatcher,
                         onlineSource = online,
-                        obsoleteSourceIds = { setOf(2L, 3L) },
+                        sources = MigrationSourceFacts(obsoleteIds = { setOf(2L, 3L) }),
                     )
 
                 val works = repository.libraryWorks().sortedBy(MigrationLibraryWork::title)
@@ -93,6 +93,46 @@ class MigrationLibraryWorksTest {
                 assertTrue(works[1].isSourceObsolete)
                 // J2K labels a source that is not installed as such, never as orphaned.
                 assertFalse(works[2].isSourceObsolete)
+            }
+        }
+
+    @Test
+    fun `a missing source goes by its saved name and installed ones are remembered`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val remembered = mutableMapOf<Long, String>()
+                val names =
+                    object : MigrationSourceNames {
+                        override fun name(sourceId: Long): String? = "Gone Reader".takeIf { sourceId == 2L }
+
+                        override fun remember(names: Map<Long, String>) {
+                            remembered += names
+                        }
+                    }
+
+                LibraryRepository(database, dispatcher).restore(
+                    LibraryState(works = listOf(record(WorkKey(1L, "/a"), "Alpha"), record(WorkKey(2L, "/b"), "Beta"))),
+                )
+                val online =
+                    ScriptedOnlineSource(
+                        options = listOf(MigrationSourceOption(id = 1L, name = "MangaDex", language = "en")),
+                    )
+                val repository =
+                    MigrationRepository(
+                        database = database,
+                        ioDispatcher = dispatcher,
+                        onlineSource = online,
+                        sources = MigrationSourceFacts(names = names),
+                    )
+
+                val works = repository.libraryWorks().sortedBy(MigrationLibraryWork::title)
+
+                assertEquals(listOf(null, "Gone Reader"), works.map(MigrationLibraryWork::savedSourceName))
+                assertEquals(null, works[1].sourceName)
+                assertEquals(mapOf(1L to "MangaDex"), remembered.toMap())
             }
         }
 

@@ -47,6 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.cover.sharedCover
@@ -106,7 +108,13 @@ internal fun EntryHeaderTop(
 
         // As J2K, the title starts at the cover's top, 12 dp from it.
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + EntryHeaderTopGap, bottom = 8.dp),
+            modifier =
+                Modifier.padding(
+                    start = LocalTachiSpacing.current.scaled(16.dp),
+                    end = LocalTachiSpacing.current.scaled(16.dp),
+                    top = topInset + LocalTachiSpacing.current.scaled(EntryHeaderTopGap),
+                    bottom = LocalTachiSpacing.current.scaled(8.dp),
+                ),
         ) {
             CoverCard(cover = header.cover, title = title, actions = cover)
             HeaderInfo(
@@ -115,7 +123,7 @@ internal fun EntryHeaderTop(
                 isLoading = isLoading,
                 onGlobalSearch = onGlobalSearch,
                 titleModifier = titlePlace,
-                modifier = Modifier.weight(1f).padding(start = 12.dp),
+                modifier = Modifier.weight(1f).padding(start = LocalTachiSpacing.current.scaled(12.dp)),
             )
         }
     }
@@ -264,7 +272,7 @@ private fun HeaderInfo(
             InfoLine(
                 icon = statusIcon(header.status),
                 text = stringResource(header.status.label),
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(4.dp)),
             )
         }
 

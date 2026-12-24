@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.feature.manga.screens.sampleHeader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,6 +46,18 @@ class EntryGenreTagsTest {
 
         assertEquals(4f, (beside.left - first.right).value, TOLERANCE)
         assertEquals(4f, (under.top - first.bottom).value, TOLERANCE)
+        composeRule.onNodeWithTag(entryGenreTag(genres.first())).assertTouchHeightIsEqualTo(48.dp)
+    }
+
+    @Test
+    fun `tags sit closer on a compact density`() {
+        show(density = ThemeDensity.COMPACT)
+        isExpanded = true
+        composeRule.waitForIdle()
+
+        val gap = (bounds(genres[1]).left - bounds(genres.first()).right).value
+
+        assertEquals(4f * ThemeDensity.COMPACT.scale / ThemeDensity.COMFORTABLE.scale, gap, TOLERANCE)
         composeRule.onNodeWithTag(entryGenreTag(genres.first())).assertTouchHeightIsEqualTo(48.dp)
     }
 
@@ -116,11 +129,11 @@ class EntryGenreTagsTest {
 
     private fun bounds(genre: String) = composeRule.onNodeWithTag(entryGenreTag(genre)).getUnclippedBoundsInRoot()
 
-    private fun show() {
+    private fun show(density: ThemeDensity = ThemeDensity.COMFORTABLE) {
         val header = sampleHeader(description = "A long description. ".repeat(30)).copy(genres = genres)
 
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
+            TachiTheme(dynamicColor = false, density = density) {
                 Column {
                     EntryDescriptionBlock(
                         header = header,

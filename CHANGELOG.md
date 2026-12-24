@@ -1085,6 +1085,7 @@ All notable changes to Tachi are recorded here. The format follows
   comes back as dim as it was, with no pale slot under it.
 - Marking a chapter read or unread from its row can be undone, and its download and trackers wait
   until then.
+- Details: the chapter rows, header and gaps follow the app's density setting.
 - Manga reader: opening a chapter in the dark theme no longer flashes white before the first page.
 - Chapters of sources that build their own image requests, such as MangaDex, download again.
 - An installed extension that fails to load says why and can be updated or removed, instead of

@@ -1063,6 +1063,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Details: the toolbar is solid before the cover or title pass under it, and unfolding the
+  description no longer flies in tags that were off screen.
 - About: "Check for updates" answers on its row with progress, "no new updates" or why it failed,
   and the update dialog names a nightly by its day and commit.
 - The update dialog draws the release notes instead of showing their Markdown.

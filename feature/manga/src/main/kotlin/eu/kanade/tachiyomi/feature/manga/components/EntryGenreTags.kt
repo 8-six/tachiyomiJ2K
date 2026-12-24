@@ -18,12 +18,17 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +56,9 @@ internal fun SharedTransitionScope.GenreTags(
 ) {
     val isReduced = LocalReduceMotion.current
     val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    // Kept over the fold: the tags it showed are the ones that move.
+    val row = rememberLazyListState()
+    val seen by remember(row) { derivedStateOf { row.seenKeys() } }
 
     AnimatedContent(
         targetState = isExpanded,
@@ -63,53 +71,67 @@ internal fun SharedTransitionScope.GenreTags(
         label = "tags",
     ) { isOpen ->
         val tag: @Composable (String) -> Unit = { genre ->
-            MovingTag(genre = genre, visibility = this@AnimatedContent, onGenreSearch = onGenreSearch)
+            MovingTag(
+                genre = genre,
+                visibility = this@AnimatedContent,
+                onGenreSearch = onGenreSearch,
+                isShared = genre in seen,
+            )
         }
 
         if (isOpen) {
             GenreFlow(header = header, tag = tag)
         } else {
             Row(modifier = Modifier.padding(top = EntryTagsGap), verticalAlignment = Alignment.CenterVertically) {
-                GenreRow(header = header, tag = tag, modifier = Modifier.weight(1f))
+                GenreRow(header = header, state = row, tag = tag, modifier = Modifier.weight(1f))
                 foldedEnd()
             }
         }
     }
 }
 
-// The same tag in the row and in the flow is one element that moves between them.
+// Tags the row shows whole: one that is off screen, or cut at the row's edge, must not fly in from there.
+private fun LazyListState.seenKeys(): Set<Any> =
+    layoutInfo.visibleItemsInfo
+        .filter { item -> item.offset >= 0 && item.offset + item.size <= layoutInfo.viewportEndOffset }
+        .mapTo(mutableSetOf()) { item -> item.key }
+
+// A tag seen in the row and the same one in the flow are one element that moves between them; the others fade.
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun SharedTransitionScope.MovingTag(
     genre: String,
     visibility: AnimatedVisibilityScope,
     onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
+    isShared: Boolean,
 ) {
     val isReduced = LocalReduceMotion.current
     val bounds = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
-
-    GenreTag(
-        genre = genre,
-        onGenreSearch = onGenreSearch,
-        modifier =
+    val moving =
+        if (isShared) {
             Modifier.sharedBounds(
                 sharedContentState = rememberSharedContentState(key = genre),
                 animatedVisibilityScope = visibility,
                 boundsTransform = { _, _ -> if (isReduced) snap() else bounds },
                 renderInOverlayDuringTransition = false,
-            ),
-    )
+            )
+        } else {
+            Modifier
+        }
+
+    GenreTag(genre = genre, onGenreSearch = onGenreSearch, modifier = moving)
 }
 
 @Composable
 private fun GenreRow(
     header: EntryHeader,
+    state: LazyListState,
     tag: @Composable (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A lazy row composes and measures only the tags on screen; a work with many genres made the
     // scrolling Row lay out every tag in the entry's first frame.
-    LazyRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(TagGap)) {
+    LazyRow(state = state, modifier = modifier, horizontalArrangement = Arrangement.spacedBy(TagGap)) {
         items(header.genres, key = { genre -> genre }, contentType = { "genre" }) { genre -> tag(genre) }
     }
 }

@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,6 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
@@ -30,7 +30,7 @@ internal fun LibraryMarkReadDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
         title = {

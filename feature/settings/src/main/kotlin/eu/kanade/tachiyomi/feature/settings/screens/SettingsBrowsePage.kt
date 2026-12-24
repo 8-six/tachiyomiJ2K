@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.settings.screens
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -17,6 +16,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -269,7 +269,7 @@ private fun InstallerRow(
 private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.ext_installer_shizuku)) },
         text = { Text(text = stringResource(R.string.ext_installer_shizuku_unavailable_dialog)) },
@@ -295,7 +295,7 @@ private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
 // J2K revokes at once and toasts that a restart is needed; a confirmation first keeps a stray tap harmless.
 @Composable
 private fun RevokeTrustDialog(onEvent: (SettingsEvent) -> Unit) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onEvent(SettingsEvent.RevokeTrustDismissed) },
         title = { Text(text = stringResource(R.string.ext_revoke_trust)) },
         text = { Text(text = stringResource(R.string.ext_revoke_trust_confirm)) },

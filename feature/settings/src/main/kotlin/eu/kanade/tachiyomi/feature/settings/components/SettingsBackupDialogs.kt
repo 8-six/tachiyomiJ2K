@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
@@ -42,7 +42,7 @@ internal fun SettingsBackupCreateDialog(
 ) {
     val options = backup.createOptions.orEmpty()
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onAction(SettingsBackupAction.DialogDismissed) },
         title = { Text(text = stringResource(R.string.what_should_backup)) },
         text = {
@@ -86,7 +86,7 @@ internal fun SettingsRestoreDialog(
 ) {
     val options = backup.restoreOptions
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = { onAction(SettingsBackupAction.DialogDismissed) },
         title = { Text(text = stringResource(R.string.what_should_restore)) },
         text = {
@@ -133,7 +133,7 @@ internal fun SettingsInvalidBackupDialog(
             is SettingsRestoreCheck.Ready -> ""
         }
 
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.invalid_backup_file)) },
         text = message.takeIf { it.isNotBlank() }?.let { text -> { Text(text = text) } },
@@ -149,7 +149,7 @@ internal fun SettingsRestoreReportDialog(
     report: BackupRestoreReport,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.restore_completed)) },
         text = {
@@ -190,7 +190,7 @@ internal fun SettingsBackupFailedDialog(
     message: String,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(if (isRestore) R.string.restore_error else R.string.backup_failed)) },
         text = message.takeIf { it.isNotBlank() }?.let { text -> { Text(text = text) } },

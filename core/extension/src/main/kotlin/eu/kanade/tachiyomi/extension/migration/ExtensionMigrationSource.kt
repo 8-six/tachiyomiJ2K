@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSearchResult
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.extension.novel.NovelPluginSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -113,7 +114,10 @@ class ExtensionMigrationSource(
         withTimeoutOrNull(searchTimeoutMillis) {
             try {
                 withContext(ioDispatcher) {
-                    val page = source.getSearchManga(page = 1, query = title.trim(), filters = source.getFilterList())
+                    val page =
+                        extensionCall {
+                            source.getSearchManga(page = 1, query = title.trim(), filters = source.getFilterList())
+                        }
 
                     page.mangas
                         .mapNotNull { manga -> onlineCandidate(source = source, manga = manga, kind = kind) }
@@ -141,12 +145,15 @@ class ExtensionMigrationSource(
                     }
 
                 val update =
-                    source.getMangaUpdate(
-                        manga = entry,
-                        chapters = emptyList(),
-                        fetchDetails = true,
-                        fetchChapters = true,
-                    )
+                    extensionCall {
+                        source.getMangaUpdate(
+                            manga = entry,
+                            chapters = emptyList(),
+                            fetchDetails = true,
+                            fetchChapters = true,
+                        )
+                    }
+
                 val details = update.manga()
                 val chapters = update.chapters()
 

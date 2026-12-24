@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -125,7 +125,7 @@ private fun SuggestionsHeading(
 
         if (onShowAll != null) {
             TachiTooltip(label = stringResource(R.string.entry_suggestions_show_all)) {
-                IconButton(onClick = onShowAll, modifier = Modifier.testTag(ENTRY_SUGGESTIONS_ALL_TAG)) {
+                TachiIconButton(onClick = onShowAll, modifier = Modifier.testTag(ENTRY_SUGGESTIONS_ALL_TAG)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = stringResource(R.string.entry_suggestions_show_all),

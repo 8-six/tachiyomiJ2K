@@ -7,7 +7,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -29,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -182,7 +182,7 @@ private fun CategoriesTopBar(
         },
         navigationIcon = {
             TachiTooltip(label = stringResource(R.string.library_back)) {
-                IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                TachiIconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.library_back),
@@ -192,7 +192,7 @@ private fun CategoriesTopBar(
         },
         actions = {
             TachiTooltip(label = stringResource(R.string.library_sort_categories)) {
-                IconButton(onClick = onSortClick, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                TachiIconButton(onClick = onSortClick, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_sort_24dp),
                         contentDescription = stringResource(R.string.library_sort_categories),

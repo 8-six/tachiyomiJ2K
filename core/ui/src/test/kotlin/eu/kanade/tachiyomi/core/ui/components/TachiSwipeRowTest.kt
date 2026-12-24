@@ -51,14 +51,10 @@ class TachiSwipeRowTest {
         drag(by = -120f)
 
         assertEquals(listOf(TachiSwipeDirection.START_TO_END, TachiSwipeDirection.END_TO_START), swipes)
-        assertEquals(
-            0f,
-            composeRule
-                .onNodeWithTag(ROW)
-                .getUnclippedBoundsInRoot()
-                .left.value,
-            0f,
-        )
+
+        val bounds = composeRule.onNodeWithTag(ROW).getUnclippedBoundsInRoot()
+
+        assertEquals(0.dp, bounds.left)
     }
 
     @Test

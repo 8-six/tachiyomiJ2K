@@ -22,9 +22,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
@@ -56,6 +54,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.R
@@ -233,7 +232,7 @@ private fun ChapterButton(
     modifier: Modifier = Modifier,
 ) {
     TachiTooltip(label = description, modifier = modifier) {
-        FilledTonalIconButton(
+        TachiTonalIconButton(
             onClick = onClick,
             modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
             enabled = isEnabled,
@@ -285,7 +284,7 @@ private fun AutoScrollButton(
         )
 
     TachiTooltip(label = label, modifier = modifier) {
-        IconButton(
+        TachiIconButton(
             onClick = { onEvent(NovelReaderEvent.AutoScrollToggled) },
             modifier = Modifier.testTag(NOVEL_READER_AUTO_SCROLL_TAG),
             enabled = isRunning || state.isReady,

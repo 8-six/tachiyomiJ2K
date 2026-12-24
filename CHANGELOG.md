@@ -963,6 +963,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Dividers, cards, tabs, the date picker and tooltips are the app's own.
 - Page frames and snackbars are the app's own.
 - Menu entries are the app's own.
+- Every icon button follows the app's density.
 - Checkboxes and radio buttons are the app's own.
 - Sliders and labelled floating buttons are the app's own.
 - Buttons take the app's corners and motion when pressed.
@@ -970,10 +971,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Every checkbox, radio and switch row is the same component.
 - Top bars are one component, with a long title cut to one line.
 - Text fields share one shape, and the search fields inside bars have no box or line.
-- Every alert dialog is the app's own, with the theme's corner.
 - Updates installed from the app are compiled as they install (Android 12 and newer), so the first
   screens after an update no longer stutter. The build that installs the update must have this too.
-- One loading spinner across the app, and shared progress bars and rings.
 - Every switch is the same one, with the check in its thumb while on.
 - Library, Recents, source results and global search: the tapped cover moves into the details page
   and back.
@@ -1081,6 +1080,8 @@ All notable changes to Tachi are recorded here. The format follows
 ### Fixed
 
 - Lists with swipe actions do less work for each row as they scroll.
+- Extensions that read ProtoBuf, such as MANGA Plus, open again, and an extension that does not fit
+  the app shows an error instead of closing it.
 - Details: scrolling the chapter list does about a seventh less work for each new row.
 - Details: coming back from the reader, the chapter list is there at once and does not fade in.
 - Extensions that set the request headers of their source by reflection, such as MangaDex, load

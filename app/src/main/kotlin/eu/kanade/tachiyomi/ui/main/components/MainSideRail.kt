@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.ui.main.MainBadges
 import eu.kanade.tachiyomi.ui.main.MainDestination
@@ -162,7 +162,7 @@ private fun SideRailToggle(
         contentAlignment = if (isExpanded) Alignment.CenterEnd else Alignment.Center,
     ) {
         TachiTooltip(label = contentDescription) {
-            IconButton(
+            TachiIconButton(
                 onClick = { onEvent(MainEvent.SideNavExpandedChanged(isExpanded = !isExpanded)) },
                 modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SIDE_RAIL_TOGGLE_TAG),
             ) {

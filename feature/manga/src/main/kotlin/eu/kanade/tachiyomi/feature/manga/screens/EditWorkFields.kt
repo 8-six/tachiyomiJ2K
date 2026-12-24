@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
@@ -259,7 +259,7 @@ internal fun ResetButton(
     onClick: () -> Unit,
 ) {
     TachiTooltip(label = stringResource(R.string.entry_edit_reset_field, name)) {
-        IconButton(onClick = onClick) {
+        TachiIconButton(onClick = onClick) {
             Icon(
                 painter = painterResource(R.drawable.ic_history_24dp),
                 contentDescription = stringResource(R.string.entry_edit_reset_field, name),

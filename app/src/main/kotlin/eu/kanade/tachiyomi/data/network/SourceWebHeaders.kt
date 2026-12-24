@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.network
 
+import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.online.HttpSource
 
@@ -12,7 +13,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 fun webHeadersOf(source: Source?): Map<String, String> =
     try {
         val http = source as? HttpSource ?: return emptyMap()
-        val headers = http.headers.toMultimap()
+        val headers = extensionCall { http.headers }.toMultimap()
 
         headers.mapNotNull { (name, values) -> values.firstOrNull()?.let { value -> name to value } }.toMap()
     } catch (_: Exception) {

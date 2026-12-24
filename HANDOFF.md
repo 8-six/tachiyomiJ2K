@@ -3,7 +3,7 @@
 Leia isto primeiro ao continuar o Tachi em outra sessão. Depois leia o [AGENTS.md](AGENTS.md).
 Atualize este arquivo no mesmo commit de cada mudança: ele é o único registro do que falta.
 
-Atualizado em 2026-12-24, 11h (Brasília).
+Atualizado em 2026-12-24, 13h30 (Brasília).
 
 ## Como trabalhar
 
@@ -22,8 +22,9 @@ Atualizado em 2026-12-24, 11h (Brasília).
 
 ## Estado
 
-Os itens 1 a 9, 11 e 12 estão na `next`. O QA final (item 10) está em andamento, no emulador e no
-Moto G53 de testes do dono, que só a VM do QA alcança.
+Os itens 1 a 12 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
+dono, que só a VM do QA alcança; falta ver a aparência (item 12) no aparelho. Em andamento: as
+medidas das quedas de quadro, no mesmo aparelho.
 
 ## Fazer agora, nesta ordem
 
@@ -45,14 +46,11 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
 8. [x] Navegar mostra o ícone do APK da extensão, sem depender da leitura dos repositórios
        (`ExtensionIconFetcher`).
 9. [x] Busca na biblioteca sem resultado só fala de filtros quando há algum ligado.
-10. [ ] QA final no nightly com tudo isso: MangaDex, uma fonte do Keiyoushi, ler um capítulo e ver
-        Histórico, Continuar lendo e Estatísticas; download até o fim; Desfazer da marca de lido. Já
-        passaram: tema escuro sem branco, ícone e capas do MangaDex, Histórico, Continuar lendo,
-        Estatísticas, Desfazer, busca vazia e nenhuma queda. A saída do leitor também passou. Faltam
-        um capítulo baixado sem internet (item 11), o aviso de erro que sai (item 7) e uma fonte do
-        Keiyoushi.
+10. [x] QA final no nightly com tudo isso: MangaDex, uma fonte do Keiyoushi, Histórico, Continuar
+        lendo, Estatísticas, download até o fim, leitura sem internet, Desfazer da marca de lido.
+        Passou em 2026-12-24 (`aa52e346`), sem nenhuma queda.
 11. [x] Capítulo baixado com grupo de tradução era lido da internet, e a migração e o EPUB não o
-        achavam: o arquivo leva o nome do grupo e a busca não. Falta o QA repetir.
+        achavam: o arquivo leva o nome do grupo e a busca não. Passou no QA, sem rede.
 12. [x] Aparência, escolha do dono em 2026-12-24: faixa branca sob os três botões no tema claro
         (`NavigationBarStripEffect`), botão da barra da fonte redondo, colunas da grade iguais
         (`TachiGridCells`), abas da folha de Navegar sem corte, Recentes com espaço e chips que
@@ -86,6 +84,8 @@ Conferir em um aparelho:
 
 Limitações conhecidas:
 
+- O aviso de erro de rede mostra o texto cru, com o endereço do servidor, e oferece o WebView, que
+  não ajuda sem internet.
 - Séries que começaram a ser lidas sem as tags seguem no modo paginado: escolher "Faixa longa" uma
   vez em cada uma.
 - MANGA Plus fora do escopo, a pedido do dono.
@@ -116,8 +116,7 @@ Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já esc
 
 - Podem ser apagadas: `claude/beautiful-planck-dxnwio`, `work/audit-a`, `work/audit-b`,
   `work/browse`, `work/calendar`, `work/details`, `work/details-reader`, `work/gaps`,
-  `work/library`, `work/reader`, `work/settings`, `work/tracking`, `work/wide`.
-- Depois do item 10: `work/qa-shots`.
+  `work/library`, `work/qa-shots`, `work/reader`, `work/settings`, `work/tracking`, `work/wide`.
 - Ficam: `next`, `master` (referência do J2K) e `work/qa`.
 
 ## Ambiente na nuvem

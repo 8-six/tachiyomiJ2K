@@ -1,14 +1,17 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toOffset
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 
@@ -64,6 +67,9 @@ internal class LibraryReorderState(
     private var previews by mutableStateOf<Map<String, Preview>>(emptyMap())
     private var previewsBefore: Map<String, Preview> = emptyMap()
     private var pointer by mutableStateOf(Offset.Zero)
+
+    /** Height of the grid's bottom that the navigation bar lies over; the edge to scroll at sits above it. */
+    var coveredHeight = 0f
 
     val isDragging: Boolean
         get() = drag != null
@@ -179,7 +185,7 @@ internal class LibraryReorderState(
         if (drag == null) return 0f
 
         val y = pointer.y
-        val bottom = scroller.viewportHeight - edge
+        val bottom = scroller.viewportHeight - coveredHeight - edge
 
         return when {
             y < edge -> -maxSpeed * ((edge - y) / edge).coerceIn(minimumValue = 0f, maximumValue = 1f)
@@ -190,5 +196,11 @@ internal class LibraryReorderState(
 }
 
 @Composable
-internal fun rememberLibraryReorderState(scroller: LibraryScroller): LibraryReorderState =
-    remember(scroller) { LibraryReorderState(scroller) }
+internal fun rememberLibraryReorderState(scroller: LibraryScroller): LibraryReorderState {
+    val state = remember(scroller) { LibraryReorderState(scroller) }
+    val covered = with(LocalDensity.current) { LocalBottomBarPadding.current.toPx() }
+
+    SideEffect { state.coveredHeight = covered }
+
+    return state
+}

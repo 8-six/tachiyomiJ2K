@@ -27,6 +27,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsRowHorizontal
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingCalendar
@@ -51,7 +53,10 @@ internal fun UpcomingContent(
     modifier: Modifier = Modifier,
 ) {
     if (state.hasError) {
-        ErrorState(title = stringResource(R.string.recents_upcoming_error), modifier = modifier.fillMaxSize())
+        ErrorState(
+            title = stringResource(R.string.recents_upcoming_error),
+            modifier = modifier.fillMaxSize().bottomBarPadding(),
+        )
     } else {
         BoxWithConstraints(modifier = modifier.fillMaxSize()) {
             val isTwoPane = maxWidth >= TwoPaneMinWidth
@@ -66,7 +71,7 @@ internal fun UpcomingContent(
                                 .width(CalendarPaneWidth)
                                 .fillMaxHeight()
                                 .verticalScroll(rememberScrollState())
-                                .padding(start = 8.dp, top = 4.dp, bottom = 16.dp),
+                                .padding(start = 8.dp, top = 4.dp, bottom = 16.dp + LocalBottomBarPadding.current),
                     )
                 }
 
@@ -95,7 +100,7 @@ private fun UpcomingList(
 
     LazyColumn(
         modifier = modifier.testTag(UPCOMING_LIST_TAG),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp + LocalBottomBarPadding.current),
     ) {
         if (isCalendarShown) {
             item(key = "calendar", contentType = "calendar") {

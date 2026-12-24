@@ -256,7 +256,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
 ) {
-    entry<LibraryRoute> { route ->
+    entry<LibraryRoute>(metadata = TabPageMetadata) { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
         val scope = rememberCoroutineScope()
 

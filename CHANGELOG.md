@@ -1046,6 +1046,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
+  side rail moves.
+- Scrolling hides the bottom bar without resizing the page: lists run behind it, and the buttons and
+  the filter drawer slide down with it.
 - Library search: the hints no longer overlap as they change, the search across all sources keeps up
   with the typing, and categories without a match are not listed.
 - Library: folding or unfolding a category moves everything at once, with no header drawn over

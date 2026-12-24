@@ -49,6 +49,13 @@ class PageBackdropTest {
     }
 
     @Test
+    fun `the theme shows behind a chapter's transition`() {
+        show(item = 0)
+
+        assertEquals(theme, shown.color)
+    }
+
+    @Test
     fun `a page with white margins keeps the plain white`() {
         show()
 
@@ -83,7 +90,7 @@ class PageBackdropTest {
         return (if (isHardware) bitmap.copy(Bitmap.Config.HARDWARE, false) else bitmap).asImageBitmap()
     }
 
-    private fun show() {
+    private fun show(item: Int = 1) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 theme = MaterialTheme.colorScheme.background
@@ -96,7 +103,7 @@ class PageBackdropTest {
                                 pageImages = images,
                                 settings = MangaReaderSettings(background = ReaderBackground.SMART_PAGE),
                             ),
-                        item = 1,
+                        item = item,
                         reader = reader,
                     )
             }

@@ -30,9 +30,9 @@ internal data class PageBackdrop(
 
 /**
  * The backdrop of the pager's [item]. A smart background reads its colour from the page; while the page has no image
- * yet, or its pixels are being read, the theme's background shows, so no white comes before a dark page. A page that
- * gives no colour, or cannot be read, keeps the plain one, as a chapter's transition does. A composable has no injected
- * dispatcher; [reader] keeps the pixel reads off the main thread.
+ * yet, or its pixels are being read, the theme's background shows, so no white comes before a dark page, as it does
+ * behind a chapter's transition in J2K. A page that gives no colour, or cannot be read, keeps the plain one. A
+ * composable has no injected dispatcher; [reader] keeps the pixel reads off the main thread.
  */
 @Suppress("InjectDispatcher")
 @Composable
@@ -51,7 +51,6 @@ internal fun rememberPageBackdrop(
         plain.copy(color = MaterialTheme.colorScheme.background, content = MaterialTheme.colorScheme.onBackground)
     val page = state.viewerPages.getOrNull(item - 1)?.page
     val image = page?.let { state.pageImages[it] }
-    val isTransition = page == null && state.pages.isNotEmpty() && !state.isLoading && state.error == null
     var read by remember(key1 = image, key2 = plain) { mutableStateOf<PageBackdrop?>(null) }
 
     LaunchedEffect(key1 = image, key2 = plain) {
@@ -60,7 +59,7 @@ internal fun rememberPageBackdrop(
         }
     }
 
-    return if (isTransition) plain else read ?: pending
+    return read ?: pending
 }
 
 @Composable

@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
 - Library, Recents and Browse: the large title and the search card sit where J2K puts them, the same
   on the three tabs.
 - Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches
@@ -1053,6 +1054,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
 - Details: nothing shows through the toolbar while the header scrolls under it fast.
 - Details: a description's Markdown is drawn: bold, italic, struck and code text, headings, lists,
   quotes and rules, also mixed with HTML. Folded, it keeps its line breaks and styles.

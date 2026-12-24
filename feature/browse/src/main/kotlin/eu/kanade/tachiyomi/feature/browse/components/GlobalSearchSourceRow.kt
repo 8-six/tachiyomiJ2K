@@ -15,8 +15,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -161,6 +162,7 @@ private fun RowTitle(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RowProgress() {
     val label = stringResource(R.string.global_search_searching)
@@ -169,7 +171,7 @@ private fun RowProgress() {
         modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(
+        LoadingIndicator(
             modifier = Modifier.size(ProgressSize).semantics { contentDescription = label },
         )
     }

@@ -1061,6 +1061,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Manga reader: the bottom controls stay put as the system bars hide.
+- About: the version row says each thing once, and the update switches keep their height.
+- Sources and global search show one kind of loading indicator.
 - Details: the title starts at the top of the cover, and the author follows it, as in J2K.
 - Details: the header cover keeps its picture when coming back from the reader.
 - Details: the whole cover grows out of the header's and goes back into it, also with the back

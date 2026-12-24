@@ -12,6 +12,20 @@ data class AboutInfo(
     val shortCommit: String?
         get() = commitSha.trim().take(SHORT_COMMIT_LENGTH).ifEmpty { null }
 
+    /**
+     * The version row's line, with each fact once: a nightly's version name already says that it is one and names its
+     * commit.
+     */
+    val versionLabel: String
+        get() {
+            val bare = versionName.removeSuffix("-$buildType")
+            val name = if (buildType in bare) bare else versionName
+            val type = "($buildType)".takeUnless { buildType in name }
+            val commit = shortCommit?.takeUnless { it in name }
+
+            return listOfNotNull(name, type).joinToString(" ") + commit?.let { " · $it" }.orEmpty()
+        }
+
     private companion object {
         const val SHORT_COMMIT_LENGTH = 7
     }

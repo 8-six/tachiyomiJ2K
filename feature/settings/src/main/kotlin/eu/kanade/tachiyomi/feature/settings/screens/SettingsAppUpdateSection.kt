@@ -70,6 +70,7 @@ fun SettingsAppUpdateContent(
         SettingsSwitchRow(
             item = SettingsAppUpdateItems.nightly,
             checked = updates.isNightlyChecked,
+            keepsRestoreRoom = true,
             onCheckedChange = { isEnabled -> onEvent(SettingsEvent.NightlyChanged(isEnabled)) },
             marks = marks,
         )
@@ -77,6 +78,7 @@ fun SettingsAppUpdateContent(
         SettingsSwitchRow(
             item = SettingsAppUpdateItems.beta,
             checked = updates.isBetaChecked,
+            keepsRestoreRoom = true,
             onCheckedChange = { isEnabled ->
                 onEvent(
                     if (isEnabled) SettingsEvent.BetaWarningRequested else SettingsEvent.BetaChanged(isEnabled = false),

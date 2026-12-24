@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -16,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedToggleButton
 import eu.kanade.tachiyomi.feature.library.state.NO_FILTER_CHOICE
 
 /**
@@ -94,7 +94,7 @@ internal fun FilterToggle(
     onCheckedChange: (Boolean) -> Unit,
     shapes: ToggleButtonShapes,
 ) {
-    OutlinedToggleButton(
+    TachiOutlinedToggleButton(
         checked = isChecked,
         onCheckedChange = onCheckedChange,
         shapes = shapes,

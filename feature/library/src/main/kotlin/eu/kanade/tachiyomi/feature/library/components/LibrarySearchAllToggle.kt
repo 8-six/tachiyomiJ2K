@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -38,7 +38,7 @@ internal fun SearchAllButton(toggle: LibrarySearchAllToggle) {
     val colors = MaterialTheme.colorScheme
 
     TachiTooltip(label = stringResource(R.string.library_categories_search_all)) {
-        IconToggleButton(checked = toggle.isOn, onCheckedChange = { toggle.onToggle() }) {
+        TachiIconToggleButton(checked = toggle.isOn, onCheckedChange = { toggle.onToggle() }) {
             Icon(
                 imageVector = ImageVector.vectorResource(icon),
                 contentDescription = stringResource(R.string.library_categories_search_all),

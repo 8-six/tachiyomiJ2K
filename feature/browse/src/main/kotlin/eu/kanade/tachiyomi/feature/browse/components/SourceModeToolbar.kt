@@ -12,7 +12,6 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
@@ -91,7 +91,7 @@ private fun ModeButton(
 ) {
     // The running list shows its name; the others are only an icon, and say it on a long press.
     TachiTooltip(label = label, isEnabled = !isChecked) {
-        ToggleButton(
+        TachiToggleButton(
             checked = isChecked,
             onCheckedChange = { onClick() },
             modifier = modifier.heightIn(min = TachiTokens.TouchTarget),

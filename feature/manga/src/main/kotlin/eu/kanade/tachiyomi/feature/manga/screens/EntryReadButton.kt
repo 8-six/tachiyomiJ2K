@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,10 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
+import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryReread
@@ -35,12 +33,13 @@ internal fun ReadButton(
         val number = target.number?.takeIf { target.reread == EntryReread.NONE }
         val shown = number?.let { stringResource(R.string.entry_chapter_number, it) } ?: label
 
-        ExtendedFloatingActionButton(
+        TachiExtendedFab(
             expanded = isExpanded,
             onClick = onClick,
+            label = shown,
+            description = label,
             icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-            text = { Text(shown, modifier = Modifier.clearAndSetSemantics {}) },
-            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG).semantics { contentDescription = label },
+            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
         )
     }
 }

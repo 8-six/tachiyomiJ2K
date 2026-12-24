@@ -1074,6 +1074,8 @@ All notable changes to Tachi are recorded here. The format follows
   and unfolds.
 - Details: nothing shows through the toolbar while the header scrolls under it fast.
 - Details: the title starts at the top of the cover, and the author follows it, as in J2K.
+- Details: the reading button is there on a short screen too, and its label is never seen cut as it
+  folds.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
 - Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.

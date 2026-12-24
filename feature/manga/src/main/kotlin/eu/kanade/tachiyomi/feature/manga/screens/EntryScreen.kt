@@ -210,7 +210,9 @@ private fun EntryScaffold(
     val isHeaderGone by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
     // A short list never scrolls the header away, so its end also brings the read button back.
     val isListEndShown by remember { derivedStateOf { listState.canScrollBackward && !listState.canScrollForward } }
-    val isReadButtonShown = !isTwoPane && (!isCompactHeight || isHeaderGone || isListEndShown)
+    val isReadButtonShown = !isTwoPane
+    // On a short window the full button would cover the header's actions: the icon alone until the header has left.
+    val hasRoomForLabel = !isCompactHeight || isHeaderGone || isListEndShown
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
@@ -305,7 +307,7 @@ private fun EntryScaffold(
                     EntryFloatingAction(
                         state = state,
                         actions = actions,
-                        isExpanded = isReadButtonExpanded,
+                        isExpanded = isReadButtonExpanded && hasRoomForLabel,
                         hasReadButton = !isTwoPane,
                     )
                 }

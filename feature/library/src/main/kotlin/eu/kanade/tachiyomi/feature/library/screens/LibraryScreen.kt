@@ -127,16 +127,21 @@ fun LibraryScreen(
             if (uri != null) viewModel.onEvent(LibraryEvent.ImportPicked(uri.toString()))
         }
 
-    LibraryContent(
-        state = state,
-        onEvent =
+    // Remembered, so a change of the state composes only what shows it.
+    val onEvent =
+        remember(viewModel, onEditCategories, onLibrarySettings, onMigrate, onStartReading) {
             libraryNavigation(
                 viewModel = viewModel,
-                onEditCategories = { id -> onEditCategories(state.selectedKind, id) },
+                onEditCategories = { id -> onEditCategories(viewModel.state.value.selectedKind, id) },
                 onLibrarySettings = onLibrarySettings,
                 onMigrate = onMigrate,
                 onStartReading = onStartReading,
-            ),
+            )
+        }
+
+    LibraryContent(
+        state = state,
+        onEvent = onEvent,
         onEntryClick = onEntryClick,
         onImportClick = { context.launchPicker { picker.launch(BACKUP_MIME_TYPES) } },
         onBrowseClick = onBrowseClick,

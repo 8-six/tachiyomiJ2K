@@ -170,7 +170,12 @@ sem esperar CPU nem coleta de lixo.
       65 ms para 36 a 61, quase sempre perto de 45. Achou também uma queda do app ao voltar ("no
       event up from DESTROYED", o lugar novo da aba começa abaixo de `CREATED`) e o selo da grade no
       ar durante o gesto; as duas corrigidas com teste.
-- [ ] Trocar de aba ainda compõe a outra aba inteira (42 a 69 ms).
+- [x] Cada navegação recriava os callbacks de todas as páginas, e a Biblioteca inteira era composta
+      de novo ao ser coberta e outra vez na volta, sem nada ter mudado; ao trocar de aba, a que saía
+      também. Agora só se compõe o item tocado, e os callbacks ficam (`TachiNavDisplay`): com uma
+      obra só na grade, de 3197 para 2262 funções ao abrir e de 1794 para 866 ao voltar
+      (`CoveredTabCompositionTest`). Falta o QA medir.
+- [ ] Trocar de aba ainda compõe a aba que chega inteira (42 a 69 ms, antes da mudança acima).
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. O QA

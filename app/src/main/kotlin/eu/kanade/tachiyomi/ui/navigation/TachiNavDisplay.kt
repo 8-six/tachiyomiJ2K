@@ -110,6 +110,32 @@ fun TachiNavDisplay(
 
     BackHandler(enabled = isReturnPending, onBack = handleBack)
 
+    val latestBack by rememberUpdatedState(handleBack)
+    val latestSelect by rememberUpdatedState(handleDestinationSelect)
+    val latestImport by rememberUpdatedState(onImportLegacy)
+
+    // The pages are the same after each navigation: with new callbacks, a tab was composed again as a page covered it
+    // and once more on the way back.
+    val entries =
+        remember(graph, backStack, libraryReloadEvents, reselectEvents, browseSheet) {
+            entryProvider {
+                tachiEntries(
+                    graph = graph,
+                    backStack = backStack,
+                    onBack = { latestBack() },
+                    onImportLegacy = { latestImport() },
+                    libraryReloadEvents = libraryReloadEvents,
+                    libraryReselectEvents = reselectEvents,
+                    browseSheet = browseSheet,
+                    onBrowseClick = { latestSelect(MainDestination.BROWSE) },
+                    onDestinationSelect = { destination -> latestSelect(destination) },
+                    onRecentsViewJump = { destination ->
+                        selectDestination(backStack, destinationOf(backStack.lastOrNull()), destination)
+                    },
+                )
+            }
+        }
+
     MainContent(
         state = state,
         destination = currentDestination,
@@ -127,21 +153,7 @@ fun TachiNavDisplay(
                 popTransitionSpec = { motion.onPop() },
                 predictivePopTransitionSpec = { motion.onPredictivePop() },
                 entryDecorators = tachiEntryDecorators(motion = motion, tabs = tabs),
-                entryProvider =
-                    entryProvider {
-                        tachiEntries(
-                            graph = graph,
-                            backStack = backStack,
-                            onBack = handleBack,
-                            onImportLegacy = onImportLegacy,
-                            libraryReloadEvents = libraryReloadEvents,
-                            libraryReselectEvents = reselectEvents,
-                            browseSheet = browseSheet,
-                            onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
-                            onDestinationSelect = handleDestinationSelect,
-                            onRecentsViewJump = { selectDestination(backStack, currentDestination, it) },
-                        )
-                    },
+                entryProvider = entries,
             )
             KeptTabPages(tabs = tabs, motion = motion)
         }

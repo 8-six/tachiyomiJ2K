@@ -958,6 +958,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Every icon button follows the app's density.
 - Buttons take the app's corners and motion when pressed.
 - Source and extension icons are one component, with the app's corner.
 - Every checkbox, radio and switch row is the same component.

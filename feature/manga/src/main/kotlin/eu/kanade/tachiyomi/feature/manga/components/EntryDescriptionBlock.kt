@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.markup.MarkupText
 import eu.kanade.tachiyomi.core.ui.markup.linkedMarkup
@@ -255,7 +255,7 @@ private fun ToggleButton(
     val label = stringResource(if (isExpanded) R.string.entry_description_less else R.string.entry_description_more)
 
     TachiTooltip(label = label, modifier = modifier) {
-        IconButton(onClick = onClick, modifier = Modifier.testTag(ENTRY_DESCRIPTION_TOGGLE_TAG)) {
+        TachiIconButton(onClick = onClick, modifier = Modifier.testTag(ENTRY_DESCRIPTION_TOGGLE_TAG)) {
             Icon(
                 imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                 contentDescription = label,

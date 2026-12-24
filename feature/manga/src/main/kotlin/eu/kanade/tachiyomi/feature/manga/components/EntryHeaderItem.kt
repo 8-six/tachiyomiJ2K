@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
@@ -121,7 +121,7 @@ internal fun ChapterCountRow(
             modifier = Modifier.weight(1f),
         )
         TachiTooltip(label = stringResource(R.string.entry_filter_and_sort)) {
-            IconButton(onClick = onFilter) {
+            TachiIconButton(onClick = onFilter) {
                 Icon(
                     painter = painterResource(R.drawable.ic_filter_list_24dp),
                     contentDescription = stringResource(R.string.entry_filter_and_sort),

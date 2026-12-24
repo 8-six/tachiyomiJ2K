@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -54,6 +53,7 @@ import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
@@ -130,7 +130,7 @@ fun SettingsMainContent(
 @Composable
 private fun HelpButton(onClick: () -> Unit) {
     TachiTooltip(label = stringResource(R.string.help)) {
-        IconButton(onClick = onClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+        TachiIconButton(onClick = onClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
             Icon(
                 painter = painterResource(R.drawable.ic_help_outline_24dp),
                 contentDescription = stringResource(R.string.help),
@@ -167,7 +167,7 @@ private fun SettingsSearchBar(
         actions = {
             if (query.isNotEmpty()) {
                 TachiTooltip(label = stringResource(R.string.clear)) {
-                    IconButton(onClick = { onEvent(SettingsEvent.SearchQueryChanged("")) }) {
+                    TachiIconButton(onClick = { onEvent(SettingsEvent.SearchQueryChanged("")) }) {
                         Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.clear))
                     }
                 }

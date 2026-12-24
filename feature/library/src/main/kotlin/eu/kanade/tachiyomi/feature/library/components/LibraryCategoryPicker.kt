@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
@@ -36,6 +35,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
@@ -58,7 +58,7 @@ internal fun LibraryMoveToCategoriesAction(
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
     TachiTooltip(label = stringResource(R.string.library_move_to_categories)) {
-        IconButton(onClick = { isOpen = true }) {
+        TachiIconButton(onClick = { isOpen = true }) {
             Icon(
                 painter = painterResource(R.drawable.ic_label_24dp),
                 contentDescription = stringResource(R.string.library_move_to_categories),

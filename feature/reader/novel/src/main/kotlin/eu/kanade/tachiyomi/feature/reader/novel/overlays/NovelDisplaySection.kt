@@ -54,6 +54,7 @@ internal fun NovelDisplaySection(
                     .selectableGroup()
                     .testTag(NOVEL_READER_ROTATION_TAG),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             (listOf(null) + ReaderOrientation.entries).forEach { orientation ->
                 TachiFilterChip(

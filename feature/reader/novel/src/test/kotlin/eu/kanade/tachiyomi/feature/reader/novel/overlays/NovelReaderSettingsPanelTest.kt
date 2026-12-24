@@ -7,6 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -76,6 +79,25 @@ class NovelReaderSettingsPanelTest {
             composeRule.onNodeWithTag(NOVEL_READER_IMPORT_FONT_TAG),
             composeRule.onNodeWithTag(NOVEL_READER_SAVE_THEME_TAG),
         ).forEach { button -> button.assertHeightIsEqualTo(32.dp).assertTouchHeightIsEqualTo(48.dp) }
+    }
+
+    @Test
+    fun theSheetIsTitledAndItsWrappedChipRowsDoNotTouch() {
+        show()
+        composeRule.onNodeWithText("Reader settings").assertExists()
+
+        val rows =
+            composeRule
+                .onAllNodes(hasAnyAncestor(hasTestTag(NOVEL_READER_ROTATION_TAG)) and isSelectable())
+                .fetchSemanticsNodes()
+                .map { node -> node.boundsInRoot }
+                .groupBy { bounds -> bounds.top }
+                .toSortedMap()
+                .values
+                .toList()
+
+        assertTrue("$rows", rows.size > 1)
+        assertTrue("$rows", rows[1].first().top > rows[0].first().bottom)
     }
 
     @Test

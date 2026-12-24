@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -303,15 +304,18 @@ private fun PagerJumps(
     val currentStateValue by rememberUpdatedState(state)
     val currentOnEventValue by rememberUpdatedState(onEvent)
     var appliedJump by remember { mutableStateOf<Long?>(null) }
+    // Outlives a rotation, which must not replay a jump already made.
+    var seenJump by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // A new layout keeps the shown offset; a new jump moves to its own offset.
     LaunchedEffect(state.jump?.id, pages) {
         if (pages.isNotEmpty()) {
             val jump = state.jump
-            val offset = if (jump == null || appliedJump == jump.id) currentStateValue.offset else jump.offset
+            val offset = if (jump == null || seenJump == jump.id) currentStateValue.offset else jump.offset
 
             pagerState.scrollToPage(NovelPaginator.pageOf(pages = pages, offset = offset))
             appliedJump = jump?.id ?: -1L
+            seenJump = jump?.id
         }
     }
 

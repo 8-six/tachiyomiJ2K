@@ -1050,6 +1050,8 @@ All notable changes to Tachi are recorded here. The format follows
   instead of behind it.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
+- Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.
+- Novel reader: rotating keeps the reading position.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.
 - Novel reader: the text no longer moves when the system bars show or hide.
 - Library: during a library update it is read at most twice a second, not without pause.

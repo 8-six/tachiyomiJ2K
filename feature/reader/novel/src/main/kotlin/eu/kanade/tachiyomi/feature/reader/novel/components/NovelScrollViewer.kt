@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -75,6 +76,7 @@ internal fun NovelScrollViewer(
     // A new style makes every stored layout stale, so the map starts over with it.
     val layouts = remember(style) { mutableStateMapOf<String, TextLayoutResult>() }
     var appliedJump by remember { mutableLongStateOf(NO_JUMP) }
+    val place = rememberSaveable(saver = NovelReadingPlace.Saver) { NovelReadingPlace() }
     val currentOnEvent by rememberUpdatedState(onEvent)
     val chapters by rememberUpdatedState(state.chapters)
     val jumpId by rememberUpdatedState(state.jump?.id ?: NO_JUMP)
@@ -85,19 +87,18 @@ internal fun NovelScrollViewer(
         val jump = state.jump
 
         if (jump != null) {
-            val index = itemIndexOf(chapters = chapters, path = jump.chapterPath, hasHeaders = hasHeaders)
+            val target = place.resume(jump = jump, chapters = chapters)
+            val index = itemIndexOf(chapters = chapters, path = target.chapterPath, hasHeaders = hasHeaders)
 
-            if (index != null) listState.scrollToJump(index = index, jump = jump, layouts = layouts)
+            if (index != null) listState.scrollToJump(index = index, jump = target, layouts = layouts)
 
             appliedJump = jump.id
         }
     }
 
-    LaunchedEffect(listState, layouts) {
-        snapshotFlow { if (isPositioned) shownPosition(listState = listState, layouts = layouts) else null }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { shown -> currentOnEvent(NovelReaderEvent.OffsetShown(shown.offset, shown.chapterPath)) }
+    ReportShownPosition(listState = listState, layouts = layouts, isPositioned = { isPositioned }) { shown ->
+        place.show(chapterPath = shown.chapterPath, offset = shown.offset)
+        currentOnEvent(NovelReaderEvent.OffsetShown(shown.offset, shown.chapterPath))
     }
 
     NovelScrollMotion(
@@ -135,6 +136,24 @@ internal fun NovelScrollViewer(
                 WindowFooter(state = state, onRetry = { currentOnEvent(NovelReaderEvent.AppendRetried) })
             }
         }
+    }
+}
+
+@Composable
+private fun ReportShownPosition(
+    listState: LazyListState,
+    layouts: SnapshotStateMap<String, TextLayoutResult>,
+    isPositioned: () -> Boolean,
+    onShow: (ShownPosition) -> Unit,
+) {
+    val currentIsPositioned by rememberUpdatedState(isPositioned)
+    val currentOnShow by rememberUpdatedState(onShow)
+
+    LaunchedEffect(listState, layouts) {
+        snapshotFlow { if (currentIsPositioned()) shownPosition(listState = listState, layouts = layouts) else null }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { shown -> currentOnShow(shown) }
     }
 }
 

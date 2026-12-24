@@ -17,13 +17,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,6 +66,12 @@ internal fun NovelReaderSettingsSheet(
     TachiModalBottomSheet(
         onDismissRequest = { onEvent(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)) },
         modifier = modifier,
+        // No half-open state: Back closes the sheet instead of folding it.
+        sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            ),
     ) {
         NovelReaderSettingsPanel(
             settings = settings,
@@ -97,10 +106,20 @@ internal fun NovelReaderSettingsPanel(
     }
 }
 
-// J2K's gear at the end of the sheet's top row opens the reader settings.
+// J2K's gear at the end of the sheet's top row, after its title, opens the reader settings.
 @Composable
 private fun OpenReaderSettingsRow(onEvent: (NovelReaderEvent) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+    val spacing = LocalTachiSpacing.current
+
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = spacing.large),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.novel_reader_settings),
+            modifier = Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
         TachiIconButton(
             icon = Icons.Outlined.Settings,
             contentDescription = stringResource(R.string.novel_reader_more_settings),
@@ -130,6 +149,7 @@ private fun ReadingModeSection(
         FlowRow(
             modifier = Modifier.padding(horizontal = spacing.large).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             (listOf(null) + NovelReadingMode.entries).forEach { mode ->
                 TachiFilterChip(
@@ -245,6 +265,7 @@ private fun FontSection(
         FlowRow(
             modifier = Modifier.padding(horizontal = spacing.large).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             NovelFont.entries.forEach { font ->
                 FilterChip(
@@ -335,6 +356,7 @@ private fun LayoutSection(
         FlowRow(
             modifier = Modifier.padding(horizontal = spacing.large).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             NovelTextAlign.entries.forEach { align ->
                 TachiFilterChip(

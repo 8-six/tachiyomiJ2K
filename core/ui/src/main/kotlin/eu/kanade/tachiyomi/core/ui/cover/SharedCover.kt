@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,7 +35,7 @@ fun Modifier.sharedCover(
     val motion = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     // On the page's own transition, so the flight follows the back gesture and turns round with it.
     val arrival =
-        transition.animateFloat(transitionSpec = { page.dragSpec() ?: motion }, label = "cover flight") { state ->
+        transition.animateFloat(transitionSpec = { page.dragSpec(LinearEasing) ?: motion }, label = "flight") { state ->
             if (state == EnterExitState.Visible) ARRIVED else 0f
         }
 

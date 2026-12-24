@@ -27,7 +27,10 @@ internal class KeptTab(
     var entry by mutableStateOf(entry)
         private set
 
-    /** The lifecycle of the entry's place, or created while another page covers the tab. */
+    /**
+     * The lifecycle of the entry's place, or created while another page covers the tab. A place that is new or gone
+     * is below that, and a page taken down so far could not come up again: its observers would be destroyed.
+     */
     var lifecycle by mutableStateOf(Lifecycle.State.CREATED)
         private set
 
@@ -40,7 +43,7 @@ internal class KeptTab(
         lifecycle: Lifecycle.State,
     ) {
         this.entry = entry
-        this.lifecycle = lifecycle
+        this.lifecycle = lifecycle.coerceAtLeast(Lifecycle.State.CREATED)
         coverPage.scope = scope
     }
 

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Transition
@@ -144,8 +145,10 @@ private fun Modifier.pageMotion(
     }
 }
 
-internal fun pageSpec(isInstant: Boolean): FiniteAnimationSpec<Float> =
-    if (isInstant) snap() else tween(durationMillis = PAGE_DURATION_MILLIS, easing = LinearEasing)
+internal fun pageSpec(
+    isInstant: Boolean,
+    easing: Easing = LinearEasing,
+): FiniteAnimationSpec<Float> = if (isInstant) snap() else tween(durationMillis = PAGE_DURATION_MILLIS, easing = easing)
 
 private fun GraphicsLayerScope.draw(frame: PageFrame) {
     alpha = frame.alpha

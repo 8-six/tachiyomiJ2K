@@ -153,11 +153,16 @@ sem esperar CPU nem coleta de lixo.
       quadro da volta não baixou (46 a 57 ms antes, 48 a 65 depois).
 - [x] Ao voltar, a aba era composta de novo do zero, e era esse o pior quadro: agora ela fica
       montada e só deixa de ser desenhada (`KeptTab`). Junto, a capa acompanha o gesto de voltar em
-      vez de chegar antes dele (`SharedCoverPage`). Falta o QA medir.
+      vez de chegar antes dele (`SharedCoverPage`). O QA mediu: o pior quadro da volta caiu de 48 a
+      65 ms para 36 a 61, quase sempre perto de 45. Achou também uma queda do app ao voltar ("no
+      event up from DESTROYED", o lugar novo da aba começa abaixo de `CREATED`) e o selo da grade no
+      ar durante o gesto; as duas corrigidas com teste.
+- [ ] Trocar de aba ainda compõe a outra aba inteira (42 a 69 ms), e a Biblioteca volta ao topo; o
+      J2K volta à última categoria vista (`last_used_category`).
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
-      (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. Falta o
-      QA medir.
+      (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. O QA
+      mediu: de 53 a 69 ms para 38 a 65.
 - [ ] Ao abrir e fechar o leitor, esconder as barras do sistema ainda custa uma espera
       (`relayoutWindow`, 10 ms).
 - [ ] Alocação de memória: ainda não medida.

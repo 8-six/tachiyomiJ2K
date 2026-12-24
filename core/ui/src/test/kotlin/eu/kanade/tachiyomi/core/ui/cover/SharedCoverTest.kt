@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SeekableTransitionState
@@ -62,6 +63,8 @@ class SharedCoverTest {
 
     private val work = WorkKey(sourceId = 1L, path = "/a")
     private var isOpen by mutableStateOf(false)
+    private var dragged by mutableFloatStateOf(0f)
+    private var hasBadge = false
     private val flights = CoverFlights()
     private val selection = SharedCoverSelection()
 
@@ -110,24 +113,7 @@ class SharedCoverTest {
 
     @Test
     fun `a back gesture carries the cover at its own pace`() {
-        val pages = SeekableTransitionState(true)
-
-        var dragged by mutableFloatStateOf(0f)
-
-        composeRule.setContent {
-            LaunchedEffect(dragged) { if (dragged > 0f) pages.seekTo(fraction = dragged, targetState = false) }
-            Pages(
-                transition = rememberTransition(transitionState = pages, label = "pages"),
-                origin = "second",
-                dragSpec = { tween(durationMillis = DRAG_MILLIS, easing = LinearEasing) },
-            )
-        }
-
-        // A finger never starts halfway.
-        for (fraction in listOf(HALFWAY / 2f, HALFWAY)) {
-            composeRule.runOnIdle { dragged = fraction }
-            composeRule.waitForIdle()
-        }
+        drag()
 
         val seen = screen()
         val top =
@@ -135,6 +121,25 @@ class SharedCoverTest {
 
         // About halfway from the header's place to the tile's, at the top; a spring would be there already.
         assertTrue("$top", top in HEADER_TOP / 3..HEADER_TOP * 2 / 3)
+    }
+
+    @Test
+    fun `a badge waits for the cover that a back gesture brings`() {
+        hasBadge = true
+        selection.touched = SharedCoverKey(work = work, origin = "second")
+        drag()
+
+        val halfway = screen()
+
+        assertTrue("$halfway", isFlying("second"))
+        assertFalse("$halfway", halfway.isBlue(x = SECOND_LEFT + COVER / 2, y = COVER / 2))
+
+        composeRule.runOnIdle { dragged = NEARLY_THERE }
+        composeRule.waitForIdle()
+
+        val landing = screen()
+
+        assertTrue("$landing", landing.isBlue(x = SECOND_LEFT + COVER / 2, y = COVER / 2))
     }
 
     @Test
@@ -164,6 +169,25 @@ class SharedCoverTest {
         }
 
         composeRule.onNodeWithTag(HEADER).assertExists()
+    }
+
+    private fun drag() {
+        val pages = SeekableTransitionState(true)
+
+        composeRule.setContent {
+            LaunchedEffect(dragged) { if (dragged > 0f) pages.seekTo(fraction = dragged, targetState = false) }
+            Pages(
+                transition = rememberTransition(transitionState = pages, label = "pages"),
+                origin = "second",
+                dragSpec = { easing -> tween(durationMillis = DRAG_MILLIS, easing = easing) },
+            )
+        }
+
+        // A finger never starts halfway.
+        for (fraction in listOf(HALFWAY / 2f, HALFWAY)) {
+            composeRule.runOnIdle { dragged = fraction }
+            composeRule.waitForIdle()
+        }
     }
 
     private fun assertNothingFlies() {
@@ -196,6 +220,11 @@ class SharedCoverTest {
         y: Int,
     ): Boolean = this[x, y].let { color -> color.red > 0.9f && color.green < 0.1f && color.blue < 0.1f }
 
+    private fun PixelMap.isBlue(
+        x: Int,
+        y: Int,
+    ): Boolean = this[x, y].let { color -> color.blue > color.red + BLUER && color.blue > color.green + BLUER }
+
     // Whole, not one that fades with its page.
     private fun Color.isGreen(): Boolean = green > 0.9f && red < 0.1f && blue < 0.1f
 
@@ -221,9 +250,9 @@ class SharedCoverTest {
         origin: String?,
         isReduced: Boolean = false,
         isList: Boolean = false,
-        dragSpec: () -> FiniteAnimationSpec<Float>? = { null },
+        dragSpec: (Easing) -> FiniteAnimationSpec<Float>? = { null },
     ) {
-        val fade = dragSpec() ?: spring(stiffness = Spring.StiffnessMediumLow)
+        val fade = dragSpec(LinearEasing) ?: spring(stiffness = Spring.StiffnessMediumLow)
 
         TachiTheme(dynamicColor = false) {
             Box(modifier = Modifier.fillMaxSize().background(Color.White).drawsCoverFlights(flights)) {
@@ -280,7 +309,11 @@ class SharedCoverTest {
                             .size(COVER.dp)
                             .background(Color.Green)
                             .testTag(place),
-                )
+                ) {
+                    val flight = tileCoverFlight(work = work, origin = place, shape = RectangleShape)
+
+                    if (hasBadge) Box(modifier = flight.over.fillMaxSize().background(Color.Blue))
+                }
             }
         }
     }
@@ -295,5 +328,7 @@ class SharedCoverTest {
         const val RETURN_FRAMES = 6
         const val DRAG_MILLIS = 300
         const val HALFWAY = 0.5f
+        const val NEARLY_THERE = 0.95f
+        const val BLUER = 0.3f
     }
 }

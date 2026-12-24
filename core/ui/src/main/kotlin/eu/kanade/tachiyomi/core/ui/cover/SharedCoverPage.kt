@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -17,10 +18,11 @@ import androidx.compose.ui.layout.onPlaced
 class SharedCoverPage(
     scope: AnimatedVisibilityScope?,
     /**
-     * While a finger drags the page away: its own motion, at the pace of the drag. A spring is nearly there after a
-     * third of its time, so the cover would land with the finger still down. Null while the page moves by itself.
+     * While a finger drags the page away: a motion over the page's own time, at the pace of the drag. A spring is
+     * nearly there after a third of its time, so the cover would land with the finger still down. Null while the page
+     * moves by itself.
      */
-    internal val dragSpec: () -> FiniteAnimationSpec<Float>? = { null },
+    internal val dragSpec: (Easing) -> FiniteAnimationSpec<Float>? = { null },
 ) {
     /** How the page enters and leaves, or null while it is kept under another one: its covers cannot fly then. */
     var scope by mutableStateOf(scope)

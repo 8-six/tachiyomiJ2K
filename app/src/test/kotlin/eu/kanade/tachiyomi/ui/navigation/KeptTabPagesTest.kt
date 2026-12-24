@@ -46,6 +46,7 @@ class KeptTabPagesTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val backStack = mutableStateListOf<NavKey>(HistoryRoute)
+    private lateinit var tabs: KeptTabs
     private var made = 0
     private var gone = 0
     private var tabBacks = 0
@@ -65,6 +66,22 @@ class KeptTabPagesTest {
         composeRule.onNodeWithText("over").assertDoesNotExist()
         assertEquals(1, made)
         assertEquals(0, gone)
+        assertEquals(Lifecycle.State.RESUMED, tabState)
+    }
+
+    @Test
+    fun `a tab comes back through a place whose lifecycle has only begun`() {
+        composeRule.setContent { Pages() }
+
+        val tab = tabs.pages.single()
+        val scope = checkNotNull(tab.coverPage.scope)
+
+        // A frame can fall between the place that starts over and its resume, as when back is quick on a phone.
+        for (state in listOf(Lifecycle.State.INITIALIZED, Lifecycle.State.DESTROYED, Lifecycle.State.RESUMED)) {
+            composeRule.runOnIdle { tab.show(entry = tab.entry, scope = scope, lifecycle = state) }
+            composeRule.waitForIdle()
+        }
+
         assertEquals(Lifecycle.State.RESUMED, tabState)
     }
 
@@ -134,7 +151,7 @@ class KeptTabPagesTest {
     @Composable
     private fun Pages() {
         val motion = remember { PageMotionState() }
-        val tabs = rememberKeptTabs()
+        val tabs = rememberKeptTabs().also { kept -> tabs = kept }
 
         Box(modifier = Modifier.fillMaxSize()) {
             NavDisplay(

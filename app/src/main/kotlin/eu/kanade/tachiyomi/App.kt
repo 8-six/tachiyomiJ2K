@@ -11,6 +11,7 @@ import coil3.SingletonImageLoader
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.tachiyomi.core.ui.cover.CoverImageLoader
 import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
+import eu.kanade.tachiyomi.data.network.AppSourceCoverRequests
 import eu.kanade.tachiyomi.di.AppGraph
 import kotlinx.coroutines.launch
 
@@ -60,11 +61,13 @@ class App :
         )
     }
 
-    // Covers the user set on a work live in the database, so Coil needs a fetcher for them.
+    // Covers the user set on a work live in the database, so Coil needs a fetcher for them; a source's covers are asked
+    // for as the source asks for its own pages.
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         CoverImageLoader.create(
             context = context,
             customCovers = { key -> graph.libraryEditing.custom.cover(key) },
             callFactory = { graph.networkHelper.client },
+            sourceCovers = AppSourceCoverRequests(graph.sourceRegistry) { graph.extensionStartup.awaitFirstLoad() },
         )
 }

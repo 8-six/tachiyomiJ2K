@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 
 /** The cover the header shows: the user's own one when set, else the source's thumbnail. */
 @Immutable
@@ -14,5 +15,7 @@ data class EntryCover(
 ) {
     /** What Coil loads; null when there is nothing to show. */
     val model: Any?
-        get() = customRevision?.let { revision -> CustomCover(key = key, revision = revision) } ?: url
+        get() =
+            customRevision?.let { revision -> CustomCover(key = key, revision = revision) }
+                ?: sourceCover(sourceId = key.sourceId, url = url)
 }

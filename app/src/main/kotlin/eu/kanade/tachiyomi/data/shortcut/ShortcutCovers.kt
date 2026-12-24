@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 
 /** A work's cover as a launcher icon, as J2K's series shortcuts show it: the cover the user set, else the source's. */
 @Inject
@@ -44,7 +45,9 @@ class ShortcutCovers(
             // The memory cache is off for these requests, so no revision is needed to skip a replaced cover.
             CustomCover(key = key, revision = 0L)
         } else {
-            library.getWorkMetadata(key)?.thumbnailUrl?.takeIf(String::isNotBlank)
+            val url = library.getWorkMetadata(key)?.thumbnailUrl?.takeIf(String::isNotBlank)
+
+            sourceCover(sourceId = key.sourceId, url = url)
         }
 
     private suspend fun load(

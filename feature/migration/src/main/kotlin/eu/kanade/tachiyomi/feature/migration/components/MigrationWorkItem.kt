@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 
 // J2K's `manga_list_item` cover: a 40dp avatar.
 private val CoverSize = 40.dp
@@ -29,7 +30,7 @@ internal fun MigrationWorkItem(
     modifier: Modifier = Modifier,
 ) {
     TachiListItem(
-        leadingContent = { WorkCover(url = work.coverUrl) },
+        leadingContent = { WorkCover(model = sourceCover(sourceId = work.key.sourceId, url = work.coverUrl)) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
     ) {
@@ -39,11 +40,11 @@ internal fun MigrationWorkItem(
 
 // The title beside it names the work, so the cover is decorative.
 @Composable
-private fun WorkCover(url: String?) {
+private fun WorkCover(model: Any?) {
     val shape = MaterialTheme.shapes.small
 
-    if (url != null) {
-        CoverImage(model = url, contentDescription = null, shape = shape, modifier = Modifier.size(CoverSize))
+    if (model != null) {
+        CoverImage(model = model, contentDescription = null, shape = shape, modifier = Modifier.size(CoverSize))
     } else {
         Box(
             modifier =

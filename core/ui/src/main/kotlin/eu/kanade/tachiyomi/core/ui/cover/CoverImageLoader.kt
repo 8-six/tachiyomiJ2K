@@ -19,6 +19,7 @@ object CoverImageLoader {
     fun create(
         context: PlatformContext,
         customCovers: CustomCoverSource,
+        sourceCovers: SourceCoverRequests = SourceCoverRequests { null },
         callFactory: () -> Call.Factory = { OkHttpClient() },
     ): ImageLoader {
         val builder = ImageLoader.Builder(context)
@@ -29,6 +30,8 @@ object CoverImageLoader {
             add(OkHttpNetworkFetcherFactory(callFactory = callFactory))
             add(CustomCoverKeyer())
             add(CustomCoverFetcher.Factory(customCovers))
+            add(SourceCoverKeyer())
+            add(SourceCoverFetcher.Factory(sourceCovers, callFactory))
         }
 
         return builder.build()

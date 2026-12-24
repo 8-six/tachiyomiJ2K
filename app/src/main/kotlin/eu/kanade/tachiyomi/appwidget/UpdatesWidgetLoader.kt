@@ -17,6 +17,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import kotlinx.coroutines.flow.first
 
 /** Reads the updates the widget shows and decodes their covers at the widget's cover size. */
@@ -45,7 +46,7 @@ class UpdatesWidgetLoader(
         val builder =
             ImageRequest
                 .Builder(application)
-                .data(url)
+                .data(sourceCover(sourceId = cell.key.sourceId, url = url))
                 .size(width = (COVER_WIDTH_DP * metrics.density).toInt(), height = coverHeightPx())
                 .scale(Scale.FILL)
                 .precision(Precision.EXACT)

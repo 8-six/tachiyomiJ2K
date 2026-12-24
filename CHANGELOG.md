@@ -1083,6 +1083,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Covers are fetched with their source's own client and headers, so sources that refuse a plain
+  request show their covers again.
 - Downloads limited to Wi-Fi say there is no Wi-Fi, on the queue and in the notification.
 - A cover's placeholder title no longer shows through as a page fades, and a returning search cover
   comes back as dim as it was, with no pale slot under it.

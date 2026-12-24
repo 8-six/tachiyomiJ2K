@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.data.WorkMetadata
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+import eu.kanade.tachiyomi.core.ui.cover.SourceCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -42,7 +43,7 @@ class EntryHeadersTest {
         assertEquals("MangaDex", header.sourceName)
         assertEquals(listOf("Action", "Horror"), header.genres)
         assertEquals("Ghouls", header.description.text)
-        assertEquals("https://example.org/c.jpg", header.cover?.model)
+        assertEquals(SourceCover(sourceId = key.sourceId, url = "https://example.org/c.jpg"), header.cover?.model)
         assertFalse(header.isLocal)
         assertTrue(header.hasCategories)
         assertTrue(header.isCoverThemed)

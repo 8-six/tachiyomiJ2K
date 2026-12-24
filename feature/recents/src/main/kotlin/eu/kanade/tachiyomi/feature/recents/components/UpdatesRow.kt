@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
@@ -60,7 +61,7 @@ internal fun UpdatesRow(
             verticalAlignment = if (isSmall) Alignment.CenterVertically else Alignment.Top,
         ) {
             RecentsRowCover(
-                model = item.work.coverUrl,
+                model = sourceCover(sourceId = item.work.key.sourceId, url = item.work.coverUrl),
                 contentDescription = item.work.title,
                 isUniform = style.isUniformCovers,
                 isOutlined = style.isOutlineOnCovers,

@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
 import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
@@ -63,7 +64,7 @@ internal fun UpcomingRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CoverImage(
-            model = release.work.coverUrl,
+            model = sourceCover(sourceId = release.work.key.sourceId, url = release.work.coverUrl),
             contentDescription = null,
             shape = shape,
             modifier =

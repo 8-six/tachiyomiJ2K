@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -45,6 +46,13 @@ class ExtensionStartup(
     private val updateCount: ExtensionUpdateCount,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
+    private val firstLoad = CompletableDeferred<Unit>()
+
+    /** Returns once the installed extensions and plugins have been loaded for the first time. */
+    suspend fun awaitFirstLoad() {
+        firstLoad.await()
+    }
+
     fun start() {
         AppInfo.configure(
             versionCode = BuildConfig.VERSION_CODE,
@@ -65,6 +73,7 @@ class ExtensionStartup(
         scope.launch {
             reloadExtensions()
             reloadNovelPlugins()
+            firstLoad.complete(Unit)
             backfillReaderScripts()
         }
 

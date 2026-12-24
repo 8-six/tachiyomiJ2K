@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
@@ -59,7 +60,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
-@Suppress("LongParameterList") // Graph, state and navigation/import callbacks are stable Compose parameters.
+@Suppress("LongParameterList", "LongMethod") // Stable parameters; the shell kept in one place.
 @Composable
 fun TachiNavDisplay(
     graph: AppGraph,
@@ -115,30 +116,32 @@ fun TachiNavDisplay(
         modifier = modifier,
         onTabLongPress = handleTabLongPress,
     ) {
-        NavDisplay(
-            backStack = backStack,
-            modifier = Modifier.fillMaxSize(),
-            onBack = handleBack,
-            transitionSpec = { motion.onPush(isRoot = backStack.size == 1) },
-            popTransitionSpec = { motion.onPop() },
-            predictivePopTransitionSpec = { motion.onPredictivePop() },
-            entryDecorators = tachiEntryDecorators(motion),
-            entryProvider =
-                entryProvider {
-                    tachiEntries(
-                        graph = graph,
-                        backStack = backStack,
-                        onBack = handleBack,
-                        onImportLegacy = onImportLegacy,
-                        libraryReloadEvents = libraryReloadEvents,
-                        libraryReselectEvents = reselectEvents,
-                        browseSheet = browseSheet,
-                        onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
-                        onDestinationSelect = handleDestinationSelect,
-                        onRecentsViewJump = { selectDestination(backStack, currentDestination, it) },
-                    )
-                },
-        )
+        SharedCoverHost {
+            NavDisplay(
+                backStack = backStack,
+                modifier = Modifier.fillMaxSize(),
+                onBack = handleBack,
+                transitionSpec = { motion.onPush(isRoot = backStack.size == 1) },
+                popTransitionSpec = { motion.onPop() },
+                predictivePopTransitionSpec = { motion.onPredictivePop() },
+                entryDecorators = tachiEntryDecorators(motion),
+                entryProvider =
+                    entryProvider {
+                        tachiEntries(
+                            graph = graph,
+                            backStack = backStack,
+                            onBack = handleBack,
+                            onImportLegacy = onImportLegacy,
+                            libraryReloadEvents = libraryReloadEvents,
+                            libraryReselectEvents = reselectEvents,
+                            browseSheet = browseSheet,
+                            onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
+                            onDestinationSelect = handleDestinationSelect,
+                            onRecentsViewJump = { selectDestination(backStack, currentDestination, it) },
+                        )
+                    },
+            )
+        }
     }
 }
 
@@ -278,7 +281,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                         ?.entries
                 val entry = entries?.firstOrNull { shown -> shown.work.key == key }
 
-                backStack.add(entryRoute(key = key, entry = entry))
+                backStack.add(entryRoute(key = key, entry = entry, coverOrigin = CoverOrigins.LIBRARY))
             },
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),

@@ -16,8 +16,6 @@
     <string name="about_checking_updates">Searching for updates…</string>
     <string name="about_version">Version</string>
     <!-- Version line: version name and build type, such as "1.2.3 (debug)". -->
-    <string name="about_version_value">%1$s (%2$s)</string>
-    <string name="about_version_commit_value">%1$s (%2$s) · %3$s</string>
     <string name="about_build_time">Build time</string>
     <string name="about_help_translate">Help translate</string>
     <string name="about_helpful_translation_links">Helpful translation links</string>

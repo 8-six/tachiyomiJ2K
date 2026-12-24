@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -220,6 +221,8 @@ internal fun SettingsSwitchRow(
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** Holds the restore button's room while there is none, so switching does not rewrap the summary. */
+    keepsRestoreRoom: Boolean = false,
 ) {
     val isModified = item.key in marks.modifiedKeys
 
@@ -236,6 +239,8 @@ internal fun SettingsSwitchRow(
                         val defaultLabel = stringResource(if (checked) R.string.switch_off else R.string.switch_on)
 
                         RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks)
+                    } else if (keepsRestoreRoom) {
+                        Spacer(modifier = Modifier.size(TachiTokens.TouchTarget))
                     }
 
                     TachiSwitch(checked = checked, enabled = enabled)

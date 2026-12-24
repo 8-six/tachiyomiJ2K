@@ -44,4 +44,21 @@ class AboutInfoTest {
 
         assertEquals("Version: 1.8.0 (debug)", info.clipboardText())
     }
+
+    @Test
+    fun `the version row says each fact once`() {
+        val nightly =
+            AboutInfo(
+                versionName = "nightly-20261224-e510dc5-nightly",
+                buildType = "nightly",
+                commitSha = "e510dc5f1a2b",
+            )
+
+        assertEquals("nightly-20261224-e510dc5", nightly.versionLabel)
+        assertEquals(
+            "0.1.0-debug · e510dc5",
+            AboutInfo(versionName = "0.1.0-debug", buildType = "debug", commitSha = "e510dc5f1a2b").versionLabel,
+        )
+        assertEquals("1.0.0 (release)", AboutInfo(versionName = "1.0.0", buildType = "release").versionLabel)
+    }
 }

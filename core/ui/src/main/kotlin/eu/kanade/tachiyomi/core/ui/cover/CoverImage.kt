@@ -56,6 +56,7 @@ fun CoverImage(
                 ImageRequest
                     .Builder(context)
                     .data(model)
+                    .memoryCacheKey(coverCacheKey(model))
                     .crossfade(fadeMillis)
                     .build()
             }

@@ -3,12 +3,13 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -102,6 +103,7 @@ internal fun MangaReaderTopBar(
  * J2K's bottom chrome: chapter buttons around the page seekbar, which runs right to left in the right to left pager,
  * and the configured shortcuts with the settings button. The seekbar row is left out while the vertical bar shows.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MangaReaderBottomBar(
     state: MangaReaderUiState,
@@ -115,7 +117,11 @@ internal fun MangaReaderBottomBar(
 
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(spacing.small),
+            // The bar's room is kept while the system bars are hidden, so it does not move as they come and go.
+            modifier =
+                Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
+                    .padding(spacing.small),
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             if (isPageSeekShown) {

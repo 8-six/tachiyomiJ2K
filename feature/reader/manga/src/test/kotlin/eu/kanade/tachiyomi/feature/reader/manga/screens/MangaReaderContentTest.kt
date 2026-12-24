@@ -375,10 +375,13 @@ class MangaReaderContentTest {
 
         dispatchNavigationBar(isShown = true)
         val shown = composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).getUnclippedBoundsInRoot().top
+        val next = composeRule.onNodeWithContentDescription("Next chapter")
+        val controls = next.getUnclippedBoundsInRoot().top
 
         dispatchNavigationBar(isShown = false)
 
         assertEquals(shown, composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).getUnclippedBoundsInRoot().top)
+        assertEquals(controls, next.getUnclippedBoundsInRoot().top)
     }
 
     private fun dispatchNavigationBar(isShown: Boolean) {

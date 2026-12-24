@@ -146,7 +146,6 @@ private fun LazyListScope.updatesSection(
             day = section.day,
             seriesCount = section.seriesCount,
             now = style.now,
-            modifier = Modifier.animateItem(),
             lastUpdatedAt = state.lastUpdatedAt,
             isFirst = isFirst,
         )
@@ -158,7 +157,6 @@ private fun LazyListScope.updatesSection(
             isExpanded = state.isExpanded(item),
             style = style,
             actions = actions,
-            modifier = Modifier.animateItem(),
             downloads = state.downloads.forWork(item.work.key),
         )
     }

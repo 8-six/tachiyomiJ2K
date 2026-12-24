@@ -54,7 +54,7 @@ internal fun SettingsListItem(
 
             supportingContent?.let { supporting ->
                 CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
-                    ProvideTextStyle(MaterialTheme.typography.bodySmall, supporting)
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium, supporting)
                 }
             }
         }

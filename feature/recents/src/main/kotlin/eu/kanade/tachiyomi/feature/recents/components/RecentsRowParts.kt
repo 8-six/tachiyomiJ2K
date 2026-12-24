@@ -24,7 +24,7 @@ internal val RecentsCoverWidth = 60.dp
 internal val RecentsCoverHeight = 80.dp
 internal val RecentsSmallCover = 40.dp
 internal val RecentsCoverGap = 12.dp
-internal val RecentsRowHorizontal = 16.dp
+internal val RecentsRowHorizontal = 12.dp
 private val RecentsCoverOutlineWidth = 1.dp
 private const val MAX_EXTRA_CHAPTERS = 20
 

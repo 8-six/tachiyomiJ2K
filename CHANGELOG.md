@@ -958,6 +958,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Browse and Extensions: each section's rows sit together in a card, as in J2K.
+- Recents: larger section headings and row titles, and "View all" at the start of its row, as in
+  J2K.
+- Library, Recents, Browse and the settings pages: the large title and the search card sit where J2K
+  puts them, the same on the three tabs.
 - Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
 - Library, Recents and Browse: the large title and the search card sit where J2K puts them, the same
   on the three tabs.
@@ -1054,6 +1059,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Recents: "View all" and the rows are no longer drawn over each other as the list changes.
+- Global search: the keyboard closes when a search that already has its words opens.
 - Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
 - Details: nothing shows through the toolbar while the header scrolls under it fast.
 - Details: a description's Markdown is drawn: bold, italic, struck and code text, headings, lists,

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.SourceListItem
@@ -77,7 +78,7 @@ internal fun SwipeableSourceItem(
                 onClick = { actions.onOpen(row.source, false) },
                 onLatestClick = { actions.onOpen(row.source, true) },
                 onPinClick = { actions.onEvent(BrowseEvent.PinToggled(row.source.id)) },
-                modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+                modifier = Modifier.background(tachiCardColor()),
                 onLongClick = { isMenuOpen = true },
             )
 

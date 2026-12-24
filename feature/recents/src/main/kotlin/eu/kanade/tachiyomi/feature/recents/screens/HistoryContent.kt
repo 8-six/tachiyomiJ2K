@@ -151,7 +151,6 @@ private fun HistoryList(
                 isExpanded = state.isExpanded(item),
                 style = style,
                 actions = actions,
-                modifier = Modifier.animateItem(),
                 downloads = state.downloads.forWork(item.work.key),
             )
         }

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
@@ -219,11 +220,11 @@ private fun ExtensionsList(
                 )
             }
 
-            items(
+            itemsIndexed(
                 items = section.items,
-                key = { "${section.key}/${it.id}" },
-                contentType = { "extension" },
-            ) { extension ->
+                key = { _, item -> "${section.key}/${item.id}" },
+                contentType = { _, _ -> "extension" },
+            ) { index, extension ->
                 ExtensionRow(
                     extension = extension,
                     step = state.steps[extension.id],
@@ -231,7 +232,10 @@ private fun ExtensionsList(
                     onTrust = { onEvent(ExtensionsEvent.Trust(extension)) },
                     onCancel = { onEvent(ExtensionsEvent.CancelInstall(extension)) },
                     isInstallingPrivately = state.isInstallingPrivately,
-                    modifier = Modifier.animateItem(),
+                    modifier =
+                        Modifier
+                            .animateItem()
+                            .tachiCardRow(isFirst = index == 0, isLast = index == section.items.lastIndex),
                     onUninstall = { onEvent(ExtensionsEvent.UninstallClicked(extension)) },
                     onWebsiteClick =
                         extension.websiteUrl?.let { url ->

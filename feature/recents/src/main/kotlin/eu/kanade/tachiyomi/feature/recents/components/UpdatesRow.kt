@@ -108,7 +108,7 @@ private fun UpdatesRowText(
         Text(
             text = first.first,
             color = first.second,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

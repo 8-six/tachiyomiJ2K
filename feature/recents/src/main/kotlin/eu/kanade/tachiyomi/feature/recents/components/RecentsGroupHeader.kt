@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsGroup
 
@@ -25,13 +25,16 @@ internal fun RecentsGroupHeader(
             RecentsGroup.NEW_ADDITIONS -> R.string.recents_newly_added
         }
 
+    val spacing = LocalTachiSpacing.current
+
     Text(
         text = stringResource(title),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier =
             modifier
-                .padding(start = RecentsRowHorizontal, end = RecentsRowHorizontal, top = 16.dp, bottom = 4.dp)
+                .padding(horizontal = RecentsRowHorizontal)
+                .padding(top = spacing.extraSmall, bottom = spacing.small)
                 .semantics { heading() },
     )
 }

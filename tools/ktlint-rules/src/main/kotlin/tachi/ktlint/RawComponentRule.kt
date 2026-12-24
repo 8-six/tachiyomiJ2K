@@ -46,6 +46,8 @@ class RawComponentRule :
 
         val REPLACEMENTS =
             mapOf(
+                // A search typed into a bar is one field; a file with another use for it says so.
+                "androidx.compose.foundation.text.BasicTextField" to "TachiBarSearchInput",
                 "$MATERIAL.AlertDialog" to "TachiAlertDialog",
                 "$MATERIAL.AssistChip" to "TachiAssistChip",
                 "$MATERIAL.BasicAlertDialog" to "TachiAlertDialog",

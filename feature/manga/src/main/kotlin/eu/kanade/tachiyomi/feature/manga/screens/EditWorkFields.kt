@@ -1,3 +1,6 @@
+// The field of the edit sheet is a form's, drawn as J2K's, and not a search.
+@file:Suppress("ktlint:tachi:raw-component")
+
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.animation.animateContentSize

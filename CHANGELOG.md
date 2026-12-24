@@ -1046,8 +1046,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
-- Details: the cover's color was missing the first time a work was opened. It is applied in one step, and is
-  there from the start when the work is opened again.
+- Details: the cover's color was missing the first time a work was opened. It is applied in one
+  step, and is there from the start when the work is opened again.
 - Details: unfolding the description moves the chapter count and the chapters with it; rows no
   longer cross over them.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.

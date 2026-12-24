@@ -60,6 +60,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
+      - name: Check the names extensions use
+        run: .github/scripts/check-extension-names.sh app/build/outputs/apk/release/*.apk
+
       - name: Collect APKs
         run: .github/scripts/collect-apks.sh release "$TACHI_VERSION_NAME"
 

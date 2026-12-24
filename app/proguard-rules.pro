@@ -16,6 +16,16 @@
 -keep,allowoptimization class com.squareup.zstd.** { public protected *; }
 -keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }
 
+# J2K ships unrenamed, so extensions may also reach a private member of these libraries by its name.
+-keepnames class androidx.preference.** { *; }
+-keepnames class kotlinx.coroutines.** { *; }
+-keepnames class kotlinx.serialization.** { *; }
+-keepnames class okhttp3.** { *; }
+-keepnames class okio.** { *; }
+-keepnames class org.jsoup.** { *; }
+-keepnames class rx.** { *; }
+-keepnames class uy.kohesive.injekt.** { *; }
+
 # kotlinx.serialization looks up serializers by reflection on generated companions.
 -keepattributes *Annotation*, InnerClasses, Signature, EnclosingMethod
 

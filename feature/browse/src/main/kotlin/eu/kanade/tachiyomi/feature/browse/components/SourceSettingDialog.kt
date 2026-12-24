@@ -11,7 +11,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
@@ -157,7 +157,7 @@ private fun EditTextDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) } },
         text = {
-            OutlinedTextField(
+            TachiTextField(
                 value = text,
                 onValueChange = { value -> text = value },
                 modifier = Modifier.fillMaxWidth().testTag(SOURCE_SETTING_TEXT_FIELD_TAG),

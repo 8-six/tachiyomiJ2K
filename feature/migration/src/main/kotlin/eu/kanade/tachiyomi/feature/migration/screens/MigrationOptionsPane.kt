@@ -14,7 +14,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
@@ -155,7 +155,7 @@ private fun ExtraSearchField(
     text: String,
     onChange: (String) -> Unit,
 ) {
-    OutlinedTextField(
+    TachiTextField(
         value = text,
         onValueChange = onChange,
         label = { Text(stringResource(R.string.migration_extra_search)) },

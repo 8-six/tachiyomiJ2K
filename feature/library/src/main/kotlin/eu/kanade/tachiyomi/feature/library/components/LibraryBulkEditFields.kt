@@ -20,7 +20,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.library.R
@@ -135,7 +135,7 @@ internal fun LibraryAddTagChip(
     if (isTyping) {
         val focus = remember { FocusRequester() }
 
-        OutlinedTextField(
+        TachiTextField(
             value = text,
             onValueChange = onTextChange,
             placeholder = { Text(stringResource(R.string.library_edit_add_tag)) },
@@ -174,7 +174,7 @@ private fun PickField(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(expanded = isExpanded, onExpandedChange = { expanded -> isExpanded = expanded }) {
-        OutlinedTextField(
+        TachiTextField(
             value = value,
             onValueChange = {},
             readOnly = true,

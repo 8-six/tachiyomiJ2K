@@ -11,7 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -38,6 +37,7 @@ import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.TachiTriStateCheckbox
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryPick
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryPicks
@@ -210,7 +210,7 @@ private fun CategoryPickRow(
                 .triStateToggleable(state = state, role = Role.Checkbox, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TriStateCheckbox(state = state, onClick = null)
+        TachiTriStateCheckbox(state = state)
         Text(
             text = name,
             style = MaterialTheme.typography.bodyLarge,

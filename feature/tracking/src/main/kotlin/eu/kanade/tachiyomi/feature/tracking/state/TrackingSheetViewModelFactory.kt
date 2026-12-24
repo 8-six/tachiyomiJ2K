@@ -10,6 +10,7 @@ class TrackingSheetViewModelFactory(
     private val catalog: TrackerCatalog,
     private val tracking: WorkTracking,
     private val refresher: TrackRefresher,
+    private val sessions: TrackerLoginSessions,
     @param:TrackingIoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
     fun create(key: WorkKey): TrackingSheetViewModel =
@@ -18,6 +19,7 @@ class TrackingSheetViewModelFactory(
             catalog = catalog,
             tracking = tracking,
             refresher = refresher,
+            logins = TrackingSheetLogins(catalog = catalog, sessions = sessions, ioDispatcher = ioDispatcher),
             ioDispatcher = ioDispatcher,
         )
 }

@@ -129,6 +129,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-370 | feature:reader:manga | The reader sheet leaves the tap zones to Settings                                            | ui          |
 | D-371 | feature:manga        | A tag chip in Edit details is one target; Remove is in its menu                              | ui          |
 | D-372 | feature:manga        | The suggestions row keeps its room, also when nothing is found                               | ui          |
+| D-373 | feature:tracking     | With no tracker signed in, the tracking sheet offers each one's login                        | feature     |
 
 ## core:extension
 
@@ -3673,3 +3674,13 @@ the notified set are wired.
 - **Why**: the compact style of the `material3-expressive` skill: quick and flat, without bounce.
 - **Evidence**: `TachiMotionTest`.
 - **Risk**: not seen on a device.
+
+### D-373 With no tracker signed in, the tracking sheet offers each one's login
+
+- **J2K**: the sheet lists the signed in trackers that fit the work; with none it has nothing to
+  show and signing in happens in the settings.
+- **Tachi**: the same list; with none signed in it lists every tracker that fits, and its log in
+  button starts that tracker's login over the sheet: the browser page, or the password dialog.
+- **Why**: a first link needs no trip to the settings and back.
+- **Evidence**: `TrackingSheetViewModelTest`. Not run against a real tracker.
+- **Risk**: a second tracker is signed in from the settings only, as in J2K.

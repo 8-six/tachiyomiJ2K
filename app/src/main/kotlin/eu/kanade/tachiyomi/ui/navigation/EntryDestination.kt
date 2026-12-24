@@ -21,7 +21,6 @@ import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
-import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackingSheet
@@ -137,13 +136,7 @@ internal fun EntryDestination(
             viewModel = trackingViewModel,
             actions =
                 remember(trackingViewModel, backStack) {
-                    TrackingSheetActions(
-                        onEvent = trackingViewModel::onEvent,
-                        onLogin = {
-                            isTrackingOpen = false
-                            backStack.add(SettingsRoute(section = SettingsSection.TRACKING))
-                        },
-                    )
+                    TrackingSheetActions(onEvent = trackingViewModel::onEvent)
                 },
             onDismiss = { isTrackingOpen = false },
         )

@@ -17,6 +17,8 @@ data class TrackingSheetUiState(
     val search: TrackSearchState? = null,
     val dialog: TrackingDialog? = null,
     val message: TrackingMessage? = null,
+    /** The page of a browser login to open. */
+    val authUrl: String? = null,
 ) {
     /** How many logged-in trackers link the work, J2K's "Tracked" state of the details button. */
     val linkedCount: Int

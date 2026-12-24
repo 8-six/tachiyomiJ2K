@@ -28,12 +28,13 @@ import java.util.concurrent.ConcurrentHashMap
  * J2K's tracking sheet of one work: which trackers link it, and the calls that link, edit and unlink its entries.
  * Every tracker call runs on [ioDispatcher]; a failure marks its tracker and shows a message, as J2K's toast did.
  */
-@Suppress("TooManyFunctions") // One handler per sheet action, as J2K's presenter has one per tracking call.
+@Suppress("TooManyFunctions", "LongParameterList") // One handler per action, one collaborator per job.
 class TrackingSheetViewModel(
     private val key: WorkKey,
     private val catalog: TrackerCatalog,
     private val tracking: WorkTracking,
     private val refresher: TrackRefresher,
+    private val logins: TrackingSheetLogins,
     private val ioDispatcher: CoroutineDispatcher,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
@@ -54,6 +55,7 @@ class TrackingSheetViewModel(
 
     init {
         viewModelScope.launch { load() }
+        viewModelScope.launch { logins.outcomes().collect(::onLogin) }
     }
 
     fun onEvent(event: TrackingSheetEvent) {
@@ -72,6 +74,8 @@ class TrackingSheetViewModel(
 
             TrackingSheetEvent.SearchClosed -> searchJob?.cancel()
 
+            is TrackingSheetEvent.Login -> onLoginEvent(event = event, dialog = dialog)
+
             is TrackingSheetEvent.ResultPicked -> pick(index = event.index, isPrivate = event.isPrivate)
 
             is TrackingSheetEvent.ReplaceChosen -> (dialog as? TrackingDialog.Replace)?.let { replace(it, event) }
@@ -86,6 +90,7 @@ class TrackingSheetViewModel(
             is TrackingSheetEvent.OpenDialog,
             TrackingSheetEvent.DialogDismissed,
             TrackingSheetEvent.MessageShown,
+            TrackingSheetEvent.AuthUrlOpened,
             -> Unit
         }
     }
@@ -94,6 +99,55 @@ class TrackingSheetViewModel(
         work = tracking.work(key)
         tracks = tracking.tracks(key)
         _state.update { it.copy(isLoading = false, items = items()) }
+    }
+
+    private fun onLoginEvent(
+        event: TrackingSheetEvent.Login,
+        dialog: TrackingDialog?,
+    ) {
+        when (event) {
+            is TrackingSheetEvent.LoginClicked -> login(event.syncId)
+            is TrackingSheetEvent.CredentialsSubmitted -> (dialog as? TrackingDialog.Login)?.let { submit(it, event) }
+        }
+    }
+
+    private fun login(syncId: Int) {
+        when (val start = logins.start(syncId)) {
+            is TrackingLoginStart.Browser -> _state.update { it.copy(authUrl = start.url) }
+            is TrackingLoginStart.Failed -> _state.update { it.copy(message = start.message) }
+            TrackingLoginStart.Credentials -> _state.update { it.copy(dialog = TrackingDialog.Login(syncId)) }
+            TrackingLoginStart.Done -> viewModelScope.launch { load() }
+        }
+    }
+
+    private fun submit(
+        dialog: TrackingDialog.Login,
+        event: TrackingSheetEvent.CredentialsSubmitted,
+    ) {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = it.busy + dialog.syncId) }
+            val failure = logins.submit(syncId = dialog.syncId, username = event.username, password = event.password)
+
+            _state.update { it.copy(busy = it.busy - dialog.syncId) }
+
+            // J2K keeps the dialog open after a failed login so the user can fix the password.
+            if (failure == null) {
+                _state.update { it.copy(dialog = null) }
+                load()
+            } else {
+                _state.update { it.copy(message = failure) }
+            }
+        }
+    }
+
+    private suspend fun onLogin(outcome: TrackingLoginOutcome) {
+        _state.update { state ->
+            val busy = if (outcome.isFinishing) state.busy + outcome.syncId else state.busy - outcome.syncId
+
+            state.copy(busy = busy, message = outcome.failure ?: state.message)
+        }
+
+        if (!outcome.isFinishing) load()
     }
 
     // J2K refreshes in silence when offline, unless the user asked for it.
@@ -449,13 +503,11 @@ class TrackingSheetViewModel(
             (!isNovel || service.supportsNovels) && (service !is EnhancedTrackService || service.accepts(sourceClass))
         }
 
-        return catalog
-            .ordered()
-            .asSequence()
-            .filter(isShown)
-            .sortedByDescending { service -> service.isLogged }
-            .map(::item)
-            .toList()
+        val shown = catalog.ordered().filter(isShown)
+        // As J2K, the sheet lists the trackers the user signed in to; with none, each one offers its login.
+        val logged = shown.filter { service -> service.isLogged }
+
+        return logged.ifEmpty { shown }.map(::item)
     }
 
     private fun item(service: TrackService): TrackerItem =

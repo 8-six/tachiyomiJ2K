@@ -1054,6 +1054,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: rotating keeps the reading position.
 - Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
   longer moves as the system bars hide.
+- Tracking: "Log in" in the tracking sheet starts that login and stays on the work instead of
+  opening the settings. With a tracker signed in, the sheet lists only the signed in ones.
 - Novel reader: Nunito drew extra light; it has its regular and bold weights now.
 - Novel reader: the text no longer moves when the system bars show or hide.
 - Library: during a library update it is read at most twice a second, not without pause.

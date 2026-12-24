@@ -48,7 +48,10 @@ internal fun TrackersDialogs(
                 serviceName = account.name,
                 isEmail = account.isEmailLogin,
                 isBusy = account.isBusy,
-                onEvent = onEvent,
+                onSubmit = { username, password ->
+                    onEvent(TrackersEvent.CredentialsSubmitted(username = username, password = password))
+                },
+                onDismiss = { onEvent(TrackersEvent.DialogDismissed) },
             )
         }
 
@@ -75,11 +78,12 @@ internal fun TrackersDialogs(
 }
 
 @Composable
-private fun CredentialsDialog(
+internal fun CredentialsDialog(
     serviceName: String,
     isEmail: Boolean,
     isBusy: Boolean,
-    onEvent: (TrackersEvent) -> Unit,
+    onSubmit: (username: String, password: String) -> Unit,
+    onDismiss: () -> Unit,
 ) {
     var username by rememberSaveable { mutableStateOf("") }
     // The password stays in memory only while the dialog is up; it is never saved with the screen's state.
@@ -87,7 +91,7 @@ private fun CredentialsDialog(
     val isFilled = username.isNotBlank() && password.text.isNotEmpty()
 
     TachiAlertDialog(
-        onDismissRequest = { onEvent(TrackersEvent.DialogDismissed) },
+        onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.tracking_log_in_to, serviceName)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,9 +124,7 @@ private fun CredentialsDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    onEvent(
-                        TrackersEvent.CredentialsSubmitted(username = username, password = password.text.toString()),
-                    )
+                    onSubmit(username, password.text.toString())
                 },
                 enabled = isFilled && !isBusy,
                 modifier = Modifier.testTag(TRACKERS_LOGIN_TAG),
@@ -131,7 +133,7 @@ private fun CredentialsDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(TrackersEvent.DialogDismissed) }) {
+            TextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.tracking_cancel))
             }
         },

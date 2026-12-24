@@ -133,6 +133,24 @@ sealed interface TrackingSheetEvent {
         val isAlsoFromService: Boolean,
     ) : TrackingSheetEvent
 
+    /** A step of a login started from the sheet. */
+    sealed interface Login : TrackingSheetEvent
+
+    /** The log in button of a tracker's card: that tracker's login starts, and the sheet stays. */
+    data class LoginClicked(
+        val syncId: Int,
+    ) : Login
+
+    data class CredentialsSubmitted(
+        val username: String,
+        val password: String,
+    ) : Login {
+        override fun toString(): String = "CredentialsSubmitted"
+    }
+
+    /** The browser was sent to the authorization page. */
+    data object AuthUrlOpened : TrackingSheetEvent
+
     data object DialogDismissed : TrackingSheetEvent
 
     data object MessageShown : TrackingSheetEvent

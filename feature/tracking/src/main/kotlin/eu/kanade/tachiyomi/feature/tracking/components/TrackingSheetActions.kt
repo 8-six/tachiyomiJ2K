@@ -7,5 +7,4 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 @Immutable
 data class TrackingSheetActions(
     val onEvent: (TrackingSheetEvent) -> Unit = {},
-    val onLogin: () -> Unit = {},
 )

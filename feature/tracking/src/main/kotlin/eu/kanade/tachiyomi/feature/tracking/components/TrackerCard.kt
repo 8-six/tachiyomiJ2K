@@ -120,7 +120,10 @@ private fun CardTrailing(
 
     when {
         !item.isLogged -> {
-            TextButton(onClick = actions.onLogin, modifier = Modifier.padding(end = CardPadding / 2)) {
+            TextButton(
+                onClick = { actions.onEvent(TrackingSheetEvent.LoginClicked(item.syncId)) },
+                modifier = Modifier.padding(end = CardPadding / 2),
+            ) {
                 Text(text = stringResource(R.string.tracking_log_in))
             }
         }

@@ -52,6 +52,7 @@ class RawComponentRule :
                 "$MATERIAL.CircularProgressIndicator" to "TachiProgressRing",
                 "$MATERIAL.ContainedLoadingIndicator" to "TachiLoadingIndicator",
                 "$MATERIAL.DropdownMenu" to "TachiDropdownMenu",
+                "$MATERIAL.ExtendedFloatingActionButton" to "TachiExtendedFab",
                 "$MATERIAL.FilledTonalButton" to "TachiTonalButton",
                 "$MATERIAL.LargeTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.LinearProgressIndicator" to "TachiLinearProgress",
@@ -59,13 +60,16 @@ class RawComponentRule :
                 "$MATERIAL.LoadingIndicator" to "TachiLoadingIndicator",
                 "$MATERIAL.MediumTopAppBar" to "TachiLargeScaffold",
                 "$MATERIAL.ModalBottomSheet" to "TachiModalBottomSheet",
+                "$MATERIAL.OutlinedButton" to "TachiOutlinedButton",
                 "$MATERIAL.OutlinedSecureTextField" to "TachiPasswordField",
                 "$MATERIAL.OutlinedTextField" to "TachiTextField",
-                "$MATERIAL.OutlinedButton" to "TachiOutlinedButton",
+                "$MATERIAL.RangeSlider" to "TachiSlider",
+                "$MATERIAL.Slider" to "TachiSlider",
                 "$MATERIAL.Switch" to "TachiSwitch",
                 "$MATERIAL.TextButton" to "TachiTextButton",
                 "$MATERIAL.TextField" to "TachiBarField",
                 "$MATERIAL.TopAppBar" to "TachiTopBar",
+                "$MATERIAL.VerticalSlider" to "TachiVerticalSlider",
             )
     }
 }

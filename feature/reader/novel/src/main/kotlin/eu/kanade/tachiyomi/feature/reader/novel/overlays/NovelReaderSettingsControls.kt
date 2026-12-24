@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import kotlin.math.roundToInt
 
@@ -110,7 +110,7 @@ internal fun SettingSlider(
             snapshotFlow { current }.collect { stored -> slider.value = stored.toFloat() }
         }
 
-        Slider(
+        TachiSlider(
             state = slider,
             onValueChange = { changed ->
                 val rounded = changed.roundToInt()

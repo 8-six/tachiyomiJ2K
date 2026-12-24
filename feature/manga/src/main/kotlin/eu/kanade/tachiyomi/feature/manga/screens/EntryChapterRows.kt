@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -35,14 +35,15 @@ internal fun List<EntryChapterRow>.revealedAt(stage: Int): List<EntryChapterRow>
         else -> emptyList()
     }
 
-// A list that comes back scrolled, from the reader, has everything at once so its position holds. While the work loads
-// only the header shows, and the stages start once it is read.
+// Only the first opening is staged: the stage reached is kept on the back stack, so a list that comes back from the
+// reader has its rows in the first frame and its position holds. While the work loads only the header shows, and the
+// stages start once it is read.
 @Composable
 internal fun rememberRevealStage(
     listState: LazyListState,
     isLoading: Boolean,
 ): Int {
-    var stage by remember { mutableIntStateOf(if (listState.isScrolledPast()) REVEAL_ALL else 0) }
+    var stage by rememberSaveable { mutableIntStateOf(if (listState.isScrolledPast()) REVEAL_ALL else 0) }
 
     LaunchedEffect(isLoading) {
         while (!isLoading && stage < REVEAL_ALL) {

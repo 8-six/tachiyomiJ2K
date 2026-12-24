@@ -1,10 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.VerticalSlider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +13,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSlider
+import eu.kanade.tachiyomi.core.ui.components.TachiVerticalSlider
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
@@ -36,12 +34,11 @@ internal fun PageSlider(
     val slider = rememberPageSlider(state = state, onEvent = onEvent)
     val description = stringResource(R.string.manga_reader_page_slider)
 
-    Slider(
+    TachiSlider(
         state = slider.state,
         onValueChange = slider.onValueChange,
         modifier =
             modifier
-                .sizeIn(minHeight = TachiTokens.TouchTarget)
                 .testTag(MANGA_READER_SLIDER_TAG)
                 .semantics { contentDescription = description },
         enabled = slider.isEnabled,
@@ -59,12 +56,11 @@ internal fun VerticalPageSlider(
     val slider = rememberPageSlider(state = state, onEvent = onEvent)
     val description = stringResource(R.string.manga_reader_page_slider)
 
-    VerticalSlider(
+    TachiVerticalSlider(
         state = slider.state,
         onValueChange = slider.onValueChange,
         modifier =
             modifier
-                .sizeIn(minWidth = TachiTokens.TouchTarget)
                 .testTag(MANGA_READER_SLIDER_TAG)
                 .semantics { contentDescription = description },
         enabled = slider.isEnabled,

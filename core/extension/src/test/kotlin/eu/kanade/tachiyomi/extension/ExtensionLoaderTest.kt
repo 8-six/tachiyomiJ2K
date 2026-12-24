@@ -209,6 +209,20 @@ class ExtensionLoaderTest {
         )
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["Unfinished", "BrokenId"])
+    fun `reports unfinished code and a source whose id cannot be read`(name: String) {
+        val extension =
+            trusted(extensionPackage(metadata = extensionMetadata(sourceClasses = ".TestExtensionSources\$$name")))
+
+        val failure = failureOf(loader.load(extension, false))
+
+        assertEquals(
+            "$TEST_PACKAGE.TestExtensionSources\$$name",
+            assertInstanceOf(LoadFailure.SourceClassFailed::class.java, failure).className,
+        )
+    }
+
     @Test
     fun `loadAll applies a signer learned from a later extension to an earlier one`() =
         runTest {

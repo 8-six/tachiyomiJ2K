@@ -73,6 +73,29 @@ object TestExtensionSources {
         override fun createSources(): List<Source> = throw IOException("io failed")
     }
 
+    class Unfinished : SourceFactory {
+        @Suppress("NotImplementedDeclaration") // What an extension with unfinished code throws.
+        override fun createSources(): List<Source> = TODO("not written yet")
+    }
+
+    class BrokenId : HttpSource() {
+        override val id: Long get() = error("id failed")
+        override val name = "BrokenId"
+        override val lang = "en"
+        override val supportsLatest = false
+        override val baseUrl = "https://example.org"
+
+        override suspend fun getPopularManga(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage = MangasPage(emptyList(), false)
+    }
+
     class BrokenLanguage : HttpSource() {
         override val name = "BrokenLanguage"
         override val lang: String get() = error("language failed")

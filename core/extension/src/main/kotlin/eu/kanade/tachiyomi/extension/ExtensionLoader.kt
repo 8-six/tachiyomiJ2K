@@ -142,28 +142,30 @@ class ExtensionLoader(
         className: String,
     ): SourceLoad =
         try {
-            val instance = Class.forName(className, false, classLoader).getDeclaredConstructor().newInstance()
+            extensionCall {
+                val instance = Class.forName(className, false, classLoader).getDeclaredConstructor().newInstance()
 
-            when (instance) {
-                is Source -> loaded(listOf(instance))
-                is SourceFactory -> loaded(instance.createSources())
-                else -> SourceLoad.Rejected(LoadFailure.UnknownSourceType(className, instance.javaClass.name))
+                when (instance) {
+                    is Source -> loaded(listOf(instance))
+                    is SourceFactory -> loaded(instance.createSources())
+                    else -> SourceLoad.Rejected(LoadFailure.UnknownSourceType(className, instance.javaClass.name))
+                }
             }
-        } catch (e: LinkageError) {
-            SourceLoad.Rejected(LoadFailure.SourceClassFailed(className, e))
         } catch (e: Exception) {
             // Kotlin has no checked exceptions: a factory can throw an IOException that no signature declares.
             SourceLoad.Rejected(LoadFailure.SourceClassFailed(className, e.unwrapped()))
         }
 
-    // The language getter is extension code too, so it is read inside the same guard as the constructor.
+    // The id and language getters are extension code too, so they are read inside the same guard as the constructor.
+    // Only the first source of an id can be found by it.
     private fun loaded(sources: List<Source>): SourceLoad.Loaded =
         SourceLoad.Loaded(
-            sources = sources,
+            sources = sources.distinctBy { source -> source.id },
             languages = sources.filterIsInstance<CatalogueSource>().mapTo(mutableSetOf()) { source -> source.lang },
         )
 
-    private fun Throwable.unwrapped(): Throwable = (this as? InvocationTargetException)?.cause ?: this
+    private fun Throwable.unwrapped(): Throwable =
+        cause.takeIf { this is InvocationTargetException || this is BrokenExtensionException } ?: this
 
     private fun absoluteClassName(
         pkgName: String,

@@ -23,6 +23,7 @@ Code must not be cramped. Add the blank lines that a human reader would add to s
 | Blank line between declarations and the code after them (rule 3 below)                        | `tachi:blank-line-after-declarations` (autocorrects)                              |
 | Class members in order: properties and `init`, secondary constructors, functions, companion   | `tachi:class-member-order` (reports only)                                         |
 | Overloads of a function next to each other                                                    | `tachi:overloads-adjacent` (reports only)                                         |
+| Screens use the components of `core/ui`, not Material's raw ones                              | `tachi:raw-component` (reports only)                                              |
 | JSON, YAML, TOML, Markdown layout, 2-space indent, no trailing commas in JSON                 | dprint                                                                            |
 
 ## Blank line rules

@@ -1469,6 +1469,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- ktlint rule `tachi:raw-component`: a screen that imports a raw Material component `core/ui` has
+  fails the check.
 - `ProgressSnapshot.pagesLeft`, `TrackService.relations` and `TrackingRepository.libraryMediaIds`
   are new shared contracts; no DB migration. Tracker suggestions are cached on disk for 3 days (300
   files).

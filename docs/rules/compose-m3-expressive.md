@@ -24,6 +24,10 @@ composable, a lazy list or a state-reading modifier. The Material 3 Expressive g
   no `tween` or `spring` numbers for component motion), shapes from the theme shape scale,
   containment, emphasized type. Check motion and transitions too, and fix small inconsistencies in
   the screens you touch.
+- A screen takes its components from `core/ui`, which follow the app's settings (corners, motion,
+  haptics). When a component moves there, add the raw one to `RawComponentRule` in
+  `tools/ktlint-rules`, which then rejects it in `app` and `feature`. A justified exception carries
+  `@file:Suppress("ktlint:tachi:raw-component")` with its reason.
 - Use Material 3 components and theme tokens. No hard-coded colors outside `core/designsystem`.
 - A bottom sheet opens with `TachiSheetHeader` or a tab row, never with a section label.
 

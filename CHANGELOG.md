@@ -48,3 +48,5 @@ One line per change that a user would notice.
 - Chapters of MangaDex download again.
 - Downloads limited to Wi-Fi say when there is none.
 - Manga reader: a tall narrow page is centered in the paged modes instead of stuck to the right.
+- The page behind the reader no longer jumps as the system bars come and go.
+- Details: the message of a failed refresh leaves after a few seconds.

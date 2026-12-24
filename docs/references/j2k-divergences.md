@@ -3254,9 +3254,10 @@ the notified set are wired.
 ### D-262 A compact scale under Material's own sizes
 
 - **J2K**: XML layouts with 48 to 56 dp rows and 14 to 16 sp row titles.
-- **Tachi**: the type scale, rows, chips, buttons, search field and large title are smaller than the
-  Material 3 defaults and follow the density setting. `TachiListItem` replaces Material's
-  `ListItem`, whose height is fixed. A control can be drawn under 48 dp; its touch area stays 48 dp.
+- **Tachi**: rows, chips, buttons and the search field are smaller than the Material 3 defaults and
+  follow the density setting. The type scale is J2K's (see [j2k-typography](j2k-typography.md)).
+  `TachiListItem` replaces Material's `ListItem`, whose height is fixed. A control can be drawn
+  under 48 dp; its touch area stays 48 dp.
 - **Why**: the owner found the Material sizes too tall and asked for J2K's proportions.
 - **Evidence**: `ButtonsAndTargetsTest`, `SearchFieldTest` and the baselines of every module. Not
   run on a device.

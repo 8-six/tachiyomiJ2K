@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 const val TACHI_SMALL_TITLE_TAG = "tachi_small_title"
@@ -35,6 +36,7 @@ private val TitleTopPadding = 108.dp
 private val ShortTitleTopPadding = 68.dp
 private val TitleBottomPadding = 12.dp
 private val ShortWindow = 600.dp
+private val SmallTitleSize = 20.sp
 
 private const val BIG_TITLE_ID = "big"
 private const val SMALL_TITLE_ID = "small"
@@ -154,7 +156,8 @@ private fun SmallTitle(
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            // J2K's toolbar title.
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = SmallTitleSize),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 16.dp).testTag(TACHI_SMALL_TITLE_TAG),

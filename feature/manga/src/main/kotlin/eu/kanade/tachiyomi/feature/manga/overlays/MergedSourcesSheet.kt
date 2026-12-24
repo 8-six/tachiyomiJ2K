@@ -17,13 +17,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,10 +40,13 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
@@ -127,12 +127,12 @@ fun MergedSourcesContent(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilledTonalButton(onClick = onAddSource) {
+            TachiTonalButton(onClick = onAddSource) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.entry_merged_add), modifier = Modifier.padding(start = 8.dp))
             }
 
-            OutlinedButton(onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) }) {
+            TachiOutlinedButton(onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) }) {
                 Text(stringResource(R.string.entry_merged_unmerge))
             }
         }
@@ -262,8 +262,8 @@ private fun ConfirmDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.entry_merged_sources)) },
         text = { Text(text) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
+        confirmButton = { TachiTextButton(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
     )
 }
 

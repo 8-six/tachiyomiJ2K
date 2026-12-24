@@ -20,11 +20,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +53,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.COVER_FRAME_MAX_ZOOM
 import eu.kanade.tachiyomi.feature.manga.state.COVER_FRAME_RATIO
@@ -163,9 +163,9 @@ private fun FrameActions(
     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    TextButton(onClick = onCancel) { Text(stringResource(R.string.entry_edit_cancel)) }
-    TextButton(onClick = onUseWhole, enabled = isReady) { Text(stringResource(R.string.entry_cover_frame_whole)) }
-    Button(onClick = onCrop, enabled = isReady) { Text(stringResource(R.string.entry_cover_frame_crop)) }
+    TachiTextButton(onClick = onCancel) { Text(stringResource(R.string.entry_edit_cancel)) }
+    TachiTextButton(onClick = onUseWhole, enabled = isReady) { Text(stringResource(R.string.entry_cover_frame_whole)) }
+    TachiFilledButton(onClick = onCrop, enabled = isReady) { Text(stringResource(R.string.entry_cover_frame_crop)) }
 }
 
 @Composable

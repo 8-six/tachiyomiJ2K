@@ -2,13 +2,13 @@ package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.WorkerAction
 import eu.kanade.tachiyomi.feature.settings.state.WorkerActionType
@@ -48,7 +48,7 @@ internal fun WorkerActionDialog(
         title = { Text(text = stringResource(titleRes)) },
         text = { Text(text = stringResource(messageRes, name)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(WorkerInfoEvent.ActionConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(WORKER_ACTION_CONFIRM_TAG),
             ) {
@@ -56,7 +56,7 @@ internal fun WorkerActionDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(WorkerInfoEvent.ActionDismissed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
             ) {

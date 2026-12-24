@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -11,6 +10,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
@@ -41,12 +41,12 @@ internal fun LibraryMarkReadDialog(
         // The title already asks J2K's one question; the covers show what it is about.
         text = { LibraryCoverStack(covers = covers) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TachiTextButton(onClick = onConfirm) {
                 Text(stringResource(if (isRead) R.string.library_mark_as_read else R.string.library_mark_as_unread))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(stringResource(android.R.string.cancel))
             }
         },

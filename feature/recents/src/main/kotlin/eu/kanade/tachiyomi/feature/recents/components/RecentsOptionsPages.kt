@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +17,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptions
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsEvent
@@ -90,7 +90,7 @@ internal fun RecentsHistoryOptions(
             isChecked = options.isHistoryCollapsed,
             onCheckedChange = { onEvent(RecentsOptionsEvent.HistoryCollapsed(it)) },
         )
-        TextButton(
+        TachiTextButton(
             onClick = { isClearDialogShown = true },
             modifier = Modifier.padding(horizontal = 12.dp).heightIn(min = TachiTokens.TouchTarget),
         ) {
@@ -144,10 +144,10 @@ private fun RecentsClearHistoryDialog(
         title = { Text(text = stringResource(R.string.recents_clear_history)) },
         text = { Text(text = stringResource(R.string.recents_clear_history_message)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(text = stringResource(R.string.recents_clear)) }
+            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.recents_clear)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.recents_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.recents_cancel)) }
         },
     )
 }

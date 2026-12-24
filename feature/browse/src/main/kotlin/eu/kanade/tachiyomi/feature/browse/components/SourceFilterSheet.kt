@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -19,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,9 +29,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
@@ -112,7 +112,7 @@ private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(FooterPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(
+        TachiTextButton(
             onClick = { onEvent(SourceEvent.FiltersReset) },
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_FILTER_RESET_TAG),
         ) {
@@ -134,7 +134,7 @@ private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
             }
         }
 
-        Button(
+        TachiFilledButton(
             onClick = { onEvent(SourceEvent.FiltersApplied) },
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_FILTER_APPLY_TAG),
         ) {

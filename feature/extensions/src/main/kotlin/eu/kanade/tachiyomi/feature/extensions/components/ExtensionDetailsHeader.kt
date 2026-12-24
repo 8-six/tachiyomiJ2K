@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
@@ -76,7 +76,7 @@ internal fun ExtensionDetailsHeader(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            TachiOutlinedButton(
                 onClick = onUninstall,
                 modifier = Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget).testTag(EXTENSION_UNINSTALL_TAG),
             ) {
@@ -89,7 +89,7 @@ internal fun ExtensionDetailsHeader(
             }
 
             if (details.isShared) {
-                OutlinedButton(
+                TachiOutlinedButton(
                     onClick = onAppInfo,
                     modifier =
                         Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget).testTag(EXTENSION_APP_INFO_TAG),

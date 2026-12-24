@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,7 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSavedTheme
@@ -63,7 +63,7 @@ internal fun NovelSavedThemesRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
             if (settings.isThemeSavable) {
-                OutlinedButton(
+                TachiOutlinedButton(
                     onClick = { onChange(settings.withThemeSaved()) },
                     contentPadding = CompactButtonPadding,
                     modifier = Modifier.compactButton().testTag(NOVEL_READER_SAVE_THEME_TAG),
@@ -73,7 +73,7 @@ internal fun NovelSavedThemesRow(
             }
 
             if (shown != null) {
-                TextButton(
+                TachiTextButton(
                     onClick = { onChange(settings.withoutSavedTheme(shown)) },
                     contentPadding = CompactButtonPadding,
                     modifier = Modifier.compactButton().testTag(NOVEL_READER_DELETE_THEME_TAG),

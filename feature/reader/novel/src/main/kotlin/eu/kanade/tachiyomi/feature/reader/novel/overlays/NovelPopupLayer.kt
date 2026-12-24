@@ -3,12 +3,12 @@ package eu.kanade.tachiyomi.feature.reader.novel.overlays
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
 
@@ -26,7 +26,7 @@ internal fun NovelPopupLayer(
                 title = { Text(stringResource(R.string.novel_reader_note)) },
                 text = { Text(text = popup.text, modifier = Modifier.verticalScroll(rememberScrollState())) },
                 confirmButton = {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_close)) }
+                    TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_close)) }
                 },
             )
         }
@@ -58,7 +58,7 @@ private fun ExternalLinkDialog(
         title = { Text(stringResource(R.string.novel_reader_open_link)) },
         text = { Text(url) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = {
                     onDismiss()
                     // The platform's view intent picks the browser, as the other screens' links do.
@@ -68,6 +68,6 @@ private fun ExternalLinkDialog(
                 Text(stringResource(R.string.novel_reader_open))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_cancel)) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_cancel)) } },
     )
 }

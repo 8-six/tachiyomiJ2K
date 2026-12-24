@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryReread
@@ -110,7 +110,7 @@ private fun RereadDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.entry_reread_title)) },
         text = { Text(stringResource(R.string.entry_reread_message)) },
-        confirmButton = { TextButton(onClick = onReset) { Text(stringResource(R.string.entry_reread_reset)) } },
-        dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.entry_reread_keep)) } },
+        confirmButton = { TachiTextButton(onClick = onReset) { Text(stringResource(R.string.entry_reread_reset)) } },
+        dismissButton = { TachiTextButton(onClick = onKeep) { Text(stringResource(R.string.entry_reread_keep)) } },
     )
 }

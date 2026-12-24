@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +23,7 @@ import eu.kanade.tachiyomi.core.data.CategoryDetails
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
 
 // J2K's smart category statuses, by their stored `tracker_status` value.
@@ -150,7 +150,9 @@ private fun ChoiceRow(
                 },
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = { isOpen = false }) { Text(text = stringResource(android.R.string.cancel)) }
+                    TachiTextButton(onClick = { isOpen = false }) {
+                        Text(text = stringResource(android.R.string.cancel))
+                    }
                 },
             )
         }

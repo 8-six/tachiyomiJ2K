@@ -5,7 +5,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
 import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverModes
@@ -243,12 +243,15 @@ internal fun MultiChoiceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(picked.toSet()) }, modifier = Modifier.testTag(TRACKER_DETAILS_SAVE_TAG)) {
+            TachiTextButton(
+                onClick = { onSave(picked.toSet()) },
+                modifier = Modifier.testTag(TRACKER_DETAILS_SAVE_TAG),
+            ) {
                 Text(text = stringResource(R.string.tracker_details_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.tracking_cancel))
             }
         },

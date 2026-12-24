@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,6 +27,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
@@ -220,7 +220,7 @@ private fun GridSizeRow(
                 )
             }
 
-            TextButton(
+            TachiTextButton(
                 onClick = { onGridSizeChange(gridStepToSize(GRID_STEP_DEFAULT)) },
                 enabled = step != GRID_STEP_DEFAULT,
             ) {

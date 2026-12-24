@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryCategoryPick
 
@@ -47,10 +47,10 @@ internal fun EntryCategoryDialog(
             Text(stringResource(if (pick.isEdit) R.string.entry_edit_categories else R.string.entry_categories))
         },
         confirmButton = {
-            TextButton(onClick = { onPick(selected) }) { Text(stringResource(R.string.entry_ok)) }
+            TachiTextButton(onClick = { onPick(selected) }) { Text(stringResource(R.string.entry_ok)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) }
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {

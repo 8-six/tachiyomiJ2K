@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDataRows
@@ -125,7 +125,7 @@ private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
         title = { Text(text = stringResource(R.string.clear_webview_data)) },
         text = { Text(text = stringResource(R.string.clear_webview_data_confirm)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewConfirmed) },
                 modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG),
             ) {
@@ -133,7 +133,7 @@ private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewDismissed) },
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -10,6 +9,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
@@ -41,6 +41,6 @@ internal fun EntryServiceDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
+        dismissButton = { TachiTextButton(onClick = dismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
     )
 }

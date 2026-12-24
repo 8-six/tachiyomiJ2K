@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,7 @@ import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
@@ -76,7 +76,7 @@ internal fun NovelHighlightsPanel(
 
     Column(modifier = modifier.fillMaxWidth()) {
         TachiSheetHeader(title = stringResource(R.string.novel_reader_highlights)) {
-            TextButton(onClick = onExport, enabled = tools.highlights.isNotEmpty()) {
+            TachiTextButton(onClick = onExport, enabled = tools.highlights.isNotEmpty()) {
                 Text(text = stringResource(R.string.novel_reader_export_markdown))
             }
         }

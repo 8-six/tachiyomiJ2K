@@ -9,7 +9,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseEvent
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSort
@@ -136,7 +136,7 @@ internal fun ClearDatabaseConfirmDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(ClearDatabaseEvent.ClearConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(CLEAR_DATABASE_CONFIRM_TAG),
             ) {
@@ -144,7 +144,7 @@ internal fun ClearDatabaseConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(ClearDatabaseEvent.ClearDismissed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
             ) {

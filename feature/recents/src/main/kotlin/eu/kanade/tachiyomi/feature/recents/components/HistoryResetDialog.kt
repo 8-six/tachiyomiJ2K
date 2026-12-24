@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.recents.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 
 /**
@@ -44,10 +44,12 @@ internal fun HistoryResetDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(isWholeSeries) }) { Text(text = stringResource(R.string.recents_reset)) }
+            TachiTextButton(onClick = { onConfirm(isWholeSeries) }) {
+                Text(text = stringResource(R.string.recents_reset))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.recents_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.recents_cancel)) }
         },
     )
 }

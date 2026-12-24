@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import eu.kanade.tachiyomi.core.data.legacy.LegacyImportReport
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 
 @Composable
 fun LegacyImportDialog(
@@ -47,7 +47,7 @@ fun LegacyImportDialogContent(
     val dismissButton: (@Composable () -> Unit)? =
         if (state is LegacyImportUiState.Available) {
             {
-                TextButton(onClick = { onEvent(LegacyImportEvent.NotNowClicked) }) {
+                TachiTextButton(onClick = { onEvent(LegacyImportEvent.NotNowClicked) }) {
                     Text(stringResource(R.string.legacy_import_action_not_now))
                 }
             }
@@ -178,7 +178,7 @@ private fun LegacyImportConfirmButton(
 ) {
     when (state) {
         is LegacyImportUiState.Available -> {
-            TextButton(onClick = { onEvent(LegacyImportEvent.ImportClicked) }) {
+            TachiTextButton(onClick = { onEvent(LegacyImportEvent.ImportClicked) }) {
                 Text(stringResource(R.string.legacy_import_action_import))
             }
         }
@@ -187,7 +187,7 @@ private fun LegacyImportConfirmButton(
         is LegacyImportUiState.Failed,
         LegacyImportUiState.NotFound,
         -> {
-            TextButton(onClick = { onEvent(LegacyImportEvent.CloseClicked) }) {
+            TachiTextButton(onClick = { onEvent(LegacyImportEvent.CloseClicked) }) {
                 Text(stringResource(R.string.legacy_import_action_close))
             }
         }

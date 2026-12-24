@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
@@ -60,7 +60,7 @@ internal fun TrackersDialogs(
                 onDismissRequest = { onEvent(TrackersEvent.DialogDismissed) },
                 title = { Text(text = stringResource(R.string.tracking_log_out_from, account.name)) },
                 confirmButton = {
-                    TextButton(
+                    TachiTextButton(
                         onClick = { onEvent(TrackersEvent.LogoutConfirmed) },
                         modifier = Modifier.testTag(TRACKERS_LOGOUT_TAG),
                     ) {
@@ -68,7 +68,7 @@ internal fun TrackersDialogs(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { onEvent(TrackersEvent.DialogDismissed) }) {
+                    TachiTextButton(onClick = { onEvent(TrackersEvent.DialogDismissed) }) {
                         Text(text = stringResource(R.string.tracking_cancel))
                     }
                 },
@@ -122,7 +122,7 @@ internal fun CredentialsDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = {
                     onSubmit(username, password.text.toString())
                 },
@@ -133,7 +133,7 @@ internal fun CredentialsDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.tracking_cancel))
             }
         },

@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +62,7 @@ import coil3.size.Size
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.core.ui.cover.coverCacheKey
 import eu.kanade.tachiyomi.feature.manga.R
@@ -299,7 +299,7 @@ private fun CoverActions(
     val failed = stringResource(R.string.entry_cover_save_failed)
 
     FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        FilledTonalButton(
+        TachiTonalButton(
             onClick = {
                 scope.launch {
                     // Closing the viewer must not stop a save the user asked for.
@@ -317,7 +317,7 @@ private fun CoverActions(
             Text(stringResource(R.string.entry_cover_save))
         }
 
-        FilledTonalButton(
+        TachiTonalButton(
             onClick = {
                 scope.launch {
                     if (!EntryCoverExport.share(context = context, model = model, title = title)) {
@@ -332,7 +332,7 @@ private fun CoverActions(
         }
 
         onReplace?.let { replace ->
-            FilledTonalButton(onClick = replace) {
+            TachiTonalButton(onClick = replace) {
                 Icon(painter = painterResource(R.drawable.ic_add_photo_24dp), contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.entry_cover_replace))

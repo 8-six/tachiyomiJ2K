@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
@@ -75,7 +75,10 @@ internal fun MigrationSourceItem(
                 }
             },
         trailingContent = {
-            TextButton(onClick = onAllClick, modifier = Modifier.semantics { contentDescription = allDescription }) {
+            TachiTextButton(
+                onClick = onAllClick,
+                modifier = Modifier.semantics { contentDescription = allDescription },
+            ) {
                 Text(stringResource(R.string.migration_source_all))
             }
         },

@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
@@ -56,7 +56,7 @@ private fun OnlineDestinations(
                     style = MaterialTheme.typography.bodyMedium,
                 )
 
-                TextButton(onClick = { onEvent(MigrationEvent.OnlineSearchRequested) }) {
+                TachiTextButton(onClick = { onEvent(MigrationEvent.OnlineSearchRequested) }) {
                     Text(stringResource(R.string.migration_online_retry))
                 }
             }

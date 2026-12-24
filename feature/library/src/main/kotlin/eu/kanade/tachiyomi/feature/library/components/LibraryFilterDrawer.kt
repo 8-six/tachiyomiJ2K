@@ -37,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -80,6 +79,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetSlideSpec
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
@@ -504,7 +504,7 @@ private fun DrawerActions(
         )
 
         if (state.filter.isActive) {
-            TextButton(onClick = { onFilterChange(LibraryFilter()) }) {
+            TachiTextButton(onClick = { onFilterChange(LibraryFilter()) }) {
                 Text(stringResource(R.string.library_clear_filters))
             }
         }
@@ -517,7 +517,7 @@ private fun DrawerAction(
     label: String,
     onClick: () -> Unit,
 ) {
-    TextButton(
+    TachiTextButton(
         onClick = onClick,
         colors =
             ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),

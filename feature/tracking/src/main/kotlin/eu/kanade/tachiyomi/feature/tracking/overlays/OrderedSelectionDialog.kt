@@ -7,7 +7,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.ReorderableToggleList
 import eu.kanade.tachiyomi.feature.tracking.components.infoRes
@@ -60,7 +60,7 @@ internal fun OrderedSelectionDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = { onEvent(TrackerDetailsEvent.OrderSaved(order, picked)) },
                 modifier = Modifier.testTag(TRACKER_DETAILS_SAVE_TAG),
             ) {
@@ -69,14 +69,14 @@ internal fun OrderedSelectionDialog(
         },
         dismissButton = {
             Row {
-                TextButton(
+                TachiTextButton(
                     onClick = { picked = state.settings.orderDefaults[order] ?: picked },
                     modifier = Modifier.testTag(ORDERED_SELECTION_RESET_TAG),
                 ) {
                     Text(text = stringResource(R.string.ordered_selection_reset))
                 }
 
-                TextButton(onClick = { onEvent(TrackerDetailsEvent.DialogDismissed) }) {
+                TachiTextButton(onClick = { onEvent(TrackerDetailsEvent.DialogDismissed) }) {
                     Text(text = stringResource(R.string.tracking_cancel))
                 }
             }

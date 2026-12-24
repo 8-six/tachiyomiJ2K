@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
@@ -251,7 +251,7 @@ private fun WindowFooter(
                 verticalArrangement = Arrangement.spacedBy(spacing.small),
             ) {
                 Text(text = readerErrorMessage(error = error), textAlign = TextAlign.Center)
-                TextButton(onClick = onRetry) { Text(text = stringResource(R.string.novel_reader_retry)) }
+                TachiTextButton(onClick = onRetry) { Text(text = stringResource(R.string.novel_reader_retry)) }
             }
         }
     }

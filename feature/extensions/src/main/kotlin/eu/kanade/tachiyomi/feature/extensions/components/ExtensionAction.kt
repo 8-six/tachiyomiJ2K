@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
@@ -59,7 +59,7 @@ internal fun ExtensionAction(
         }
 
         step == InstallStep.ERROR -> {
-            OutlinedButton(onClick = onInstall, modifier = tagged) {
+            TachiOutlinedButton(onClick = onInstall, modifier = tagged) {
                 Text(text = stringResource(R.string.extensions_retry))
             }
         }
@@ -102,7 +102,7 @@ private fun TrustButton(
 ) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
 
-    OutlinedButton(onClick = { isAsking = true }, modifier = modifier) {
+    TachiOutlinedButton(onClick = { isAsking = true }, modifier = modifier) {
         Text(text = stringResource(R.string.extensions_trust))
     }
 
@@ -112,7 +112,7 @@ private fun TrustButton(
             title = { Text(text = stringResource(R.string.extensions_trust_title)) },
             text = { Text(text = stringResource(R.string.extensions_trust_warning)) },
             confirmButton = {
-                TextButton(
+                TachiTextButton(
                     onClick = {
                         isAsking = false
                         onTrust()
@@ -123,7 +123,7 @@ private fun TrustButton(
                 }
             },
             dismissButton = {
-                TextButton(
+                TachiTextButton(
                     onClick = {
                         isAsking = false
                         onUninstall?.invoke()

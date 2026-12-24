@@ -6,7 +6,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -274,7 +274,7 @@ private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
         title = { Text(text = stringResource(R.string.ext_installer_shizuku)) },
         text = { Text(text = stringResource(R.string.ext_installer_shizuku_unavailable_dialog)) },
         confirmButton = {
-            TextButton(
+            TachiTextButton(
                 onClick = {
                     onDismiss()
                     uriHandler.openUri(SHIZUKU_DOWNLOAD_URL)
@@ -284,7 +284,7 @@ private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(android.R.string.cancel))
             }
         },
@@ -300,12 +300,12 @@ private fun RevokeTrustDialog(onEvent: (SettingsEvent) -> Unit) {
         title = { Text(text = stringResource(R.string.ext_revoke_trust)) },
         text = { Text(text = stringResource(R.string.ext_revoke_trust_confirm)) },
         confirmButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.RevokeTrustConfirmed) }) {
+            TachiTextButton(onClick = { onEvent(SettingsEvent.RevokeTrustConfirmed) }) {
                 Text(text = stringResource(R.string.revoke))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.RevokeTrustDismissed) }) {
+            TachiTextButton(onClick = { onEvent(SettingsEvent.RevokeTrustDismissed) }) {
                 Text(text = stringResource(android.R.string.cancel))
             }
         },

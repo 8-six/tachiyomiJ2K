@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.feature.downloads.overlays
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.downloads.R
 
 @Composable
@@ -30,8 +30,12 @@ internal fun StorageDeleteDialog(
                     ),
             )
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(text = stringResource(R.string.storage_delete)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.storage_cancel)) } },
+        confirmButton = {
+            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.storage_delete)) }
+        },
+        dismissButton = {
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.storage_cancel)) }
+        },
         modifier = modifier,
     )
 }

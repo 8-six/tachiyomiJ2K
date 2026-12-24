@@ -11,7 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
@@ -25,6 +24,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
@@ -73,7 +73,7 @@ internal fun SourceListItem(
         )
 
         if (row.source.isLatestSupported) {
-            TextButton(onClick = onLatestClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+            TachiTextButton(onClick = onLatestClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
                 Text(text = stringResource(R.string.browse_latest))
             }
         }

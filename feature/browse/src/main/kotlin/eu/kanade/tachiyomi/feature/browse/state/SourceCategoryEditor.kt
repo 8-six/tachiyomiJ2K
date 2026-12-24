@@ -105,7 +105,7 @@ internal class SourceCategoryEditor(
             }
 
             SourceCategoryEvent.Dismissed -> {
-                page.value = null
+                page.update { shown -> shown?.previous() }
             }
         }
     }
@@ -128,6 +128,26 @@ internal class SourceCategoryEditor(
         categories.save(categories.all() + (edited.name to edited.memberIds))
         page.value = SourceCategoryPage.Picker
     }
+
+    // Cancel and back return to the page before, and close only from the first one.
+    private fun SourceCategoryPage.previous(): SourceCategoryPage? =
+        when (this) {
+            SourceCategoryPage.Picker -> {
+                null
+            }
+
+            SourceCategoryPage.Manager -> {
+                SourceCategoryPage.Picker.takeIf { categories.all().isNotEmpty() }
+            }
+
+            SourceCategoryPage.Naming, is SourceCategoryPage.Editing -> {
+                SourceCategoryPage.Manager
+            }
+
+            is SourceCategoryPage.Deleting -> {
+                SourceCategoryPage.Editing(name = name, memberIds = categories.all()[name].orEmpty(), isNew = false)
+            }
+        }
 
     private fun delete() {
         val deleted = page.value as? SourceCategoryPage.Deleting ?: return

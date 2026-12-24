@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -65,13 +66,20 @@ class SourceCategoryDialogsTest {
     }
 
     @Test
+    fun `the name of a new category is ready to be typed`() {
+        show(SourceCategoryPage.Naming)
+
+        composeRule.onNodeWithTag(SOURCE_CATEGORY_NAME_TAG).assertIsFocused()
+    }
+
+    @Test
     fun `a taken name cannot be used`() {
         show(SourceCategoryPage.Naming)
 
         composeRule.onNodeWithTag(SOURCE_CATEGORY_NAME_TAG).performTextInput("Fast")
 
         composeRule.onNodeWithText("A category with this name already exists").assertIsDisplayed()
-        composeRule.onNodeWithText("Next").assertIsNotEnabled()
+        composeRule.onNodeWithText("Create").assertIsNotEnabled()
     }
 
     @Test

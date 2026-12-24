@@ -115,25 +115,40 @@ internal fun BrowseSheet(
             )
         }
 
-        PrimaryTabRow(selectedTabIndex = pager.currentPage, containerColor = Color.Transparent) {
-            pages.forEachIndexed { index, entry ->
-                Tab(
-                    selected = index == pager.currentPage,
-                    onClick = {
-                        isOpened = true
-                        scope.launch { sheetState.expand() }
-                        scope.launch { pager.animateScrollToPage(index) }
-                    },
-                    modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(browseSheetTabTag(entry)),
-                    text = { Text(text = stringResource(entry.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                )
-            }
+        BrowseSheetTabs(current = pager.currentPage) { index ->
+            isOpened = true
+            scope.launch { sheetState.expand() }
+            scope.launch { pager.animateScrollToPage(index) }
         }
 
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (isOpened || sheetState.currentValue == SheetValue.Expanded) page(pages[index])
             }
+        }
+    }
+}
+
+@Composable
+private fun BrowseSheetTabs(
+    current: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val pages = BrowseSheetPage.entries
+
+    PrimaryTabRow(
+        selectedTabIndex = current,
+        containerColor = Color.Transparent,
+        modifier = rememberShakyTaps(tabs = pages.size, onTap = onSelect),
+    ) {
+        pages.forEachIndexed { index, entry ->
+            Tab(
+                selected = index == current,
+                onClick = { onSelect(index) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(browseSheetTabTag(entry)),
+                text = { Text(text = stringResource(entry.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
         }
     }
 }

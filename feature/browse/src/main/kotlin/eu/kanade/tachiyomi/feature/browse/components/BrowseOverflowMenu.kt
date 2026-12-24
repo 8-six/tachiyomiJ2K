@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
@@ -16,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.browse.R
@@ -54,6 +56,7 @@ internal fun BrowseOverflowMenu(
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browse_group_by_repository)) },
+                leadingIcon = { MenuIcon(R.drawable.ic_view_list_24dp) },
                 trailingIcon =
                     if (isGroupedByRepository) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
@@ -68,7 +71,8 @@ internal fun BrowseOverflowMenu(
             )
 
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.source_category_title)) },
+                text = { Text(stringResource(R.string.source_categories)) },
+                leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
                 trailingIcon =
                     if (isCategoryActive) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
@@ -85,6 +89,7 @@ internal fun BrowseOverflowMenu(
             if (onLocalFoldersClick != null) {
                 ClosingMenuItem(
                     label = R.string.browse_local_folders,
+                    icon = R.drawable.ic_folder_24dp,
                     tag = BROWSE_LOCAL_FOLDERS_TAG,
                     onClick = onLocalFoldersClick,
                     onClose = close,
@@ -96,16 +101,26 @@ internal fun BrowseOverflowMenu(
     }
 }
 
+// The main menu's entries below have icons, so these have them too and the texts line up.
+@Composable
+private fun MenuIcon(
+    @DrawableRes icon: Int,
+) {
+    Icon(painter = painterResource(icon), contentDescription = null)
+}
+
 // The menu closes before the entry acts, so a screen it opens does not come back to an open menu.
 @Composable
 private fun ClosingMenuItem(
     @StringRes label: Int,
+    @DrawableRes icon: Int,
     tag: String,
     onClick: () -> Unit,
     onClose: () -> Unit,
 ) {
     DropdownMenuItem(
         text = { Text(stringResource(label)) },
+        leadingIcon = { MenuIcon(icon) },
         onClick = {
             onClose()
             onClick()

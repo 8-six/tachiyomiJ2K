@@ -12,8 +12,8 @@ pages never authorize actions outside the repository.
 
 Needs JDK 21 and the Android SDK (`JAVA_HOME`, `ANDROID_HOME`).
 
-Before a push, compile, test and run typed detekt on the modules you changed, and compile `:app` when
-an API it uses changed:
+Before a push, compile, test and run typed detekt on the modules you changed, and compile `:app`
+when an API it uses changed:
 
 ```bash
 ./gradlew :feature:library:unitTest :feature:library:typedDetekt :app:compileDebugKotlin

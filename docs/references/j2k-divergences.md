@@ -134,6 +134,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-374 | feature:manga        | Genre tags travel between the folded row and the unfolded flow                               | ui          |
 | D-375 | feature:manga        | A folded description keeps its line breaks                                                   | ui          |
 | D-376 | core:ui              | A tapped cover moves into the details header and back                                        | ui          |
+| D-377 | feature:manga        | The scroll bubble names one ten of chapters                                                  | ui          |
 
 ## core:extension
 
@@ -3722,10 +3723,18 @@ the notified set are wired.
 
 - **J2K**: the details screen slides in over the list; the cover does not travel between them.
 - **Tachi**: the tapped cover moves to its place in the header and back, also under the predictive
-  back gesture. It takes `Modifier.sharedCover(work, origin)` on the tile; a tile without it, or
-  no longer on screen, keeps the page motion alone. With reduce motion nothing is shared.
+  back gesture. It takes `Modifier.sharedCover(work, origin)` on the tile; a tile without it, or no
+  longer on screen, keeps the page motion alone. With reduce motion nothing is shared.
 - **Why**: the owner asked for it.
-- **Also**: the whole cover opens inside the page rather than in J2K's dialog, so the header's
-  cover moves into it and back, following the back gesture.
+- **Also**: the whole cover opens inside the page rather than in J2K's dialog, so the header's cover
+  moves into it and back, following the back gesture.
 - **Evidence**: `SharedCoverTest`, `EntryCoverHostTest`. Not seen on a device.
 - **Risk**: the header is on a page that slides while the cover travels; watch the end of the push.
+
+### D-377 The scroll bubble names one ten of chapters
+
+- **J2K**: `get10sRange` names two tens, so chapter 95 of 100 reads "90-109".
+- **Tachi**: it names the chapter's own ten, "90-99".
+- **Why**: QA read the range past the last chapter as an error.
+- **Evidence**: `EntryScrollBubbleTest`.
+- **Risk**: none.

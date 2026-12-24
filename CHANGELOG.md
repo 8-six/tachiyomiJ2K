@@ -965,7 +965,6 @@ All notable changes to Tachi are recorded here. The format follows
 - Browse and Extensions: each section's rows sit together in a card, as in J2K.
 - Recents: larger section headings and row titles, and "View all" at the start of its row, as in
   J2K.
-- Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
 - Library, Recents, Browse and the settings pages: the large title and the search card sit where J2K
   puts them, the same on the three tabs.
 - Text is the size J2K shows: titles, rows, buttons and dialogs are larger than before.
@@ -1065,6 +1064,18 @@ All notable changes to Tachi are recorded here. The format follows
 ### Fixed
 
 - A tap in the Library no longer waits while the library is being read again.
+- Details: the reading button is there on a short screen too, and its label is never seen cut as it
+  folds.
+- Details: a saved chapter shows J2K's filled arrow; the check only marks the moment it finishes.
+- Details: the scroll bubble names one ten of chapters, not one past the last.
+- Manga reader: the bottom controls stay put as the system bars hide.
+- About: the version row says each thing once, and the update switches keep their height.
+- Sources and global search show one kind of loading indicator.
+- Details: the title starts at the top of the cover, and the author follows it, as in J2K.
+- Details: the header cover keeps its picture when coming back from the reader.
+- Details: the whole cover grows out of the header's and goes back into it, also with the back
+  gesture.
+- Pages with a large title keep it when their content fits the screen.
 - Recents: "View all" and the rows are no longer drawn over each other as the list changes.
 - Global search: the keyboard closes when a search that already has its words opens.
 - Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
@@ -1084,24 +1095,6 @@ All notable changes to Tachi are recorded here. The format follows
   other tabs are in a neutral color.
 - Details: read chapters are dimmer, the download button of a chapter is an outline, and it is gone
   when the source is not installed.
-- Details: the reading button shows just the chapter, as in J2K.
-- Details: the genre tags sit closer, as in J2K, and move to their places as the description folds
-  and unfolds.
-- Details: nothing shows through the toolbar while the header scrolls under it fast.
-- Details: the title starts at the top of the cover, and the author follows it, as in J2K.
-- Details: the reading button is there on a short screen too, and its label is never seen cut as it
-  folds.
-- Details: unfolding the description moves the chapter count and the chapters with it; rows no
-  longer cross over them.
-- Novel reader: the settings sheet has a title, its chip rows no longer touch and Back closes it.
-- Novel reader: rotating keeps the reading position.
-- Manga reader: the bottom controls stay put as the system bars hide.
-- Manga reader: a chapter that fails to load shows its title and no page slider, and the message no
-  longer moves as the system bars hide.
-- Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
-- Tabs: switching back and forth quickly no longer leaves blank or jumping pages.
-- Library: the filter drawer leaves at once when display options or group by take its place.
-- Menus have J2K's round corners, and Browse's menu entries have icons like the rest.
 - Bottom sheets: rows no longer show under the three button navigation bar, half open or moving.
 - Startup: the library is no longer watched for automatic tracking unless a Komga, Kavita or
   Suwayomi tracker is logged in, and the updates widget redraws only when the app lock changes.
@@ -1111,12 +1104,6 @@ All notable changes to Tachi are recorded here. The format follows
 - App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
   notification, so with notifications off the button did nothing. A failed install also says so.
 - Every icon button shows its name on a long press.
-- Details: the header cover keeps its picture when coming back from the reader.
-- Details: the whole cover grows out of the header's and goes back into it, also with the back
-  gesture.
-- Pages with a large title keep it when their content fits the screen.
-- About: the version row says each thing once, and the update switches keep their height.
-- Sources and global search show one kind of loading indicator.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

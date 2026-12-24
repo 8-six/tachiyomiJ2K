@@ -24,7 +24,6 @@ fun TachiLargeScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-
     val collapse = remember(scrollBehavior) { CollapseWhenScrollable(scrollBehavior.nestedScrollConnection) }
 
     Scaffold(

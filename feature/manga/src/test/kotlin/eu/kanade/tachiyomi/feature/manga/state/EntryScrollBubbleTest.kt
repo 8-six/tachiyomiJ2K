@@ -81,7 +81,7 @@ class EntryScrollBubbleTest {
         assertEquals(EntryScrollBubble.Tens("0-9"), chapterBubble(chapters[4], mode))
         val chapter42 = row(path = "/42", title = "Chapter 42", number = "42")
 
-        assertEquals(EntryScrollBubble.Tens("40-59"), chapterBubble(chapter42, mode))
+        assertEquals(EntryScrollBubble.Tens("40-49"), chapterBubble(chapter42, mode))
     }
 
     @Test
@@ -165,4 +165,10 @@ class EntryScrollBubbleTest {
             position = 0,
             number = number,
         )
+
+    @Test
+    fun `the last ten of a hundred chapters is not named past them`() {
+        assertEquals("90-99", tensRange(95.0))
+        assertEquals("0-9", tensRange(null))
+    }
 }

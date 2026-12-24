@@ -24,6 +24,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
@@ -87,11 +89,14 @@ private fun HistoryBody(
 ) {
     when {
         state.isLoading -> {
-            DelayedLoadingState(modifier = modifier.fillMaxSize())
+            DelayedLoadingState(modifier = modifier.fillMaxSize().bottomBarPadding())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_history_error), modifier = modifier.fillMaxSize())
+            ErrorState(
+                title = stringResource(R.string.recents_history_error),
+                modifier = modifier.fillMaxSize().bottomBarPadding(),
+            )
         }
 
         state.items.isEmpty() -> {
@@ -100,7 +105,7 @@ private fun HistoryBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_history else R.string.recents_no_results,
                     ),
-                modifier = modifier.fillMaxSize(),
+                modifier = modifier.fillMaxSize().bottomBarPadding(),
                 icon = if (state.query.isBlank()) Icons.Outlined.Info else Icons.Default.Search,
             )
         }
@@ -138,7 +143,7 @@ private fun HistoryList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().testTag(HISTORY_LIST_TAG),
-        contentPadding = PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarPadding.current),
     ) {
         items(items = state.items, key = { item -> item.key }) { item ->
             SwipeableHistoryRow(

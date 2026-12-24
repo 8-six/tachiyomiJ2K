@@ -1,8 +1,13 @@
 package eu.kanade.tachiyomi.ui.main
 
+import android.view.View
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -13,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotSelected
@@ -29,8 +36,14 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
@@ -162,7 +175,7 @@ class MainContentTest {
                 MainUiState(
                     isBottomNavAutoHideEnabled = true,
                 ),
-            content = { ScrollableList() },
+            content = { NavigationPage(isTabPage = true) { ScrollableList() } },
         )
 
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
@@ -185,7 +198,7 @@ class MainContentTest {
                 MainUiState(
                     isBottomNavAutoHideEnabled = false,
                 ),
-            content = { ScrollableList() },
+            content = { NavigationPage(isTabPage = true) { ScrollableList() } },
         )
 
         composeRule.onNodeWithTag(LIST_TAG).performTouchInput { swipeUp() }
@@ -236,55 +249,151 @@ class MainContentTest {
     }
 
     @Test
-    fun `the bottom bar leaving or returning resizes no page`() {
-        var destination by mutableStateOf<MainDestination?>(MainDestination.LIBRARY)
+    fun `a tab page gets the bar's room by its route and no page is resized`() {
+        var destination by mutableStateOf<MainDestination?>(null)
+        var room = 0.dp
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 MainContent(state = MainUiState(), destination = destination, onEvent = {}, onDestinationSelect = {}) {
-                    Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(TAB_PAGE_TAG))
+                    // As under a predictive back: the tab page is composed while a full page is still the current one.
+                    NavigationPage(isTabPage = true) {
+                        room = LocalBottomBarPadding.current
+                        Box(modifier = Modifier.fillMaxSize().testTag(TAB_PAGE_TAG))
+                    }
 
-                    if (destination == null) {
-                        Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(FULL_PAGE_TAG))
+                    NavigationPage(isTabPage = false) { Box(Modifier.fillMaxSize().testTag(FULL_PAGE_TAG)) }
+                }
+            }
+        }
+
+        destination = MainDestination.LIBRARY
+        composeRule.waitForIdle()
+
+        assertTrue(room > 0.dp)
+        assertEquals(heightOf(FULL_PAGE_TAG), heightOf(TAB_PAGE_TAG))
+
+        destination = null
+        composeRule.waitForIdle()
+
+        assertTrue(room > 0.dp)
+        assertEquals(heightOf(FULL_PAGE_TAG), heightOf(TAB_PAGE_TAG))
+    }
+
+    @Test
+    fun `hiding and showing the bar lays no page out again`() {
+        var isVisible by mutableStateOf(true)
+        var measures = 0
+        // Made once, outside composition, so only a real layout pass counts.
+        val counted =
+            Modifier.fillMaxSize().layout { measurable, constraints ->
+                measures++
+                val placeable = measurable.measure(constraints)
+
+                layout(width = placeable.width, height = placeable.height) { placeable.place(x = 0, y = 0) }
+            }
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(isBottomNavVisible = isVisible),
+                    destination = MainDestination.LIBRARY,
+                    onEvent = {},
+                    onDestinationSelect = {},
+                ) {
+                    NavigationPage(isTabPage = true) { Box(modifier = counted) }
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        val settled = measures
+
+        isVisible = false
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+        isVisible = true
+        composeRule.waitForIdle()
+
+        assertEquals(settled, measures)
+    }
+
+    @Test
+    fun `a tab page's room holds the bar and the gesture or button navigation under it`() {
+        var room = 0.dp
+        var pageInset = 0
+        lateinit var view: View
+
+        composeRule.setContent {
+            view = LocalView.current
+
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(),
+                    destination = MainDestination.LIBRARY,
+                    onEvent = {},
+                    onDestinationSelect = {},
+                ) {
+                    NavigationPage(isTabPage = true) {
+                        room = LocalBottomBarPadding.current
+                        // What the page's own screen would still add for the system navigation.
+                        val insets = WindowInsets.navigationBars
+                        val density = LocalDensity.current
+
+                        Box(
+                            Modifier.fillMaxSize().onConsumedWindowInsetsChanged { consumed ->
+                                pageInset = insets.exclude(consumed).getBottom(density)
+                            },
+                        )
                     }
                 }
             }
         }
 
-        val tabHeight = heightOf(TAB_PAGE_TAG)
-
-        destination = null
         composeRule.waitForIdle()
+        val bare = room
 
-        assertEquals(tabHeight, heightOf(TAB_PAGE_TAG))
-        assertTrue(heightOf(FULL_PAGE_TAG) > tabHeight)
+        for (inset in listOf(GESTURE_INSET, BUTTONS_INSET)) {
+            composeRule.runOnUiThread {
+                ViewCompat.dispatchApplyWindowInsets(
+                    view.rootView,
+                    WindowInsetsCompat
+                        .Builder()
+                        .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, inset))
+                        .build(),
+                )
+            }
+
+            composeRule.waitForIdle()
+
+            assertEquals(bare + with(composeRule.density) { inset.toDp() }, room)
+            assertEquals(0, pageInset)
+        }
     }
 
     @Test
     @Config(qualifiers = "w800dp-h600dp-mdpi")
-    fun `the side rail leaving or returning resizes no page`() {
+    fun `a tab page starts beside the side rail and keeps its place as the rail leaves`() {
         var destination by mutableStateOf<MainDestination?>(MainDestination.LIBRARY)
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 MainContent(state = MainUiState(), destination = destination, onEvent = {}, onDestinationSelect = {}) {
-                    Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(TAB_PAGE_TAG))
-
-                    if (destination == null) {
-                        Box(modifier = Modifier.fillMaxSize().navigationSpace().testTag(FULL_PAGE_TAG))
-                    }
+                    NavigationPage(isTabPage = true) { Box(Modifier.fillMaxSize().testTag(TAB_PAGE_TAG)) }
+                    NavigationPage(isTabPage = false) { Box(Modifier.fillMaxSize().testTag(FULL_PAGE_TAG)) }
                 }
             }
         }
 
         val tabWidth = widthOf(TAB_PAGE_TAG)
 
+        assertTrue(widthOf(FULL_PAGE_TAG) > tabWidth)
+
         destination = null
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertDoesNotExist()
         assertEquals(tabWidth, widthOf(TAB_PAGE_TAG))
-        assertTrue(widthOf(FULL_PAGE_TAG) > tabWidth)
     }
 
     @Test
@@ -382,7 +491,7 @@ class MainContentTest {
 
     @Composable
     private fun ScrollableList() {
-        LazyColumn(modifier = Modifier.fillMaxSize().navigationSpace().testTag(LIST_TAG)) {
+        LazyColumn(modifier = Modifier.fillMaxSize().bottomBarPadding().testTag(LIST_TAG)) {
             items((0 until 100).toList()) { index ->
                 Text(text = "Item $index", modifier = Modifier.testTag("item_$index"))
             }
@@ -391,6 +500,8 @@ class MainContentTest {
 
     private companion object {
         const val LIST_TAG = "scrollable_list"
+        const val GESTURE_INSET = 67
+        const val BUTTONS_INSET = 135
         const val TAB_PAGE_TAG = "tab_page"
         const val FULL_PAGE_TAG = "full_page"
     }

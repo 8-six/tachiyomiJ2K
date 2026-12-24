@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.ui.main.components.PlaceholderScaffold
 import org.junit.Rule
 import org.junit.Test
@@ -120,12 +121,14 @@ class MainContentScreenshotTest {
                         onEvent = {},
                         onDestinationSelect = {},
                     ) {
-                        // As a page of the display, which leaves the bar's room itself.
-                        Box(modifier = Modifier.navigationSpace()) {
-                            PlaceholderScaffold(
-                                titleRes = R.string.library,
-                                messageRes = R.string.recents_placeholder,
-                            )
+                        // As a tab page of the display, which keeps its content above the bar.
+                        NavigationPage(isTabPage = true) {
+                            Box(modifier = Modifier.bottomBarPadding()) {
+                                PlaceholderScaffold(
+                                    titleRes = R.string.library,
+                                    messageRes = R.string.recents_placeholder,
+                                )
+                            }
                         }
                     }
                 }

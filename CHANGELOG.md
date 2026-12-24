@@ -1053,6 +1053,8 @@ All notable changes to Tachi are recorded here. The format follows
   for very tall pages.
 - Opening or closing a full screen from a tab no longer makes the page jump as the bottom bar or the
   side rail moves.
+- Scrolling hides the bottom bar without resizing the page: lists run behind it, and the buttons and
+  the filter drawer slide down with it.
 - The app ships a baseline profile, so Android compiles the start, tabs, library, Recents and
   settings ahead of use instead of while you scroll.
 - Details: the chapter list is prepared off the main thread, so a long series opens without that

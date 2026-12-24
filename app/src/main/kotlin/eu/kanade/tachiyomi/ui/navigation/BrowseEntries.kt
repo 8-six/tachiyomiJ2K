@@ -31,7 +31,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
 ) {
-    entry<BrowseRoute> {
+    entry<BrowseRoute>(metadata = TabPageMetadata) {
         BrowseScreen(
             viewModel = viewModel { (graph as BrowseGraph).browseViewModel },
             onSourceClick = { source, isLatest ->

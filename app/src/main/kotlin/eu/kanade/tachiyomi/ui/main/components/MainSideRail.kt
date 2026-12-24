@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
@@ -89,10 +90,11 @@ internal fun MainSideRail(
     onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     canExpand: Boolean = true,
+    width: Dp? = null,
 ) {
     val spacing = LocalTachiSpacing.current
     val isExpanded = state.isSideNavExpanded && canExpand
-    val railWidth = if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
+    val railWidth = width ?: if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
 
     Surface(
         modifier = modifier.width(railWidth).fillMaxHeight().testTag(SIDE_NAV_TAG),

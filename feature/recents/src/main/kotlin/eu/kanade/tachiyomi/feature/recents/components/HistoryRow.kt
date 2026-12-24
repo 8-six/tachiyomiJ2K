@@ -45,7 +45,6 @@ internal fun HistoryRow(
     modifier: Modifier = Modifier,
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
-    val spacing = LocalTachiSpacing.current
     val clicks =
         Modifier.combinedClickable(
             onClick = { onAction(HistoryRowAction.OpenChapter(item.chapter.path)) },
@@ -59,10 +58,10 @@ internal fun HistoryRow(
                     .fillMaxWidth()
                     .then(clicks)
                     .padding(
-                        start = spacing.scaled(RecentsRowHorizontal),
-                        end = 4.dp,
-                        top = spacing.scaled(8.dp),
-                        bottom = spacing.scaled(8.dp),
+                        start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                        end = LocalTachiSpacing.current.scaled(4.dp),
+                        top = LocalTachiSpacing.current.scaled(8.dp),
+                        bottom = LocalTachiSpacing.current.scaled(8.dp),
                     ),
             verticalAlignment = Alignment.Top,
         ) {
@@ -78,7 +77,13 @@ internal fun HistoryRow(
                 item = item,
                 isExpanded = isExpanded,
                 style = style,
-                modifier = Modifier.weight(1f).padding(start = spacing.scaled(RecentsCoverGap), top = 2.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(
+                            start = LocalTachiSpacing.current.scaled(RecentsCoverGap),
+                            top = LocalTachiSpacing.current.scaled(2.dp),
+                        ),
             )
             HistoryRowButtons(
                 item = item,
@@ -135,7 +140,7 @@ private fun HistoryRowText(
             style = MaterialTheme.typography.bodySmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(2.dp)),
         )
     }
 }
@@ -179,8 +184,9 @@ private fun HistoryExtraChapters(
 ) {
     val (shown, hidden) = foldedChapters(chapters.extraChapters)
 
-    val spacing = LocalTachiSpacing.current
-    val startPadding = spacing.scaled(RecentsRowHorizontal) + RecentsCoverWidth + spacing.scaled(RecentsCoverGap)
+    val startPadding =
+        LocalTachiSpacing.current.scaled(RecentsRowHorizontal) + RecentsCoverWidth +
+            LocalTachiSpacing.current.scaled(RecentsCoverGap)
 
     shown.forEach { chapter ->
         if (chapter == null) {
@@ -194,7 +200,12 @@ private fun HistoryExtraChapters(
                 color = MaterialTheme.colorScheme.outline,
                 style = MaterialTheme.typography.bodySmall,
                 modifier =
-                    Modifier.padding(start = startPadding, top = spacing.scaled(4.dp), bottom = spacing.scaled(4.dp)),
+                    Modifier
+                        .padding(
+                            start = startPadding,
+                            top = LocalTachiSpacing.current.scaled(4.dp),
+                            bottom = LocalTachiSpacing.current.scaled(4.dp),
+                        ),
             )
         } else {
             HistoryExtraChapter(
@@ -233,7 +244,7 @@ private fun HistoryExtraChapter(
                 .then(clicks)
                 .padding(
                     start = startPadding,
-                    end = if (download == null) LocalTachiSpacing.current.scaled(RecentsRowHorizontal) else 4.dp,
+                    end = LocalTachiSpacing.current.scaled(if (download == null) RecentsRowHorizontal else 4.dp),
                 ),
         verticalAlignment = Alignment.CenterVertically,
     ) {

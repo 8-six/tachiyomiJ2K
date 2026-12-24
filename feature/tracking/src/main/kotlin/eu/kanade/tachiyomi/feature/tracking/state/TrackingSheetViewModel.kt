@@ -315,7 +315,7 @@ class TrackingSheetViewModel(
         run(service) { bind(service = service, track = track, isPrivate = isPrivate) }
     }
 
-    // The caller starts the track from the library, which J2K's add did itself (D-141).
+    // The caller starts the track from the library, which J2K's add did itself.
     private suspend fun bind(
         service: TrackService,
         track: Track,
@@ -493,7 +493,7 @@ class TrackingSheetViewModel(
     private fun linked(service: TrackService): Track? =
         tracks.firstOrNull { it.syncId == service.id }?.takeIf { service.isLogged }
 
-    // J2K lists logged-in trackers; Tachi lists the logged-out ones after them with a way to log in (D-177). Both
+    // J2K lists logged-in trackers; Tachi lists the logged-out ones after them with a way to log in. Both
     // follow the user's tracker order from the tracker details.
     private fun items(): List<TrackerItem> {
         val isNovel = work?.kind == MediaKind.NOVEL

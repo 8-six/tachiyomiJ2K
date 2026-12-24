@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowAction
@@ -56,7 +58,7 @@ internal fun SwipeableUpdatesRow(
                     imageVector = if (item.chapter.isRead) Icons.Default.Close else Icons.Default.Done,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(end = 24.dp),
+                    modifier = Modifier.padding(end = LocalTachiSpacing.current.scaled(24.dp)),
                 )
             }
         },

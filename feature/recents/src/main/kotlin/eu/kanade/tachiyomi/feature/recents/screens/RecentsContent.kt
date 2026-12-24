@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -214,7 +215,8 @@ private fun RecentsList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().testTag(RECENTS_LIST_TAG),
-        contentPadding = PaddingValues(bottom = 16.dp + LocalBottomBarPadding.current),
+        contentPadding =
+            PaddingValues(bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current),
     ) {
         state.sections.forEach { section ->
             recentsSection(section = section, styles = styles, downloads = state.downloads, actions = actions)
@@ -277,7 +279,7 @@ private fun ViewAllLink(
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = TachiTokens.TouchTarget)
-                .padding(horizontal = RecentsRowHorizontal),
+                .padding(horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal)),
         horizontalArrangement = Arrangement.spacedBy(spacing.large),
         verticalAlignment = Alignment.CenterVertically,
     ) {

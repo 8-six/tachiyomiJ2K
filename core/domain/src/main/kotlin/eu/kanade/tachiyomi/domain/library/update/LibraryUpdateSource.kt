@@ -17,4 +17,10 @@ interface LibraryUpdateSource {
 
     /** The full chapter list, newest first as the source gives it. */
     suspend fun chapters(key: WorkKey): List<SourceChapter>
+
+    /**
+     * Details and chapters from one call, or null when the source answers them apart. Newer extensions read both from
+     * one page and refuse two calls for the same work at once, so ask here before [details] and [chapters].
+     */
+    suspend fun together(key: WorkKey): SourceWorkUpdate? = null
 }

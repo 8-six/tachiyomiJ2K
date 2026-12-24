@@ -24,6 +24,13 @@ class PreferenceTrackSyncConditions(
         get() = network.isAllowed(onlyOverWifi = false)
 
     override fun isIncognito(sourceId: Long): Boolean =
-        preferences.incognitoMode().get() ||
-            sources.packageOf(sourceId)?.let { pkgName -> pkgName in preferences.incognitoExtensions().get() } == true
+        preferences.isIncognitoFor(sourceId = sourceId, sources = sources)
 }
+
+/** J2K's `isIncognitoModeForSource`: incognito for the whole app or for the extension of [sourceId]. */
+internal fun Preferences.isIncognitoFor(
+    sourceId: Long,
+    sources: BrowseSources,
+): Boolean =
+    incognitoMode().get() ||
+        sources.packageOf(sourceId)?.let { pkgName -> pkgName in incognitoExtensions().get() } == true

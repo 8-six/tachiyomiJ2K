@@ -104,7 +104,12 @@ private fun EstimatedLabel() {
         Text(
             text = stringResource(R.string.recents_estimated),
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier =
+                Modifier
+                    .padding(
+                        horizontal = LocalTachiSpacing.current.scaled(6.dp),
+                        vertical = LocalTachiSpacing.current.scaled(2.dp),
+                    ),
         )
     }
 }

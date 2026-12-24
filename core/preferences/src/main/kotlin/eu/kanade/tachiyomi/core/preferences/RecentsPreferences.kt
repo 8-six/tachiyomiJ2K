@@ -32,7 +32,7 @@ interface RecentsPreferences {
 
     /**
      * J2K sets `BuildConfig.BETA` in its beta build type; Tachi has no beta build type, so the
-     * default is `false` (see D-71).
+     * default is `false`.
      */
     fun checkForBetas(): Preference<Boolean>
 

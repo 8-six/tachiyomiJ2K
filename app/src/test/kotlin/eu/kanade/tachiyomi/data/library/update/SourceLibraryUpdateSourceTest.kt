@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -84,13 +86,34 @@ class SourceLibraryUpdateSourceTest {
                     registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(updateOnly)) },
                     localRoots = LocalRoots { emptyList() },
                     locks = { null },
-                    ioDispatcher = UnconfinedTestDispatcher(),
+                    ioDispatcher = UnconfinedTestDispatcher(testScheduler),
                 )
             val updateKey = WorkKey(sourceId = UPDATE_ONLY_ID, path = "/title/uuid")
 
             assertEquals("Update only", updateOnlySource.details(updateKey).title)
             assertEquals(listOf("/chapter/1"), updateOnlySource.chapters(updateKey).map { chapter -> chapter.path })
             assertEquals(listOf(true to false, false to true), updateOnly.calls)
+            assertEquals("Update only", checkNotNull(updateOnlySource.together(updateKey)).details.title)
+            assertEquals(true to true, updateOnly.calls.last())
+        }
+
+    @Test
+    fun `two calls for one work never overlap in a source with its own getMangaUpdate`() =
+        runTest {
+            val updateOnly = UpdateOnlySource()
+            val updateOnlySource =
+                SourceLibraryUpdateSource(
+                    registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(updateOnly)) },
+                    localRoots = LocalRoots { emptyList() },
+                    locks = { null },
+                    ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+                )
+            val updateKey = WorkKey(sourceId = UPDATE_ONLY_ID, path = "/title/uuid")
+            val details = async { updateOnlySource.details(updateKey) }
+            val chapters = async { updateOnlySource.chapters(updateKey) }
+
+            assertEquals("Update only", details.await().title)
+            assertEquals(1, chapters.await().size)
         }
 
     @Test
@@ -158,6 +181,7 @@ class SourceLibraryUpdateSourceTest {
     // Like MangaDex: getMangaDetails and getChapterList are left to the old parse path, which throws.
     private class UpdateOnlySource : Source {
         val calls = mutableListOf<Pair<Boolean, Boolean>>()
+        private var isRunning = false
 
         override val id: Long = UPDATE_ONLY_ID
         override val name: String = "Update only"
@@ -183,7 +207,13 @@ class SourceLibraryUpdateSourceTest {
             fetchDetails: Boolean,
             fetchChapters: Boolean,
         ): SMangaUpdate {
+            // Newer extensions refuse a second call for a work while one is running.
+            check(!isRunning) { "getMangaUpdate must not be called concurrently for same manga" }
+
+            isRunning = true
             calls += fetchDetails to fetchChapters
+            delay(1)
+            isRunning = false
 
             return SMangaUpdate(
                 manga = {

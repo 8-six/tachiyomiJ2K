@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkUpdate
 
 /**
  * The installed sources plus [merged], so lookups, refreshes and the library update see merged works as a source
@@ -30,4 +31,7 @@ class MergedLibraryUpdateSource(
         } else {
             sources.chapters(key)
         }
+
+    override suspend fun together(key: WorkKey): SourceWorkUpdate? =
+        if (key.sourceId == MERGED_SOURCE_ID) null else sources.together(key)
 }

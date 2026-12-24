@@ -62,6 +62,28 @@ class HistoryRepositoryTest {
         }
 
     @Test
+    fun `a reading adds its time and never moves the last read back`() =
+        runTest {
+            val key = WorkKey(sourceId = 1L, path = "/work")
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val workId = database.libraryQueries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/work"))
+
+                database.libraryQueries.insertChapterRow(workId, ChapterSeed(path = "/ch"))
+                val repository = HistoryRepository(database, StandardTestDispatcher(testScheduler))
+
+                assertTrue(repository.addReading(key = key, chapterPath = "/ch", readAt = 100L, durationMillis = 20L))
+                assertTrue(repository.addReading(key = key, chapterPath = "/ch", readAt = 90L, durationMillis = 5L))
+                assertFalse(repository.addReading(key = key, chapterPath = "/gone", readAt = 1L, durationMillis = 1L))
+                assertEquals(
+                    listOf(HistoryRecord("/ch", lastRead = 100L, readDuration = 25L)),
+                    repository.getHistory(key),
+                )
+            }
+        }
+
+    @Test
     fun `history rejects invalid values and supports deletion and cleanup`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

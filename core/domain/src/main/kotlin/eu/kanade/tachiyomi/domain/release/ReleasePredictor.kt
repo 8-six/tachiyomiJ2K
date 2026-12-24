@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 
 /**
  * Estimates when a work releases next from the days its last chapters came out. The rule and its limits are
- * in `docs/product-specs/recents.md`.
+ * in `docs/recents.md`.
  */
 object ReleasePredictor {
     /** How far back the chapter dates matter, enough for the slowest work that still gets a date. */

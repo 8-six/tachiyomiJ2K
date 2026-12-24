@@ -6,7 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.RuleV2.About
 
-/** docs/rules/readability.md, blank line rule 2. */
+/** A blank line after a multi-line block. */
 class BlankLineAfterBlockRule :
     RuleV2(
         ruleId = RuleId("$RULE_SET_ID:blank-line-after-block"),

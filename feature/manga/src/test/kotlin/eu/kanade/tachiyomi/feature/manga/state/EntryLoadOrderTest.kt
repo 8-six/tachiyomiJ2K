@@ -97,6 +97,23 @@ class EntryLoadOrderTest {
             }
         }
 
+    @Test
+    fun `a source that answers both at once is asked once`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                source.isTogether = true
+                source.chapters = listOf(SourceChapter(path = "/1", title = "Chapter 1", chapterNumber = 1.0))
+
+                val viewModel = viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(listOf("together"), source.requests)
+                assertEquals(1, viewModel.state.value.chapters.size)
+                assertEquals(null, viewModel.state.value.message)
+            }
+        }
+
     private suspend fun withSlowSource(
         scope: TestScope,
         block: suspend EntryFixture.(EntryViewModel, CompletableDeferred<Unit>, CompletableDeferred<Unit>) -> Unit,

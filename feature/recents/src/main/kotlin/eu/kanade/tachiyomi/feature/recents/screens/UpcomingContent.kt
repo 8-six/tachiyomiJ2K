@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
@@ -71,7 +73,11 @@ internal fun UpcomingContent(
                                 .width(CalendarPaneWidth)
                                 .fillMaxHeight()
                                 .verticalScroll(rememberScrollState())
-                                .padding(start = 8.dp, top = 4.dp, bottom = 16.dp + LocalBottomBarPadding.current),
+                                .padding(
+                                    start = LocalTachiSpacing.current.scaled(8.dp),
+                                    top = LocalTachiSpacing.current.scaled(4.dp),
+                                    bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current,
+                                ),
                     )
                 }
 
@@ -100,11 +106,19 @@ private fun UpcomingList(
 
     LazyColumn(
         modifier = modifier.testTag(UPCOMING_LIST_TAG),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp + LocalBottomBarPadding.current),
+        contentPadding =
+            PaddingValues(
+                top = LocalTachiSpacing.current.scaled(4.dp),
+                bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current,
+            ),
     ) {
         if (isCalendarShown) {
             item(key = "calendar", contentType = "calendar") {
-                CalendarWithNote(state = state, onEvent = onEvent, modifier = Modifier.padding(horizontal = 8.dp))
+                CalendarWithNote(
+                    state = state,
+                    onEvent = onEvent,
+                    modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.scaled(8.dp)),
+                )
             }
         }
 
@@ -166,7 +180,12 @@ private fun CalendarWithNote(
                 text = stringResource(R.string.recents_upcoming_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .padding(
+                            horizontal = LocalTachiSpacing.current.scaled(8.dp),
+                            vertical = LocalTachiSpacing.current.scaled(4.dp),
+                        ),
             )
         }
     }
@@ -195,6 +214,12 @@ private fun NoReleases(state: UpcomingUiState) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = RecentsRowHorizontal, vertical = 16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                    vertical = LocalTachiSpacing.current.scaled(16.dp),
+                ),
     )
 }

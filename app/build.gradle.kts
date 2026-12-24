@@ -84,7 +84,7 @@ android {
             buildConfigField("String", "BUILD_TIME", "\"$buildTime\"")
         }
 
-        // Benchmark build with Compose slices in perfetto traces; never shipped (ADR 0013).
+        // Benchmark build with Compose slices in perfetto traces; never shipped.
         create("tracing") {
             initWith(getByName("release"))
             applicationIdSuffix = ".debug"
@@ -152,7 +152,7 @@ dependencies {
     implementation(projects.sourceLocal)
     implementation(projects.updater)
 
-    // Extensions call it through the app class loader; the app itself does not (ADR 0017).
+    // Extensions call it through the app class loader; the app itself does not.
     runtimeOnly(libs.imagedecoder)
 
     implementation(libs.sqldelight.android.driver)

@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.data.track
 import android.content.Context
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.ChapterRepository
+import eu.kanade.tachiyomi.core.data.HistoryRecord
+import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.ReadingProgressRecorder
 import eu.kanade.tachiyomi.core.data.TrackingRepository
@@ -19,6 +21,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
+import eu.kanade.tachiyomi.data.reader.ApplicationReaderHistory
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
@@ -59,6 +62,9 @@ class ExtensionIncognitoProgressTest {
     private val privateWork = WorkKey(sourceId = PRIVATE_SOURCE, path = "/private")
     private val publicWork = WorkKey(sourceId = PUBLIC_SOURCE, path = "/public")
 
+    private val sources =
+        PackageSources(mapOf(PRIVATE_SOURCE to PRIVATE_PACKAGE, PUBLIC_SOURCE to "pkg.public"))
+
     @After
     fun closeDatabase() {
         driver.close()
@@ -97,6 +103,34 @@ class ExtensionIncognitoProgressTest {
                     .chapters
                     .single()
                     .isRead,
+            )
+        }
+
+    @Test
+    fun `the history keeps what is read outside incognito only`() =
+        runBlocking {
+            val history = HistoryRepository(database = database, ioDispatcher = dispatcher)
+            val reader =
+                ApplicationReaderHistory(
+                    history = history,
+                    preferences = preferences,
+                    sources = sources,
+                    scope = CoroutineScope(dispatcher),
+                )
+
+            preferences.incognitoExtensions().set(setOf(PRIVATE_PACKAGE))
+            store(privateWork)
+            store(publicWork)
+
+            reader.add(key = privateWork, chapterPath = "/c1", readAt = 10L, durationMillis = 5L)
+            reader.add(key = publicWork, chapterPath = "/c1", readAt = 20L, durationMillis = 5L)
+            preferences.incognitoMode().set(true)
+            reader.add(key = publicWork, chapterPath = "/c1", readAt = 30L, durationMillis = 5L)
+
+            assertTrue(history.getHistory(privateWork).isEmpty())
+            assertEquals(
+                listOf(HistoryRecord(chapterPath = "/c1", lastRead = 20L, readDuration = 5L)),
+                history.getHistory(publicWork),
             )
         }
 
@@ -146,10 +180,7 @@ class ExtensionIncognitoProgressTest {
                     PreferenceTrackSyncConditions(
                         preferences = preferences,
                         network = DownloadNetworkStatus { true },
-                        sources =
-                            PackageSources(
-                                mapOf(PRIVATE_SOURCE to PRIVATE_PACKAGE, PUBLIC_SOURCE to "pkg.public"),
-                            ),
+                        sources = sources,
                     ),
                 backlog = WorkTrackBacklog(preferences = preferences, workManager = { error("Nothing is queued") }),
                 scope = CoroutineScope(dispatcher),

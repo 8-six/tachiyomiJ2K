@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkUpdate
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.source.Source
@@ -18,7 +19,10 @@ import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -44,6 +48,10 @@ class SourceLibraryUpdateSource(
         )
     }
 
+    // Extensions with their own getMangaUpdate throw when it runs twice at once for one work, which a library update
+    // and an open entry can do. A fixed set, so it does not grow with the library; two works rarely share a lock.
+    private val workLocks = List(LOCK_COUNT) { Mutex() }
+
     override fun isAvailable(sourceId: Long): Boolean = sourceId == LocalSource.ID || registry.get(sourceId) != null
 
     override fun isMetered(sourceId: Long): Boolean =
@@ -55,25 +63,57 @@ class SourceLibraryUpdateSource(
     // Through getMangaUpdate: newer extensions such as MangaDex override only it, and the old getMangaDetails and
     // getChapterList then fall back to parse methods they never implement. Its default still calls those two.
     override suspend fun details(key: WorkKey): SourceWorkDetails =
-        withContext(ioDispatcher) { update(key = key, isDetails = true).manga().toUpdateDetails() }
+        withContext(ioDispatcher) { update(key = key, isChapters = false).manga().toUpdateDetails() }
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> =
         withContext(ioDispatcher) {
             update(key = key, isDetails = false).chapters().map { chapter -> chapter.toSourceChapter() }
         }
 
+    override suspend fun together(key: WorkKey): SourceWorkUpdate? =
+        if (source(key).answersTogether()) {
+            withContext(ioDispatcher) {
+                val update = update(key = key)
+
+                SourceWorkUpdate(
+                    details = update.manga().toUpdateDetails(),
+                    chapters = update.chapters().map { chapter -> chapter.toSourceChapter() },
+                )
+            }
+        } else {
+            null
+        }
+
     private suspend fun update(
         key: WorkKey,
+        isDetails: Boolean = true,
+        isChapters: Boolean = true,
+    ): SMangaUpdate {
+        val source = source(key)
+
+        return if (source.answersTogether()) {
+            workLocks[key.hashCode().mod(LOCK_COUNT)].withLock { source.request(key, isDetails, isChapters) }
+        } else {
+            source.request(key, isDetails, isChapters)
+        }
+    }
+
+    private suspend fun Source.request(
+        key: WorkKey,
         isDetails: Boolean,
+        isChapters: Boolean,
     ): SMangaUpdate =
         extensionCall {
-            source(key).getMangaUpdate(
+            getMangaUpdate(
                 manga = key.toSManga(),
                 chapters = emptyList(),
                 fetchDetails = isDetails,
-                fetchChapters = !isDetails,
+                fetchChapters = isChapters,
             )
         }
+
+    // Older HTTP sources take two requests either way, so the chapters can show before the details arrive.
+    private fun Source.answersTogether(): Boolean = this !is HttpSource || overridesGetMangaUpdate
 
     private fun source(key: WorkKey): Source =
         if (key.sourceId == LocalSource.ID) {
@@ -81,6 +121,10 @@ class SourceLibraryUpdateSource(
         } else {
             checkNotNull(registry.get(key.sourceId)) { "Source ${key.sourceId} is not installed" }
         }
+
+    private companion object {
+        const val LOCK_COUNT = 64
+    }
 }
 
 private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }

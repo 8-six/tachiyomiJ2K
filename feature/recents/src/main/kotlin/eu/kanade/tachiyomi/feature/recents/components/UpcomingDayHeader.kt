@@ -12,6 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 import java.time.LocalDate
@@ -32,12 +34,18 @@ internal fun UpcomingDayHeader(
             else -> label
         }
 
+    val top = LocalTachiSpacing.current.scaled(8.dp)
+    val bottom = LocalTachiSpacing.current.scaled(4.dp)
+
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 32.dp)
-                .padding(start = RecentsRowHorizontal, end = 4.dp),
+                .padding(
+                    start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                    end = LocalTachiSpacing.current.scaled(4.dp),
+                ),
     ) {
         Text(
             text = text,
@@ -47,7 +55,7 @@ internal fun UpcomingDayHeader(
                 Modifier
                     .weight(1f)
                     .alignByBaseline()
-                    .padding(top = 8.dp, bottom = 4.dp)
+                    .padding(top = top, bottom = bottom)
                     .semantics { heading() },
         )
 

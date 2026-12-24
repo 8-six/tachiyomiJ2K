@@ -351,8 +351,26 @@ private fun ReaderPage(
 }
 
 private fun MangaReaderUiState.startAlignment(): Alignment =
-    when (settings.zoomStart.bias(isRightToLeft = readingMode == ReadingMode.RIGHT_TO_LEFT)) {
-        -1 -> Alignment.CenterStart
-        1 -> Alignment.CenterEnd
+    zoomStartAlignment(bias = settings.zoomStart.bias(isRightToLeft = readingMode == ReadingMode.RIGHT_TO_LEFT))
+
+/**
+ * Where a page starts across the screen for a zoom start of [bias]. Only a page wider than the screen has a side to
+ * start from; one that fits, a tall slice of a long strip included, is centred, as in J2K.
+ */
+internal fun zoomStartAlignment(bias: Int): Alignment =
+    when (bias) {
+        -1 -> FromStart
+        1 -> FromEnd
         else -> Alignment.Center
+    }
+
+private val FromStart = whenWider(Alignment.CenterStart)
+
+private val FromEnd = whenWider(Alignment.CenterEnd)
+
+private fun whenWider(side: Alignment) =
+    Alignment { size, space, layoutDirection ->
+        val alignment = if (size.width > space.width) side else Alignment.Center
+
+        alignment.align(size = size, space = space, layoutDirection = layoutDirection)
     }

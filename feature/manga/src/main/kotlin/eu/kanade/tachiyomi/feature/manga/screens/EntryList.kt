@@ -83,7 +83,11 @@ internal fun ChapterList(
 
             countRow(state = state, isShown = stage >= REVEAL_ROWS && !isAwaiting, onFilter = onFilter)
 
-            standInRows(isFirstFetch = isAwaiting && !state.isLoading, isEmpty = emptyItems > 0)
+            standInRows(
+                isFirstFetch = isAwaiting && !state.isLoading,
+                isEmpty = emptyItems > 0,
+                isLocal = state.header.isLocal,
+            )
 
             chapterRows(state = state, actions = actions, chapters = chapters)
         }
@@ -104,10 +108,11 @@ private fun LazyListScope.headerRows(
 private fun LazyListScope.standInRows(
     isFirstFetch: Boolean,
     isEmpty: Boolean,
+    isLocal: Boolean,
 ) {
     if (isFirstFetch) item(key = "skeleton", contentType = "skeleton") { ChapterSkeleton() }
 
-    if (isEmpty) item(key = "empty", contentType = "empty") { NoChapters() }
+    if (isEmpty) item(key = "empty", contentType = "empty") { NoChapters(isLocal = isLocal) }
 }
 
 // As J2K, the count and its filter sit right above the chapters they are about.
@@ -154,9 +159,10 @@ internal fun LazyListScope.suggestionRows(
 }
 
 @Composable
-private fun NoChapters() {
+private fun NoChapters(isLocal: Boolean) {
+    // Only the local source has a folder to add the files to.
     Text(
-        text = stringResource(R.string.entry_no_chapters),
+        text = stringResource(if (isLocal) R.string.entry_no_chapters_local else R.string.entry_no_chapters),
         modifier = Modifier.padding(16.dp),
         style = MaterialTheme.typography.bodyMedium,
     )

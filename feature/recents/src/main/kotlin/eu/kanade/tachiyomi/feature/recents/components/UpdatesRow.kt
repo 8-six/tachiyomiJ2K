@@ -44,7 +44,6 @@ internal fun UpdatesRow(
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     val isSmall = !style.isUpdatedTimeShown
-    val spacing = LocalTachiSpacing.current
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -53,10 +52,10 @@ internal fun UpdatesRow(
                     .fillMaxWidth()
                     .clickable { onAction(UpdatesRowAction.OpenChapter(item.chapter.path)) }
                     .padding(
-                        start = spacing.scaled(RecentsRowHorizontal),
-                        end = 4.dp,
-                        top = spacing.scaled(6.dp),
-                        bottom = spacing.scaled(6.dp),
+                        start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                        end = LocalTachiSpacing.current.scaled(4.dp),
+                        top = LocalTachiSpacing.current.scaled(6.dp),
+                        bottom = LocalTachiSpacing.current.scaled(6.dp),
                     ),
             verticalAlignment = if (isSmall) Alignment.CenterVertically else Alignment.Top,
         ) {
@@ -75,7 +74,13 @@ internal fun UpdatesRow(
                 isExpanded = isExpanded,
                 style = style,
                 body = body,
-                modifier = Modifier.weight(1f).padding(start = spacing.scaled(RecentsCoverGap), top = 2.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(
+                            start = LocalTachiSpacing.current.scaled(RecentsCoverGap),
+                            top = LocalTachiSpacing.current.scaled(2.dp),
+                        ),
             )
 
             downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
@@ -137,7 +142,7 @@ private fun UpdatesRowText(
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(2.dp)),
             )
         }
     }
@@ -152,8 +157,9 @@ private fun UpdatesExtraChapters(
 ) {
     val (shown, hidden) = foldedChapters(item.extraChapters)
     val cover = if (isSmall) RecentsSmallCover else RecentsCoverWidth
-    val spacing = LocalTachiSpacing.current
-    val startPadding = spacing.scaled(RecentsRowHorizontal) + cover + spacing.scaled(RecentsCoverGap)
+    val startPadding =
+        LocalTachiSpacing.current.scaled(RecentsRowHorizontal) + cover +
+            LocalTachiSpacing.current.scaled(RecentsCoverGap)
 
     shown.forEach { chapter ->
         if (chapter == null) {
@@ -162,7 +168,12 @@ private fun UpdatesExtraChapters(
                 color = MaterialTheme.colorScheme.outline,
                 style = MaterialTheme.typography.bodySmall,
                 modifier =
-                    Modifier.padding(start = startPadding, top = spacing.scaled(4.dp), bottom = spacing.scaled(4.dp)),
+                    Modifier
+                        .padding(
+                            start = startPadding,
+                            top = LocalTachiSpacing.current.scaled(4.dp),
+                            bottom = LocalTachiSpacing.current.scaled(4.dp),
+                        ),
             )
         } else {
             UpdatesExtraChapter(
@@ -192,7 +203,7 @@ private fun UpdatesExtraChapter(
                 .clickable { onAction(UpdatesRowAction.OpenChapter(chapter.path)) }
                 .padding(
                     start = startPadding,
-                    end = if (download == null) LocalTachiSpacing.current.scaled(RecentsRowHorizontal) else 4.dp,
+                    end = LocalTachiSpacing.current.scaled(if (download == null) RecentsRowHorizontal else 4.dp),
                 ),
         verticalAlignment = Alignment.CenterVertically,
     ) {

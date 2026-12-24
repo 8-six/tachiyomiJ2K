@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
+import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -13,8 +14,9 @@ import java.util.logging.Level
 import java.util.logging.Logger
 
 /**
- * J2K's `refreshAll` for one work: chapters and details from its source. The chapters are asked for first and stored
- * as soon as they arrive, so a slow or rate limited details page does not hold the list back.
+ * J2K's `refreshAll` for one work: chapters and details from its source, in one call when the source answers both
+ * at once. Otherwise the chapters are asked for first and stored as soon as they arrive, so a slow or rate limited
+ * details page does not hold the list back.
  */
 @Inject
 class EntryRefresher(
@@ -37,20 +39,21 @@ class EntryRefresher(
         if (!source.isAvailable(key.sourceId)) return EntryMessage.SourceUnavailable
 
         return try {
-            // A supervisor scope: one request that fails leaves the other to answer.
-            supervisorScope {
-                val chapters = async(start = CoroutineStart.UNDISPATCHED) { source.chapters(key) }
-                val details = async(start = CoroutineStart.UNDISPATCHED) { source.details(key) }
+            val store: suspend (List<SourceChapter>) -> Unit = { chapters ->
                 val synced =
-                    chapterSync.syncChapters(
-                        key = key,
-                        chapters = chapters.await(),
-                        fetchedAt = System.currentTimeMillis(),
-                    )
+                    chapterSync.syncChapters(key = key, chapters = chapters, fetchedAt = System.currentTimeMillis())
 
                 synced?.let { result -> onRemoved(result.removed) }
                 onChaptersStored()
-                chapterSync.updateDetails(key = key, details = details.await(), refreshCover = true)
+            }
+
+            val together = source.together(key)
+
+            if (together == null) {
+                refreshApart(key = key, store = store)
+            } else {
+                store(together.chapters)
+                chapterSync.updateDetails(key = key, details = together.details, refreshCover = true)
             }
 
             null
@@ -63,6 +66,20 @@ class EntryRefresher(
                 webIssue = webIssues.classify(error),
                 hasWebView = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID,
             )
+        }
+    }
+
+    // A supervisor scope: one request that fails leaves the other to answer.
+    private suspend fun refreshApart(
+        key: WorkKey,
+        store: suspend (List<SourceChapter>) -> Unit,
+    ) {
+        supervisorScope {
+            val chapters = async(start = CoroutineStart.UNDISPATCHED) { source.chapters(key) }
+            val details = async(start = CoroutineStart.UNDISPATCHED) { source.details(key) }
+
+            store(chapters.await())
+            chapterSync.updateDetails(key = key, details = details.await(), refreshCover = true)
         }
     }
 

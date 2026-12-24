@@ -141,22 +141,23 @@ class SourceCoverRequestsTest {
         override val supportsLatest: Boolean = true
         override val baseUrl: String = referer
 
-        override val client: OkHttpClient =
-            OkHttpClient
-                .Builder()
-                .addInterceptor { chain ->
-                    val marked =
-                        chain
-                            .request()
-                            .newBuilder()
-                            .header(name = "X-Client", value = "client-$id")
-                            .build()
+        override val client: OkHttpClient = markedClient()
 
-                    // Handed on to OkHttp, which closes it with the call.
-                    @Suppress("MissingUseCall")
-                    chain.proceed(marked)
-                }
-                .build()
+        private fun markedClient(): OkHttpClient {
+            val builder = OkHttpClient.Builder()
+
+            builder.addInterceptor { chain ->
+                val marked = chain.request().newBuilder()
+
+                marked.header(name = "X-Client", value = "client-$id")
+
+                // Handed on to OkHttp, which closes it with the call.
+                @Suppress("MissingUseCall")
+                chain.proceed(marked.build())
+            }
+
+            return builder.build()
+        }
 
         override fun headersBuilder(): Headers.Builder = Headers.Builder().add(name = "Referer", value = referer)
     }

@@ -14,8 +14,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -27,13 +33,17 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
+import kotlinx.coroutines.delay
+
+private const val SAVED_CHECK_MILLIS = 900L
 
 private val CircleSize = 28.dp
 private val GlyphSize = 18.dp
 
 /**
  * J2K's round download button on a chapter row: an outlined arrow to queue it, a greyed one or the progress ring to
- * cancel it, a filled check once it is saved and a warning to retry after a failure.
+ * cancel it, a filled arrow once it is saved, with a check for a moment as it finishes, and a warning to retry after
+ * a failure.
  */
 @Composable
 internal fun ChapterDownloadIcon(
@@ -53,11 +63,35 @@ internal fun ChapterDownloadIcon(
             enabled = action != null,
             modifier = Modifier.semantics { contentDescription = label },
         ) {
-            Crossfade(targetState = status, label = "download") { shown ->
-                DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f)
+            val isJustSaved = rememberJustSaved(status)
+
+            Crossfade(targetState = status to isJustSaved, label = "download") { (shown, hasCheck) ->
+                DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f, hasCheck = hasCheck)
             }
         }
     }
+}
+
+// True for a moment after the download ends while the row is on screen; a row that shows up saved says nothing.
+@Composable
+private fun rememberJustSaved(status: EntryDownloadStatus): Boolean {
+    var previous by remember { mutableStateOf(status) }
+    var isJustSaved by remember { mutableStateOf(false) }
+
+    LaunchedEffect(status) {
+        val isFinished = status == EntryDownloadStatus.DOWNLOADED && previous != status
+
+        previous = status
+
+        if (isFinished) {
+            isJustSaved = true
+            delay(SAVED_CHECK_MILLIS)
+        }
+
+        isJustSaved = false
+    }
+
+    return isJustSaved
 }
 
 // What a tap on the button does for each state; a saved chapter has no action.
@@ -73,6 +107,7 @@ private fun EntryDownloadStatus.rowAction(): EntryDownloadAction? =
 private fun DownloadGlyph(
     status: EntryDownloadStatus,
     progress: Float,
+    hasCheck: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val isFilled = status == EntryDownloadStatus.DOWNLOADED
@@ -102,22 +137,22 @@ private fun DownloadGlyph(
         }
 
         when (status) {
-            EntryDownloadStatus.DOWNLOADED -> {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(GlyphSize),
-                )
-            }
-
             EntryDownloadStatus.ERROR -> {
                 Icon(Icons.Filled.Warning, contentDescription = null, tint = tint)
             }
 
-            EntryDownloadStatus.NOT_DOWNLOADED, EntryDownloadStatus.QUEUED, EntryDownloadStatus.DOWNLOADING -> {
+            EntryDownloadStatus.NOT_DOWNLOADED,
+            EntryDownloadStatus.QUEUED,
+            EntryDownloadStatus.DOWNLOADING,
+            EntryDownloadStatus.DOWNLOADED,
+            -> {
                 Icon(
-                    painter = painterResource(R.drawable.ic_arrow_downward_24dp),
+                    painter =
+                        if (hasCheck) {
+                            rememberVectorPainter(Icons.Filled.Check)
+                        } else {
+                            painterResource(R.drawable.ic_arrow_downward_24dp)
+                        },
                     contentDescription = null,
                     tint = tint,
                     modifier = Modifier.size(GlyphSize),

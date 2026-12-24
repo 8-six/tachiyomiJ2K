@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +27,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
@@ -195,7 +195,7 @@ private fun PageLayoutShortcut(
             description = stringResource(R.string.manga_reader_page_layout),
             onClick = { isExpanded = true },
         )
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             PageLayout.entries.forEach { layout ->
                 ShortcutMenuItem(
                     label = stringResource(layout.labelRes()),
@@ -225,7 +225,7 @@ private fun ReadingModeShortcut(
             description = stringResource(R.string.manga_reader_reading_mode),
             onClick = { isExpanded = true },
         )
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ReadingMode.entries.forEach { mode ->
                 ShortcutMenuItem(
                     label = stringResource(mode.labelRes()),
@@ -255,7 +255,7 @@ private fun RotationShortcut(
             description = stringResource(SharedR.string.reader_rotation),
             onClick = { isExpanded = true },
         )
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ReaderOrientation.entries.forEach { orientation ->
                 ShortcutMenuItem(
                     label = stringResource(orientation.labelRes()),

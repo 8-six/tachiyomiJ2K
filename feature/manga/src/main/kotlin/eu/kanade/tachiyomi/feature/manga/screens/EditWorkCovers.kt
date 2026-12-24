@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
@@ -205,7 +205,7 @@ internal fun SortButton(
             )
         }
 
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             CoverSort.entries.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(stringResource(option.label)) },

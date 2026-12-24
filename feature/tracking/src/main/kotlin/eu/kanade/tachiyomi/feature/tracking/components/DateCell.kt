@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
@@ -51,7 +51,7 @@ internal fun DateCell(
             modifier = Modifier.testTag(TRACKER_DATE_TAG + date.name + "_" + syncId),
         )
 
-        DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+        TachiDropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(R.string.tracking_edit)) },
                 onClick = {

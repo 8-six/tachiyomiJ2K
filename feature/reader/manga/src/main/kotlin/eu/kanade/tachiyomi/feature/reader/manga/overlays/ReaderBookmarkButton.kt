@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.reader.manga.R
 
@@ -72,7 +72,7 @@ internal fun ReaderBookmarkButton(
                 ),
             tint = bookmarkTint(isBookmarked = isBookmarked, color = color),
         )
-        DropdownMenu(expanded = isPicking, onDismissRequest = { isPicking = false }) {
+        TachiDropdownMenu(expanded = isPicking, onDismissRequest = { isPicking = false }) {
             Colors.forEach { (name, label) ->
                 BookmarkColorItem(
                     label = label,

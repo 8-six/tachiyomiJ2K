@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
@@ -76,7 +76,7 @@ internal fun EntryOverflowMenu(
             },
         )
 
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             Column(modifier = Modifier.animateContentSize()) {
                 if (page != MenuPage.ROOT) EntryMenuTitle(title = page.title, onBack = { page = MenuPage.ROOT })
 

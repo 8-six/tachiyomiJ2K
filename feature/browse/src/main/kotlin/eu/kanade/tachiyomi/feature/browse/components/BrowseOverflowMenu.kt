@@ -1,11 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -16,7 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.browse.R
 
@@ -51,9 +54,10 @@ internal fun BrowseOverflowMenu(
             modifier = Modifier.testTag(BROWSE_MORE_TAG),
         )
 
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browse_group_by_repository)) },
+                leadingIcon = { Icon(imageVector = Icons.AutoMirrored.Filled.List, contentDescription = null) },
                 trailingIcon =
                     if (isGroupedByRepository) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
@@ -69,6 +73,7 @@ internal fun BrowseOverflowMenu(
 
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.source_category_title)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null) },
                 trailingIcon =
                     if (isCategoryActive) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
@@ -85,6 +90,7 @@ internal fun BrowseOverflowMenu(
             if (onLocalFoldersClick != null) {
                 ClosingMenuItem(
                     label = R.string.browse_local_folders,
+                    icon = R.drawable.ic_folder_24dp,
                     tag = BROWSE_LOCAL_FOLDERS_TAG,
                     onClick = onLocalFoldersClick,
                     onClose = close,
@@ -100,12 +106,14 @@ internal fun BrowseOverflowMenu(
 @Composable
 private fun ClosingMenuItem(
     @StringRes label: Int,
+    @DrawableRes icon: Int,
     tag: String,
     onClick: () -> Unit,
     onClose: () -> Unit,
 ) {
     DropdownMenuItem(
         text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
         onClick = {
             onClose()
             onClick()

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
@@ -67,7 +67,7 @@ internal fun RecentsDownloadButton(
             DownloadIndicator(download = download)
         }
 
-        DropdownMenu(expanded = isMenuShown, onDismissRequest = { isMenuShown = false }) {
+        TachiDropdownMenu(expanded = isMenuShown, onDismissRequest = { isMenuShown = false }) {
             download.menuActions.forEach { action ->
                 DropdownMenuItem(
                     text = { Text(text = stringResource(action.labelRes())) },

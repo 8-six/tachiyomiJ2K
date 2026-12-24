@@ -72,7 +72,7 @@ internal fun BrowseOverflowMenu(
 
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.source_categories)) },
-                leadingIcon = { MenuIcon(R.drawable.ic_label_outline_24dp) },
+                leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
                 trailingIcon =
                     if (isCategoryActive) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }

@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -204,6 +207,31 @@ class GlobalSearchContentTest {
         composeRule.onNodeWithText("Only MangaDex").performClick()
 
         assertEquals(listOf<GlobalSearchEvent>(GlobalSearchEvent.ExtensionFilterCleared), events)
+    }
+
+    @Test
+    fun `results arrive with the keyboard closed`() {
+        var hides = 0
+        val keyboard =
+            object : SoftwareKeyboardController {
+                override fun show() = Unit
+
+                override fun hide() {
+                    hides++
+                }
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
+                TachiTheme(dynamicColor = false) {
+                    GlobalSearchContent(state = RESULTS, onEvent = {}, onBack = {}, onSourceClick = { _, _ -> })
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(1, hides)
     }
 
     private fun show(

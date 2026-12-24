@@ -270,7 +270,8 @@ class LibraryContentTest {
         show(loaded.copy(display = loaded.display.copy(isCurrentCategoryShown = true)))
 
         composeRule.onNodeWithText("Search title, tags, source").assertExists()
-        composeRule.onAllNodesWithText("Reading").assertCountEquals(2)
+        // The section's header, the line in the search card and J2K's card over the list.
+        composeRule.onAllNodesWithText("Reading").assertCountEquals(3)
     }
 
     @Test

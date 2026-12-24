@@ -3,8 +3,13 @@ package eu.kanade.tachiyomi.feature.recents.screens
 import android.graphics.Bitmap
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -41,6 +46,7 @@ import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
 import eu.kanade.tachiyomi.feature.recents.state.page
 import eu.kanade.tachiyomi.feature.recents.state.toRecentsEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +54,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+private const val FRAMES = 12
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -109,6 +117,9 @@ class RecentsContentTest {
                 ),
             dateAdded = NOW - 3 * DAY,
         )
+
+    // What the list is changed to after it was shown.
+    private var changed by mutableStateOf<RecentsUiState?>(null)
 
     private val grouped =
         RecentsUiState(
@@ -288,6 +299,33 @@ class RecentsContentTest {
         )
     }
 
+    @Test
+    fun `rows and links move to their places at once, never drawn over each other`() {
+        show(grouped)
+        composeRule.waitForIdle()
+        val before = screen()
+
+        composeRule.mainClock.autoAdvance = false
+
+        changed = grouped.copy(sections = grouped.sections.drop(1))
+        val frames =
+            List(FRAMES) {
+                composeRule.mainClock.advanceTimeByFrame()
+                screen()
+            }
+
+        composeRule.mainClock.advanceTimeBy(2_000L)
+        val settled = screen()
+
+        assertFalse(before.sameAs(settled))
+        assertEquals(
+            emptyList<Int>(),
+            frames.indices.filterNot { index -> frames[index].sameAs(before) || frames[index].sameAs(settled) },
+        )
+    }
+
+    private fun screen(): Bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+
     @Suppress("LongParameterList") // The state, the theme switch and the three callbacks the screen takes.
     @OptIn(ExperimentalCoilApi::class)
     private fun show(
@@ -318,7 +356,7 @@ class RecentsContentTest {
                         snackbar = snackbar,
                     ) {
                         RecentsContent(
-                            state = state,
+                            state = changed ?: state,
                             onEvent = onEvent,
                             onWorkClick = onWorkClick,
                             onChapterClick = onChapterClick,

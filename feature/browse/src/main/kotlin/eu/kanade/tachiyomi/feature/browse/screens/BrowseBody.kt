@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.feature.browse.screens
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSectionHeader
@@ -94,16 +95,20 @@ private fun BrowseSourceList(
                 BrowseSectionHeader(title = browseSectionTitle(group.section), modifier = Modifier.animateItem())
             }
 
-            items(
+            itemsIndexed(
                 items = group.rows,
-                key = { row -> "$sectionKey:${row.source.id}" },
-                contentType = { "source" },
-            ) { row ->
+                key = { _, row -> "$sectionKey:${row.source.id}" },
+                contentType = { _, _ -> "source" },
+            ) { index, row ->
                 SwipeableSourceItem(
                     row = row,
                     iconUrl = state.icons[row.source.id],
                     actions = actions,
-                    modifier = Modifier.animateItem().testTag(browseSourceTag(row.source.id)),
+                    modifier =
+                        Modifier
+                            .animateItem()
+                            .tachiCardRow(isFirst = index == 0, isLast = index == group.rows.lastIndex)
+                            .testTag(browseSourceTag(row.source.id)),
                 )
             }
         }

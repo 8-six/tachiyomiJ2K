@@ -19,7 +19,6 @@ import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_CLEAN_DOWNLOADS_
 import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_CLEAN_DOWNLOADS_OPTION_TAG
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
-import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
@@ -33,11 +32,11 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The storage rows of Settings > Backup and storage: the download folder, its usage and the cleanups. */
+/** Settings > Storage: the download folder, its usage and the cleanups. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
-class SettingsStorageSectionTest {
+class SettingsStorageContentTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -175,13 +174,11 @@ class SettingsStorageSectionTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsBackupContent(
+                SettingsStorageContent(
                     state = SettingsUiState(downloads = downloads),
-                    backup = SettingsBackupUiState(),
-                    onEvent = { event -> settingsEvents += event },
-                    onAction = {},
-                    onBack = {},
                     advanced = advanced,
+                    onEvent = { event -> settingsEvents += event },
+                    onBack = {},
                     onAdvancedEvent = { event -> events += event },
                 )
             }

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
@@ -103,15 +104,17 @@ internal fun SourceTopBar(
 
             // J2K's Open in WebView: the source's site, to log in or pass a check before the list loads.
             if (state.webUrl != null && !state.isSearchOpen) {
-                IconButton(
-                    onClick = { onEvent(SourceEvent.WebViewOpened) },
-                    modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_WEBVIEW_TAG),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_open_in_webview_24dp),
-                        contentDescription = stringResource(R.string.source_open_in_webview),
-                        modifier = Modifier.size(TachiTokens.Icon),
-                    )
+                TachiTooltip(label = stringResource(R.string.source_open_in_webview)) {
+                    IconButton(
+                        onClick = { onEvent(SourceEvent.WebViewOpened) },
+                        modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_WEBVIEW_TAG),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_open_in_webview_24dp),
+                            contentDescription = stringResource(R.string.source_open_in_webview),
+                            modifier = Modifier.size(TachiTokens.Icon),
+                        )
+                    }
                 }
             }
 
@@ -134,15 +137,17 @@ internal fun SourceTopBar(
 private fun LocalSourceHelpButton() {
     val uriHandler = LocalUriHandler.current
 
-    IconButton(
-        onClick = { uriHandler.openUri(LOCAL_SOURCE_HELP_URL) },
-        modifier = Modifier.size(TachiTokens.TouchTarget),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_source_help_outline_24dp),
-            contentDescription = stringResource(R.string.source_local_help_guide),
-            modifier = Modifier.size(TachiTokens.Icon),
-        )
+    TachiTooltip(label = stringResource(R.string.source_local_help_guide)) {
+        IconButton(
+            onClick = { uriHandler.openUri(LOCAL_SOURCE_HELP_URL) },
+            modifier = Modifier.size(TachiTokens.TouchTarget),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_source_help_outline_24dp),
+                contentDescription = stringResource(R.string.source_local_help_guide),
+                modifier = Modifier.size(TachiTokens.Icon),
+            )
+        }
     }
 }
 
@@ -151,16 +156,18 @@ private fun DisplayToggle(
     isList: Boolean,
     onEvent: (SourceEvent) -> Unit,
 ) {
-    IconButton(
-        onClick = { onEvent(SourceEvent.DisplayModeToggled) },
-        modifier = Modifier.size(TachiTokens.TouchTarget),
-    ) {
-        Icon(
-            painter = painterResource(if (isList) R.drawable.ic_view_module_24dp else R.drawable.ic_view_list_24dp),
-            contentDescription =
-                stringResource(if (isList) R.string.source_display_grid else R.string.source_display_list),
-            modifier = Modifier.size(TachiTokens.Icon),
-        )
+    TachiTooltip(label = stringResource(if (isList) R.string.source_display_grid else R.string.source_display_list)) {
+        IconButton(
+            onClick = { onEvent(SourceEvent.DisplayModeToggled) },
+            modifier = Modifier.size(TachiTokens.TouchTarget),
+        ) {
+            Icon(
+                painter = painterResource(if (isList) R.drawable.ic_view_module_24dp else R.drawable.ic_view_list_24dp),
+                contentDescription =
+                    stringResource(if (isList) R.string.source_display_grid else R.string.source_display_list),
+                modifier = Modifier.size(TachiTokens.Icon),
+            )
+        }
     }
 }
 

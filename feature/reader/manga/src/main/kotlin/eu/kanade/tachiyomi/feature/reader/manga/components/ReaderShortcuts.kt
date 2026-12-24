@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -151,24 +152,26 @@ private fun CropShortcut(
     val isCropped = if (mode.isPaged) state.settings.isBorderCropped else state.isStripBorderCropped
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        IconToggleButton(
-            checked = isCropped,
-            onCheckedChange = { isChecked ->
-                val change =
-                    if (mode.isPaged || mode == ReadingMode.CONTINUOUS_VERTICAL) {
-                        ImageSettingChange.BordersCropped(isChecked)
-                    } else {
-                        ImageSettingChange.WebtoonBordersCropped(isChecked)
-                    }
+        TachiTooltip(label = stringResource(R.string.manga_reader_crop_borders)) {
+            IconToggleButton(
+                checked = isCropped,
+                onCheckedChange = { isChecked ->
+                    val change =
+                        if (mode.isPaged || mode == ReadingMode.CONTINUOUS_VERTICAL) {
+                            ImageSettingChange.BordersCropped(isChecked)
+                        } else {
+                            ImageSettingChange.WebtoonBordersCropped(isChecked)
+                        }
 
-                onEvent(MangaReaderEvent.ImageSettingChanged(change))
-            },
-            modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-        ) {
-            Icon(
-                painter = painterResource(if (isCropped) R.drawable.ic_crop_24dp else R.drawable.ic_crop_free_24dp),
-                contentDescription = stringResource(R.string.manga_reader_crop_borders),
-            )
+                    onEvent(MangaReaderEvent.ImageSettingChanged(change))
+                },
+                modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
+            ) {
+                Icon(
+                    painter = painterResource(if (isCropped) R.drawable.ic_crop_24dp else R.drawable.ic_crop_free_24dp),
+                    contentDescription = stringResource(R.string.manga_reader_crop_borders),
+                )
+            }
         }
     }
 }
@@ -277,11 +280,13 @@ private fun ShortcutButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-    ) {
-        Icon(painter = painter, contentDescription = description)
+    TachiTooltip(label = description, modifier = modifier) {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
+        ) {
+            Icon(painter = painter, contentDescription = description)
+        }
     }
 }
 

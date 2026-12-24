@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
@@ -123,11 +124,13 @@ private fun SuggestionsHeading(
         )
 
         if (onShowAll != null) {
-            IconButton(onClick = onShowAll, modifier = Modifier.testTag(ENTRY_SUGGESTIONS_ALL_TAG)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = stringResource(R.string.entry_suggestions_show_all),
-                )
+            TachiTooltip(label = stringResource(R.string.entry_suggestions_show_all)) {
+                IconButton(onClick = onShowAll, modifier = Modifier.testTag(ENTRY_SUGGESTIONS_ALL_TAG)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = stringResource(R.string.entry_suggestions_show_all),
+                    )
+                }
             }
         }
     }

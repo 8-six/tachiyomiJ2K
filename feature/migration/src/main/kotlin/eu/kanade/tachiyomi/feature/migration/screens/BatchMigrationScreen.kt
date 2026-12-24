@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
@@ -77,11 +78,13 @@ fun BatchMigrationContent(
                 title = { Text(batchTitle(state)) },
                 navigationIcon = {
                     if (state.phase != BatchMigrationPhase.APPLYING) {
-                        IconButton(onClick = back) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.migration_back),
-                            )
+                        TachiTooltip(label = stringResource(R.string.migration_back)) {
+                            IconButton(onClick = back) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.migration_back),
+                                )
+                            }
                         }
                     }
                 },

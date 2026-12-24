@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
@@ -44,15 +45,17 @@ internal fun ChapterDownloadIcon(
     val action = status.rowAction()
     val label = stringResource(action?.label() ?: R.string.entry_downloaded)
 
-    IconButton(
-        onClick = {
-            action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
-        },
-        enabled = action != null,
-        modifier = modifier.semantics { contentDescription = label },
-    ) {
-        Crossfade(targetState = status, label = "download") { shown ->
-            DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f)
+    TachiTooltip(label = label, modifier = modifier) {
+        IconButton(
+            onClick = {
+                action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
+            },
+            enabled = action != null,
+            modifier = Modifier.semantics { contentDescription = label },
+        ) {
+            Crossfade(targetState = status, label = "download") { shown ->
+                DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f)
+            }
         }
     }
 }

@@ -57,7 +57,7 @@ class SettingsDownloadsViewModelTest {
             assertEquals(deleteRemovedChapters().key(), SettingsDownloadChoice.DELETE_REMOVED.item.key)
             assertEquals(removeExcludeCategories().key(), SettingsDownloadItems.removeExcludedCategories.key)
             assertEquals(downloadNewChaptersInCategories().key(), SettingsDownloadItems.downloadNewCategories.key)
-            assertEquals(downloadsDirectory().key(), SettingsBackupItems.downloadLocation.key)
+            assertEquals(downloadsDirectory().key(), SettingsStorageItems.downloadLocation.key)
             assertEquals(
                 numberOfConcurrentSourceDownloads().key(),
                 SettingsDownloadChoice.CONCURRENT_SOURCES.item.key,
@@ -162,7 +162,7 @@ class SettingsDownloadsViewModelTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(0L, viewModel.state.value.downloads.usedBytes)
-        assertTrue(SettingsBackupItems.storageUsage.key in SettingsItems.actionKeys)
+        assertTrue(SettingsStorageItems.storageUsage.key in SettingsItems.actionKeys)
     }
 
     @Test
@@ -250,8 +250,8 @@ class SettingsDownloadsViewModelTest {
         val viewModel = viewModel()
 
         assertEquals("primary:TachiyomiJ2K/downloads", viewModel.state.value.downloads.location)
-        assertFalse(SettingsBackupItems.downloadLocation.key in viewModel.state.value.modifiedKeys)
-        assertTrue(SettingsBackupItems.downloadLocation.key in SettingsItems.actionKeys)
+        assertFalse(SettingsStorageItems.downloadLocation.key in viewModel.state.value.modifiedKeys)
+        assertTrue(SettingsStorageItems.downloadLocation.key in SettingsItems.actionKeys)
 
         preferences.downloadsDirectory().set("file:///storage/emulated/0/Tachi/downloads")
         shadowOf(Looper.getMainLooper()).idle()
@@ -266,11 +266,11 @@ class SettingsDownloadsViewModelTest {
         val cbz = index.search("CBZ").first()
         val nsfw = index.search("sources and extensions lists").first()
 
-        assertEquals(SettingsSection.SOURCES, cbz.section)
+        assertEquals(SettingsSection.DOWNLOADS, cbz.section)
         assertEquals(SettingsDownloadItems.saveAsCbz.key, cbz.key)
-        assertEquals("Sources and downloads > Downloads", cbz.breadcrumb)
+        assertEquals("Downloads", cbz.breadcrumb)
         assertEquals(SettingsSection.SOURCES, nsfw.section)
-        assertEquals("Sources and downloads > Sources > NSFW (18+) sources", nsfw.breadcrumb)
+        assertEquals("Sources > NSFW (18+) sources", nsfw.breadcrumb)
     }
 
     private fun viewModel() = SettingsViewModel(preferences, ShizukuInstallCheck { true })

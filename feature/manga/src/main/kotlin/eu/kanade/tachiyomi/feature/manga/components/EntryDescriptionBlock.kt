@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryDescription
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
@@ -345,12 +346,15 @@ private fun ToggleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(onClick = onClick, modifier = modifier.testTag(ENTRY_DESCRIPTION_TOGGLE_TAG)) {
-        Icon(
-            imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-            contentDescription =
-                stringResource(if (isExpanded) R.string.entry_description_less else R.string.entry_description_more),
-            tint = MaterialTheme.colorScheme.primary,
-        )
+    val label = stringResource(if (isExpanded) R.string.entry_description_less else R.string.entry_description_more)
+
+    TachiTooltip(label = label, modifier = modifier) {
+        IconButton(onClick = onClick, modifier = Modifier.testTag(ENTRY_DESCRIPTION_TOGGLE_TAG)) {
+            Icon(
+                imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }

@@ -130,6 +130,16 @@ fun SettingsScreen(
             )
         }
 
+        SettingsSection.DOWNLOADS -> {
+            SettingsDownloadsContent(
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
+            )
+        }
+
         SettingsSection.TRACKING -> {
             tracking(modifier)
         }
@@ -145,8 +155,18 @@ fun SettingsScreen(
                 highlightKey = highlightKey,
                 fileName = backupFileName,
                 databaseFileName = databaseFileName,
+            )
+        }
+
+        SettingsSection.STORAGE -> {
+            SettingsStorageContent(
+                state = state,
                 advanced = advanced,
+                onEvent = onEvent,
                 onAdvancedEvent = onAdvancedEvent,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
             )
         }
 

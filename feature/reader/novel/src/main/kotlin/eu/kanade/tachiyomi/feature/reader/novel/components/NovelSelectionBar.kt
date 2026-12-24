@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.novel.R
 
 private val SWATCH_SIZE = 24.dp
@@ -48,11 +49,13 @@ internal fun NovelSelectionBar(
             modifier = Modifier.padding(horizontal = spacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onCopy) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_novel_copy_24dp),
-                    contentDescription = stringResource(R.string.novel_reader_copy),
-                )
+            TachiTooltip(label = stringResource(R.string.novel_reader_copy)) {
+                IconButton(onClick = onCopy) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_novel_copy_24dp),
+                        contentDescription = stringResource(R.string.novel_reader_copy),
+                    )
+                }
             }
 
             NovelHighlightColor.entries.forEach { color ->
@@ -83,20 +86,22 @@ internal fun ColorSwatch(
 ) {
     val ring = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
 
-    IconButton(onClick = onClick, modifier = modifier) {
-        Box(
-            modifier =
-                Modifier
-                    .size(SWATCH_SIZE + 6.dp)
-                    .background(color = ring, shape = CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_novel_swatch_24dp),
-                contentDescription = stringResource(color.labelRes),
-                tint = Color(color.argb),
-                modifier = Modifier.size(SWATCH_SIZE),
-            )
+    TachiTooltip(label = stringResource(color.labelRes), modifier = modifier) {
+        IconButton(onClick = onClick) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(SWATCH_SIZE + 6.dp)
+                        .background(color = ring, shape = CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_novel_swatch_24dp),
+                    contentDescription = stringResource(color.labelRes),
+                    tint = Color(color.argb),
+                    modifier = Modifier.size(SWATCH_SIZE),
+                )
+            }
         }
     }
 }

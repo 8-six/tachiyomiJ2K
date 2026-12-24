@@ -50,7 +50,6 @@
     <string name="ext_installer_summary">Allows extensions to be installed without user prompts and enables automatic updates for devices under Android 12</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_installer_shizuku_download">Download</string>
-    <string name="search">Search</string>
     <string name="help">Help</string>
     <string name="search_settings">Search settings</string>
     <string name="clear">Clear</string>
@@ -386,7 +385,7 @@
     <string name="hide_notification_content">Hide notification content</string>
     <string name="hide_notification_content_summary">Hide the entry and chapter names in update and download notifications</string>
     <!-- Backup and restore -->
-    <string name="settings_backup_summary">Backups, download folder, caches</string>
+    <string name="settings_backup_summary">Create, restore, automatic backups</string>
     <string name="create_backup">Create backup</string>
     <string name="can_be_used_to_restore">Can be used to restore current library</string>
     <string name="restore_backup">Restore backup</string>
@@ -656,12 +655,14 @@
     </string-array>
     <string name="settings_reading">Reading</string>
     <string name="settings_reading_summary">Manga and novels: mode, display, text, navigation</string>
-    <string name="settings_sources">Sources and downloads</string>
-    <string name="settings_sources_summary">Extensions, search, migration, downloads</string>
-    <string name="sources">Sources</string>
-    <string name="settings_backup">Backup and storage</string>
+    <string name="settings_sources">Sources</string>
+    <string name="settings_sources_summary">Extensions, search, migration</string>
+    <string name="settings_backup">Backup</string>
     <string name="notifications">Notifications</string>
     <string name="storage">Storage</string>
+    <string name="settings_downloads_summary">Network, format, automatic downloads, removal</string>
+    <string name="settings_storage_summary">Download folder, space used, caches</string>
+    <string name="caches">Caches</string>
     <string name="organization">Organization</string>
     <string name="browsing_a_source">Browsing a source</string>
     <string name="size_and_motion">Size and motion</string>

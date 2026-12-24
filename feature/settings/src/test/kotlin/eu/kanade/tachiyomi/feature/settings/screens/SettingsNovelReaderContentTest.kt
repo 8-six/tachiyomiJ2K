@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -49,15 +49,15 @@ class SettingsNovelReaderContentTest {
     private var isShown = false
 
     @Test
-    fun `the page opens on manga and the novel tab swaps the rows`() {
+    fun `the page opens on manga and the novel button swaps the rows`() {
         show()
 
-        composeRule.onNodeWithText("Manga").assertIsSelected()
+        composeRule.onNodeWithText("Manga").assertIsOn()
         composeRule.onAllNodesWithText("Text size").assertCountEquals(0)
 
         composeRule.onNodeWithText("Novel").performClick()
 
-        composeRule.onNodeWithText("Novel").assertIsSelected()
+        composeRule.onNodeWithText("Novel").assertIsOn()
         composeRule.onNodeWithText("Text size").performScrollTo().assertIsDisplayed()
         composeRule.onAllNodesWithText("Double tap animation speed").assertCountEquals(0)
 
@@ -67,10 +67,10 @@ class SettingsNovelReaderContentTest {
     }
 
     @Test
-    fun `a search hit on a novel row opens the novel tab`() {
+    fun `a search hit on a novel row opens the novel button`() {
         show(highlightKey = SettingsNovelItems.paragraphIndent.key)
 
-        composeRule.onNodeWithText("Novel").assertIsSelected()
+        composeRule.onNodeWithText("Novel").assertIsOn()
         composeRule.onNodeWithText("Paragraph indent").performScrollTo().assertIsDisplayed()
     }
 

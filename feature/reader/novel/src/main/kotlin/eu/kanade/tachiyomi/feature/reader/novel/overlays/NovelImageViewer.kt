@@ -32,6 +32,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.reader.novel.R
 
@@ -99,15 +100,17 @@ internal fun NovelImageViewerContent(
                     .safeDrawingPadding()
                     .padding(LocalTachiSpacing.current.small),
         )
-        FilledTonalIconButton(
-            onClick = onDismiss,
+        TachiTooltip(
+            label = stringResource(R.string.novel_reader_close),
             modifier =
                 Modifier
                     .align(Alignment.TopEnd)
                     .safeDrawingPadding()
                     .padding(LocalTachiSpacing.current.small),
         ) {
-            Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.novel_reader_close))
+            FilledTonalIconButton(onClick = onDismiss) {
+                Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.novel_reader_close))
+            }
         }
     }
 }

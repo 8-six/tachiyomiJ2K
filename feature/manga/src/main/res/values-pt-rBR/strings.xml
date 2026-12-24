@@ -58,9 +58,6 @@
     <string name="entry_download_delete">Apagar download</string>
     <string name="entry_download_retry">Tentar baixar novamente</string>
     <string name="entry_downloaded">Baixado</string>
-    <string name="entry_download_queued">Na fila</string>
-    <string name="entry_download_error">Falha no download</string>
-    <string name="entry_downloading">Baixando %1$d%%</string>
     <string name="entry_sort">Ordenar</string>
     <string name="entry_sort_source">Pela fonte</string>
     <string name="entry_sort_number">Pelo número do capítulo</string>

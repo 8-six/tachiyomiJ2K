@@ -43,7 +43,7 @@ const val SETTINGS_REVOKE_TRUST_DIALOG_TAG = "settings_revoke_trust_dialog"
 /** J2K's Shizuku download page, which the dialog opens when Shizuku is missing. */
 const val SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download"
 
-/** The Sources tab of Settings > Sources and downloads. */
+/** The rows of Settings > Sources. */
 @Composable
 internal fun SettingsBrowsePage(
     state: SettingsUiState,

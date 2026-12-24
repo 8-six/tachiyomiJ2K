@@ -219,7 +219,7 @@ class SettingsBrowsePageTest {
     fun `uses Portuguese labels`() {
         show(SettingsUiState())
 
-        composeRule.onNodeWithText("Fontes e downloads").assertIsDisplayed()
+        composeRule.onNodeWithText("Fontes").assertIsDisplayed()
         composeRule.onNodeWithText("Instalador").assertIsDisplayed()
         composeRule.onNodeWithText("Padrão").assertIsDisplayed()
     }

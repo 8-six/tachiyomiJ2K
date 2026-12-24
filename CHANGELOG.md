@@ -15,8 +15,8 @@ All notable changes to Tachi are recorded here. The format follows
   limited to, as in J2K. Settings search finds both.
 - Library settings: "Mark duplicate read chapter as read" has J2K's second choice, after fetching: a
   new chapter whose number you already read arrives read and is not announced or downloaded.
-- Backup and storage: "Refresh the download cache" finds the downloads again after files changed
-  outside the app, and says how many it found.
+- Storage: "Refresh the download cache" finds the downloads again after files changed outside the
+  app, and says how many it found.
 - Settings search looks through what each row shows now, such as a folder, a category or a font, and
   through the Tracking and Tracker details rows, with each tracker and whether it is logged in.
 - Novel reader: any background and text color as a hex code, from the reader sheet and from
@@ -958,6 +958,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Settings: Sources, Downloads, Backup and Storage have a page each. The Reading page switches
+  between the manga and the novel reader with a button group.
 - Library: covers a screenful ahead are loaded before they scroll in, and more decoded covers stay
   in memory, as in J2K.
 - Library: each cover costs less to draw as it scrolls into view.
@@ -1049,6 +1051,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- App update: Install opens Android's confirmation at once, as in J2K. It was only offered in a
+  notification, so with notifications off the button did nothing. A failed install also says so.
+- Every icon button shows its name on a long press.
 - Global search: a source's name is no longer drawn over another's covers while the results arrive,
   and a list at its top stays there.
 - Library: Reorder filters is done by dragging, as in J2K, not with arrows.

@@ -19,7 +19,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 import eu.kanade.tachiyomi.feature.settings.state.value
 
-// The list rows of Settings > Sources and downloads and the suggestions, for the pages and for the settings search.
+// The list rows of Settings > Sources and the suggestions, for the pages and for the settings search.
 
 private val DEFAULTS = SettingsUiState()
 internal val INSTALLER_VALUES =

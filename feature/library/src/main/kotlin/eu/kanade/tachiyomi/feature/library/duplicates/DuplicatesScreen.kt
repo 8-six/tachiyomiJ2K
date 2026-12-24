@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -80,11 +81,13 @@ fun DuplicatesContent(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.library_find_duplicates)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.library_back),
-                        )
+                    TachiTooltip(label = stringResource(R.string.library_back)) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.library_back),
+                            )
+                        }
                     }
                 },
             )

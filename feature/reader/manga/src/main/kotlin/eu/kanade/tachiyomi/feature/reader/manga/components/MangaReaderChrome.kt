@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
@@ -194,12 +195,14 @@ internal fun ChapterButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(
-        onClick = onClick,
-        modifier = modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-        enabled = isEnabled,
-    ) {
-        Icon(painter = painter, contentDescription = description)
+    TachiTooltip(label = description, modifier = modifier) {
+        FilledTonalIconButton(
+            onClick = onClick,
+            modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
+            enabled = isEnabled,
+        ) {
+            Icon(painter = painter, contentDescription = description)
+        }
     }
 }
 

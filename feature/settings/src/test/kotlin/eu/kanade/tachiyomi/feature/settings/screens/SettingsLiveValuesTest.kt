@@ -119,7 +119,13 @@ class SettingsLiveValuesTest {
     fun `reading rows show the indexed values`() = assertValuesShow(SettingsSection.READER)
 
     @Test
-    fun `sources and downloads rows show the indexed values`() = assertValuesShow(SettingsSection.SOURCES)
+    fun `sources rows show the indexed values`() = assertValuesShow(SettingsSection.SOURCES)
+
+    @Test
+    fun `downloads rows show the indexed values`() = assertValuesShow(SettingsSection.DOWNLOADS)
+
+    @Test
+    fun `storage rows show the indexed values`() = assertValuesShow(SettingsSection.STORAGE)
 
     @Test
     fun `backup rows show the indexed values`() = assertValuesShow(SettingsSection.BACKUP)
@@ -221,6 +227,21 @@ class SettingsLiveValuesTest {
                 SettingsSourcesContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
             }
 
+            SettingsSection.DOWNLOADS -> {
+                SettingsDownloadsContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
+            }
+
+            SettingsSection.STORAGE -> {
+                SettingsStorageContent(
+                    state = state,
+                    advanced = advanced,
+                    onEvent = {},
+                    onAdvancedEvent = {},
+                    onBack = {},
+                    highlightKey = highlightKey,
+                )
+            }
+
             SettingsSection.BACKUP -> {
                 SettingsBackupContent(
                     state = state,
@@ -229,7 +250,6 @@ class SettingsLiveValuesTest {
                     onAction = {},
                     onBack = {},
                     highlightKey = highlightKey,
-                    advanced = advanced,
                 )
             }
 

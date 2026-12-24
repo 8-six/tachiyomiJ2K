@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.ui.main.MainBadges
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
@@ -160,14 +161,16 @@ private fun SideRailToggle(
         modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.small, vertical = spacing.small),
         contentAlignment = if (isExpanded) Alignment.CenterEnd else Alignment.Center,
     ) {
-        IconButton(
-            onClick = { onEvent(MainEvent.SideNavExpandedChanged(isExpanded = !isExpanded)) },
-            modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SIDE_RAIL_TOGGLE_TAG),
-        ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = contentDescription,
-            )
+        TachiTooltip(label = contentDescription) {
+            IconButton(
+                onClick = { onEvent(MainEvent.SideNavExpandedChanged(isExpanded = !isExpanded)) },
+                modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SIDE_RAIL_TOGGLE_TAG),
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = contentDescription,
+                )
+            }
         }
     }
 }

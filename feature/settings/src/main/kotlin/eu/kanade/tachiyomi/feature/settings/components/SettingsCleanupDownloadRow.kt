@@ -31,7 +31,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
-import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
+import eu.kanade.tachiyomi.feature.settings.state.SettingsStorageItems
 import android.R as AndroidR
 
 const val SETTINGS_CLEAN_DOWNLOADS_CONFIRM_TAG = "settings_clean_downloads_confirm"
@@ -46,7 +46,7 @@ internal fun SettingsCleanupDownloadRow(
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     SettingsActionRow(
-        item = SettingsBackupItems.cleanDownloadedChapters,
+        item = SettingsStorageItems.cleanDownloadedChapters,
         onClick = { isDialogOpen = true },
         marks = marks,
     )

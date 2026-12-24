@@ -150,7 +150,7 @@ class SettingsDownloadsPageTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsSourcesContent(
+                SettingsDownloadsContent(
                     state =
                         SettingsUiState(
                             downloads =
@@ -159,7 +159,6 @@ class SettingsDownloadsPageTest {
                         ),
                     onEvent = { event -> events += event },
                     onBack = {},
-                    initialTab = SettingsSourcesTab.DOWNLOADS,
                 )
             }
         }
@@ -175,11 +174,10 @@ class SettingsDownloadsPageTest {
     private fun showDownloads(downloads: SettingsDownloadState) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsSourcesContent(
+                SettingsDownloadsContent(
                     state = SettingsUiState(downloads = downloads),
                     onEvent = { event -> events += event },
                     onBack = {},
-                    initialTab = SettingsSourcesTab.DOWNLOADS,
                 )
             }
         }

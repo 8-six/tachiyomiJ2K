@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseConfirmDialog
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseMenu
@@ -116,32 +117,38 @@ private fun ClearDatabaseActions(
     if (state.sources.isEmpty()) return
 
     Row {
-        IconButton(
-            onClick = { onEvent(ClearDatabaseEvent.SelectAll) },
-            modifier = Modifier.size(TachiTokens.TouchTarget),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_select_all_24dp),
-                contentDescription = stringResource(R.string.clear_database_select_all),
-            )
+        TachiTooltip(label = stringResource(R.string.clear_database_select_all)) {
+            IconButton(
+                onClick = { onEvent(ClearDatabaseEvent.SelectAll) },
+                modifier = Modifier.size(TachiTokens.TouchTarget),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_select_all_24dp),
+                    contentDescription = stringResource(R.string.clear_database_select_all),
+                )
+            }
         }
 
-        IconButton(
-            onClick = { onEvent(ClearDatabaseEvent.SelectInverse) },
-            modifier = Modifier.size(TachiTokens.TouchTarget),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_flip_to_back_24dp),
-                contentDescription = stringResource(R.string.clear_database_select_inverse),
-            )
+        TachiTooltip(label = stringResource(R.string.clear_database_select_inverse)) {
+            IconButton(
+                onClick = { onEvent(ClearDatabaseEvent.SelectInverse) },
+                modifier = Modifier.size(TachiTokens.TouchTarget),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_flip_to_back_24dp),
+                    contentDescription = stringResource(R.string.clear_database_select_inverse),
+                )
+            }
         }
 
         ClearDatabaseMenu(state = state, onEvent = onEvent) { onOpen ->
-            IconButton(onClick = onOpen, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(R.string.clear_database_more_options),
-                )
+            TachiTooltip(label = stringResource(R.string.clear_database_more_options)) {
+                IconButton(onClick = onOpen, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.clear_database_more_options),
+                    )
+                }
             }
         }
     }

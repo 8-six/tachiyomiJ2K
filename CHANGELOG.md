@@ -958,6 +958,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Library, Recents, source results and global search: the tapped cover moves into the details page
+  and back.
 - Library: the search card names the category on screen whenever there are several, and "Always show
   current category" adds J2K's card over the list.
 - Browse and Extensions: each section's rows sit together in a card, as in J2K.

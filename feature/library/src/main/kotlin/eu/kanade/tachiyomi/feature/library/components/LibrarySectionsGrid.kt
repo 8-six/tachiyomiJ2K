@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -419,6 +420,7 @@ private class LibraryGridItems(
 
         LibraryListItem(
             entry = entry,
+            coverOrigin = coverOrigin(itemKey),
             onClick = { items.click(entry.key) },
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -450,6 +452,7 @@ private class LibraryGridItems(
 
         LibraryGridItem(
             entry = entry,
+            coverOrigin = coverOrigin(itemKey),
             layout = layout,
             onClick = { items.click(entry.key) },
             onLongClick = {
@@ -487,6 +490,9 @@ private class LibraryGridItems(
 }
 
 internal fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
+
+// A work in two categories is two tiles, each with a cover of its own.
+private fun coverOrigin(itemKey: String): String = "${CoverOrigins.LIBRARY}:$itemKey"
 
 private fun headerKey(sectionId: String): String = "h:$sectionId"
 

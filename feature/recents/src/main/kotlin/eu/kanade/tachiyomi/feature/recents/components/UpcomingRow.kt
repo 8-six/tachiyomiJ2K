@@ -19,6 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
+import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingRelease
@@ -43,10 +46,13 @@ internal fun UpcomingRow(
             Modifier
         }
 
+    val origin = "${CoverOrigins.RECENTS}:upcoming:${release.key}"
+
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
+                .touchesSharedCover(work = release.work.key, origin = origin)
                 .clickable(onClick = onClick)
                 .padding(horizontal = RecentsRowHorizontal, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -55,7 +61,11 @@ internal fun UpcomingRow(
             model = release.work.coverUrl,
             contentDescription = null,
             shape = shape,
-            modifier = Modifier.size(width = CoverWidth, height = CoverHeight).then(outline),
+            modifier =
+                Modifier
+                    .tileSharedCover(work = release.work.key, origin = origin, shape = shape)
+                    .size(width = CoverWidth, height = CoverHeight)
+                    .then(outline),
         )
         Column(modifier = Modifier.weight(1f).padding(horizontal = RecentsCoverGap)) {
             Text(

@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
+import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
@@ -68,17 +71,20 @@ internal fun SourceGridItem(
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
+    coverOrigin: String = CoverOrigins.BROWSE,
 ) {
     Column(
         modifier =
             modifier
                 .clip(MaterialTheme.shapes.large)
+                .touchesSharedCover(work = entry.item.key, origin = coverOrigin)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(ItemPadding),
     ) {
         SourceCover(
             entry = entry,
             isDuplicate = isDuplicate,
+            coverOrigin = coverOrigin,
             shape = MaterialTheme.shapes.medium,
             isOutlined = display.isOutlined,
             isTitleBehind = !display.isCompactGrid,
@@ -129,6 +135,7 @@ internal fun SourceListItem(
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
+    coverOrigin: String = CoverOrigins.BROWSE,
 ) {
     val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
 
@@ -136,6 +143,7 @@ internal fun SourceListItem(
         modifier =
             modifier
                 .heightIn(min = ListMinHeight)
+                .touchesSharedCover(work = entry.item.key, origin = coverOrigin)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = ListHorizontalPadding, vertical = ListVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(ListTextSpacing),
@@ -144,6 +152,7 @@ internal fun SourceListItem(
         SourceCover(
             entry = entry,
             isDuplicate = isDuplicate,
+            coverOrigin = coverOrigin,
             shape = MaterialTheme.shapes.small,
             isOutlined = display.isOutlined,
             isBadgeShown = false,
@@ -220,6 +229,7 @@ private fun Modifier.entryClicks(
 private fun SourceCover(
     entry: CatalogEntry,
     isDuplicate: Boolean,
+    coverOrigin: String,
     shape: Shape,
     isOutlined: Boolean,
     isTitleBehind: Boolean,
@@ -252,7 +262,9 @@ private fun SourceCover(
             }
 
             entry.item.thumbnailUrl?.let { url ->
-                CoverImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), shape = shape)
+                val moving = Modifier.tileSharedCover(work = entry.item.key, origin = coverOrigin, shape = shape)
+
+                CoverImage(model = url, contentDescription = null, modifier = moving.fillMaxSize(), shape = shape)
             }
         }
 

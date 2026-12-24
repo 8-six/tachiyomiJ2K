@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
+import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
@@ -159,6 +160,8 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                 )
             }
 
+        val covers = LocalSharedCoverSelection.current
+
         GlobalSearchScreen(
             viewModel = searchViewModel,
             onBack = { backStack.removeLastOrNull() },
@@ -168,7 +171,10 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                         .flatMap { row -> (row.status as? GlobalSearchRowStatus.Results)?.entries.orEmpty() }
                         .firstOrNull { entry -> entry.item.key == key }
 
-                backStack.push(entryRoute(key = key, found = found, coverOrigin = CoverOrigins.BROWSE))
+                val fallback = CoverOrigins.GLOBAL_SEARCH
+                val origin = covers?.originOf(work = key, fallback = fallback) ?: fallback
+
+                backStack.push(entryRoute(key = key, found = found, coverOrigin = origin))
             },
             onSourceClick = { source, search ->
                 backStack.push(SourceRoute(sourceId = source.id, name = source.name, search = search))
@@ -192,6 +198,8 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                 )
             }
 
+        val covers = LocalSharedCoverSelection.current
+
         SourceScreen(
             viewModel = sourceViewModel,
             onBack = { backStack.removeLastOrNull() },
@@ -200,7 +208,9 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                     sourceViewModel.state.value.entries
                         .firstOrNull { entry -> entry.item.key == key }
 
-                backStack.push(entryRoute(key = key, found = found, coverOrigin = CoverOrigins.BROWSE))
+                val origin = covers?.originOf(work = key, fallback = CoverOrigins.BROWSE) ?: CoverOrigins.BROWSE
+
+                backStack.push(entryRoute(key = key, found = found, coverOrigin = origin))
             },
             onSettingsClick = { backStack.push(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
             onWebViewClick = { url ->

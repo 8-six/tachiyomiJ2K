@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.data.entry
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.MergeRepository
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
+import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -20,30 +23,44 @@ import java.util.logging.Logger
 
 /**
  * Web addresses for share and open in browser, as J2K's details screen asks an [HttpSource] for them. Local works and
- * sources that are not installed or not online have none.
+ * sources that are not installed or not online have none. As in J2K, a merged work's address is the one of the source
+ * its details come from, and a merged chapter's the one of the source that has it.
  */
 @Inject
 @ContributesBinding(AppScope::class)
 class SourceEntryLinks(
     private val registry: SourceRegistry,
+    private val merges: MergeRepository,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : EntryLinks {
     private val logger = Logger.getLogger(SourceEntryLinks::class.java.name)
 
     override suspend fun workUrl(key: WorkKey): String? =
-        withSource(key) { source -> source.getMangaUrl(key.toSManga()) }
+        detailsKey(key)?.let { owner -> withSource(owner) { source -> source.getMangaUrl(owner.toSManga()) } }
+
+    private suspend fun detailsKey(key: WorkKey): WorkKey? =
+        if (key.sourceId == MERGED_SOURCE_ID) {
+            val members = merges.getMembers(key)
+
+            (members.firstOrNull { member -> member.isInfo } ?: members.firstOrNull())?.memberKey
+        } else {
+            key
+        }
 
     // J2K asks for the chapter's own address first and falls back to the one built from the work's.
     override suspend fun chapterUrl(
         key: WorkKey,
         chapter: EntryLinkChapter,
-    ): String? =
-        withSource(key) { source ->
-            val sChapter = chapter.toSChapter()
+    ): String? {
+        val origin = MergedChapterPath.resolve(workKey = key, chapterPath = chapter.path)
+
+        return withSource(origin.memberKey) { source ->
+            val sChapter = chapter.copy(path = origin.chapterPath).toSChapter()
             val own = source.getChapterUrl(sChapter)
 
-            own.ifBlank { source.getChapterUrl(key.toSManga(), sChapter) }
+            own.ifBlank { source.getChapterUrl(origin.memberKey.toSManga(), sChapter) }
         }
+    }
 
     @Suppress("TooGenericExceptionCaught") // An extension can throw anything while it builds an address.
     private suspend fun withSource(

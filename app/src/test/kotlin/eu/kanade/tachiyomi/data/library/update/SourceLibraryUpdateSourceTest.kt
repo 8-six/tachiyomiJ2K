@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -114,6 +115,21 @@ class SourceLibraryUpdateSourceTest {
 
             assertEquals("Update only", details.await().title)
             assertEquals(1, chapters.await().size)
+        }
+
+    @Test
+    fun `an extension corrects its chapters before they are stored, as in J2K`() =
+        runTest {
+            val correcting =
+                SourceLibraryUpdateSource(
+                    registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(PreparingSource())) },
+                    localRoots = LocalRoots { emptyList() },
+                    locks = { null },
+                    ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+                )
+            val chapter = correcting.chapters(WorkKey(sourceId = PREPARING_ID, path = "/manga/1")).single()
+
+            assertEquals(12.5, chapter.chapterNumber)
         }
 
     @Test
@@ -227,7 +243,33 @@ class SourceLibraryUpdateSourceTest {
         }
     }
 
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION") // Older extensions number their chapters in this hook.
+    private class PreparingSource : HttpSource() {
+        override val id: Long = PREPARING_ID
+        override val name: String = "Preparing"
+        override val lang: String = "en"
+        override val language: String = "en"
+        override val supportsLatest: Boolean = false
+        override val baseUrl: String = "https://example.org"
+
+        override suspend fun getChapterList(manga: SManga): List<SChapter> =
+            listOf(
+                SChapter.create().also { chapter ->
+                    chapter.url = "/c/1"
+                    chapter.name = "Part one"
+                },
+            )
+
+        override fun prepareNewChapter(
+            chapter: SChapter,
+            manga: SManga,
+        ) {
+            chapter.chapter_number = 12.5f
+        }
+    }
+
     private companion object {
+        const val PREPARING_ID = 44L
         const val UPDATE_ONLY_ID = 43L
         const val SOURCE_ID = 42L
     }

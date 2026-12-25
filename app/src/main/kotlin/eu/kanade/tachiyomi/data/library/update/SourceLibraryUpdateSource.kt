@@ -70,17 +70,18 @@ class SourceLibraryUpdateSource(
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> =
         withContext(ioDispatcher) {
-            update(key = key, isDetails = false).chapters().map { chapter -> chapter.toSourceChapter() }
+            update(key = key, isDetails = false).preparedChapters(source = source(key), manga = key.toSManga())
         }
 
     override suspend fun together(key: WorkKey): SourceWorkUpdate? =
         if (source(key).answersTogether()) {
             withContext(ioDispatcher) {
                 val update = update(key = key)
+                val manga = update.manga()
 
                 SourceWorkUpdate(
-                    details = update.manga().toUpdateDetails(),
-                    chapters = update.chapters().map { chapter -> chapter.toSourceChapter() },
+                    details = manga.toUpdateDetails(),
+                    chapters = update.preparedChapters(source = source(key), manga = manga),
                 )
             }
         } else {
@@ -131,6 +132,19 @@ class SourceLibraryUpdateSource(
 }
 
 private const val NO_NUMBER = -2f
+
+// As in J2K, an extension may correct each chapter, its number above all, before the app stores it.
+@Suppress("DEPRECATION")
+private suspend fun SMangaUpdate.preparedChapters(
+    source: Source,
+    manga: SManga,
+): List<SourceChapter> =
+    extensionCall {
+        chapters().map { chapter ->
+            (source as? HttpSource)?.prepareNewChapter(chapter, manga)
+            chapter.toSourceChapter()
+        }
+    }
 
 private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
 

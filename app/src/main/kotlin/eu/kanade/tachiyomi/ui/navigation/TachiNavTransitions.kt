@@ -17,8 +17,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -103,8 +106,9 @@ internal fun PageMotionLayer(
     Box(modifier = modifier.fillMaxSize().then(moving)) { content() }
 }
 
-// Layer properties alone. `ModulateAlpha` applies the fade to each draw call, so no full-screen offscreen layer is
-// made: those took 28 ms a frame on a Moto G53.
+// The page is moved in its drawing: a layer that moves has Compose work out the place of everything on the page again
+// in each frame, 13% of a slow frame on a Moto G53. `ModulateAlpha` applies the fade to each draw call, so no
+// full-screen offscreen layer is made: those took 28 ms a frame there.
 @Composable
 private fun Modifier.pageMotion(
     motion: PageMotionState,
@@ -123,26 +127,26 @@ private fun Modifier.pageMotion(
 
     val tab = transition.animateTabFade(isInstant = isReduced)
 
-    return graphicsLayer {
-        compositingStrategy = CompositingStrategy.ModulateAlpha
-
-        val alphaNow = tab.alpha.value
-        val scaleNow = tab.scale.value
-
+    val frame = {
         if (motion.kind == PageMotionKind.TAB) {
-            draw(PageFrame(alpha = alphaNow, scale = scaleNow))
+            PageFrame(alpha = tab.alpha.value, scale = tab.scale.value)
         } else if (away != 0f) {
             val isEntering = transition.targetState == EnterExitState.Visible
 
-            draw(
-                pageFrame(
-                    kind = motion.kind,
-                    isEntering = isEntering,
-                    fraction = if (isEntering) 1f - away else away,
-                ),
+            pageFrame(
+                kind = motion.kind,
+                isEntering = isEntering,
+                fraction = if (isEntering) 1f - away else away,
             )
+        } else {
+            PageFrame()
         }
     }
+
+    // The outer layer alone is recorded again as the page moves.
+    return graphicsLayer {}
+        .drawWithContent { drawMoved(frame()) }
+        .graphicsLayer { show(frame()) }
 }
 
 internal fun pageSpec(
@@ -150,11 +154,20 @@ internal fun pageSpec(
     easing: Easing = LinearEasing,
 ): FiniteAnimationSpec<Float> = if (isInstant) snap() else tween(durationMillis = PAGE_DURATION_MILLIS, easing = easing)
 
-private fun GraphicsLayerScope.draw(frame: PageFrame) {
+private fun ContentDrawScope.drawMoved(frame: PageFrame) {
+    val aside = frame.translationDp.dp.toPx()
+
+    withTransform({
+        translate(left = aside)
+        scale(scaleX = frame.scale, scaleY = frame.scale)
+    }) {
+        this@drawMoved.drawContent()
+    }
+}
+
+private fun GraphicsLayerScope.show(frame: PageFrame) {
+    compositingStrategy = CompositingStrategy.ModulateAlpha
     alpha = frame.alpha
-    translationX = frame.translationDp.dp.toPx()
-    scaleX = frame.scale
-    scaleY = frame.scale
 
     if (frame.cornerDp > 0f) {
         shape = RoundedCornerShape(frame.cornerDp.dp)

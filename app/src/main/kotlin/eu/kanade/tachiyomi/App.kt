@@ -47,6 +47,8 @@ class App :
             graph.appUpdateScheduler.startScheduling()
         }
 
+        graph.applicationScope.launch { graph.downloadFolderFollower.follow() }
+
         graph.localNovelKindRepair.start()
         graph.updatesWidgetLockSync.start()
         graph.incognitoNotification.start()

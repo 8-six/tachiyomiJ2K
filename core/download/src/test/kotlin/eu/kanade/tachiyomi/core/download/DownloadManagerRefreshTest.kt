@@ -85,6 +85,26 @@ class DownloadManagerRefreshTest {
         }
 
     @Test
+    fun `another folder starts from what it holds`() =
+        runTest {
+            indexStore.withLockedIndex { index -> index.addChapter(work, "Chapter 1") }
+
+            assertEquals(0, createManager(this).refreshIndex(works = listOf(work), isOtherFolder = true))
+            assertEquals(
+                emptyMap<DownloadWorkKey, Set<String>>(),
+                indexStore.withLockedIndex { index -> index.snapshot() },
+            )
+        }
+
+    @Test
+    fun `another folder that does not answer is not taken for an empty one`() =
+        runTest {
+            val gone = FakeDownloadStorage().apply { isFolderReachable = false }
+
+            assertNull(createManager(this, storage = gone).refreshIndex(works = listOf(work), isOtherFolder = true))
+        }
+
+    @Test
     fun `nothing downloaded yet finds nothing`() =
         runTest {
             assertEquals(0, createManager(this).refreshIndex(listOf(work)))

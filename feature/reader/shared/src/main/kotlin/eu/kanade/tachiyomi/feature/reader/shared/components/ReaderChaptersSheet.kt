@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
-import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.reader.shared.R
 
@@ -37,7 +35,6 @@ private val IconInset = 12.dp
 
 /** J2K's chapter list over the reader: a tap opens a chapter, and its bookmark is set in place. */
 @Suppress("UnstableCollections") // Lists are allowlisted as stable in config/compose-stability.conf.
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderChaptersSheet(
     chapters: List<ReaderChapterItem>,
@@ -46,7 +43,7 @@ fun ReaderChaptersSheet(
     onBookmark: (path: String, color: Int?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    TachiModalBottomSheet(onDismissRequest = onDismiss) {
+    ReaderSheet(onDismiss = onDismiss) {
         ReaderChaptersPanel(
             chapters = chapters,
             currentPath = currentPath,

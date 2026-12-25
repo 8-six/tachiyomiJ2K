@@ -13,8 +13,11 @@ internal class FakeDownloadsStorage(
     var usageFailure: Exception? = null
     var deleteFailure: Exception? = null
     var isFolderAccepted = true
+    var isFolderReachable = true
 
     override val folder: Flow<DownloadsFolder> = folderState
+
+    override suspend fun isReachable(): Boolean = isFolderReachable
 
     override suspend fun usage(): List<DownloadFolderSize> {
         scans += 1

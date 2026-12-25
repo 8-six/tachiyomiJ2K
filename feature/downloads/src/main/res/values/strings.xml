@@ -45,6 +45,7 @@
     <string name="downloads_cancel">Cancel download</string>
     <string name="downloads_cancel_series">Cancel all for this series</string>
     <string name="downloads_retry">Retry</string>
+    <string name="downloads_retry_all">Retry all</string>
     <string name="downloads_retry_series">Retry all for this series</string>
     <string name="downloads_delete">Delete download</string>
     <string name="downloads_empty_title">Nothing is downloading</string>
@@ -57,6 +58,7 @@
     <string name="storage_title">Download storage</string>
     <string name="storage_folder">Download folder</string>
     <string name="storage_folder_internal">App storage (internal)</string>
+    <string name="storage_folder_missing">This folder can\'t be reached. Reconnect its storage and refresh, or choose another folder.</string>
     <string name="storage_change_folder">Change folder</string>
     <string name="storage_restart_needed">Restart the app to save new downloads in this folder</string>
     <string name="storage_restart">Restart now</string>

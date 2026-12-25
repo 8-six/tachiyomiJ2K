@@ -6,6 +6,8 @@ import androidx.compose.runtime.Immutable
 data class DownloadStorageUiState(
     val isLoading: Boolean = true,
     val folder: DownloadsFolder = DownloadsFolder(),
+    /** The folder does not answer, so nothing can be said about what it holds. */
+    val isFolderMissing: Boolean = false,
     val folders: List<DownloadFolderSize> = emptyList(),
     val selected: Set<String> = emptySet(),
     val isConfirmingDelete: Boolean = false,

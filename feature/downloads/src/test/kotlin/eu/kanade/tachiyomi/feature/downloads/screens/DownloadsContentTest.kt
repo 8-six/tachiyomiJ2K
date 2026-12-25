@@ -206,10 +206,10 @@ class DownloadsContentTest {
     }
 
     @Test
-    fun `the queue menu reorders, clears completed and cancels all`() {
+    fun `the queue menu reorders, retries what failed, clears completed and cancels all`() {
         show(loaded)
 
-        for (label in listOf("Oldest chapters first", "Clear completed", "Cancel all")) {
+        for (label in listOf("Oldest chapters first", "Retry all", "Clear completed", "Cancel all")) {
             composeRule.onNodeWithTag(DOWNLOADS_MORE_TAG).performClick()
             composeRule.onNodeWithText(label).performClick()
         }
@@ -217,6 +217,7 @@ class DownloadsContentTest {
         assertEquals(
             listOf(
                 DownloadsEvent.Reorder(DownloadChapterOrder.OLDEST_FIRST),
+                DownloadsEvent.RetryAll,
                 DownloadsEvent.ClearCompleted,
                 DownloadsEvent.CancelAll,
             ),
@@ -273,6 +274,7 @@ class DownloadsContentTest {
                     onEvent = events::add,
                     onBack = { isBack = true },
                     onStorageClick = { isStorageOpened = true },
+                    onFolderChoose = {},
                 )
             }
         }
@@ -352,7 +354,8 @@ class DownloadsContentTest {
                     state = DownloadsUiState().withSnapshot(DownloadsSnapshot(items)),
                     onEvent = {},
                     onBack = {},
-                    onStorageClick = { folderAsks++ },
+                    onStorageClick = {},
+                    onFolderChoose = { folderAsks++ },
                 )
             }
         }
@@ -367,7 +370,13 @@ class DownloadsContentTest {
         events.clear()
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                DownloadsContent(state = state, onEvent = events::add, onBack = {}, onStorageClick = {})
+                DownloadsContent(
+                    state = state,
+                    onEvent = events::add,
+                    onBack = {},
+                    onStorageClick = {},
+                    onFolderChoose = {},
+                )
             }
         }
     }

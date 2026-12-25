@@ -40,6 +40,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.FoldArea
 import eu.kanade.tachiyomi.core.ui.components.LocalFoldArea
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_AUTOMATION_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGE_NUMBER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
@@ -467,6 +468,48 @@ class MangaReaderContentTest {
         assertEquals(1, opened)
     }
 
+    // On its side the phone has no height to spare: the seekbar and the shortcuts share one line.
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun mangaReaderLandscape() {
+        show(loaded, onOpenInWebView = {})
+
+        val next = composeRule.onNodeWithContentDescription("Next chapter").getUnclippedBoundsInRoot()
+        val play = composeRule.onNodeWithTag(MANGA_READER_AUTOMATION_TAG).getUnclippedBoundsInRoot()
+
+        assertTrue("$next $play", play.top < next.bottom && next.top < play.bottom)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun mangaReaderTapZonesBesideVerticalBar() {
+        show(strip.copy(isTapZonesShown = true), onOpenInWebView = {})
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    // The page stands beside the cutout, and its number under the middle of the page.
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun thePageNumberIsCentredOnThePageBesideTheCutout() {
+        show(loaded.copy(isMenuVisible = false))
+        composeRule.runOnUiThread {
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(CUTOUT_PIXELS, 0, 0, 0))
+                    .build()
+
+            ViewCompat.dispatchApplyWindowInsets(checkNotNull(root), insets)
+        }
+
+        composeRule.waitForIdle()
+
+        val number = composeRule.onNodeWithTag(MANGA_READER_PAGE_NUMBER_TAG).getUnclippedBoundsInRoot()
+
+        // 100 px are 50 dp here: the middle of what is left moves by half of it.
+        assertEquals(425f, (number.left + number.right).value / 2, 1f)
+    }
+
     @Test
     fun mangaReaderVerticalBarLight() {
         show(strip, onOpenInWebView = {})
@@ -725,6 +768,10 @@ class MangaReaderContentTest {
         onOpenInWebView: (() -> Unit)? = null,
     ) {
         composeRule.setContent {
+            val view = LocalView.current
+
+            SideEffect { root = view }
+
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                 MangaReaderContent(state = state, onEvent = onEvent, onBack = onBack, onOpenInWebView = onOpenInWebView)
             }
@@ -741,6 +788,7 @@ class MangaReaderContentTest {
 
     private companion object {
         const val NAVIGATION_BAR_PIXELS = 135
+        const val CUTOUT_PIXELS = 100
         const val LEAVING_FRAMES = 4
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180

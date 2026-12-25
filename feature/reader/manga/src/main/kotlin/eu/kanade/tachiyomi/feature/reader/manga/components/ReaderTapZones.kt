@@ -6,31 +6,43 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.TapNavigation
 import eu.kanade.tachiyomi.feature.reader.manga.state.TapRegion
+import eu.kanade.tachiyomi.feature.reader.manga.state.TapZone
 import eu.kanade.tachiyomi.feature.reader.manga.state.inverted
 
 const val MANGA_READER_TAP_ZONES_TAG = "manga_reader_tap_zones"
 private const val ZONE_ALPHA = 0.8f
 
-/** J2K's navigation overlay: each tap zone tinted and named. It takes no touches. */
+/**
+ * J2K's navigation overlay: each tap zone tinted and named. It takes no touches. The names keep clear of what stands
+ * at the screen's sides, [beside].
+ */
 @Composable
-internal fun ReaderTapZones(state: MangaReaderUiState) {
+internal fun ReaderTapZones(
+    state: MangaReaderUiState,
+    beside: PaddingValues.Absolute = PaddingValues.Absolute(),
+) {
     AnimatedVisibility(
         visible = state.isTapZonesShown && state.error == null && !state.isLoading,
         enter = fadeIn(),
@@ -52,6 +64,7 @@ internal fun ReaderTapZones(state: MangaReaderUiState) {
 
                 ZoneLabel(
                     region = shown.region.directional(isRightToLeft),
+                    room = beside.within(shown),
                     // A tap is read by where it lands on the screen, so no layout direction mirrors the zones.
                     modifier =
                         Modifier
@@ -67,6 +80,18 @@ internal fun ReaderTapZones(state: MangaReaderUiState) {
     }
 }
 
+// The part of this room that falls in a zone at the screen's side.
+@Composable
+@ReadOnlyComposable
+private fun PaddingValues.Absolute.within(zone: TapZone): PaddingValues {
+    val direction = LocalLayoutDirection.current
+
+    return PaddingValues.Absolute(
+        left = if (zone.left <= 0f) calculateLeftPadding(direction) else 0.dp,
+        right = if (zone.right >= 1f) calculateRightPadding(direction) else 0.dp,
+    )
+}
+
 // J2K names a left or right zone after where it leads in the reading direction.
 private fun TapRegion.directional(isRightToLeft: Boolean): TapRegion =
     when (this) {
@@ -78,6 +103,7 @@ private fun TapRegion.directional(isRightToLeft: Boolean): TapRegion =
 @Composable
 private fun ZoneLabel(
     region: TapRegion,
+    room: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -92,6 +118,11 @@ private fun ZoneLabel(
     val label = if (isPrevious) R.string.manga_reader_zone_previous else R.string.manga_reader_zone_next
 
     Box(modifier = modifier.background(container.copy(alpha = ZONE_ALPHA)), contentAlignment = Alignment.Center) {
-        Text(stringResource(label), color = content, style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = stringResource(label),
+            modifier = Modifier.padding(room),
+            color = content,
+            style = MaterialTheme.typography.titleLarge,
+        )
     }
 }

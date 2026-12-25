@@ -50,6 +50,7 @@ class DownloadManager(
             optionsProvider = optionsProvider,
         )
     private val indexedFiles = IndexedDownloadFiles(storage = storage, layout = layout)
+    private val folderReader = DownloadFolderReader(storage = storage, layout = layout)
     private val mutex = Mutex()
     private val activeJobs = mutableMapOf<DownloadKey, Job>()
     private val _state = MutableStateFlow(DownloadQueueState())
@@ -396,26 +397,44 @@ class DownloadManager(
     /**
      * J2K's "Refresh the download cache": reads the folders of [works] again, for files that were added or deleted
      * outside the app. Returns how many chapters are there, or null when the download folder cannot be reached, which
-     * leaves the index as it was. Nothing on the disk changes.
+     * leaves the index as it was. In another folder than the index was made of, [isOtherFolder], one that is not there
+     * yet holds nothing. Nothing on the disk changes.
      */
-    suspend fun refreshIndex(works: List<DownloadWork>): Int? =
+    suspend fun refreshIndex(
+        works: List<DownloadWork>,
+        isOtherFolder: Boolean = false,
+    ): Int? =
         withActionLock {
             withContext(ioDispatcher) {
-                indexStore.withLockedIndex { index ->
-                    val before = index.snapshot()
+                val before = indexStore.withLockedIndex { index -> index.snapshot() }
+                val found = folderReader.read(works = works, known = before, isOtherFolder = isOtherFolder)
+                val after = found?.snapshot()
 
-                    // A folder nothing was downloaded to yet may not exist; with an index, it is gone or unreadable.
-                    if (before.isNotEmpty() && !(storage.isReachable() && storage.isDirectory(layout.root))) {
-                        null
-                    } else {
-                        index.refresh(works = works, storage = storage, layout = layout)
-
-                        if (index.snapshot() != before) saveIndexLocked()
-
-                        works.sumOf(index::getDownloadCount)
-                    }
+                if (after != null && after != before) {
+                    indexStore.applySnapshotChanges(before = before, after = after, save = false)
+                    saveIndexLocked()
                 }
+
+                found?.let { index -> works.sumOf(index::getDownloadCount) }
             }
+        }
+
+    /** Queues again what failed on the download folder, once it answers. Returns how many chapters it did. */
+    suspend fun retryFolderFailures(): Int =
+        withActionLock {
+            val failed = queue.tasks.filter { task -> task.error == DownloadFailures.NO_FOLDER }
+            val isBack = failed.isNotEmpty() && withContext(ioDispatcher) { storage.isReachable() }
+            val retried = if (isBack) failed.count { task -> queue.retry(task.key) } else 0
+
+            if (retried > 0) {
+                val starts = scheduleLocked()
+
+                publishLocked()
+                startJobs(starts)
+                persistQueueLocked()
+            }
+
+            retried
         }
 
     private suspend fun restoreQueue() {

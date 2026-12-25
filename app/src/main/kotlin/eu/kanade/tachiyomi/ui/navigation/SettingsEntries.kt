@@ -54,7 +54,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             modifier = Modifier.fillMaxSize(),
             highlightKey = route.highlightKey,
             onEditCategories = { backStack.add(CategoriesRoute()) },
-            onDownloadLocation = { backStack.add(DownloadStorageRoute) },
+            onDownloadLocation = { backStack.add(DownloadStorageRoute()) },
             onExtensionRepos = { backStack.add(ReposRoute()) },
             onFindDuplicates = { backStack.add(DuplicatesRoute) },
             onLibraryDisplay = { isDisplayShown = true },

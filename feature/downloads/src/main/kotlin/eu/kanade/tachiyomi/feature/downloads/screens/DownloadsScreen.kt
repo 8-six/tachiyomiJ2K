@@ -46,6 +46,7 @@ fun DownloadsScreen(
     viewModel: DownloadsViewModel,
     onBack: () -> Unit,
     onStorageClick: () -> Unit,
+    onFolderChoose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -55,17 +56,19 @@ fun DownloadsScreen(
         onEvent = viewModel::onEvent,
         onBack = onBack,
         onStorageClick = onStorageClick,
+        onFolderChoose = onFolderChoose,
         modifier = modifier,
     )
 }
 
-@Suppress("LongMethod") // The queue screen with its one-shot effects.
+@Suppress("LongMethod", "LongParameterList") // The queue with its one-shot effects and the ways out of it.
 @Composable
 fun DownloadsContent(
     state: DownloadsUiState,
     onEvent: (DownloadsEvent) -> Unit,
     onBack: () -> Unit,
     onStorageClick: () -> Unit,
+    onFolderChoose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -126,7 +129,7 @@ fun DownloadsContent(
                 DownloadsList(
                     state = state,
                     onEvent = onEvent,
-                    onStorageClick = onStorageClick,
+                    onFolderChoose = onFolderChoose,
                     contentPadding = padding,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -183,6 +186,7 @@ private fun DownloadsContentPreview() {
             onEvent = {},
             onBack = {},
             onStorageClick = {},
+            onFolderChoose = {},
         )
     }
 }

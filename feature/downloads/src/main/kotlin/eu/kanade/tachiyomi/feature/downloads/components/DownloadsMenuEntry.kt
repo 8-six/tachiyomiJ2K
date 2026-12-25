@@ -33,6 +33,7 @@ internal enum class DownloadsMenuEntry(
         R.string.downloads_sort_descending,
         DownloadsEvent.Reorder(DownloadChapterOrder.CHAPTER_NUMBER_DESCENDING),
     ),
+    RETRY_ALL(R.string.downloads_retry_all, DownloadsEvent.RetryAll),
     CLEAR_COMPLETED(R.string.downloads_clear_completed, DownloadsEvent.ClearCompleted),
     CANCEL_ALL(R.string.downloads_cancel_all, DownloadsEvent.CancelAll),
     ;
@@ -50,6 +51,8 @@ internal enum class DownloadsMenuEntry(
                     add(CHAPTER_NUMBER_ASCENDING)
                     add(CHAPTER_NUMBER_DESCENDING)
                 }
+
+                if (state.hasFailed) add(RETRY_ALL)
 
                 if (state.hasCompleted) add(CLEAR_COMPLETED)
 

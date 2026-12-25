@@ -93,22 +93,23 @@ internal fun MangaReaderBottomBar(
 ) {
     val direction = state.sliderLayoutDirection
 
-    ReaderBottomBar(modifier = modifier) {
-        if (isPageSeekShown) {
-            CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                ReaderProgressRow(state = state.progress(), onOpenChapter = { side ->
-                    onEvent(side.openEvent())
-                }) { room ->
-                    // A chapter that failed has no pages to move through; its room stays.
-                    if (state.error == null) {
-                        PageSlider(state = state, onEvent = onEvent, modifier = room)
-                    } else {
-                        Spacer(modifier = room.height(TachiTokens.TouchTarget))
-                    }
+    val progress: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalLayoutDirection provides direction) {
+            ReaderProgressRow(
+                state = state.progress(),
+                onOpenChapter = { side -> onEvent(side.openEvent()) },
+            ) { room ->
+                // A chapter that failed has no pages to move through; its room stays.
+                if (state.error == null) {
+                    PageSlider(state = state, onEvent = onEvent, modifier = room)
+                } else {
+                    Spacer(modifier = room.height(TachiTokens.TouchTarget))
                 }
             }
         }
+    }
 
+    ReaderBottomBar(progress = progress.takeIf { isPageSeekShown }, modifier = modifier) {
         ShortcutRow(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
     }
 }

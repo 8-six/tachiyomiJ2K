@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.library.R
 
 private val DepthIndent = 20.dp
@@ -40,6 +41,7 @@ internal fun CreateCategoryItem(
 ) {
     TachiListItem(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
+        colors = tachiItemColors(),
         startEdge = SlotEdge,
         leadingContent = {
             Box(modifier = Modifier.size(IconSlot), contentAlignment = Alignment.Center) {
@@ -72,6 +74,7 @@ internal fun CategoryListItem(
 ) {
     TachiListItem(
         modifier = modifier.clickable(onClick = onEdit),
+        colors = tachiItemColors(),
         startEdge = SlotEdge,
         endEdge = ActionEdge,
         leadingContent = {

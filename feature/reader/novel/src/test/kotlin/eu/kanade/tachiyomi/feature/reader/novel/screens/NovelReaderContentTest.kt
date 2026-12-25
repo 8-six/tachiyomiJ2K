@@ -338,6 +338,14 @@ class NovelReaderContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    // On its side the phone has no height to spare: the seekbar and the shortcuts share one line.
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun novelReaderLandscape() {
+        show(reading)
+        composeRule.onRoot().captureRoboImage()
+    }
+
     @Test
     fun novelReaderPagedSepia() {
         show(reading.copy(isMenuVisible = false).withTheme(NovelReaderTheme.SEPIA).paged())

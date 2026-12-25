@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.Flow
 interface DownloadsStorage {
     val folder: Flow<DownloadsFolder>
 
+    /** Whether the folder answers now; one that was deleted or whose card is out does not, and reads as empty. */
+    suspend fun isReachable(): Boolean
+
     /** Walks the whole downloads folder; implementations run it off the main thread. */
     suspend fun usage(): List<DownloadFolderSize>
 

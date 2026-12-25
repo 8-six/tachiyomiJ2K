@@ -54,6 +54,8 @@ class AppDownloadsStorage(
             .map { value -> folderOf(value) }
             .flowOn(ioDispatcher)
 
+    override suspend fun isReachable(): Boolean = withContext(ioDispatcher) { storage.isReachable() }
+
     override suspend fun usage(): List<DownloadFolderSize> =
         withContext(ioDispatcher) {
             DownloadUsageScanner(storage = storage, layout = layout).scan().map { usage ->

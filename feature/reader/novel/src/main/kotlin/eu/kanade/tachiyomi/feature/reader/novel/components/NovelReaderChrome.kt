@@ -130,7 +130,7 @@ internal fun NovelReaderBottomBar(
             hasNextChapter = !state.isLoading && state.hasNextChapter,
         )
 
-    ReaderBottomBar(modifier = modifier) {
+    val progressRow: @Composable () -> Unit = {
         ReaderProgressRow(
             state = progress,
             onOpenChapter = { side ->
@@ -143,7 +143,9 @@ internal fun NovelReaderBottomBar(
                 )
             },
         ) { room -> ProgressSlider(state = state, onEvent = onEvent, modifier = room) }
+    }
 
+    ReaderBottomBar(progress = progressRow, modifier = modifier) {
         ReaderShortcutBar(count = SHORTCUTS) { index ->
             when (index) {
                 0 -> {

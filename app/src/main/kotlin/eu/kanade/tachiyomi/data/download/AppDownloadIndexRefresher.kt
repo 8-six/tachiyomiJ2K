@@ -21,7 +21,10 @@ class AppDownloadIndexRefresher(
     private val sources: SourceRegistry,
     private val manager: DownloadManager,
 ) : DownloadIndexRefresher {
-    override suspend fun refresh(): Int? {
+    override suspend fun refresh(): Int? = refresh(isOtherFolder = false)
+
+    /** [refresh] for a folder that may be another one than the known downloads were in. */
+    suspend fun refresh(isOtherFolder: Boolean): Int? {
         // The library's own work comes last, so it gets the folder that another work of the same title shares.
         val entries = library.snapshot().sortedBy { entry -> entry.work.isFavorite }
         val works =
@@ -41,7 +44,7 @@ class AppDownloadIndexRefresher(
             }
 
         return try {
-            manager.refreshIndex(works)
+            manager.refreshIndex(works = works, isOtherFolder = isOtherFolder)
         } catch (error: IOException) {
             Log.w("TachiDownload", "Cannot read the download folder", error)
 

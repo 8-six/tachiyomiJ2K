@@ -24,11 +24,16 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
 
 const val STORAGE_CHANGE_FOLDER_TAG = "storage_change_folder"
 
-/** The folder new downloads go to, the button that opens the system folder picker, and the total size. */
+/**
+ * The folder new downloads go to, the button that opens the system folder picker, and the total size, which is not
+ * known while the folder [isMissing].
+ */
+@Suppress("LongParameterList") // What is said of the folder and its two actions.
 @Composable
 internal fun StorageFolderCard(
     folder: DownloadsFolder,
-    totalText: String,
+    totalText: String?,
+    isMissing: Boolean,
     onChangeFolder: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
@@ -59,7 +64,15 @@ internal fun StorageFolderCard(
                 TachiFilledButton(onClick = onRestart) { Text(text = stringResource(R.string.storage_restart)) }
             }
 
-            Text(text = totalText, style = MaterialTheme.typography.bodyMedium)
+            if (isMissing && !folder.isRestartNeeded) {
+                Text(
+                    text = stringResource(R.string.storage_folder_missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            totalText?.let { text -> Text(text = text, style = MaterialTheme.typography.bodyMedium) }
 
             TachiOutlinedButton(
                 onClick = onChangeFolder,

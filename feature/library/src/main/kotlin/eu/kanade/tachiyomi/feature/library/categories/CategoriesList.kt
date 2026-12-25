@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.library.R
 
 private val DragElevation = 6.dp
@@ -45,7 +46,10 @@ internal fun CategoriesList(
 
     LazyColumn(modifier = modifier, state = listState, contentPadding = contentPadding) {
         item(key = CREATE_KEY) {
-            CreateCategoryItem(onClick = { onAction(CategoryAction.Create) })
+            CreateCategoryItem(
+                onClick = { onAction(CategoryAction.Create) },
+                modifier = Modifier.tachiCardRow(isFirst = true, isLast = order.rows.isEmpty()),
+            )
         }
 
         if (order.rows.isEmpty()) {
@@ -74,21 +78,22 @@ private fun LazyItemScope.ReorderableCategoryItem(
     val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnAction(CategoryAction.Reorder(ids)) }
     val isDragged = reorder.draggedId == row.id
     val placement = if (isDragged) Modifier.dragged(reorder) else Modifier.animateItem()
+    val card = Modifier.tachiCardRow(isFirst = false, isLast = index == order.rows.lastIndex)
     val moveLabels = stringResource(R.string.library_move_up) to stringResource(R.string.library_move_down)
 
-    Surface(
+    Box(
         modifier =
             placement.moveActions(
                 labels = moveLabels,
                 up = order.rows.siblingIndex(index = index, step = -1),
                 down = order.rows.siblingIndex(index = index, step = 1),
             ) { to -> reordered(order.move(index = index, to = to)) },
-        shadowElevation = if (isDragged) DragElevation else 0.dp,
     ) {
         CategoryListItem(
             row = row,
             onEdit = { onAction(CategoryAction.Edit(row.id)) },
             onDelete = { onAction(CategoryAction.Delete(row.id)) },
+            modifier = card,
             handleModifier =
                 Modifier.categoryDrag(
                     id = row.id,
@@ -101,7 +106,10 @@ private fun LazyItemScope.ReorderableCategoryItem(
 }
 
 private fun Modifier.dragged(reorder: CategoryReorderState): Modifier =
-    zIndex(1f).graphicsLayer { translationY = reorder.offset }
+    zIndex(1f).graphicsLayer {
+        translationY = reorder.offset
+        shadowElevation = DragElevation.toPx()
+    }
 
 // Screen readers move a category past one sibling at a time; a row offers only the ways it can go.
 private fun Modifier.moveActions(

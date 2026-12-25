@@ -65,6 +65,8 @@ class DownloadCoordinator(
 
         scope.launch {
             manager.awaitRestored()
+            // The folder was chosen again or its card is back: the failure it left would only mislead.
+            manager.retryFolderFailures()
             scheduleIfPending()
         }
     }

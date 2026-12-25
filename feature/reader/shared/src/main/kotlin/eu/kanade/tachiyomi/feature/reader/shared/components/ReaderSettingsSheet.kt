@@ -7,11 +7,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,14 +16,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
@@ -34,22 +27,15 @@ import eu.kanade.tachiyomi.feature.reader.shared.R
 
 const val READER_SETTINGS_TAG = "reader_settings"
 
-private val ShortWindowHeight = 480.dp
-
 /** The settings sheet of both readers, over a [ReaderSettingsPanel]. */
-@OptIn(ExperimentalMaterial3Api::class)
+@NonRestartableComposable
 @Composable
 fun ReaderSettingsSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    TachiModalBottomSheet(
-        sheetState = settingsSheetState(),
-        onDismissRequest = onDismiss,
-        modifier = modifier,
-        content = content,
-    )
+    ReaderSheet(onDismiss = onDismiss, modifier = modifier, content = content)
 }
 
 /** The title with the way to every reader setting, then [tabs]; each keeps its own place. */
@@ -87,22 +73,4 @@ fun ReaderSettingsPanel(
             }
         }
     }
-}
-
-// As J2K's sheet, it opens in full on a short window, where half of it would show little more than the tabs.
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun settingsSheetState(): SheetState {
-    val height =
-        with(LocalDensity.current) {
-            LocalWindowInfo.current.containerSize.height
-                .toDp()
-        }
-
-    val half = setOf(SheetValue.PartiallyExpanded).takeIf { height >= ShortWindowHeight }.orEmpty()
-
-    return rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = half + SheetValue.Hidden + SheetValue.Expanded,
-    )
 }

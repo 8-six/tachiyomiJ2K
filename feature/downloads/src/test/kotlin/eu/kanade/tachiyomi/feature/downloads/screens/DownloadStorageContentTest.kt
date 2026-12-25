@@ -96,6 +96,14 @@ class DownloadStorageContentTest {
         composeRule.onNodeWithText("No downloads found").assertIsDisplayed()
     }
 
+    @Test
+    fun `a folder that cannot be reached is not called empty`() {
+        show(DownloadStorageUiState(isLoading = false, isFolderMissing = true))
+
+        composeRule.onNodeWithText("This folder can't be reached", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("No downloads found").assertDoesNotExist()
+    }
+
     private fun show(state: DownloadStorageUiState) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {

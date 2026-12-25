@@ -45,7 +45,7 @@ private val SourceGap = 8.dp
 internal fun DownloadsList(
     state: DownloadsUiState,
     onEvent: (DownloadsEvent) -> Unit,
-    onStorageClick: () -> Unit,
+    onFolderChoose: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -87,7 +87,7 @@ internal fun DownloadsList(
             if (section.kind == DownloadSectionKind.QUEUED) {
                 queuedSources(section = section, reorder = reorder, onEvent = onEvent)
             } else {
-                sources(section = section, onEvent = onEvent, onFolderChoose = onStorageClick)
+                sources(section = section, onEvent = onEvent, onFolderChoose = onFolderChoose)
             }
         }
 

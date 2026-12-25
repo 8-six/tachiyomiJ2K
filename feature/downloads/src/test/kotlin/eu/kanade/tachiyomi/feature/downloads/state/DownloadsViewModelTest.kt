@@ -96,12 +96,17 @@ class DownloadsViewModelTest {
             advanceUntilIdle()
             assertEquals(listOf(narutoFailed.key), queue.retried)
 
+            queue.retried = null
+            viewModel.onEvent(DownloadsEvent.RetryAll)
+            advanceUntilIdle()
+            assertEquals(listOf(narutoFailed.key), queue.retried)
+
             viewModel.onEvent(DownloadsEvent.Delete(completed.key))
             viewModel.onEvent(DownloadsEvent.CancelAll)
             viewModel.onEvent(DownloadsEvent.ClearCompleted)
             advanceUntilIdle()
 
-            assertEquals(listOf("cancel", "retry", "delete /3", "cancelAll", "clearCompleted"), queue.calls)
+            assertEquals(listOf("cancel", "retry", "retry", "delete /3", "cancelAll", "clearCompleted"), queue.calls)
         }
 
     @Test

@@ -74,6 +74,10 @@ class DownloadsViewModel(
                 queue.clearCompleted()
             }
 
+            DownloadsEvent.RetryAll -> {
+                queue.retry(items.filter { item -> item.status.isFailed() }.map { item -> item.key })
+            }
+
             is DownloadsEvent.Cancel -> {
                 queue.cancel(listOf(action.key))
             }

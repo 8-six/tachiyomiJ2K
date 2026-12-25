@@ -67,9 +67,10 @@ class DownloadStorageViewModel(
         scanJob =
             viewModelScope.launch {
                 try {
-                    val usage = storage.usage()
+                    val isReachable = storage.isReachable()
+                    val usage = if (isReachable) storage.usage() else emptyList()
 
-                    _state.update { state -> state.withUsage(usage) }
+                    _state.update { state -> state.withUsage(usage).copy(isFolderMissing = !isReachable) }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: Exception) {

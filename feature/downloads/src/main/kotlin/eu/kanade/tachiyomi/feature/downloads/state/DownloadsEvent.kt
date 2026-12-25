@@ -13,6 +13,9 @@ sealed interface DownloadsEvent {
 
     data object ClearCompleted : QueueAction
 
+    /** Queues every failed chapter again. */
+    data object RetryAll : QueueAction
+
     data class Cancel(
         val key: DownloadItemKey,
     ) : QueueAction

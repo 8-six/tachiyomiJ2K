@@ -122,6 +122,27 @@ class DownloadStorageViewModelTest {
             assertEquals(2, viewModel.state.value.folders.size)
         }
 
+    @Test
+    fun `a folder that does not answer is said to be missing, not empty, until it is back`() =
+        withViewModel { viewModel ->
+            storage.isFolderReachable = false
+            viewModel.onEvent(DownloadStorageEvent.Refreshed)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isFolderMissing)
+            assertTrue(
+                viewModel.state.value.folders
+                    .isEmpty(),
+            )
+
+            storage.isFolderReachable = true
+            viewModel.onEvent(DownloadStorageEvent.Refreshed)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.isFolderMissing)
+            assertEquals(2, viewModel.state.value.folders.size)
+        }
+
     private fun withViewModel(block: suspend TestScope.(DownloadStorageViewModel) -> Unit) =
         runTest(main.testDispatcher) {
             val viewModel = DownloadStorageViewModel(storage)

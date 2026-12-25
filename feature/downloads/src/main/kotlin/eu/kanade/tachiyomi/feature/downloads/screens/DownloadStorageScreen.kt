@@ -20,9 +20,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -63,12 +67,14 @@ private val ListTop = 4.dp
 private val ListBottom = 16.dp
 private val FoldersTop = 16.dp
 
+/** With [isChoosing], the folder picker opens over the screen, which then offers the restart the new folder needs. */
 @Composable
 fun DownloadStorageScreen(
     viewModel: DownloadStorageViewModel,
     onBack: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
+    isChoosing: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -76,6 +82,15 @@ fun DownloadStorageScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             viewModel.onEvent(DownloadStorageEvent.FolderPicked(uri?.toString()))
         }
+
+    var isPickerDue by rememberSaveable { mutableStateOf(isChoosing) }
+
+    SideEffect {
+        if (isPickerDue) {
+            isPickerDue = false
+            context.launchPicker { picker.launch(null) }
+        }
+    }
 
     DownloadStorageContent(
         state = state,
@@ -172,6 +187,8 @@ private fun StorageBody(
     val totalText =
         if (state.isLoading) {
             stringResource(R.string.storage_loading)
+        } else if (state.isFolderMissing) {
+            null
         } else {
             stringResource(R.string.storage_total, storageSize(state.totalBytes))
         }
@@ -184,6 +201,7 @@ private fun StorageBody(
             StorageFolderCard(
                 folder = state.folder,
                 totalText = totalText,
+                isMissing = state.isFolderMissing,
                 onChangeFolder = onChangeFolder,
                 onRestart = onRestart,
             )
@@ -193,6 +211,8 @@ private fun StorageBody(
             state.isLoading || state.isDeleting -> {
                 item(key = "loading") { DelayedLoadingState(label = stringResource(R.string.storage_loading)) }
             }
+
+            state.isFolderMissing -> {}
 
             state.folders.isEmpty() -> {
                 item(key = "empty") {

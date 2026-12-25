@@ -136,6 +136,29 @@ class DownloadManagerQueueEditTest {
             )
         }
 
+    @Test
+    fun `what failed on the folder starts again only once the folder answers`() =
+        runTest {
+            val manager = createManager(this)
+
+            storage.isFolderReachable = false
+            manager.enqueue(listOf(first))
+            advanceUntilIdle()
+            assertEquals(0, manager.retryFolderFailures())
+            assertEquals(
+                DownloadFailures.NO_FOLDER,
+                manager.state.value.tasks
+                    .single()
+                    .error,
+            )
+
+            storage.isFolderReachable = true
+            assertEquals(1, manager.retryFolderFailures())
+            advanceUntilIdle()
+
+            assertTrue(isDownloaded(first))
+        }
+
     private fun isDownloaded(target: DownloadTarget): Boolean =
         indexStore.withLockedIndex { index -> index.isChapterDownloaded(target, storage, layout) }
 

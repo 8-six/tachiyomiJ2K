@@ -231,12 +231,16 @@ private fun BoxScope.NovelReaderChrome(
     }
 
     if (isPlaceVisible) {
+        // Under the middle of the text, which stands beside the cutout.
+        val (reserved) = viewerInsets(mode = state.settings.readingMode, isFullscreen = state.settings.isFullscreen)
+        val sides = reserved.only(WindowInsetsSides.Horizontal)
+
         NovelPositionPill(
             state = state,
             modifier =
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(sides))
                     .padding(LocalTachiSpacing.current.small),
         )
     }

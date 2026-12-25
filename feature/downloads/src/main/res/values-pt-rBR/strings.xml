@@ -43,6 +43,7 @@
     <string name="downloads_cancel">Cancelar download</string>
     <string name="downloads_cancel_series">Cancelar todos desta série</string>
     <string name="downloads_retry">Tentar novamente</string>
+    <string name="downloads_retry_all">Tentar novamente todos</string>
     <string name="downloads_retry_series">Tentar novamente todos desta série</string>
     <string name="downloads_delete">Excluir download</string>
     <string name="downloads_empty_title">Nada sendo baixado</string>
@@ -55,6 +56,7 @@
     <string name="storage_title">Armazenamento</string>
     <string name="storage_folder">Pasta de downloads</string>
     <string name="storage_folder_internal">Armazenamento do app (interno)</string>
+    <string name="storage_folder_missing">Não foi possível acessar esta pasta. Reconecte o armazenamento dela e atualize, ou escolha outra pasta.</string>
     <string name="storage_change_folder">Trocar pasta</string>
     <string name="storage_restart_needed">Reinicie o app para salvar novos downloads nesta pasta</string>
     <string name="storage_restart">Reiniciar agora</string>

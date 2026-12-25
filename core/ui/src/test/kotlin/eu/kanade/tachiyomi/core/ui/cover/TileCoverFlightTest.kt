@@ -47,6 +47,8 @@ private const val FADE_MILLIS = 300
 private const val EARLY_FRAMES = 3
 private const val BACK_FRAMES = 7
 private const val BADGE_AT = 5
+private const val LANDING_FRAMES = 60
+private const val PAST_TILE = SIDE + 8
 private const val EMPTY_AT = 95
 
 /** A tile with a grey place for its cover and a blue badge over it, opening a page that holds the red cover. */
@@ -92,6 +94,32 @@ class TileCoverFlightTest {
         // What dims a cover must know the way back from the way there.
         assertTrue("$returning", true in returning)
     }
+
+    @Test
+    fun `nothing shows over the tile before the cover is back in its place`() {
+        show()
+        composeRule.onNodeWithTag(TILE).performTouchInput { down(center) }
+        composeRule.waitForIdle()
+        frames(open = true, count = 1) {}
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        var hung = 0
+
+        frames(open = false, count = LANDING_FRAMES) { frame ->
+            // The cover still reaches past the tile's corner.
+            if (frame >= EARLY_FRAMES && pixel(PAST_TILE, PAST_TILE).isReddish()) {
+                hung += 1
+                assertEquals("badge in frame $frame", Color.White, pixel(BADGE_AT, BADGE_AT))
+            }
+        }
+
+        assertTrue("the cover was never seen on its way", hung > 0)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        assertEquals(Color.Blue, pixel(BADGE_AT, BADGE_AT))
+    }
+
+    private fun Color.isReddish(): Boolean = red > green && red > blue
 
     private fun frames(
         open: Boolean,

@@ -138,13 +138,31 @@ class DownloadsScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun storageFolderMissing() {
+        showStorage(
+            DownloadStorageUiState(
+                isLoading = false,
+                folder = DownloadsFolder(path = "Download/Tachi"),
+                isFolderMissing = true,
+            ),
+        )
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun showQueue(
         state: DownloadsUiState,
         darkTheme: Boolean = false,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                DownloadsContent(state = state, onEvent = {}, onBack = {}, onStorageClick = {})
+                DownloadsContent(
+                    state = state,
+                    onEvent = {},
+                    onBack = {},
+                    onStorageClick = {},
+                    onFolderChoose = {},
+                )
             }
         }
     }

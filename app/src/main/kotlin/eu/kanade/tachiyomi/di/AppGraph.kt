@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.backup.AppBackupRunner
 import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
+import eu.kanade.tachiyomi.data.download.DownloadFolderFollower
 import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
 import eu.kanade.tachiyomi.data.extension.ExtensionOpenCheck
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
@@ -76,6 +77,8 @@ interface AppGraph {
     val downloadManager: DownloadManager
 
     val downloadCoordinator: DownloadCoordinator
+
+    val downloadFolderFollower: DownloadFolderFollower
 
     val libraryUpdateScheduler: LibraryUpdateScheduler
 

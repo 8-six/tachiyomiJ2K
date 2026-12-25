@@ -26,11 +26,15 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.download.AndroidDownloadNotifier
 import eu.kanade.tachiyomi.data.download.AndroidTallImageSplitter
 import eu.kanade.tachiyomi.data.download.AppChapterDownloadSource
+import eu.kanade.tachiyomi.data.download.AppDownloadIndexRefresher
+import eu.kanade.tachiyomi.data.download.DownloadFolderFollower
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.download.DownloadNotifier
 import eu.kanade.tachiyomi.data.download.DownloadStorageSelector
 import eu.kanade.tachiyomi.data.download.DownloadWorkScheduler
+import eu.kanade.tachiyomi.data.download.SafDownloadStorage
 import eu.kanade.tachiyomi.data.download.downloadSourceName
+import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.migration.AppMigrationDownloadRelocator
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import kotlinx.coroutines.CoroutineDispatcher
@@ -42,6 +46,8 @@ import java.io.File
 object DownloadBindings {
     private const val DOWNLOAD_QUEUE_FILE = "download-queue"
     private const val DOWNLOAD_INDEX_FILE = "download-index"
+    private const val DOWNLOAD_FOLDER_FILE = "download-index-folder"
+    private const val INTERNAL_FOLDER = "internal"
     private const val TAG = "TachiDownload"
 
     @Provides
@@ -66,6 +72,25 @@ object DownloadBindings {
         application: Application,
         preferences: Preferences,
     ): DownloadStorage = DownloadStorageSelector(application, preferences).select()
+
+    // The works' folders are named after their sources, so the extensions are loaded first.
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDownloadFolderFollower(
+        application: Application,
+        storage: DownloadStorage,
+        refresher: AppDownloadIndexRefresher,
+        extensions: ExtensionStartup,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): DownloadFolderFollower =
+        DownloadFolderFollower(
+            marker = File(application.filesDir, DOWNLOAD_FOLDER_FILE),
+            folder = (storage as? SafDownloadStorage)?.run { tree.toString() } ?: INTERNAL_FOLDER,
+            ioDispatcher = ioDispatcher,
+        ) {
+            extensions.awaitFirstLoad()
+            refresher.refresh(isOtherFolder = true)
+        }
 
     @Provides
     @SingleIn(AppScope::class)

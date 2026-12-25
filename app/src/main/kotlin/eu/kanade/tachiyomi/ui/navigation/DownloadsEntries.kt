@@ -21,18 +21,20 @@ internal fun EntryProviderScope<NavKey>.downloadsEntries(
         DownloadsScreen(
             viewModel = viewModel { (graph as DownloadsGraph).downloadsViewModel },
             onBack = { backStack.removeLastOrNull() },
-            onStorageClick = { backStack.add(DownloadStorageRoute) },
+            onStorageClick = { backStack.add(DownloadStorageRoute()) },
+            onFolderChoose = { backStack.add(DownloadStorageRoute(isChoosing = true)) },
             modifier = Modifier.fillMaxSize(),
         )
     }
 
-    entry<DownloadStorageRoute> {
+    entry<DownloadStorageRoute> { route ->
         val context = LocalContext.current
 
         DownloadStorageScreen(
             viewModel = viewModel { (graph as DownloadsGraph).downloadStorageViewModel },
             onBack = { backStack.removeLastOrNull() },
             onRestart = context::restartApp,
+            isChoosing = route.isChoosing,
             modifier = Modifier.fillMaxSize(),
         )
     }

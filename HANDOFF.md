@@ -277,6 +277,21 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - Mangá: iniciar a rolagem automática fecha o menu; "Recarregar capítulo" mantém a página.
     - Fica como está: o botão do modo de leitura na barra do mangá é opcional, como no J2K.
 
+42. [x] Relatório do QA sobre `fb620bfa`. Falta o QA conferir:
+    - Ao voltar para a Biblioteca, nada aparece sobre a capa antes de ela pousar.
+    - Pasta de downloads trocada: ao abrir, o app relê a pasta nova uma vez, e um capítulo que ficou
+      na antiga deixa de constar como baixado. A primeira abertura depois de atualizar também relê.
+    - O que falhou por falta da pasta recomeça sozinho ao abrir o app com a pasta acessível.
+    - Fila: "Tentar novamente todos" no menu; "Escolher pasta" abre direto o seletor do sistema.
+    - Armazenamento de downloads: diz que a pasta não pôde ser acessada, em vez de "vazio".
+    - Editar categorias em cartões; a última linha das estatísticas preenche a largura.
+    - Leitores com o celular deitado: progresso e atalhos em uma linha, barra fora do recorte da
+      câmera, folhas de ajustes e de capítulos com a mesma altura e a página à vista, número da
+      página no meio da página.
+    - Mapa de toques: os nomes não ficam sob a barra vertical.
+    - Fica assim: o botão de cortar bordas na faixa longa é do J2K; o traço do chip "Nunito" é o da
+      própria fonte.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

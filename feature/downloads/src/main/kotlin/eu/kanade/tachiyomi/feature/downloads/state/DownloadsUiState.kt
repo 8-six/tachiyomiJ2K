@@ -19,8 +19,11 @@ data class DownloadsUiState(
     val hasPending: Boolean
         get() = sections.any { section -> section.kind in PendingKinds }
 
+    val hasFailed: Boolean
+        get() = sections.any { section -> section.kind == DownloadSectionKind.ERROR }
+
     val hasCancelable: Boolean
-        get() = hasPending || sections.any { section -> section.kind == DownloadSectionKind.ERROR }
+        get() = hasPending || hasFailed
 
     val hasCompleted: Boolean
         get() = sections.any { section -> section.kind == DownloadSectionKind.COMPLETED }

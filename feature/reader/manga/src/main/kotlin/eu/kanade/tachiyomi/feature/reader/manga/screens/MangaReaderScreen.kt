@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
@@ -85,7 +84,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEff
 import eu.kanade.tachiyomi.feature.reader.manga.components.stopAutomationOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MangaReaderSheets
-import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
@@ -94,7 +92,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.brightness
-import eu.kanade.tachiyomi.feature.reader.manga.state.cutoutFor
 import eu.kanade.tachiyomi.feature.reader.manga.state.forPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
@@ -217,7 +214,7 @@ fun MangaReaderContent(
 
         ReaderFlashOverlay(flash = state.flash)
 
-        ReaderTapZones(state = state)
+        ReaderTapZones(state = state, beside = bottomBar.besidePadding(state))
 
         ReaderChrome(
             state = state,
@@ -338,7 +335,7 @@ private fun BoxScope.ReaderChrome(
             modifier =
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .windowInsetsPadding(pageNumberInsets(state))
                     .padding(LocalTachiSpacing.current.small),
         )
     }
@@ -356,8 +353,7 @@ private fun BoxScope.ReaderNotices(
 ) {
     val density = LocalDensity.current
     val barPadding = with(density) { if (state.isChromeVisible) bars.height.toDp() else 0.dp }
-    val sidePadding = with(density) { if (bars.isSideShown) bars.sideWidth.toDp() else 0.dp }
-    val isSideLeft = state.settings.isVerticalSeekbarDockedLeft
+    val beside = bars.besidePadding(state)
 
     PageActionsHost(
         state = state.pageActions,
@@ -366,11 +362,8 @@ private fun BoxScope.ReaderNotices(
             Modifier
                 .align(Alignment.BottomCenter)
                 .consumeWindowInsets(PaddingValues(bottom = barPadding))
-                .padding(
-                    start = if (isSideLeft) sidePadding else 0.dp,
-                    end = if (isSideLeft) 0.dp else sidePadding,
-                    bottom = barPadding,
-                ),
+                .padding(beside)
+                .padding(bottom = barPadding),
         seriesMode =
             ReadingMode.fromFlag(state.viewerFlags)?.takeIf { mode ->
                 !state.isLoading && mode.flagValue != state.settings.defaultReadingMode
@@ -414,9 +407,7 @@ private fun MangaReaderBody(
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
     val error = state.error
-    val windowSize = LocalWindowInfo.current.containerSize
-    val isLandscape = windowSize.width > windowSize.height
-    val isCutoutPadded = state.settings.cutoutFor(isLandscape = isLandscape) == CutoutBehavior.PAD
+    val isLandscape = isWindowLandscape()
 
     // J2K's strip keeps its zoom into the next chapter; another reading mode starts unzoomed.
     val stripZoom = remember(state.readingMode) { StripZoomState() }
@@ -443,7 +434,7 @@ private fun MangaReaderBody(
 
         else -> {
             val cutoutPadding =
-                if (isCutoutPadded) {
+                if (isCutoutPadded(state)) {
                     Modifier.windowInsetsPadding(WindowInsets.displayCutout)
                 } else {
                     Modifier

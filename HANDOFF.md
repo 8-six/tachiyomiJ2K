@@ -165,8 +165,7 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         agora é sempre branco, como no J2K.
 29. [x] Fontes mescladas: a página não relia a obra depois de uma mudança na folha (detalhes de
         outra fonte, ordem, fonte removida) e só mudava ao tocar em Atualizar
-        (`MergedSourcesEffect`). WebView e Compartilhar da obra mesclada abrem a página da fonte que
-        dá os detalhes, como no J2K; sem WebView no celular, o aviso não culpa mais a conexão.
+        (`MergedSourcesEffect`).
 
 30. [x] Uma página acima de 100 MB decodificada (faixa de 1600 × 16.400, por exemplo) fechava o app:
         o Android recusa desenhar o bitmap. Agora ela é decodificada pela metade, ou menos, até
@@ -214,13 +213,18 @@ sem esperar CPU nem coleta de lixo.
       `d7463ea1`: volta de Detalhes 34 a 38 ms (150 na primeira, a frio), sair do leitor 46 a 53,
       trocar de aba 46 a 69.
 - [x] Ao chegar à Biblioteca, a folha de filtros fechada era composta inteira; agora ela espera a
-      aba chegar (`LibraryFilterDrawer`). Com uma obra só na grade, de 2780 para 2110 funções. O QA
-      mediu: o pior quadro da troca foi de 46 a 69 para 40 a 69 ms, sem diferença clara.
+      aba chegar (`LibraryFilterDrawer`). Com uma obra só na grade, de 2780 para 2110 funções. Falta
+      o QA medir.
 - [ ] Trocar de aba ainda compõe a aba que chega inteira (46 a 69 ms em `d7463ea1`).
-- [x] A página que se move era uma camada com posição própria, e o Compose refazia a cada quadro o
-      lugar de cada elemento dela (`RectManager`, 13% dos quadros lentos da volta). Agora ela só se
-      move no desenho (`pageMotion`). Falta o QA medir.
-- [x] O ícone da barra inferior era composto a cada quadro só para mudar de cor. Falta o QA medir.
+- [x] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`,
+      13% dos quadros lentos da volta). Movê-la só no desenho (`b2dd7d82`) não deu ganho em 4
+      rodadas alternadas: volta de 32 a 53 ms contra 36 a 40, com 5 a 9% de quadros lentos contra 4
+      a 6. Desfeito; não tentar de novo sem outra ideia.
+- [x] O ícone da barra inferior era composto a cada quadro só para mudar de cor. O QA mediu: a troca
+      de aba não mudou (46 a 81 ms, antes 48 a 65); fica porque compõe menos.
+- [x] O quadro de 150 ms é o de abrir a primeira obra depois de limpar os dados do app (227 a 296 ms
+      com o perfilador ligado). Fechar e abrir o app não o repete: em 16 aberturas, 38 a 69 ms. Fica
+      assim.
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. O QA
       mediu: de 53 a 69 ms para 38 a 65.

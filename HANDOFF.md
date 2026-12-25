@@ -237,7 +237,6 @@ Conferir em um aparelho:
 - Passagem para o próximo capítulo no fim da faixa longa; atalhos do launcher; exportar EPUB;
   migração automática; login nos rastreadores e WebView do Cloudflare com contas de teste.
 - Dobráveis; teclado no modo anônimo.
-- Layout da biblioteca com fonte grande (escala 2.0).
 
 Limitações conhecidas:
 
@@ -248,7 +247,6 @@ Limitações conhecidas:
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.
 - MANGA Plus fora do escopo, a pedido do dono.
 - Uma linha de Recentes pode continuar destacada ao voltar para ela.
-- O rótulo do botão flutuante não segue a velocidade de animação escolhida.
 - A folha aberta de Navegar fecha sem acompanhar o gesto de voltar.
 - Páginas de mangá são decodificadas no tamanho original, o que gasta memória.
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada

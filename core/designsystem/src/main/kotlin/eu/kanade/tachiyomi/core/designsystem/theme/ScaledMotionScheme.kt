@@ -5,10 +5,14 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.MotionScheme
 
+/** How many times as fast the settings ask components to move, for a timed motion; the springs already follow it. */
+val MotionScheme.speed: Float
+    get() = (this as? ScaledMotionScheme)?.speed ?: 1f
+
 /** [base] with its springs run [speed] times as fast: a spring's duration goes with one over its stiffness' root. */
 internal class ScaledMotionScheme(
     private val base: MotionScheme,
-    private val speed: Float,
+    val speed: Float,
 ) : MotionScheme {
     override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = base.defaultSpatialSpec<T>().scaled()
 

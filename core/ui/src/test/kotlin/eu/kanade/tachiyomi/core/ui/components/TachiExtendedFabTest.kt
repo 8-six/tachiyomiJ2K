@@ -79,8 +79,39 @@ class TachiExtendedFabTest {
         button.assertHasClickAction()
     }
 
+    @Test
+    fun `the label folds at the animation speed of the settings`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false, animationSpeed = 2f) {
+                TachiExtendedFab(
+                    expanded = isExpanded,
+                    onClick = {},
+                    label = "Chapter 100000",
+                    description = "Continue",
+                    icon = { Box(Modifier.size(24.dp)) },
+                )
+            }
+        }
+
+        val button = composeRule.onNodeWithContentDescription("Continue")
+
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread { isExpanded = false }
+
+        // The motion takes 230 ms at the usual speed; half of it is over after ten frames of 16 ms.
+        val widths =
+            List(FRAMES) {
+                composeRule.mainClock.advanceTimeByFrame()
+                button.captureToImage().width
+            }
+
+        assertTrue("$widths", widths.last() < widths.first())
+        assertEquals("$widths", widths.last(), widths[HALF_TIME_FRAMES])
+    }
+
     private companion object {
         const val FRAMES = 30
+        const val HALF_TIME_FRAMES = 10
         const val EDGE = 24
     }
 }

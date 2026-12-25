@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.speed
 
 private const val RESIZE_MILLIS = 150
 private const val FADE_MILLIS = 80
@@ -44,6 +45,7 @@ fun TachiExtendedFab(
     icon: @Composable () -> Unit,
 ) {
     val isReduced = LocalReduceMotion.current
+    val speed = MaterialTheme.motionScheme.speed
     val spacing = LocalTachiSpacing.current
 
     FloatingActionButton(
@@ -57,8 +59,8 @@ fun TachiExtendedFab(
             icon()
             AnimatedVisibility(
                 visible = expanded,
-                enter = labelEnter(isReduced),
-                exit = labelExit(isReduced),
+                enter = labelEnter(isReduced = isReduced, speed = speed),
+                exit = labelExit(isReduced = isReduced, speed = speed),
             ) {
                 Text(
                     text = label,
@@ -73,17 +75,29 @@ fun TachiExtendedFab(
 }
 
 // Widen first, then show the text.
-private fun labelEnter(isReduced: Boolean): EnterTransition =
+private fun labelEnter(
+    isReduced: Boolean,
+    speed: Float,
+): EnterTransition =
     if (isReduced) {
         EnterTransition.None
     } else {
-        expandHorizontally(tween(RESIZE_MILLIS)) + fadeIn(tween(FADE_MILLIS, delayMillis = RESIZE_MILLIS))
+        val resizeMillis = (RESIZE_MILLIS / speed).toInt()
+
+        expandHorizontally(tween(resizeMillis)) +
+            fadeIn(tween((FADE_MILLIS / speed).toInt(), delayMillis = resizeMillis))
     }
 
 // Hide the text first, then narrow.
-private fun labelExit(isReduced: Boolean): ExitTransition =
+private fun labelExit(
+    isReduced: Boolean,
+    speed: Float,
+): ExitTransition =
     if (isReduced) {
         ExitTransition.None
     } else {
-        fadeOut(tween(FADE_MILLIS)) + shrinkHorizontally(tween(RESIZE_MILLIS, delayMillis = FADE_MILLIS))
+        val fadeMillis = (FADE_MILLIS / speed).toInt()
+
+        fadeOut(tween(fadeMillis)) +
+            shrinkHorizontally(tween((RESIZE_MILLIS / speed).toInt(), delayMillis = fadeMillis))
     }

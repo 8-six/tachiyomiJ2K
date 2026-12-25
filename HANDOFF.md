@@ -180,6 +180,10 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         página dela aparecia atrás dos botões do sistema. Agora fechar traz a barra, e em repouso a
         folha não desenha a página (`BrowseSheetRisingPage`).
 
+33. [x] Downloads em pasta escolhida (SAF) não checavam o espaço livre. Agora a pasta é aberta e o
+        disco dela responde (`SafDownloadStorage.availableBytes`); uma nuvem, que não responde,
+        segue sem checagem. Falta conferir em um aparelho.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -259,7 +263,6 @@ Limitações conhecidas:
 - Páginas de mangá são decodificadas no tamanho original, o que gasta memória.
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada
   capítulo como um texto só.
-- Downloads em pasta escolhida (SAF) não checam o espaço livre.
 - Série local que mistura um EPUB de figuras e um só de texto abre como quadrinho, e o de texto
   aparece sem conteúdo.
 - O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.

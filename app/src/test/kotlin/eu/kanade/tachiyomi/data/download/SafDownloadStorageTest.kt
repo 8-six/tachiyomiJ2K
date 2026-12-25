@@ -32,7 +32,11 @@ class SafDownloadStorageTest {
     private val storage by lazy {
         ShadowContentResolver.registerProviderInternal(AUTHORITY, provider)
 
-        SafDownloadStorage(resolver = application.contentResolver, tree = provider.treeUri())
+        SafDownloadStorage(
+            resolver = application.contentResolver,
+            tree = provider.treeUri(),
+            freeBytesOf = { FREE_BYTES },
+        )
     }
 
     @Test
@@ -48,6 +52,19 @@ class SafDownloadStorageTest {
         )
         assertEquals((PIECES * 2).toLong(), storage.list(title).single().size)
         assertNull(storage.readStream(title.child("Chapter 2.cbz")) { input -> input.readBytes() })
+    }
+
+    @Test
+    fun `the free space comes from the folder when its provider opens it`() {
+        assertNull("a provider that opens no folder", storage.availableBytes(DownloadPath.ROOT))
+
+        provider.openFolder = folder.newFile()
+
+        assertEquals(FREE_BYTES, storage.availableBytes(DownloadPath(listOf("missing"))))
+
+        provider.isRevoked = true
+
+        assertNull("a folder without its grant", storage.availableBytes(DownloadPath.ROOT))
     }
 
     @Test
@@ -91,6 +108,7 @@ class SafDownloadStorageTest {
     }
 
     private companion object {
+        const val FREE_BYTES = 1_000L
         const val AUTHORITY = "eu.kanade.tachiyomi.test.saf"
         const val PIECES = 5_000
     }

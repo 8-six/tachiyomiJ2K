@@ -58,6 +58,9 @@ class FakeDocumentsProvider(
     /** Another app deleted the documents: the system's provider throws this, not a missing file. */
     var isForgetful = false
 
+    /** What a folder opens as, on a provider that lets folders be opened as the system's does. */
+    var openFolder: File? = null
+
     fun treeUri(): Uri =
         Uri
             .Builder()
@@ -157,7 +160,11 @@ class FakeDocumentsProvider(
 
         val node = nodes[id] ?: throw FileNotFoundException("Missing document $id")
 
-        if (node.mime == Document.MIME_TYPE_DIR) throw FileNotFoundException("Cannot open directory $id")
+        if (node.mime == Document.MIME_TYPE_DIR) {
+            val folder = openFolder ?: throw FileNotFoundException("Cannot open directory $id")
+
+            return ParcelFileDescriptor.open(folder, ParcelFileDescriptor.MODE_READ_ONLY)
+        }
 
         val file = fileOf(id)
 

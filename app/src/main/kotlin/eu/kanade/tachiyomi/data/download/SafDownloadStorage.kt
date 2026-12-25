@@ -2,9 +2,13 @@ package eu.kanade.tachiyomi.data.download
 
 import android.content.ContentResolver
 import android.net.Uri
+import android.system.ErrnoException
+import android.system.Os
+import android.util.Log
 import eu.kanade.tachiyomi.core.download.DownloadPath
 import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.StorageEntry
+import java.io.FileDescriptor
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
@@ -18,6 +22,7 @@ import java.io.OutputStream
 class SafDownloadStorage(
     private val resolver: ContentResolver,
     val tree: Uri,
+    private val freeBytesOf: (FileDescriptor) -> Long? = ::freeBytesOf,
 ) : DownloadStorage {
     private val documents = SafTree(resolver, tree)
 
@@ -113,8 +118,22 @@ class SafDownloadStorage(
         if (from.name != targetName) documents.rename(moved, targetName)
     }
 
-    /** SAF gives no free-space query for a tree, so the caller cannot check space before a download. */
-    override fun availableBytes(path: DownloadPath): Long? = null
+    /**
+     * The free space of the disk behind the folder. SAF has no query for it, but the system's provider opens the folder
+     * itself, and its file system answers. Null for a provider that does not, such as a cloud's.
+     */
+    override fun availableBytes(path: DownloadPath): Long? =
+        try {
+            fromProvider {
+                resolver
+                    .openFileDescriptor(documents.uriOf(documents.rootId), "r")
+                    ?.use { folder -> freeBytesOf(folder.fileDescriptor) }
+            }
+        } catch (error: IOException) {
+            Log.d("TachiDownload", "The download folder does not tell its free space", error)
+
+            null
+        }
 
     @Suppress("MissingUseCall") // The callers close it.
     private fun openInput(file: SafNode): InputStream? =
@@ -130,3 +149,13 @@ class SafDownloadStorage(
         const val BINARY_MIME = "application/octet-stream"
     }
 }
+
+// A file system that is not a disk counts no blocks at all, which is not the same as being full.
+private fun freeBytesOf(folder: FileDescriptor): Long? =
+    try {
+        val disk = Os.fstatvfs(folder)
+
+        (disk.f_bavail * disk.f_frsize).takeIf { disk.f_blocks > 0L }
+    } catch (error: ErrnoException) {
+        throw IOException("Cannot read the free space of the download folder", error)
+    }

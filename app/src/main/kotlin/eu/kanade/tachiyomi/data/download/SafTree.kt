@@ -26,7 +26,7 @@ internal class SafTree(
     private val resolver: ContentResolver,
     private val tree: Uri,
 ) {
-    private val rootId = DocumentsContract.getTreeDocumentId(tree)
+    val rootId: String = DocumentsContract.getTreeDocumentId(tree)
 
     fun find(path: DownloadPath): SafNode? {
         var node = SafNode(id = rootId, name = "", isDirectory = true, size = 0L)

@@ -176,6 +176,10 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         fechava o app ao abrir um capítulo baixado. Agora a pasta conta como fora de alcance e o
         capítulo é lido da fonte (`SafTree`).
 
+32. [x] Rolar a folha de Navegar escondia a barra inferior, que não voltava ao fechar a folha, e a
+        página dela aparecia atrás dos botões do sistema. Agora fechar traz a barra, e em repouso a
+        folha não desenha a página (`BrowseSheetRisingPage`).
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

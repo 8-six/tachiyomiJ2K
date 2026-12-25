@@ -92,7 +92,14 @@ fun TachiNavDisplay(
         destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
     val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
-    val browseSheet = rememberBrowseSheetRequests(backStack, destinationRequests) { latestState }
+    // Scrolling the sheet hides the bar, and nothing on the page under it would bring the bar back.
+    val browseSheet =
+        rememberBrowseSheetRequests(
+            backStack = backStack,
+            requests = destinationRequests,
+            onClose = { latestOnEvent(MainEvent.BottomNavVisibilityChanged(isVisible = true)) },
+        ) { latestState }
+
     val handleTabLongPress =
         tabLongPressHandler(
             backStack = backStack,

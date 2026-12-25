@@ -39,8 +39,10 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.BrowseContentTypeChips
 import eu.kanade.tachiyomi.feature.browse.components.BrowseOverflowMenu
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheet
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetCloseEffect
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPeekHeight
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetRisingPage
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetScaffold
 import eu.kanade.tachiyomi.feature.browse.components.BrowseTopBar
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
@@ -71,6 +73,7 @@ fun BrowseScreen(
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     isSheetRequested: Boolean = false,
     onSheetRequestHandle: () -> Unit = {},
+    onSheetClose: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -87,6 +90,7 @@ fun BrowseScreen(
         overflowItems = overflowItems,
         isSheetRequested = isSheetRequested,
         onSheetRequestHandle = onSheetRequestHandle,
+        onSheetClose = onSheetClose,
     )
 }
 
@@ -106,6 +110,7 @@ fun BrowseContent(
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     isSheetRequested: Boolean = false,
     onSheetRequestHandle: () -> Unit = {},
+    onSheetClose: () -> Unit = {},
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -125,13 +130,15 @@ fun BrowseContent(
     val barPadding = LocalBottomBarPadding.current
     val restingBar = restingBarHeight(barPadding)
 
+    BrowseSheetCloseEffect(sheetState = sheet.bottomSheetState, onClose = onSheetClose)
+
     BrowseSheetScaffold(
         state = sheet,
-        sheetContent = {
+        sheetContent = { shownHeight ->
             sheetPage?.let { page ->
                 BrowseSheet(
                     sheetState = sheet.bottomSheetState,
-                    page = page,
+                    page = { entry -> BrowseSheetRisingPage(shownHeight) { page(entry) } },
                     isExtensionsRequested = isSheetRequested,
                     onRequestHandle = onSheetRequestHandle,
                     modifier = Modifier.padding(bottom = barPadding),

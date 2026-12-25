@@ -51,6 +51,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
             },
             isSheetRequested = sheet.isOpenAsked,
             onSheetRequestHandle = { sheet.isOpenAsked = false },
+            onSheetClose = sheet.onClose,
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },

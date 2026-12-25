@@ -80,6 +80,8 @@ One line per change that a user would notice.
 - Extensions: the list no longer crashes when an extension is installed or trusted while it is open.
 - Trackers: a slow answer no longer crashes the app.
 - Browse: a large font no longer cuts the names of the sheet's tabs.
+- Browse: closing the extensions sheet brings the bottom bar back, and nothing shows behind the
+  system's buttons.
 - Downloads: long chapters saved as CBZ no longer run out of memory, and one group's chapter is no
   longer taken for another's.
 - Readers: nearly blank pages, very thin pages and dates in chapter titles no longer crash them.

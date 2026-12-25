@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -19,10 +20,12 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * What a long press, a notification or a link asks of the Browse sheet: to open at its extensions, and perhaps to
- * update them all. Browse answers each once, whenever it comes on screen.
+ * update them all. Browse answers each once, whenever it comes on screen, and calls [onClose] as its sheet closes.
  */
 @Stable
-internal class BrowseSheetRequests {
+internal class BrowseSheetRequests(
+    val onClose: () -> Unit = {},
+) {
     var isOpenAsked by mutableStateOf(false)
     var isUpdateAllAsked by mutableStateOf(false)
 
@@ -47,9 +50,11 @@ internal class BrowseSheetRequests {
 internal fun rememberBrowseSheetRequests(
     backStack: NavBackStack<NavKey>,
     requests: Flow<MainRequest>,
+    onClose: () -> Unit,
     state: () -> MainUiState,
 ): BrowseSheetRequests {
-    val sheet = remember { BrowseSheetRequests() }
+    val latestOnClose by rememberUpdatedState(onClose)
+    val sheet = remember { BrowseSheetRequests(onClose = { latestOnClose() }) }
 
     DestinationRequestsEffect(requests = requests) { request ->
         val current = destinationOf(backStack.lastOrNull())

@@ -1,0 +1,102 @@
+package eu.kanade.tachiyomi.feature.browse.screens
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarHidden
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
+import eu.kanade.tachiyomi.feature.browse.components.browseSheetTabTag
+import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The Browse sheet once it was opened and closed again. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h720dp-xhdpi")
+class BrowseSheetRestTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private var closed = 0
+
+    @Test
+    fun `the closed sheet draws nothing of its page at the bottom edge`() {
+        show()
+        open()
+
+        assertTrue("the open sheet shows its page", isPageDrawn())
+
+        close()
+
+        assertFalse("the closed sheet hides its page", isPageDrawn())
+    }
+
+    @Test
+    fun `the sheet tells once that it closed`() {
+        show()
+        assertEquals(0, closed)
+
+        open()
+        assertEquals(0, closed)
+
+        close()
+        assertEquals(1, closed)
+    }
+
+    private fun isPageDrawn(): Boolean {
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+
+        return (0 until pixels.height).any { y -> pixels[pixels.width / 2, y] == Color.Red }
+    }
+
+    private fun open() {
+        composeRule.onNodeWithTag(browseSheetTabTag(BrowseSheetPage.EXTENSIONS)).performClick()
+        composeRule.waitForIdle()
+    }
+
+    private fun close() {
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+    }
+
+    // What stands behind the app's bar here stands behind the system's once the app's has slid away.
+    private fun show() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CompositionLocalProvider(LocalBottomBarPadding provides 80.dp, LocalBottomBarHidden provides { 0f }) {
+                    BrowseContent(
+                        state = BrowseUiState(isLoading = false),
+                        onEvent = {},
+                        onSourceClick = { _, _ -> },
+                        onFilterClick = {},
+                        sheetPage = { Box(modifier = Modifier.fillMaxSize().background(Color.Red)) },
+                        onSheetClose = { closed++ },
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+    }
+}

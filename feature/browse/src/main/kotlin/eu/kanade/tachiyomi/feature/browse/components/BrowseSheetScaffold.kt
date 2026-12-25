@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
@@ -11,12 +13,15 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -26,11 +31,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+
+private val PageFadeHeight = 48.dp
 
 /**
  * Material's scaffold with a sheet that follows the back gesture down to its [peekHeight]; Material's own stands still.
- * Its container is left clear, and the surface that moves with the finger draws the sheet.
+ * Its container is left clear, and the surface that moves with the finger draws the sheet. [sheetContent] reads how
+ * many pixels of the sheet stand above the bottom edge.
  */
 @Suppress("LongParameterList") // The sheet, its height and the slots of the scaffold.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,27 +49,72 @@ import kotlinx.coroutines.launch
 internal fun BrowseSheetScaffold(
     state: BottomSheetScaffoldState,
     peekHeight: Dp,
-    sheetContent: @Composable () -> Unit,
+    sheetContent: @Composable (shownHeight: () -> Float) -> Unit,
     topBar: @Composable () -> Unit,
     snackbarHost: @Composable (SnackbarHostState) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val sheetState = state.bottomSheetState
+    var layoutHeight by remember { mutableIntStateOf(0) }
+
     BottomSheetScaffold(
         scaffoldState = state,
         sheetContent = {
-            BrowseSheetSurface(sheetState = state.bottomSheetState, peekHeight = peekHeight, content = sheetContent)
+            BrowseSheetSurface(sheetState = sheetState, peekHeight = peekHeight) {
+                sheetContent { layoutHeight - sheetState.requireOffset() }
+            }
         },
         sheetPeekHeight = peekHeight,
         sheetDragHandle = null,
         sheetShape = RectangleShape,
         sheetContainerColor = Color.Transparent,
         sheetShadowElevation = 0.dp,
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { size -> layoutHeight = size.height },
         topBar = topBar,
         snackbarHost = snackbarHost,
         content = content,
     )
+}
+
+/**
+ * A page of the sheet, out of sight while no more than the resting height of the sheet shows: the resting sheet
+ * reaches behind the system's bar, where its page would be drawn under the buttons.
+ */
+@Composable
+internal fun BrowseSheetRisingPage(
+    shownHeight: () -> Float,
+    content: @Composable () -> Unit,
+) {
+    val restingHeight = BrowseSheetPeekHeight + LocalBottomBarPadding.current
+
+    Box(
+        modifier =
+            Modifier.fillMaxSize().graphicsLayer {
+                val risen = (shownHeight() - restingHeight.toPx()) / PageFadeHeight.toPx()
+
+                alpha = risen.coerceIn(minimumValue = 0f, maximumValue = 1f)
+            },
+    ) {
+        content()
+    }
+}
+
+/** Calls [onClose] each time the open sheet comes back to rest. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BrowseSheetCloseEffect(
+    sheetState: SheetState,
+    onClose: () -> Unit,
+) {
+    val latestOnClose by rememberUpdatedState(onClose)
+
+    LaunchedEffect(sheetState) {
+        snapshotFlow { sheetState.currentValue }
+            .drop(1)
+            .filter { value -> value == SheetValue.PartiallyExpanded }
+            .collect { latestOnClose() }
+    }
 }
 
 // Once the gesture commits, the sheet goes on from where the finger left it.

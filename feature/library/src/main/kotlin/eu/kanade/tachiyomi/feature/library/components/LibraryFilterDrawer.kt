@@ -84,6 +84,7 @@ import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlin.math.max
 
@@ -161,7 +162,9 @@ internal fun LibraryFilterDrawer(
 ) {
     val isReduced = LocalReduceMotion.current
     val isHidden = stage == LibraryDrawerStage.HIDDEN
-    // The drawer stays composed and only slides, so its first open does not wait for a composition.
+    // The drawer stays composed and only slides, so its first open does not wait for a composition. Its content is
+    // left out while the page arrives, a time when every frame counts.
+    val isComposed = rememberPageArrived() || !isHidden
     val hiddenState =
         animateFloatAsState(
             targetValue = if (isHidden) 1f else 0f,
@@ -206,16 +209,30 @@ internal fun LibraryFilterDrawer(
             onHeightChange = onHeightChange,
             back = back,
         ) {
-            DrawerContent(
-                stage = shown,
-                state = state.copy(filterOrder = order),
-                onFilterChange = onFilterChange,
-                actions = actions,
-                onStageChange = onStageChange,
-                options = options,
-            )
+            if (isComposed) {
+                DrawerContent(
+                    stage = shown,
+                    state = state.copy(filterOrder = order),
+                    onFilterChange = onFilterChange,
+                    actions = actions,
+                    onStageChange = onStageChange,
+                    options = options,
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun rememberPageArrived(): Boolean {
+    var hasArrived by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(ARRIVAL_MILLIS)
+        hasArrived = true
+    }
+
+    return hasArrived
 }
 
 @Suppress("LongParameterList") // The stage, the slide, the callbacks and the content are separate inputs.
@@ -528,6 +545,7 @@ private fun DrawerAction(
 }
 
 private const val HANDLE_ALPHA = 0.4f
+private const val ARRIVAL_MILLIS = 600L
 
 @Preview
 @Composable

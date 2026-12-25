@@ -201,7 +201,10 @@ sem esperar CPU nem coleta de lixo.
       Falta saber que funções pesam no quadro que resta, antes de mudar mais. Medido de novo em
       `d7463ea1`: volta de Detalhes 34 a 38 ms (150 na primeira, a frio), sair do leitor 46 a 53,
       trocar de aba 46 a 69.
-- [ ] Trocar de aba ainda compõe a aba que chega inteira (42 a 69 ms, antes da mudança acima).
+- [x] Ao chegar à Biblioteca, a folha de filtros fechada era composta inteira; agora ela espera a
+      aba chegar (`LibraryFilterDrawer`). Com uma obra só na grade, de 2780 para 2110 funções. Falta
+      o QA medir.
+- [ ] Trocar de aba ainda compõe a aba que chega inteira (46 a 69 ms em `d7463ea1`).
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
       (recorte, brilho, HDR), e cada vez refaz a janela. Agora só mexe no que foi escolhido. O QA

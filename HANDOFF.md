@@ -216,6 +216,14 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
           controles de 42 dp (a densidade os encolhe, e o toque segue em 48 dp); o controle que muda com o
           idioma (segmentado quando cabe na largura).
 
+38. [x] Relatório do QA sobre `3b6b2b9c`:
+
+        - O app fechava ao recriar a tela (fonte, tema, rotação, idioma) com a folha do Browse aberta: a
+          posição da folha era lida antes de existir.
+        - O layout de cada categoria se perdia na atualização: a chave antiga era só o número dela.
+        - Com a barra de baixo escondida, sobrava uma faixa vazia sob a lista da folha.
+        - Tocar em Browse com a folha aberta agora a fecha, como no J2K.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

@@ -20,6 +20,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,7 +83,7 @@ internal fun BrowseSheet(
     sheetState: SheetState,
     page: @Composable (BrowseSheetPage) -> Unit,
     modifier: Modifier = Modifier,
-    isExtensionsRequested: Boolean = false,
+    request: BrowseSheetAction? = null,
     onRequestHandle: () -> Unit = {},
 ) {
     val pages = BrowseSheetPage.entries
@@ -94,7 +95,7 @@ internal fun BrowseSheet(
         var resting: Float? = null
 
         // The offset throws until the sheet is laid out; it shrinks as soon as a drag starts.
-        snapshotFlow { runCatching { sheetState.requireOffset() }.getOrNull() }
+        snapshotFlow { sheetState.offsetOrNull() }
             .filterNotNull()
             .collect { offset ->
                 val start = resting ?: offset.also { resting = it }
@@ -103,10 +104,14 @@ internal fun BrowseSheet(
             }
     }
 
-    ExtensionsRequestEffect(isRequested = isExtensionsRequested, onHandle = onRequestHandle) {
-        isOpened = true
-        pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
-        sheetState.expand()
+    SheetRequestEffect(request = request, onHandle = onRequestHandle) { action ->
+        if (action == BrowseSheetAction.TOGGLE && sheetState.targetValue == SheetValue.Expanded) {
+            sheetState.partialExpand()
+        } else {
+            isOpened = true
+            pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
+            sheetState.expand()
+        }
     }
 
     Column(modifier = modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT_FRACTION).testTag(BROWSE_SHEET_TAG)) {
@@ -197,24 +202,22 @@ private fun commonLabelSize(tabWidth: Dp): TextUnit {
     }
 }
 
-// A long press on the tab, a notification or a link opens the sheet at the extensions.
+// The navigation bar, a notification or a link asks. Each request is answered at once, so the next one is seen even
+// while the sheet still moves.
 @Composable
-private fun ExtensionsRequestEffect(
-    isRequested: Boolean,
+private fun SheetRequestEffect(
+    request: BrowseSheetAction?,
     onHandle: () -> Unit,
-    open: suspend () -> Unit,
+    answer: suspend (BrowseSheetAction) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     val handle by rememberUpdatedState(onHandle)
-    val latestOpen by rememberUpdatedState(open)
+    val latestAnswer by rememberUpdatedState(answer)
 
-    LaunchedEffect(isRequested) {
-        if (isRequested) {
-            // Answered even when a finger takes the sheet over, or the next request would go unseen.
-            try {
-                latestOpen()
-            } finally {
-                handle()
-            }
+    SideEffect(request) {
+        if (request != null) {
+            handle()
+            scope.launch { latestAnswer(request) }
         }
     }
 }

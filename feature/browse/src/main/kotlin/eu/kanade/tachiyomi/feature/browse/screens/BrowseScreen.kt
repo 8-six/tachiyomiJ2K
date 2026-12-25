@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.BrowseContentTypeChips
 import eu.kanade.tachiyomi.feature.browse.components.BrowseOverflowMenu
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheet
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetCloseEffect
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPeekHeight
@@ -71,7 +72,7 @@ fun BrowseScreen(
     onGlobalSearch: ((String) -> Unit)? = null,
     sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
-    isSheetRequested: Boolean = false,
+    sheetRequest: BrowseSheetAction? = null,
     onSheetRequestHandle: () -> Unit = {},
     onSheetClose: () -> Unit = {},
 ) {
@@ -88,7 +89,7 @@ fun BrowseScreen(
         onGlobalSearch = onGlobalSearch,
         sheetPage = sheetPage,
         overflowItems = overflowItems,
-        isSheetRequested = isSheetRequested,
+        sheetRequest = sheetRequest,
         onSheetRequestHandle = onSheetRequestHandle,
         onSheetClose = onSheetClose,
     )
@@ -108,7 +109,7 @@ fun BrowseContent(
     onGlobalSearch: ((String) -> Unit)? = null,
     sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
-    isSheetRequested: Boolean = false,
+    sheetRequest: BrowseSheetAction? = null,
     onSheetRequestHandle: () -> Unit = {},
     onSheetClose: () -> Unit = {},
 ) {
@@ -139,9 +140,9 @@ fun BrowseContent(
                 BrowseSheet(
                     sheetState = sheet.bottomSheetState,
                     page = { entry -> BrowseSheetRisingPage(shownHeight) { page(entry) } },
-                    isExtensionsRequested = isSheetRequested,
+                    request = sheetRequest,
                     onRequestHandle = onSheetRequestHandle,
-                    modifier = Modifier.padding(bottom = barPadding),
+                    modifier = Modifier.padding(bottom = restingBar),
                 )
             }
         },

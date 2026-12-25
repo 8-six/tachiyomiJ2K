@@ -33,15 +33,19 @@ internal fun tabLongPressHandler(
         }
     }
 
-/** J2K's tap on the Recents or Browse item already shown opens what its long press does. Others are selected. */
+/** J2K's tap on the Browse item already shown opens or closes its sheet, and on Recents opens the queue. */
 internal fun MainDestination?.tabTapHandler(
     onSelect: (MainDestination) -> Unit,
-    onOpenSheet: (MainDestination) -> Unit,
+    onOpenQueue: (MainDestination) -> Unit,
+    onSheetToggle: () -> Unit,
 ): (MainDestination) -> Unit =
     { tapped ->
-        val hasSheet = tapped.isRecents || tapped == MainDestination.BROWSE
-
-        if (hasSheet && tapped == this) onOpenSheet(tapped) else onSelect(tapped)
+        when {
+            tapped != this -> onSelect(tapped)
+            tapped.isRecents -> onOpenQueue(tapped)
+            tapped == MainDestination.BROWSE -> onSheetToggle()
+            else -> onSelect(tapped)
+        }
     }
 
 internal fun Context.updateLibrary(updates: LibraryUpdateStarter) {

@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GROUPING_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
@@ -349,7 +350,7 @@ class BrowseContentTest {
         var handled = 0
 
         composeRule.setContent {
-            var isAsked by remember { mutableStateOf(true) }
+            var asked by remember { mutableStateOf<BrowseSheetAction?>(BrowseSheetAction.OPEN) }
 
             TachiTheme(dynamicColor = false) {
                 BrowseContent(
@@ -358,9 +359,9 @@ class BrowseContentTest {
                     onSourceClick = { _, _ -> },
                     onFilterClick = {},
                     sheetPage = { page -> SideEffect { shown += page } },
-                    isSheetRequested = isAsked,
+                    sheetRequest = asked,
                     onSheetRequestHandle = {
-                        isAsked = false
+                        asked = null
                         handled++
                     },
                 )

@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
@@ -109,7 +110,11 @@ fun TachiNavDisplay(
         ) { context.updateLibrary(graph.libraryUpdateScheduler) }
 
     val handleTabTap =
-        currentDestination.tabTapHandler(onSelect = handleDestinationSelect, onOpenSheet = handleTabLongPress)
+        currentDestination.tabTapHandler(
+            onSelect = handleDestinationSelect,
+            onOpenQueue = handleTabLongPress,
+            onSheetToggle = { browseSheet.asked = BrowseSheetAction.TOGGLE },
+        )
 
     // At a root the shell takes back only while a tab is left to return to, as J2K's callback does;
     // otherwise the system handles it and shows its back to home preview.

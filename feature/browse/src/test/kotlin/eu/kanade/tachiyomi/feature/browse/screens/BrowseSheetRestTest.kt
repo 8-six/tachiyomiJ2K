@@ -4,11 +4,18 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -17,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarHidden
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.browseSheetTabTag
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
@@ -39,6 +47,8 @@ class BrowseSheetRestTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var closed = 0
+    private var barHidden by mutableFloatStateOf(0f)
+    private var request by mutableStateOf<BrowseSheetAction?>(null)
 
     @Test
     fun `the closed sheet draws nothing of its page at the bottom edge`() {
@@ -64,6 +74,54 @@ class BrowseSheetRestTest {
         assertEquals(1, closed)
     }
 
+    @Test
+    fun `a request turns the sheet each time`() {
+        show()
+
+        ask()
+        assertTrue("the first request opens it", isPageDrawn())
+
+        ask()
+        assertFalse("the second request closes it", isPageDrawn())
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun `the page of the open sheet takes the room of the hidden bar`() {
+        show()
+        open()
+        val shown = pageBottom()
+
+        barHidden = 1f
+        composeRule.waitForIdle()
+
+        assertTrue("$shown then ${pageBottom()}", pageBottom() > shown)
+    }
+
+    @Test
+    fun `an open sheet is drawn after the screen is made anew`() {
+        val restoration = StateRestorationTester(composeRule)
+
+        restoration.setContent { Screen() }
+        open()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertTrue(isPageDrawn())
+    }
+
+    private fun ask() {
+        request = BrowseSheetAction.TOGGLE
+        composeRule.waitForIdle()
+    }
+
+    private fun pageBottom(): Float =
+        composeRule
+            .onNodeWithTag(PAGE_TAG)
+            .fetchSemanticsNode()
+            .boundsInRoot
+            .bottom
+
     private fun isPageDrawn(): Boolean {
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
 
@@ -80,23 +138,36 @@ class BrowseSheetRestTest {
         composeRule.waitForIdle()
     }
 
-    // What stands behind the app's bar here stands behind the system's once the app's has slid away.
     private fun show() {
-        composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                CompositionLocalProvider(LocalBottomBarPadding provides 80.dp, LocalBottomBarHidden provides { 0f }) {
-                    BrowseContent(
-                        state = BrowseUiState(isLoading = false),
-                        onEvent = {},
-                        onSourceClick = { _, _ -> },
-                        onFilterClick = {},
-                        sheetPage = { Box(modifier = Modifier.fillMaxSize().background(Color.Red)) },
-                        onSheetClose = { closed++ },
-                    )
-                }
+        composeRule.setContent { Screen() }
+        composeRule.waitForIdle()
+    }
+
+    // What stands behind the app's bar here stands behind the system's once the app's has slid away.
+    @Composable
+    private fun Screen() {
+        TachiTheme(dynamicColor = false) {
+            CompositionLocalProvider(
+                LocalBottomBarPadding provides 80.dp,
+                LocalBottomBarHidden provides { barHidden },
+            ) {
+                BrowseContent(
+                    state = BrowseUiState(isLoading = false),
+                    onEvent = {},
+                    onSourceClick = { _, _ -> },
+                    onFilterClick = {},
+                    sheetPage = {
+                        Box(modifier = Modifier.fillMaxSize().testTag(PAGE_TAG).background(Color.Red))
+                    },
+                    sheetRequest = request,
+                    onSheetRequestHandle = { request = null },
+                    onSheetClose = { closed++ },
+                )
             }
         }
+    }
 
-        composeRule.waitForIdle()
+    private companion object {
+        const val PAGE_TAG = "page"
     }
 }

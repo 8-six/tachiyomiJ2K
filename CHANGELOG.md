@@ -91,6 +91,8 @@ One line per change that a user would notice.
 - Downloads: a missing folder or a full disk is explained in plain words.
 - Merged titles: the cover and its color load right away after a restart.
 - Descriptions: names written between angle brackets are no longer lost.
+- Browse: rotating the phone or changing the theme with the sheet open no longer closes the app, and
+  a tap on Browse closes the sheet.
 - Page changes: no gray shadow is left where a floating button or search bar was.
 - Readers: nearly blank pages, very thin pages and dates in chapter titles no longer crash them.
 - A link or file with no app to open it says so instead of crashing the app.

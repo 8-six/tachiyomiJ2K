@@ -62,7 +62,7 @@ internal fun BrowseSheetScaffold(
         scaffoldState = state,
         sheetContent = {
             BrowseSheetSurface(sheetState = sheetState, peekHeight = peekHeight) {
-                sheetContent { layoutHeight - sheetState.requireOffset() }
+                sheetContent { sheetState.offsetOrNull()?.let { top -> layoutHeight - top } ?: 0f }
             }
         },
         sheetPeekHeight = peekHeight,

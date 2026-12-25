@@ -2,10 +2,10 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TabLongPressTest {
@@ -26,7 +26,7 @@ class TabLongPressTest {
         press(tab = MainDestination.BROWSE, current = MainDestination.LIBRARY)
 
         assertEquals(listOf<NavKey>(BrowseRoute), backStack.toList())
-        assertTrue(browseSheet.isOpenAsked)
+        assertEquals(BrowseSheetAction.OPEN, browseSheet.asked)
     }
 
     @Test
@@ -38,11 +38,16 @@ class TabLongPressTest {
     }
 
     @Test
-    fun `a tap opens the sheet only of the tab already shown`() {
+    fun `a tap opens the queue or turns the sheet only of the tab already shown`() {
         val selected = mutableListOf<MainDestination>()
         val opened = mutableListOf<MainDestination>()
+        var toggles = 0
         val tap = { current: MainDestination ->
-            current.tabTapHandler(onSelect = { selected += it }, onOpenSheet = { opened += it })
+            current.tabTapHandler(
+                onSelect = { selected += it },
+                onOpenQueue = { opened += it },
+                onSheetToggle = { toggles++ },
+            )
         }
 
         tap(MainDestination.HISTORY)(MainDestination.HISTORY)
@@ -50,7 +55,8 @@ class TabLongPressTest {
         tap(MainDestination.LIBRARY)(MainDestination.LIBRARY)
         tap(MainDestination.LIBRARY)(MainDestination.BROWSE)
 
-        assertEquals(listOf(MainDestination.HISTORY, MainDestination.BROWSE), opened)
+        assertEquals(listOf(MainDestination.HISTORY), opened)
+        assertEquals(1, toggles)
         assertEquals(listOf(MainDestination.LIBRARY, MainDestination.BROWSE), selected)
     }
 

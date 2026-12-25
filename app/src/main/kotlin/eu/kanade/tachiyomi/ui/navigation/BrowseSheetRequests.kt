@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
 import eu.kanade.tachiyomi.ui.main.BrowseSheetRequest
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainDestination
@@ -26,7 +27,7 @@ import kotlinx.coroutines.flow.Flow
 internal class BrowseSheetRequests(
     val onClose: () -> Unit = {},
 ) {
-    var isOpenAsked by mutableStateOf(false)
+    var asked by mutableStateOf<BrowseSheetAction?>(null)
     var isUpdateAllAsked by mutableStateOf(false)
 
     /** Opens what [request] asks for: the sheet, and the screens over its tab. */
@@ -40,7 +41,7 @@ internal class BrowseSheetRequests(
     }
 
     fun ask(request: BrowseSheetRequest) {
-        isOpenAsked = true
+        asked = BrowseSheetAction.OPEN
         isUpdateAllAsked = isUpdateAllAsked || request.isUpdateAllRequested
     }
 }

@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.library.state.UNCATEGORIZED_CATEGORY_ID
 import eu.kanade.tachiyomi.feature.library.state.collapseEvent
 import eu.kanade.tachiyomi.feature.library.state.isUpdatedBy
 import eu.kanade.tachiyomi.feature.library.state.layoutFor
+import eu.kanade.tachiyomi.feature.library.state.sectionId
 
 const val LIBRARY_GRID_TAG = "library_grid"
 
@@ -488,8 +489,6 @@ private class LibraryGridItems(
         )
     }
 }
-
-internal fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
 
 // A work in two categories is two tiles, each with a cover of its own.
 private fun coverOrigin(itemKey: String): String = "${CoverOrigins.LIBRARY}:$itemKey"

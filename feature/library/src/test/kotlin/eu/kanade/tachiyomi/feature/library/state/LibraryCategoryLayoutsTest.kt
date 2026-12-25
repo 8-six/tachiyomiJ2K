@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -10,6 +12,29 @@ class LibraryCategoryLayoutsTest {
 
         assertEquals(layouts, decodeCategoryLayouts(encodeCategoryLayouts(layouts)))
     }
+
+    @Test
+    fun `a category keeps its layout when it is renamed, moved or sorted`() {
+        val before = LibraryCategory(id = 4, name = "Reading", order = 1, mangaSort = 'a')
+        val after = before.copy(name = "Later (old)", order = 2, mangaSort = 'b')
+        val stored = encodeCategoryLayouts(mapOf(section(before).sectionId() to LibraryLayout.LIST))
+
+        assertEquals(LibraryLayout.LIST, decodeCategoryLayouts(stored)[section(after).sectionId()])
+    }
+
+    @Test
+    fun `a layout stored under the category's description is found again`() {
+        val category = LibraryCategory(id = 4, name = "Later (old)", order = 2, mangaSort = 'b')
+        val described =
+            listOf(category, null).associate { shown -> "${LibraryGroupKey.Category(shown)}" to LibraryLayout.LIST }
+
+        assertEquals(
+            setOf(section(category).sectionId(), section(null).sectionId()),
+            decodeCategoryLayouts(encodeCategoryLayouts(described)).keys,
+        )
+    }
+
+    private fun section(category: LibraryCategory?) = LibrarySection(key = LibraryGroupKey.Category(category))
 
     @Test
     fun `broken lines are skipped`() {

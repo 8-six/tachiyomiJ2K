@@ -81,6 +81,25 @@ class CategoryNumbersRestoreTest {
         assertEquals(asked, store.getAll())
     }
 
+    @Test
+    fun `the layout of each category follows its number`() {
+        val described = "Category(category=LibraryCategory(id=8, name=7))"
+        val store =
+            InMemoryBackupPreferenceStore(
+                mapOf(LAYOUTS to layouts("category:0", "category:7", described, "category:9", "7")),
+            )
+
+        CategoryPreferences(store).renumber(ids = mapOf(7L to 8L, 8L to 7L))
+
+        assertEquals(
+            layouts("category:0", "category:8", "Category(category=LibraryCategory(id=7, name=7))", "7"),
+            store.getAll()[LAYOUTS],
+        )
+    }
+
+    private fun layouts(vararg keys: String) =
+        BackupPreferenceValue.StringValue(keys.joinToString("$NEW_LINE") { key -> "$key${TAB}2" })
+
     private suspend fun onPhone(
         dispatcher: CoroutineDispatcher,
         categories: List<String>,
@@ -106,6 +125,9 @@ class CategoryNumbersRestoreTest {
     private companion object {
         const val UPDATE = "library_update_categories"
         const val DOWNLOAD = "download_new_categories"
+        const val TAB = '\t'
+        const val NEW_LINE = '\n'
+        const val LAYOUTS = "library_category_layouts"
         const val DEFAULT_CATEGORY = "default_category"
 
         /** J2K's number for "no category". */

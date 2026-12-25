@@ -11,7 +11,7 @@ class CategoryPreferences(
      */
     fun renumber(
         ids: Map<Long, Long>,
-        keys: Set<String> = SET_KEYS + DEFAULT_CATEGORY_KEY,
+        keys: Set<String> = SET_KEYS + DEFAULT_CATEGORY_KEY + LAYOUTS_KEY,
     ) {
         val stored = store.getAll().filterKeys { key -> key in keys }
         val sets =
@@ -23,7 +23,8 @@ class CategoryPreferences(
                 }
             }
 
-        val written = (sets + defaultCategory(stored, ids)).filter { (key, value) -> stored[key] != value }
+        val written =
+            (sets + defaultCategory(stored, ids) + layouts(stored, ids)).filter { (key, value) -> stored[key] != value }
 
         if (written.isNotEmpty()) store.writeAll(written)
     }
@@ -43,6 +44,25 @@ class CategoryPreferences(
         return if (id == null) emptyMap() else mapOf(DEFAULT_CATEGORY_KEY to BackupPreferenceValue.IntValue(id.toInt()))
     }
 
+    // One line per category; those of other groups name no category and stay.
+    private fun layouts(
+        stored: Map<String, BackupPreferenceValue>,
+        ids: Map<Long, Long>,
+    ): Map<String, BackupPreferenceValue> {
+        val value = stored[LAYOUTS_KEY] as? BackupPreferenceValue.StringValue ?: return emptyMap()
+        val lines =
+            value.value.lines().mapNotNull { line ->
+                val prefix = CategoryLayout.find(line)?.value.orEmpty()
+                val number = prefix.takeLastWhile { character -> character.isDigit() }
+                val id = number.toLongOrNull() ?: 0L
+                val rest = line.removePrefix(prefix)
+
+                if (id <= 0L) line else ids[id]?.let { newId -> "${prefix.removeSuffix(number)}$newId$rest" }
+            }
+
+        return mapOf(LAYOUTS_KEY to BackupPreferenceValue.StringValue(lines.joinToString("\n")))
+    }
+
     private fun renumbered(
         values: Set<String>,
         ids: Map<Long, Long>,
@@ -55,6 +75,10 @@ class CategoryPreferences(
 
     private companion object {
         const val DEFAULT_CATEGORY_KEY = "default_category"
+        const val LAYOUTS_KEY = "library_category_layouts"
+
+        // The category's number, also in the longer form that Tachi stored at first.
+        val CategoryLayout = Regex("""^(?:category:|Category\(category=LibraryCategory\(id=)\d+""")
 
         val SET_KEYS =
             setOf(

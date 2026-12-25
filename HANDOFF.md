@@ -189,6 +189,15 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         Mihon, e a restauração e a primeira importação do J2K refazem as escolhas
         (`CategoryPreferences`).
 
+35. [x] Com o layout por categoria ligado, renomear, mover ou reordenar uma categoria perdia o
+        layout dela. Ele agora é guardado pelo número (`LibrarySection.sectionId`); o que já estava
+        guardado é aproveitado.
+
+36. [x] Uma pasta de downloads que sumiu mostrava o texto cru do sistema na notificação. Agora ela,
+        a falta de espaço e o capítulo sem páginas têm aviso próprio nos dois idiomas
+        (`downloadErrorText`). O capítulo segue marcado como baixado enquanto a pasta não responde:
+        um cartão fora do lugar não apaga as marcas.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -261,8 +270,6 @@ Limitações conhecidas:
 - Um backup do J2K não traz o número das categorias: restaurado em outro aparelho, as escolhidas
   para atualizar e baixar podem apontar para outra, como no J2K. Os backups do Tachi trazem (item
   34).
-- O layout por categoria é guardado com o nome, a posição e a ordenação dela: mudar um deles perde o
-  layout escolhido (`LibrarySection.sectionId`).
 - Séries que começaram a ser lidas sem as tags seguem no modo paginado: escolher "Faixa longa" uma
   vez em cada uma.
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.

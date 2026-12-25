@@ -165,7 +165,8 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         agora é sempre branco, como no J2K.
 29. [x] Fontes mescladas: a página não relia a obra depois de uma mudança na folha (detalhes de
         outra fonte, ordem, fonte removida) e só mudava ao tocar em Atualizar
-        (`MergedSourcesEffect`).
+        (`MergedSourcesEffect`). WebView e Compartilhar da obra mesclada abrem a página da fonte que
+        dá os detalhes, como no J2K; sem WebView no celular, o aviso não culpa mais a conexão.
 
 30. [x] Uma página acima de 100 MB decodificada (faixa de 1600 × 16.400, por exemplo) fechava o app:
         o Android recusa desenhar o bitmap. Agora ela é decodificada pela metade, ou menos, até
@@ -213,8 +214,8 @@ sem esperar CPU nem coleta de lixo.
       `d7463ea1`: volta de Detalhes 34 a 38 ms (150 na primeira, a frio), sair do leitor 46 a 53,
       trocar de aba 46 a 69.
 - [x] Ao chegar à Biblioteca, a folha de filtros fechada era composta inteira; agora ela espera a
-      aba chegar (`LibraryFilterDrawer`). Com uma obra só na grade, de 2780 para 2110 funções. Falta
-      o QA medir.
+      aba chegar (`LibraryFilterDrawer`). Com uma obra só na grade, de 2780 para 2110 funções. O QA
+      mediu: o pior quadro da troca foi de 46 a 69 para 40 a 69 ms, sem diferença clara.
 - [ ] Trocar de aba ainda compõe a aba que chega inteira (46 a 69 ms em `d7463ea1`).
 - [x] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`,
       13% dos quadros lentos da volta). Movê-la só no desenho (`b2dd7d82`) não deu ganho em 4

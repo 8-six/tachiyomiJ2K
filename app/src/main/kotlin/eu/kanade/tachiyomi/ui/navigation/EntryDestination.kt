@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.feature.manga.components.EntryCoverThemed
 import eu.kanade.tachiyomi.feature.manga.components.LocalCoverOrigin
 import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
+import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
@@ -128,6 +129,8 @@ internal fun EntryDestination(
             },
         )
     }
+
+    MergedSourcesEffect(graph = graph, route = route, onRefresh = { entryViewModel.onEvent(EntryEvent.Resumed) })
 
     if (isMergedSourcesOpen) {
         EntryCoverThemed(viewModel = entryViewModel) {

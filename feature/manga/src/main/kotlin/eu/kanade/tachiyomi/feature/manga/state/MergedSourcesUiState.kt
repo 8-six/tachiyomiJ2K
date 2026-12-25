@@ -9,6 +9,8 @@ data class MergedSourcesUiState(
     val isLoading: Boolean = true,
     /** The members are being asked for their chapters again after a change. */
     val isRefreshing: Boolean = false,
+    /** Goes up each time the merged work was written again after a change; the page under the sheet reads it anew. */
+    val refreshCount: Int = 0,
     /** The member whose removal waits for the user's confirmation. */
     val pendingRemoval: MergedSourceRow? = null,
     val isUnmergeAsked: Boolean = false,

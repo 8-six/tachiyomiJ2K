@@ -13,7 +13,10 @@ import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.MergeRepository
 import eu.kanade.tachiyomi.core.data.TrackingRepository
+import eu.kanade.tachiyomi.core.data.merge.MergedLibraryUpdateSource
+import eu.kanade.tachiyomi.core.data.merge.MergedSource
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -59,6 +62,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.EntrySyncResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackerSuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
+import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.SuggestedWork
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionTracker
 import eu.kanade.tachiyomi.feature.more.MoreGraph
@@ -213,6 +217,32 @@ internal fun graphWithLibrary(
         entryViewModelFactory = { entryViewModelFactory },
         entrySuggestionsViewModelFactory = { suggestionsViewModelFactory },
         trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
+        mergedSourcesViewModelFactory = { mergedSources(database, dispatcher) },
+    )
+}
+
+// The members have no installed source: a merged work is put together from what they have stored.
+private fun mergedSources(
+    database: TachiDatabase,
+    dispatcher: CoroutineDispatcher,
+): MergedSourcesViewModelFactory {
+    val sources =
+        MergedLibraryUpdateSource(
+            sources = noUpdateSource(),
+            merged = MergedSource(database = database, sources = noUpdateSource(), ioDispatcher = dispatcher),
+            mergedName = "Merged",
+        )
+
+    return MergedSourcesViewModelFactory(
+        repository = MergeRepository(database, dispatcher),
+        sources = sources,
+        refresher =
+            EntryRefresher(
+                source = sources,
+                chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
+                webIssues = { null },
+            ),
+        downloads = noEntryDownloads(),
     )
 }
 
@@ -402,6 +432,9 @@ private fun fakeGraph(
     trackingSheetViewModelFactory: () -> TrackingSheetViewModelFactory = {
         error("Unexpected TrackingGraph.getTrackingSheetViewModelFactory access")
     },
+    mergedSourcesViewModelFactory: () -> MergedSourcesViewModelFactory = {
+        error("Unexpected EntryGraph.getMergedSourcesViewModelFactory access")
+    },
     recentsViewModel: () -> RecentsViewModel = ::emptyRecentsViewModel,
     browseSources: List<BrowseSource> = emptyList(),
 ): AppGraph =
@@ -456,6 +489,10 @@ private fun fakeGraph(
                 entrySuggestionsViewModelFactory()
             }
 
+            "getMergedSourcesViewModelFactory" -> {
+                mergedSourcesViewModelFactory()
+            }
+
             "getTrackingSheetViewModelFactory" -> {
                 trackingSheetViewModelFactory()
             }
@@ -466,10 +503,6 @@ private fun fakeGraph(
 
             "getRecentsOptionsViewModel" -> {
                 emptyRecentsOptionsViewModel()
-            }
-
-            "getMoreViewModel" -> {
-                MoreViewModel(morePreferences())
             }
 
             else -> {
@@ -485,6 +518,7 @@ private fun otherMember(
 ): Any? =
     when (name) {
         "getAppUpdateViewModel" -> idleAppUpdateViewModel()
+        "getMoreViewModel" -> MoreViewModel(morePreferences())
         "getTrackersViewModel" -> noTrackersViewModel()
         "getCoverChoicePrefetch" -> noCoverChoicePrefetch()
         else -> browseMember(name = name, sources = sources)

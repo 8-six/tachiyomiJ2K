@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -15,6 +16,9 @@ import eu.kanade.tachiyomi.feature.manga.overlays.MergedSourcesSheet
 import eu.kanade.tachiyomi.feature.manga.screens.EntryMerge
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesViewModel
 import eu.kanade.tachiyomi.source.local.LocalSource
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 
 /**
  * The details menu's merge entry: a merged work opens its sources sheet, any other work the merge search of [title].
@@ -64,6 +68,27 @@ private fun mergedSourceNames(
     val state by mergedSourcesViewModel(graph = graph, route = route).state.collectAsStateWithLifecycle()
 
     return state.sourceNames
+}
+
+/** Runs [onRefresh] once a change made in the sheet reached the merged work, the sheet still open or not. */
+@Composable
+internal fun MergedSourcesEffect(
+    graph: AppGraph,
+    route: EntryRoute,
+    onRefresh: () -> Unit,
+) {
+    if (route.sourceId != MERGED_SOURCE_ID) return
+
+    val viewModel = mergedSourcesViewModel(graph = graph, route = route)
+    val latestOnRefresh by rememberUpdatedState(onRefresh)
+
+    LaunchedEffect(viewModel) {
+        viewModel.state
+            .map { state -> state.refreshCount }
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { latestOnRefresh() }
+    }
 }
 
 /** The merged sources sheet; after an unmerge the restored work takes the merged work's place. */

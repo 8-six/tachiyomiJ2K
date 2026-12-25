@@ -163,6 +163,9 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - `HttpSource.prepareNewChapter` é chamado, como no J2K.
 28. [x] Faixa longa: o texto entre capítulos saía preto sobre preto com fundo branco ou automático;
         agora é sempre branco, como no J2K.
+29. [x] Fontes mescladas: a página não relia a obra depois de uma mudança na folha (detalhes de
+        outra fonte, ordem, fonte removida) e só mudava ao tocar em Atualizar
+        (`MergedSourcesEffect`).
 
 ## Agora: quedas de quadro
 
@@ -241,6 +244,8 @@ Limitações conhecidas:
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada
   capítulo como um texto só.
 - Downloads em pasta escolhida (SAF) não checam o espaço livre.
+- Série local que mistura um EPUB de figuras e um só de texto abre como quadrinho, e o de texto
+  aparece sem conteúdo.
 - O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.
 
 Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já escolheu o que entrava

@@ -158,7 +158,7 @@ class MergedSourcesViewModel(
             viewModelScope.launch {
                 refresh(mergeKey)
                 reload()
-                _state.update { current -> current.copy(isRefreshing = false) }
+                _state.update { current -> current.copy(isRefreshing = false, refreshCount = current.refreshCount + 1) }
             }
     }
 

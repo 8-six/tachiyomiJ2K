@@ -87,6 +87,7 @@ One line per change that a user would notice.
 - Local EPUB: a book that cannot be read keeps its chapters and history.
 - Library: the category selector no longer stops halfway behind the three-button navigation.
 - The cover follows the back gesture instead of landing ahead of it.
+- Merged sources: a change shows on the page without a refresh.
 - Backups: large libraries are backed up, categories keep their entries, and an automatic backup
   that is interrupted no longer pushes a good one out.
 - Trackers: logging in and searching Kitsu no longer crash the app on Android 10 to 12.

@@ -4,6 +4,10 @@ import android.graphics.Bitmap
 import android.view.View
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -37,6 +41,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.FoldArea
 import eu.kanade.tachiyomi.core.ui.components.LocalFoldArea
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGE_NUMBER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_VERTICAL_BAR_TAG
@@ -278,6 +283,32 @@ class MangaReaderContentTest {
 
         composeRule.onNodeWithText("2 / 3").assertExists()
         composeRule.onNodeWithText("Blue Period").assertDoesNotExist()
+    }
+
+    @Test
+    fun thePageNumberWaitsForTheBottomBarToLeave() {
+        var state by mutableStateOf(loaded)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MangaReaderContent(state = state, onEvent = {}, onBack = {})
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread {
+            state = loaded.copy(isMenuVisible = false)
+            Snapshot.sendApplyNotifications()
+        }
+
+        repeat(LEAVING_FRAMES) { composeRule.mainClock.advanceTimeByFrame() }
+
+        composeRule.onNodeWithTag(MANGA_READER_PAGE_NUMBER_TAG).assertDoesNotExist()
+
+        composeRule.mainClock.autoAdvance = true
+
+        composeRule.onNodeWithTag(MANGA_READER_PAGE_NUMBER_TAG).assertExists()
     }
 
     @Test
@@ -699,6 +730,7 @@ class MangaReaderContentTest {
 
     private companion object {
         const val NAVIGATION_BAR_PIXELS = 135
+        const val LEAVING_FRAMES = 4
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180
         const val DOUBLE_TAP_WAIT_MILLIS = 1_000L

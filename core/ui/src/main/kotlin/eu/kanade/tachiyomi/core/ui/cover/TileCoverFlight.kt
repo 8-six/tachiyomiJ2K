@@ -1,9 +1,8 @@
 package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -13,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
@@ -36,8 +36,13 @@ private val Still = TileCoverFlight()
 
 private const val LANDING = 0.7f
 
-// Over the page that a finger drags away, with the cover still far off, a badge would hang in the air.
-private val AsTheCoverLands = Easing { fraction -> ((fraction - LANDING) / (1f - LANDING)).coerceAtLeast(0f) }
+// With the cover still far off, a badge would hang in the air.
+private fun shownAt(arrival: Float): Float {
+    val landed = (arrival - LANDING) / (1f - LANDING)
+
+    // The spring goes a little past its end.
+    return landed.coerceIn(minimumValue = 0f, maximumValue = 1f)
+}
 
 /** The flight of the tile of [work] at [origin], whose cover has [shape]; still for every tile but the touched one. */
 @Composable
@@ -59,11 +64,20 @@ fun tileCoverFlight(
 
     if (flights == null || page == null || scope == null) return Still
 
-    val fade = page.dragSpec(AsTheCoverLands) ?: MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val motion = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    // The cover's own motion, so what lies over it shows as the cover lands and not before.
+    val arrival by
+        scope.transition.animateFloat(
+            transitionSpec = { page.dragSpec(LinearEasing) ?: motion },
+            label = "over the cover",
+        ) { state ->
+            if (state == EnterExitState.Visible) ARRIVED else 0f
+        }
+
     val key = SharedCoverKey(work = work, origin = origin)
     val part = CoverFlightPart(key = key, page = page, shape = shape, arrival = null)
     val overlaid = Modifier then CoverFlightElement(flights = flights, part = part)
-    val over = with(scope) { overlaid.animateEnterExit(enter = fadeIn(fade), exit = fadeOut(fade)) }
+    val over = overlaid.graphicsLayer { alpha = shownAt(arrival / ARRIVED) }
     val transition = scope.transition
     // The flight runs on the page's transition, which turns first, in the frame the page starts to come or go.
     val isMoving = transition.currentState != transition.targetState

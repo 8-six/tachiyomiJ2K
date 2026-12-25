@@ -257,6 +257,15 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         gráfico, setas dos cabeçalhos da Biblioteca, espaço reservado para o botão de restaurar
         (`297dbdb6`). O quadro cinza do MangaUpdates é do logotipo dele.
 
+40. [x] Relatório do QA sobre `02580cef`. Falta o QA conferir:
+
+        - Ao voltar para a Biblioteca, os selos e o botão de ler esperam a capa pousar.
+        - Leitor de mangá: o número da página só aparece depois que a barra de baixo sai.
+        - WebView: a página entra antes de o WebView ser criado, que prende alguns quadros.
+        - O aviso de baixo ("Atualizando biblioteca") tem cantos arredondados.
+        - Fica assim: com o celular deitado, o botão de ler dos Detalhes já vira só o ícone sobre o
+          cabeçalho e pode ser arrastado para o outro lado.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

@@ -7,11 +7,15 @@ import android.view.View
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewRequest
 
@@ -28,7 +32,15 @@ internal fun WebViewHost(
     onEvent: (WebViewEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (LocalInspectionMode.current || holder.isGone) return
+    // Making a WebView holds the main thread for some frames, so the page comes in first.
+    var isPageIn by remember { mutableStateOf(false) }
+
+    LifecycleResumeEffect(Unit) {
+        isPageIn = true
+        onPauseOrDispose {}
+    }
+
+    if (LocalInspectionMode.current || holder.isGone || !isPageIn) return
 
     val send by rememberUpdatedState(onEvent)
 

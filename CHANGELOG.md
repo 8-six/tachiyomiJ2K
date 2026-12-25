@@ -98,6 +98,7 @@ One line per change that a user would notice.
 - Details: chapters already on the phone no longer look as if they had just been downloaded.
 - The tabs of the bottom bar no longer swap icons when the Novels tab appears.
 - Browse: the sheet shows its whole tabs with a large font.
+- Library: badges no longer hang in the air while a cover flies back to its place.
 - Descriptions: names written between angle brackets are no longer lost.
 - Browse: rotating the phone or changing the theme with the sheet open no longer closes the app, and
   a tap on Browse closes the sheet.

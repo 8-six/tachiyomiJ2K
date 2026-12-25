@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.webview.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewRequest
 import org.junit.Assert.assertEquals
@@ -50,6 +53,26 @@ class WebViewHostTest {
         composeRule.waitForIdle()
 
         assertEquals(listOf<WebViewEvent>(WebViewEvent.WebViewMissing, WebViewEvent.WebViewMissing), events)
+    }
+
+    @Test
+    fun `the WebView is made once its page has come in`() {
+        val owner = TestLifecycleOwner(Lifecycle.State.STARTED)
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                WebViewHost(request = WebViewRequest(url = URL), holder = holder, onEvent = events::add)
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        assertNull(holder.view)
+
+        composeRule.runOnIdle { owner.currentState = Lifecycle.State.RESUMED }
+        composeRule.waitForIdle()
+
+        assertEquals(URL, shadowOf(checkNotNull(holder.view)).lastLoadedUrl)
     }
 
     private fun show() {

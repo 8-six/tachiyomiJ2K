@@ -10,6 +10,7 @@ android {
 dependencies {
     api(projects.core.designsystem)
     api(projects.core.domain)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.palette.ktx)
     implementation(libs.androidx.window)
     implementation(libs.coil.compose)

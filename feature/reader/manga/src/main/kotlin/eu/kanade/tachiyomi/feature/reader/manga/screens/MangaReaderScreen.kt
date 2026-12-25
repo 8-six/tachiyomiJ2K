@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -282,8 +283,11 @@ private fun BoxScope.ReaderChrome(
     bottomBar: ReaderBarSize,
 ) {
     val isVisible = state.isChromeVisible
+    val bars = updateTransition(targetState = isVisible, label = "bars")
+    // The number stands where the bottom bar does, so it waits for the bar to be gone.
     val isPageNumberVisible =
-        !isVisible && state.settings.isPageNumberShown && state.pages.isNotEmpty() && state.shownTransition == null
+        !bars.currentState && !isVisible && state.settings.isPageNumberShown && state.pages.isNotEmpty() &&
+            state.shownTransition == null
     val density = LocalDensity.current
     var topBarHeight by remember { mutableIntStateOf(0) }
     // The space J2K gives the vertical bar: between the toolbar and the bottom bar, less a small gap.
@@ -292,8 +296,8 @@ private fun BoxScope.ReaderChrome(
             LocalTachiSpacing.current.medium
     val isVerticalBar = state.isVerticalSeekbar && barSpace > VERTICAL_BAR_MIN_SPACE
 
-    AnimatedVisibility(
-        visible = isVisible,
+    bars.AnimatedVisibility(
+        visible = { isShown -> isShown },
         modifier =
             Modifier
                 .align(Alignment.TopCenter)
@@ -305,8 +309,8 @@ private fun BoxScope.ReaderChrome(
         MangaReaderTopBar(state = state, onEvent = onEvent, onBack = onBack)
     }
 
-    AnimatedVisibility(
-        visible = isVisible,
+    bars.AnimatedVisibility(
+        visible = { isShown -> isShown },
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)

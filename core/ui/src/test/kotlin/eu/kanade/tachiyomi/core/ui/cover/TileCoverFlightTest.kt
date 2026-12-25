@@ -83,7 +83,10 @@ class TileCoverFlightTest {
 
         // Half way back the cover has not arrived, and nothing stands in for it.
         frames(open = false, count = BACK_FRAMES) { frame ->
-            if (frame >= EARLY_FRAMES) assertEquals("frame $frame", Color.White, pixel(EMPTY_AT, EMPTY_AT))
+            if (frame >= EARLY_FRAMES) {
+                assertEquals("frame $frame", Color.White, pixel(EMPTY_AT, EMPTY_AT))
+                assertEquals("badge in frame $frame", Color.White, pixel(BADGE_AT, BADGE_AT))
+            }
         }
 
         // What dims a cover must know the way back from the way there.

@@ -98,6 +98,48 @@ class LibraryBackupLossTest {
             }
         }
 
+    @Test
+    fun `chapter zero keeps its number and a chapter without one stays without`() =
+        runTest {
+            val work =
+                LegacyWork(
+                    source = 1,
+                    url = "/work",
+                    title = "Work",
+                    chapters =
+                        listOf(
+                            LegacyChapter(url = "/zero", name = "Chapter 0"),
+                            LegacyChapter(url = "/none", name = "Prologue"),
+                            // J2K's own word for a chapter it could not number.
+                            LegacyChapter(url = "/unknown", name = "Epilogue", chapterNumber = -1f),
+                        ),
+                )
+            val expected = mapOf("/zero" to 0.0, "/none" to null, "/unknown" to null)
+            val file = ByteArrayOutputStream()
+
+            withLibrary(testScheduler) { library, backup ->
+                val result = backup.restoreWithReport(BackupFixtures.stream(LegacyBackup(entries = listOf(work))))
+
+                assertTrue(result.isSuccess)
+                assertEquals(expected, library.chapterNumbers())
+                assertTrue(backup.write(file).isSuccess)
+            }
+
+            withLibrary(testScheduler) { library, backup ->
+                val result = backup.restoreWithReport(ByteArrayInputStream(file.toByteArray()))
+
+                assertTrue(result.isSuccess)
+                assertEquals(expected, library.chapterNumbers())
+            }
+        }
+
+    private suspend fun LibraryRepository.chapterNumbers(): Map<String, Double?> =
+        fullSnapshot()
+            .works
+            .single()
+            .chapterDetails
+            .associate { chapter -> chapter.path to chapter.chapterNumber }
+
     @Suppress("MissingUseCall") // Closing it is what the backup has to do.
     @Test
     fun `a backup closes the file it was given even when it fails`() =

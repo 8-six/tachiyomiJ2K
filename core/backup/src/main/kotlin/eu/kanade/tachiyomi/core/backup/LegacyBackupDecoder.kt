@@ -303,8 +303,6 @@ internal class LegacyBackupDecoder {
                         MediaKind.NOVEL -> ReadingPosition.Text(chapter.position)
                     }
 
-                val chapterNumber = chapter.chapterNumber.takeIf { it != 0f && it.isFinite() }?.toDouble()
-
                 chapters +=
                     Chapter(
                         path = chapter.url,
@@ -328,7 +326,7 @@ internal class LegacyBackupDecoder {
                         dateFetch = chapter.dateFetch,
                         dateUpload = chapter.dateUpload,
                         pagesLeft = chapter.pagesLeft.toLong(),
-                        chapterNumber = chapterNumber,
+                        chapterNumber = chapter.numberIn(entry.title),
                         memo = BackupConversions.normalizeMemo(chapter.memo),
                     )
             }

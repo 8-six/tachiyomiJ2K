@@ -184,7 +184,7 @@ internal class LegacyBackupEncoder {
             position = chapter.position.index,
             dateFetch = detail?.dateFetch ?: 0,
             dateUpload = detail?.dateUpload ?: 0,
-            chapterNumber = detail?.chapterNumber?.toFloat() ?: 0f,
+            chapterNumber = detail?.chapterNumber?.toFloat() ?: NO_CHAPTER_NUMBER,
             sourceOrder = chapter.sourceOrder,
             memo = BackupConversions.normalizeMemo(detail?.memo),
             pagesLeft = (detail?.pagesLeft ?: 0L).toInt(),

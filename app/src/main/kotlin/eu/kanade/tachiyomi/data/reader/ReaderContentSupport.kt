@@ -1,9 +1,5 @@
 package eu.kanade.tachiyomi.data.reader
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
@@ -18,28 +14,6 @@ internal fun failed(reason: ChapterContentFailure): ChapterContentResult.Failed 
     ChapterContentResult.Failed(reason = reason)
 
 internal fun readerChapter(chapterPath: String): SChapter = SChapter.create().apply { url = chapterPath }
-
-internal fun decodePageBitmap(bytes: ByteArray): ChapterContentResult<ImageBitmap> {
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-
-    return if (bitmap == null) failed(ChapterContentFailure.UNREADABLE) else readyPage(bitmap)
-}
-
-// A very tall page would take much of the GPU's texture memory before anyone sees it, and may not fit a texture.
-private const val MAX_UPLOADED_SIDE = 4096
-
-internal fun isUploadedAhead(
-    width: Int,
-    height: Int,
-): Boolean = width <= MAX_UPLOADED_SIDE && height <= MAX_UPLOADED_SIDE
-
-// Pages are decoded ahead of the turn that shows them, off the main thread; starting the upload to the GPU here too
-// keeps that turn's first frame from waiting for it.
-internal fun readyPage(bitmap: Bitmap): ChapterContentResult<ImageBitmap> {
-    if (isUploadedAhead(width = bitmap.width, height = bitmap.height)) bitmap.prepareToDraw()
-
-    return ChapterContentResult.Ready(bitmap.asImageBitmap())
-}
 
 @Suppress("TooGenericExceptionCaught") // Extension code may throw any runtime exception on malformed pages.
 internal suspend fun <T> callSource(block: suspend () -> T): Result<T> =

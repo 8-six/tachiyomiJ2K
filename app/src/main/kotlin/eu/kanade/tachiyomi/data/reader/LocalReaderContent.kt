@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.reader
 
-import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
@@ -35,19 +34,10 @@ internal class LocalReaderContent(
         chapterPath: String,
         name: String,
     ): ChapterContentResult<ImageBitmap> =
-        localSource.openPages(readerChapter(chapterPath))?.use { opened ->
-            if (name !in opened.names) {
-                failed(ChapterContentFailure.FILE_NOT_FOUND)
-            } else {
-                val bitmap = opened.open(name)?.use { stream -> BitmapFactory.decodeStream(stream) }
-
-                if (bitmap == null) {
-                    failed(ChapterContentFailure.UNREADABLE)
-                } else {
-                    readyPage(bitmap)
-                }
-            }
-        } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
+        when (val bytes = pageBytes(chapterPath = chapterPath, name = name)) {
+            is ChapterContentResult.Failed -> bytes
+            is ChapterContentResult.Ready -> decodePageBitmap(bytes.content)
+        }
 
     // The bytes are read as they are inflated, so a damaged archive shows only here.
     fun pageBytes(

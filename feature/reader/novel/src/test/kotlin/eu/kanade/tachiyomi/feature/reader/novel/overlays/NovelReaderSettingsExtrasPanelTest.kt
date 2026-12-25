@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -57,7 +54,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun theParagraphSpacingSliderStoresTenths() {
-        show()
+        showText()
         composeRule.onNodeWithText("0.8 em").assertExists()
         composeRule.onNodeWithContentDescription("Paragraph spacing").performScrollTo().performSemanticsAction(
             SemanticsActions.SetProgress,
@@ -67,23 +64,29 @@ class NovelReaderSettingsExtrasPanelTest {
     }
 
     @Test
-    fun hyphenationBionicReadingAndTheScrollSpeedChange() {
-        show()
+    fun hyphenationAndBionicReadingChange() {
+        showText()
         composeRule.onNodeWithText("Hyphenation").performScrollTo().performClick()
         composeRule.onNodeWithText("Bionic reading").performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription("Auto-scroll speed").performScrollTo().performSemanticsAction(
-            SemanticsActions.SetProgress,
-        ) { setProgress -> check(setProgress(7f)) }
 
         assertEquals(false, changed[0].isHyphenated)
         assertEquals(true, changed[1].isBionic)
+    }
+
+    @Test
+    fun theAutoScrollSpeedChanges() {
+        show()
+        composeRule.onNodeWithContentDescription("Scroll speed").performScrollTo().performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) { setProgress -> check(setProgress(7f)) }
+
         assertEquals(7, changed.last().autoScrollSpeed)
     }
 
     @Test
     fun theGearClosesTheSheetAndAsksForTheReaderSettings() {
         show()
-        composeRule.onNodeWithContentDescription("More reader settings").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("More reader settings").performClick()
 
         assertEquals(
             listOf(
@@ -106,7 +109,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun anyBackgroundIsPickedAsAHexCode() {
-        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
+        showText(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
         composeRule.onNodeWithTag(NOVEL_READER_PICK_BACKGROUND_TAG).performScrollTo().performClick()
         composeRule.onNodeWithTag(NOVEL_COLOR_FIELD_TAG).performTextReplacement("#102030")
         composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).performClick()
@@ -116,7 +119,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun aHardToReadTextColorIsKeptWithAWarning() {
-        show(
+        showText(
             NovelReaderSettings(
                 theme = NovelReaderTheme.CUSTOM,
                 customBackground = 0xFFFFFFFF.toInt(),
@@ -137,7 +140,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun theCustomThemeIsSaved() {
-        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM, customBackground = sand.background))
+        showText(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM, customBackground = sand.background))
         composeRule.onNodeWithTag(NOVEL_READER_SAVE_THEME_TAG).performScrollTo().performClick()
 
         assertEquals(listOf(sand), changed.single().savedThemes)
@@ -145,7 +148,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun aSavedThemeIsApplied() {
-        show(NovelReaderSettings(savedThemes = listOf(sand)))
+        showText(NovelReaderSettings(savedThemes = listOf(sand)))
         composeRule.onNodeWithTag(NOVEL_READER_SAVE_THEME_TAG).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Saved theme #F4ECD8").performScrollTo().performClick()
 
@@ -155,7 +158,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun theShownSavedThemeCanBeDeleted() {
-        show(
+        showText(
             NovelReaderSettings(
                 theme = NovelReaderTheme.CUSTOM,
                 customBackground = sand.background,
@@ -171,7 +174,7 @@ class NovelReaderSettingsExtrasPanelTest {
     fun anImportedFontIsChosen() {
         val font = importedFont()
 
-        show(fonts = NovelFontsState(fonts = listOf(font)))
+        showText(fonts = NovelFontsState(fonts = listOf(font)))
         composeRule.onNodeWithTag(NOVEL_READER_REMOVE_FONT_TAG).assertDoesNotExist()
         composeRule.onNodeWithText("Book Face").performScrollTo().performClick()
 
@@ -182,7 +185,7 @@ class NovelReaderSettingsExtrasPanelTest {
     fun theChosenImportedFontIsRemovedAfterConfirming() {
         val font = importedFont()
 
-        show(NovelReaderSettings(importedFont = font.name), NovelFontsState(fonts = listOf(font)))
+        showText(NovelReaderSettings(importedFont = font.name), NovelFontsState(fonts = listOf(font)))
         composeRule.onNodeWithTag(NOVEL_READER_REMOVE_FONT_TAG).performScrollTo().performClick()
         composeRule.onNodeWithText("Remove Book Face?").assertExists()
         composeRule.onNodeWithText("Remove").performClick()
@@ -194,7 +197,7 @@ class NovelReaderSettingsExtrasPanelTest {
     fun aBundledFontClearsTheImportedOne() {
         val font = importedFont()
 
-        show(NovelReaderSettings(importedFont = font.name), NovelFontsState(fonts = listOf(font)))
+        showText(NovelReaderSettings(importedFont = font.name), NovelFontsState(fonts = listOf(font)))
         composeRule.onNodeWithText("Serif").performScrollTo().performClick()
 
         assertNull(changed.single().importedFont)
@@ -202,7 +205,7 @@ class NovelReaderSettingsExtrasPanelTest {
 
     @Test
     fun anImportProblemIsShown() {
-        show(fonts = NovelFontsState(problem = NovelFontProblem.UNSUPPORTED_TYPE))
+        showText(fonts = NovelFontsState(problem = NovelFontProblem.UNSUPPORTED_TYPE))
         composeRule.onNodeWithTag(NOVEL_READER_IMPORT_FONT_TAG).performScrollTo().assertExists()
         composeRule.onNodeWithText("Could not import the font: only .ttf and .otf files work").assertExists()
     }
@@ -216,6 +219,14 @@ class NovelReaderSettingsExtrasPanelTest {
         return NovelImportedFont(name = file.name, path = file.absolutePath)
     }
 
+    private fun showText(
+        settings: NovelReaderSettings = NovelReaderSettings(),
+        fonts: NovelFontsState = NovelFontsState(),
+    ) {
+        show(settings, fonts)
+        composeRule.onNodeWithText("Text").performClick()
+    }
+
     private fun show(
         settings: NovelReaderSettings = NovelReaderSettings(),
         fonts: NovelFontsState = NovelFontsState(),
@@ -227,7 +238,6 @@ class NovelReaderSettingsExtrasPanelTest {
                         settings = settings,
                         fonts = fonts,
                         onEvent = { events += it },
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
                     )
                 }
             }

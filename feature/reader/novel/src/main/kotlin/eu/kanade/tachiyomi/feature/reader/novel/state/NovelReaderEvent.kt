@@ -1,12 +1,16 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 
 sealed interface NovelReaderEvent {
     data object Loading : NovelReaderEvent
 
-    /** J2K's toolbar "Bookmark chapter" and "Remove bookmark" for the open chapter. */
-    data object BookmarkToggled : NovelReaderEvent
+    /** Turns the bookmark of the chapter at [path] on or off, or sets it in [color] when one was picked. */
+    data class BookmarkToggled(
+        val path: String,
+        val color: Int? = null,
+    ) : NovelReaderEvent
 
     data class SettingsLoaded(
         val settings: NovelReaderSettings,
@@ -19,6 +23,7 @@ sealed interface NovelReaderEvent {
         val initialOffset: Long,
         val hasPreviousChapter: Boolean,
         val hasNextChapter: Boolean,
+        val nextTransition: ChapterTransition? = null,
     ) : NovelReaderEvent
 
     data class LoadFailed(
@@ -51,12 +56,19 @@ sealed interface NovelReaderEvent {
         val offset: Long,
         val hasPreviousChapter: Boolean,
         val hasNextChapter: Boolean,
+        val nextTransition: ChapterTransition? = null,
     ) : NovelReaderWindowEvent
 
     /** The first visible character; [chapterPath] is null for the current chapter. */
     data class OffsetShown(
         val offset: Long,
         val chapterPath: String? = null,
+    ) : NovelReaderWindowEvent
+
+    /** The paged mode settled on a page of [count]; [index] is [count] on the transition after the last one. */
+    data class PageShown(
+        val index: Int,
+        val count: Int,
     ) : NovelReaderWindowEvent
 
     data object EndReached : NovelReaderEvent

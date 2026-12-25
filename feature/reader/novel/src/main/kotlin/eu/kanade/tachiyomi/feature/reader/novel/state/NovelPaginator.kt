@@ -5,9 +5,11 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
  * page of their own, and blank lines at the top of a page belong to it without being drawn, so no page opens with an
  * empty gap. An image or table that fits a page stays on the current page when it has room, else moves to the next;
  * an image taller than a page is fitted to it and a taller table is cut between its rows, or inside an over-height
- * row at its cells' text line boundaries.
+ * row at its cells' text line boundaries. A last page with a single line takes another from the page before it.
  */
 object NovelPaginator {
+    private const val LINES_TO_SPARE = 3
+
     /** An image in the chapter layout: its character range and the placeholder's vertical band. */
     data class ImageSpan(
         val start: Int,
@@ -129,7 +131,7 @@ object NovelPaginator {
         segments: List<Segment>,
         pageHeight: Float,
     ): List<NovelPage> {
-        val pages = mutableListOf<NovelPage>()
+        val pages = mutableListOf<IntRange>()
         var index = 0
 
         while (index < segments.size) {
@@ -137,17 +139,37 @@ object NovelPaginator {
             val top = segments[first].top
             val last = lastShown(segments = segments, first = first, top = top, pageHeight = pageHeight)
 
-            pages +=
-                NovelPage(
-                    start = segments[index].start,
-                    end = segments[last].end,
-                    top = top,
-                    bottom = segments[last].bottom,
-                )
+            pages += index..last
             index = last + 1
         }
 
-        return pages
+        return withoutOrphan(pages = pages, segments = segments, pageHeight = pageHeight).map { range ->
+            NovelPage(
+                start = segments[range.first].start,
+                end = segments[range.last].end,
+                top = segments[firstShown(segments = segments, index = range.first)].top,
+                bottom = segments[range.last].bottom,
+            )
+        }
+    }
+
+    // A last page with a single line takes one more from the page before it, when that one has lines to spare.
+    private fun withoutOrphan(
+        pages: List<IntRange>,
+        segments: List<Segment>,
+        pageHeight: Float,
+    ): List<IntRange> {
+        val last = pages.lastOrNull() ?: return pages
+        val before = pages.getOrNull(pages.lastIndex - 1)?.toList().orEmpty()
+        val orphan = last.singleOrNull { index -> !segments[index].isBlank }
+        val lines = before.filter { index -> !segments[index].isBlank }
+        val moved = lines.lastOrNull()
+        val isMovable =
+            orphan != null && moved != null && lines.size >= LINES_TO_SPARE &&
+                segments[orphan] is TextSegment && segments[moved] is TextSegment &&
+                segments[last.last].bottom - segments[moved].top <= pageHeight
+
+        return if (isMovable) pages.dropLast(2) + listOf(before.first() until moved, moved..last.last) else pages
     }
 
     private fun firstShown(

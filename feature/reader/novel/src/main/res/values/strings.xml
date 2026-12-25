@@ -1,22 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="novel_reader_back">Back</string>
-    <string name="novel_reader_previous_chapter">Previous chapter</string>
-    <string name="novel_reader_next_chapter">Next chapter</string>
     <string name="novel_reader_progress">Chapter progress</string>
     <!-- %1$d: how much of the chapter is read, from 0 to 100. -->
     <string name="novel_reader_percent">%1$d%%</string>
-    <string name="novel_reader_settings">Reader settings</string>
-    <string name="novel_reader_auto_scroll_start">Start auto-scroll</string>
-    <string name="novel_reader_auto_scroll_stop">Stop auto-scroll</string>
     <string name="novel_reader_retry">Retry</string>
-    <string name="novel_reader_reading_mode">Reading mode</string>
-    <string name="novel_reader_for_this_series">For this series</string>
-    <string name="novel_reader_mode_default">Default</string>
     <string name="novel_reader_mode_continuous">Continuous</string>
     <string name="novel_reader_mode_chapter">One chapter</string>
     <string name="novel_reader_mode_paged">Paged</string>
-    <string name="novel_reader_page_animation">Animate page turns</string>
     <string name="novel_reader_theme">Theme</string>
     <string name="novel_reader_theme_light">Light</string>
     <string name="novel_reader_theme_sepia">Sepia</string>
@@ -50,9 +40,6 @@
     <string name="novel_reader_indent_value">%1$.1f em</string>
     <string name="novel_reader_paragraph_spacing">Paragraph spacing</string>
     <string name="novel_reader_paragraph_spacing_value">%1$.1f em</string>
-    <string name="novel_reader_display">Display</string>
-    <string name="novel_reader_fullscreen">Fullscreen</string>
-    <string name="novel_reader_rotation_default">Default</string>
     <string name="novel_reader_saved_themes">Saved themes</string>
     <string name="novel_reader_save_theme">Save theme</string>
     <string name="novel_reader_saved_theme">Saved theme %1$s</string>
@@ -83,10 +70,6 @@
     <!-- %1$d: position of the shown match, %2$d: number of matches in the chapter. -->
     <string name="novel_reader_search_count">%1$d/%2$d</string>
     <string name="novel_reader_search_none">No matches</string>
-    <string name="novel_reader_contents">Contents</string>
-    <!-- %1$d: position of the chapter in the contents, for a chapter that has no name. -->
-    <string name="novel_reader_contents_chapter">Chapter %1$d</string>
-    <string name="novel_reader_highlights">Highlights and notes</string>
     <string name="novel_reader_highlights_empty">Long press the text to highlight it or add a note.</string>
     <string name="novel_reader_export_markdown">Export as Markdown</string>
     <string name="novel_reader_exported">Highlights exported</string>
@@ -106,11 +89,6 @@
     <string name="novel_reader_zoom_level">Zoom %1$d%%</string>
     <string name="novel_reader_open_link">Open this link in the browser?</string>
     <string name="novel_reader_open">Open</string>
-    <string name="novel_reader_more">More</string>
-    <string name="novel_reader_bookmark">Bookmark chapter</string>
-    <string name="novel_reader_remove_bookmark">Remove bookmark</string>
-    <string name="novel_reader_chapter_start">Chapter start</string>
-    <string name="novel_reader_webview">Open in WebView</string>
     <string name="novel_reader_theme_app">App theme</string>
     <string name="novel_reader_theme_e_ink">E-ink</string>
     <string name="novel_reader_save_image">Save</string>
@@ -119,14 +97,11 @@
     <string name="novel_reader_image_failed">Could not read the picture</string>
     <string name="novel_reader_hyphenation">Hyphenation</string>
     <string name="novel_reader_bionic">Bionic reading</string>
-    <string name="novel_reader_auto_scroll_speed">Auto-scroll speed</string>
-    <string name="novel_reader_reload">Reload chapter</string>
-    <string name="novel_reader_open_entry">Open details</string>
-    <string name="novel_reader_more_settings">More reader settings</string>
-    <string name="novel_reader_bookmarked">Bookmarked</string>
+    <string name="novel_reader_auto_scroll_speed">Scroll speed</string>
     <string name="novel_reader_search_list">All matches</string>
     <plurals name="novel_reader_search_results">
         <item quantity="one">%d match</item>
         <item quantity="other">%d matches</item>
     </plurals>
+    <string name="novel_reader_text">Text</string>
 </resources>

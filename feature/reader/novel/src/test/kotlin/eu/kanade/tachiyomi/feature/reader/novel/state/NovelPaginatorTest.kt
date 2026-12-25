@@ -31,6 +31,19 @@ class NovelPaginatorTest {
     }
 
     @Test
+    fun `a last page with one line takes another from the page before it`() {
+        val pages = NovelPaginator.paginate(lines(false, false, false, false), pageHeight = 60f)
+
+        assertEquals(
+            listOf(
+                NovelPage(start = 0, end = 20, top = 0f, bottom = 40f),
+                NovelPage(start = 20, end = 40, top = 40f, bottom = 80f),
+            ),
+            pages,
+        )
+    }
+
+    @Test
     fun `blank lines at the top of a page are skipped but keep their characters`() {
         val pages = NovelPaginator.paginate(lines(false, false, true, false), pageHeight = 40f)
 

@@ -145,6 +145,7 @@ dependencies {
     implementation(libs.aboutlibraries.compose.m3)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
+    implementation(projects.feature.reader.shared)
     implementation(projects.feature.recents)
     implementation(projects.feature.settings)
     implementation(projects.feature.tracking)

@@ -69,7 +69,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageActionsHost
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
-import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
@@ -85,8 +84,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageBackdrop
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.stopAutomationOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
-import eu.kanade.tachiyomi.feature.reader.manga.overlays.ChapterListSlot
-import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.MangaReaderSheets
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
@@ -95,14 +93,16 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
+import eu.kanade.tachiyomi.feature.reader.manga.state.brightness
 import eu.kanade.tachiyomi.feature.reader.manga.state.cutoutFor
 import eu.kanade.tachiyomi.feature.reader.manga.state.forPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
-import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
 
@@ -112,7 +112,7 @@ fun MangaReaderScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
-    onOpenEntry: () -> Unit = {},
+    onLeave: (ReaderDestination) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = state.settings
@@ -127,14 +127,18 @@ fun MangaReaderScreen(
         isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
         orientation = state.orientation,
     )
-    ReaderBrightnessEffect(windowBrightness = settings.windowBrightness())
+    ReaderBrightnessEffect(windowBrightness = settings.brightness.window)
     ReaderHdrEffect(isHdr = settings.isHdr)
 
     MangaReaderContent(
         state = state,
-        // The details are another screen, so that tap leaves here.
+        // The details and the app's settings are other screens, so those taps leave here.
         onEvent = { event ->
-            if (event == MangaReaderEvent.EntryClicked) onOpenEntry() else viewModel.onEvent(event)
+            when {
+                event == MangaReaderEvent.EntryClicked -> onLeave(ReaderDestination.ENTRY)
+                event == MangaReaderEvent.ReaderSettingsClicked -> onLeave(ReaderDestination.SETTINGS)
+                else -> viewModel.onEvent(event)
+            }
         },
         onBack = onBack,
         modifier = modifier,
@@ -223,16 +227,7 @@ fun MangaReaderContent(
             bottomBar = bottomBar,
         )
 
-        ChapterListSlot(state = state, onEvent = onEvent)
-
-        if (state.isSettingsSheetVisible) {
-            ReaderSettingsSheet(
-                viewerFlags = state.viewerFlags,
-                settings = state.settings,
-                lutProblem = state.lutProblem,
-                onEvent = onEvent,
-            )
-        }
+        MangaReaderSheets(state = state, onEvent = onEvent)
 
         ReaderNotices(state = state, bars = bottomBar, onEvent = onEvent)
     }
@@ -306,7 +301,7 @@ private fun BoxScope.ReaderChrome(
         enter = slideInVertically { height -> -height } + fadeIn(),
         exit = slideOutVertically { height -> -height } + fadeOut(),
     ) {
-        MangaReaderTopBar(state = state, onEvent = onEvent, onBack = onBack)
+        MangaReaderTopBar(state = state, onEvent = onEvent, onBack = onBack, onOpenInWebView = onOpenInWebView)
     }
 
     bars.AnimatedVisibility(
@@ -486,31 +481,6 @@ private fun MangaReaderBody(
     }
 }
 
-@Preview
-@Composable
-private fun MangaReaderContentPreview() {
-    TachiTheme(dynamicColor = false) {
-        MangaReaderContent(
-            state =
-                MangaReaderUiState(
-                    isLoading = false,
-                    title = "Blue Period",
-                    chapterTitle = "Chapter 3",
-                    pages = listOf("1", "2"),
-                    pageImages = mapOf(0 to ImageBitmap(width = 240, height = 360)),
-                    hasPreviousChapter = true,
-                    isMenuVisible = true,
-                    settings =
-                        MangaReaderSettings(
-                            bottomButtons = listOf(ReaderBottomButton.READING_MODE, ReaderBottomButton.ROTATION),
-                        ),
-                ),
-            onEvent = {},
-            onBack = {},
-        )
-    }
-}
-
 // The message sits past the cutout, the system bars and the rail. The reader hides the bars as it opens, so their
 // room is kept whether they show or not, and the message stays where it first showed.
 @OptIn(ExperimentalLayoutApi::class)
@@ -533,6 +503,31 @@ private fun MangaReaderError(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 72.dp, vertical = 24.dp),
             onOpenInWebView = onOpenInWebView,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MangaReaderContentPreview() {
+    TachiTheme(dynamicColor = false) {
+        MangaReaderContent(
+            state =
+                MangaReaderUiState(
+                    isLoading = false,
+                    title = "Blue Period",
+                    chapterTitle = "Chapter 3",
+                    pages = listOf("1", "2"),
+                    pageImages = mapOf(0 to ImageBitmap(width = 240, height = 360)),
+                    hasPreviousChapter = true,
+                    isMenuVisible = true,
+                    settings =
+                        MangaReaderSettings(
+                            bottomButtons = listOf(ReaderBottomButton.READING_MODE, ReaderBottomButton.ROTATION),
+                        ),
+                ),
+            onEvent = {},
+            onBack = {},
         )
     }
 }

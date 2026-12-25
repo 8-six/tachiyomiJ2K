@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test
 class ReaderColorsTest {
     @Test
     fun `brightness keeps the system value when off or at 0`() {
-        assertNull(MangaReaderSettings(isCustomBrightness = false, customBrightness = 50).windowBrightness())
-        assertNull(MangaReaderSettings(isCustomBrightness = true, customBrightness = 0).windowBrightness())
-        assertEquals(0f, MangaReaderSettings(isCustomBrightness = false, customBrightness = -50).dimAlpha())
+        assertNull(MangaReaderSettings(isCustomBrightness = false, customBrightness = 50).brightness.window)
+        assertNull(MangaReaderSettings(isCustomBrightness = true, customBrightness = 0).brightness.window)
+        assertEquals(0f, MangaReaderSettings(isCustomBrightness = false, customBrightness = -50).brightness.dimAlpha)
     }
 
     @Test
@@ -21,11 +21,11 @@ class ReaderColorsTest {
         val bright = MangaReaderSettings(isCustomBrightness = true, customBrightness = 100)
         val dim = MangaReaderSettings(isCustomBrightness = true, customBrightness = -75)
 
-        assertEquals(1f, bright.windowBrightness())
-        assertEquals(0f, bright.dimAlpha())
-        assertEquals(0.01f, dim.windowBrightness())
+        assertEquals(1f, bright.brightness.window)
+        assertEquals(0f, bright.brightness.dimAlpha)
+        assertEquals(0.01f, dim.brightness.window)
         // J2K: (75 * 2.56).toInt() = 192 of 255.
-        assertEquals(192 / 255f, dim.dimAlpha())
+        assertEquals(192 / 255f, dim.brightness.dimAlpha)
     }
 
     @Test
@@ -33,7 +33,7 @@ class ReaderColorsTest {
         val settings = MangaReaderSettings(isCustomBrightness = true).with(ColorSettingChange.Brightness(-200))
 
         assertEquals(-75, settings.customBrightness)
-        assertEquals(1f, MangaReaderSettings(isCustomBrightness = true, customBrightness = 300).windowBrightness())
+        assertEquals(1f, MangaReaderSettings(isCustomBrightness = true, customBrightness = 300).brightness.window)
     }
 
     @Test

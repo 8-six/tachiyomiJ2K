@@ -36,4 +36,56 @@
     <string name="reader_rotation_landscape">Landscape</string>
     <string name="reader_rotation_locked_portrait">Locked portrait</string>
     <string name="reader_rotation_locked_landscape">Locked landscape</string>
+    <string name="reader_back">Back</string>
+    <string name="reader_open_entry">Open details</string>
+    <string name="reader_chapters">Chapters</string>
+    <string name="reader_settings">Reader settings</string>
+    <string name="reader_reading_mode">Reading mode</string>
+    <string name="reader_for_this_series">For this series</string>
+    <string name="reader_default">Default</string>
+    <string name="reader_general">General</string>
+    <string name="reader_transition_previous">Previous:</string>
+    <string name="reader_transition_current">Current:</string>
+    <string name="reader_transition_finished">Finished:</string>
+    <string name="reader_transition_next">Next:</string>
+    <string name="reader_no_previous_chapter">There\'s no previous chapter</string>
+    <string name="reader_no_next_chapter">There\'s no next chapter</string>
+    <!-- %d: chapters between the two chapters that the source lacks or a filter hides. -->
+    <plurals name="reader_missing_chapters">
+        <item quantity="one">Skipping %d chapter, either the source is missing it or it has been filtered out</item>
+        <item quantity="other">Skipping %d chapters, either the source is missing them or they have been filtered out</item>
+    </plurals>
+    <string name="reader_bookmark">Bookmark chapter</string>
+    <string name="reader_remove_bookmark">Remove bookmark</string>
+    <string name="reader_bookmark_color">Bookmark color</string>
+    <string name="reader_bookmark_default">Default</string>
+    <string name="reader_bookmark_red">Red</string>
+    <string name="reader_bookmark_orange">Orange</string>
+    <string name="reader_bookmark_yellow">Yellow</string>
+    <string name="reader_bookmark_green">Green</string>
+    <string name="reader_bookmark_blue">Blue</string>
+    <string name="reader_bookmark_purple">Purple</string>
+    <string name="reader_bookmark_pink">Pink</string>
+    <string name="reader_downloaded">Downloaded</string>
+    <string name="reader_not_downloaded">Not downloaded</string>
+    <string name="reader_auto_scroll">Auto-scroll</string>
+    <string name="reader_auto_scroll_start">Start auto-scroll</string>
+    <string name="reader_auto_scroll_stop">Stop auto-scroll</string>
+    <string name="reader_custom_brightness">Use custom brightness</string>
+    <string name="reader_brightness">Brightness</string>
+    <string name="reader_show_page_number">Show page number</string>
+    <string name="reader_fullscreen">Fullscreen</string>
+    <string name="reader_keep_screen_on">Keep screen on</string>
+    <string name="reader_always_show_transition">Always show chapter transition</string>
+    <string name="reader_page_transitions">Animate page transitions</string>
+    <string name="reader_more">More</string>
+    <string name="reader_chapter_start">Chapter start</string>
+    <string name="reader_reload_chapter">Reload chapter</string>
+    <string name="reader_more_settings">More reader settings</string>
+    <string name="reader_display">Display</string>
+    <string name="reader_highlights">Highlights and notes</string>
+    <!-- %1$d: position of the chapter in the contents, for a chapter that has no name. -->
+    <string name="reader_chapter_numbered">Chapter %1$d</string>
+    <!-- %1$s: the page or percent shown. %2$s: the page count. -->
+    <string name="reader_position">%1$s / %2$s</string>
 </resources>

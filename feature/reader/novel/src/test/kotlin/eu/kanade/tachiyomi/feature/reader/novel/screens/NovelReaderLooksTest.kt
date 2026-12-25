@@ -74,6 +74,17 @@ class NovelReaderLooksTest {
     }
 
     @Test
+    fun `the scrolled text runs behind the camera cutout too`() {
+        show(text = "Some text.")
+        dispatchBars(isShown = false, cutout = STATUS_BAR_PIXELS)
+
+        val shown = composeRule.onNodeWithText("Some text.").getUnclippedBoundsInRoot().top
+
+        assertEquals(0.dp, composeRule.onNodeWithTag(NOVEL_READER_LIST_TAG).getUnclippedBoundsInRoot().top)
+        assertTrue("$shown", shown >= with(composeRule.density) { STATUS_BAR_PIXELS.toDp() })
+    }
+
+    @Test
     fun `a jump, the reported offset and the chapter end stay exact with the insets`() {
         val text = (0 until LINES).joinToString(separator = "\n") { line -> "Line $line" }
         val offset = text.indexOf("Line $JUMP_LINE\n").toLong()
@@ -158,14 +169,20 @@ class NovelReaderLooksTest {
         }
     }
 
-    private fun dispatchBars(isShown: Boolean) {
+    private fun dispatchBars(
+        isShown: Boolean,
+        cutout: Int = 0,
+    ) {
         composeRule.runOnUiThread {
             val bars =
                 listOf(
                     WindowInsetsCompat.Type.statusBars() to Insets.of(0, STATUS_BAR_PIXELS, 0, 0),
                     WindowInsetsCompat.Type.navigationBars() to Insets.of(0, 0, 0, NAV_BAR_PIXELS),
                 )
-            val builder = WindowInsetsCompat.Builder()
+            val builder =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(0, cutout, 0, 0))
 
             bars.forEach { (type, bar) ->
                 builder

@@ -46,6 +46,8 @@ One line per change that a user would notice.
   list ends at the last chapter.
 - Readers: a chapter that fails can be left for the next one, and a broken page offers a retry
   without closing the chapter.
+- Readers: manga and novels share the same bars, menu, chapter list with bookmarks and settings
+  sheet; novels show the page or percent read and go on to the next chapter with a swipe.
 - Merged entries: pick several results at once, drag the sources into order, see how many chapters
   each gives, and unmerge back to every entry with what was read.
 - Settings: the icon of each section has the same room on its four sides.

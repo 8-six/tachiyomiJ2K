@@ -94,6 +94,10 @@ internal class DefaultNovelPreferences(
 
     override fun novelKeepScreenOn(): Preference<Boolean> = store.getBoolean("novel_keep_screen_on", true)
 
+    override fun novelCustomBrightness(): Preference<Boolean> = store.getBoolean("novel_custom_brightness", false)
+
+    override fun novelCustomBrightnessValue(): Preference<Int> = store.getInt("novel_custom_brightness_value", 0)
+
     override fun novelPageAnimation(): Preference<Boolean> = store.getBoolean("novel_page_animation", true)
 
     override fun novelBionicReading(): Preference<Boolean> = store.getBoolean("novel_bionic_reading", false)

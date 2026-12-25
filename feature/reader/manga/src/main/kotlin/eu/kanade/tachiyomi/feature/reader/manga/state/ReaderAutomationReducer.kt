@@ -7,7 +7,10 @@ internal fun MangaReaderUiState.reduceAutomation(event: MangaReaderAutomationEve
         }
 
         MangaReaderEvent.AutomationToggled -> {
-            copy(isAutomationRunning = !isAutomationRunning && canStartAutomation())
+            val isStarting = !isAutomationRunning && canStartAutomation()
+
+            // The pages move by themselves from here, so the menu gets out of their way.
+            copy(isAutomationRunning = isStarting, isMenuVisible = isMenuVisible && !isStarting)
         }
 
         MangaReaderEvent.AutomationStopped -> {

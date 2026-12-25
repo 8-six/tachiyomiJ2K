@@ -43,8 +43,8 @@ import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
-import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderDestination
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
@@ -418,7 +418,7 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
-            onOpenEntry = { backStack.openEntryFromReader(key) },
+            onLeave = { destination -> backStack.leaveReader(key = key, destination = destination) },
         )
     }
 
@@ -439,13 +439,18 @@ private fun EntryProviderScope<NavKey>.readerEntries(
             onOpenInWebView =
                 rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
                     .takeUnless { key.sourceId == LocalSource.ID },
-            onLeave = { destination ->
-                when (destination) {
-                    NovelReaderDestination.ENTRY -> backStack.openEntryFromReader(key)
-                    NovelReaderDestination.SETTINGS -> backStack.add(SettingsRoute(section = SettingsSection.READER))
-                }
-            },
+            onLeave = { destination -> backStack.leaveReader(key = key, destination = destination) },
         )
+    }
+}
+
+private fun NavBackStack<NavKey>.leaveReader(
+    key: WorkKey,
+    destination: ReaderDestination,
+) {
+    when (destination) {
+        ReaderDestination.ENTRY -> openEntryFromReader(key)
+        ReaderDestination.SETTINGS -> add(SettingsRoute(section = SettingsSection.READER))
     }
 }
 

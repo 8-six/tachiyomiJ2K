@@ -36,10 +36,12 @@ Referência: `feat/novel-support:ui/reader/novel/*` e `feat/novel-support:novel/
   quatro cores (`NovelHighlightColors`: amarelo/verde/azul/rosa), lista de destaques/notas por obra,
   exportar Markdown, abrir ilustração com zoom e exportar, recarregar capítulo com retry, links
   internos/externos com confirmação e estado vazio/capítulo sem conteúdo.
-- **Barra/chrome:** barra de capítulo compartilhada, próximo/anterior, transição entre capítulos,
-  botão de início do capítulo, volume keys, manter tela ligada, orientação, fullscreen, botões de
-  barra inferior configuráveis, barras ocultas; `ReaderChapterBar` existente recebe
-  `navigationBarsPadding()`.
+- **Barra/chrome:** barras, menu, lista de capítulos, folha de ajustes, transição entre capítulos e
+  número da página são os mesmos do leitor de mangá, em `:feature:reader:shared`. O lugar no texto é
+  a página no modo paginado e o percentual nos outros. Deslizar além da última ou da primeira página
+  abre o capítulo vizinho, passando pela página de transição quando ela é mostrada. O brilho
+  personalizado tem chaves próprias (`novel_custom_brightness`, `novel_custom_brightness_value`);
+  "mostrar número da página", "sempre mostrar transição" e tela cheia valem para os dois leitores.
 - **Download/offline:** capítulo baixado lê `content.html`/imagens locais antes da rede (fallback
   online se faltar imagem); EPUB local (`LocalEpubBooks`) lê o spine sob demanda; PDF não faz parte
   do escopo; capítulos baixados exportam em EPUB 3 com `nav.xhtml`, `toc.ncx`, metadados, capa e

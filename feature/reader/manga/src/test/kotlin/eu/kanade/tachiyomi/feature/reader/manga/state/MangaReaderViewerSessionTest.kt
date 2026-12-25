@@ -11,11 +11,13 @@ import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistory
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
@@ -140,7 +142,8 @@ class MangaReaderViewerSessionTest {
             assertEquals(
                 0.3f,
                 viewModel.state.value.settings
-                    .windowBrightness(),
+                    .brightness
+                    .window,
             )
             assertEquals(30, saved["custom_brightness_value"])
             assertEquals(true, saved["pref_color_filter_key"])

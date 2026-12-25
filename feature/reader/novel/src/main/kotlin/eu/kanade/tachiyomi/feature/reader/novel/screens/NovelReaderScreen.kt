@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -10,23 +11,26 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -42,17 +46,21 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPositionPill
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelScrollViewer
@@ -70,8 +78,11 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
 import eu.kanade.tachiyomi.feature.reader.novel.state.forText
 import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
+import eu.kanade.tachiyomi.feature.reader.shared.readerDim
 import android.view.KeyEvent as AndroidKeyEvent
 
 const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
@@ -82,7 +93,7 @@ fun NovelReaderScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
-    onLeave: (NovelReaderDestination) -> Unit = {},
+    onLeave: (ReaderDestination) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = state.settings
@@ -98,15 +109,16 @@ fun NovelReaderScreen(
         isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
         orientation = settings.orientation,
     )
+    ReaderBrightnessEffect(windowBrightness = settings.brightness.window)
 
     NovelReaderContent(
         state = state,
         // The details and the reader settings are other screens, so those taps leave here.
         onEvent = { event ->
             if (event == NovelReaderEvent.EntryClicked) {
-                onLeave(NovelReaderDestination.ENTRY)
+                onLeave(ReaderDestination.ENTRY)
             } else if (event == NovelReaderEvent.ReaderSettingsClicked) {
-                onLeave(NovelReaderDestination.SETTINGS)
+                onLeave(ReaderDestination.SETTINGS)
             } else {
                 viewModel.onEvent(event)
             }
@@ -136,7 +148,6 @@ fun NovelReaderContent(
     val style = rememberNovelTextStyle(state = state, paper = paper)
 
     val pagedLayouts = remember { novelPagedLayouts() }
-    val isChromeVisible = state.isMenuVisible || state.error != null
     val focusRequester = remember { FocusRequester() }
     val currentState by rememberUpdatedState(state)
     val currentOnEvent by rememberUpdatedState(onEvent)
@@ -160,7 +171,13 @@ fun NovelReaderContent(
                 .focusable(),
     ) {
         CompositionLocalProvider(LocalContentColor provides paper.text) {
-            Box(modifier = Modifier.fillMaxSize().stopAutoScrollOnTouch(state.isAutoScrolling, onEvent)) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .readerDim(state.settings.brightness)
+                        .stopAutoScrollOnTouch(state.isAutoScrolling, onEvent),
+            ) {
                 NovelReaderBody(
                     state = textState,
                     style = style,
@@ -171,23 +188,7 @@ fun NovelReaderContent(
             }
         }
 
-        AnimatedVisibility(
-            visible = isChromeVisible,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
-            enter = slideInVertically { height -> -height } + fadeIn(),
-            exit = slideOutVertically { height -> -height } + fadeOut(),
-        ) {
-            NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
-        }
-
-        AnimatedVisibility(
-            visible = isChromeVisible,
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-            enter = slideInVertically { height -> height } + fadeIn(),
-            exit = slideOutVertically { height -> height } + fadeOut(),
-        ) {
-            NovelReaderBottomBar(state = state, onEvent = onEvent)
-        }
+        NovelReaderChrome(state = state, onEvent = onEvent, onBack = onBack, onOpenInWebView = onOpenInWebView)
 
         if (state.isSettingsSheetVisible) {
             NovelReaderSettingsSheet(settings = state.settings, fonts = state.fonts, onEvent = onEvent)
@@ -195,6 +196,64 @@ fun NovelReaderContent(
 
         if (state.isReady) NovelTextToolsLayer(state = textState, onEvent = onEvent)
     }
+}
+
+@Composable
+private fun BoxScope.NovelReaderChrome(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    onBack: () -> Unit,
+    onOpenInWebView: (() -> Unit)?,
+) {
+    val isVisible = state.isMenuVisible || state.error != null
+    val bars = updateTransition(targetState = isVisible, label = "bars")
+    val isInTheWay = state.tools.search.isOpen || state.tools.selection != null || state.page?.isPastEnd == true
+    // The place stands where the bottom bar does, so it waits for the bar to be gone.
+    val isPlaceVisible =
+        !bars.currentState && !isVisible && state.settings.isPageNumberShown && state.text.isNotEmpty() && !isInTheWay
+
+    bars.AnimatedVisibility(
+        visible = { isShown -> isShown },
+        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        enter = slideInVertically { height -> -height } + fadeIn(),
+        exit = slideOutVertically { height -> -height } + fadeOut(),
+    ) {
+        NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
+    }
+
+    bars.AnimatedVisibility(
+        visible = { isShown -> isShown },
+        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+        enter = slideInVertically { height -> height } + fadeIn(),
+        exit = slideOutVertically { height -> height } + fadeOut(),
+    ) {
+        NovelReaderBottomBar(state = state, onEvent = onEvent)
+    }
+
+    if (isPlaceVisible) {
+        NovelPositionPill(
+            state = state,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(LocalTachiSpacing.current.small),
+        )
+    }
+}
+
+// The room of the page number under the page's last line: the pill and the gaps around it.
+@Composable
+@ReadOnlyComposable
+private fun positionPillRoom(): Dp {
+    val spacing = LocalTachiSpacing.current
+    val line =
+        with(LocalDensity.current) {
+            MaterialTheme.typography.labelLarge.lineHeight
+                .toDp()
+        }
+
+    return line + (spacing.extraSmall + spacing.small) * 2
 }
 
 @Composable
@@ -290,6 +349,8 @@ private fun NovelReaderBody(
             val (reserved, scrolledUnder) = viewerInsets(mode = mode, isFullscreen = state.settings.isFullscreen)
             val viewerModifier = Modifier.fillMaxSize().windowInsetsPadding(reserved)
 
+            val pillRoom = if (state.settings.isPageNumberShown) positionPillRoom() else 0.dp
+
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
             key(mode) {
                 if (mode == NovelReadingMode.PAGED) {
@@ -300,8 +361,10 @@ private fun NovelReaderBody(
                         onEvent = onEvent,
                         modifier =
                             viewerModifier.padding(
-                                horizontal = state.settings.horizontalMargin.dp,
-                                vertical = state.settings.verticalMargin.dp,
+                                start = state.settings.horizontalMargin.dp,
+                                top = state.settings.verticalMargin.dp,
+                                end = state.settings.horizontalMargin.dp,
+                                bottom = maxOf(a = state.settings.verticalMargin.dp, b = pillRoom),
                             ),
                     )
                 } else {
@@ -340,8 +403,10 @@ private fun viewerInsets(
         }
 
         else -> {
-            bars.only(WindowInsetsSides.Horizontal).union(cutout) to
-                bars.exclude(cutout).only(WindowInsetsSides.Vertical)
+            // The list keeps the cutout's room too, at its ends, so the text scrolls through to the screen's edge.
+            val sides = bars.union(cutout)
+
+            sides.only(WindowInsetsSides.Horizontal) to sides.only(WindowInsetsSides.Vertical)
         }
     }
 }

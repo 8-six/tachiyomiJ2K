@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
+
 private val notHandled = ReaderKeyResult(isHandled = false)
 
 /** J2K's tap zones for the current reading mode, with the configured inversion. */

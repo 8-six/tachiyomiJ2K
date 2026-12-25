@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ColorPreset
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 @StringRes
 internal fun PageLayout.labelRes(): Int =
@@ -40,7 +41,7 @@ internal fun ZoomStart.labelRes(): Int =
 @StringRes
 internal fun ColorFilterMode.labelRes(): Int =
     when (this) {
-        ColorFilterMode.DEFAULT -> R.string.manga_reader_default
+        ColorFilterMode.DEFAULT -> SharedR.string.reader_default
         ColorFilterMode.MULTIPLY -> R.string.manga_reader_blend_multiply
         ColorFilterMode.SCREEN -> R.string.manga_reader_blend_screen
         ColorFilterMode.OVERLAY -> R.string.manga_reader_blend_overlay

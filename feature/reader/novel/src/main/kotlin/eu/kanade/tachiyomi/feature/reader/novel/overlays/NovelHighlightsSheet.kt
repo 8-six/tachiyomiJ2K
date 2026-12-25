@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 private const val NOTE_LINES = 2
 private const val PASSAGE_LINES = 4
@@ -75,9 +76,11 @@ internal fun NovelHighlightsPanel(
     val spacing = LocalTachiSpacing.current
 
     Column(modifier = modifier.fillMaxWidth()) {
-        TachiSheetHeader(title = stringResource(R.string.novel_reader_highlights)) {
-            TachiTextButton(onClick = onExport, enabled = tools.highlights.isNotEmpty()) {
-                Text(text = stringResource(R.string.novel_reader_export_markdown))
+        TachiSheetHeader(title = stringResource(SharedR.string.reader_highlights), edge = spacing.large) {
+            if (tools.highlights.isNotEmpty()) {
+                TachiTextButton(onClick = onExport) {
+                    Text(text = stringResource(R.string.novel_reader_export_markdown))
+                }
             }
         }
 

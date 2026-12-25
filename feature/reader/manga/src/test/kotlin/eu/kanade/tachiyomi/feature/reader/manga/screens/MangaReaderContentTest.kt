@@ -45,7 +45,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGE_NUM
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_VERTICAL_BAR_TAG
-import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
@@ -54,10 +53,11 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
-import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -648,6 +648,17 @@ class MangaReaderContentTest {
         val next = composeRule.onNodeWithText("Next").fetchSemanticsNode().boundsInRoot
 
         assertTrue("$previous $next", previous.left < next.left)
+    }
+
+    @Test
+    fun aSwipePastTheTransitionOpensTheChapterItNames() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(transition.copy(viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue), onEvent = { events += it })
+        composeRule.onNodeWithTag(MANGA_READER_PAGER_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertEquals(1, events.count { event -> event == MangaReaderEvent.NextChapterRequested })
     }
 
     private fun swipeRightToLeftLayout(

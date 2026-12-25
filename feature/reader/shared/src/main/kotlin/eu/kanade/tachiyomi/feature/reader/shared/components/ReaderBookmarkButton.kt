@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.reader.manga.overlays
+package eu.kanade.tachiyomi.feature.reader.shared.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.combinedClickable
@@ -23,24 +23,24 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
-import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.shared.R
 
 // J2K's bookmark colours, by the names the library search uses.
 private val Colors =
     listOf(
-        "default" to R.string.manga_reader_bookmark_default,
-        "red" to R.string.manga_reader_bookmark_red,
-        "orange" to R.string.manga_reader_bookmark_orange,
-        "yellow" to R.string.manga_reader_bookmark_yellow,
-        "green" to R.string.manga_reader_bookmark_green,
-        "blue" to R.string.manga_reader_bookmark_blue,
-        "purple" to R.string.manga_reader_bookmark_purple,
-        "pink" to R.string.manga_reader_bookmark_pink,
+        "default" to R.string.reader_bookmark_default,
+        "red" to R.string.reader_bookmark_red,
+        "orange" to R.string.reader_bookmark_orange,
+        "yellow" to R.string.reader_bookmark_yellow,
+        "green" to R.string.reader_bookmark_green,
+        "blue" to R.string.reader_bookmark_blue,
+        "purple" to R.string.reader_bookmark_purple,
+        "pink" to R.string.reader_bookmark_pink,
     )
 
 /** J2K's chapter list bookmark button: a tap toggles the bookmark, a long press picks its colour. */
 @Composable
-internal fun ReaderBookmarkButton(
+fun ReaderBookmarkButton(
     isBookmarked: Boolean,
     color: Int,
     onToggle: () -> Unit,
@@ -55,7 +55,7 @@ internal fun ReaderBookmarkButton(
                 .sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget)
                 .combinedClickable(
                     role = Role.Button,
-                    onLongClickLabel = stringResource(R.string.manga_reader_bookmark_color),
+                    onLongClickLabel = stringResource(R.string.reader_bookmark_color),
                     onLongClick = { isPicking = true },
                     onClick = onToggle,
                 ),
@@ -64,11 +64,11 @@ internal fun ReaderBookmarkButton(
         Icon(
             painter =
                 painterResource(
-                    if (isBookmarked) R.drawable.ic_bookmark_24dp else R.drawable.ic_bookmark_border_24dp,
+                    if (isBookmarked) R.drawable.ic_reader_bookmark_24dp else R.drawable.ic_reader_bookmark_border_24dp,
                 ),
             contentDescription =
                 stringResource(
-                    if (isBookmarked) R.string.manga_reader_remove_bookmark else R.string.manga_reader_bookmark,
+                    if (isBookmarked) R.string.reader_remove_bookmark else R.string.reader_bookmark,
                 ),
             tint = bookmarkTint(isBookmarked = isBookmarked, color = color),
         )
@@ -97,7 +97,7 @@ private fun BookmarkColorItem(
         text = { Text(text = stringResource(label)) },
         leadingIcon = {
             Icon(
-                painter = painterResource(R.drawable.ic_bookmark_24dp),
+                painter = painterResource(R.drawable.ic_reader_bookmark_24dp),
                 contentDescription = null,
                 tint = bookmarkTint(isBookmarked = true, color = color),
             )

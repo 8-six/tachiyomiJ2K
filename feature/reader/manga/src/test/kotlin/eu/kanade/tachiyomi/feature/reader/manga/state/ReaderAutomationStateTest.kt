@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import eu.kanade.tachiyomi.core.preferences.FlashColor
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -79,6 +80,14 @@ class ReaderAutomationStateTest {
         assertEquals(15, settings.automationDuration)
         assertEquals(100, settings.flashDurationMillis)
         assertEquals(FlashColor.WHITE, settings.flashColor)
+    }
+
+    @Test
+    fun `starting hands-free reading hides the menu`() {
+        val running = loaded.copy(isMenuVisible = true).reduce(MangaReaderEvent.AutomationToggled)
+
+        assertTrue(running.isAutomationRunning)
+        assertFalse(running.isMenuVisible)
     }
 
     @Test

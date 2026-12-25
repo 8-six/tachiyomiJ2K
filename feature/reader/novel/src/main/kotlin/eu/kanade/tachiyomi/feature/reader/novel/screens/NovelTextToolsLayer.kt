@@ -32,11 +32,11 @@ import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSearchBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSelectionBar
-import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelContentsSheet
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelHighlightEditor
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelHighlightsSheet
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelImageOutcomeEffect
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelPopupLayer
+import eu.kanade.tachiyomi.feature.reader.novel.overlays.toReaderItem
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
 import eu.kanade.tachiyomi.feature.reader.novel.state.highlightsFileName
 import eu.kanade.tachiyomi.feature.reader.novel.state.highlightsMarkdown
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -129,7 +130,7 @@ private fun BoxScope.SearchLayer(
                     ?.text
                     .orEmpty(),
             onEvent = onEvent,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing),
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
         )
     }
 }
@@ -192,7 +193,13 @@ private fun ToolSheet(
     }
 
     if (tools.sheet == NovelToolSheet.CONTENTS) {
-        NovelContentsSheet(tools = tools, currentChapterPath = state.currentChapterPath, onEvent = onEvent)
+        ReaderChaptersSheet(
+            chapters = remember(tools.contents) { tools.contents.map { entry -> entry.toReaderItem() } },
+            currentPath = state.currentChapterPath,
+            onPick = { path -> onEvent(NovelReaderToolEvent.ContentsEntrySelected(path)) },
+            onBookmark = { path, color -> onEvent(NovelReaderEvent.BookmarkToggled(path = path, color = color)) },
+            onDismiss = { onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.NONE)) },
+        )
     }
 }
 

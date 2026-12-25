@@ -2,12 +2,17 @@ package eu.kanade.tachiyomi.feature.reader.novel.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +52,8 @@ internal fun NovelSearchBar(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     val focus = remember { FocusRequester() }
-    val hasMatches = search.matches.isNotEmpty()
 
     LaunchedEffect(focus) {
         // The field can take focus once it has been placed.
@@ -58,10 +63,19 @@ internal fun NovelSearchBar(
 
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
-            modifier = Modifier.padding(horizontal = spacing.small),
+            // The bar's colour runs under the status bar, as the toolbar's it takes the place of.
+            modifier =
+                Modifier
+                    .windowInsetsPadding(insets)
+                    .padding(end = spacing.small),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall),
         ) {
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.novel_reader_search_close),
+                onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false)) },
+            )
             TachiBarField(
                 value = search.query,
                 onValueChange = { query -> onEvent(NovelReaderToolEvent.SearchQueryChanged(query)) },
@@ -71,24 +85,20 @@ internal fun NovelSearchBar(
                 keyboardActions = KeyboardActions(onSearch = { onEvent(NovelReaderToolEvent.SearchNext) }),
             )
             SearchCount(search = search)
-            SearchListButton(search = search, text = text, onEvent = onEvent)
-            TachiIconButton(
-                icon = Icons.Filled.KeyboardArrowUp,
-                contentDescription = stringResource(R.string.novel_reader_search_previous),
-                onClick = { onEvent(NovelReaderToolEvent.SearchPrevious) },
-                enabled = hasMatches,
-            )
-            TachiIconButton(
-                icon = Icons.Filled.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.novel_reader_search_next),
-                onClick = { onEvent(NovelReaderToolEvent.SearchNext) },
-                enabled = hasMatches,
-            )
-            TachiIconButton(
-                icon = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.novel_reader_search_close),
-                onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false)) },
-            )
+
+            if (search.matches.isNotEmpty()) {
+                SearchListButton(search = search, text = text, onEvent = onEvent)
+                TachiIconButton(
+                    icon = Icons.Filled.KeyboardArrowUp,
+                    contentDescription = stringResource(R.string.novel_reader_search_previous),
+                    onClick = { onEvent(NovelReaderToolEvent.SearchPrevious) },
+                )
+                TachiIconButton(
+                    icon = Icons.Filled.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.novel_reader_search_next),
+                    onClick = { onEvent(NovelReaderToolEvent.SearchNext) },
+                )
+            }
         }
     }
 }
@@ -101,16 +111,14 @@ private fun SearchListButton(
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
     var isListOpen by rememberSaveable { mutableStateOf(false) }
-    val hasMatches = search.matches.isNotEmpty()
 
     TachiIconButton(
         icon = Icons.AutoMirrored.Filled.List,
         contentDescription = stringResource(R.string.novel_reader_search_list),
         onClick = { isListOpen = true },
-        enabled = hasMatches,
     )
 
-    if (isListOpen && hasMatches) {
+    if (isListOpen) {
         NovelSearchResultsSheet(
             search = search,
             text = text,

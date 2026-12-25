@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.reader.manga.components
+package eu.kanade.tachiyomi.feature.reader.shared.components
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -31,20 +31,20 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
-import eu.kanade.tachiyomi.feature.reader.manga.R
-import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
-import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
+import eu.kanade.tachiyomi.feature.reader.shared.R
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 
-const val MANGA_READER_TRANSITION_TAG = "manga_reader_transition"
+const val READER_TRANSITION_TAG = "reader_transition"
 
 private val TransitionMaxWidth = 480.dp
 
 /**
  * J2K's page between two chapters: the chapter being left, the one ahead, and a warning when chapters are missing
- * between them. The button replaces J2K's swipe into the adjacent chapter, which this reader loads one at a time.
+ * between them. The button opens the chapter ahead, as a swipe past this page does.
  */
 @Composable
-internal fun ChapterTransitionPage(
+fun ChapterTransitionPage(
     transition: ChapterTransition,
     onOpenChapter: () -> Unit,
     modifier: Modifier = Modifier,
@@ -56,7 +56,7 @@ internal fun ChapterTransitionPage(
     Column(
         modifier =
             modifier
-                .testTag(MANGA_READER_TRANSITION_TAG)
+                .testTag(READER_TRANSITION_TAG)
                 .sizeIn(maxWidth = TransitionMaxWidth)
                 .padding(spacing.large),
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
@@ -106,36 +106,36 @@ internal fun ChapterTransitionPage(
 @StringRes
 private fun TransitionSide.emptyText(): Int =
     when (this) {
-        TransitionSide.PREVIOUS -> R.string.manga_reader_no_previous_chapter
-        TransitionSide.NEXT -> R.string.manga_reader_no_next_chapter
+        TransitionSide.PREVIOUS -> R.string.reader_no_previous_chapter
+        TransitionSide.NEXT -> R.string.reader_no_next_chapter
     }
 
 @StringRes
 private fun TransitionSide.firstLabel(): Int =
     when (this) {
-        TransitionSide.PREVIOUS -> R.string.manga_reader_transition_previous
-        TransitionSide.NEXT -> R.string.manga_reader_transition_finished
+        TransitionSide.PREVIOUS -> R.string.reader_transition_previous
+        TransitionSide.NEXT -> R.string.reader_transition_finished
     }
 
 @StringRes
 private fun TransitionSide.secondLabel(): Int =
     when (this) {
-        TransitionSide.PREVIOUS -> R.string.manga_reader_transition_current
-        TransitionSide.NEXT -> R.string.manga_reader_transition_next
+        TransitionSide.PREVIOUS -> R.string.reader_transition_current
+        TransitionSide.NEXT -> R.string.reader_transition_next
     }
 
 @StringRes
 private fun TransitionSide.buttonText(): Int =
     when (this) {
-        TransitionSide.PREVIOUS -> R.string.manga_reader_previous_chapter
-        TransitionSide.NEXT -> R.string.manga_reader_next_chapter
+        TransitionSide.PREVIOUS -> R.string.reader_previous_chapter
+        TransitionSide.NEXT -> R.string.reader_next_chapter
     }
 
 @DrawableRes
 private fun TransitionSide.buttonIcon(): Int =
     when (this) {
-        TransitionSide.PREVIOUS -> R.drawable.ic_skip_previous_24dp
-        TransitionSide.NEXT -> R.drawable.ic_skip_next_24dp
+        TransitionSide.PREVIOUS -> R.drawable.ic_reader_skip_previous_24dp
+        TransitionSide.NEXT -> R.drawable.ic_reader_skip_next_24dp
     }
 
 @Composable
@@ -168,8 +168,8 @@ private fun DownloadMark(
     isDownloaded: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val icon = if (isDownloaded) R.drawable.ic_file_download_24dp else R.drawable.ic_cloud_24dp
-    val label = if (isDownloaded) R.string.manga_reader_downloaded else R.string.manga_reader_not_downloaded
+    val icon = if (isDownloaded) R.drawable.ic_reader_file_download_24dp else R.drawable.ic_reader_cloud_24dp
+    val label = if (isDownloaded) R.string.reader_downloaded else R.string.reader_not_downloaded
 
     Icon(
         painter = painterResource(icon),
@@ -202,7 +202,7 @@ private fun MissingChaptersWarning(
                 modifier = Modifier.size(TachiTokens.Icon),
             )
             Text(
-                text = pluralStringResource(R.plurals.manga_reader_missing_chapters, count, count),
+                text = pluralStringResource(R.plurals.reader_missing_chapters, count, count),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

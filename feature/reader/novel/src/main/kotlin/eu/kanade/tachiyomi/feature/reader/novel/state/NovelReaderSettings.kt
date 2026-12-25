@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderBrightness
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 
 /**
@@ -11,7 +12,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
  * em, margins in dp, and the custom colors as ARGB, where a [customText] of 0 means a color picked from the background.
  * [paragraphSpacingTenths] is the gap between paragraphs in tenths of the text size. [importedFont] names a file the
  * user imported and wins over [font]. The orientation follows the work's `viewer_flags` like the manga reader, and
- * [isFullscreen] is the reader-wide preference both readers share.
+ * [isFullscreen], [isPageNumberShown] and [isTransitionAlwaysShown] are the preferences both readers share.
  */
 @Immutable
 data class NovelReaderSettings(
@@ -41,6 +42,9 @@ data class NovelReaderSettings(
     val isFullscreen: Boolean = true,
     val importedFont: String? = null,
     val savedThemes: List<NovelSavedTheme> = emptyList(),
+    val isPageNumberShown: Boolean = true,
+    val isTransitionAlwaysShown: Boolean = true,
+    val brightness: ReaderBrightness = ReaderBrightness(),
 ) {
     /** J2K turns page motion off for the e-ink theme, whatever the animation setting. */
     val isPageMotionOn: Boolean
@@ -110,6 +114,13 @@ data class NovelReaderSettings(
                     ReaderOrientation.fromFlag(preferences.defaultOrientationType().get()) ?: ReaderOrientation.FREE,
                 isFullscreen = preferences.fullscreen().get(),
                 savedThemes = NovelSavedTheme.fromPreferences(preferences.novelSavedThemes().get()),
+                isPageNumberShown = preferences.showPageNumber().get(),
+                isTransitionAlwaysShown = preferences.alwaysShowChapterTransition().get(),
+                brightness =
+                    ReaderBrightness(
+                        isCustom = preferences.novelCustomBrightness().get(),
+                        value = preferences.novelCustomBrightnessValue().get().coerceIn(ReaderBrightness.VALUES),
+                    ),
             )
         }
     }
@@ -146,6 +157,11 @@ fun NovelReaderSettings.write(
     preferences.novelAutoScrollSpeed().update(autoScrollSpeed)
     preferences.novelParagraphSpacing().update(paragraphSpacingTenths)
     preferences.fullscreen().update(isFullscreen)
+    preferences.novelKeepScreenOn().update(isKeepScreenOn)
+    preferences.showPageNumber().update(isPageNumberShown)
+    preferences.alwaysShowChapterTransition().update(isTransitionAlwaysShown)
+    preferences.novelCustomBrightness().update(brightness.isCustom)
+    preferences.novelCustomBrightnessValue().update(brightness.value)
     preferences.novelSavedThemes().update(savedThemes.mapTo(LinkedHashSet()) { theme -> theme.preferenceValue })
 }
 

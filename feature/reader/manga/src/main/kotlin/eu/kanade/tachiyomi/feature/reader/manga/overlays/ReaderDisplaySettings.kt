@@ -1,17 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
@@ -22,6 +16,13 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChipRow
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceChips
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSheetHeading
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSlider
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSliderSpec
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSwitchRow
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 // J2K's order of the backgrounds, and its slider of the vertical bar's height.
 private val BACKGROUNDS =
@@ -45,34 +46,32 @@ internal fun GeneralSettings(
     val onChange = { change: DisplaySettingChange -> onEvent(MangaReaderEvent.DisplaySettingChanged(change)) }
 
     Column(modifier = modifier) {
-        SheetHeading(text = stringResource(R.string.manga_reader_background))
-        Column(modifier = Modifier.selectableGroup()) {
-            BACKGROUNDS.forEach { option ->
-                OptionRow(
-                    label = stringResource(option.nameRes()),
-                    isSelected = option == settings.background,
-                    onClick = { onChange(DisplaySettingChange.Background(option)) },
-                )
-            }
-        }
-
-        SwitchRow(
-            label = stringResource(R.string.manga_reader_show_page_number),
-            isChecked = settings.isPageNumberShown,
-            onCheckedChange = { isChecked -> onChange(DisplaySettingChange.PageNumber(isChecked)) },
+        ReaderSheetHeading(text = stringResource(SharedR.string.reader_display), isTitle = true)
+        ReaderSheetHeading(text = stringResource(R.string.manga_reader_background))
+        ReaderChoiceChips(
+            options = BACKGROUNDS,
+            selected = settings.background,
+            label = { option -> stringResource(option.nameRes()) },
+            onSelect = { option -> onChange(DisplaySettingChange.Background(option)) },
         )
-        SwitchRow(
-            label = stringResource(R.string.manga_reader_fullscreen),
+
+        ReaderSwitchRow(
+            label = stringResource(SharedR.string.reader_fullscreen),
             isChecked = settings.isFullscreen,
             onCheckedChange = { isChecked -> onChange(DisplaySettingChange.Fullscreen(isChecked)) },
         )
-        SwitchRow(
-            label = stringResource(R.string.manga_reader_keep_screen_on),
+        ReaderSwitchRow(
+            label = stringResource(SharedR.string.reader_keep_screen_on),
             isChecked = settings.isKeepScreenOn,
             onCheckedChange = { isChecked -> onChange(DisplaySettingChange.KeepScreenOn(isChecked)) },
         )
-        SwitchRow(
-            label = stringResource(R.string.manga_reader_always_show_transition),
+        ReaderSwitchRow(
+            label = stringResource(SharedR.string.reader_show_page_number),
+            isChecked = settings.isPageNumberShown,
+            onCheckedChange = { isChecked -> onChange(DisplaySettingChange.PageNumber(isChecked)) },
+        )
+        ReaderSwitchRow(
+            label = stringResource(SharedR.string.reader_always_show_transition),
             isChecked = settings.isTransitionAlwaysShown,
             onCheckedChange = { isChecked -> onChange(DisplaySettingChange.TransitionAlwaysShown(isChecked)) },
         )
@@ -90,36 +89,31 @@ private fun SeekbarSettings(
     val percent = stringResource(R.string.manga_reader_percent)
 
     Column(modifier = modifier) {
-        SheetHeading(text = stringResource(R.string.manga_reader_vertical_seekbar))
-        FlowRow(
-            modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.large),
-            horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small),
-        ) {
+        ReaderSheetHeading(text = stringResource(R.string.manga_reader_vertical_seekbar))
+        ReaderChipRow {
             ReadingMode.entries.forEach { mode ->
                 val isVertical = mode in settings.verticalSeekbarModes
 
                 TachiFilterChip(
+                    label = stringResource(mode.labelRes()),
                     selected = isVertical,
                     onClick = { onChange(DisplaySettingChange.SeekbarMode(mode, !isVertical)) },
-                    label = { Text(text = stringResource(mode.labelRes())) },
                 )
             }
         }
 
-        SheetHeading(text = stringResource(R.string.manga_reader_vertical_seekbar_height))
-        ValueSlider(
+        ReaderSlider(
             spec =
-                SliderSpec(
+                ReaderSliderSpec(
                     label = stringResource(R.string.manga_reader_vertical_seekbar_height),
                     range = SEEKBAR_HEIGHT_RANGE,
                     step = SEEKBAR_HEIGHT_STEP,
-                    valueLabel = { value -> String.format(locale, percent, value) },
+                    valueText = String.format(locale, percent, settings.verticalSeekbarHeightPercent),
                 ),
             value = settings.verticalSeekbarHeightPercent,
-            isEnabled = true,
             onValueChange = { value -> onChange(DisplaySettingChange.SeekbarHeight(value)) },
         )
-        SwitchRow(
+        ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_vertical_seekbar_left),
             isChecked = settings.isVerticalSeekbarDockedLeft,
             onCheckedChange = { isChecked -> onChange(DisplaySettingChange.SeekbarDockedLeft(isChecked)) },
@@ -139,8 +133,8 @@ internal fun ViewerDisplaySettings(
     val isPaged = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode).isPaged
 
     Column(modifier = modifier) {
-        SwitchRow(
-            label = stringResource(R.string.manga_reader_page_transitions),
+        ReaderSwitchRow(
+            label = stringResource(SharedR.string.reader_page_transitions),
             isChecked = settings.isPageTransitionAnimated,
             onCheckedChange = { isChecked -> onChange(DisplaySettingChange.PageTransitions(isChecked)) },
         )
@@ -156,7 +150,7 @@ private fun PagedDisplaySettings(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        SwitchRow(
+        ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_navigate_pan),
             isChecked = settings.isPanNavigated,
             onCheckedChange = { isChecked -> onChange(DisplaySettingChange.PanNavigation(isChecked)) },
@@ -164,7 +158,7 @@ private fun PagedDisplaySettings(
 
         // J2K offers it only where a wide page is shown whole.
         if (settings.pageScale == PageScale.FIT_SCREEN) {
-            SwitchRow(
+            ReaderSwitchRow(
                 label = stringResource(R.string.manga_reader_landscape_zoom),
                 isChecked = settings.isLandscapeZoomed,
                 onCheckedChange = { isChecked -> onChange(DisplaySettingChange.LandscapeZoomed(isChecked)) },
@@ -183,31 +177,33 @@ private fun CutoutSettings(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        SheetHeading(text = stringResource(R.string.manga_reader_cutout))
-        Column(modifier = Modifier.selectableGroup()) {
-            CutoutBehavior.entries.forEach { option ->
-                OptionRow(
-                    label = stringResource(option.nameRes()),
-                    isSelected = option == settings.cutoutBehavior,
-                    onClick = { onChange(DisplaySettingChange.Cutout(option)) },
-                )
-            }
-        }
+        ReaderSheetHeading(text = stringResource(R.string.manga_reader_cutout))
+        ReaderChoiceChips(
+            options = CutoutBehavior.entries,
+            selected = settings.cutoutBehavior,
+            label = { option -> stringResource(option.nameRes()) },
+            onSelect = { option -> onChange(DisplaySettingChange.Cutout(option)) },
+        )
 
-        SheetHeading(text = stringResource(R.string.manga_reader_cutout_landscape))
+        ReaderSheetHeading(text = stringResource(R.string.manga_reader_cutout_landscape))
         // J2K has no "start past" on its side: the stored index 1 means ignore there.
-        Column(modifier = Modifier.selectableGroup()) {
-            OptionRow(
-                label = stringResource(R.string.manga_reader_cutout_pad),
-                isSelected = settings.landscapeCutoutBehavior == CutoutBehavior.PAD,
-                onClick = { onChange(DisplaySettingChange.LandscapeCutout(CutoutBehavior.PAD)) },
-            )
-            OptionRow(
-                label = stringResource(R.string.manga_reader_cutout_ignore),
-                isSelected = settings.landscapeCutoutBehavior != CutoutBehavior.PAD,
-                onClick = { onChange(DisplaySettingChange.LandscapeCutout(CutoutBehavior.START_EXTENDED)) },
-            )
-        }
+        ReaderChoiceChips(
+            options = listOf(CutoutBehavior.PAD, CutoutBehavior.IGNORE),
+            selected =
+                if (settings.landscapeCutoutBehavior ==
+                    CutoutBehavior.PAD
+                ) {
+                    CutoutBehavior.PAD
+                } else {
+                    CutoutBehavior.IGNORE
+                },
+            label = { option -> stringResource(option.nameRes()) },
+            onSelect = { option ->
+                val stored = if (option == CutoutBehavior.PAD) option else CutoutBehavior.START_EXTENDED
+
+                onChange(DisplaySettingChange.LandscapeCutout(stored))
+            },
+        )
     }
 }
 

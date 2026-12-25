@@ -1,20 +1,31 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextAlign
+import eu.kanade.tachiyomi.core.designsystem.R as DesignR
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 /** A null mode is the series following the default mode. */
 @StringRes
 internal fun NovelReadingMode?.labelRes(): Int =
     when (this) {
-        null -> R.string.novel_reader_mode_default
+        null -> SharedR.string.reader_default
         NovelReadingMode.CONTINUOUS -> R.string.novel_reader_mode_continuous
         NovelReadingMode.CHAPTER -> R.string.novel_reader_mode_chapter
         NovelReadingMode.PAGED -> R.string.novel_reader_mode_paged
+    }
+
+@DrawableRes
+internal fun NovelReadingMode.iconRes(): Int =
+    when (this) {
+        NovelReadingMode.CONTINUOUS -> DesignR.drawable.ic_reader_continuous_vertical_24dp
+        NovelReadingMode.CHAPTER -> DesignR.drawable.ic_reader_webtoon_24dp
+        NovelReadingMode.PAGED -> DesignR.drawable.ic_reader_ltr_24dp
     }
 
 @StringRes

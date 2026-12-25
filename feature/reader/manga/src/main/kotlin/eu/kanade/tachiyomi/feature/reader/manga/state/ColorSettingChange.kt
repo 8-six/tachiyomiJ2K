@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderBrightness
 
 /** One brightness or colour setting of J2K's filter tab, saved to its J2K preference. */
 sealed interface ColorSettingChange {
@@ -67,7 +68,7 @@ val SHARPEN_RANGE = 0..100
 fun MangaReaderSettings.with(change: ColorSettingChange): MangaReaderSettings =
     when (change) {
         is ColorSettingChange.CustomBrightnessEnabled -> copy(isCustomBrightness = change.isEnabled)
-        is ColorSettingChange.Brightness -> copy(customBrightness = change.value.coerceIn(CUSTOM_BRIGHTNESS_RANGE))
+        is ColorSettingChange.Brightness -> copy(customBrightness = change.value.coerceIn(ReaderBrightness.VALUES))
         is ColorSettingChange.ColorFilterEnabled -> copy(isColorFilterEnabled = change.isEnabled)
         is ColorSettingChange.FilterColor -> copy(colorFilterValue = change.argb)
         is ColorSettingChange.FilterMode -> copy(colorFilterMode = change.mode)
@@ -89,7 +90,7 @@ fun Preferences.save(change: ColorSettingChange) {
         }
 
         is ColorSettingChange.Brightness -> {
-            customBrightnessValue().set(change.value.coerceIn(CUSTOM_BRIGHTNESS_RANGE))
+            customBrightnessValue().set(change.value.coerceIn(ReaderBrightness.VALUES))
         }
 
         is ColorSettingChange.ColorFilterEnabled -> {

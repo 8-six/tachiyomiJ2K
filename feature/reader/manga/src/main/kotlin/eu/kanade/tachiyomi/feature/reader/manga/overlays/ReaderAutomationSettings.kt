@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -15,6 +14,12 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.AutomationSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.FLASH_DURATION_RANGE
 import eu.kanade.tachiyomi.feature.reader.manga.state.FLASH_INTERVAL_RANGE
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceChips
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSheetHeading
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSlider
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSliderSpec
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSwitchRow
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 // J2K's slider steps: five minutes for the duration and 100 ms for the flash.
 private const val DURATION_STEP = 5
@@ -28,28 +33,28 @@ internal fun ReaderAutomationSettings(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        SheetHeading(text = stringResource(R.string.manga_reader_automation), isTitle = true)
-        LabeledSlider(
+        ReaderSheetHeading(text = stringResource(SharedR.string.reader_auto_scroll), isTitle = true)
+        ReaderSlider(
             spec =
-                SliderSpec(
+                ReaderSliderSpec(
                     label = stringResource(R.string.manga_reader_automation_scroll_speed),
                     range = AUTO_SCROLL_SPEED_RANGE,
                 ),
             value = settings.autoScrollSpeed,
             onValueChange = { value -> onChange(AutomationSettingChange.ScrollSpeed(value)) },
         )
-        LabeledSlider(
+        ReaderSlider(
             spec =
-                SliderSpec(
+                ReaderSliderSpec(
                     label = stringResource(R.string.manga_reader_automation_flip_interval),
                     range = AUTO_FLIP_INTERVAL_RANGE,
                 ),
             value = settings.autoFlipInterval,
             onValueChange = { value -> onChange(AutomationSettingChange.FlipInterval(value)) },
         )
-        LabeledSlider(
+        ReaderSlider(
             spec =
-                SliderSpec(
+                ReaderSliderSpec(
                     label = stringResource(R.string.manga_reader_automation_duration),
                     range = AUTOMATION_DURATION_RANGE,
                     step = DURATION_STEP,
@@ -57,7 +62,7 @@ internal fun ReaderAutomationSettings(
             value = settings.automationDuration,
             onValueChange = { value -> onChange(AutomationSettingChange.Duration(value)) },
         )
-        SwitchRow(
+        ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_flash_on_page_change),
             isChecked = settings.isFlashOnPageChange,
             onCheckedChange = { isChecked -> onChange(AutomationSettingChange.FlashEnabled(isChecked)) },
@@ -73,9 +78,9 @@ private fun FlashSettings(
     settings: MangaReaderSettings,
     onChange: (AutomationSettingChange) -> Unit,
 ) {
-    LabeledSlider(
+    ReaderSlider(
         spec =
-            SliderSpec(
+            ReaderSliderSpec(
                 label = stringResource(R.string.manga_reader_flash_duration),
                 range = FLASH_DURATION_RANGE,
                 step = FLASH_DURATION_STEP,
@@ -83,31 +88,22 @@ private fun FlashSettings(
         value = settings.flashDurationMillis,
         onValueChange = { value -> onChange(AutomationSettingChange.FlashDuration(value)) },
     )
-    LabeledSlider(
-        spec = SliderSpec(label = stringResource(R.string.manga_reader_flash_interval), range = FLASH_INTERVAL_RANGE),
+    ReaderSlider(
+        spec =
+            ReaderSliderSpec(
+                label = stringResource(R.string.manga_reader_flash_interval),
+                range = FLASH_INTERVAL_RANGE,
+            ),
         value = settings.flashPageInterval,
         onValueChange = { value -> onChange(AutomationSettingChange.FlashInterval(value)) },
     )
-    SheetHeading(text = stringResource(R.string.manga_reader_flash_with))
-    Column(modifier = Modifier.selectableGroup()) {
-        FlashColor.entries.forEach { option ->
-            OptionRow(
-                label = stringResource(option.labelRes()),
-                isSelected = option == settings.flashColor,
-                onClick = { onChange(AutomationSettingChange.Flash(option)) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun LabeledSlider(
-    spec: SliderSpec,
-    value: Int,
-    onValueChange: (Int) -> Unit,
-) {
-    SheetHeading(text = spec.label)
-    ValueSlider(spec = spec, value = value, isEnabled = true, onValueChange = onValueChange)
+    ReaderSheetHeading(text = stringResource(R.string.manga_reader_flash_with))
+    ReaderChoiceChips(
+        options = FlashColor.entries,
+        selected = settings.flashColor,
+        label = { option -> stringResource(option.labelRes()) },
+        onSelect = { option -> onChange(AutomationSettingChange.Flash(option)) },
+    )
 }
 
 @StringRes

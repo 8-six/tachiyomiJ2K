@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
@@ -29,6 +26,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextAlign
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -51,7 +49,7 @@ class NovelReaderSettingsPanelTest {
 
     @Test
     fun aThemeSwatchChangesTheTheme() {
-        show()
+        showText()
         composeRule.onNodeWithContentDescription("Sepia").performClick()
 
         assertEquals(NovelReaderTheme.SEPIA, changed.single().theme)
@@ -59,7 +57,7 @@ class NovelReaderSettingsPanelTest {
 
     @Test
     fun everyThemeSwatchHasItsNameUnderIt() {
-        show()
+        showText()
 
         listOf("App theme", "Light", "Sepia", "Dark", "Black", "Custom", "E-ink").forEach { name ->
             val label = composeRule.onNodeWithText(name).fetchSemanticsNode().boundsInRoot
@@ -71,10 +69,10 @@ class NovelReaderSettingsPanelTest {
 
     @Test
     fun theFontAndThemeButtonsAreAsCompactAsTheOtherChips() {
-        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
+        showText(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
 
         listOf(
-            composeRule.onNodeWithText("Continuous"),
+            composeRule.onNodeWithText("Justify"),
             composeRule.onNodeWithText("Serif"),
             composeRule.onNodeWithTag(NOVEL_READER_IMPORT_FONT_TAG),
             composeRule.onNodeWithTag(NOVEL_READER_SAVE_THEME_TAG),
@@ -102,7 +100,7 @@ class NovelReaderSettingsPanelTest {
 
     @Test
     fun theCustomThemeShowsItsColors() {
-        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
+        showText(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
         composeRule.onNodeWithText("Automatic").assertExists()
         composeRule.onAllNodesWithContentDescription("Color 2")[0].performScrollTo().performClick()
 
@@ -113,7 +111,7 @@ class NovelReaderSettingsPanelTest {
     @Test
     fun aReadingModeChipSelectsTheSeriesMode() {
         show()
-        composeRule.onNodeWithText("Animate page turns").assertDoesNotExist()
+        composeRule.onNodeWithText("Animate page transitions").assertDoesNotExist()
         composeRule.onNodeWithText("Paged").performClick()
 
         assertEquals(listOf(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.PAGED)), events)
@@ -122,14 +120,14 @@ class NovelReaderSettingsPanelTest {
     @Test
     fun thePageAnimationSwitchShowsInThePagedMode() {
         show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
-        composeRule.onNodeWithText("Animate page turns").performClick()
+        composeRule.onNodeWithText("Animate page transitions").performClick()
 
         assertEquals(false, changed.single().isPageAnimated)
     }
 
     @Test
     fun fontAndAlignmentChange() {
-        show()
+        showText()
         composeRule.onNodeWithText("Serif").performScrollTo().performClick()
         composeRule.onNodeWithText("Justify").performScrollTo().performClick()
 
@@ -139,7 +137,7 @@ class NovelReaderSettingsPanelTest {
 
     @Test
     fun theTextSizeSliderStoresWholeSizes() {
-        show()
+        showText()
         composeRule.onNodeWithText("18 sp").assertExists()
         composeRule.onNodeWithContentDescription("Text size").performScrollTo().performSemanticsAction(
             SemanticsActions.SetProgress,
@@ -157,14 +155,14 @@ class NovelReaderSettingsPanelTest {
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun novelReaderSettingsDark() {
-        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM), darkTheme = true)
+        showText(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "w452dp-h2000dp-450dpi", fontScale = 1.3f)
     fun novelReaderSettingsFontScale() {
-        show()
+        showText()
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -173,6 +171,29 @@ class NovelReaderSettingsPanelTest {
     fun novelReaderSettingsPortuguese() {
         show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun theDisplayChoicesAreTheMangaReadersOnes() {
+        show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
+        composeRule.onNodeWithText("Keep screen on").performScrollTo().performClick()
+        composeRule.onNodeWithText("Show page number").performScrollTo().performClick()
+        composeRule.onNodeWithText("Always show chapter transition").performScrollTo().performClick()
+        composeRule.onNodeWithText("Use custom brightness").performScrollTo().performClick()
+
+        assertEquals(!NovelReaderSettings().isKeepScreenOn, changed[0].isKeepScreenOn)
+        assertFalse(changed[1].isPageNumberShown)
+        assertFalse(changed[2].isTransitionAlwaysShown)
+        assertTrue(changed[3].brightness.isCustom)
+    }
+
+    private fun showText(
+        settings: NovelReaderSettings = NovelReaderSettings(),
+        darkTheme: Boolean = false,
+    ) {
+        show(settings, darkTheme)
+        // No touch, so no ripple is left for a capture to catch.
+        composeRule.onNodeWithText("Text").performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun show(
@@ -185,7 +206,6 @@ class NovelReaderSettingsPanelTest {
                     NovelReaderSettingsPanel(
                         settings = settings,
                         onEvent = { events += it },
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
                     )
                 }
             }

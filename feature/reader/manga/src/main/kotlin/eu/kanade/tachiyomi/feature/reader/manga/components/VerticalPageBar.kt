@@ -11,15 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
-import eu.kanade.tachiyomi.feature.reader.manga.state.currentPageLabel
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChapterButton
 
 const val MANGA_READER_VERTICAL_BAR_TAG = "manga_reader_vertical_bar"
 
@@ -46,8 +44,7 @@ internal fun VerticalPageBar(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    // A chapter that failed can still be left for the ones around it.
-    val isReady = !state.isLoading
+    val progress = state.progress()
 
     Surface(
         modifier = modifier.testTag(MANGA_READER_VERTICAL_BAR_TAG),
@@ -59,18 +56,14 @@ internal fun VerticalPageBar(
             verticalArrangement = Arrangement.spacedBy(spacing.extraSmall),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ChapterButton(
-                painter = painterResource(R.drawable.ic_skip_previous_24dp),
-                description = stringResource(R.string.manga_reader_previous_chapter),
-                isEnabled = isReady && state.hasPreviousChapter,
-                onClick = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+            ReaderChapterButton(
+                side = TransitionSide.PREVIOUS,
+                isEnabled = progress.hasPreviousChapter,
+                onClick = { onEvent(TransitionSide.PREVIOUS.openEvent()) },
                 // The round button turned a quarter points the skip icon up, as J2K's vertical bar does.
                 modifier = Modifier.rotate(ICON_QUARTER_TURN),
             )
-            Text(
-                text = state.currentPageLabel.takeIf { state.pages.isNotEmpty() }.orEmpty(),
-                style = MaterialTheme.typography.labelMedium,
-            )
+            Text(text = progress.position, style = MaterialTheme.typography.labelLarge)
             VerticalPageSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
             Text(
                 text =
@@ -80,11 +73,10 @@ internal fun VerticalPageBar(
                         .orEmpty(),
                 style = MaterialTheme.typography.labelMedium,
             )
-            ChapterButton(
-                painter = painterResource(R.drawable.ic_skip_next_24dp),
-                description = stringResource(R.string.manga_reader_next_chapter),
-                isEnabled = isReady && state.hasNextChapter,
-                onClick = { onEvent(MangaReaderEvent.NextChapterRequested) },
+            ReaderChapterButton(
+                side = TransitionSide.NEXT,
+                isEnabled = progress.hasNextChapter,
+                onClick = { onEvent(TransitionSide.NEXT.openEvent()) },
                 modifier = Modifier.rotate(ICON_QUARTER_TURN),
             )
         }

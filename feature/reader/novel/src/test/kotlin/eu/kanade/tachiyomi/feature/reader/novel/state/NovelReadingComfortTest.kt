@@ -78,6 +78,13 @@ class NovelReadingComfortTest {
     }
 
     @Test
+    fun `auto-scroll goes on past the end of a chapter`() {
+        val running = loaded.reduce(NovelReaderEvent.AutoScrollToggled)
+
+        assertTrue(running.reduce(NovelReaderEvent.EndReached).isAutoScrolling)
+    }
+
+    @Test
     fun `auto-scroll does not start while loading or after an error`() {
         assertFalse(NovelReaderUiState().reduce(NovelReaderEvent.AutoScrollToggled).isAutoScrolling)
 

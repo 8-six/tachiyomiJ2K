@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.ReadingProgressRecorder
-import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
@@ -20,8 +19,10 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistorySession
-import eu.kanade.tachiyomi.feature.reader.shared.missingChapterCount
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.downloadedAround
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.transition
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -202,6 +203,10 @@ class MangaReaderViewModel(
                 setBookmark(path = event.path, isBookmarked = true, color = event.color)
             }
 
+            MangaReaderEvent.ReloadRequested -> {
+                reloadInPlace()
+            }
+
             is MangaReaderEvent.ChapterListVisibilityChanged -> {}
 
             is MangaReaderRetryEvent -> {
@@ -223,6 +228,7 @@ class MangaReaderViewModel(
             MangaReaderEvent.AutomationStopped,
             MangaReaderEvent.TapZonesDismissed,
             MangaReaderEvent.EntryClicked,
+            MangaReaderEvent.ReaderSettingsClicked,
             -> {}
         }
     }
@@ -345,6 +351,14 @@ class MangaReaderViewModel(
         if (session == null) openSession() else loadCurrentChapter()
     }
 
+    private fun reloadInPlace() {
+        viewModelScope.launch {
+            // The chapter opens again where its stored progress says, so the shown page is stored first.
+            progress.saveNow()?.let { saved -> session = session?.withSavedProgress(saved) }
+            reload()
+        }
+    }
+
     private fun openSession() {
         onEvent(MangaReaderEvent.Loading)
         viewModelScope.launch {
@@ -458,22 +472,12 @@ class MangaReaderViewModel(
         chapterLoad =
             viewModelScope.launch {
                 val result = content.mangaPageNames(key = key, chapterPath = chapter.path)
-                val downloaded = downloadedAround(current)
+                val downloaded = services.downloads.downloadedAround(key = key, session = current)
 
                 if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
                     onChapterNames(current = current, result = result, downloaded = downloaded)
                 }
             }
-    }
-
-    // Which of the chapter and its two neighbours are saved, for the transition pages' marks.
-    private suspend fun downloadedAround(current: ReadingSession): Set<String> {
-        val chapters = listOfNotNull(current.currentChapter, current.previousChapter, current.nextChapter)
-
-        return services.downloads.downloadedChapters(
-            key = key,
-            chapterPaths = chapters.mapTo(mutableSetOf()) { chapter -> chapter.path },
-        )
     }
 
     private fun onChapterNames(
@@ -584,36 +588,4 @@ class MangaReaderViewModel(
             }
         }
     }
-}
-
-private fun ReadingSession.transition(
-    side: TransitionSide,
-    downloaded: Set<String>,
-): ChapterTransition {
-    val target = if (side == TransitionSide.NEXT) nextChapter else previousChapter
-    val missing =
-        when {
-            target == null -> 0
-            side == TransitionSide.NEXT -> missingChapterCount(higher = target, lower = currentChapter)
-            else -> missingChapterCount(higher = currentChapter, lower = target)
-        }
-
-    return ChapterTransition(
-        side = side,
-        fromTitle = currentChapter.title,
-        toTitle = target?.title,
-        missingChapters = missing,
-        isTargetDownloaded = differingDownload(target = target, downloaded = downloaded),
-    )
-}
-
-// J2K marks the chapter ahead only when being saved tells it apart from the one being left.
-private fun ReadingSession.differingDownload(
-    target: Chapter?,
-    downloaded: Set<String>,
-): Boolean? {
-    val isTargetSaved = target != null && target.path in downloaded
-    val isCurrentSaved = currentChapter.path in downloaded
-
-    return if (target == null || isTargetSaved == isCurrentSaved) null else isTargetSaved
 }

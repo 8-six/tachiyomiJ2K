@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import androidx.compose.ui.graphics.ImageBitmap
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 
@@ -111,6 +113,9 @@ sealed interface MangaReaderEvent {
     /** A tap on the toolbar's title; the app opens the work's details. */
     data object EntryClicked : MangaReaderEvent
 
+    /** The settings sheet's way to every reader setting, which the app opens. */
+    data object ReaderSettingsClicked : MangaReaderEvent
+
     /** A finger on the pages hides the tap zones J2K shows over them. */
     data object TapZonesDismissed : MangaReaderEvent
 
@@ -154,7 +159,7 @@ sealed interface MangaReaderEvent {
         val change: AutomationSettingChange,
     ) : MangaReaderAutomationEvent
 
-    /** The toolbar's auto-scroll button: starts hands-free reading, or stops it while it runs. */
+    /** The bottom bar's auto-scroll button: starts hands-free reading, or stops it while it runs. */
     data object AutomationToggled : MangaReaderAutomationEvent
 
     /** A touch, a key, a pause, the end of the reader or the configured duration stops hands-free reading. */
@@ -188,6 +193,9 @@ sealed interface MangaReaderEvent {
 
     /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */
     data object RetryRequested : MangaReaderRetryEvent
+
+    /** The menu's reload: loads the open chapter again, at the page it is on. */
+    data object ReloadRequested : MangaReaderEvent
 
     /** The error's Open in WebView button: the failed load runs again once when the reader is shown again. */
     data object WebViewOpened : MangaReaderRetryEvent

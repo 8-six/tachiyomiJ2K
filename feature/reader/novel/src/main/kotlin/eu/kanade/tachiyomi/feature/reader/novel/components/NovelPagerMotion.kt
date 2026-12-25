@@ -42,7 +42,7 @@ internal fun NovelPagerMotion(
 
             when {
                 !isLastPage -> pagerState.turn(step = 1, state = shown, onEvent = currentOnEvent)
-                shown.hasNextChapter -> currentOnEvent(NovelReaderEvent.NextChapterRequested)
+                shown.hasNextChapter -> currentOnEvent.openNextChapter()
                 else -> currentOnEvent(NovelReaderEvent.AutoScrollStopped)
             }
         }

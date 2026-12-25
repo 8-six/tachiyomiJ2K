@@ -1,31 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="manga_reader_page">Página %1$d de %2$d</string>
-    <string name="manga_reader_page_number">%1$s / %2$d</string>
-    <string name="manga_reader_back">Voltar</string>
     <string name="manga_reader_page_slider">Página</string>
-    <string name="manga_reader_previous_chapter">Capítulo anterior</string>
-    <string name="manga_reader_next_chapter">Próximo capítulo</string>
-    <string name="manga_reader_settings">Configurações do leitor</string>
-    <string name="manga_reader_for_this_series">Para esta série</string>
-    <string name="manga_reader_reading_mode">Modo de leitura</string>
-    <string name="manga_reader_default">Padrão</string>
     <string name="manga_reader_mode_left_to_right">Paginado (esquerda para direita)</string>
     <string name="manga_reader_mode_right_to_left">Paginado (direita para esquerda)</string>
     <string name="manga_reader_mode_vertical">Paginado (vertical)</string>
     <string name="manga_reader_mode_webtoon">Faixa longa</string>
     <string name="manga_reader_mode_continuous_vertical">Faixa longa com espaços</string>
-    <string name="manga_reader_transition_previous">Anterior:</string>
-    <string name="manga_reader_transition_current">Atual:</string>
-    <string name="manga_reader_transition_finished">Concluído:</string>
-    <string name="manga_reader_transition_next">Próximo:</string>
-    <string name="manga_reader_no_previous_chapter">Não há capítulo anterior</string>
-    <string name="manga_reader_no_next_chapter">Não há próximo capítulo</string>
-    <plurals name="manga_reader_missing_chapters">
-        <item quantity="one">Pulando %d capítulo, ou ele está faltando na fonte, ou ele foi filtrado</item>
-        <item quantity="many">Pulando %d capítulos, ou eles estão faltando na fonte, ou eles foram filtrados</item>
-        <item quantity="other">Pulando %d capítulos, ou eles estão faltando na fonte, ou eles foram filtrados</item>
-    </plurals>
     <string name="manga_reader_paged">Paginado</string>
     <string name="manga_reader_page_layout">Layout da página</string>
     <string name="manga_reader_layout_single">Página única</string>
@@ -55,13 +36,7 @@
     <string name="manga_reader_zoom_right">Direita</string>
     <string name="manga_reader_zoom_center">Centro</string>
     <string name="manga_reader_filter">Filtro</string>
-    <string name="manga_reader_custom_brightness">Usar brilho personalizado</string>
-    <string name="manga_reader_brightness">Brilho</string>
     <string name="manga_reader_custom_color_filter">Usar filtro de cores personalizado</string>
-    <string name="manga_reader_red_initial">R</string>
-    <string name="manga_reader_green_initial">G</string>
-    <string name="manga_reader_blue_initial">B</string>
-    <string name="manga_reader_alpha_initial">A</string>
     <string name="manga_reader_red">Vermelho</string>
     <string name="manga_reader_green">Verde</string>
     <string name="manga_reader_blue">Azul</string>
@@ -86,11 +61,8 @@
     <string name="manga_reader_color_lut_file">Arquivo de LUT de cores (.cube)</string>
     <string name="manga_reader_color_lut_none">Nenhum arquivo escolhido</string>
     <string name="manga_reader_hdr_pages">Páginas HDR</string>
-    <string name="manga_reader_automation">Rolagem automática</string>
-    <string name="manga_reader_automation_start">Iniciar rolagem automática</string>
-    <string name="manga_reader_automation_stop">Parar rolagem automática</string>
     <string name="manga_reader_automation_finished">Rolagem automática parada</string>
-    <string name="manga_reader_automation_scroll_speed">Velocidade de rolagem (webtoon)</string>
+    <string name="manga_reader_automation_scroll_speed">Velocidade de rolagem (faixa longa)</string>
     <string name="manga_reader_automation_flip_interval">Segundos por página (paginado)</string>
     <string name="manga_reader_automation_duration">Parar após (minutos, 0 = nunca)</string>
     <string name="manga_reader_flash_on_page_change">Piscar ao trocar de página</string>
@@ -126,38 +98,20 @@
     <string name="manga_reader_share_chapter">Capítulo %1$s</string>
     <string name="manga_reader_share_page">Página %1$d</string>
     <string name="manga_reader_share_pages">Páginas %1$s</string>
-    <string name="manga_reader_chapters">Capítulos</string>
-    <string name="manga_reader_bookmark">Adicionar marcador</string>
-    <string name="manga_reader_remove_bookmark">Remover marcador</string>
     <string name="manga_reader_reading_in">Lendo em %1$s</string>
     <string name="manga_reader_use_default">Usar padrão</string>
-    <string name="manga_reader_bookmark_color">Cor do marcador</string>
-    <string name="manga_reader_bookmark_default">Padrão</string>
-    <string name="manga_reader_bookmark_red">Vermelho</string>
-    <string name="manga_reader_bookmark_orange">Laranja</string>
-    <string name="manga_reader_bookmark_yellow">Amarelo</string>
-    <string name="manga_reader_bookmark_green">Verde</string>
-    <string name="manga_reader_bookmark_blue">Azul</string>
-    <string name="manga_reader_bookmark_purple">Roxo</string>
-    <string name="manga_reader_bookmark_pink">Rosa</string>
     <string name="manga_reader_shift_page">Deslocar uma página</string>
     <string name="manga_reader_zone_previous">Anterior</string>
     <string name="manga_reader_zone_next">Próxima</string>
-    <string name="manga_reader_general">Geral</string>
     <string name="manga_reader_background">Cor de fundo</string>
     <string name="manga_reader_background_white">Branco</string>
     <string name="manga_reader_background_gray">Cinza</string>
     <string name="manga_reader_background_black">Preto</string>
     <string name="manga_reader_background_smart_page">Inteligente (baseado na página)</string>
     <string name="manga_reader_background_smart_theme">Inteligente (baseado na página e no tema)</string>
-    <string name="manga_reader_show_page_number">Mostrar número da página</string>
-    <string name="manga_reader_fullscreen">Tela cheia</string>
-    <string name="manga_reader_keep_screen_on">Manter a tela ligada</string>
-    <string name="manga_reader_always_show_transition">Sempre mostrar transição do capítulo</string>
     <string name="manga_reader_vertical_seekbar">Usar barra de progresso vertical em</string>
     <string name="manga_reader_vertical_seekbar_height">Altura da barra vertical</string>
     <string name="manga_reader_vertical_seekbar_left">Barra vertical à esquerda</string>
-    <string name="manga_reader_page_transitions">Animar as transições de página</string>
     <string name="manga_reader_navigate_pan">Navegar para o painel</string>
     <string name="manga_reader_landscape_zoom">Ampliar páginas duplas</string>
     <string name="manga_reader_cutout">Comportamento da área de corte da tela</string>
@@ -165,7 +119,4 @@
     <string name="manga_reader_cutout_pad">Preencher as áreas de corte da tela</string>
     <string name="manga_reader_cutout_start_past">Iniciar após o corte da tela</string>
     <string name="manga_reader_cutout_ignore">Ignorar as áreas de corte da tela</string>
-    <string name="manga_reader_downloaded">Baixado</string>
-    <string name="manga_reader_not_downloaded">Não baixado</string>
-    <string name="manga_reader_open_entry">Abrir detalhes</string>
 </resources>

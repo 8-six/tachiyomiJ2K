@@ -14,21 +14,27 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_PAGER_TAG
+import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_POSITION_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -60,6 +66,16 @@ class NovelReaderContentTest {
             currentChapterPath = "/c1",
             hasPreviousChapter = false,
             hasNextChapter = true,
+        )
+
+    private val oneChapter = NovelReaderSettings(seriesReadingMode = NovelReadingMode.CHAPTER)
+
+    private val transition =
+        ChapterTransition(
+            side = TransitionSide.NEXT,
+            fromTitle = "Chapter 1",
+            toTitle = "Chapter 2",
+            missingChapters = 0,
         )
 
     private val reading =
@@ -153,6 +169,64 @@ class NovelReaderContentTest {
         assertEquals(0L, shown.first())
         assertTrue(shown.last() > 0L)
         assertTrue(NovelReaderEvent.MenuToggled !in events)
+    }
+
+    @Test
+    fun aSwipePastTheLastPageOpensTheNextChapter() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.paged(), onEvent = { events += it })
+        composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertEquals(1, events.count { it == NovelReaderEvent.NextChapterRequested })
+        assertTrue(NovelReaderEvent.PreviousChapterRequested !in events)
+    }
+
+    @Test
+    fun aSwipePastTheFirstPageOpensThePreviousChapter() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.copy(hasPreviousChapter = true).paged(), onEvent = { events += it })
+        composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+
+        assertEquals(1, events.count { it == NovelReaderEvent.PreviousChapterRequested })
+        assertTrue(NovelReaderEvent.NextChapterRequested !in events)
+    }
+
+    @Test
+    fun theTransitionPageComesAfterTheLastPage() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.copy(nextTransition = transition).paged(), onEvent = { events += it })
+        composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertTrue(NovelReaderEvent.NextChapterRequested !in events)
+        assertEquals(NovelReaderEvent.PageShown(index = 1, count = 1), events.last())
+
+        composeRule.onNodeWithText("Next chapter").performClick()
+
+        assertTrue(NovelReaderEvent.NextChapterRequested in events)
+    }
+
+    @Test
+    fun theOneChapterModeEndsWithTheTransition() {
+        val events = mutableListOf<NovelReaderEvent>()
+        val state = loaded.copy(nextTransition = transition, settings = oneChapter)
+
+        show(state, onEvent = { events += it })
+        composeRule.onNodeWithText("Next chapter").performClick()
+
+        assertTrue(NovelReaderEvent.NextChapterRequested in events)
+    }
+
+    @Test
+    fun theHiddenChromeLeavesThePlaceInTheText() {
+        show(loaded)
+
+        composeRule.onNodeWithTag(NOVEL_READER_POSITION_TAG).assertExists()
     }
 
     @Test
@@ -267,6 +341,12 @@ class NovelReaderContentTest {
     @Test
     fun novelReaderPagedSepia() {
         show(reading.copy(isMenuVisible = false).withTheme(NovelReaderTheme.SEPIA).paged())
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun novelReaderOneChapterEnd() {
+        show(loaded.copy(nextTransition = transition, settings = oneChapter))
         composeRule.onRoot().captureRoboImage()
     }
 

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import eu.kanade.tachiyomi.core.preferences.TappingInvertMode
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

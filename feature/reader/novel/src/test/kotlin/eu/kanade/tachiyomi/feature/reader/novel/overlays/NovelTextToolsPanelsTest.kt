@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -31,6 +30,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSearchState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTocEntry
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersPanel
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -131,33 +131,31 @@ class NovelTextToolsPanelsTest {
     fun aContentsRowShowsItsScanlatorAndBookmark() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                NovelContentsPanel(
-                    tools =
-                        NovelTextToolsState(
-                            contents =
-                                listOf(
-                                    NovelTocEntry(
-                                        chapterPath = "/c1",
-                                        title = "Chapter 1: The Gate",
-                                        scanlator = "Night Owl",
-                                        isBookmarked = true,
-                                    ),
-                                ),
+                ReaderChaptersPanel(
+                    chapters =
+                        listOf(
+                            NovelTocEntry(
+                                chapterPath = "/c1",
+                                title = "Chapter 1: The Gate",
+                                scanlator = "Night Owl",
+                                isBookmarked = true,
+                            ).toReaderItem(),
                         ),
-                    currentChapterPath = "/c1",
-                    onEvent = {},
+                    currentPath = "/c1",
+                    onPick = {},
+                    onBookmark = { _, _ -> },
                 )
             }
         }
 
         composeRule.onNodeWithText("Night Owl", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("Bookmarked", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithContentDescription("Remove bookmark").assertExists()
     }
 
     @Test
-    fun exportIsOffWithoutHighlights() {
+    fun exportWaitsForAHighlight() {
         showHighlights(NovelTextToolsState())
-        composeRule.onNodeWithText("Export as Markdown").assertIsNotEnabled()
+        composeRule.onNodeWithText("Export as Markdown").assertDoesNotExist()
         composeRule.onNodeWithText("Long press the text to highlight it or add a note.").assertExists()
     }
 
@@ -185,6 +183,14 @@ class NovelTextToolsPanelsTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun aSearchWithoutMatchesHasNoButtonsToMoveBetweenThem() {
+        show { NovelSearchBar(search = NovelSearchState(isOpen = true, query = "zzz"), text = "", onEvent = {}) }
+        composeRule.onNodeWithContentDescription("Next match").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Previous match").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Close search").assertExists()
     }
 
     @Test
@@ -252,7 +258,14 @@ class NovelTextToolsPanelsTest {
     }
 
     private fun showContents() {
-        show { NovelContentsPanel(tools = tools, currentChapterPath = "/c2", onEvent = { events += it }) }
+        show {
+            ReaderChaptersPanel(
+                chapters = contents.map { entry -> entry.toReaderItem() },
+                currentPath = "/c2",
+                onPick = { path -> events += NovelReaderToolEvent.ContentsEntrySelected(path) },
+                onBookmark = { _, _ -> },
+            )
+        }
     }
 
     private fun showBars(darkTheme: Boolean = false) {

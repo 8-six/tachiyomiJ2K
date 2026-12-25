@@ -9,6 +9,9 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSlider
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSliderSpec
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSwitchRow
 
 // J2K's slider stops: side padding 0 to 25 % by 5, page gap 0 to 32 dp by 4.
 private val SIDE_PADDING_RANGE = 0..25
@@ -27,13 +30,8 @@ internal fun WebtoonImageSettings(
     onChange: (ImageSettingChange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val none = stringResource(R.string.manga_reader_none)
-    val percent = stringResource(R.string.manga_reader_percent)
-    val dp = stringResource(R.string.manga_reader_dp)
-    val locale = LocalConfiguration.current.locales[0]
-
     Column(modifier = modifier) {
-        SwitchRow(
+        ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_crop_borders),
             isChecked = if (hasGaps) settings.isBorderCropped else settings.isWebtoonBorderCropped,
             onCheckedChange = { isChecked ->
@@ -47,43 +45,54 @@ internal fun WebtoonImageSettings(
             },
         )
         ZoomSwitches(settings = settings, onChange = onChange)
-        SwitchRow(
+        ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_split_wide_pages),
             isChecked = settings.isWebtoonSplit,
             onCheckedChange = { isChecked -> onChange(ImageSettingChange.WebtoonSplit(isChecked)) },
         )
-        SwitchRow(
+        ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_invert_double_pages),
             isChecked = settings.isWebtoonDoublePageInverted,
             onCheckedChange = { isChecked -> onChange(ImageSettingChange.WebtoonDoublePagesInverted(isChecked)) },
         )
-        SheetHeading(text = stringResource(R.string.manga_reader_side_padding))
-        ValueSlider(
-            spec =
-                SliderSpec(
-                    label = stringResource(R.string.manga_reader_side_padding),
-                    range = SIDE_PADDING_RANGE,
-                    step = SIDE_PADDING_STEP,
-                    valueLabel = { value -> if (value == 0) none else String.format(locale, percent, value) },
-                ),
-            value = settings.webtoonSidePadding,
-            isEnabled = true,
-            onValueChange = { value -> onChange(ImageSettingChange.SidePadding(value)) },
-        )
-        SheetHeading(text = stringResource(R.string.manga_reader_page_gap))
-        ValueSlider(
-            spec =
-                SliderSpec(
-                    label = stringResource(R.string.manga_reader_page_gap),
-                    range = PAGE_GAP_RANGE,
-                    step = PAGE_GAP_STEP,
-                    valueLabel = { value -> if (value == 0) none else String.format(locale, dp, value) },
-                ),
-            value = settings.webtoonPageGap,
-            isEnabled = true,
-            onValueChange = { value -> onChange(ImageSettingChange.PageGap(value)) },
-        )
+        SpaceSliders(settings = settings, onChange = onChange)
     }
+}
+
+@Composable
+private fun ColumnScope.SpaceSliders(
+    settings: MangaReaderSettings,
+    onChange: (ImageSettingChange) -> Unit,
+) {
+    val none = stringResource(R.string.manga_reader_none)
+    val percent = stringResource(R.string.manga_reader_percent)
+    val dp = stringResource(R.string.manga_reader_dp)
+    val locale = LocalConfiguration.current.locales[0]
+    val padding = settings.webtoonSidePadding
+    val gap = settings.webtoonPageGap
+
+    ReaderSlider(
+        spec =
+            ReaderSliderSpec(
+                label = stringResource(R.string.manga_reader_side_padding),
+                range = SIDE_PADDING_RANGE,
+                step = SIDE_PADDING_STEP,
+                valueText = if (padding == 0) none else String.format(locale, percent, padding),
+            ),
+        value = padding,
+        onValueChange = { value -> onChange(ImageSettingChange.SidePadding(value)) },
+    )
+    ReaderSlider(
+        spec =
+            ReaderSliderSpec(
+                label = stringResource(R.string.manga_reader_page_gap),
+                range = PAGE_GAP_RANGE,
+                step = PAGE_GAP_STEP,
+                valueText = if (gap == 0) none else String.format(locale, dp, gap),
+            ),
+        value = gap,
+        onValueChange = { value -> onChange(ImageSettingChange.PageGap(value)) },
+    )
 }
 
 // J2K puts the zoom switches right after the crop switch.
@@ -92,12 +101,12 @@ private fun ColumnScope.ZoomSwitches(
     settings: MangaReaderSettings,
     onChange: (ImageSettingChange) -> Unit,
 ) {
-    SwitchRow(
+    ReaderSwitchRow(
         label = stringResource(R.string.manga_reader_enable_zoom_out),
         isChecked = settings.isWebtoonZoomOutEnabled,
         onCheckedChange = { isChecked -> onChange(ImageSettingChange.WebtoonZoomOut(isChecked)) },
     )
-    SwitchRow(
+    ReaderSwitchRow(
         label = stringResource(R.string.manga_reader_disable_pinch_zoom),
         isChecked = settings.isWebtoonPinchZoomDisabled,
         onCheckedChange = { isChecked -> onChange(ImageSettingChange.WebtoonPinchZoomDisabled(isChecked)) },

@@ -1,76 +1,60 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
-import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderAutoScrollShortcut
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBottomBar
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersShortcut
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceItem
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderMenu
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderMenuAction
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderPositionPill
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderProgressRow
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderProgressState
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsShortcut
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutBar
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutButton
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderTopBar
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val NOVEL_READER_SLIDER_TAG = "novel_reader_slider"
 const val NOVEL_READER_AUTO_SCROLL_TAG = "novel_reader_auto_scroll"
+const val NOVEL_READER_POSITION_TAG = "novel_reader_position"
 
-private val PercentWidth = 48.dp
+private const val FULL_PERCENT = 100
 
-/** J2K's reader toolbar: back, the work's title and the open chapter. */
-@OptIn(ExperimentalMaterial3Api::class)
+// Chapters, the reading mode, auto-scroll and the settings, in the manga reader's order.
+private const val SHORTCUTS = 4
+
+/** J2K's reader toolbar: back, the work's title, the open chapter, the search and the chapter's menu. */
 @Composable
 internal fun NovelReaderTopBar(
     state: NovelReaderUiState,
@@ -79,117 +63,147 @@ internal fun NovelReaderTopBar(
     modifier: Modifier = Modifier,
     onOpenInWebView: (() -> Unit)? = null,
 ) {
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
-        TachiTopBar(
-            title = {
-                // As in J2K, the title opens the work's details.
-                val label = stringResource(R.string.novel_reader_open_entry)
-                val open =
-                    Modifier.clickable(onClickLabel = label, role = Role.Button) {
-                        onEvent(NovelReaderEvent.EntryClicked)
-                    }
+    ReaderTopBar(
+        title = state.title,
+        chapterTitle = state.chapterTitle,
+        onTitleClick = { onEvent(NovelReaderEvent.EntryClicked) },
+        onBack = onBack,
+        modifier = modifier,
+        actions = {
+            TachiIconButton(
+                icon = Icons.Filled.Search,
+                contentDescription = stringResource(R.string.novel_reader_search),
+                onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = true)) },
+            )
+            ReaderMenu(
+                actions =
+                    listOfNotNull(
+                        ReaderMenuAction.BOOKMARK,
+                        ReaderMenuAction.HIGHLIGHTS,
+                        ReaderMenuAction.CHAPTER_START,
+                        ReaderMenuAction.RELOAD,
+                        ReaderMenuAction.WEBVIEW.takeIf { onOpenInWebView != null },
+                    ),
+                isBookmarked = state.isChapterBookmarked,
+                isReady = state.isReady,
+                onPick = { action ->
+                    when (action) {
+                        ReaderMenuAction.BOOKMARK -> {
+                            onEvent(NovelReaderEvent.BookmarkToggled(state.currentChapterPath))
+                        }
 
-                Column(
-                    modifier = open.heightIn(min = TachiTokens.TouchTarget),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = state.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = state.chapterTitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            },
-            navigationIcon = {
-                TachiIconButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.novel_reader_back),
-                    onClick = onBack,
-                )
-            },
-            actions = {
-                TextToolShortcuts(onEvent = onEvent)
-                NovelReaderOverflow(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
-            },
-            isTransparent = true,
-        )
-    }
+                        ReaderMenuAction.HIGHLIGHTS -> {
+                            onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.HIGHLIGHTS))
+                        }
+
+                        ReaderMenuAction.CHAPTER_START -> {
+                            onEvent(NovelReaderEvent.ProgressSelected(0f))
+                            onEvent(NovelReaderEvent.MenuToggled)
+                        }
+
+                        ReaderMenuAction.RELOAD -> {
+                            onEvent(NovelReaderEvent.ReloadRequested)
+                        }
+
+                        ReaderMenuAction.WEBVIEW -> {
+                            onOpenInWebView?.invoke()
+                        }
+                    }
+                },
+            )
+        },
+    )
 }
 
-/** J2K's bottom chrome: chapter buttons around the chapter progress, then the reading mode and settings. */
+/** J2K's bottom chrome: chapter buttons around the chapter progress, then the reader's shortcuts. */
 @Composable
 internal fun NovelReaderBottomBar(
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = LocalTachiSpacing.current
-
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(spacing.small),
-            verticalArrangement = Arrangement.spacedBy(spacing.small),
-        ) {
-            ProgressRow(state = state, onEvent = onEvent)
-            ShortcutRow(state = state, onEvent = onEvent)
-        }
-    }
-}
-
-@Composable
-private fun ProgressRow(
-    state: NovelReaderUiState,
-    onEvent: (NovelReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = LocalTachiSpacing.current
-
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.small),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ChapterButton(
-            painter = painterResource(R.drawable.ic_novel_skip_previous_24dp),
-            description = stringResource(R.string.novel_reader_previous_chapter),
-            isEnabled = !state.isLoading && state.hasPreviousChapter,
-            onClick = { onEvent(NovelReaderEvent.PreviousChapterRequested) },
+    val progress =
+        ReaderProgressState(
+            position = state.positionText(),
+            total = state.totalText(),
+            hasPreviousChapter = !state.isLoading && state.hasPreviousChapter,
+            hasNextChapter = !state.isLoading && state.hasNextChapter,
         )
-        Surface(
-            modifier = Modifier.weight(1f),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = spacing.medium),
-                horizontalArrangement = Arrangement.spacedBy(spacing.small),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.novel_reader_percent, state.progressPercent),
-                    modifier = Modifier.widthIn(min = PercentWidth),
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
+
+    ReaderBottomBar(modifier = modifier) {
+        ReaderProgressRow(
+            state = progress,
+            onOpenChapter = { side ->
+                onEvent(
+                    if (side == TransitionSide.NEXT) {
+                        NovelReaderEvent.NextChapterRequested
+                    } else {
+                        NovelReaderEvent.PreviousChapterRequested
+                    },
                 )
-                ProgressSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
+            },
+        ) { room -> ProgressSlider(state = state, onEvent = onEvent, modifier = room) }
+
+        ReaderShortcutBar(count = SHORTCUTS) { index ->
+            when (index) {
+                0 -> {
+                    ReaderChaptersShortcut(
+                        onClick = { onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.CONTENTS)) },
+                    )
+                }
+
+                1 -> {
+                    ReadingModeShortcut(settings = state.settings, onEvent = onEvent)
+                }
+
+                2 -> {
+                    ReaderAutoScrollShortcut(
+                        isRunning = state.isAutoScrolling,
+                        isReady = state.isReady,
+                        onClick = { onEvent(NovelReaderEvent.AutoScrollToggled) },
+                        modifier = Modifier.testTag(NOVEL_READER_AUTO_SCROLL_TAG),
+                    )
+                }
+
+                else -> {
+                    ReaderSettingsShortcut(
+                        onClick = { onEvent(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = true)) },
+                    )
+                }
             }
         }
-
-        ChapterButton(
-            painter = painterResource(R.drawable.ic_novel_skip_next_24dp),
-            description = stringResource(R.string.novel_reader_next_chapter),
-            isEnabled = !state.isLoading && state.hasNextChapter,
-            onClick = { onEvent(NovelReaderEvent.NextChapterRequested) },
-        )
     }
 }
+
+/** J2K's place in the chapter while the chrome is hidden: the page, or the percent of a scrolled text. */
+@Composable
+internal fun NovelPositionPill(
+    state: NovelReaderUiState,
+    modifier: Modifier = Modifier,
+) {
+    val position = state.positionText()
+
+    ReaderPositionPill(
+        text =
+            if (state.page == null) {
+                position
+            } else {
+                stringResource(SharedR.string.reader_position, position, state.totalText())
+            },
+        modifier = modifier.testTag(NOVEL_READER_POSITION_TAG),
+    )
+}
+
+// The pages count from the first layout on; until then, and in the scrolled modes, the place is a percent.
+@Composable
+@ReadOnlyComposable
+private fun NovelReaderUiState.positionText(): String =
+    page?.run { number.toString() } ?: stringResource(R.string.novel_reader_percent, progressPercent)
+
+@Composable
+@ReadOnlyComposable
+private fun NovelReaderUiState.totalText(): String =
+    page?.run { count.toString() } ?: stringResource(R.string.novel_reader_percent, FULL_PERCENT)
 
 @Composable
 private fun ProgressSlider(
@@ -224,192 +238,28 @@ private fun ProgressSlider(
 }
 
 @Composable
-private fun ChapterButton(
-    painter: Painter,
-    description: String,
-    isEnabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TachiTooltip(label = description, modifier = modifier) {
-        TachiTonalIconButton(
-            onClick = onClick,
-            modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-            enabled = isEnabled,
-        ) {
-            Icon(painter = painter, contentDescription = description)
-        }
-    }
-}
-
-@Composable
-private fun ShortcutRow(
-    state: NovelReaderUiState,
-    onEvent: (NovelReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    ) {
-        Row(horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            ReadingModeShortcut(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                AutoScrollButton(state = state, onEvent = onEvent)
-            }
-
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                TachiIconButton(
-                    icon = Icons.Filled.Settings,
-                    contentDescription = stringResource(R.string.novel_reader_settings),
-                    onClick = { onEvent(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = true)) },
-                )
-            }
-        }
-    }
-}
-
-// J2K's auto-scroll action: scrolls the text, or turns pages in the paged mode, until a touch or a key stops it.
-@Composable
-private fun AutoScrollButton(
-    state: NovelReaderUiState,
-    onEvent: (NovelReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val isRunning = state.isAutoScrolling
-    val label =
-        stringResource(
-            if (isRunning) R.string.novel_reader_auto_scroll_stop else R.string.novel_reader_auto_scroll_start,
-        )
-
-    TachiTooltip(label = label, modifier = modifier) {
-        TachiIconButton(
-            onClick = { onEvent(NovelReaderEvent.AutoScrollToggled) },
-            modifier = Modifier.testTag(NOVEL_READER_AUTO_SCROLL_TAG),
-            enabled = isRunning || state.isReady,
-        ) {
-            Icon(
-                painter =
-                    painterResource(
-                        if (isRunning) R.drawable.ic_novel_pause_24dp else R.drawable.ic_novel_play_24dp,
-                    ),
-                contentDescription = label,
-            )
-        }
-    }
-}
-
-@Composable
-private fun TextToolShortcuts(onEvent: (NovelReaderEvent) -> Unit) {
-    TachiIconButton(
-        icon = Icons.Filled.Search,
-        contentDescription = stringResource(R.string.novel_reader_search),
-        onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = true)) },
-    )
-    TachiIconButton(
-        icon = Icons.AutoMirrored.Filled.List,
-        contentDescription = stringResource(R.string.novel_reader_contents),
-        onClick = { onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.CONTENTS)) },
-    )
-    TachiIconButton(
-        icon = Icons.Filled.Edit,
-        contentDescription = stringResource(R.string.novel_reader_highlights),
-        onClick = { onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.HIGHLIGHTS)) },
-    )
-}
-
-@Composable
 private fun ReadingModeShortcut(
-    state: NovelReaderUiState,
+    settings: NovelReaderSettings,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
-    val series = state.settings.seriesReadingMode
-    val description = stringResource(R.string.novel_reader_reading_mode)
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        TachiTextButton(
+    Box(modifier = modifier) {
+        ReaderShortcutButton(
+            painter = painterResource(settings.readingMode.iconRes()),
+            label = stringResource(SharedR.string.reader_reading_mode),
             onClick = { isExpanded = true },
-            modifier =
-                Modifier.sizeIn(minHeight = TachiTokens.TouchTarget).semantics {
-                    contentDescription = description
-                },
-        ) {
-            Text(text = stringResource(state.settings.readingMode.labelRes()), maxLines = 1)
-            Icon(imageVector = Icons.Filled.ArrowDropDown, contentDescription = null)
-        }
-
+        )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             (listOf(null) + NovelReadingMode.entries).forEach { mode ->
-                TachiMenuItem(
-                    text = { Text(text = stringResource(mode.labelRes())) },
+                ReaderChoiceItem(
+                    label = stringResource(mode.labelRes()),
+                    isSelected = mode == settings.seriesReadingMode,
                     onClick = {
                         isExpanded = false
                         onEvent(NovelReaderEvent.ReadingModeSelected(mode))
                     },
-                    trailingIcon = {
-                        if (mode == series) Icon(imageVector = Icons.Filled.Check, contentDescription = null)
-                    },
-                )
-            }
-        }
-    }
-}
-
-// J2K's toolbar menu: bookmark the chapter, go back to its start, reload it, open it in WebView.
-@Composable
-private fun NovelReaderOverflow(
-    state: NovelReaderUiState,
-    onEvent: (NovelReaderEvent) -> Unit,
-    onOpenInWebView: (() -> Unit)?,
-) {
-    var isOpen by remember { mutableStateOf(false) }
-    val isBookmarked = state.currentChapterPath in state.bookmarkedPaths
-    val pick = { action: () -> Unit ->
-        isOpen = false
-        action()
-    }
-
-    Box {
-        TachiIconButton(
-            icon = Icons.Filled.MoreVert,
-            contentDescription = stringResource(R.string.novel_reader_more),
-            onClick = { isOpen = true },
-        )
-
-        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            TachiMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (isBookmarked) R.string.novel_reader_remove_bookmark else R.string.novel_reader_bookmark,
-                        ),
-                    )
-                },
-                enabled = state.currentChapterPath.isNotEmpty(),
-                onClick = { pick { onEvent(NovelReaderEvent.BookmarkToggled) } },
-            )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.novel_reader_chapter_start)) },
-                enabled = state.isReady,
-                onClick = {
-                    pick {
-                        onEvent(NovelReaderEvent.ProgressSelected(0f))
-                        onEvent(NovelReaderEvent.MenuToggled)
-                    }
-                },
-            )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.novel_reader_reload)) },
-                enabled = state.isReady,
-                onClick = { pick { onEvent(NovelReaderEvent.ReloadRequested) } },
-            )
-            onOpenInWebView?.let { open ->
-                TachiMenuItem(
-                    text = { Text(stringResource(R.string.novel_reader_webview)) },
-                    onClick = { pick(open) },
                 )
             }
         }

@@ -1,7 +1,7 @@
-package eu.kanade.tachiyomi.feature.reader.novel.screens
+package eu.kanade.tachiyomi.feature.reader.shared
 
 /** The screens the reader sends the app to. */
-enum class NovelReaderDestination {
+enum class ReaderDestination {
     /** The work's details. */
     ENTRY,
 

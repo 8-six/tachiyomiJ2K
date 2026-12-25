@@ -266,6 +266,17 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         - Fica assim: com o celular deitado, o botão de ler dos Detalhes já vira só o ícone sobre o
           cabeçalho e pode ser arrastado para o outro lado.
 
+41. [x] Leitores de mangá e de novel com a mesma cara e as mesmas funções (34 pontos do QA). As
+        peças comuns ficam em `:feature:reader:shared`. Falta o QA conferir:
+    - Barra de cima, menu, barra de baixo, linha de progresso, lista de capítulos com marcador em
+      cada linha, folha de ajustes e página de transição são os mesmos.
+    - Novel: deslizar além da última página abre o próximo capítulo; número da página ou percentual
+      com o menu fechado; brilho personalizado; o texto rola até a borda em tela cheia; a última
+      página não fica com uma linha só; a rolagem automática segue para o próximo capítulo no modo
+      paginado.
+    - Mangá: iniciar a rolagem automática fecha o menu; "Recarregar capítulo" mantém a página.
+    - Fica como está: o botão do modo de leitura na barra do mangá é opcional, como no J2K.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

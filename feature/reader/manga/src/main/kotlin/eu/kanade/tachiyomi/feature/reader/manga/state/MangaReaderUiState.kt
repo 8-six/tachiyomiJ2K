@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.core.domain.Chapter
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 import kotlin.math.abs
@@ -54,6 +56,10 @@ data class MangaReaderUiState(
 ) {
     val bitmap: ImageBitmap?
         get() = pageImages[currentPage]
+
+    /** Whether the open chapter is bookmarked, for the toolbar's menu. */
+    val isChapterBookmarked: Boolean
+        get() = chapterList.any { chapter -> chapter.path == currentChapterPath && chapter.isBookmarked }
 
     val readingMode: ReadingMode
         get() = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode)
@@ -218,6 +224,8 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         is MangaReaderEvent.PagePrefetchRequested,
         is MangaReaderEvent.Tapped,
         MangaReaderEvent.EntryClicked,
+        MangaReaderEvent.ReaderSettingsClicked,
+        MangaReaderEvent.ReloadRequested,
         MangaReaderEvent.PauseRequested,
         MangaReaderEvent.PreviousChapterRequested,
         MangaReaderEvent.NextChapterRequested,

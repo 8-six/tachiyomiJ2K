@@ -137,7 +137,9 @@ private fun NovelReaderUiState.reduceContents(event: NovelContentsEvent): NovelR
         }
 
         is NovelReaderToolEvent.SheetChanged -> {
+            // The list and the highlights take the bars' place.
             withTools { copy(sheet = event.sheet) }
+                .copy(isMenuVisible = isMenuVisible && event.sheet == NovelToolSheet.NONE)
         }
 
         is NovelReaderToolEvent.ContentsEntrySelected -> {

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

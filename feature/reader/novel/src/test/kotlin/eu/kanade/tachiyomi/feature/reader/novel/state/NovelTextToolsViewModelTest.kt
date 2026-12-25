@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -94,6 +95,29 @@ class NovelTextToolsViewModelTest {
                 assertEquals("/c3", viewModel.state.value.currentChapterPath)
                 assertEquals(0L, viewModel.state.value.offset)
                 assertEquals(NovelToolSheet.NONE, viewModel.state.value.tools.sheet)
+            }
+        }
+
+    @Test
+    fun `a chapter is bookmarked from the contents with its colour and back`() =
+        runTest(main.testDispatcher) {
+            withReader { viewModel, _ ->
+                viewModel.onEvent(NovelReaderEvent.BookmarkToggled(path = "/c2", color = 3))
+                advanceUntilIdle()
+
+                val marked = viewModel.state.value.tools.contents
+
+                assertEquals(listOf(false, true, false), marked.map { it.isBookmarked })
+                assertEquals(3, marked[1].bookmarkColor)
+                assertFalse(viewModel.state.value.isChapterBookmarked)
+
+                viewModel.onEvent(NovelReaderEvent.BookmarkToggled(path = "/c2"))
+                advanceUntilIdle()
+
+                assertTrue(
+                    viewModel.state.value.tools.contents
+                        .none { it.isBookmarked },
+                )
             }
         }
 

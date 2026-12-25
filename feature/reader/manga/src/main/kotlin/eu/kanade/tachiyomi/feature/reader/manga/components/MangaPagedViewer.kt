@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.landscapeZoom
 import eu.kanade.tachiyomi.feature.reader.manga.state.smartFitZoom
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
+import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
@@ -99,7 +100,7 @@ internal fun MangaPagedViewer(
 
     ReaderAutomationEffect(state = state, onEvent = onEvent)
 
-    val swipeThrough = rememberSwipeThrough(shownTransition = state.shownTransition, onEvent = onEvent)
+    val swipeThrough = rememberTransitionSwipe(shownTransition = state.shownTransition, onEvent = onEvent)
     // Measured on the pager, which stays put while its pages slide.
     val fold = rememberFold(direction = LayoutDirection.Ltr)
     val pageModifier =

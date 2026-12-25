@@ -22,7 +22,10 @@ import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderHistorySession
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.downloadedAround
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.transition
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -217,7 +220,7 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
 
-            NovelReaderEvent.BookmarkToggled -> toggleBookmark()
+            is NovelReaderEvent.BookmarkToggled -> toggleBookmark(event)
 
             // The position is saved first, as for a chapter change, so the chapter opens where it was.
             NovelReaderEvent.ReloadRequested -> moveChapter { current -> ReadingSessionResult.Ready(current) }
@@ -242,6 +245,7 @@ class NovelReaderViewModel(
             is NovelReaderEvent.ChapterPrepended,
             is NovelReaderEvent.CurrentChapterChanged,
             is NovelReaderEvent.ProgressSelected,
+            is NovelReaderEvent.PageShown,
             NovelReaderEvent.MenuToggled,
             is NovelReaderEvent.SettingsSheetVisibilityChanged,
             NovelReaderEvent.AutoScrollToggled,
@@ -325,32 +329,30 @@ class NovelReaderViewModel(
         )
     }
 
-    private fun toggleBookmark() {
-        val path = _state.value.currentChapterPath
-
-        if (path.isEmpty()) return
+    private fun toggleBookmark(event: NovelReaderEvent.BookmarkToggled) {
+        val contents = _state.value.tools.contents
+        val entry = contents.firstOrNull { item -> item.chapterPath == event.path } ?: return
+        val isBookmarked = event.color != null || !entry.isBookmarked
+        val color = event.color ?: entry.bookmarkColor
 
         viewModelScope.launch {
-            val chapters =
-                services.library
-                    .getWork(key)
-                    ?.chapters
-                    .orEmpty()
-            val chapter = chapters.firstOrNull { it.path == path }
-
-            if (chapter != null) {
-                val isBookmarked = !chapter.isBookmarked
-
-                services.chapters.setChapterBookmark(
-                    key = key,
-                    chapterPath = path,
-                    isBookmarked = isBookmarked,
-                    bookmarkColor = chapter.bookmarkColor,
-                )
-                _state.update { state ->
-                    state.copy(
-                        bookmarkedPaths =
-                            if (isBookmarked) state.bookmarkedPaths + path else state.bookmarkedPaths - path,
+            services.chapters.setChapterBookmark(
+                key = key,
+                chapterPath = event.path,
+                isBookmarked = isBookmarked,
+                bookmarkColor = color,
+            )
+            _state.update { state ->
+                state.withTools {
+                    copy(
+                        contents =
+                            contents.map { item ->
+                                if (item.chapterPath == event.path) {
+                                    item.copy(isBookmarked = isBookmarked, bookmarkColor = color)
+                                } else {
+                                    item
+                                }
+                            },
                     )
                 }
             }
@@ -366,10 +368,6 @@ class NovelReaderViewModel(
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.ENTRY_MISSING))
             } else {
                 workTitle = entry.work.title
-                _state.update { state ->
-                    state.copy(bookmarkedPaths = entry.chapters.filter { it.isBookmarked }.mapTo(HashSet()) { it.path })
-                }
-
                 tools.load()
 
                 when (
@@ -406,18 +404,20 @@ class NovelReaderViewModel(
         chapterLoad =
             viewModelScope.launch {
                 val result = loadChapter(chapter)
+                val downloaded = services.downloads.downloadedAround(key = key, session = current)
 
                 if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
-                    onChapterText(chapter = chapter, current = current, result = result)
+                    onChapterText(current = current, result = result, downloaded = downloaded)
                 }
             }
     }
 
     private fun onChapterText(
-        chapter: Chapter,
         current: ReadingSession,
         result: ChapterContentResult<NovelChapterText>,
+        downloaded: Set<String>,
     ) {
+        val chapter = current.currentChapter
         val shown =
             (result as? ChapterContentResult.Ready)?.run {
                 content.takeIf { loaded -> loaded.text.isNotBlank() }
@@ -462,6 +462,7 @@ class NovelReaderViewModel(
                         initialOffset = offset,
                         hasPreviousChapter = current.previousChapter != null,
                         hasNextChapter = current.nextChapter != null,
+                        nextTransition = current.transition(side = TransitionSide.NEXT, downloaded = downloaded),
                     ),
                 )
                 // After the chapter is in the state, so the tracker stores its offset as a flat-text offset.
@@ -500,6 +501,8 @@ class NovelReaderViewModel(
                 offset = offset,
                 hasPreviousChapter = moved.previousChapter != null,
                 hasNextChapter = moved.nextChapter != null,
+                // The continuous mode shows it only after the last chapter, which has no download to mark.
+                nextTransition = moved.transition(side = TransitionSide.NEXT, downloaded = emptySet()),
             ),
         )
         progress.record(chapterPath = chapterPath, offset = offset, isEnd = false)

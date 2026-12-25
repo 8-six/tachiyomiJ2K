@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 
 /**
@@ -28,8 +29,10 @@ data class NovelReaderUiState(
     val isAutoScrolling: Boolean = false,
     val pageTurn: NovelPageTurn? = null,
     val fonts: NovelFontsState = NovelFontsState(),
-    /** The work's bookmarked chapters, for J2K's toolbar bookmark. */
-    val bookmarkedPaths: Set<String> = emptySet(),
+    /** Where the paged mode is in the chapter; null in the other modes. */
+    val page: NovelPagePosition? = null,
+    /** What the reader shows after the current chapter. */
+    val nextTransition: ChapterTransition? = null,
 ) {
     val currentChapter: NovelChapterText?
         get() = chapters.firstOrNull { chapter -> chapter.path == currentChapterPath }
@@ -45,14 +48,35 @@ data class NovelReaderUiState(
 
     val isReady: Boolean
         get() = !isLoading && error == null
+
+    /** Whether the open chapter is bookmarked, for the toolbar's menu. */
+    val isChapterBookmarked: Boolean
+        get() = tools.contents.any { entry -> entry.chapterPath == currentChapterPath && entry.isBookmarked }
+
+    /** The transition under the scrolled text. The continuous mode has it only after the last chapter. */
+    val scrollEnd: ChapterTransition?
+        get() =
+            nextTransition?.takeIf {
+                val isLast = !hasNextChapter && chapters.lastOrNull()?.path == currentChapterPath
+
+                settings.readingMode != NovelReadingMode.CONTINUOUS || isLast
+            }
+
+    /** J2K's transition page after the last one, unless a swipe can go straight on to the next chapter. */
+    val pagedEnd: ChapterTransition?
+        get() =
+            nextTransition?.takeIf { transition ->
+                !hasNextChapter || settings.isTransitionAlwaysShown || transition.missingChapters > 0
+            }
 }
 
 /**
  * What the text and its tools draw from. The scrolled text shows its own place, so there the offset is left out: it
- * changes with every line, and only the bars read it. The pager turns to it, so paged mode keeps it.
+ * changes with every line, and only the bars read it. The pager turns to it, so paged mode keeps it and leaves out the
+ * page, which only the bars read too.
  */
 internal fun NovelReaderUiState.forText(): NovelReaderUiState =
-    if (settings.readingMode == NovelReadingMode.PAGED) this else copy(offset = 0L)
+    if (settings.readingMode == NovelReadingMode.PAGED) copy(page = null) else copy(offset = 0L)
 
 fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
     reduced(event).withContentsHeadings(before = this)
@@ -97,22 +121,21 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
             reduceFont(event)
         }
 
-        NovelReaderEvent.EndReached,
-        NovelReaderEvent.StartReached,
-        NovelReaderEvent.ContentFitsViewport,
-        NovelReaderEvent.PauseRequested,
-        -> {
+        NovelReaderEvent.PauseRequested -> {
             // Leaving the reader stops hands-free reading, as J2K does.
             copy(isAutoScrolling = false)
         }
 
+        NovelReaderEvent.EndReached,
+        NovelReaderEvent.StartReached,
+        NovelReaderEvent.ContentFitsViewport,
         NovelReaderEvent.PreviousChapterRequested,
         NovelReaderEvent.NextChapterRequested,
         NovelReaderEvent.RetryRequested,
         NovelReaderEvent.ReloadRequested,
         NovelReaderEvent.EntryClicked,
         NovelReaderEvent.ReaderSettingsClicked,
-        NovelReaderEvent.BookmarkToggled,
+        is NovelReaderEvent.BookmarkToggled,
         is NovelReaderWebViewEvent,
         -> {
             this
@@ -129,6 +152,8 @@ private fun NovelReaderUiState.loading(): NovelReaderUiState =
         hasNextChapter = false,
         isAppending = false,
         appendError = null,
+        page = null,
+        nextTransition = null,
     )
 
 private fun NovelReaderUiState.loaded(event: NovelReaderEvent.ChapterLoaded): NovelReaderUiState =
@@ -142,6 +167,7 @@ private fun NovelReaderUiState.loaded(event: NovelReaderEvent.ChapterLoaded): No
         jump = jumpTo(chapterPath = event.chapter.path, offset = event.initialOffset),
         hasPreviousChapter = event.hasPreviousChapter,
         hasNextChapter = event.hasNextChapter,
+        nextTransition = event.nextTransition,
     ).withSearchRefreshed()
 
 private fun NovelReaderUiState.reduceWindow(event: NovelReaderWindowEvent): NovelReaderUiState =
@@ -177,6 +203,7 @@ private fun NovelReaderUiState.reduceWindow(event: NovelReaderWindowEvent): Nove
                 offset = event.offset,
                 hasPreviousChapter = event.hasPreviousChapter,
                 hasNextChapter = event.hasNextChapter,
+                nextTransition = event.nextTransition,
                 chapters = NovelChapterWindow.trimmed(chapters, event.chapterPath),
             )
         }
@@ -187,18 +214,21 @@ private fun NovelReaderUiState.reduceWindow(event: NovelReaderWindowEvent): Nove
             if (path == null || path == currentChapterPath) copy(offset = event.offset) else this
         }
 
+        is NovelReaderEvent.PageShown -> {
+            copy(page = NovelPagePosition(index = event.index, count = event.count))
+        }
+
         is NovelReaderEvent.ProgressSelected -> {
-            val chapter = currentChapter
-
-            if (chapter == null) {
-                this
-            } else {
-                val offset = NovelProgress.offsetOf(fraction = event.fraction, length = chapter.text.length)
-
-                copy(offset = offset, jump = jumpTo(chapterPath = chapter.path, offset = offset))
-            }
+            jumpedTo(event.fraction)
         }
     }
+
+private fun NovelReaderUiState.jumpedTo(fraction: Float): NovelReaderUiState {
+    val chapter = currentChapter ?: return this
+    val offset = NovelProgress.offsetOf(fraction = fraction, length = chapter.text.length)
+
+    return copy(offset = offset, jump = jumpTo(chapterPath = chapter.path, offset = offset))
+}
 
 private fun NovelReaderUiState.reduceDisplay(event: NovelReaderDisplayEvent): NovelReaderUiState =
     when (event) {
@@ -246,6 +276,7 @@ private fun NovelReaderUiState.reduceDisplay(event: NovelReaderDisplayEvent): No
             copy(
                 settings = changed,
                 isAutoScrolling = false,
+                page = null,
                 chapters = if (isContinuous) chapters else chapters.filter { it.path == currentChapterPath },
                 isAppending = isAppending && isContinuous,
                 appendError = appendError.takeIf { isContinuous },

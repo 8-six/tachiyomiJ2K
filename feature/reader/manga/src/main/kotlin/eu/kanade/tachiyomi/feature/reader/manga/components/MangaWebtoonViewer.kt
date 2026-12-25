@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.reader.manga.R
-import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
@@ -52,7 +51,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageRegion
 import eu.kanade.tachiyomi.feature.reader.manga.state.visiblePagesEvent
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
+import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -131,7 +132,7 @@ internal fun MangaWebtoonViewer(
                         .fillMaxSize()
                         .stripZoomLayer(zoom)
                         .stripLongPress(listState = listState, onLongPress = onLongPress)
-                        .nestedScroll(rememberSwipeThrough(state.shownTransition, onEvent))
+                        .nestedScroll(rememberTransitionSwipe(state.shownTransition, onEvent))
                         .nestedScroll(zoomScroll)
                         .nestedScroll(hideOnScroll)
                         .testTag(MANGA_READER_STRIP_TAG),

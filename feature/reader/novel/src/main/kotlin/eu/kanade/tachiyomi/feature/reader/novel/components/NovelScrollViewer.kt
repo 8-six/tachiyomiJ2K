@@ -27,6 +27,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -45,9 +46,10 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
+import eu.kanade.tachiyomi.feature.reader.shared.components.rememberSwipeThrough
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -55,9 +57,13 @@ const val NOVEL_READER_LIST_TAG = "novel_reader_list"
 
 private const val HEADER_KEY_PREFIX = "header:"
 private const val FOOTER_KEY = "footer:"
-private const val TYPE_BODY = 0
+
+/** The list items that hold a chapter's text. */
+internal const val TYPE_BODY = 0
 private const val TYPE_HEADER = 1
 private const val TYPE_FOOTER = 2
+private const val TRANSITION_KEY = "transition:"
+private const val TYPE_TRANSITION = 3
 private const val NO_JUMP = -1L
 
 /**
@@ -107,107 +113,84 @@ internal fun NovelScrollViewer(
         isPositioned = { isPositioned },
         onEvent = { currentOnEvent(it) },
     )
-    ReportWindowEdges(listState = listState, isPositioned = { isPositioned }, onEvent = { currentOnEvent(it) })
+    ReportWindowEdges(
+        listState = listState,
+        isTextEnded = { listState.isTextEnded(chapters.lastOrNull()?.path) },
+        isPositioned = { isPositioned },
+        onEvent = { currentOnEvent(it) },
+    )
     ReportSingleChapterFit(
         listState = listState,
+        chapterPath = state.chapters.singleOrNull()?.path,
         text = state.chapters.singleOrNull()?.text,
         isPositioned = { isPositioned },
         onEvent = { currentOnEvent(it) },
     )
 
+    ChapterList(
+        state = state,
+        style = style,
+        listState = listState,
+        layouts = layouts,
+        onEvent = { currentOnEvent(it) },
+        modifier = modifier,
+        contentPadding = insets.plusVertical(state.settings.verticalMargin.dp),
+    )
+}
+
+@Suppress("LongParameterList") // The list is the viewer's own; only its motion and reports live outside.
+@Composable
+private fun ChapterList(
+    state: NovelReaderUiState,
+    style: TextStyle,
+    listState: LazyListState,
+    layouts: SnapshotStateMap<String, TextLayoutResult>,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val swipeThrough =
+        rememberSwipeThrough(
+            // A swipe that goes on past the transition opens the chapter it names; the continuous mode loads its own.
+            sideOf = { drag ->
+                TransitionSide.NEXT.takeIf { drag.y < 0f && state.hasNextChapter && state.scrollEnd != null }
+            },
+            onOpen = { currentOnEvent.openNextChapter() },
+        )
+
     LazyColumn(
         state = listState,
         modifier =
             modifier
+                .nestedScroll(swipeThrough)
                 .testTag(NOVEL_READER_LIST_TAG)
                 .pointerInput(Unit) { detectTapGestures { currentOnEvent(NovelReaderEvent.MenuToggled) } },
-        contentPadding = insets.plusVertical(state.settings.verticalMargin.dp),
+        contentPadding = contentPadding,
     ) {
         chapterItems(
             state = state,
             style = style,
-            hasHeaders = hasHeaders,
+            hasHeaders = state.settings.readingMode == NovelReadingMode.CONTINUOUS,
             layouts = layouts,
             onEvent = { currentOnEvent(it) },
         )
+
+        state.scrollEnd?.let { transition ->
+            item(key = TRANSITION_KEY, contentType = TYPE_TRANSITION) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    ChapterTransitionPage(
+                        transition = transition,
+                        onOpenChapter = { currentOnEvent.openNextChapter() },
+                    )
+                }
+            }
+        }
 
         if (state.isAppending || state.appendError != null) {
             item(key = FOOTER_KEY, contentType = TYPE_FOOTER) {
                 WindowFooter(state = state, onRetry = { currentOnEvent(NovelReaderEvent.AppendRetried) })
             }
-        }
-    }
-}
-
-@Composable
-private fun ReportShownPosition(
-    listState: LazyListState,
-    layouts: SnapshotStateMap<String, TextLayoutResult>,
-    isPositioned: () -> Boolean,
-    onShow: (ShownPosition) -> Unit,
-) {
-    val currentIsPositioned by rememberUpdatedState(isPositioned)
-    val currentOnShow by rememberUpdatedState(onShow)
-
-    LaunchedEffect(listState, layouts) {
-        snapshotFlow { if (currentIsPositioned()) shownPosition(listState = listState, layouts = layouts) else null }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { shown -> currentOnShow(shown) }
-    }
-}
-
-@Composable
-private fun ReportWindowEdges(
-    listState: LazyListState,
-    isPositioned: () -> Boolean,
-    onEvent: (NovelReaderEvent) -> Unit,
-) {
-    val currentIsPositioned by rememberUpdatedState(isPositioned)
-    val currentOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(listState) {
-        snapshotFlow { currentIsPositioned() && !listState.canScrollForward && listState.canScrollBackward }
-            .distinctUntilChanged()
-            .filter { isAtEnd -> isAtEnd }
-            .collect { currentOnEvent(NovelReaderEvent.EndReached) }
-    }
-
-    // Coming back to the top after leaving it loads the chapter above; the first frame at the top does not.
-    LaunchedEffect(listState) {
-        var hasLeftTop = false
-
-        snapshotFlow { if (currentIsPositioned()) listState.canScrollBackward else null }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { canScrollBack ->
-                if (canScrollBack) {
-                    hasLeftTop = true
-                } else if (hasLeftTop) {
-                    hasLeftTop = false
-                    currentOnEvent(NovelReaderEvent.StartReached)
-                }
-            }
-    }
-}
-
-@Composable
-private fun ReportSingleChapterFit(
-    listState: LazyListState,
-    text: String?,
-    isPositioned: () -> Boolean,
-    onEvent: (NovelReaderEvent) -> Unit,
-) {
-    val currentIsPositioned by rememberUpdatedState(isPositioned)
-    val currentOnEvent by rememberUpdatedState(onEvent)
-
-    // Reported once per text: a chapter that never scrolls cannot reach its end, yet it is not read either.
-    LaunchedEffect(listState, text) {
-        if (text != null) {
-            snapshotFlow { currentIsPositioned() && !listState.canScrollForward && !listState.canScrollBackward }
-                .first { fits -> fits }
-
-            currentOnEvent(NovelReaderEvent.ContentFitsViewport)
         }
     }
 }
@@ -300,28 +283,6 @@ private suspend fun LazyListState.scrollToJump(
         )
 
     scrollToItem(index = index, scrollOffset = layout.getLineTop(layout.getLineForOffset(offset.toInt())).toInt())
-}
-
-private data class ShownPosition(
-    val chapterPath: String,
-    val offset: Long,
-)
-
-private fun shownPosition(
-    listState: LazyListState,
-    layouts: SnapshotStateMap<String, TextLayoutResult>,
-): ShownPosition? {
-    val item =
-        listState.layoutInfo.visibleItemsInfo.firstOrNull { info ->
-            info.contentType == TYPE_BODY && info.offset + info.size > 0
-        } ?: return null
-    val path = item.key as String
-
-    return layouts[path]?.let { layout ->
-        val line = layout.getLineForVerticalPosition((-item.offset).coerceAtLeast(0).toFloat())
-
-        ShownPosition(chapterPath = path, offset = layout.getLineStart(line).toLong())
-    }
 }
 
 private fun itemIndexOf(

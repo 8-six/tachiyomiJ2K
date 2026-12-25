@@ -1,21 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="novel_reader_back">Voltar</string>
-    <string name="novel_reader_previous_chapter">Capítulo anterior</string>
-    <string name="novel_reader_next_chapter">Próximo capítulo</string>
     <string name="novel_reader_progress">Progresso do capítulo</string>
     <string name="novel_reader_percent">%1$d%%</string>
-    <string name="novel_reader_settings">Configurações do leitor</string>
-    <string name="novel_reader_auto_scroll_start">Iniciar rolagem automática</string>
-    <string name="novel_reader_auto_scroll_stop">Parar rolagem automática</string>
     <string name="novel_reader_retry">Tentar novamente</string>
-    <string name="novel_reader_reading_mode">Modo de leitura</string>
-    <string name="novel_reader_for_this_series">Para esta série</string>
-    <string name="novel_reader_mode_default">Padrão</string>
     <string name="novel_reader_mode_continuous">Contínuo</string>
     <string name="novel_reader_mode_chapter">Um capítulo</string>
     <string name="novel_reader_mode_paged">Paginado</string>
-    <string name="novel_reader_page_animation">Animar troca de página</string>
     <string name="novel_reader_theme">Tema</string>
     <string name="novel_reader_theme_light">Claro</string>
     <string name="novel_reader_theme_sepia">Sépia</string>
@@ -43,9 +33,6 @@
     <string name="novel_reader_indent_value">%1$.1f em</string>
     <string name="novel_reader_paragraph_spacing">Espaçamento entre parágrafos</string>
     <string name="novel_reader_paragraph_spacing_value">%1$.1f em</string>
-    <string name="novel_reader_display">Tela</string>
-    <string name="novel_reader_fullscreen">Tela cheia</string>
-    <string name="novel_reader_rotation_default">Padrão</string>
     <string name="novel_reader_saved_themes">Temas salvos</string>
     <string name="novel_reader_save_theme">Salvar tema</string>
     <string name="novel_reader_saved_theme">Tema salvo %1$s</string>
@@ -74,9 +61,6 @@
     <string name="novel_reader_search_previous">Ocorrência anterior</string>
     <string name="novel_reader_search_count">%1$d/%2$d</string>
     <string name="novel_reader_search_none">Nada encontrado</string>
-    <string name="novel_reader_contents">Sumário</string>
-    <string name="novel_reader_contents_chapter">Capítulo %1$d</string>
-    <string name="novel_reader_highlights">Destaques e notas</string>
     <string name="novel_reader_highlights_empty">Toque e segure no texto para destacá-lo ou anotar.</string>
     <string name="novel_reader_export_markdown">Exportar em Markdown</string>
     <string name="novel_reader_exported">Destaques exportados</string>
@@ -96,11 +80,6 @@
     <string name="novel_reader_zoom_level">Zoom %1$d%%</string>
     <string name="novel_reader_open_link">Abrir este link no navegador?</string>
     <string name="novel_reader_open">Abrir</string>
-    <string name="novel_reader_more">Mais</string>
-    <string name="novel_reader_bookmark">Adicionar marcador</string>
-    <string name="novel_reader_remove_bookmark">Remover marcador</string>
-    <string name="novel_reader_chapter_start">Início do capítulo</string>
-    <string name="novel_reader_webview">Abrir no WebView</string>
     <string name="novel_reader_theme_app">Tema do app</string>
     <string name="novel_reader_theme_e_ink">E-ink</string>
     <string name="novel_reader_save_image">Salvar</string>
@@ -109,15 +88,12 @@
     <string name="novel_reader_image_failed">Não foi possível ler a imagem</string>
     <string name="novel_reader_hyphenation">Hifenização</string>
     <string name="novel_reader_bionic">Leitura biônica</string>
-    <string name="novel_reader_auto_scroll_speed">Velocidade da rolagem automática</string>
-    <string name="novel_reader_reload">Recarregar capítulo</string>
-    <string name="novel_reader_open_entry">Abrir detalhes</string>
-    <string name="novel_reader_more_settings">Mais configurações do leitor</string>
-    <string name="novel_reader_bookmarked">Marcado</string>
+    <string name="novel_reader_auto_scroll_speed">Velocidade de rolagem</string>
     <string name="novel_reader_search_list">Todos os resultados</string>
     <plurals name="novel_reader_search_results">
         <item quantity="one">%d resultado</item>
         <item quantity="many">%d de resultados</item>
         <item quantity="other">%d resultados</item>
     </plurals>
+    <string name="novel_reader_text">Texto</string>
 </resources>

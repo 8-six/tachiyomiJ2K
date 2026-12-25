@@ -23,7 +23,6 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_BRIGHTNESS_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_CONTRAST_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_LUT_FILE_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_LUT_PROBLEM_TAG
@@ -35,6 +34,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
+import eu.kanade.tachiyomi.feature.reader.shared.components.READER_BRIGHTNESS_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -217,7 +217,7 @@ class MangaReaderFilterSettingsTest {
     fun brightnessSliderWaitsForCustomBrightness() {
         show(sheet)
 
-        composeRule.onNodeWithTag(MANGA_READER_BRIGHTNESS_SLIDER_TAG).performScrollTo()
+        composeRule.onNodeWithTag(READER_BRIGHTNESS_SLIDER_TAG).performScrollTo()
         composeRule.onNodeWithContentDescription("Brightness").assertIsNotEnabled()
         composeRule.onNodeWithContentDescription("Red").assertIsEnabled()
     }

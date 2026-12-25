@@ -1,33 +1,20 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
@@ -37,10 +24,21 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderAutoScrollShortcut
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersShortcut
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceItem
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsShortcut
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutBar
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutButton
 import eu.kanade.tachiyomi.feature.reader.shared.labelRes
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
-/** The shortcuts `reader_bottom_buttons` picks that fit the reading mode, then the settings button, as J2K's bar. */
+const val MANGA_READER_AUTOMATION_TAG = "manga_reader_automation"
+
+// Auto-scroll and the settings follow the shortcuts picked in the settings.
+private const val FIXED_SHORTCUTS = 2
+
+/** The shortcuts `reader_bottom_buttons` picks that fit the reading mode, then auto-scroll and the settings button. */
 @Composable
 internal fun ShortcutRow(
     state: MangaReaderUiState,
@@ -55,28 +53,30 @@ internal fun ShortcutRow(
                 (button != ReaderBottomButton.SHIFT_DOUBLE_PAGE || state.isDoublePage)
         }
 
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    ) {
-        Row(horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            buttons.forEach { button ->
-                Shortcut(
-                    button = button,
-                    state = state,
-                    onEvent = onEvent,
-                    // The WebView button is only in the list when it has somewhere to open.
-                    onOpenInWebView = onOpenInWebView ?: {},
-                    modifier = Modifier.weight(1f),
+    ReaderShortcutBar(count = buttons.size + FIXED_SHORTCUTS, modifier = modifier) { index ->
+        when (index) {
+            buttons.size -> {
+                ReaderAutoScrollShortcut(
+                    isRunning = state.isAutomationRunning,
+                    isReady = state.pages.isNotEmpty(),
+                    onClick = { onEvent(MangaReaderEvent.AutomationToggled) },
+                    modifier = Modifier.testTag(MANGA_READER_AUTOMATION_TAG),
                 )
             }
 
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                TachiIconButton(
-                    icon = Icons.Filled.Settings,
-                    contentDescription = stringResource(R.string.manga_reader_settings),
+            buttons.size + 1 -> {
+                ReaderSettingsShortcut(
                     onClick = { onEvent(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = true)) },
+                )
+            }
+
+            else -> {
+                // The WebView button is only in the list when it has somewhere to open.
+                Shortcut(
+                    button = buttons[index],
+                    state = state,
+                    onEvent = onEvent,
+                    onOpenInWebView = onOpenInWebView ?: {},
                 )
             }
         }
@@ -89,53 +89,44 @@ private fun Shortcut(
     state: MangaReaderUiState,
     onEvent: (MangaReaderEvent) -> Unit,
     onOpenInWebView: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     when (button) {
         ReaderBottomButton.VIEW_CHAPTERS -> {
-            Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                ShortcutButton(
-                    painter = rememberVectorPainter(Icons.AutoMirrored.Filled.List),
-                    description = stringResource(R.string.manga_reader_chapters),
-                    onClick = { onEvent(MangaReaderEvent.ChapterListVisibilityChanged(isVisible = true)) },
-                )
-            }
+            ReaderChaptersShortcut(
+                onClick = { onEvent(MangaReaderEvent.ChapterListVisibilityChanged(isVisible = true)) },
+            )
         }
 
         ReaderBottomButton.WEBVIEW -> {
-            Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                ShortcutButton(
-                    painter = painterResource(R.drawable.ic_open_in_webview_24dp),
-                    description = stringResource(SharedR.string.reader_open_in_webview),
-                    onClick = onOpenInWebView,
-                )
-            }
+            ReaderShortcutButton(
+                painter = painterResource(R.drawable.ic_open_in_webview_24dp),
+                label = stringResource(SharedR.string.reader_open_in_webview),
+                onClick = onOpenInWebView,
+            )
         }
 
         ReaderBottomButton.READING_MODE -> {
-            ReadingModeShortcut(state = state, onEvent = onEvent, modifier = modifier)
+            ReadingModeShortcut(state = state, onEvent = onEvent)
         }
 
         ReaderBottomButton.ROTATION -> {
-            RotationShortcut(state = state, onEvent = onEvent, modifier = modifier)
+            RotationShortcut(state = state, onEvent = onEvent)
         }
 
         ReaderBottomButton.CROP_BORDERS_PAGED, ReaderBottomButton.CROP_BORDERS_WEBTOON -> {
-            CropShortcut(state = state, onEvent = onEvent, modifier = modifier)
+            CropShortcut(state = state, onEvent = onEvent)
         }
 
         ReaderBottomButton.SHIFT_DOUBLE_PAGE -> {
-            Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                ShortcutButton(
-                    painter = painterResource(R.drawable.ic_page_next_outline_24dp),
-                    description = stringResource(R.string.manga_reader_shift_page),
-                    onClick = { onEvent(MangaReaderEvent.DoublePageShiftToggled) },
-                )
-            }
+            ReaderShortcutButton(
+                painter = painterResource(R.drawable.ic_page_next_outline_24dp),
+                label = stringResource(R.string.manga_reader_shift_page),
+                onClick = { onEvent(MangaReaderEvent.DoublePageShiftToggled) },
+            )
         }
 
         ReaderBottomButton.PAGE_LAYOUT -> {
-            PageLayoutShortcut(state = state, onEvent = onEvent, modifier = modifier)
+            PageLayoutShortcut(state = state, onEvent = onEvent)
         }
     }
 }
@@ -150,7 +141,7 @@ private fun CropShortcut(
     val mode = state.readingMode
     val isCropped = if (mode.isPaged) state.settings.isBorderCropped else state.isStripBorderCropped
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    Box(modifier = modifier) {
         TachiTooltip(label = stringResource(R.string.manga_reader_crop_borders)) {
             TachiIconToggleButton(
                 checked = isCropped,
@@ -191,15 +182,15 @@ private fun PageLayoutShortcut(
             else -> R.drawable.ic_single_page_24dp
         }
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        ShortcutButton(
+    Box(modifier = modifier) {
+        ReaderShortcutButton(
             painter = painterResource(icon),
-            description = stringResource(R.string.manga_reader_page_layout),
+            label = stringResource(R.string.manga_reader_page_layout),
             onClick = { isExpanded = true },
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             PageLayout.entries.forEach { layout ->
-                ShortcutMenuItem(
+                ReaderChoiceItem(
                     label = stringResource(layout.labelRes()),
                     isSelected = layout == current,
                     onClick = {
@@ -221,15 +212,15 @@ private fun ReadingModeShortcut(
     var isExpanded by remember { mutableStateOf(false) }
     val current = state.readingMode
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        ShortcutButton(
+    Box(modifier = modifier) {
+        ReaderShortcutButton(
             painter = painterResource(current.iconRes()),
-            description = stringResource(R.string.manga_reader_reading_mode),
+            label = stringResource(SharedR.string.reader_reading_mode),
             onClick = { isExpanded = true },
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ReadingMode.entries.forEach { mode ->
-                ShortcutMenuItem(
+                ReaderChoiceItem(
                     label = stringResource(mode.labelRes()),
                     isSelected = mode == current,
                     onClick = {
@@ -251,15 +242,15 @@ private fun RotationShortcut(
     var isExpanded by remember { mutableStateOf(false) }
     val current = state.orientation
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        ShortcutButton(
+    Box(modifier = modifier) {
+        ReaderShortcutButton(
             painter = painterResource(R.drawable.ic_screen_rotation_24dp),
-            description = stringResource(SharedR.string.reader_rotation),
+            label = stringResource(SharedR.string.reader_rotation),
             onClick = { isExpanded = true },
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ReaderOrientation.entries.forEach { orientation ->
-                ShortcutMenuItem(
+                ReaderChoiceItem(
                     label = stringResource(orientation.labelRes()),
                     isSelected = orientation == current,
                     onClick = {
@@ -270,38 +261,4 @@ private fun RotationShortcut(
             }
         }
     }
-}
-
-@Composable
-private fun ShortcutButton(
-    painter: Painter,
-    description: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TachiTooltip(label = description, modifier = modifier) {
-        TachiIconButton(
-            onClick = onClick,
-            modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-        ) {
-            Icon(painter = painter, contentDescription = description)
-        }
-    }
-}
-
-@Composable
-private fun ShortcutMenuItem(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TachiMenuItem(
-        text = { Text(text = label) },
-        onClick = onClick,
-        modifier = modifier,
-        trailingIcon = {
-            if (isSelected) Icon(imageVector = Icons.Filled.Check, contentDescription = null)
-        },
-    )
 }

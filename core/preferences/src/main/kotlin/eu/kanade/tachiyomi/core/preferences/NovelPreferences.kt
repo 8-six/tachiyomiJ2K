@@ -58,6 +58,11 @@ interface NovelPreferences {
 
     fun novelKeepScreenOn(): Preference<Boolean>
 
+    /** Not in J2K, whose novel reader has no brightness; apart from the manga reader's. */
+    fun novelCustomBrightness(): Preference<Boolean>
+
+    fun novelCustomBrightnessValue(): Preference<Int>
+
     fun novelPageAnimation(): Preference<Boolean>
 
     fun novelBionicReading(): Preference<Boolean>

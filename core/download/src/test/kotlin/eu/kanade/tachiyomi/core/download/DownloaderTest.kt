@@ -163,6 +163,21 @@ class DownloaderTest {
     }
 
     @Test
+    fun `a folder that is gone fails with its own reason`() {
+        storage.isFolderReachable = false
+        val downloader =
+            createDownloader(
+                content = ChapterContentSource.Manga(pages = listOf(RemoteFile(url = "u", fileName = "001.jpg"))),
+                loader = { byteArrayOf(1) },
+            )
+
+        downloader.enqueue(listOf(target))
+
+        assertEquals(DownloadOutcome.Failed(DownloadFailures.NO_FOLDER), downloader.processNext())
+        assertTrue(storage.snapshotFiles().isEmpty())
+    }
+
+    @Test
     fun `low free space fails before creating temporary files`() {
         storage.availableBytesValue = 10L
         var isLoaded = false

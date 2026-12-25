@@ -299,9 +299,10 @@ class ChapterWriter(
         val files = filesOf(content)
 
         return when {
-            files == null -> Prepared.Failed(DownloadOutcome.Failed("No pages to download"))
+            files == null -> Prepared.Failed(DownloadOutcome.Failed(DownloadFailures.NO_PAGES))
             hasDuplicateNames(files) -> Prepared.Failed(DownloadOutcome.Failed("Duplicate file names in chapter"))
-            !hasFreeSpace() -> Prepared.Failed(DownloadOutcome.Failed("Not enough free space to download"))
+            !storage.isReachable() -> Prepared.Failed(DownloadOutcome.Failed(DownloadFailures.NO_FOLDER))
+            !hasFreeSpace() -> Prepared.Failed(DownloadOutcome.Failed(DownloadFailures.NO_SPACE))
             else -> Prepared.Ready(files)
         }
     }

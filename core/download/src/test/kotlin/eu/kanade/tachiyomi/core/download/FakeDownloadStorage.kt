@@ -12,6 +12,7 @@ class FakeDownloadStorage(
     private val directories = mutableSetOf("")
 
     var availableBytesValue: Long? = Long.MAX_VALUE
+    var isFolderReachable = true
     var isNextWriteFailing: Boolean = false
     var isNextMoveFailing: Boolean = false
     var failMoveDestination: String? = null
@@ -160,6 +161,8 @@ class FakeDownloadStorage(
 
         return afterMove
     }
+
+    override fun isReachable(): Boolean = isFolderReachable
 
     @Synchronized override fun availableBytes(path: DownloadPath): Long? = availableBytesValue
 

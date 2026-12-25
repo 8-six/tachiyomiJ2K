@@ -142,7 +142,8 @@ class AndroidDownloadNotifier(
                     }
 
                 val genericText = context.getString(R.string.download_error_notification_generic)
-                val text = if (isContentHidden) genericText else failed.error?.takeIf { it.isNotBlank() } ?: genericText
+                val error = failed.error?.takeIf { error -> error.isNotBlank() && !isContentHidden }
+                val text = error?.let(context::downloadErrorText) ?: genericText
                 val notification =
                     NotificationCompat
                         .Builder(context, DOWNLOAD_CHANNEL_ID)

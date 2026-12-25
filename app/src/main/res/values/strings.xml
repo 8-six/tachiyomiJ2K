@@ -31,6 +31,9 @@
     <string name="download_notification_waiting">Waiting to download</string>
     <string name="download_error_notification_title">Download failed</string>
     <string name="download_error_notification_generic">Some chapters could not be downloaded.</string>
+    <string name="download_error_no_pages">No pages found.</string>
+    <string name="download_error_no_space">Not enough free space. Free some up and try again.</string>
+    <string name="download_error_no_folder">The download folder cannot be reached. Check that it still exists, or choose another in Settings.</string>
     <plurals name="extension_update_notification_summary">
         <item quantity="one">%1$d extension has an update</item>
         <item quantity="other">%1$d extensions have updates</item>

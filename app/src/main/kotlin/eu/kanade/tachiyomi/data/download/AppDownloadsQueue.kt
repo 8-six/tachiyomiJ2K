@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.download
 
+import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -27,14 +28,17 @@ import kotlinx.coroutines.flow.flowOn
 @Inject
 @ContributesBinding(AppScope::class)
 class AppDownloadsQueue(
+    application: Application,
     private val manager: DownloadManager,
     private val downloads: DownloadCoordinator,
     @DefaultDispatcher defaultDispatcher: CoroutineDispatcher,
 ) : DownloadsQueue {
+    private val errorText: (String) -> String = application::downloadErrorText
+
     // Progress arrives many times a second, so a long queue is mapped off the main thread, the newest state first.
     override val snapshots: Flow<DownloadsSnapshot> =
         manager.state
-            .combine(downloads.waitingForWifi) { state, isWaiting -> state.toSnapshot(isWaiting) }
+            .combine(downloads.waitingForWifi) { state, isWaiting -> state.toSnapshot(isWaiting, errorText) }
             .conflate()
             .flowOn(defaultDispatcher)
 
@@ -75,14 +79,17 @@ class AppDownloadsQueue(
     }
 }
 
-internal fun DownloadQueueState.toSnapshot(isWaitingForWifi: Boolean = false): DownloadsSnapshot =
+internal fun DownloadQueueState.toSnapshot(
+    isWaitingForWifi: Boolean = false,
+    errorText: (String) -> String = { error -> error },
+): DownloadsSnapshot =
     DownloadsSnapshot(
-        items = tasks.map { task -> task.toItem() },
+        items = tasks.map { task -> task.toItem(errorText) },
         isPaused = isPaused,
         isWaitingForWifi = isWaitingForWifi,
     )
 
-private fun DownloadTask.toItem(): DownloadItem =
+private fun DownloadTask.toItem(errorText: (String) -> String): DownloadItem =
     DownloadItem(
         key =
             DownloadItemKey(
@@ -103,7 +110,7 @@ private fun DownloadTask.toItem(): DownloadItem =
         sourceOrder = target.chapter.sourceOrder,
         downloadedPages = progress.downloadedFiles,
         totalPages = progress.totalFiles,
-        error = error,
+        error = error?.let(errorText),
         dateUpload = target.chapter.dateUpload,
         chapterNumber = target.chapter.chapterNumber,
     )

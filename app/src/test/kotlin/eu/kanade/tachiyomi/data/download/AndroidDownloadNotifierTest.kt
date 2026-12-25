@@ -5,7 +5,9 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.download.DownloadChapter
+import eu.kanade.tachiyomi.core.download.DownloadFailures
 import eu.kanade.tachiyomi.core.download.DownloadProgress
 import eu.kanade.tachiyomi.core.download.DownloadQueueState
 import eu.kanade.tachiyomi.core.download.DownloadSource
@@ -105,6 +107,20 @@ class AndroidDownloadNotifierTest {
 
         assertEquals("One Piece - Chapter 1", extras.getString(Notification.EXTRA_TITLE))
         assertEquals("HTTP 500", extras.getString(Notification.EXTRA_TEXT))
+    }
+
+    @Test
+    fun `a failure of the downloader is said in words`() {
+        val failed = DownloadTask(target = target, status = DownloadStatus.ERROR, error = DownloadFailures.NO_FOLDER)
+
+        notifier.onFinished(DownloadQueueState(tasks = listOf(failed)))
+
+        val shown = checkNotNull(shadow.getNotification(ERROR_ID))
+
+        assertEquals(
+            application.getString(R.string.download_error_no_folder),
+            shown.extras.getString(Notification.EXTRA_TEXT),
+        )
     }
 
     @Test

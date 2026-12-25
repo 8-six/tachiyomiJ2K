@@ -31,6 +31,9 @@
     <string name="download_notification_waiting">Aguardando para baixar</string>
     <string name="download_error_notification_title">Falha no download</string>
     <string name="download_error_notification_generic">Alguns capítulos não puderam ser baixados.</string>
+    <string name="download_error_no_pages">Nenhuma página encontrada.</string>
+    <string name="download_error_no_space">Espaço livre insuficiente. Libere espaço e tente de novo.</string>
+    <string name="download_error_no_folder">Não foi possível acessar a pasta de downloads. Confira se ela ainda existe ou escolha outra nas Configurações.</string>
     <plurals name="extension_update_notification_summary">
         <item quantity="one">%1$d extensão tem uma atualização</item>
         <item quantity="other">%1$d extensões têm atualizações</item>

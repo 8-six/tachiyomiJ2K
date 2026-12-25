@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLoader
 import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLockSync
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
+import eu.kanade.tachiyomi.core.data.merge.MergedCovers
 import eu.kanade.tachiyomi.core.download.DownloadManager
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.backup.AppBackupRunner
@@ -99,6 +100,8 @@ interface AppGraph {
     val extensionTrust: ExtensionTrust
 
     val sourceRegistry: SourceRegistry
+
+    val mergedCovers: MergedCovers
 
     val entryLinks: EntryLinks
 

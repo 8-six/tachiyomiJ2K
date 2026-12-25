@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.ui.cover.CoverImageLoader
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -67,6 +68,24 @@ class SourceCoverRequestsTest {
         }
 
     @Test
+    fun `the cover of a merged work is asked for as its member's source asks`() =
+        runBlocking {
+            load(sourceId = MERGED_SOURCE_ID, path = "/cover.png")
+
+            assertEquals("https://second.example/", server.takeRequest().headers["Referer"])
+        }
+
+    @Test
+    fun `a merged cover that no member has does not wait for the extensions`() =
+        runBlocking {
+            var waits = 0
+
+            load(sourceId = MERGED_SOURCE_ID, path = "/other.png") { waits++ }
+
+            assertEquals(0, waits)
+        }
+
+    @Test
     fun `a cover of a source that is not installed carries no source's headers`() =
         runBlocking {
             load(sourceId = 9L, path = "/cover.png")
@@ -105,7 +124,12 @@ class SourceCoverRequestsTest {
             CoverImageLoader.create(
                 context = context,
                 customCovers = { null },
-                sourceCovers = AppSourceCoverRequests(registry) { firstLoad() },
+                sourceCovers =
+                    AppSourceCoverRequests(
+                        registry = registry,
+                        memberSourceOf = { url -> 2L.takeIf { url.endsWith("/cover.png") } },
+                        awaitSources = { firstLoad() },
+                    ),
             )
         val request =
             ImageRequest

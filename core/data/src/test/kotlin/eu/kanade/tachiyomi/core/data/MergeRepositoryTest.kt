@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import eu.kanade.tachiyomi.core.data.merge.MergedCovers
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,6 +65,44 @@ class MergeRepositoryTest {
                 assertTrue(isDeleted)
                 assertFalse(isDeletedAgain)
                 assertEquals(listOf(memberA), repository.getMembers(mergeKey).map { it.memberKey })
+            }
+        }
+
+    @Test
+    fun `a merged cover is traced to the member that serves it`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+
+                seedWorks(database)
+                database.libraryQueries.insertWork(
+                    source_id = 7L,
+                    path = "/covered",
+                    title = "Covered",
+                    kind = "MANGA",
+                    favorite = true,
+                    artist = null,
+                    author = null,
+                    description = null,
+                    status = 0L,
+                    thumbnail_url = "https://x.org/c.jpg",
+                    date_added = 0L,
+                    chapter_flags = 0L,
+                    viewer_flags = 0L,
+                )
+                val covers = MergedCovers(database, dispatcher)
+
+                assertEquals(null, covers.sourceOf("https://x.org/c.jpg"))
+
+                MergeRepository(database, dispatcher)
+                    .saveMember(
+                        mergeKey = mergeKey,
+                        member = member(memberKey = WorkKey(sourceId = 7L, path = "/covered"), priority = 0),
+                    )
+
+                assertEquals(7L, covers.sourceOf("https://x.org/c.jpg"))
             }
         }
 

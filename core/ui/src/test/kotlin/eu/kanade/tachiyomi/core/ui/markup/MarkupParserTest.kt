@@ -119,6 +119,20 @@ class MarkupParserTest {
     }
 
     @Test
+    fun `a name in angle brackets is text, not a tag`() {
+        mapOf(
+            "codenamed \\<Crow\\> has" to "codenamed <Crow> has",
+            "codenamed \\<Old Crow\\> has" to "codenamed <Old Crow> has",
+            "codenamed <Crow> has" to "codenamed <Crow> has",
+            "codenamed \\&lt;Crow\\&gt; has" to "codenamed <Crow> has",
+        ).forEach { (raw, shown) ->
+            val text = MarkupParser.parse(raw = "$raw <i>spent</i>", withImages = false).text
+
+            assertEquals("$shown spent", text)
+        }
+    }
+
+    @Test
     fun `an address keeps its marks and a link its style`() {
         val raw = "[**Raw**](https://x.org/a_b_(c)_d \"t\") https://x.org/e_f_g <https://x.org/h>"
         val description = MarkupParser.parse(raw = raw, withImages = false)

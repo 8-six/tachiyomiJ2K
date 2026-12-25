@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.markup
 
+import org.jsoup.parser.Tag
+
 private const val HOLD_START = '\uE000'
 private const val HOLD_END = '\uE001'
 
@@ -19,7 +21,9 @@ internal class MarkupMarkdown {
 
     fun toHtml(raw: String): String {
         val lines = raw.replace(oldValue = "\r\n", newValue = "\n")
-        val text = AUTO_LINK.replace(input = lines) { match -> match.groupValues[1] }
+        val linked = AUTO_LINK.replace(input = lines) { match -> match.groupValues[1] }
+        val opened = ESCAPED_OPEN.replace(input = linked, replacement = ESCAPED_TAG)
+        val text = namesAsText(ESCAPED_CLOSE.replace(input = opened, replacement = "&gt;"))
         val isHtml = HTML_TAG.containsMatchIn(text)
         val hasOwnBreaks = HTML_BREAK.containsMatchIn(text)
 
@@ -40,6 +44,15 @@ internal class MarkupMarkdown {
 
         return release(broken)
     }
+
+    // "<Name>" is what the author wrote, not a tag, unless HTML knows it or something closes it.
+    private fun namesAsText(text: String): String =
+        OPEN_NAME.replace(input = text) { match ->
+            val name = match.groupValues[1]
+            val isTag = Tag.isKnownTag(name.lowercase()) || text.contains(other = "</$name", ignoreCase = true)
+
+            if (isTag) match.value else ESCAPED_TAG + name
+        }
 
     private fun holdInline(text: String): String {
         val code =
@@ -102,6 +115,9 @@ internal class MarkupMarkdown {
     private companion object {
         val HELD = Regex("$HOLD_START(\\d+)$HOLD_END")
         val AUTO_LINK = Regex("""<(https?://[^>\s]+)>""")
+        val ESCAPED_OPEN = Regex("""\\(?:<|&lt;)""")
+        val ESCAPED_CLOSE = Regex("""\\&gt;""")
+        val OPEN_NAME = Regex("""<([a-zA-Z][a-zA-Z0-9]*)""")
         val HTML_TAG = Regex("""</?[a-zA-Z][a-zA-Z0-9]*(?:\s[^>]*)?/?>""")
         val HTML_BREAK = Regex("""<(?:br|p|div|li|ul|ol|h[1-6]|tr)(?:\s[^>]*)?/?>""", RegexOption.IGNORE_CASE)
         val PARAGRAPH_BREAK = Regex("""\n[ \t]*\n""")

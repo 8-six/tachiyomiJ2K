@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 import eu.kanade.tachiyomi.feature.library.R
 
 const val LIBRARY_FILTER_TIP_TAG = "library_filter_tip"
@@ -28,7 +29,7 @@ internal fun LibraryFilterTip(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.testTag(LIBRARY_FILTER_TIP_TAG),
+        modifier = modifier.fadesWithPage().testTag(LIBRARY_FILTER_TIP_TAG),
         shape = RoundedCornerShape(percent = 50),
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,

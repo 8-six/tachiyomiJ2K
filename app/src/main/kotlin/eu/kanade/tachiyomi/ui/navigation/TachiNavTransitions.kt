@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -57,7 +57,7 @@ internal fun tachiEntryDecorators(
                     val scope = LocalNavAnimatedContentScope.current
                     val page = remember(scope) { SharedCoverPage(scope = scope, dragSpec = motion::dragSpec) }
 
-                    PageMotionLayer(motion = motion, transition = scope.transition) {
+                    PageMotionLayer(motion = motion, transition = scope.transition, page = page) {
                         EntryPage(entry = entry, page = page)
                     }
                 }
@@ -90,15 +90,21 @@ internal fun EntryPage(
     }
 }
 
-/** Moves [content] as the page of [transition] comes and goes; a page without one is covered and at rest. */
+/** Moves [content], the [page], as [transition] comes and goes; a page without one is covered and at rest. */
 @Composable
 internal fun PageMotionLayer(
     motion: PageMotionState,
     transition: Transition<EnterExitState>?,
+    page: SharedCoverPage,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val moving = if (transition == null) Modifier else Modifier.pageMotion(motion = motion, transition = transition)
+    val moving =
+        if (transition == null) {
+            Modifier
+        } else {
+            Modifier.pageMotion(motion = motion, transition = transition, page = page)
+        }
 
     Box(modifier = modifier.fillMaxSize().then(moving)) { content() }
 }
@@ -109,12 +115,14 @@ internal fun PageMotionLayer(
 private fun Modifier.pageMotion(
     motion: PageMotionState,
     transition: Transition<EnterExitState>,
+    page: SharedCoverPage,
 ): Modifier {
     val isReduced = LocalReduceMotion.current
-    val away by transition.animateFloat(
-        transitionSpec = { pageSpec(isInstant = isReduced) },
-        label = "page motion",
-    ) { state -> if (state == EnterExitState.Visible) 0f else 1f }
+    val away =
+        transition.animateFloat(
+            transitionSpec = { pageSpec(isInstant = isReduced) },
+            label = "page motion",
+        ) { state -> if (state == EnterExitState.Visible) 0f else 1f }
 
     val isSettled =
         transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
@@ -123,25 +131,28 @@ private fun Modifier.pageMotion(
 
     val tab = transition.animateTabFade(isInstant = isReduced)
 
+    val frame = remember(motion, transition, tab) { { motion.frame(transition = transition, away = away, tab = tab) } }
+
+    SideEffect(page, frame) { page.opacity = { frame().alpha } }
+
     return graphicsLayer {
         compositingStrategy = CompositingStrategy.ModulateAlpha
+        draw(frame())
+    }
+}
 
-        val alphaNow = tab.alpha.value
-        val scaleNow = tab.scale.value
+private fun PageMotionState.frame(
+    transition: Transition<EnterExitState>,
+    away: State<Float>,
+    tab: TabFade,
+): PageFrame {
+    val gone = away.value
+    val isEntering = transition.targetState == EnterExitState.Visible
 
-        if (motion.kind == PageMotionKind.TAB) {
-            draw(PageFrame(alpha = alphaNow, scale = scaleNow))
-        } else if (away != 0f) {
-            val isEntering = transition.targetState == EnterExitState.Visible
-
-            draw(
-                pageFrame(
-                    kind = motion.kind,
-                    isEntering = isEntering,
-                    fraction = if (isEntering) 1f - away else away,
-                ),
-            )
-        }
+    return when {
+        kind == PageMotionKind.TAB -> PageFrame(alpha = tab.alpha.value, scale = tab.scale.value)
+        gone == 0f -> PageFrame()
+        else -> pageFrame(kind = kind, isEntering = isEntering, fraction = if (isEntering) 1f - gone else gone)
     }
 }
 

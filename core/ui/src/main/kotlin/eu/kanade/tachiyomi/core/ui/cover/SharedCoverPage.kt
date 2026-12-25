@@ -27,6 +27,9 @@ class SharedCoverPage(
     /** How the page enters and leaves, or null while it is kept under another one: its covers cannot fly then. */
     var scope by mutableStateOf(scope)
 
+    /** How much of the page shows while it fades in or out; 1 at rest. Read it where the page is drawn. */
+    var opacity: () -> Float by mutableStateOf({ 1f })
+
     /** The page inside its own motion, so a cover's place is where it lies once the page is at rest. */
     internal var coordinates: LayoutCoordinates? = null
 

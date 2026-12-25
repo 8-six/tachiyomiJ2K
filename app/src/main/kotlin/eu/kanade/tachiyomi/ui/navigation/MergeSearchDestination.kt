@@ -74,7 +74,11 @@ internal fun MergeSearchDestination(
         },
         modifier = modifier.fillMaxSize(),
         pick =
-            GlobalSearchPick(picked = picks.picked.toSet(), merged = picks.members) {
+            GlobalSearchPick(
+                picked = picks.picked.toSet(),
+                merged = picks.members,
+                base = WorkKey(sourceId = route.sourceId, path = route.path),
+            ) {
                 MergePickBar(
                     state = picks,
                     onMerge = pickViewModel::merge,

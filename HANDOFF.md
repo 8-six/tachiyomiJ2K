@@ -198,6 +198,24 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         (`downloadErrorText`). O capítulo segue marcado como baixado enquanto a pasta não responde:
         um cartão fora do lugar não apaga as marcas.
 
+37. [x] Relatório do QA sobre `596dbe25`:
+
+        - Sombras da busca, do botão flutuante e dos avisos sobravam nas transições: o Android não
+          aplica a transparência da página às sombras. Essas partes agora somem como uma figura só
+          (`fadesWithPage`).
+        - A capa de uma obra mesclada demorava ou não vinha após reiniciar, e a cor também: o app
+          procurava a fonte da mesclada, que não existe, e esperava até 10 s. Agora pede a capa à
+          fonte do membro dono dela (`MergedCovers`). A cor azul não foi reproduzida aqui: o QA confere.
+        - "<Nome>" numa descrição sumia, lido como HTML.
+        - O nome da fonte local segue o idioma sem reiniciar o app.
+        - As três abas da folha do Browse têm letras do mesmo tamanho.
+        - Aparência: cartões iguais em Extensões, Migração e Repositórios; Estatísticas em colunas;
+          Recentes alinhada ao título; resumos do Tracking no tamanho dos outros; "Agora mesmo" no lugar
+          de "Há 0 minutos"; "Esta obra" na busca de mesclagem; rótulo na alça dos filtros.
+        - Fica assim: a faixa do sistema sob os três botões (evita texto legível atrás deles); os
+          controles de 42 dp (a densidade os encolhe, e o toque segue em 48 dp); o controle que muda com o
+          idioma (segmentado quando cabe na largura).
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

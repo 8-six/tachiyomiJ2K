@@ -19,8 +19,6 @@ class ExtensionBrowseSources(
     private val plugins: NovelPluginManager,
     localStrings: LocalSourceStrings,
 ) : BrowseSources {
-    private val localName = localStrings.sourceName
-
     override val sources: Flow<List<BrowseSource>> =
         combine(
             flow = extensions.installed,
@@ -31,7 +29,7 @@ class ExtensionBrowseSources(
                 extensions = installed,
                 available = available,
                 plugins = novels,
-                localName = localName,
+                localName = localStrings.sourceName,
             )
         }
 

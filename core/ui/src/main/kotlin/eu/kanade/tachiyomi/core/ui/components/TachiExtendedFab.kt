@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.speed
+import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
 private const val RESIZE_MILLIS = 150
 private const val FADE_MILLIS = 80
@@ -50,7 +51,7 @@ fun TachiExtendedFab(
 
     FloatingActionButton(
         onClick = onClick,
-        modifier = modifier.semantics { contentDescription = description },
+        modifier = modifier.fadesWithPage().semantics { contentDescription = description },
     ) {
         Row(
             modifier = Modifier.defaultMinSize(minWidth = FabSize, minHeight = FabSize).padding(spacing.medium),

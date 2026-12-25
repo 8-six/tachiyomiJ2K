@@ -69,7 +69,12 @@ class App :
             context = context,
             customCovers = { key -> graph.libraryEditing.custom.cover(key) },
             callFactory = { graph.networkHelper.client },
-            sourceCovers = AppSourceCoverRequests(graph.sourceRegistry) { graph.extensionStartup.awaitFirstLoad() },
+            sourceCovers =
+                AppSourceCoverRequests(
+                    registry = graph.sourceRegistry,
+                    memberSourceOf = { url -> graph.mergedCovers.sourceOf(url) },
+                    awaitSources = { graph.extensionStartup.awaitFirstLoad() },
+                ),
             components = { add(ExtensionIconFetcher.Factory(graph.extensionPackages::icon)) },
         )
 }

@@ -796,6 +796,15 @@ JOIN work ON work.id = merged_member.work_id
 WHERE merged_member.merge_id = ?
 ORDER BY merged_member.priority, merged_member.id;
 
+-- A merged work shows the cover of one of its members; this is the source that serves it.
+mergedCoverSource:
+SELECT work.source_id
+FROM merged_member
+JOIN work ON work.id = merged_member.work_id
+WHERE work.thumbnail_url = ?
+ORDER BY merged_member.is_info DESC, merged_member.priority
+LIMIT 1;
+
 mergedMemberByKey:
 SELECT id FROM merged_member WHERE merge_id = ? AND work_id = ?;
 

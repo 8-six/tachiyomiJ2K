@@ -17,7 +17,7 @@ object LocalSourceBindings {
     @SingleIn(AppScope::class)
     fun provideLocalSourceStrings(application: Application): LocalSourceStrings =
         LocalSourceStrings(
-            sourceName = application.getString(BrowseR.string.browse_local_source),
+            name = { application.getString(BrowseR.string.browse_local_source) },
             unreadableBook = { name -> application.getString(BrowseR.string.browse_local_unreadable_book, name) },
         )
 }

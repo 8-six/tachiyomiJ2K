@@ -10,6 +10,8 @@ data class GlobalSearchPick(
     val picked: Set<WorkKey> = emptySet(),
     /** The works that are merged already, which cannot be picked. */
     val merged: Set<WorkKey> = emptySet(),
+    /** The work that is merged into, which cannot be picked either. */
+    val base: WorkKey? = null,
     /** What is done with the picks, under the results. */
     val bar: @Composable () -> Unit = {},
 )

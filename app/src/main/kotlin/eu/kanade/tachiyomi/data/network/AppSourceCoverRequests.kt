@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.data.network
 
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
+import eu.kanade.tachiyomi.core.ui.cover.SourceCover
 import eu.kanade.tachiyomi.core.ui.cover.SourceCoverRequest
 import eu.kanade.tachiyomi.core.ui.cover.SourceCoverRequests
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -13,13 +15,21 @@ private val FIRST_LOAD_WAIT = 10.seconds
 
 /**
  * The client and headers of each source for its covers, as J2K's `MangaCoverFetcher` uses them. A cover can be asked
- * for while the app is still loading its extensions, so an unknown source is looked up again after that load.
+ * for while the app is still loading its extensions, so an unknown source is looked up again after that load. The cover
+ * of a merged work belongs to one of its members, which [memberSourceOf] finds by its address.
  */
 class AppSourceCoverRequests(
     private val registry: SourceRegistry,
+    private val memberSourceOf: suspend (url: String) -> Long?,
     private val awaitSources: suspend () -> Unit,
 ) : SourceCoverRequests {
-    override suspend fun requestFor(sourceId: Long): SourceCoverRequest? {
+    override suspend fun requestFor(cover: SourceCover): SourceCoverRequest? {
+        val sourceId = if (cover.sourceId == MERGED_SOURCE_ID) memberSourceOf(cover.url) else cover.sourceId
+
+        return sourceId?.let { id -> requestOf(id) }
+    }
+
+    private suspend fun requestOf(sourceId: Long): SourceCoverRequest? {
         val source =
             registry.get(sourceId) ?: run {
                 withTimeoutOrNull(FIRST_LOAD_WAIT) { awaitSources() }

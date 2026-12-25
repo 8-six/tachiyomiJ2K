@@ -89,6 +89,9 @@ One line per change that a user would notice.
   instead of pointing at others.
 - Library: a category keeps its own layout when you rename, move or sort it.
 - Downloads: a missing folder or a full disk is explained in plain words.
+- Merged titles: the cover and its color load right away after a restart.
+- Descriptions: names written between angle brackets are no longer lost.
+- Page changes: no gray shadow is left where a floating button or search bar was.
 - Readers: nearly blank pages, very thin pages and dates in chapter titles no longer crash them.
 - A link or file with no app to open it says so instead of crashing the app.
 - Local EPUB: a book that cannot be read keeps its chapters and history.

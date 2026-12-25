@@ -47,7 +47,8 @@ class LocalSource(
 
     override val id = ID
 
-    override val name = strings.sourceName
+    override val name: String
+        get() = strings.sourceName
 
     override val lang = "other"
 

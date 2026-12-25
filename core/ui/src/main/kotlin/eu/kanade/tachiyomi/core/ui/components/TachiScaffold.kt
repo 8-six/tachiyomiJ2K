@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
 /** The frame of a page: its bars, its floating button and its snackbar around the content. */
 @Suppress("LongParameterList") // The slots and placement of Material's frame that the pages use.
@@ -51,5 +52,5 @@ fun TachiSnackbarHost(
     hostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
-    SnackbarHost(hostState = hostState, modifier = modifier)
+    SnackbarHost(hostState = hostState, modifier = modifier.fadesWithPage())
 }

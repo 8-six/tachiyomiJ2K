@@ -83,7 +83,8 @@ internal fun GlobalSearchSourceRow(
                 ) {
                     items(items = status.entries, key = { entry -> entry.item.key.path }) { entry ->
                         val isPicked = pick != null && entry.item.key in pick.picked
-                        val isMerged = pick != null && entry.item.key in pick.merged
+                        val isBase = pick != null && entry.item.key == pick.base
+                        val isMerged = isBase || pick?.merged.orEmpty().contains(entry.item.key)
 
                         Box {
                             SourceGridItem(
@@ -100,7 +101,7 @@ internal fun GlobalSearchSourceRow(
                                         .pickSemantics(isPicking = pick != null, isPicked = isPicked || isMerged),
                                 isDuplicate = !isMerged && isDuplicate(entry),
                             )
-                            PickMark(isPicked = isPicked, isMerged = isMerged)
+                            PickMark(isPicked = isPicked, isMerged = isMerged, isBase = isBase)
                         }
                     }
                 }

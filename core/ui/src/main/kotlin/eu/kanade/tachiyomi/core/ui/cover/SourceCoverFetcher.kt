@@ -17,7 +17,7 @@ internal class SourceCoverFetcher(
     private val plainCalls: () -> Call.Factory,
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
-        val calls = requests.requestFor(data.sourceId)?.asCallFactory() ?: plainCalls()
+        val calls = requests.requestFor(data)?.asCallFactory() ?: plainCalls()
         val network = OkHttpNetworkFetcherFactory(callFactory = { calls })
 
         return network.create(data.url.toUri(), options, imageLoader)?.fetch()

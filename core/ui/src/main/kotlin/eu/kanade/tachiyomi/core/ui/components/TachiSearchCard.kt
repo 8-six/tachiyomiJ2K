@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
 // J2K's card frame: the 56 dp action bar, 10 dp in from the sides, with 4 dp above and below the 48 dp card.
 private val CardSide = 10.dp
@@ -45,7 +46,7 @@ fun TachiSearchCard(
     content: @Composable () -> Unit,
 ) {
     Surface(
-        modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
+        modifier = modifier.fadesWithPage().heightIn(min = TachiTokens.TouchTarget),
         shape = MaterialTheme.shapes.extraLarge,
         color = tachiSearchCardColor(),
         shadowElevation = elevation,

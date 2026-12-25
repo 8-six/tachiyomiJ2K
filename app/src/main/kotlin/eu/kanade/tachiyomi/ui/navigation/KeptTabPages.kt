@@ -57,6 +57,7 @@ private fun KeptTabPage(
         PageMotionLayer(
             motion = motion,
             transition = tab.coverPage.scope?.transition,
+            page = tab.coverPage,
             modifier = Modifier.showsWhile { tab.isShown }.leavesFocus(isShown = tab.isShown),
         ) {
             EntryPage(entry = tab.entry, page = tab.coverPage)

@@ -182,7 +182,9 @@ sem esperar CPU nem coleta de lixo.
       de novo ao ser coberta e outra vez na volta, sem nada ter mudado; ao trocar de aba, a que saía
       também. Agora só se compõe o item tocado, e os callbacks ficam (`TachiNavDisplay`): com uma
       obra só na grade, de 3197 para 2262 funções ao abrir e de 1794 para 866 ao voltar
-      (`CoveredTabCompositionTest`). Falta o QA medir.
+      (`CoveredTabCompositionTest`). O QA mediu a volta de Detalhes: o pior quadro não baixou (32 a
+      61 ms, antes 36 a 61; p95 de 26 a 38), e a queda do app ao voltar não se repetiu em 40 voltas.
+      Falta saber que funções pesam no quadro que resta, antes de mudar mais.
 - [ ] Trocar de aba ainda compõe a aba que chega inteira (42 a 69 ms, antes da mudança acima).
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão

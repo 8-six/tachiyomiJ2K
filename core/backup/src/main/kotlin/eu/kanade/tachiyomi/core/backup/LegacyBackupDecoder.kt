@@ -35,8 +35,18 @@ internal class LegacyBackupDecoder {
             preferences = preferences,
             sourcePreferences = sourcePreferences,
             ignored = ignored,
+            categoryKeys = categoryKeys(backup.categories),
         )
     }
+
+    private fun categoryKeys(source: List<LegacyCategory>): Map<Long, CategoryKey> =
+        buildMap {
+            for (category in source.filter { category -> category.id > 0L }) {
+                kindFor(category.contentType)?.let { kind ->
+                    put(category.id, CategoryKey(kind = kind, name = category.name))
+                }
+            }
+        }
 
     private fun decodeCategories(
         source: List<LegacyCategory>,

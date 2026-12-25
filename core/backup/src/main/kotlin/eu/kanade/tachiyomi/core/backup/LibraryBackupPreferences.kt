@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.core.backup
 
+import eu.kanade.tachiyomi.core.data.CategoryKey
+
 @Suppress("TooManyFunctions") // Encoding, validation, applying and rollback share these preference batches.
 internal class LibraryBackupPreferences(
     private val preferenceStore: BackupPreferenceStore?,
@@ -21,6 +23,28 @@ internal class LibraryBackupPreferences(
             restoredSourcePreferences = sourceChanges.sumOf { change -> change.values.size },
             ignored = ignored,
             rollbackChanges = { rollbackChanges(changes) },
+        )
+    }
+
+    /** Points the restored settings at the categories they named where the backup was made; [ids] are those of here. */
+    fun renumberCategories(
+        decoded: DecodedBackup,
+        flags: Int,
+        ids: Map<CategoryKey, Long>,
+    ) {
+        val store = preferenceStore
+
+        if (store == null || !(flags has BackupConst.RESTORE_APP_PREFS) || decoded.categoryKeys.isEmpty()) return
+
+        val newIds =
+            decoded.categoryKeys.entries
+                .mapNotNull { (oldId, key) -> ids[key]?.let { id -> oldId to id } }
+                .toMap()
+
+        // The other settings are this phone's own, and already right.
+        CategoryPreferences(store).renumber(
+            ids = newIds,
+            keys = decoded.preferences.mapTo(mutableSetOf()) { preference -> preference.key },
         )
     }
 

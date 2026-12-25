@@ -8,6 +8,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.backup.CategoryPreferences
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
@@ -28,6 +29,7 @@ import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
+import eu.kanade.tachiyomi.data.legacy.LegacyImportWithSettings
 import eu.kanade.tachiyomi.data.source.SavedSourceNames
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
@@ -188,8 +190,14 @@ object DatabaseBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideLegacyImport(
+        application: Application,
         source: LegacyDatabaseSource,
         library: LibraryRepository,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): LegacyImport = LegacyDatabaseImport(source = source, library = library, ioDispatcher = ioDispatcher)
+    ): LegacyImport =
+        LegacyImportWithSettings(
+            library = LegacyDatabaseImport(source = source, library = library, ioDispatcher = ioDispatcher),
+            settings = CategoryPreferences(AndroidBackupPreferenceStore(AndroidPreferenceStore(application))),
+            ioDispatcher = ioDispatcher,
+        )
 }

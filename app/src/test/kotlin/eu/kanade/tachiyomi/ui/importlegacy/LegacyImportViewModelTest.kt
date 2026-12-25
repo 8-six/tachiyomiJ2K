@@ -501,6 +501,8 @@ class LegacyImportViewModelTest {
         preferences: Map<String, Boolean> = emptyMap(),
         block: suspend (Fixture) -> Unit,
     ) {
+        // Another test's class loader may have registered the driver, which this one then does not see.
+        Class.forName("org.sqlite.JDBC")
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
             val ioDispatcher = StandardTestDispatcher(main.testDispatcher.scheduler)
             val database = TachiDatabase(driver)

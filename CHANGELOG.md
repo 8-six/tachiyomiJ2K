@@ -85,6 +85,8 @@ One line per change that a user would notice.
 - Downloads: long chapters saved as CBZ no longer run out of memory, and one group's chapter is no
   longer taken for another's.
 - Downloads: a folder you picked also stops when the phone is short of space.
+- Updating from J2K or restoring a backup keeps the categories you chose to update and download,
+  instead of pointing at others.
 - Readers: nearly blank pages, very thin pages and dates in chapter titles no longer crash them.
 - A link or file with no app to open it says so instead of crashing the app.
 - Local EPUB: a book that cannot be read keeps its chapters and history.

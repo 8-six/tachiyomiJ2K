@@ -184,6 +184,11 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         disco dela responde (`SafDownloadStorage.availableBytes`); uma nuvem, que não responde,
         segue sem checagem. Falta conferir em um aparelho.
 
+34. [x] As categorias escolhidas nas configurações (atualizar, baixar, padrão, recolhidas) são
+        guardadas pelo número, que muda em cada banco. O backup agora leva o número, no campo 3 do
+        Mihon, e a restauração e a primeira importação do J2K refazem as escolhas
+        (`CategoryPreferences`).
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -253,8 +258,11 @@ Conferir em um aparelho:
 
 Limitações conhecidas:
 
-- As categorias escolhidas para atualizar e baixar são guardadas pelo número: restauradas em outro
-  aparelho, podem apontar para outra categoria, como no J2K. Corrigir pede um campo novo no backup.
+- Um backup do J2K não traz o número das categorias: restaurado em outro aparelho, as escolhidas
+  para atualizar e baixar podem apontar para outra, como no J2K. Os backups do Tachi trazem (item
+  34).
+- O layout por categoria é guardado com o nome, a posição e a ordenação dela: mudar um deles perde o
+  layout escolhido (`LibrarySection.sectionId`).
 - Séries que começaram a ser lidas sem as tags seguem no modo paginado: escolher "Faixa longa" uma
   vez em cada uma.
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.

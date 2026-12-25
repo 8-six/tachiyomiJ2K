@@ -23,8 +23,9 @@ está em [settings.md](settings.md) e o diálogo de importação legada em
   - `BackupChapter`: 1 `url`, 2 `name`, 3 `scanlator`, 4 `read`, 5 `bookmark`, 6 `lastPageRead`, 7
     `dateFetch`, 8 `dateUpload`, 9 `chapterNumber` (`Float`), 10 `sourceOrder`, 13 `memo`, 800
     `pagesLeft`, 801 `bookmarkColor`, 802 `blacklisted`.
-  - `BackupCategory`: 1 `name`, 2 `order`, 100 `flags`, 800 `mangaSort`, 803 `parentName`, 804
-    `trackerStatus`, 805 `updateInterval`, 806 `dateAdded`, 807 `dateModified`, 808 `contentType`.
+  - `BackupCategory`: 1 `name`, 2 `order`, 3 `id` (o número no aparelho de origem, como no Mihon; o
+    J2K não grava), 100 `flags`, 800 `mangaSort`, 803 `parentName`, 804 `trackerStatus`, 805
+    `updateInterval`, 806 `dateAdded`, 807 `dateModified`, 808 `contentType`.
   - `BackupTracking`: 1 `syncId`, 2 `libraryId`, 3 `mediaIdInt`, 4 `trackingUrl`, 5 `title`, 6
     `lastChapterRead`, 7 `totalChapters`, 8 `score`, 9 `status`, 10 `startedReadingDate`, 11
     `finishedReadingDate`, 12 `private`, 100 `mediaId`.

@@ -15,4 +15,9 @@ data class LegacyImportReport(
     val omittedPluginStorageEntries: Int,
     val ignored: List<RestoreIssue>,
     val limitations: List<LegacyImportLimitation>,
+    /**
+     * The new number of each J2K category, for the settings that name categories by it. Null once the library already
+     * had categories: the settings may name those by now.
+     */
+    val categoryIds: Map<Long, Long>? = null,
 )

@@ -43,6 +43,7 @@ internal class LegacyImportAccumulator(
         LegacyImportPlan(
             version = version,
             state = LibraryState(categories = categories, works = works.map(LegacyWorkEntry::toRecord)),
+            categoryKeysByLegacyId = categoryKeysByLegacyId,
             searchMetadata = searchMetadata.toList(),
             omittedPluginStorageEntries = omittedPluginStorageEntries,
             ignored = ignored.toList(),

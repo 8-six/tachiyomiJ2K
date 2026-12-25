@@ -65,9 +65,21 @@ class LegacyDatabaseImport(
                 planner.plan(reader)
             }
 
+        val isFirstImport = library.categoryIds().isEmpty()
         val outcome = restoreLibrary(plan = plan)
+        val report = buildReport(plan = plan, outcome = outcome)
 
-        return LegacyImportResult.Imported(buildReport(plan = plan, outcome = outcome))
+        return LegacyImportResult.Imported(
+            if (isFirstImport) report.copy(categoryIds = newCategoryIds(plan)) else report,
+        )
+    }
+
+    private suspend fun newCategoryIds(plan: LegacyImportPlan): Map<Long, Long> {
+        val ids = library.categoryIds()
+
+        return plan.categoryKeysByLegacyId.entries
+            .mapNotNull { (legacyId, key) -> ids[key]?.let { id -> legacyId to id } }
+            .toMap()
     }
 
     @Suppress("TooGenericExceptionCaught") // Any target runtime failure maps to Io while cancellation still propagates.

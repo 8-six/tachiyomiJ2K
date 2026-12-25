@@ -167,6 +167,14 @@ class LibraryRepository(
             snapshotReader.read(includeCovers = true)
         }
 
+    /** The number each category has in this library, which is another one in any other. */
+    suspend fun categoryIds(): Map<CategoryKey, Long> =
+        withContext(ioDispatcher) {
+            queries.categories().executeAsList().associate { row ->
+                CategoryKey(kind = MediaKind.valueOf(row.kind), name = row.name) to row.id
+            }
+        }
+
     suspend fun restoreMissing(entries: List<WorkChapters>): Unit =
         withContext(ioDispatcher) {
             restoreWriter.restoreMissing(entries)

@@ -142,7 +142,7 @@ class BackupFormatTest {
         }
 
     @Test
-    fun `every J2K wire field number and the two Tachi fields are encoded`() {
+    fun `every J2K wire field number and the three Tachi fields are encoded`() {
         val backup =
             LegacyBackup(
                 entries = listOf(fullWork()),
@@ -257,7 +257,7 @@ class BackupFormatTest {
         val category = fields(top.bytes(2))
 
         assertEquals(
-            setOf(1, 2, 100, 800, 803, 804, 805, 806, 807, 808),
+            setOf(1, 2, 3, 100, 800, 803, 804, 805, 806, 807, 808),
             category.map.keys,
         )
 
@@ -520,6 +520,7 @@ class BackupFormatTest {
             mapOf(
                 "name" to 1,
                 "order" to 2,
+                "id" to 3,
                 "flags" to 100,
                 "mangaSort" to 800,
                 "parentName" to 803,
@@ -818,6 +819,7 @@ class BackupFormatTest {
         LegacyCategory(
             name = "Category",
             order = 4,
+            id = 6,
             flags = 1,
             mangaSort = 'a',
             parentName = "Parent",

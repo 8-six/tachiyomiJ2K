@@ -60,6 +60,13 @@ class LegacyDatabaseImportTest {
                 val second = legacy.importLibrary() as LegacyImportResult.Imported
                 val secondSnapshot = library.fullSnapshot()
 
+                val names = library.categoryIds().entries.associate { (key, id) -> id to key.name }
+
+                assertEquals(
+                    mapOf(10L to "Reading", 11L to "Fantasy", 12L to "Novels", 13L to "Novel Child"),
+                    first.report.categoryIds?.mapValues { (_, id) -> names[id] },
+                )
+                assertNull(second.report.categoryIds, "by then the settings already name the new numbers")
                 assertV30Report(first.report)
                 assertSecondV30Report(second.report)
                 assertEquals(firstSnapshot, secondSnapshot)

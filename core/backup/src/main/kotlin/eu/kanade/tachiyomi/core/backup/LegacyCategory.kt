@@ -13,6 +13,8 @@ import kotlinx.serialization.protobuf.ProtoNumber
 internal data class LegacyCategory(
     @ProtoNumber(1) val name: String,
     @ProtoNumber(2) val order: Int = 0,
+    // Mihon's number for it. J2K writes none.
+    @ProtoNumber(3) val id: Long = 0,
     @ProtoNumber(100) val flags: Int = 0,
     @ProtoNumber(800) val mangaSort: Char? = null,
     @ProtoNumber(803) val parentName: String? = null,

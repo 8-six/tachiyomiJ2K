@@ -113,6 +113,9 @@ class LibraryBackup(
                         throw error
                     }
 
+                // Only now does each category have its number here.
+                preferenceHelper.renumberCategories(decoded = decoded, flags = flags, ids = library.categoryIds())
+
                 val ignored =
                     decoded.ignored +
                         summary.ignored.map { issue ->
@@ -168,7 +171,7 @@ class LibraryBackup(
         }
 
     private suspend fun encode(flags: Int): ByteArray {
-        val encoded = encoder.encode(state = library.fullSnapshot(), flags = flags)
+        val encoded = encoder.encode(state = library.fullSnapshot(), flags = flags, categoryIds = library.categoryIds())
         val sourceIds = encoded.entries.mapTo(linkedSetOf()) { entry -> entry.source }
         val sources =
             sourceIds.map { sourceId ->

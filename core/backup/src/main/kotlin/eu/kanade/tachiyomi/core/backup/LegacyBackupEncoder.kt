@@ -13,10 +13,17 @@ internal class LegacyBackupEncoder {
     fun encode(
         state: LibraryState,
         flags: Int = BackupConst.BACKUP_ALL,
+        categoryIds: Map<CategoryKey, Long> = emptyMap(),
     ): LegacyBackup {
         val hasCategories = flags has BackupConst.BACKUP_CATEGORY
         val records = if (hasCategories) withOwnOrders(state.categories) else emptyList()
-        val categories = records.map(::toLegacyCategory)
+        val categories =
+            records.map { category ->
+                val key = CategoryKey(kind = category.kind, name = category.name)
+
+                toLegacyCategory(category).copy(id = categoryIds[key] ?: 0L)
+            }
+
         val orderByKey =
             records.associate { category -> CategoryKey(kind = category.kind, name = category.name) to category.order }
 

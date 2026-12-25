@@ -161,6 +161,8 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - Capítulo 0 de um backup voltava sem número; agora o nome decide (`LegacyChapter.numberIn`), e
       o backup escreve -1 para quem não tem número, como o J2K.
     - `HttpSource.prepareNewChapter` é chamado, como no J2K.
+28. [x] Faixa longa: o texto entre capítulos saía preto sobre preto com fundo branco ou automático;
+        agora é sempre branco, como no J2K.
 
 ## Agora: quedas de quadro
 
@@ -230,7 +232,6 @@ Limitações conhecidas:
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.
 - MANGA Plus fora do escopo, a pedido do dono.
 - Uma linha de Recentes pode continuar destacada ao voltar para ela.
-- Faixa longa com fundo automático: o texto entre capítulos sai preto sobre preto.
 - O rótulo do botão flutuante não segue a velocidade de animação escolhida.
 - A folha aberta de Navegar fecha sem acompanhar o gesto de voltar.
 - Páginas de mangá são decodificadas no tamanho original, o que gasta memória.

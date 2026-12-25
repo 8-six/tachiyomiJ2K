@@ -96,3 +96,4 @@ One line per change that a user would notice.
 - The app opens and works on a phone whose WebView is missing or being updated, and no longer closes
   when Android ends a web page.
 - Restoring a backup keeps the number of a chapter 0.
+- Manga reader: the text between chapters of a long strip is no longer black on black.

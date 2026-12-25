@@ -1,11 +1,16 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
 import android.graphics.Bitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
@@ -14,6 +19,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,6 +53,23 @@ class ShortStripTest {
         show(width = 2, height = 600)
 
         composeRule.onNodeWithTag(MANGA_READER_STRIP_TAG).assertExists()
+    }
+
+    @Test
+    fun `the text between chapters is white on the strip's black`() {
+        show(width = 800, height = 500)
+        composeRule.onNodeWithTag(MANGA_READER_STRIP_TAG).performTouchInput { swipeUp() }
+
+        val layouts = mutableListOf<TextLayoutResult>()
+        val text = composeRule.onNodeWithText("Chapter 2", useUnmergedTree = true)
+
+        text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read ->
+            assertTrue(read(layouts))
+        }
+
+        val style = layouts.single().layoutInput.style
+
+        assertEquals(Color.White, style.color)
     }
 
     private fun show(

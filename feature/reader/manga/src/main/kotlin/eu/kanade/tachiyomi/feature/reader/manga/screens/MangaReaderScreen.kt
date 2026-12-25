@@ -74,7 +74,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
 import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
-import eu.kanade.tachiyomi.feature.reader.manga.components.contentColor
 import eu.kanade.tachiyomi.feature.reader.manga.components.dismissTapZonesOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.isConfirmKey
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
@@ -206,7 +205,7 @@ fun MangaReaderContent(
     ) {
         ReaderPages(
             state = state.forPages(),
-            content = if (state.readingMode.isPaged) backdrop.content else state.settings.background.contentColor(),
+            content = if (state.readingMode.isPaged) backdrop.content else Color.White,
             onEvent = onEvent,
             onOpenInWebView = onOpenInWebView,
         )

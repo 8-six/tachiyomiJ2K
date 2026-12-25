@@ -64,7 +64,7 @@ internal fun rememberPageBackdrop(
 
 @Composable
 @ReadOnlyComposable
-internal fun ReaderBackground.color(): Color =
+private fun ReaderBackground.color(): Color =
     when (this) {
         ReaderBackground.WHITE -> Color.White
         ReaderBackground.BLACK -> Color.Black
@@ -75,7 +75,7 @@ internal fun ReaderBackground.color(): Color =
 
 @Composable
 @ReadOnlyComposable
-internal fun ReaderBackground.contentColor(): Color =
+private fun ReaderBackground.contentColor(): Color =
     when (this) {
         ReaderBackground.WHITE -> Color.Black
         ReaderBackground.BLACK, ReaderBackground.GRAY -> Color.White

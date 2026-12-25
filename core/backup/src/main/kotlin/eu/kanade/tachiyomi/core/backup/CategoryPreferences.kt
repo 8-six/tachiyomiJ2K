@@ -77,8 +77,8 @@ class CategoryPreferences(
         const val DEFAULT_CATEGORY_KEY = "default_category"
         const val LAYOUTS_KEY = "library_category_layouts"
 
-        // The category's number, also in the longer form that Tachi stored at first.
-        val CategoryLayout = Regex("""^(?:category:|Category\(category=LibraryCategory\(id=)\d+""")
+        // The category's number, also alone or in the longer form, as Tachi stored it at first.
+        val CategoryLayout = Regex("""^(?:category:|Category\(category=LibraryCategory\(id=|(?=\d+\t))\d+""")
 
         val SET_KEYS =
             setOf(

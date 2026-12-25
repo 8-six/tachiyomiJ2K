@@ -86,13 +86,13 @@ class CategoryNumbersRestoreTest {
         val described = "Category(category=LibraryCategory(id=8, name=7))"
         val store =
             InMemoryBackupPreferenceStore(
-                mapOf(LAYOUTS to layouts("category:0", "category:7", described, "category:9", "7")),
+                mapOf(LAYOUTS to layouts("category:0", "category:7", described, "category:9", "7", "9", "3:Reading")),
             )
 
         CategoryPreferences(store).renumber(ids = mapOf(7L to 8L, 8L to 7L))
 
         assertEquals(
-            layouts("category:0", "category:8", "Category(category=LibraryCategory(id=7, name=7))", "7"),
+            layouts("category:0", "category:8", "Category(category=LibraryCategory(id=7, name=7))", "8", "3:Reading"),
             store.getAll()[LAYOUTS],
         )
     }

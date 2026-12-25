@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 class LibraryCategoryLayoutsTest {
     @Test
     fun `layouts survive a round trip`() {
-        val layouts = mapOf("4" to LibraryLayout.LIST, "tag:a b" to LibraryLayout.COVER_ONLY_GRID)
+        val layouts = mapOf("category:4" to LibraryLayout.LIST, "tag:a b" to LibraryLayout.COVER_ONLY_GRID)
 
         assertEquals(layouts, decodeCategoryLayouts(encodeCategoryLayouts(layouts)))
     }
@@ -32,6 +32,21 @@ class LibraryCategoryLayoutsTest {
             setOf(section(category).sectionId(), section(null).sectionId()),
             decodeCategoryLayouts(encodeCategoryLayouts(described)).keys,
         )
+    }
+
+    @Test
+    fun `a layout stored under the category's number alone is found again`() {
+        val category = LibraryCategory(id = 4, name = "Reading", order = 1, mangaSort = 'a')
+        val stored =
+            mapOf(
+                "4" to LibraryLayout.LIST,
+                "category:5" to LibraryLayout.LIST,
+                "5" to LibraryLayout.COVER_ONLY_GRID,
+            )
+        val layouts = decodeCategoryLayouts(encodeCategoryLayouts(stored))
+
+        assertEquals(LibraryLayout.LIST, layouts[section(category).sectionId()])
+        assertEquals(LibraryLayout.LIST, layouts["category:5"])
     }
 
     private fun section(category: LibraryCategory?) = LibrarySection(key = LibraryGroupKey.Category(category))

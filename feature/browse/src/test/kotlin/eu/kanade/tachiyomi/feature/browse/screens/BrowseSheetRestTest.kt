@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarHidden
@@ -47,6 +49,7 @@ class BrowseSheetRestTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var closed = 0
+    private var fontScale = 1f
     private var barHidden by mutableFloatStateOf(0f)
     private var request by mutableStateOf<BrowseSheetAction?>(null)
 
@@ -110,6 +113,27 @@ class BrowseSheetRestTest {
         assertTrue(isPageDrawn())
     }
 
+    @Test
+    fun `the resting sheet shows the whole tabs with a large font`() {
+        fontScale = LARGE_FONT
+        show()
+
+        val screen =
+            composeRule
+                .onRoot()
+                .fetchSemanticsNode()
+                .boundsInRoot
+                .bottom
+        val bar = with(composeRule.density) { 80.dp.toPx() }
+        val tab =
+            composeRule
+                .onNodeWithTag(browseSheetTabTag(BrowseSheetPage.EXTENSIONS))
+                .fetchSemanticsNode()
+                .let { node -> node.positionInRoot.y + node.size.height }
+
+        assertTrue("the tab ends at $tab, the bar starts at ${screen - bar}", tab <= screen - bar + 1f)
+    }
+
     private fun ask() {
         request = BrowseSheetAction.TOGGLE
         composeRule.waitForIdle()
@@ -150,6 +174,7 @@ class BrowseSheetRestTest {
             CompositionLocalProvider(
                 LocalBottomBarPadding provides 80.dp,
                 LocalBottomBarHidden provides { barHidden },
+                LocalDensity provides Density(density = LocalDensity.current.density, fontScale = fontScale),
             ) {
                 BrowseContent(
                     state = BrowseUiState(isLoading = false),
@@ -169,5 +194,6 @@ class BrowseSheetRestTest {
 
     private companion object {
         const val PAGE_TAG = "page"
+        const val LARGE_FONT = 1.5f
     }
 }

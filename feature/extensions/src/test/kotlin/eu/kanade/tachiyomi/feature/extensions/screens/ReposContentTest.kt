@@ -46,7 +46,7 @@ class ReposContentTest {
         show(REPOS_STATE)
 
         composeRule.onNodeWithText("Keiyoushi").assertIsDisplayed()
-        composeRule.onNodeWithText(TestRepos.keiyoushi.url).assertIsDisplayed()
+        composeRule.onNodeWithText(TestRepos.keiyoushi.url.removePrefix("https://")).assertIsDisplayed()
         composeRule.onNodeWithText("1214 extensions").assertIsDisplayed()
         composeRule.onNodeWithText("Could not be read the last time").assertIsDisplayed()
         composeRule.onNodeWithText("Disabled").assertIsDisplayed()

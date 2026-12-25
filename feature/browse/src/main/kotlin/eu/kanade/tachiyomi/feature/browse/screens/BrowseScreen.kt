@@ -13,7 +13,9 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -118,18 +120,17 @@ fun BrowseContent(
         rememberBrowseSearchField(initialQuery = state.query) { query -> onEvent(BrowseEvent.QueryChanged(query)) }
 
     val snackbar = remember { SnackbarHostState() }
-    val onHide = rememberBrowseSourceHiding(host = snackbar, onEvent = onEvent)
     val actions =
         rememberBrowseActions(
             onEvent = onEvent,
             onSourceClick = onSourceClick,
-            onHide = onHide,
+            onHide = rememberBrowseSourceHiding(host = snackbar, onEvent = onEvent),
             onSettings = onSourceSettingsClick,
         )
 
     val sheet = rememberBottomSheetScaffoldState()
-    val barPadding = LocalBottomBarPadding.current
-    val restingBar = restingBarHeight(barPadding)
+    val restingBar = restingBarHeight(LocalBottomBarPadding.current)
+    var peek by remember { mutableStateOf(BrowseSheetPeekHeight) }
 
     BrowseSheetCloseEffect(sheetState = sheet.bottomSheetState, onClose = onSheetClose)
 
@@ -139,14 +140,15 @@ fun BrowseContent(
             sheetPage?.let { page ->
                 BrowseSheet(
                     sheetState = sheet.bottomSheetState,
-                    page = { entry -> BrowseSheetRisingPage(shownHeight) { page(entry) } },
+                    page = { BrowseSheetRisingPage(shownHeight = shownHeight, peekHeight = peek) { page(it) } },
+                    onPeekChange = { height -> peek = maxOf(a = height, b = BrowseSheetPeekHeight) },
                     request = sheetRequest,
                     onRequestHandle = onSheetRequestHandle,
                     modifier = Modifier.padding(bottom = restingBar),
                 )
             }
         },
-        peekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight + restingBar,
+        peekHeight = if (sheetPage == null) 0.dp else peek + restingBar,
         modifier = modifier.testTag(BROWSE_SCREEN_TAG),
         topBar = {
             BrowseTopBar(

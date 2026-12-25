@@ -195,7 +195,7 @@ private fun SourceSearchInput(
             hint = {
                 Text(
                     text = stringResource(R.string.source_search_hint),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )

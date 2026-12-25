@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeDirection
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadChapterRow
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadSectionKind
@@ -25,12 +26,14 @@ internal const val DOWNLOADS_SWIPE_BACKGROUND_TAG = "downloads_swipe_background"
 private val SwipeIconPadding = 24.dp
 
 /** A chapter that is not downloaded yet cancels when swiped away, as in J2K's queue. */
+@Suppress("LongParameterList") // The row, its section, what it drags by and whether its source says the error.
 @Composable
 internal fun SwipeableDownloadRow(
     item: DownloadItem,
     kind: DownloadSectionKind,
     onEvent: (DownloadsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    isErrorShown: Boolean = true,
     handle: (@Composable () -> Unit)? = null,
 ) {
     TachiSwipeRow(
@@ -61,7 +64,8 @@ internal fun SwipeableDownloadRow(
             item = item,
             kind = kind,
             onEvent = onEvent,
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+            modifier = Modifier.background(tachiCardColor()),
+            isErrorShown = isErrorShown,
             handle = handle,
         )
     }

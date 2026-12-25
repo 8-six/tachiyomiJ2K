@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -18,7 +16,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
 
@@ -30,15 +30,25 @@ internal fun StorageFolderCard(
     folder: DownloadsFolder,
     totalText: String,
     onChangeFolder: () -> Unit,
+    onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),
+    Row(
+        modifier =
+            modifier
+                .tachiCardRow(isFirst = true, isLast = true)
+                .fillMaxWidth()
+                .padding(TachiTokens.ListHorizontalMargin),
+        horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StorageFolderLine(folder = folder)
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_folder_24dp),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FolderText(folder = folder)
 
             if (folder.isRestartNeeded) {
                 Text(
@@ -46,6 +56,7 @@ internal fun StorageFolderCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                 )
+                TachiFilledButton(onClick = onRestart) { Text(text = stringResource(R.string.storage_restart)) }
             }
 
             Text(text = totalText, style = MaterialTheme.typography.bodyMedium)
@@ -61,27 +72,13 @@ internal fun StorageFolderCard(
 }
 
 @Composable
-private fun StorageFolderLine(
-    folder: DownloadsFolder,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_folder_24dp),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+private fun FolderText(folder: DownloadsFolder) {
+    Column {
+        Text(text = stringResource(R.string.storage_folder), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = folder.path ?: stringResource(R.string.storage_folder_internal),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.storage_folder), style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = folder.path ?: stringResource(R.string.storage_folder_internal),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

@@ -18,7 +18,7 @@ object TrackerLogoColors {
             7 to Color(0x0092A0AD),
             8 to Color(0x0055C794),
             9 to Color.Transparent,
-            10 to Color(0xFF226CBB),
+            10 to Color(0xFF000000),
             11 to Color(0xFF7C4DFF),
             12 to Color(0xFF1F1F1F),
         )

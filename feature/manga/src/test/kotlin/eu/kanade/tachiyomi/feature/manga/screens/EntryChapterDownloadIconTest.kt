@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
@@ -58,6 +59,17 @@ class EntryChapterDownloadIconTest {
 
         assertNotEquals(finished, saved)
         assertEquals(saved, pixels())
+    }
+
+    @Test
+    fun `a chapter found on the disk was not just downloaded`() {
+        val isFinished =
+            isDownloadFinished(
+                previous = EntryDownloadStatus.NOT_DOWNLOADED,
+                status = EntryDownloadStatus.DOWNLOADED,
+            )
+
+        assertFalse(isFinished)
     }
 
     private fun pixels(): List<Int> {

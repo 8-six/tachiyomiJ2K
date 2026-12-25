@@ -9,7 +9,7 @@ data class SettingsDownloadState(
         SettingsDownloadToggle.entries.associateWith { toggle -> toggle.isOnByDefault },
     val choices: Map<SettingsDownloadChoice, Int> =
         SettingsDownloadChoice.entries.associateWith { choice -> choice.default },
-    /** The stored folder as the user reads it, such as `primary:TachiyomiJ2K/downloads`. */
+    /** The picked folder as the user reads it, such as `TachiyomiJ2K/downloads`, or empty for the app's own storage. */
     val location: String = "",
     /** Category ids that remove after read skips, as J2K stores them. */
     val removeExcludedCategories: Set<String> = emptySet(),

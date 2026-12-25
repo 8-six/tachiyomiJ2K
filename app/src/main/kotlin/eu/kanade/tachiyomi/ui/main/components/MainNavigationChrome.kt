@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,13 +115,16 @@ internal fun MainBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEach { item ->
-                BottomBarItem(
-                    item = item,
-                    isSelected = item.isSelected(destination = destination),
-                    style = style,
-                    onDestinationSelect = onDestinationSelect,
-                    onLongPress = onLongPress,
-                )
+                // The Novels tab comes and goes, and an item without a key would keep the icon of its place.
+                key(item) {
+                    BottomBarItem(
+                        item = item,
+                        isSelected = item.isSelected(destination = destination),
+                        style = style,
+                        onDestinationSelect = onDestinationSelect,
+                        onLongPress = onLongPress,
+                    )
+                }
             }
         }
     }

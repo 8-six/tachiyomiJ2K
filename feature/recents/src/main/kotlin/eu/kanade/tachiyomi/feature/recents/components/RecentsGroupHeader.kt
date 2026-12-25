@@ -1,15 +1,9 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsGroup
 
@@ -26,16 +20,5 @@ internal fun RecentsGroupHeader(
             RecentsGroup.NEW_ADDITIONS -> R.string.recents_newly_added
         }
 
-    val spacing = LocalTachiSpacing.current
-
-    Text(
-        text = stringResource(title),
-        style = MaterialTheme.typography.headlineSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier =
-            modifier
-                .padding(horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal))
-                .padding(top = spacing.medium, bottom = spacing.small)
-                .semantics { heading() },
-    )
+    TachiSectionTitle(title = stringResource(title), modifier = modifier, isOverCards = false)
 }

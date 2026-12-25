@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -26,6 +27,11 @@ import eu.kanade.tachiyomi.feature.library.R
 
 private val DepthIndent = 20.dp
 
+// The names start where those of the sources do, under the plus and the handle alike.
+private val IconSlot = 32.dp
+private val SlotEdge = 8.dp
+private val ActionEdge = 4.dp
+
 /** J2K's first row, "Create new category". */
 @Composable
 internal fun CreateCategoryItem(
@@ -34,12 +40,15 @@ internal fun CreateCategoryItem(
 ) {
     TachiListItem(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
+        startEdge = SlotEdge,
         leadingContent = {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            Box(modifier = Modifier.size(IconSlot), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         },
     ) {
         Text(
@@ -63,13 +72,20 @@ internal fun CategoryListItem(
 ) {
     TachiListItem(
         modifier = modifier.clickable(onClick = onEdit),
+        startEdge = SlotEdge,
+        endEdge = ActionEdge,
         leadingContent = {
-            Box(modifier = handleModifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_drag_handle_24dp),
-                    contentDescription = stringResource(R.string.library_drag_handle),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Box(modifier = Modifier.size(IconSlot), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = handleModifier.requiredSize(TachiTokens.TouchTarget),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_drag_handle_24dp),
+                        contentDescription = stringResource(R.string.library_drag_handle),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         trailingContent = {
@@ -77,8 +93,9 @@ internal fun CategoryListItem(
                 TachiTooltip(label = stringResource(R.string.library_manage_category)) {
                     TachiIconButton(onClick = onEdit, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_edit_24dp),
+                            painter = painterResource(R.drawable.ic_edit_outline_24dp),
                             contentDescription = stringResource(R.string.library_manage_category),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -86,8 +103,9 @@ internal fun CategoryListItem(
                 TachiTooltip(label = stringResource(R.string.library_delete)) {
                     TachiIconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_delete_24dp),
+                            painter = painterResource(R.drawable.ic_delete_outline_24dp),
                             contentDescription = stringResource(R.string.library_delete),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

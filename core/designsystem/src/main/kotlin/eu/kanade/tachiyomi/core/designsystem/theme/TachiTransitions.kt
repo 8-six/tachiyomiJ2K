@@ -98,15 +98,17 @@ fun tachiBottomBarEnter(isReduced: Boolean): EnterTransition =
     if (isReduced) {
         EnterTransition.None
     } else {
-        slideInVertically(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height }
+        slideInVertically(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height } +
+            fadeIn(tween(BAR_ENTER_MILLIS / 2))
     }
 
-/** The bottom navigation slides down out of the way. */
+/** The bottom navigation slides down out of the way, gone before its icons reach the system's buttons. */
 fun tachiBottomBarExit(isReduced: Boolean): ExitTransition =
     if (isReduced) {
         ExitTransition.None
     } else {
-        slideOutVertically(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height }
+        slideOutVertically(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height } +
+            fadeOut(tween(BAR_EXIT_MILLIS / 2))
     }
 
 /** The bottom bar's own timing, for what rests on it and moves with it. */

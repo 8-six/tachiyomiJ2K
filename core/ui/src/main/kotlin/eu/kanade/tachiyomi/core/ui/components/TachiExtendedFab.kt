@@ -51,7 +51,7 @@ fun TachiExtendedFab(
 
     FloatingActionButton(
         onClick = onClick,
-        modifier = modifier.fadesWithPage().semantics { contentDescription = description },
+        modifier = modifier.fadesWithPage(isFirstToGo = true).semantics { contentDescription = description },
     ) {
         Row(
             modifier = Modifier.defaultMinSize(minWidth = FabSize, minHeight = FabSize).padding(spacing.medium),
@@ -68,7 +68,10 @@ fun TachiExtendedFab(
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.padding(start = spacing.small).clearAndSetSemantics {},
+                    modifier =
+                        Modifier
+                            .padding(start = spacing.small, end = spacing.extraSmall)
+                            .clearAndSetSemantics {},
                 )
             }
         }

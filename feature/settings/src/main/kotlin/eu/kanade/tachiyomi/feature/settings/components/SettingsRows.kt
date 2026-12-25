@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,6 +43,9 @@ internal const val SETTINGS_CHOICE_TAG = "settings_choice"
 
 private val INLINE_OPTIONS = 2..3
 private const val INLINE_OPTION_LENGTH = 12
+
+// Material's alpha of a disabled control. The switch dims itself, so the row goes no lower than keeps it seen.
+private const val DISABLED_ALPHA = 0.6f
 
 @Composable
 internal fun SettingsChoiceRow(
@@ -236,6 +240,7 @@ internal fun SettingsSwitchRow(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = TachiTokens.TouchTarget)
+                    .alpha(if (enabled) 1f else DISABLED_ALPHA)
                     .toggleable(
                         value = checked,
                         enabled = enabled,

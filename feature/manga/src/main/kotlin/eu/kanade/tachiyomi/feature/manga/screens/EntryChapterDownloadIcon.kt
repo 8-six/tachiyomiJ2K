@@ -109,7 +109,7 @@ private fun rememberJustSaved(status: EntryDownloadStatus): Boolean {
     var isJustSaved by remember { mutableStateOf(false) }
 
     LaunchedEffect(status) {
-        val isFinished = status == EntryDownloadStatus.DOWNLOADED && previous != status
+        val isFinished = isDownloadFinished(previous = previous, status = status)
 
         previous = status
 
@@ -123,6 +123,14 @@ private fun rememberJustSaved(status: EntryDownloadStatus): Boolean {
 
     return isJustSaved
 }
+
+// The first look at the disk also takes a row from "not downloaded" to "saved", and nothing was downloaded then.
+internal fun isDownloadFinished(
+    previous: EntryDownloadStatus,
+    status: EntryDownloadStatus,
+): Boolean =
+    status == EntryDownloadStatus.DOWNLOADED &&
+        (previous == EntryDownloadStatus.QUEUED || previous == EntryDownloadStatus.DOWNLOADING)
 
 // What a tap on the button does for each state; a saved chapter has no action.
 private fun EntryDownloadStatus.rowAction(): EntryDownloadAction? =

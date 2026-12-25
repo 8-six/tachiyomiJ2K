@@ -14,10 +14,10 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.feature.browse.R
-import eu.kanade.tachiyomi.feature.browse.components.BrowseSectionHeader
 import eu.kanade.tachiyomi.feature.browse.components.browseSectionTitle
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
@@ -88,11 +88,15 @@ private fun BrowseSourceList(
         modifier = modifier.fillMaxSize().testTag(BROWSE_LIST_TAG),
         contentPadding = PaddingValues(bottom = ListBottomPadding),
     ) {
-        state.groups.forEach { group ->
+        state.groups.forEachIndexed { groupIndex, group ->
             val sectionKey = group.section.key()
 
             item(key = "header:$sectionKey", contentType = "header") {
-                BrowseSectionHeader(title = browseSectionTitle(group.section), modifier = Modifier.animateItem())
+                TachiSectionTitle(
+                    title = browseSectionTitle(group.section),
+                    modifier = Modifier.animateItem(),
+                    isFirst = groupIndex == 0,
+                )
             }
 
             itemsIndexed(

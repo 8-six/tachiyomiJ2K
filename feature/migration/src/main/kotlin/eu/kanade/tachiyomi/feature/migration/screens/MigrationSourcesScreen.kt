@@ -160,7 +160,7 @@ private fun MigrationSourcesTopBar(
                 onClick = { uriHandler.openUri(MIGRATION_GUIDE_URL) },
             )
 
-            if (selected == null) {
+            if (selected == null && state.sources.isNotEmpty()) {
                 MigrationSortMenu(order = state.order, onSelect = { order ->
                     onEvent(MigrationSourcesEvent.OrderSelected(order))
                 })

@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsKindFilter
 
@@ -23,10 +24,13 @@ internal fun RecentsKindChips(
     onSelect: (RecentsKindFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
+
     Row(
         modifier =
             modifier
-                .horizontalScroll(rememberScrollState())
+                .fadesAtEdges(scroll)
+                .horizontalScroll(scroll)
                 .padding(horizontal = LocalTachiSpacing.current.scaled(16.dp)),
         horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
@@ -35,6 +39,7 @@ internal fun RecentsKindChips(
                 label = stringResource(filter.labelRes()),
                 selected = filter == selected,
                 onClick = { onSelect(filter) },
+                isQuiet = true,
             )
         }
     }

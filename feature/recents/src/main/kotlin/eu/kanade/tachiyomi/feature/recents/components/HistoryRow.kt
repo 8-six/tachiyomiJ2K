@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
@@ -298,9 +299,9 @@ private fun historyBody(
         }
 
         chapter.pagesLeft > 0 && !chapter.isRead -> {
-            val pages = chapter.pagesLeft.toInt()
-
-            "$read\n" + pluralStringResource(id = R.plurals.recents_pages_left, count = pages, pages)
+            progressText(kind = item.work.kind, left = chapter.pagesLeft.toInt())
+                ?.let { progress -> "$read\n$progress" }
+                ?: read
         }
 
         else -> {
@@ -308,3 +309,20 @@ private fun historyBody(
         }
     }
 }
+
+// A novel has no pages: what it has left is a share of its text, and a chapter not begun says nothing.
+@Composable
+@ReadOnlyComposable
+private fun progressText(
+    kind: MediaKind,
+    left: Int,
+): String? =
+    if (kind != MediaKind.NOVEL) {
+        pluralStringResource(id = R.plurals.recents_pages_left, count = left, left)
+    } else if (left in 1 until WHOLE_NOVEL) {
+        stringResource(R.string.recents_novel_read, WHOLE_NOVEL - left)
+    } else {
+        null
+    }
+
+private const val WHOLE_NOVEL = 100

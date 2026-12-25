@@ -18,10 +18,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
@@ -32,6 +35,9 @@ const val EXTENSIONS_SEARCH_TAG = "extensions_search"
 const val EXTENSIONS_SETTINGS_TAG = "extensions_settings"
 const val EXTENSIONS_LANGUAGES_TAG = "extensions_languages"
 
+/** What a page of the Browse sheet leaves under the tabs. */
+internal val SheetPageTop = 12.dp
+
 /** The header of the Extensions page in the Browse sheet: the search and its actions on one row. */
 @Composable
 internal fun ExtensionsSheetHeader(
@@ -40,10 +46,17 @@ internal fun ExtensionsSheetHeader(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalTachiSpacing.current
+
     Column(modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = TachiTokens.ListHorizontalMargin, end = 4.dp),
+            modifier =
+                Modifier.padding(
+                    start = TachiTokens.ListHorizontalMargin,
+                    end = TachiTokens.ListHorizontalMargin + spacing.trailingIconEdge,
+                    top = spacing.scaled(SheetPageTop),
+                ),
         ) {
             ExtensionsSearch(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
             LanguagesAction(onEvent = onEvent)
@@ -84,7 +97,7 @@ private fun ExtensionsStatus(
 @Composable
 private fun LanguagesAction(onEvent: (ExtensionsEvent) -> Unit) {
     TachiIconButton(
-        icon = ImageVector.vectorResource(R.drawable.ic_language_24dp),
+        icon = ImageVector.vectorResource(R.drawable.ic_filter_list_24dp),
         contentDescription = stringResource(R.string.extensions_filter_languages),
         onClick = { onEvent(ExtensionsEvent.LanguagesClicked) },
         modifier = Modifier.testTag(EXTENSIONS_LANGUAGES_TAG),

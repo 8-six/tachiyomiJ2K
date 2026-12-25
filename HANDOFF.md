@@ -223,6 +223,39 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         - O layout de cada categoria se perdia na atualização: a chave antiga era só o número dela.
         - Com a barra de baixo escondida, sobrava uma faixa vazia sob a lista da folha.
         - Tocar em Browse com a folha aberta agora a fecha, como no J2K.
+        - Na Biblioteca, o seletor de categorias cobria os filtros quando a gaveta crescia.
+        - Os botões de escolha não quebram mais no meio de uma palavra (`fittingTextSize`).
+        - A pasta de downloads aparece pelo caminho, sem "primary:", e a tela Armazenamento diz quando ela
+          é a do próprio app. Trocar a pasta oferece reiniciar o app.
+        - Fica assim: um capítulo de novel com 150 mil caracteres prende um quadro por 150 a 200 ms ao
+          abrir no G53 (o de 20 mil, até 31 ms); as categorias restauradas seguem a ordem do backup.
+
+39. [x] Os três relatórios de aparência do QA, num lote só. Falta o QA conferir.
+
+        Defeitos:
+
+        - A barra de baixo trocava os ícones entre as abas quando a de Novels aparecia (`key`).
+        - Com letra grande, a folha parada de Browse cortava as próprias abas: ela agora se mede.
+        - O Histórico dizia "páginas restantes" num novel, que não tem páginas: agora "35% lido".
+        - Detalhes mostrava o "✓" de recém-baixado em capítulos que já estavam no disco.
+        - Uma pasta de downloads perdida repetia o erro em cada linha: agora uma vez por fonte, com
+          "Escolher pasta".
+        - A moldura cinza da capa ficava na tela ao trocar de página (`fadesWithPage`).
+        - "Capítulos lidos na última semana" contava os abertos: o texto agora diz isso.
+
+        Aparência:
+
+        - Um título de seção só (`TachiSectionTitle`, `TachiGroupTitle`), do mesmo tamanho, cor e
+          espaço em todas as telas; margem de 16 dp nas buscas e nos cartões.
+        - Fila e armazenamento de downloads em cartões; repositórios com nome, situação e endereço em
+          linhas próprias; ícones de extensão sem a borda vazia que vem no arquivo (`TrimmedIcon`).
+        - Estatísticas em blocos iguais; textos de apoio de um tamanho só; ícones de editar e apagar
+          mais leves; filas de chips que esmaecem na borda.
+
+        Fica assim, por ser do J2K ou decisão anterior: capítulo antes do título em Recentes (há o
+        ajuste), selos no canto da capa, grade a 8 dp da borda, asterisco no ajuste mudado, cores do
+        gráfico, setas dos cabeçalhos da Biblioteca, espaço reservado para o botão de restaurar
+        (`297dbdb6`). O quadro cinza do MangaUpdates é do logotipo dele.
 
 ## Agora: quedas de quadro
 
@@ -300,6 +333,8 @@ Limitações conhecidas:
   vez em cada uma.
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.
 - MANGA Plus fora do escopo, a pedido do dono.
+- Uma capa do MangaDex vista pelo QA que não carrega depois de restaurar um backup: causa
+  desconhecida.
 - Uma linha de Recentes pode continuar destacada ao voltar para ela.
 - Páginas de mangá são decodificadas no tamanho original, o que gasta memória.
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada
@@ -313,12 +348,7 @@ Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já esc
 
 - "Selecionado" tem duas cores: azul forte (barra da fonte, botões das Configurações) e cinza
   azulado (barra inferior, chips de Recentes).
-- Navegar: margens laterais diferentes entre busca, cabeçalhos e cartões.
-- As tags de Detalhes e os outros chips que rolam de lado terminam cortados na borda; os de Recentes
-  já esmaecem (`fadesAtEdges`).
-- Biblioteca: vazio acima dos chips da folha de filtro, com espaços desiguais; na capa, os selos de
-  não lidos e de "Na biblioteca" seguem estilos diferentes.
-- Estatísticas: cartões de larguras soltas e título menor que o das Configurações.
+- Biblioteca: na capa, os selos de não lidos e de "Na biblioteca" seguem estilos diferentes.
 - O botão "Latest" da fonte se chama "Recentes" em português, como a aba; o J2K faz igual.
 
 ## Branches remotas

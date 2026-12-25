@@ -31,6 +31,7 @@ class DownloadStorageContentTest {
 
     private val events = mutableListOf<DownloadStorageEvent>()
     private var isPickerOpened = false
+    private var isRestarted = false
     private val loaded = DownloadStorageUiState().withUsage(STORAGE_FOLDERS)
 
     @Test
@@ -77,12 +78,15 @@ class DownloadStorageContentTest {
 
     @Test
     fun `change folder opens the picker and a new folder asks for a restart`() {
-        show(loaded.copy(folder = DownloadsFolder(path = "primary:Download/Tachi", isRestartNeeded = true)))
+        show(loaded.copy(folder = DownloadsFolder(path = "Download/Tachi", isRestartNeeded = true)))
         composeRule.onNodeWithTag(STORAGE_CHANGE_FOLDER_TAG).performClick()
 
         assertTrue(isPickerOpened)
-        composeRule.onNodeWithText("primary:Download/Tachi").assertIsDisplayed()
+        composeRule.onNodeWithText("Download/Tachi").assertIsDisplayed()
         composeRule.onNodeWithText("Restart the app to save new downloads in this folder").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Restart now").performClick()
+        assertTrue(isRestarted)
     }
 
     @Test
@@ -100,6 +104,7 @@ class DownloadStorageContentTest {
                     onEvent = events::add,
                     onBack = {},
                     onChangeFolder = { isPickerOpened = true },
+                    onRestart = { isRestarted = true },
                 )
             }
         }

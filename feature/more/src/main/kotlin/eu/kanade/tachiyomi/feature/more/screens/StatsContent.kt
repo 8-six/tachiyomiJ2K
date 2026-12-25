@@ -1,23 +1,22 @@
 package eu.kanade.tachiyomi.feature.more.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
-import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.more.R
+import eu.kanade.tachiyomi.feature.more.components.MoreRow
 import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.components.StatsBars
 import eu.kanade.tachiyomi.feature.more.components.StatsDays
@@ -30,6 +29,8 @@ import eu.kanade.tachiyomi.feature.more.components.durationText
 import eu.kanade.tachiyomi.feature.more.state.StatsUiState
 
 private const val TILES_IN_ROW = 3
+private val TileGap = 8.dp
+private val DetailsTop = 12.dp
 private const val MAX_SOURCES_IN_CHART = 10
 
 /**
@@ -83,8 +84,12 @@ private fun LazyListScope.statsItems(
 ) {
     item(key = "totals") { Totals(state) }
     item(key = "details") {
-        TachiTonalButton(onClick = onOpenDetails, modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text(text = stringResource(R.string.stats_details))
+        TachiCardGroups(modifier = Modifier.padding(top = DetailsTop)) {
+            MoreRow(
+                icon = R.drawable.ic_more_query_stats_24dp,
+                title = stringResource(R.string.stats_details),
+                onClick = onOpenDetails,
+            )
         }
     }
 
@@ -125,46 +130,42 @@ private fun LazyListScope.statsItems(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Totals(state: StatsUiState) {
     val overview = state.overview
 
-    FlowRow(
-        modifier = Modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = TILES_IN_ROW,
-    ) {
-        val tile = Modifier.weight(1f).fillMaxRowHeight()
-
-        StatsTile(value = overview.works.toString(), label = stringResource(R.string.stats_works), modifier = tile)
-        StatsTile(
-            value = overview.chapters.toString(),
-            label = stringResource(R.string.stats_chapters),
-            modifier = tile,
-        )
-        StatsTile(
-            value = overview.readChapters.toString(),
-            label = stringResource(R.string.stats_read),
-            modifier = tile,
-        )
-        StatsTile(
-            value = overview.trackedWorks.toString(),
-            label = stringResource(R.string.stats_tracked),
-            modifier = tile,
-        )
-        StatsTile(value = overview.localWorks.toString(), label = stringResource(R.string.stats_local), modifier = tile)
-        StatsTile(
-            value = state.downloadedChapters.toString(),
-            label = stringResource(R.string.stats_downloaded),
-            modifier = tile,
-        )
-        StatsTile(value = overview.sources.toString(), label = stringResource(R.string.stats_sources), modifier = tile)
+    TotalsGrid {
+        StatsTile(value = overview.works.toString(), label = stringResource(R.string.stats_works))
+        StatsTile(value = overview.chapters.toString(), label = stringResource(R.string.stats_chapters))
+        StatsTile(value = overview.readChapters.toString(), label = stringResource(R.string.stats_read))
+        StatsTile(value = overview.trackedWorks.toString(), label = stringResource(R.string.stats_tracked))
+        StatsTile(value = overview.localWorks.toString(), label = stringResource(R.string.stats_local))
+        StatsTile(value = state.downloadedChapters.toString(), label = stringResource(R.string.stats_downloaded))
+        StatsTile(value = overview.sources.toString(), label = stringResource(R.string.stats_sources))
         StatsTile(
             value = durationText(overview.readDuration),
             label = stringResource(R.string.stats_read_duration),
-            modifier = tile,
         )
+    }
+}
+
+// Every tile has the size of the tallest one, also in a last row that is not full.
+@Composable
+private fun TotalsGrid(tiles: @Composable () -> Unit) {
+    Layout(content = tiles, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { found, constraints ->
+        val gap = TileGap.roundToPx()
+        val width = (constraints.maxWidth - gap * (TILES_IN_ROW - 1)) / TILES_IN_ROW
+        val height = found.maxOf { tile -> tile.maxIntrinsicHeight(width) }
+        val placed = found.map { tile -> tile.measure(Constraints.fixed(width = width, height = height)) }
+        val rows = (placed.size + TILES_IN_ROW - 1) / TILES_IN_ROW
+
+        layout(width = constraints.maxWidth, height = rows * (height + gap) - gap) {
+            placed.forEachIndexed { index, tile ->
+                tile.placeRelative(
+                    x = index % TILES_IN_ROW * (width + gap),
+                    y = index / TILES_IN_ROW * (height + gap),
+                )
+            }
+        }
     }
 }

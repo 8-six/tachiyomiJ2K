@@ -20,7 +20,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.feature.more.state.StatsChartStyle
 import eu.kanade.tachiyomi.feature.more.state.StatsChartValues
@@ -44,7 +43,7 @@ internal fun StatsDetailsChart(
     val contentColor = MaterialTheme.colorScheme.onSurface
     val baselineColor = MaterialTheme.colorScheme.outlineVariant
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(fontSize = 10.sp, color = contentColor)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = contentColor)
     val shapeModifier =
         when (stat.chartStyle()) {
             StatsChartStyle.PIE -> Modifier.aspectRatio(1f)

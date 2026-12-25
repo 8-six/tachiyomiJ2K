@@ -26,8 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
@@ -60,7 +62,7 @@ internal fun GenreTags(
             // scrolling Row lay out every tag in the entry's first frame.
             LazyRow(
                 state = row,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fadesAtEdges(row),
                 horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
                 items(header.genres, key = { genre -> genre }, contentType = { "genre" }) { genre ->
@@ -180,7 +182,8 @@ private fun GenreTag(
     ) {
         Text(
             text = genre,
-            style = MaterialTheme.typography.labelMedium,
+            // As the labels of the actions over them.
+            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp),
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         )

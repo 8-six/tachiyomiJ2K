@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -242,9 +243,9 @@ fun LibraryContent(
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
     val pullState = rememberPullToRefreshState()
     var drawerHeight by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-
-    val drawerHeightDp = with(density) { drawerHeight.toDp() }
+    // The grid keeps the room of the chips while the drawer grows over it, so it is not laid out on every frame.
+    var gridRoom by remember { mutableIntStateOf(0) }
+    val gridRoomDp = with(LocalDensity.current) { gridRoom.toDp() }
 
     // The display options are a bottom sheet like Sort by and Group by, so the drawer's last stage opens it instead.
     val openDrawer: (LibraryDrawerStage) -> Unit = { stage ->
@@ -300,7 +301,10 @@ fun LibraryContent(
             )
         },
         snackbarHost = {
-            TachiSnackbarHost(moves.host, modifier = Modifier.bottomBarPadding().padding(bottom = drawerHeightDp))
+            TachiSnackbarHost(
+                moves.host,
+                modifier = Modifier.offset { IntOffset(x = 0, y = -drawerHeight) }.bottomBarPadding(),
+            )
         },
         floatingActionButtonPosition =
             state.display.copy(hopperGravity = hopperSide).hopperPosition(),
@@ -322,7 +326,7 @@ fun LibraryContent(
                     ),
                 modifier =
                     Modifier
-                        .offset(y = -drawerHeightDp)
+                        .offset { IntOffset(x = 0, y = -drawerHeight) }
                         .bottomBarPadding()
                         .horizontalSwipe(state.display.moveSelectorAction(shownAt = hopperSide, onEvent = onEvent))
                         .hopperWiggle(state.display.isHopperTipPending),
@@ -336,7 +340,7 @@ fun LibraryContent(
                 scroller = scroller,
                 searchField = searchField,
                 pullState = pullState,
-                bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + drawerHeightDp,
+                bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + gridRoomDp,
                 callbacks =
                     LibraryBodyCallbacks(
                         onEvent = onEvent,
@@ -346,7 +350,11 @@ fun LibraryContent(
                         onSortClick = sortSheet::open,
                         onStageChange = openDrawer,
                         onSheetChange = { sheet -> shownSheet = sheet },
-                        onDrawerHeightChange = { height -> drawerHeight = height },
+                        onDrawerHeightChange = { height ->
+                            drawerHeight = height
+
+                            if (drawer != LibraryDrawerStage.EXPANDED || height == 0) gridRoom = height
+                        },
                         onGlobalSearch = onGlobalSearch,
                     ),
                 drawer = drawer,

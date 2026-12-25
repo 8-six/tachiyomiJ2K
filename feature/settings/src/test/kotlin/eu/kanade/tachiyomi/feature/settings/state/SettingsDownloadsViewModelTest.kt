@@ -249,14 +249,15 @@ class SettingsDownloadsViewModelTest {
         )
         val viewModel = viewModel()
 
-        assertEquals("primary:TachiyomiJ2K/downloads", viewModel.state.value.downloads.location)
+        assertEquals("TachiyomiJ2K/downloads", viewModel.state.value.downloads.location)
         assertFalse(SettingsStorageItems.downloadLocation.key in viewModel.state.value.modifiedKeys)
         assertTrue(SettingsStorageItems.downloadLocation.key in SettingsItems.actionKeys)
 
         preferences.downloadsDirectory().set("file:///storage/emulated/0/Tachi/downloads")
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals("/storage/emulated/0/Tachi/downloads", viewModel.state.value.downloads.location)
+        // Not a picked folder: downloads stay in the app's own storage.
+        assertEquals("", viewModel.state.value.downloads.location)
     }
 
     @Test

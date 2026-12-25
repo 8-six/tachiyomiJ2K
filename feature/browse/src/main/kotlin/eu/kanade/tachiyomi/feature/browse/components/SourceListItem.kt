@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
@@ -54,14 +56,15 @@ internal fun SourceListItem(
     onLongClick: (() -> Unit)? = null,
 ) {
     val name = sourceName(row)
+    val spacing = LocalTachiSpacing.current
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.rowHeight)
+                .heightIn(min = spacing.rowHeight)
                 .combinedClickable(onLongClick = onLongClick, onClick = onClick)
-                .padding(start = LocalTachiSpacing.current.scaled(IconRoom), end = TachiTokens.Spacing),
+                .padding(start = spacing.scaled(IconRoom), end = spacing.trailingIconEdge),
         horizontalArrangement = Arrangement.spacedBy(RowSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -69,7 +72,7 @@ internal fun SourceListItem(
 
         Text(
             text = name,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -77,7 +80,12 @@ internal fun SourceListItem(
         )
 
         if (row.source.isLatestSupported) {
-            TachiTextButton(onClick = onLatestClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+            // On every row, so it stands back behind the names.
+            TachiTextButton(
+                onClick = onLatestClick,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
+            ) {
                 Text(text = stringResource(R.string.browse_latest))
             }
         }
@@ -88,7 +96,7 @@ internal fun SourceListItem(
             TachiIconToggleButton(
                 checked = row.isPinned,
                 onCheckedChange = { onPinClick() },
-                modifier = Modifier.size(TachiTokens.TouchTarget),
+                modifier = Modifier.size(spacing.control),
             ) {
                 Icon(
                     painter =

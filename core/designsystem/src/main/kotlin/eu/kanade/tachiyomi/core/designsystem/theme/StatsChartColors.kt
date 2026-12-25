@@ -1,12 +1,10 @@
 package eu.kanade.tachiyomi.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 
 /** J2K's chart colors: the pie palette, the status and score maps and the rank badge, as Compose tokens. */
 object StatsChartColors {
     private const val UNKNOWN_STATUS = 0
-    private const val INNER_RING_WHITE = 0.35f
 
     val pie: List<Color> =
         listOf(
@@ -55,7 +53,4 @@ object StatsChartColors {
     fun status(code: Int): Color = statusColors[code] ?: statusColors.getValue(UNKNOWN_STATUS)
 
     fun score(score: Int): Color = scores[(score - 1).coerceIn(minimumValue = 0, maximumValue = scores.lastIndex)]
-
-    /** The thin pale ring just inside J2K's pie hole: the slice color mixed toward white. */
-    fun pieInnerRing(slice: Color): Color = lerp(start = slice, stop = Color.White, fraction = INNER_RING_WHITE)
 }

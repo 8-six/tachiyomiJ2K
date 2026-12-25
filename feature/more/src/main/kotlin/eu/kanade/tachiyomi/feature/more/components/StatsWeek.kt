@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.more.R
 import java.time.format.TextStyle
 
+private val BaseHeight = 4.dp
+
 /** Chapters read per day over the last week, as vertical bars with the weekday under each. */
 @Composable
 internal fun StatsWeek(
@@ -47,7 +49,13 @@ internal fun StatsWeek(
                     val radius = CornerRadius(x = 4.dp.toPx(), y = 4.dp.toPx())
                     val height = size.height * day.chapters / largest
 
-                    drawRoundRect(color = track, cornerRadius = radius)
+                    // Only a line to stand on: a full track reads as a full day.
+                    drawRoundRect(
+                        color = track,
+                        topLeft = Offset(x = 0f, y = size.height - BaseHeight.toPx()),
+                        size = Size(width = size.width, height = BaseHeight.toPx()),
+                        cornerRadius = radius,
+                    )
                     drawRoundRect(
                         color = bar,
                         topLeft = Offset(x = 0f, y = size.height - height),

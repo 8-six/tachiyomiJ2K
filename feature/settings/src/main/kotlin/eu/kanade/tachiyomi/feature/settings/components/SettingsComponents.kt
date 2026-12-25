@@ -30,7 +30,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
@@ -80,20 +79,7 @@ internal fun SettingsCategory(
     @StringRes titleRes: Int,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = LocalTachiSpacing.current
-
-    Text(
-        text = stringResource(titleRes),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier =
-            modifier.layoutId(TACHI_GROUP_BREAK).padding(
-                start = TachiTokens.ListHorizontalMargin,
-                end = TachiTokens.ListHorizontalMargin,
-                top = spacing.small,
-                bottom = spacing.extraSmall,
-            ),
-    )
+    TachiGroupTitle(title = stringResource(titleRes), modifier = modifier)
 }
 
 /** A section of the main page. J2K puts its icon in a tonal circle, hidden when "Icons in Settings" is off. */

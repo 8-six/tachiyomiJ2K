@@ -26,12 +26,12 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 private val SlotGap = 16.dp
-private val TextRoom = 4.dp
+private val TextRoom = 8.dp
 
 /**
  * Material's list item at J2K's height: its own `ListItem` fixes 56, 72 and 88 dp and ignores the density. The slots
  * and colors are Material's, so a caller only changes the name. [startEdge] is for a card whose leading picture keeps
- * the same room at its side as above and below it.
+ * the same room at its side as above and below it, and [endEdge] for one that ends with an icon button.
  */
 @Suppress("LongParameterList") // The slots of Material's ListItem.
 @Composable
@@ -43,6 +43,7 @@ fun TachiListItem(
     trailingContent: (@Composable () -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors(),
     startEdge: Dp = TachiTokens.ListHorizontalMargin,
+    endEdge: Dp = TachiTokens.ListHorizontalMargin,
     headlineContent: @Composable () -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
@@ -55,7 +56,7 @@ fun TachiListItem(
                 .fillMaxWidth()
                 .background(colors.containerColor)
                 .heightIn(min = spacing.rowHeight)
-                .padding(start = startEdge, end = TachiTokens.ListHorizontalMargin),
+                .padding(start = startEdge, end = endEdge),
         horizontalArrangement = Arrangement.spacedBy(SlotGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

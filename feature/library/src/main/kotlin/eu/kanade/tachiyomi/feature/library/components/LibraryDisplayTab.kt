@@ -141,7 +141,7 @@ private fun PerCategorySwitch(
             )
             Text(
                 text = stringResource(R.string.library_display_layout_per_category_summary),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -216,7 +216,7 @@ private fun GridSizeRow(
                 )
                 Text(
                     text = gridSizeSummary(gridSize = gridStepToSize(step), gridWidthPx = gridWidthPx),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

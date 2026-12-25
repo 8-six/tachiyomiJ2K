@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -46,6 +47,8 @@ import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
+import eu.kanade.tachiyomi.feature.recents.components.RecentsCoverGap
+import eu.kanade.tachiyomi.feature.recents.components.RecentsCoverWidth
 import eu.kanade.tachiyomi.feature.recents.components.RecentsGroupHeader
 import eu.kanade.tachiyomi.feature.recents.components.RecentsRowHorizontal
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
@@ -63,6 +66,8 @@ import eu.kanade.tachiyomi.feature.recents.state.downloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.forWork
 
 const val RECENTS_LIST_TAG = "recents_list"
+
+private val LinkArrowSize = 18.dp
 
 @Suppress("LongParameterList", "LongMethod") // The state, its events, the ways out and the top bar buttons.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -264,7 +269,7 @@ private fun LazyListScope.viewAllFooter(
     }
 }
 
-// J2K's footer: an arrow and the link, at the start of the row.
+// J2K's footer, in the column of the rows' text.
 @Composable
 private fun ViewAllLink(
     @StringRes label: Int,
@@ -272,6 +277,7 @@ private fun ViewAllLink(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
+    val textStart = spacing.scaled(RecentsRowHorizontal) + RecentsCoverWidth + spacing.scaled(RecentsCoverGap)
 
     Row(
         modifier =
@@ -279,19 +285,20 @@ private fun ViewAllLink(
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = TachiTokens.TouchTarget)
-                .padding(horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal)),
-        horizontalArrangement = Arrangement.spacedBy(spacing.large),
+                .padding(start = textStart, end = spacing.scaled(RecentsRowHorizontal)),
+        horizontalArrangement = Arrangement.spacedBy(spacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-        )
         Text(
             text = stringResource(label),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(LinkArrowSize),
         )
     }
 }

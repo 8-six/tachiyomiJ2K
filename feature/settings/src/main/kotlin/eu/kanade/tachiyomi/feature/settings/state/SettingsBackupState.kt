@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 data class SettingsBackupState(
     val choices: Map<SettingsBackupChoice, Int> =
         SettingsBackupChoice.entries.associateWith { choice -> choice.default },
-    /** The stored folder as the user reads it, such as `primary:TachiyomiJ2K/backup`. */
+    /** The stored folder as the user reads it, such as `TachiyomiJ2K/backup`. */
     val location: String = "",
     /**
      * The location is J2K's default file path, not a picked folder: Android 11+ scoped storage may refuse it, and the

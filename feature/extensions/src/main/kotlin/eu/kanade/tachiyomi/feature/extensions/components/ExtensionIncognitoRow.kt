@@ -56,7 +56,7 @@ internal fun ExtensionIncognitoRow(
             Text(text = stringResource(R.string.extensions_incognito), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.extensions_incognito_summary),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

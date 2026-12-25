@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -20,14 +15,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSection
@@ -47,43 +39,34 @@ internal fun ExtensionSectionHeader(
     onOrderPick: (InstalledOrder) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .padding(start = TachiTokens.ListHorizontalMargin, end = 4.dp),
-    ) {
-        Text(
-            text = title(section),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-
+    val action: (@Composable () -> Unit)? =
         when (section) {
             is ExtensionSection.Updates -> {
-                TachiTextButton(
-                    onClick = if (isUpdating) onUpdatesCancel else onUpdateAll,
-                    modifier = Modifier.testTag(EXTENSIONS_UPDATE_ALL_TAG),
-                ) {
-                    Text(
-                        text =
-                            stringResource(
-                                if (isUpdating) R.string.extensions_cancel else R.string.extensions_update_all,
-                            ),
-                    )
+                {
+                    TachiTextButton(
+                        onClick = if (isUpdating) onUpdatesCancel else onUpdateAll,
+                        modifier = Modifier.testTag(EXTENSIONS_UPDATE_ALL_TAG),
+                    ) {
+                        Text(
+                            text =
+                                stringResource(
+                                    if (isUpdating) R.string.extensions_cancel else R.string.extensions_update_all,
+                                ),
+                        )
+                    }
                 }
             }
 
             is ExtensionSection.Installed -> {
-                SortMenu(order = section.order, onOrderPick = onOrderPick)
+                { SortMenu(order = section.order, onOrderPick = onOrderPick) }
             }
 
-            is ExtensionSection.Available -> {}
+            is ExtensionSection.Available -> {
+                null
+            }
         }
-    }
+
+    TachiSectionTitle(title = title(section), modifier = modifier, action = action)
 }
 
 @Composable
@@ -118,6 +101,7 @@ private fun SortMenu(
             icon = ImageVector.vectorResource(R.drawable.ic_sort_24dp),
             contentDescription = stringResource(R.string.extensions_sort_by),
             onClick = { isOpen = true },
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(EXTENSIONS_SORT_TAG),
         )
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {

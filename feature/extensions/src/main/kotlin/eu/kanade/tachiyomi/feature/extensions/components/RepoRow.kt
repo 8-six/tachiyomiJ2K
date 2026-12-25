@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
@@ -27,9 +28,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoCheck
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
@@ -39,10 +40,11 @@ const val REPO_ADD_TAG = "repo_add"
 const val REPO_TOGGLE_TAG = "repo_toggle"
 
 private const val DISABLED_ALPHA = 0.5f
-private const val SEPARATOR = "•"
+private const val SCHEME_END = "://"
 
-// The globe's own target adds the rest of its room.
-private val GlobeEdge = 4.dp
+// The globe takes the place of an extension's icon, so the texts of both lists start at one line.
+private val GlobeEdge = 8.dp
+private val GlobeSlot = 32.dp
 
 /** J2K's first row, "Add store". */
 @Composable
@@ -57,7 +59,7 @@ internal fun RepoAddRow(
         startEdge = GlobeEdge,
         leadingContent = {
             Box(
-                modifier = Modifier.size(LocalTachiSpacing.current.control),
+                modifier = Modifier.size(GlobeSlot),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -94,13 +96,18 @@ internal fun RepoRow(
         modifier = modifier.clickable(onClickLabel = editLabel, role = Role.Button, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
-                contentDescription = stringResource(R.string.repos_website, repo.title),
-                onClick = { onOpen(repo.website ?: repo.url) },
-            )
+            Box(modifier = Modifier.size(GlobeSlot), contentAlignment = Alignment.Center) {
+                TachiIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
+                    contentDescription = stringResource(R.string.repos_website, repo.title),
+                    onClick = { onOpen(repo.website ?: repo.url) },
+                    modifier = Modifier.wrapContentSize(unbounded = true),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
         startEdge = GlobeEdge,
+        endEdge = LocalTachiSpacing.current.trailingIconEdge,
         supportingContent = { RepoSupportingText(repo) },
         trailingContent = { RepoActions(repo = repo, onToggle = onToggle, onOpen = onOpen) },
     ) {
@@ -114,13 +121,14 @@ internal fun RepoRow(
     }
 }
 
-// One line, so a store takes two: how its last read went, then its URL when the title is not the URL already.
+// How its last read went, then its URL when the title is not the URL already. Its end tells two stores of one site
+// apart, so a long one is cut in the middle.
 @Composable
 private fun RepoSupportingText(repo: RepoInfo) {
     val status = status(repo)
     val isUrlShown = repo.title != repo.url
 
-    Row(horizontalArrangement = Arrangement.spacedBy(TachiTokens.Spacing)) {
+    Column {
         if (status != null) {
             val isFailed = repo.isEnabled && repo.check == RepoCheck.Failed
 
@@ -130,11 +138,15 @@ private fun RepoSupportingText(repo: RepoInfo) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-
-            if (isUrlShown) Text(text = SEPARATOR)
         }
 
-        if (isUrlShown) Text(text = repo.url, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (isUrlShown) {
+            Text(
+                text = repo.url.substringAfter(SCHEME_END),
+                maxLines = 1,
+                overflow = TextOverflow.MiddleEllipsis,
+            )
+        }
     }
 }
 
@@ -165,6 +177,7 @@ private fun RepoActions(
                 icon = ImageVector.vectorResource(R.drawable.ic_discord_24dp),
                 contentDescription = stringResource(R.string.repos_discord, repo.title),
                 onClick = { onOpen(discord) },
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -178,6 +191,7 @@ private fun RepoActions(
                         if (repo.isEnabled) R.string.repos_disable else R.string.repos_enable,
                     ),
                 onClick = onToggle,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag(REPO_TOGGLE_TAG),
             )
         }

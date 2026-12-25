@@ -307,6 +307,7 @@
     <string name="em_fine_value">%1$.2f em</string>
     <string name="downloads">Downloads</string>
     <string name="download_location">Download location</string>
+    <string name="download_location_app">App storage (internal)</string>
     <string name="storage_usage">Storage usage</string>
     <string name="storage_usage_summary">See how much space each source\'s downloads use and delete them</string>
     <string name="storage_usage_total">Downloads: %1$s</string>
@@ -445,6 +446,7 @@
     <string name="update_to_nightly">Nightly builds</string>
     <string name="update_to_nightly_summary">Get each new build from GitHub. It can be unstable, and installs on its own with automatic updates on</string>
     <string name="check_for_beta_releases">Check for beta releases</string>
+    <string name="beta_needs_no_nightly">No effect while Tachi checks for nightly builds</string>
     <string name="try_new_features">Try new features before they\'re officially released. Beta releases may be unstable and are provided to give feedback to the developer.</string>
     <string name="warning">Warning</string>
     <string name="warning_enroll_into_beta">Beta releases may be unstable and could require clearing app data.</string>

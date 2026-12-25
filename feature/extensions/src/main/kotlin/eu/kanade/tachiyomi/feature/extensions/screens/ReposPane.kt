@@ -17,11 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.extensions.R
+import eu.kanade.tachiyomi.feature.extensions.components.SheetPageTop
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
@@ -52,7 +55,10 @@ fun ReposPaneContent(
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .padding(horizontal = TachiTokens.ListHorizontalMargin)
+                        .padding(top = LocalTachiSpacing.current.scaled(SheetPageTop)),
             ) {
                 RepoKind.entries.forEach { kind ->
                     TachiFilterChip(

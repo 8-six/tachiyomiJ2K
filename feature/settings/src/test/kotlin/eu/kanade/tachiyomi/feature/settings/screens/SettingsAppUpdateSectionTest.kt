@@ -78,8 +78,7 @@ class SettingsAppUpdateSectionTest {
     fun `beta row is off while nightlies are on`() {
         show(SettingsUiState())
 
-        composeRule
-        composeRule.onNodeWithText(string(R.string.try_new_features)).assertIsNotEnabled()
+        composeRule.onNodeWithText(string(R.string.beta_needs_no_nightly)).assertIsNotEnabled()
     }
 
     @Test

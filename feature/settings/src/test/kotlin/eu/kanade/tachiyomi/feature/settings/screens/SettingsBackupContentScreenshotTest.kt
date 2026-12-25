@@ -83,7 +83,7 @@ class SettingsBackupContentScreenshotTest {
                         location = "primary:TachiyomiJ2K/backup",
                     ),
                 downloads =
-                    SettingsDownloadState(location = "primary:TachiyomiJ2K/downloads", usedBytes = 734_003_200L),
+                    SettingsDownloadState(location = "TachiyomiJ2K/downloads", usedBytes = 734_003_200L),
                 modifiedKeys = setOf(SettingsBackupItems.interval.key),
             )
         val backup =

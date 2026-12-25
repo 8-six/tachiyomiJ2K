@@ -158,7 +158,7 @@ private fun RowTitle(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = source.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

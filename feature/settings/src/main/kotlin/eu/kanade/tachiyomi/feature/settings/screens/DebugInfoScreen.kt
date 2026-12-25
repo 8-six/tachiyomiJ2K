@@ -19,8 +19,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
@@ -61,12 +61,10 @@ fun DebugInfoScreen(
 
             state.info?.let { info ->
                 // Selectable, so a fact can be pasted into a bug report.
-                SelectionContainer {
-                    Column {
-                        AppInfoRows(info = info)
-                        DeviceInfoRows(info = info)
-                    }
-                }
+                TachiGroupTitle(title = stringResource(R.string.debug_app_info))
+                SelectionContainer { AppInfoRows(info = info) }
+                TachiGroupTitle(title = stringResource(R.string.debug_device_info))
+                SelectionContainer { DeviceInfoRows(info = info) }
             }
         }
     }
@@ -78,7 +76,6 @@ private fun AppInfoRows(info: DebugInfo) {
     val unknown = stringResource(R.string.debug_unknown)
 
     Column {
-        SettingsCategory(titleRes = R.string.debug_app_info)
         DebugInfoRow(labelRes = R.string.debug_version, value = "${info.versionName} (${info.buildType})")
 
         if (info.commitSha.isNotEmpty()) DebugInfoRow(labelRes = R.string.debug_commit, value = info.commitSha)
@@ -95,7 +92,6 @@ private fun AppInfoRows(info: DebugInfo) {
 @Composable
 private fun DeviceInfoRows(info: DebugInfo) {
     Column {
-        SettingsCategory(titleRes = R.string.debug_device_info)
         DebugInfoRow(labelRes = R.string.debug_model, value = info.model)
         info.oneUiVersion?.let { version ->
             DebugInfoRow(labelRes = R.string.debug_one_ui_version, value = version)

@@ -57,7 +57,7 @@ class DownloadsScreenshotTest {
 
     private val storage =
         DownloadStorageUiState().withUsage(STORAGE_FOLDERS).copy(
-            folder = DownloadsFolder(path = "primary:Download/Tachiyomi", isRestartNeeded = true),
+            folder = DownloadsFolder(path = "Download/Tachiyomi", isRestartNeeded = true),
             selected = setOf("Bato/Naruto"),
         )
 
@@ -155,7 +155,13 @@ class DownloadsScreenshotTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                DownloadStorageContent(state = state, onEvent = {}, onBack = {}, onChangeFolder = {})
+                DownloadStorageContent(
+                    state = state,
+                    onEvent = {},
+                    onBack = {},
+                    onChangeFolder = {},
+                    onRestart = {},
+                )
             }
         }
     }

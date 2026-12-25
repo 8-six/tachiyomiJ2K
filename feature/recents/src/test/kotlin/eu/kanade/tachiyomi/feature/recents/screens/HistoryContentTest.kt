@@ -121,6 +121,35 @@ class HistoryContentTest {
         )
 
     @Test
+    fun `a novel says how much of it was read, never its pages`() {
+        val novel = work(id = 4L, title = "Novel", kind = MediaKind.NOVEL)
+        val rows =
+            listOf(100L, 65L).map { left ->
+                HistoryItem(
+                    key = "4|/$left",
+                    work = novel,
+                    chapter =
+                        chapter(
+                            path = "/$left",
+                            title = "Chapter $left",
+                            number = 1.0,
+                            pagesLeft = left,
+                            lastRead = NOW - 5 * HOUR,
+                        ),
+                    lastRead = NOW - 5 * HOUR,
+                    isNextChapter = false,
+                    extraChapters = emptyList(),
+                )
+            }
+
+        show(state = loaded.copy(items = rows))
+
+        composeRule.onNodeWithText("35% read", substring = true).assertExists()
+        composeRule.onNodeWithText("pages left", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("\n0% read", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `a row at rest draws nothing behind it until it is swiped`() {
         show(state = loaded)
 

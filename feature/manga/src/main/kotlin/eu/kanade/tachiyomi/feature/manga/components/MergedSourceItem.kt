@@ -139,7 +139,7 @@ internal fun AddMergedSourceRow(
             Icon(imageVector = Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
 
-        Text(text = stringResource(R.string.entry_merged_add), style = MaterialTheme.typography.bodyMedium)
+        Text(text = stringResource(R.string.entry_merged_add), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -165,7 +165,7 @@ private fun MemberText(
     Column(modifier = modifier) {
         Text(
             text = row.sourceName,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

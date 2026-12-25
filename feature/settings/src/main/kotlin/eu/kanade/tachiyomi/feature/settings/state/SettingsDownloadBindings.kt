@@ -4,6 +4,7 @@ import android.provider.DocumentsContract
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 
 /** The preferences of the Downloads page. */
 internal class SettingsDownloadBindings(
@@ -49,7 +50,7 @@ internal class SettingsDownloadBindings(
         SettingsDownloadState(
             toggles = toggles.mapValues { (_, preference) -> preference.get() },
             choices = choices.mapValues { (_, preference) -> preference.get() },
-            location = readableLocation(preferences.downloadsDirectory().get()),
+            location = downloadLocation(preferences.downloadsDirectory().get()),
             removeExcludedCategories = preferences.removeExcludeCategories().get(),
             downloadNewCategories = preferences.downloadNewChaptersInCategories().get(),
             downloadNewCategoriesExcluded = preferences.excludeCategoriesInDownloadNew().get(),
@@ -85,15 +86,35 @@ internal fun isTreeLocation(stored: String): Boolean {
 }
 
 /**
- * J2K shows the folder's path rather than its URI: a storage tree reads as its document id
- * (`primary:TachiyomiJ2K/downloads`), a file URI as its path.
+ * J2K shows the folder's path rather than its URI: a storage tree reads as its path on the volume
+ * (`TachiyomiJ2K/downloads`), a file URI as its path.
  */
 internal fun readableLocation(stored: String): String {
     val uri = stored.toUri()
 
     return when {
-        uri.scheme == "content" && DocumentsContract.isTreeUri(uri) -> DocumentsContract.getTreeDocumentId(uri)
-        uri.scheme == "file" -> uri.path ?: stored
-        else -> stored
+        uri.scheme == "content" && DocumentsContract.isTreeUri(uri) -> {
+            treeName(
+                DocumentsContract.getTreeDocumentId(uri),
+            )
+        }
+
+        uri.scheme == "file" -> {
+            uri.path ?: stored
+        }
+
+        else -> {
+            stored
+        }
     }
 }
+
+private fun treeName(documentId: String): String =
+    SafTreeLabel
+        .parse(documentId)
+        ?.displayName
+        .orEmpty()
+        .ifEmpty { documentId }
+
+// Only a picked folder holds downloads. J2K's default path is not one, and they then stay in the app's own storage.
+private fun downloadLocation(stored: String): String = if (isTreeLocation(stored)) readableLocation(stored) else ""

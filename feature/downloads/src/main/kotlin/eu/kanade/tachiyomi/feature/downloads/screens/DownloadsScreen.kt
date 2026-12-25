@@ -126,6 +126,7 @@ fun DownloadsContent(
                 DownloadsList(
                     state = state,
                     onEvent = onEvent,
+                    onStorageClick = onStorageClick,
                     contentPadding = padding,
                     modifier = Modifier.fillMaxSize(),
                 )

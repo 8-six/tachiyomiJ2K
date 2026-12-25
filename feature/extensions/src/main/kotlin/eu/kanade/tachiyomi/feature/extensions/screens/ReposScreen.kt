@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,14 +25,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -47,7 +43,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
-import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.RepoAddRow
 import eu.kanade.tachiyomi.feature.extensions.components.RepoRow
@@ -61,9 +57,9 @@ import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 
 const val REPOS_LIST_TAG = "repos_list"
 
-private val GroupGap = 2.dp
-private val OuterCorner = 16.dp
-private val InnerCorner = 4.dp
+private val NoteEdge = 32.dp
+private val NoteTop = 12.dp
+private val NoteBottom = 8.dp
 
 @Composable
 fun ReposScreen(
@@ -190,20 +186,20 @@ private fun ReposList(
 ) {
     val uriHandler = rememberLinkHandler()
     val shown = state.shown
-    val count = shown.size + 1
     val open: (String) -> Unit = { url -> uriHandler.openUri(url) }
 
     LazyColumn(
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(GroupGap),
         modifier = modifier.fillMaxSize().testTag(REPOS_LIST_TAG),
     ) {
         item(key = "info", contentType = "info") { ReposNote(kind = state.kind) }
 
         item(key = "add/${state.kind}", contentType = "add") {
-            GroupedItem(shape = groupShape(index = 0, count = count)) {
-                RepoAddRow(kind = state.kind, onClick = { onEvent(ReposEvent.AddClicked()) })
-            }
+            RepoAddRow(
+                kind = state.kind,
+                onClick = { onEvent(ReposEvent.AddClicked()) },
+                modifier = Modifier.tachiCardRow(isFirst = true, isLast = shown.isEmpty()),
+            )
         }
 
         if (shown.isEmpty()) {
@@ -211,14 +207,13 @@ private fun ReposList(
         }
 
         itemsIndexed(items = shown, key = { _, repo -> "${repo.kind}/${repo.url}" }) { index, repo ->
-            GroupedItem(shape = groupShape(index = index + 1, count = count), modifier = Modifier.animateItem()) {
-                RepoRow(
-                    repo = repo,
-                    onClick = { onEvent(ReposEvent.EditClicked(repo)) },
-                    onToggle = { onEvent(ReposEvent.EnabledToggled(repo)) },
-                    onOpen = open,
-                )
-            }
+            RepoRow(
+                repo = repo,
+                onClick = { onEvent(ReposEvent.EditClicked(repo)) },
+                onToggle = { onEvent(ReposEvent.EnabledToggled(repo)) },
+                onOpen = open,
+                modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = index == shown.lastIndex),
+            )
         }
     }
 }
@@ -227,12 +222,16 @@ private fun ReposList(
 @Composable
 private fun ReposNote(kind: RepoKind) {
     val note = if (kind == RepoKind.PLUGIN) R.string.repos_info_plugins else R.string.repos_info_extensions
+    val spacing = LocalTachiSpacing.current
 
     Text(
         text = stringResource(note),
-        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 12.dp),
+        modifier =
+            Modifier
+                .padding(horizontal = NoteEdge)
+                .padding(top = spacing.scaled(NoteTop), bottom = spacing.scaled(NoteBottom)),
     )
 }
 
@@ -241,31 +240,6 @@ private fun ReposEmpty(kind: RepoKind) {
     val text = if (kind == RepoKind.PLUGIN) R.string.repos_empty_plugins else R.string.repos_empty
 
     EmptyState(title = stringResource(text))
-}
-
-// The 8-six J2K fork shows the stores as one Material 3 grouped list, like Edit categories.
-@Composable
-private fun GroupedItem(
-    shape: Shape,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        shape = shape,
-        color = tachiCardColor(),
-        modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin),
-        content = content,
-    )
-}
-
-private fun groupShape(
-    index: Int,
-    count: Int,
-): Shape {
-    val top = if (index == 0) OuterCorner else InnerCorner
-    val bottom = if (index == count - 1) OuterCorner else InnerCorner
-
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
 @Composable

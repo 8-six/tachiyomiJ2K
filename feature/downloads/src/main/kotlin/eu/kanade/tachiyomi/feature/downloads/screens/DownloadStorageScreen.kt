@@ -3,12 +3,15 @@ package eu.kanade.tachiyomi.feature.downloads.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
@@ -38,6 +41,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderCard
 import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderRow
@@ -55,10 +59,15 @@ import kotlinx.coroutines.withContext
 const val STORAGE_DELETE_TAG = "storage_delete_selected"
 const val STORAGE_LIST_TAG = "storage_list"
 
+private val ListTop = 4.dp
+private val ListBottom = 16.dp
+private val FoldersTop = 16.dp
+
 @Composable
 fun DownloadStorageScreen(
     viewModel: DownloadStorageViewModel,
     onBack: () -> Unit,
+    onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -73,10 +82,12 @@ fun DownloadStorageScreen(
         onEvent = viewModel::onEvent,
         onBack = onBack,
         onChangeFolder = { context.launchPicker { picker.launch(null) } },
+        onRestart = onRestart,
         modifier = modifier,
     )
 }
 
+@Suppress("LongParameterList") // The state, its events and the ways out of the screen.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DownloadStorageContent(
@@ -84,6 +95,7 @@ fun DownloadStorageContent(
     onEvent: (DownloadStorageEvent) -> Unit,
     onBack: () -> Unit,
     onChangeFolder: () -> Unit,
+    onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -134,6 +146,7 @@ fun DownloadStorageContent(
             state = state,
             onEvent = onEvent,
             onChangeFolder = onChangeFolder,
+            onRestart = onRestart,
             modifier = Modifier.fillMaxSize().padding(padding),
         )
     }
@@ -153,6 +166,7 @@ private fun StorageBody(
     state: DownloadStorageUiState,
     onEvent: (DownloadStorageEvent) -> Unit,
     onChangeFolder: () -> Unit,
+    onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val totalText =
@@ -162,9 +176,17 @@ private fun StorageBody(
             stringResource(R.string.storage_total, storageSize(state.totalBytes))
         }
 
-    LazyColumn(modifier = modifier.testTag(STORAGE_LIST_TAG)) {
+    LazyColumn(
+        modifier = modifier.testTag(STORAGE_LIST_TAG),
+        contentPadding = PaddingValues(top = ListTop, bottom = ListBottom),
+    ) {
         item(key = "folder") {
-            StorageFolderCard(folder = state.folder, totalText = totalText, onChangeFolder = onChangeFolder)
+            StorageFolderCard(
+                folder = state.folder,
+                totalText = totalText,
+                onChangeFolder = onChangeFolder,
+                onRestart = onRestart,
+            )
         }
 
         when {
@@ -184,11 +206,15 @@ private fun StorageBody(
             }
 
             else -> {
-                items(items = state.folders, key = { folder -> folder.id }) { folder ->
+                item(key = "gap") { Spacer(modifier = Modifier.height(FoldersTop)) }
+
+                itemsIndexed(items = state.folders, key = { _, folder -> folder.id }) { index, folder ->
                     StorageFolderRow(
                         folder = folder,
                         isSelected = folder.id in state.selected,
                         onToggle = { onEvent(DownloadStorageEvent.FolderToggled(folder.id)) },
+                        modifier =
+                            Modifier.tachiCardRow(isFirst = index == 0, isLast = index == state.folders.lastIndex),
                     )
                 }
             }
@@ -231,7 +257,7 @@ private fun DownloadStorageContentPreview() {
             state =
                 DownloadStorageUiState(
                     isLoading = false,
-                    folder = DownloadsFolder(path = "primary:Download/Tachiyomi"),
+                    folder = DownloadsFolder(path = "Download/Tachiyomi"),
                     folders =
                         listOf(
                             DownloadFolderSize(
@@ -245,6 +271,7 @@ private fun DownloadStorageContentPreview() {
             onEvent = {},
             onBack = {},
             onChangeFolder = {},
+            onRestart = {},
         )
     }
 }

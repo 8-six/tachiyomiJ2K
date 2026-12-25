@@ -170,7 +170,8 @@ private fun storageValues(
     val cache = advanced.chapterCacheBytes?.let { bytes -> Formatter.formatFileSize(context, bytes) }
 
     return mapOf(
-        SettingsStorageItems.downloadLocation.key to state.downloads.location,
+        SettingsStorageItems.downloadLocation.key to
+            state.downloads.location.ifEmpty { resources.getString(R.string.download_location_app) },
         SettingsStorageItems.storageUsage.key to
             usage?.let { size -> resources.getString(R.string.storage_usage_total, size) }.orEmpty(),
         SettingsStorageItems.clearChapterCache.key to

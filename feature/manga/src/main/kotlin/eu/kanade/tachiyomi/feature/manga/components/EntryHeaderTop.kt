@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 import eu.kanade.tachiyomi.core.ui.cover.sharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
@@ -184,11 +185,13 @@ private fun CoverCard(
         if (cover == null) Modifier else Modifier.sharedCover(work = cover.key, origin = origin, shape = shape)
 
     Box {
+        // Its shadow fades with it, or it stays behind as a frame while the page fades for the reader.
         Surface(
             shape = shape,
             shadowElevation = 4.dp,
             modifier =
                 shared
+                    .fadesWithPage()
                     .width(CoverWidth)
                     .aspectRatio(COVER_RATIO)
                     .semantics { contentDescription = description }
@@ -296,12 +299,10 @@ private fun HeaderInfo(
         if (merge != null && merge.sourceNames.isNotEmpty()) {
             MergedSourceNames(merge = merge)
         } else if (!isLoading) {
-            Text(
+            InfoLine(
+                icon = painterResource(R.drawable.ic_source_24dp),
                 text = header.sourceName ?: stringResource(R.string.entry_source_missing),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(4.dp)),
             )
         }
     }

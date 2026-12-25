@@ -47,7 +47,7 @@
     <string name="stats_by_type">By type</string>
     <string name="stats_by_source">By source</string>
     <string name="stats_by_tracker">By tracker</string>
-    <string name="stats_read_last_week">Read in the last 7 days</string>
+    <string name="stats_read_last_week">Chapters opened in the last 7 days</string>
     <!-- Mean tracker score, in the tracker's own scale. -->
     <string name="stats_mean_score">Mean score %1$s</string>
     <!-- A slice of a chart: its name and number of works, read by screen readers. -->

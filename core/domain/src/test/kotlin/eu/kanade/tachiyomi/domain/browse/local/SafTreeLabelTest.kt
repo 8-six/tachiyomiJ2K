@@ -35,6 +35,12 @@ class SafTreeLabelTest {
     }
 
     @Test
+    fun `the name shows the volume only when it is a removable one`() {
+        assertEquals("Manga/Ongoing", SafTreeLabel.parse("primary:Manga/Ongoing")?.displayName)
+        assertEquals("1A2B-3C4D/Books", SafTreeLabel.parse("1A2B-3C4D:Books")?.displayName)
+    }
+
+    @Test
     fun `malformed ids give null`() {
         assertNull(SafTreeLabel.parse(""))
         assertNull(SafTreeLabel.parse("Manga/Ongoing"))

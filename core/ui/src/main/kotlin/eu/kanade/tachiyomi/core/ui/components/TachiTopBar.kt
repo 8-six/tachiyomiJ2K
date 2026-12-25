@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -29,13 +30,13 @@ fun TachiTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     isTransparent: Boolean = false,
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    expandedHeight: Dp = TopAppBarDefaults.TopAppBarExpandedHeight,
+    expandedHeight: Dp = ToolbarHeight,
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     TopAppBar(
-        title = title,
+        title = { ProvideTextStyle(value = toolbarTitleStyle(), content = title) },
         modifier = modifier,
-        navigationIcon = navigationIcon,
+        navigationIcon = { ToolbarNavigation(icon = navigationIcon) },
         actions = actions,
         expandedHeight = expandedHeight,
         windowInsets = windowInsets,

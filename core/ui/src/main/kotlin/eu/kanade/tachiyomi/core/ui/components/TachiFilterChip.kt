@@ -15,12 +15,14 @@ import androidx.compose.ui.unit.sp
 // J2K's Theme.TextAppearance.Chip.
 internal val ChipTextSize = 13.sp
 
+/** The app's filter chip. A [isQuiet] one has no outline, for a second row under a row of chips. */
 @Composable
 fun TachiFilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isQuiet: Boolean = false,
 ) {
     FilterChip(
         selected = selected,
@@ -35,6 +37,7 @@ fun TachiFilterChip(
             )
         },
         modifier = modifier.height(FilterChipDefaults.Height),
+        border = if (isQuiet) null else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected),
     )
 }
 

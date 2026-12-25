@@ -11,6 +11,10 @@ data class SafTreeLabel(
     val isPrimary: Boolean
         get() = volumeId == PRIMARY_VOLUME
 
+    /** The folder as a person reads it: its path, after the volume when that is not the internal one. */
+    val displayName: String
+        get() = listOf(volumeId.takeUnless { isPrimary }.orEmpty(), path).filter(String::isNotEmpty).joinToString("/")
+
     companion object {
         private const val PRIMARY_VOLUME = "primary"
 

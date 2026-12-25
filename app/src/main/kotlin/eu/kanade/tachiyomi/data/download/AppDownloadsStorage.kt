@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.IoDispatcher
+import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadFolderSize
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
@@ -93,7 +94,16 @@ class AppDownloadsStorage(
             }
 
         val active = (storage as? SafDownloadStorage)?.tree
-        val path = wanted?.let { uri -> DocumentsContract.getTreeDocumentId(uri) }
+        val path =
+            wanted?.let { uri ->
+                val id = DocumentsContract.getTreeDocumentId(uri)
+
+                SafTreeLabel
+                    .parse(id)
+                    ?.displayName
+                    .orEmpty()
+                    .ifEmpty { id }
+            }
 
         return DownloadsFolder(path = path, isRestartNeeded = wanted != active)
     }

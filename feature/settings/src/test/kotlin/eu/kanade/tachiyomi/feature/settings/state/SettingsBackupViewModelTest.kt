@@ -206,7 +206,7 @@ class SettingsBackupViewModelTest {
         )
 
         assertFalse(viewModel.state.value.backup.isFileLocation)
-        assertEquals("primary:Backups", viewModel.state.value.backup.location)
+        assertEquals("Backups", viewModel.state.value.backup.location)
     }
 
     @Test

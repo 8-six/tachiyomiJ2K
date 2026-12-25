@@ -4,6 +4,7 @@ import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.download.DownloadFailures
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadManager
 import eu.kanade.tachiyomi.core.download.DownloadQueueState
@@ -111,6 +112,7 @@ private fun DownloadTask.toItem(errorText: (String) -> String): DownloadItem =
         downloadedPages = progress.downloadedFiles,
         totalPages = progress.totalFiles,
         error = error?.let(errorText),
+        isFolderMissing = error == DownloadFailures.NO_FOLDER,
         dateUpload = target.chapter.dateUpload,
         chapterNumber = target.chapter.chapterNumber,
     )

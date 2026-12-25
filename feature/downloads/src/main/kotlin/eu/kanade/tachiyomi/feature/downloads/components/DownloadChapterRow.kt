@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
@@ -28,14 +29,16 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
 
 /**
  * A chapter of the queue as J2K shows it: the [handle] when it can be dragged, the work, the chapter and the menu.
- * The section names the state; a line of its own adds the page progress or the error.
+ * The section names the state; a line of its own adds the page progress or, with [isErrorShown], the error.
  */
+@Suppress("LongParameterList") // The row, its section, what it drags by and whether its source says the error.
 @Composable
 internal fun DownloadChapterRow(
     item: DownloadItem,
     kind: DownloadSectionKind,
     onEvent: (DownloadsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    isErrorShown: Boolean = true,
     handle: (@Composable () -> Unit)? = null,
 ) {
     val actions = DownloadChapterAction.forSection(kind)
@@ -48,7 +51,7 @@ internal fun DownloadChapterRow(
                 .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .padding(
                     start = if (handle == null) TachiTokens.ListHorizontalMargin else TachiTokens.Spacing,
-                    end = TachiTokens.Spacing,
+                    end = LocalTachiSpacing.current.trailingIconEdge,
                 ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -74,7 +77,10 @@ internal fun DownloadChapterRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            DownloadChapterStatus(item = item, status = status)
+
+            if (isErrorShown || item.status != DownloadItemStatus.ERROR) {
+                DownloadChapterStatus(item = item, status = status)
+            }
         }
 
         DownloadOverflowMenu(
@@ -96,7 +102,10 @@ private fun DownloadChapterStatus(
 
     if (!isDownloading && item.status != DownloadItemStatus.ERROR) return
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TachiTokens.Spacing)) {
+    Column(
+        modifier = modifier.padding(top = LocalTachiSpacing.current.extraSmall),
+        verticalArrangement = Arrangement.spacedBy(TachiTokens.Spacing),
+    ) {
         Text(
             text = status,
             style = MaterialTheme.typography.bodySmall,

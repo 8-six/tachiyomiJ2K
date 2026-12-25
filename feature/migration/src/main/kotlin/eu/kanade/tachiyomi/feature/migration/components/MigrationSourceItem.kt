@@ -21,9 +21,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
@@ -31,6 +34,9 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
 const val MIGRATION_GENERIC_ICON_TAG = "migration_generic_icon"
 
 private val IconSize = 32.dp
+
+// What the row leaves at the side of its icon, as the extensions beside this page do.
+private val IconRoom = 8.dp
 
 /**
  * J2K's `SourceHolder`: the source icon, "Name (count)", the language or a red "not installed" (with a red "ORPHANED"
@@ -77,6 +83,8 @@ internal fun MigrationSourceItem(
                     null
                 }
             },
+        startEdge = LocalTachiSpacing.current.scaled(IconRoom),
+        endEdge = LocalTachiSpacing.current.trailingIconEdge,
         trailingContent = {
             TachiTextButton(
                 onClick = onAllClick,

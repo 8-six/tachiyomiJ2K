@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -83,7 +84,7 @@ internal fun ExtensionRow(
             .fillMaxWidth()
             .then(clickable)
             .heightIn(min = spacing.rowHeight)
-            .padding(horizontal = spacing.scaled(IconRoom))
+            .padding(start = spacing.scaled(IconRoom), end = spacing.trailingIconEdge)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),
@@ -120,6 +121,7 @@ internal fun ExtensionRow(
                 icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
                 contentDescription = stringResource(R.string.extensions_open_webview),
                 onClick = onWebsiteClick,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 

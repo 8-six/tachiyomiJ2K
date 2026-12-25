@@ -40,12 +40,12 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
-import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.WorkerActionDialog
 import eu.kanade.tachiyomi.feature.settings.components.WorkerInfoCard
 import eu.kanade.tachiyomi.feature.settings.components.titleRes
@@ -226,7 +226,7 @@ private fun LazyListScope.workerGroup(
     onEvent: (WorkerInfoEvent) -> Unit,
 ) {
     item(key = group.name, contentType = "header") {
-        SettingsCategory(titleRes = group.titleRes, modifier = Modifier.animateItem())
+        TachiSectionTitle(title = stringResource(group.titleRes), modifier = Modifier.animateItem())
     }
 
     if (workers.isEmpty()) {
@@ -238,7 +238,7 @@ private fun LazyListScope.workerGroup(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = TachiTokens.ListHorizontalMargin)
+                        .padding(horizontal = TachiTokens.ListHorizontalMargin * 2)
                         .animateItem(),
             )
         }

@@ -31,8 +31,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
-// J2K's card frame: the 56 dp action bar, 10 dp in from the sides, with 4 dp above and below the 48 dp card.
-private val CardSide = 10.dp
+// J2K's card frame: the 56 dp action bar, with 4 dp above and below the 48 dp card.
+// Its sides follow the cards under it.
+private val CardSide = 16.dp
 private val CardVertical = 4.dp
 
 /** Where the floating search card of a main tab sits. */

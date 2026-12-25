@@ -15,12 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
@@ -31,15 +30,7 @@ import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 internal fun SettingsCategory(
     @StringRes titleRes: Int,
 ) {
-    Text(
-        text = stringResource(titleRes),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier =
-            Modifier
-                .layoutId(TACHI_GROUP_BREAK)
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
+    TachiGroupTitle(title = stringResource(titleRes))
 }
 
 @Composable
@@ -88,7 +79,7 @@ internal fun SettingsValueRow(
 // The size of the summaries on the app's other settings pages.
 @Composable
 private fun SettingSummary(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodyMedium)
+    Text(text = text, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

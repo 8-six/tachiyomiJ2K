@@ -54,7 +54,7 @@ class SettingsDownloadsPageScreenshotTest {
                     SettingsDownloadChoice.entries.associateWith { it.default } +
                         (SettingsDownloadChoice.REMOVE_AFTER_READ to 1) +
                         (SettingsDownloadChoice.CONCURRENT_PAGES to 10),
-                location = "primary:TachiyomiJ2K/downloads",
+                location = "TachiyomiJ2K/downloads",
                 usedBytes = 734_003_200L,
                 downloadNewCategories = setOf("1"),
             )

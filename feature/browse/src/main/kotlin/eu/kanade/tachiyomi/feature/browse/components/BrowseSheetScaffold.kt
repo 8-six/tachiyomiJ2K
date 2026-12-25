@@ -84,9 +84,10 @@ internal fun BrowseSheetScaffold(
 @Composable
 internal fun BrowseSheetRisingPage(
     shownHeight: () -> Float,
+    peekHeight: Dp,
     content: @Composable () -> Unit,
 ) {
-    val restingHeight = BrowseSheetPeekHeight + LocalBottomBarPadding.current
+    val restingHeight = peekHeight + LocalBottomBarPadding.current
 
     Box(
         modifier =

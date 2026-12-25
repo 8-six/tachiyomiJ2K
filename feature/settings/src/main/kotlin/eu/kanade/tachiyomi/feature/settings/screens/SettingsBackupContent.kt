@@ -296,7 +296,7 @@ private fun SettingsBackupPreview() {
                     backup =
                         SettingsBackupState(
                             choices = mapOf(SettingsBackupChoice.INTERVAL to 24),
-                            location = "primary:TachiyomiJ2K/backup",
+                            location = "TachiyomiJ2K/backup",
                         ),
                 ),
             backup = SettingsBackupUiState(),

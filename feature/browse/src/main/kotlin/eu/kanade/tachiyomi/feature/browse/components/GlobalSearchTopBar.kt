@@ -97,7 +97,7 @@ private fun GlobalSearchInput(
             hint = {
                 Text(
                     text = stringResource(R.string.global_search_hint),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )

@@ -22,8 +22,12 @@ import androidx.compose.ui.unit.dp
 /** Marks a child of [TachiCardGroups] that sits between two groups instead of on a card. */
 const val TACHI_GROUP_BREAK = "tachi_group_break"
 
+/** Marks the title of a group, which stands clear of the card before it. */
+internal const val TACHI_GROUP_TITLE = "tachi_group_title"
+
 private val CardEdge = 16.dp
 private val CardGap = 2.dp
+private val TitleTop = 20.dp
 private val OuterCorner = 24.dp
 private val InnerCorner = 4.dp
 
@@ -47,13 +51,14 @@ fun TachiCardGroups(
         val measured =
             measurables.map { measurable ->
                 CardChild(
-                    isCard = measurable.layoutId != TACHI_GROUP_BREAK,
+                    isCard = measurable.layoutId != TACHI_GROUP_BREAK && measurable.layoutId != TACHI_GROUP_TITLE,
+                    isTitle = measurable.layoutId == TACHI_GROUP_TITLE,
                     placeable = measurable.measure(childConstraints),
                 )
             }
 
         val children = measured.filter { child -> child.placeable.height > 0 }
-        val positions = stackPositions(children = children, gap = CardGap.roundToPx())
+        val positions = stackPositions(children = children, gap = CardGap.roundToPx(), titleTop = TitleTop.roundToPx())
         val bottom = children.lastOrNull()?.let { last -> positions.last() + last.placeable.height } ?: 0
 
         // A height below the minimum would be centred, leaving a hole under the title.
@@ -77,17 +82,21 @@ fun TachiCardGroups(
 
 private data class CardChild(
     val isCard: Boolean,
+    val isTitle: Boolean,
     val placeable: Placeable,
 )
 
 private fun stackPositions(
     children: List<CardChild>,
     gap: Int,
+    titleTop: Int,
 ): List<Int> {
     var y = 0
 
     return children.mapIndexed { index, child ->
         if (child.isCard && children.getOrNull(index - 1)?.isCard == true) y += gap
+
+        if (child.isTitle && index > 0) y += titleTop
 
         y.also { y += child.placeable.height }
     }

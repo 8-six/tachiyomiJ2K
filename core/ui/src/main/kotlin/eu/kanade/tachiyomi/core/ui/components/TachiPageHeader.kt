@@ -32,16 +32,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 // J2K's expanded app bar: the 56 dp toolbar, then the big title 52 dp below it with 12 dp under it, so it starts where
 // the tabs' titles do. A short window keeps the title 12 dp under the toolbar.
-private val ToolbarHeight = 56.dp
 private val TitleGap = 52.dp
 private val ShortTitleGap = 12.dp
 private val ShortWindow = 600.dp
-private val SmallTitleSize = 20.sp
 
 // Beside the way back, as in J2K off its main pages and in the app's other toolbars.
 private val SmallTitleStart = 52.dp
@@ -73,12 +70,14 @@ internal fun TachiPageHeader(
                 .windowInsetsPadding(TopAppBarDefaults.windowInsets),
     ) {
         Box(modifier = Modifier.fillMaxWidth().height(ToolbarHeight).padding(horizontal = 4.dp)) {
-            Box(modifier = Modifier.align(Alignment.CenterStart)) { navigationIcon() }
+            Box(modifier = Modifier.align(Alignment.CenterStart)) {
+                ToolbarNavigation(icon = navigationIcon)
+            }
 
             if (isSmallTitleShown) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = SmallTitleSize),
+                    style = toolbarTitleStyle(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier =

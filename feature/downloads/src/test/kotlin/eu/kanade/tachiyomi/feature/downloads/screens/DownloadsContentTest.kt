@@ -25,6 +25,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.downloads.components.DOWNLOADS_FOLDER_TAG
 import eu.kanade.tachiyomi.feature.downloads.components.DOWNLOADS_MORE_TAG
 import eu.kanade.tachiyomi.feature.downloads.components.DOWNLOADS_STORAGE_TAG
 import eu.kanade.tachiyomi.feature.downloads.components.DOWNLOADS_TUTORIAL_TAG
@@ -334,6 +335,32 @@ class DownloadsContentTest {
 
     private fun scrollTo(text: String) {
         composeRule.onNodeWithTag(DOWNLOADS_LIST_TAG).performScrollToNode(hasText(text))
+    }
+
+    @Test
+    fun `an error of the whole source is said once, with the way to another folder`() {
+        var folderAsks = 0
+        val items =
+            listOf("7", "8").map { number ->
+                chapter(number = number, status = DownloadItemStatus.ERROR, error = "No folder")
+                    .copy(isFolderMissing = true)
+            }
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                DownloadsContent(
+                    state = DownloadsUiState().withSnapshot(DownloadsSnapshot(items)),
+                    onEvent = {},
+                    onBack = {},
+                    onStorageClick = { folderAsks++ },
+                )
+            }
+        }
+
+        composeRule.onAllNodesWithText("No folder").assertCountEquals(1)
+        composeRule.onNodeWithTag(DOWNLOADS_FOLDER_TAG).performClick()
+
+        assertEquals(1, folderAsks)
     }
 
     private fun show(state: DownloadsUiState) {

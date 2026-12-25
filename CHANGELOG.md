@@ -50,6 +50,8 @@ One line per change that a user would notice.
   each gives, and unmerge back to every entry with what was read.
 - Settings: the icon of each section has the same room on its four sides.
 - Extensions, stores, sources, downloads and migration: shorter rows, so more fit on the screen.
+- Every screen uses the same section titles, margins and cards, the download queue included, and
+  rows of chips fade at the edge.
 
 ### Removed
 
@@ -90,6 +92,12 @@ One line per change that a user would notice.
 - Library: a category keeps its own layout when you rename, move or sort it.
 - Downloads: a missing folder or a full disk is explained in plain words.
 - Merged titles: the cover and its color load right away after a restart.
+- Downloads: after choosing another folder, a button restarts the app to use it.
+- Downloads: a missing folder is said once for each source, with a button to choose another.
+- History: novels show how much was read instead of pages left.
+- Details: chapters already on the phone no longer look as if they had just been downloaded.
+- The tabs of the bottom bar no longer swap icons when the Novels tab appears.
+- Browse: the sheet shows its whole tabs with a large font.
 - Descriptions: names written between angle brackets are no longer lost.
 - Browse: rotating the phone or changing the theme with the sheet open no longer closes the app, and
   a tap on Browse closes the sheet.

@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,11 +47,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -122,7 +124,16 @@ private fun SwitchItem(
         enabled = item.isEnabled,
         shapes = shapes,
         colors = rowColors(),
-        supportingContent = item.subtitle?.let { text -> { Text(text, modifier = Modifier.animateContentSize()) } },
+        supportingContent =
+            item.subtitle?.let { text ->
+                {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.animateContentSize(),
+                    )
+                }
+            },
         trailingContent = { TachiSwitch(checked = item.isChecked, enabled = item.isEnabled) },
         content = { Text(item.label) },
     )
@@ -152,7 +163,13 @@ private fun MenuItem(
             contentPadding = rowPadding(),
             shapes = shapes,
             colors = rowColors(),
-            supportingContent = { Text(item.options.getOrElse(item.selected) { "" }, maxLines = 1) },
+            supportingContent = {
+                Text(
+                    text = item.options.getOrElse(item.selected) { "" },
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                )
+            },
             trailingContent = {
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(arrow))
             },
@@ -214,7 +231,7 @@ fun TachiChoiceButtons(
         verticalArrangement = Arrangement.spacedBy(ChoiceGap),
     ) {
         title?.let { text ->
-            Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         }
 
         if (isStacked) {
@@ -230,25 +247,48 @@ fun TachiChoiceButtons(
                 }
             }
         } else {
-            Row(
-                modifier = Modifier.height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            ) {
-                options.indices.forEach { index ->
-                    ChoiceButton(
-                        options = options,
-                        index = index,
-                        selected = selected,
-                        onSelect = onSelect,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
-            }
+            ChoiceButtonRow(options = options, selected = selected, onSelect = onSelect)
         }
     }
 }
 
 @Suppress("UnstableCollections") // The labels are built once per change by the tab that owns the choice.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ChoiceButtonRow(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    BoxWithConstraints {
+        val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (options.size - 1)
+        // A label breaks between its words, never inside one.
+        val labelSize =
+            fittingTextSize(
+                texts = options.flatMap { option -> option.split(' ') },
+                room = (maxWidth - gaps) / options.size - ChoicePadding * 2,
+                style = MaterialTheme.typography.labelLarge,
+            )
+
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        ) {
+            options.indices.forEach { index ->
+                ChoiceButton(
+                    options = options,
+                    index = index,
+                    selected = selected,
+                    onSelect = onSelect,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    labelSize = labelSize,
+                )
+            }
+        }
+    }
+}
+
+@Suppress("UnstableCollections", "LongParameterList") // One button of the group, with the size its labels share.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChoiceButton(
@@ -257,6 +297,7 @@ private fun ChoiceButton(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    labelSize: TextUnit = TextUnit.Unspecified,
 ) {
     ToggleButton(
         checked = index == selected,
@@ -273,6 +314,7 @@ private fun ChoiceButton(
     ) {
         Text(
             text = options[index],
+            fontSize = labelSize,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -282,21 +324,13 @@ private fun ChoiceButton(
 }
 
 /** The title of one group of options in the display sheet. */
+@NonRestartableComposable
 @Composable
 fun TachiSettingsSection(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(start = TachiSettingsEdge, end = TachiSettingsEdge, top = 12.dp, bottom = 4.dp)
-                .semantics { heading() },
-    )
+    TachiSectionTitle(title = title, modifier = modifier)
 }
 
 private val ItemEdge = 16.dp

@@ -26,7 +26,7 @@ fun TachiBarSearchInput(
     onSearch: () -> Unit,
     hint: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     inputTransformation: InputTransformation? = null,
     interactionSource: MutableInteractionSource? = null,
 ) {

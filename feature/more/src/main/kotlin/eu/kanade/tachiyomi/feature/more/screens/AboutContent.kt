@@ -151,7 +151,7 @@ private fun LinkItems(
     )
 
     MoreRow(
-        icon = R.drawable.ic_more_translate_24dp,
+        icon = R.drawable.ic_more_link_24dp,
         title = stringResource(R.string.about_helpful_translation_links),
         onClick = { onLinkClick(MoreLinks.HELPFUL_TRANSLATION) },
     )

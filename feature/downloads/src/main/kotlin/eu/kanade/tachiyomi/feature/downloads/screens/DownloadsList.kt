@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.downloads.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadChapterRow
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadSectionHeader
@@ -37,11 +39,13 @@ const val DOWNLOADS_LIST_TAG = "downloads_list"
 
 // Room under the last row for the pause button.
 private val FabClearance = 88.dp
+private val SourceGap = 8.dp
 
 @Composable
 internal fun DownloadsList(
     state: DownloadsUiState,
     onEvent: (DownloadsEvent) -> Unit,
+    onStorageClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -75,43 +79,64 @@ internal fun DownloadsList(
             }
         }
 
-        for (section in state.sections) {
-            section(section = section, reorder = reorder, onEvent = onEvent)
+        state.sections.forEachIndexed { index, section ->
+            item(key = "section-${section.kind}", contentType = "section") {
+                DownloadSectionHeader(kind = section.kind, count = section.count, isFirst = index == 0)
+            }
+
+            if (section.kind == DownloadSectionKind.QUEUED) {
+                queuedSources(section = section, reorder = reorder, onEvent = onEvent)
+            } else {
+                sources(section = section, onEvent = onEvent, onFolderChoose = onStorageClick)
+            }
         }
 
         item(key = "fab-clearance") { Spacer(Modifier.height(FabClearance)) }
     }
 }
 
-private fun LazyListScope.section(
+private fun LazyListScope.sources(
     section: DownloadSection,
-    reorder: DownloadReorderState,
     onEvent: (DownloadsEvent) -> Unit,
+    onFolderChoose: () -> Unit,
 ) {
     val kind = section.kind
 
-    item(key = "section-$kind", contentType = "section") {
-        DownloadSectionHeader(kind = kind, count = section.count)
-    }
+    for (source in section.sources) {
+        item(key = "source-$kind-${source.sourceId}", contentType = "source") {
+            DownloadSourceHeader(
+                source = source,
+                modifier =
+                    Modifier
+                        .sourceGap(isFirst = source == section.sources.first())
+                        .tachiCardRow(isFirst = true, isLast = false),
+                onFolderChoose = onFolderChoose,
+            )
+        }
 
-    if (kind == DownloadSectionKind.QUEUED) {
-        queuedSources(section = section, reorder = reorder, onEvent = onEvent)
-    } else {
-        for (source in section.sources) {
-            item(key = "source-$kind-${source.sourceId}", contentType = "source") {
-                DownloadSourceHeader(source = source)
-            }
+        items(items = source.items, key = { item -> item.rowKey() }, contentType = { "chapter" }) { item ->
+            val row = Modifier.tachiCardRow(isFirst = false, isLast = item == source.items.last())
+            val isErrorShown = source.sharedError == null
 
-            items(items = source.items, key = { item -> item.rowKey() }, contentType = { "chapter" }) { item ->
-                if (kind == DownloadSectionKind.COMPLETED) {
-                    DownloadChapterRow(item = item, kind = kind, onEvent = onEvent)
-                } else {
-                    SwipeableDownloadRow(item = item, kind = kind, onEvent = onEvent)
-                }
+            if (kind == DownloadSectionKind.COMPLETED) {
+                DownloadChapterRow(item = item, kind = kind, onEvent = onEvent, modifier = row)
+            } else {
+                SwipeableDownloadRow(
+                    item = item,
+                    kind = kind,
+                    onEvent = onEvent,
+                    modifier = row,
+                    isErrorShown = isErrorShown,
+                )
             }
         }
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun Modifier.sourceGap(isFirst: Boolean): Modifier =
+    if (isFirst) this else padding(top = LocalTachiSpacing.current.scaled(SourceGap))
 
 // Why nothing is moving, while chapters wait: the user's pause says more than the missing Wi-Fi.
 private fun queueNotice(state: DownloadsUiState): Int? =
@@ -133,27 +158,44 @@ private fun LazyListScope.queuedSources(
 
     for (source in sources) {
         item(key = source.rowKey(), contentType = "source") {
-            QueuedSourceHeader(source = source, section = section, reorder = reorder, onEvent = onEvent)
+            QueuedSourceHeader(
+                source = source,
+                section = section,
+                reorder = reorder,
+                onEvent = onEvent,
+                modifier = Modifier.sourceGap(isFirst = source == sources.first()),
+                isAlone = isSourceDragged,
+            )
         }
 
         if (!isSourceDragged) {
             val chapters = reorder.arranged(source.items) { item -> item.rowKey() }
 
             items(items = chapters, key = { item -> item.rowKey() }, contentType = { "chapter" }) { item ->
-                QueuedChapterRow(item = item, source = source, reorder = reorder, onEvent = onEvent)
+                QueuedChapterRow(
+                    item = item,
+                    source = source,
+                    reorder = reorder,
+                    onEvent = onEvent,
+                    isLast = item == chapters.last(),
+                )
             }
         }
     }
 }
 
+@Suppress("LongParameterList") // The source, where it stands and what moves it.
 @Composable
 private fun LazyItemScope.QueuedSourceHeader(
     source: DownloadSourceGroup,
     section: DownloadSection,
     reorder: DownloadReorderState,
     onEvent: (DownloadsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    isAlone: Boolean = false,
 ) {
     val sources = section.sources
+    val card = modifier.tachiCardRow(isFirst = true, isLast = isAlone)
     val row =
         remember(source.sourceId, sources) {
             DownloadReorderRow(key = source.rowKey(), siblings = sources.map { sibling -> sibling.rowKey() })
@@ -167,14 +209,14 @@ private fun LazyItemScope.QueuedSourceHeader(
     }
 
     if (sources.size == 1) {
-        DownloadSourceHeader(source = source, modifier = Modifier.animateItem())
+        DownloadSourceHeader(source = source, modifier = Modifier.animateItem().then(card))
     } else {
         DownloadSourceHeader(
             source = source,
             modifier =
                 Modifier
                     .downloadPlacement(rowKey = row.key, reorder = reorder, settled = Modifier.animateItem())
-                    .background(MaterialTheme.colorScheme.surface)
+                    .then(card)
                     .downloadMoveActions(row = row, labels = labels, onReorder = onReorder),
             handle = {
                 DownloadDragHandle(row = row, reorder = reorder, onReorder = onReorder)
@@ -189,6 +231,7 @@ private fun LazyItemScope.QueuedChapterRow(
     source: DownloadSourceGroup,
     reorder: DownloadReorderState,
     onEvent: (DownloadsEvent) -> Unit,
+    isLast: Boolean,
 ) {
     val chapters = source.items
     val row =
@@ -210,6 +253,7 @@ private fun LazyItemScope.QueuedChapterRow(
         modifier =
             Modifier
                 .downloadPlacement(rowKey = row.key, reorder = reorder, settled = Modifier.animateItem())
+                .tachiCardRow(isFirst = false, isLast = isLast)
                 .downloadMoveActions(row = row, labels = labels, onReorder = onReorder),
         handle = {
             DownloadDragHandle(row = row, reorder = reorder, onReorder = onReorder)

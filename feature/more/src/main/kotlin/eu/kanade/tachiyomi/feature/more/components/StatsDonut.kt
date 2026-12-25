@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
-import eu.kanade.tachiyomi.core.designsystem.theme.StatsChartColors
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsSlice
 
@@ -34,8 +33,6 @@ private const val FULL_CIRCLE = 360f
 private const val START_ANGLE = -90f
 private const val MAIN_RING_STROKE = 0.45f
 private const val MAIN_RING_RADIUS = 0.775f
-private const val INNER_RING_STROKE = 0.05f
-private const val INNER_RING_RADIUS = 0.525f
 
 /** J2K's status donut with its legend; screen readers read the legend, not the drawing. */
 @Composable
@@ -70,7 +67,7 @@ internal fun StatsDonut(
     }
 }
 
-/** One J2K donut: the slice ring with the hole and the thin pale inner ring of MPAndroidChart's pie. */
+/** One J2K donut: a ring of slices, without the pale ring that MPAndroidChart draws inside it. */
 internal fun DrawScope.drawStatsDonut(
     values: List<Long>,
     colors: List<Color>,
@@ -79,7 +76,6 @@ internal fun DrawScope.drawStatsDonut(
     val radius = minOf(a = size.width, b = size.height) / 2f * DONUT_INSET
     val center = Offset(x = size.width / 2f, y = size.height / 2f)
     val mainRadius = radius * MAIN_RING_RADIUS
-    val innerRadius = radius * INNER_RING_RADIUS
     var start = START_ANGLE
 
     values.forEachIndexed { index, value ->
@@ -94,7 +90,6 @@ internal fun DrawScope.drawStatsDonut(
                     DonutRings(
                         center = center,
                         mainRadius = mainRadius,
-                        innerRadius = innerRadius,
                         radius = radius,
                     ),
             )
@@ -106,7 +101,6 @@ internal fun DrawScope.drawStatsDonut(
 private data class DonutRings(
     val center: Offset,
     val mainRadius: Float,
-    val innerRadius: Float,
     val radius: Float,
 )
 
@@ -124,15 +118,6 @@ private fun DrawScope.drawSlice(
         topLeft = Offset(x = rings.center.x - rings.mainRadius, y = rings.center.y - rings.mainRadius),
         size = Size(width = rings.mainRadius * 2, height = rings.mainRadius * 2),
         style = Stroke(width = rings.radius * MAIN_RING_STROKE),
-    )
-    drawArc(
-        color = StatsChartColors.pieInnerRing(color),
-        startAngle = start,
-        sweepAngle = sweep,
-        useCenter = false,
-        topLeft = Offset(x = rings.center.x - rings.innerRadius, y = rings.center.y - rings.innerRadius),
-        size = Size(width = rings.innerRadius * 2, height = rings.innerRadius * 2),
-        style = Stroke(width = rings.radius * INNER_RING_STROKE),
     )
 }
 

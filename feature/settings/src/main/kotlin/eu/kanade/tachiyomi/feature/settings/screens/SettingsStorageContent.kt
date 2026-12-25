@@ -91,7 +91,7 @@ private fun DownloadRows(
         item = SettingsStorageItems.downloadLocation,
         onClick = { onEvent(SettingsEvent.DownloadLocationRequested) },
         marks = marks,
-        summary = downloads.location,
+        summary = downloads.location.ifEmpty { stringResource(R.string.download_location_app) },
     )
     SettingsActionRow(
         item = SettingsStorageItems.storageUsage,
@@ -149,7 +149,7 @@ private fun SettingsStoragePreview() {
         SettingsStorageContent(
             state =
                 SettingsUiState(
-                    downloads = SettingsDownloadState(location = "primary:Tachi/downloads", usedBytes = 734_003_200L),
+                    downloads = SettingsDownloadState(location = "Tachi/downloads", usedBytes = 734_003_200L),
                 ),
             advanced = SettingsAdvancedUiState(chapterCacheBytes = 12_582_912L),
             onEvent = {},

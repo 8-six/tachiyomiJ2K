@@ -82,6 +82,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetSlideSpec
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
@@ -97,7 +98,11 @@ private val DrawerEdge = 16.dp
 private val ChipGap = 8.dp
 private val HandleWidth = 36.dp
 private val HandleHeight = 4.dp
-private val HandleTouchHeight = 48.dp
+
+// A tap also counts in the 48 dp round it.
+private val HandleRoom = 32.dp
+private val ChipsTop = 4.dp
+private val ChipsBottom = 12.dp
 private val ShadowRoom = 12.dp
 private val FullSheetTopMargin = 72.dp
 private const val DRAG_VELOCITY_THRESHOLD = 400f
@@ -251,8 +256,12 @@ private fun DrawerSurface(
     var height by remember { mutableIntStateOf(0) }
     val flingSwipe = rememberDrawerFlingSwipe(stage = stage, onStageChange = onStageChange)
 
-    // The grid keeps the clearance of the chips while the options grow, so it is not measured on every frame.
-    SideEffect { if (stage != LibraryDrawerStage.OPTIONS) onHeightChange(if (isOpen) height else 0) }
+    val isDrawerOpen by rememberUpdatedState(isOpen)
+
+    // Told as it grows, not as it is composed: what stands on the drawer goes up with it.
+    LaunchedEffect(onHeightChange) {
+        snapshotFlow { if (isDrawerOpen) height else 0 }.collect { shown -> onHeightChange(shown) }
+    }
 
     // A drawer that is away is out of the focus order and of the screen reader's.
     val presence =
@@ -370,7 +379,7 @@ private fun DrawerHandle(onClick: () -> Unit) {
             Modifier
                 .semantics { contentDescription = label }
                 .fillMaxWidth()
-                .height(HandleTouchHeight)
+                .height(HandleRoom)
                 .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -392,7 +401,8 @@ private fun FilterRow(
     onFilterChange: (LibraryFilter) -> Unit,
     onToggle: () -> Unit,
 ) {
-    val padding = Modifier.fillMaxWidth().padding(horizontal = DrawerEdge, vertical = ChipGap)
+    val padding =
+        Modifier.fillMaxWidth().padding(start = DrawerEdge, end = DrawerEdge, top = ChipsTop, bottom = ChipsBottom)
     val chips = @Composable {
         FilterToggle(state = state, isExpanded = isExpanded, onFilterChange = onFilterChange, onToggle = onToggle)
         FilterChips(state = state, onFilterChange = onFilterChange)
@@ -407,11 +417,14 @@ private fun FilterRow(
             chips()
         }
     } else {
+        val scroll = rememberScrollState()
+
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
+                    .fadesAtEdges(scroll)
+                    .horizontalScroll(scroll)
                     .then(padding),
             horizontalArrangement = Arrangement.spacedBy(ChipGap),
             verticalAlignment = Alignment.CenterVertically,

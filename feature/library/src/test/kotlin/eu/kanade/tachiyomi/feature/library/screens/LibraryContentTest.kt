@@ -6,6 +6,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -27,7 +28,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -379,10 +379,30 @@ class LibraryContentTest {
         composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
         composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
         composeRule.onNodeWithText("Collapse all categories").performSemanticsAction(SemanticsActions.OnClick)
-        composeRule.onNodeWithText("Unread").performScrollTo().performClick()
+        composeRule.onNodeWithText("Unread").assertIsDisplayed().performClick()
 
         assertTrue(LibraryEvent.FilterChanged(LibraryFilter(unread = UnreadFilter.INCLUDE)) in events)
         assertTrue(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true) in events)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun `the category selector stays above the drawer as it opens further`() {
+        show(loaded)
+        composeRule.onNodeWithContentDescription("Filter").performClick()
+        assertSelectorAboveDrawer()
+
+        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
+        assertSelectorAboveDrawer()
+    }
+
+    private fun assertSelectorAboveDrawer() {
+        composeRule.waitForIdle()
+
+        val selector = composeRule.onNodeWithContentDescription("Categories").fetchSemanticsNode().boundsInRoot
+        val drawer = composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).fetchSemanticsNode().boundsInRoot
+
+        assertTrue("$selector over $drawer", selector.bottom <= drawer.top)
     }
 
     @Test

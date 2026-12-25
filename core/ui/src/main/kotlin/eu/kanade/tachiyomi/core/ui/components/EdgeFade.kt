@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -18,9 +20,19 @@ private val FadeWidth = 24.dp
 
 /** Fades a row that scrolls sideways with [scroll] at each edge with more behind it, instead of cutting it there. */
 fun Modifier.fadesAtEdges(scroll: ScrollState): Modifier =
+    fadesAtEdges(scroll = scroll, isLonger = { scroll.maxValue > 0 })
+
+/** [fadesAtEdges] for a lazy row. */
+fun Modifier.fadesAtEdges(row: LazyListState): Modifier =
+    fadesAtEdges(scroll = row, isLonger = { row.canScrollForward || row.canScrollBackward })
+
+private fun Modifier.fadesAtEdges(
+    scroll: ScrollableState,
+    isLonger: () -> Boolean,
+): Modifier =
     graphicsLayer {
         // The fade erases the row alone, not the page behind it; a row that fits needs no layer of its own.
-        compositingStrategy = if (scroll.maxValue > 0) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        compositingStrategy = if (isLonger()) CompositingStrategy.Offscreen else CompositingStrategy.Auto
     }.drawWithContent {
         drawContent()
 

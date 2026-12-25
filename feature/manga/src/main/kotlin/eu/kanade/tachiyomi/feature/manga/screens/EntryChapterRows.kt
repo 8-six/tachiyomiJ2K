@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
@@ -79,7 +80,7 @@ internal fun LazyListScope.chapterRows(
         }
 
         item(key = chapter.path, contentType = "chapter") {
-            val side = LocalTachiSpacing.current.scaled(12.dp)
+            val side = TachiTokens.ListHorizontalMargin
             val gap = LocalTachiSpacing.current.scaled(CardGap)
 
             SwipeableChapterRow(

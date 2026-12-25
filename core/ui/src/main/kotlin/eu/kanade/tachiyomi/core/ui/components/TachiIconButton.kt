@@ -7,14 +7,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
-/** The app's icon button. It names itself from [contentDescription] on a long press. */
+/**
+ * The app's icon button. It names itself from [contentDescription] on a long press. A [tint] is for the actions that
+ * repeat on every row, which stand back behind the row's text.
+ */
+@Suppress("LongParameterList") // The parts of Material's button that screens change.
 @Composable
 fun TachiIconButton(
     icon: ImageVector,
@@ -22,6 +29,7 @@ fun TachiIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tint: Color = Color.Unspecified,
 ) {
     val button = @Composable {
         IconButton(
@@ -32,6 +40,7 @@ fun TachiIconButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
+                tint = tint.takeOrElse { LocalContentColor.current },
                 modifier = Modifier.size(TachiTokens.Icon),
             )
         }

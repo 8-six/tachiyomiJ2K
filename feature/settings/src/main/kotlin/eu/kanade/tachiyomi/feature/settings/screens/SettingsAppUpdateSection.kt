@@ -75,8 +75,12 @@ fun SettingsAppUpdateContent(
             marks = marks,
         )
         // Nightlies are checked instead of releases while on, so the beta choice has no effect then, as in J2K.
+        // The row says so.
         SettingsSwitchRow(
-            item = SettingsAppUpdateItems.beta,
+            item =
+                SettingsAppUpdateItems.beta.let { beta ->
+                    if (updates.isNightlyChecked) beta.copy(summaryRes = R.string.beta_needs_no_nightly) else beta
+                },
             checked = updates.isBetaChecked,
             keepsRestoreRoom = true,
             onCheckedChange = { isEnabled ->

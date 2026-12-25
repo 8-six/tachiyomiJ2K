@@ -53,9 +53,9 @@ class SettingsStorageContentTest {
 
     @Test
     fun `location shows the folder and asks for the storage page`() {
-        show(downloads = SettingsDownloadState(location = "primary:Tachi/downloads"))
+        show(downloads = SettingsDownloadState(location = "Tachi/downloads"))
 
-        composeRule.onNodeWithText("primary:Tachi/downloads").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tachi/downloads").performScrollTo().performClick()
 
         assertEquals(SettingsEvent.DownloadLocationRequested, settingsEvents.last())
     }

@@ -21,6 +21,7 @@
     <string name="downloads_section_queued">Na fila</string>
     <string name="downloads_section_error">Com erro</string>
     <string name="downloads_section_completed">Concluídos recentes</string>
+    <string name="downloads_choose_folder">Escolher pasta</string>
     <string name="downloads_section_count">%1$s (%2$d)</string>
     <string name="downloads_status_queued">Aguardando download</string>
     <plurals name="downloads_status_progress">
@@ -56,6 +57,7 @@
     <string name="storage_folder_internal">Armazenamento do app (interno)</string>
     <string name="storage_change_folder">Trocar pasta</string>
     <string name="storage_restart_needed">Reinicie o app para salvar novos downloads nesta pasta</string>
+    <string name="storage_restart">Reiniciar agora</string>
     <string name="storage_total">Os downloads usam %1$s</string>
     <string name="storage_loading">Calculando</string>
     <string name="storage_empty">Nenhum download encontrado</string>

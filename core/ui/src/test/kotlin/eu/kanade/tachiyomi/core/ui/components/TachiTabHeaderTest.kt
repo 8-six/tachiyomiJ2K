@@ -30,7 +30,7 @@ class TachiTabHeaderTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `the title and the card keep J2K's distances`() {
+    fun `the title keeps J2K's distances and the card the margin of the list`() {
         show()
 
         assertDistances(titleTop = 108.dp)
@@ -44,14 +44,14 @@ class TachiTabHeaderTest {
         assertDistances(titleTop = 68.dp)
     }
 
-    // Under the title: its 12 dp, then the card frame's 4 dp.
+    // Under the title: its 12 dp, then the card frame's 4 dp. At the sides it stands over the cards of the list.
     private fun assertDistances(titleTop: Dp) {
         val title = composeRule.onNodeWithText("Library").getBoundsInRoot()
         val card = composeRule.onNodeWithTag("card").getBoundsInRoot()
 
         assertEquals(titleTop.value, title.top.value, 0.5f)
         assertEquals((title.bottom + 16.dp).value, card.top.value, 0.5f)
-        assertEquals(10f, card.left.value, 0.5f)
+        assertEquals(16f, card.left.value, 0.5f)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

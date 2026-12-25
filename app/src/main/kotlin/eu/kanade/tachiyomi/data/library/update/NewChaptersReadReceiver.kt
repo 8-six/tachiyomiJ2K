@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.Intent
 import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.notification.launchNotificationAction
 import eu.kanade.tachiyomi.ui.main.EXTRA_ENTRY_PATH
 import eu.kanade.tachiyomi.ui.main.EXTRA_SOURCE_ID
-import kotlinx.coroutines.launch
 
 internal const val EXTRA_CHAPTER_PATHS = "chapterPaths"
 
@@ -24,12 +24,8 @@ class NewChaptersReadReceiver : BroadcastReceiver() {
         val result = goAsync()
 
         context.dismissNewChapters(key)
-        graph.applicationScope.launch {
-            try {
-                graph.newChaptersRead.markRead(key = key, paths = paths.toList())
-            } finally {
-                result?.finish()
-            }
+        graph.applicationScope.launchNotificationAction(result) {
+            graph.newChaptersRead.markRead(key = key, paths = paths.toList())
         }
     }
 }

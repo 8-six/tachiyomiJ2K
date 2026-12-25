@@ -26,6 +26,11 @@ import kotlin.coroutines.cancellation.CancellationException
 class AppTrackRefresherTest {
     private var reads = 0
 
+    init {
+        // DriverManager only sees the drivers loaded through the test's own class loader.
+        Class.forName("org.sqlite.JDBC")
+    }
+
     @Test
     fun `a details sync that breaks doesn't reach the sheet, a cancellation does`() {
         runTest {

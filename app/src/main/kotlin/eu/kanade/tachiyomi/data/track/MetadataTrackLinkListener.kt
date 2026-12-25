@@ -3,9 +3,9 @@ package eu.kanade.tachiyomi.data.track
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.track.metadata.TrackMetadataSync
 import eu.kanade.tachiyomi.feature.tracking.state.TrackLinkListener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.io.IOException
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -19,6 +19,8 @@ internal class MetadataTrackLinkListener(
 ) : TrackLinkListener {
     private val logger = Logger.getLogger(MetadataTrackLinkListener::class.java.name)
 
+    // The tracker is linked by now, and nobody waits for the details: whatever goes wrong must not end the app.
+    @Suppress("TooGenericExceptionCaught")
     override fun onLinked(
         key: WorkKey,
         syncId: Int,
@@ -26,7 +28,9 @@ internal class MetadataTrackLinkListener(
         scope.launch {
             try {
                 metadata.syncAfterLink(key, syncId)
-            } catch (error: IOException) {
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
                 logger.log(Level.WARNING, "Syncing details after linking tracker $syncId failed", error)
             }
         }

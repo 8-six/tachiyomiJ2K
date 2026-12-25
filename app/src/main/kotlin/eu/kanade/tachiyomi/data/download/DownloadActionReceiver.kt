@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import eu.kanade.tachiyomi.App
-import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.data.notification.launchNotificationAction
 
 /** The buttons of the download notifications. */
 class DownloadActionReceiver : BroadcastReceiver() {
@@ -16,13 +16,7 @@ class DownloadActionReceiver : BroadcastReceiver() {
         val graph = (context.applicationContext as App).graph
         val result = goAsync()
 
-        graph.applicationScope.launch {
-            try {
-                graph.downloadCoordinator.run(action)
-            } finally {
-                result?.finish()
-            }
-        }
+        graph.applicationScope.launchNotificationAction(result) { graph.downloadCoordinator.run(action) }
     }
 }
 

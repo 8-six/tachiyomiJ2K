@@ -49,6 +49,11 @@ import java.io.ByteArrayOutputStream
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class AppBackupRunnerTest {
+    init {
+        // DriverManager only sees the drivers loaded through the test's own class loader.
+        Class.forName("org.sqlite.JDBC")
+    }
+
     private val application = RuntimeEnvironment.getApplication() as Application
     private val uri = "content://documents/restore.tachibk"
     private val dispatcher = UnconfinedTestDispatcher()

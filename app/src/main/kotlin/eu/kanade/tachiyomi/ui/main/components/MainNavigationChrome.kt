@@ -28,7 +28,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -257,11 +256,12 @@ private fun BottomBarIcon(
         alpha = indicator.value.coerceIn(minimumValue = 0f, maximumValue = 1f)
     }
 
-    val tint by animateColorAsState(
-        targetValue = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "bottom bar icon tint",
-    )
+    val tint =
+        animateColorAsState(
+            targetValue = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            label = "bottom bar icon tint",
+        )
 
     Box(
         modifier =
@@ -282,7 +282,7 @@ private fun BottomBarIcon(
         BottomBarAnimatedIcon(
             icons = item.icons,
             isSelected = isSelected,
-            tint = tint,
+            tint = { tint.value },
             size = BottomBarIconSize,
         )
     }

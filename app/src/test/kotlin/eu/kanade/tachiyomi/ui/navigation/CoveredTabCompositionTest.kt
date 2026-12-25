@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.reduce
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -77,6 +78,30 @@ class CoveredTabCompositionTest {
                     composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).performClick()
                 },
             )
+        }
+    }
+
+    @Test
+    fun `the icons of the bottom bar change color without being composed for each frame`() {
+        withDatabase { database ->
+            val graph = graphWithLibrary(database)
+
+            composeRule.setContent {
+                var state by remember { mutableStateOf(MainUiState(startingTab = 0)) }
+
+                TachiTheme(dynamicColor = false) {
+                    TachiNavDisplay(graph = graph, state = state, onEvent = { event -> state = state.reduce(event) })
+                }
+            }
+
+            composeRule.waitUntilAtLeastOneExists(entry, timeoutMillis = 5_000)
+
+            val icons =
+                composedBy { composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick() }
+                    .count { info -> ".BottomBarAnimatedIcon " in info }
+
+            // The icon left and the one tapped, each once.
+            assertEquals(2, icons)
         }
     }
 

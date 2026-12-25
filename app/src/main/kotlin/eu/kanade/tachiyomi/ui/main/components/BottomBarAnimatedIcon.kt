@@ -31,12 +31,13 @@ internal data class BottomBarIconSet(
 /**
  * J2K's tab icon: the animated vector plays when the selection changes, never on the first frame. A
  * tab without one pops in. A platform `ImageView` plays the vector, so no extra library is needed.
+ * [tint] is read by the view alone, so a changing color composes nothing.
  */
 @Composable
 internal fun BottomBarAnimatedIcon(
     icons: BottomBarIconSet,
     isSelected: Boolean,
-    tint: Color,
+    tint: () -> Color,
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
@@ -62,7 +63,7 @@ internal fun BottomBarAnimatedIcon(
                 scaleY = pop.value
             },
         update = { view ->
-            view.imageTintList = ColorStateList.valueOf(tint.toArgb())
+            view.imageTintList = ColorStateList.valueOf(tint().toArgb())
 
             val isShown = view.tag as? Boolean
 

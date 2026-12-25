@@ -47,6 +47,10 @@ fun WebViewUiState.reduce(event: WebViewEvent): WebViewUiState =
             copy(isLoading = false, error = WebViewError.LOAD_FAILED)
         }
 
+        WebViewEvent.WebViewMissing -> {
+            copy(isLoading = false, error = WebViewError.NO_WEBVIEW)
+        }
+
         WebViewEvent.Retried, WebViewEvent.Refreshed -> {
             copy(isLoading = true, progress = 0, error = null, reloadKey = reloadKey + 1)
         }

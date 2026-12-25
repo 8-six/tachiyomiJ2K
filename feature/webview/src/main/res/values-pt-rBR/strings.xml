@@ -18,4 +18,5 @@
     <string name="webview_link_copied">Link copiado para a área de transferência</string>
     <string name="webview_retry">Tentar novamente</string>
     <string name="webview_load_failed">Não foi possível abrir esta página. Verifique a conexão e tente novamente.</string>
+    <string name="webview_missing">Este celular está sem um WebView que funcione. Ative ou atualize o Android System WebView e tente novamente.</string>
 </resources>

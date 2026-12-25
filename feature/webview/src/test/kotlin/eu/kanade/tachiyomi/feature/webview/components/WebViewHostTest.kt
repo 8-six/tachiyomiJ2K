@@ -42,14 +42,14 @@ class WebViewHostTest {
 
     @Test
     @Config(shadows = [MissingWebView::class])
-    fun `a phone without a WebView shows the error, also after a retry`() {
+    fun `a phone without a WebView says so, also after a retry`() {
         show()
-        assertEquals(listOf<WebViewEvent>(WebViewEvent.Failed), events)
+        assertEquals(listOf<WebViewEvent>(WebViewEvent.WebViewMissing), events)
 
         composeRule.runOnIdle { holder.reload() }
         composeRule.waitForIdle()
 
-        assertEquals(listOf<WebViewEvent>(WebViewEvent.Failed, WebViewEvent.Failed), events)
+        assertEquals(listOf<WebViewEvent>(WebViewEvent.WebViewMissing, WebViewEvent.WebViewMissing), events)
     }
 
     private fun show() {

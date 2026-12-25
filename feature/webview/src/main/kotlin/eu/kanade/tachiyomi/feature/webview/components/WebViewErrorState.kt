@@ -14,9 +14,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.webview.R
+import eu.kanade.tachiyomi.feature.webview.state.WebViewError
 
 @Composable
 internal fun WebViewErrorState(
+    error: WebViewError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -26,7 +28,13 @@ internal fun WebViewErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.webview_load_failed),
+            text =
+                stringResource(
+                    when (error) {
+                        WebViewError.LOAD_FAILED -> R.string.webview_load_failed
+                        WebViewError.NO_WEBVIEW -> R.string.webview_missing
+                    },
+                ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,

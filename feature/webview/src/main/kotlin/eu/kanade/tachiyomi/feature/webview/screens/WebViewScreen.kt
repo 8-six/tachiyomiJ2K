@@ -37,7 +37,6 @@ import eu.kanade.tachiyomi.feature.webview.components.WebViewHost
 import eu.kanade.tachiyomi.feature.webview.components.WebViewTopBar
 import eu.kanade.tachiyomi.feature.webview.components.WebViewTopBarActions
 import eu.kanade.tachiyomi.feature.webview.state.MAX_PROGRESS
-import eu.kanade.tachiyomi.feature.webview.state.WebViewError
 import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewMessage
 import eu.kanade.tachiyomi.feature.webview.state.WebViewUiState
@@ -132,8 +131,9 @@ fun WebViewContent(
             page()
 
             // The error covers the page instead of replacing it, so Retry reloads the same WebView and its history.
-            if (state.error == WebViewError.LOAD_FAILED) {
+            state.error?.let { error ->
                 WebViewErrorState(
+                    error = error,
                     onRetry = { onEvent(WebViewEvent.Retried) },
                     modifier = Modifier.fillMaxSize(),
                 )

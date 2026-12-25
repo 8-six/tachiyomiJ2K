@@ -18,4 +18,5 @@
     <string name="webview_link_copied">Link copied to clipboard</string>
     <string name="webview_retry">Retry</string>
     <string name="webview_load_failed">Could not open this page. Check the connection and try again.</string>
+    <string name="webview_missing">This phone has no working WebView. Turn on or update Android System WebView and try again.</string>
 </resources>

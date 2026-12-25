@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.feature.webview.components.WebViewTopBarActions
 import eu.kanade.tachiyomi.feature.webview.state.WebViewError
 import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewUiState
+import eu.kanade.tachiyomi.feature.webview.state.reduce
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -76,6 +77,14 @@ class WebViewScreenTest {
         composeRule.onNodeWithText("Retry").performClick()
 
         assertEquals(listOf<WebViewEvent>(WebViewEvent.Retried), events)
+    }
+
+    @Test
+    fun aMissingWebViewIsNotBlamedOnTheConnection() {
+        show(WebViewUiState().reduce(WebViewEvent.WebViewMissing))
+
+        composeRule.onNodeWithText("no working WebView", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").assertIsDisplayed()
     }
 
     @Test

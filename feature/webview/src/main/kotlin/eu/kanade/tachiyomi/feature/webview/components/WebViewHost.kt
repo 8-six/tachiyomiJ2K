@@ -38,7 +38,7 @@ internal fun WebViewHost(
 
             if (page == null) {
                 holder.onGone(url = holder.resumeUrl)
-                send(WebViewEvent.Failed)
+                send(WebViewEvent.WebViewMissing)
             } else {
                 page.open(request = request, holder = holder) { event -> send(event) }
             }

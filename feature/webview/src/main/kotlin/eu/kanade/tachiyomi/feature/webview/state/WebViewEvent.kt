@@ -22,6 +22,8 @@ sealed interface WebViewEvent {
 
     data object Failed : WebViewEvent
 
+    data object WebViewMissing : WebViewEvent
+
     data object Retried : WebViewEvent
 
     data object Refreshed : WebViewEvent

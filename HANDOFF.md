@@ -247,7 +247,6 @@ Limitações conhecidas:
 - Restaurar um backup antigo tira da biblioteca a obra adicionada depois dele, como no J2K.
 - MANGA Plus fora do escopo, a pedido do dono.
 - Uma linha de Recentes pode continuar destacada ao voltar para ela.
-- A folha aberta de Navegar fecha sem acompanhar o gesto de voltar.
 - Páginas de mangá são decodificadas no tamanho original, o que gasta memória.
 - Novel: o modo paginado monta o capítulo inteiro na thread principal, e o rolado desenha cada
   capítulo como um texto só.

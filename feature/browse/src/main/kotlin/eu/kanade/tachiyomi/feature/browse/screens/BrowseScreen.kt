@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
@@ -42,6 +41,7 @@ import eu.kanade.tachiyomi.feature.browse.components.BrowseOverflowMenu
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheet
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPeekHeight
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetScaffold
 import eu.kanade.tachiyomi.feature.browse.components.BrowseTopBar
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
 import eu.kanade.tachiyomi.feature.browse.components.rememberBrowseSearchField
@@ -125,8 +125,8 @@ fun BrowseContent(
     val barPadding = LocalBottomBarPadding.current
     val restingBar = restingBarHeight(barPadding)
 
-    BottomSheetScaffold(
-        scaffoldState = sheet,
+    BrowseSheetScaffold(
+        state = sheet,
         sheetContent = {
             sheetPage?.let { page ->
                 BrowseSheet(
@@ -138,8 +138,7 @@ fun BrowseContent(
                 )
             }
         },
-        sheetPeekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight + restingBar,
-        sheetDragHandle = null,
+        peekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight + restingBar,
         modifier = modifier.testTag(BROWSE_SCREEN_TAG),
         topBar = {
             BrowseTopBar(

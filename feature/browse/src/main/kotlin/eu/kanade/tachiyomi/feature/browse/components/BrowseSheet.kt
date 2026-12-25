@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,10 +98,6 @@ internal fun BrowseSheet(
         isOpened = true
         pager.scrollToPage(BrowseSheetPage.EXTENSIONS.ordinal)
         sheetState.expand()
-    }
-
-    BackHandler(enabled = sheetState.currentValue == SheetValue.Expanded) {
-        scope.launch { sheetState.partialExpand() }
     }
 
     Column(modifier = modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT_FRACTION).testTag(BROWSE_SHEET_TAG)) {

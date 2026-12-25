@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.webview.state
 
+import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import androidx.core.net.toUri
@@ -22,19 +23,31 @@ class AndroidWebSiteData : WebSiteData {
 
         if (host.isNullOrBlank() || !isWeb) return false
 
-        withContext(Dispatchers.Main) {
-            val manager = CookieManager.getInstance()
+        return withContext(Dispatchers.Main) {
+            val manager = cookieManager()
 
-            for (name in cookieNames(manager.getCookie(url))) {
-                for (variant in expiredCookies(name = name, host = host)) manager.setCookie(url, variant)
+            if (manager != null) {
+                for (name in cookieNames(manager.getCookie(url))) {
+                    for (variant in expiredCookies(name = name, host = host)) manager.setCookie(url, variant)
+                }
+
+                manager.flush()
+                WebStorage.getInstance().deleteOrigin(origin(scheme = scheme, host = host, port = uri.port))
             }
 
-            manager.flush()
-            WebStorage.getInstance().deleteOrigin(origin(scheme = scheme, host = host, port = uri.port))
+            manager != null
         }
-
-        return true
     }
+
+    // Null on a phone without a WebView, or while Android updates it: only ever a RuntimeException of a hidden class.
+    @Suppress("TooGenericExceptionCaught")
+    private fun cookieManager(): CookieManager? =
+        try {
+            CookieManager.getInstance()
+        } catch (error: RuntimeException) {
+            Log.w("AndroidWebSiteData", "No WebView data to clear: ${error.javaClass.name}")
+            null
+        }
 
     private fun origin(
         scheme: String,

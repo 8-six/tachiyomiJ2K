@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.novel.plugins
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import kotlinx.coroutines.CancellationException
@@ -23,6 +24,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.io.IOException
 
 /**
  * Loads a page of the plugin's site in a hidden WebView, waits for an optional selector and returns the final HTML.
@@ -88,6 +90,17 @@ class AndroidNovelWebviewFetcher(
                         url: String,
                     ) {
                         loaded.complete(Unit)
+                    }
+
+                    // Unhandled, Android ends the app together with the renderer. A page that was loaded already
+                    // gives no more answers, and the timeout ends the fetch.
+                    override fun onRenderProcessGone(
+                        view: WebView,
+                        detail: RenderProcessGoneDetail?,
+                    ): Boolean {
+                        loaded.completeExceptionally(IOException("Android closed the page while it loaded"))
+
+                        return true
                     }
                 }
 

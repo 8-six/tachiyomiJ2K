@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.webview.components
 
 import android.graphics.Bitmap
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -9,6 +10,7 @@ import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 
 internal class WebViewPageClient(
     private val headers: Map<String, String>,
+    private val onGone: (url: String?) -> Unit,
     private val send: (WebViewEvent) -> Unit,
 ) : WebViewClient() {
     private var hasFailed = false
@@ -48,6 +50,17 @@ internal class WebViewPageClient(
             hasFailed = true
             send(WebViewEvent.Failed)
         }
+    }
+
+    // Unhandled, Android ends the app together with the renderer. This WebView is of no use after it.
+    override fun onRenderProcessGone(
+        view: WebView,
+        detail: RenderProcessGoneDetail?,
+    ): Boolean {
+        onGone(view.url)
+        send(WebViewEvent.Failed)
+
+        return true
     }
 
     override fun onPageFinished(

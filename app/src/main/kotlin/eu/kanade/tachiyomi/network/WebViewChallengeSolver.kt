@@ -4,12 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.webkit.CookieManager
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import okhttp3.Cookie
 import okhttp3.Request
 import java.util.concurrent.CountDownLatch
@@ -38,17 +35,22 @@ class WebViewChallengeSolver(
 
         main.post {
             val created = createWebView(request.header(USER_AGENT))
-            val headers = request.headers.toMultimap().mapValues { it.value.joinToString(",") } - USER_AGENT.lowercase()
 
-            created.webViewClient =
-                ChallengeClient(url, done) {
-                    isSolved.set(isNewClearance(url, oldClearance))
+            if (created == null) {
+                done.countDown()
+            } else {
+                val headers = request.headers.toMultimap().mapValues { it.value.joinToString(",") }
 
-                    isSolved.get()
-                }
+                created.webViewClient =
+                    ChallengeClient(url, done) {
+                        isSolved.set(isNewClearance(url, oldClearance))
 
-            webView = created
-            created.loadUrl(url, headers)
+                        isSolved.get()
+                    }
+
+                webView = created
+                created.loadUrl(url, headers - USER_AGENT.lowercase())
+            }
         }
 
         done.await(timeoutSeconds, TimeUnit.SECONDS)
@@ -60,13 +62,20 @@ class WebViewChallengeSolver(
         return isSolved.get()
     }
 
+    // Null on a phone without a WebView, or while Android updates it: only ever a RuntimeException of a hidden class.
+    @Suppress("TooGenericExceptionCaught")
     @SuppressLint("SetJavaScriptEnabled") // Cloudflare's challenge is JavaScript.
-    private fun createWebView(userAgent: String?): WebView =
-        WebView(context).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
+    private fun createWebView(userAgent: String?): WebView? =
+        try {
+            WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
 
-            if (userAgent != null) settings.userAgentString = userAgent
+                if (userAgent != null) settings.userAgentString = userAgent
+            }
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "No WebView for the challenge: ${error.javaClass.name}")
+            null
         }
 
     private fun isNewClearance(
@@ -85,42 +94,9 @@ class WebViewChallengeSolver(
         return value != null && value != oldClearance?.value
     }
 
-    private class ChallengeClient(
-        private val url: String,
-        private val done: CountDownLatch,
-        private val isBypassed: () -> Boolean,
-    ) : WebViewClient() {
-        private var isChallengeFound = false
-
-        override fun onReceivedHttpError(
-            view: WebView,
-            request: WebResourceRequest,
-            errorResponse: WebResourceResponse,
-        ) {
-            if (request.isForMainFrame && errorResponse.statusCode in CHALLENGE_CODES) isChallengeFound = true
-        }
-
-        override fun onReceivedError(
-            view: WebView,
-            request: WebResourceRequest,
-            error: WebResourceError,
-        ) {
-            if (request.isForMainFrame) done.countDown()
-        }
-
-        override fun onPageFinished(
-            view: WebView,
-            url: String,
-        ) {
-            val isPageWithoutChallenge = url == this.url && !isChallengeFound
-
-            if (isBypassed() || isPageWithoutChallenge) done.countDown()
-        }
-    }
-
     private companion object {
+        const val TAG = "WebViewChallenge"
         const val SOLVE_TIMEOUT_SECONDS = 30L
         const val USER_AGENT = "User-Agent"
-        val CHALLENGE_CODES = setOf(403, 503)
     }
 }

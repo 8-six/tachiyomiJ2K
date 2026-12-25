@@ -8,10 +8,11 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class AndroidCookieJarTest {
-    private val jar = AndroidCookieJar()
+    private val jar by lazy { AndroidCookieJar() }
     private val httpsUrl = "https://example.com/page".toHttpUrl()
 
     @Before
@@ -113,5 +114,18 @@ class AndroidCookieJarTest {
 
         assertEquals(1, removed)
         assertEquals(2, removedAll)
+    }
+
+    @Test
+    @Config(shadows = [MissingCookieManager::class])
+    fun `a phone without a WebView sends its requests without cookies`() {
+        val missing = AndroidCookieJar()
+        val cookie = checkNotNull(Cookie.parse(httpsUrl, "session=s1"))
+
+        missing.saveFromResponse(httpsUrl, listOf(cookie))
+        missing.removeAll()
+
+        assertTrue(missing.loadForRequest(httpsUrl).isEmpty())
+        assertEquals(0, missing.remove(httpsUrl))
     }
 }

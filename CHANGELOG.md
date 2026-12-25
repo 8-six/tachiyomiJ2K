@@ -93,3 +93,6 @@ One line per change that a user would notice.
 - Extensions: one with broken code no longer crashes the app or keeps the others from loading.
 - Novels: chapters with only a picture, such as a cover, open, and old EPUB files keep their
   accents.
+- The app opens and works on a phone whose WebView is missing or being updated, and no longer closes
+  when Android ends a web page.
+- Restoring a backup keeps the number of a chapter 0.

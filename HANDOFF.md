@@ -150,6 +150,18 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         não disser nenhum. Duas fontes de mesmo nome mostram o idioma, e na busca o selo da mescla
         toma o lugar do da biblioteca. Falta o QA conferir.
 
+27. [x] Seis pontos de "Pendências", cada um com um teste que falhava antes, menos onde dito:
+    - Sem WebView (ausente, desligado ou sendo atualizado pela loja) o app caía na primeira conexão,
+      no desafio do Cloudflare e na tela do WebView. Agora funciona sem cookies, e a tela mostra o
+      erro com "Tentar de novo" (`AndroidCookieJar`, `WebViewHost`).
+    - Android encerrando o renderizador do WebView fechava o app junto (`onRenderProcessGone`); na
+      busca de página dos plugins de novel, corrigido sem teste.
+    - Erro ao guardar os detalhes de um rastreador recém-ligado (`MetadataTrackLinkListener`), e
+      erro do banco nos botões das notificações (`launchNotificationAction`, teste só da correção).
+    - Capítulo 0 de um backup voltava sem número; agora o nome decide (`LegacyChapter.numberIn`), e
+      o backup escreve -1 para quem não tem número, como o J2K.
+    - `HttpSource.prepareNewChapter` é chamado, como no J2K.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -184,7 +196,9 @@ sem esperar CPU nem coleta de lixo.
       obra só na grade, de 3197 para 2262 funções ao abrir e de 1794 para 866 ao voltar
       (`CoveredTabCompositionTest`). O QA mediu a volta de Detalhes: o pior quadro não baixou (32 a
       61 ms, antes 36 a 61; p95 de 26 a 38), e a queda do app ao voltar não se repetiu em 40 voltas.
-      Falta saber que funções pesam no quadro que resta, antes de mudar mais.
+      Falta saber que funções pesam no quadro que resta, antes de mudar mais. Medido de novo em
+      `d7463ea1`: volta de Detalhes 34 a 38 ms (150 na primeira, a frio), sair do leitor 46 a 53,
+      trocar de aba 46 a 69.
 - [ ] Trocar de aba ainda compõe a aba que chega inteira (42 a 69 ms, antes da mudança acima).
 - [ ] O deslocamento da página refaz a posição de cada elemento dela a cada quadro (`RectManager`).
 - [x] O leitor mexia seis vezes nos atributos da janela ao abrir e fechar, mesmo com tudo no padrão
@@ -203,18 +217,9 @@ Conferir em um aparelho:
 - Passagem para o próximo capítulo no fim da faixa longa; atalhos do launcher; exportar EPUB;
   migração automática; login nos rastreadores e WebView do Cloudflare com contas de teste.
 - Dobráveis; teclado no modo anônimo.
-- Suspeitas dos revisores sem prova: sem WebView instalado o app pode cair ao abrir; renderizador do
-  WebView encerrado pelo Android (`onRenderProcessGone`); página decodificada acima de 100 MB; pasta
-  SAF com a permissão retirada com o app aberto; erro do banco ao guardar a capa de um rastreador
-  (`MetadataTrackLinkListener` só trata `IOException`).
-- Capítulo de número 0 de um backup antigo volta sem número até a obra ser atualizada
-  (`LegacyBackupDecoder`: 0 também é o valor de quem não tem número).
+- Suspeitas dos revisores sem prova: página decodificada acima de 100 MB; pasta SAF com a permissão
+  retirada com o app aberto.
 - Layout da biblioteca com fonte grande (escala 2.0).
-- `HttpSource.prepareNewChapter`, que poucas extensões usam para acertar um capítulo novo, não é
-  chamado; o J2K chama.
-
-- Botões das notificações ("Marcar como lido", pausar downloads): um erro do banco ali fecharia o
-  app (não reproduzido).
 
 Limitações conhecidas:
 

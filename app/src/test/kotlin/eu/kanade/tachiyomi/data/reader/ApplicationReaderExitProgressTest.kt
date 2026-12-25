@@ -21,10 +21,17 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ApplicationReaderExitProgressTest {
+    @BeforeEach
+    fun registerDriver() {
+        // DriverManager keeps no driver another test's class loader registered.
+        Class.forName("org.sqlite.JDBC")
+    }
+
     @Test
     fun `exit progress survives cancellation of the screen scope`() =
         runTest {

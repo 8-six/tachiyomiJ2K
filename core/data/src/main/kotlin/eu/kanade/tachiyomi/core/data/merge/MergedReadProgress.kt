@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.database.Chapter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.chapter.ChapterNumberRecognition
 
 /**
  * J2K's MergeManager.importReadProgress, both ways: a chapter takes read, last page and bookmark from the chapter it
@@ -13,8 +14,14 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 internal class MergedReadProgress(
     private val queries: LibraryQueries,
 ) {
-    /** Carries what the members of the merged work [mergeId] read into its chapters. */
-    fun importInto(mergeId: Long) {
+    /**
+     * Carries what the members of the merged work [mergeId] read into its chapters, and the numbers in [readBefore],
+     * which were read in the merge itself.
+     */
+    fun importInto(
+        mergeId: Long,
+        readBefore: Set<Double> = emptySet(),
+    ) {
         val members =
             queries.mergedMembers(mergeId).executeAsList().mapNotNull { row ->
                 queries.workByKey(source_id = row.member_source_id, path = row.member_path).executeAsOneOrNull()
@@ -33,9 +40,20 @@ internal class MergedReadProgress(
         carry(
             workId = mergeId,
             originals = originals,
-            readNumbers = readNumbers(originals.values),
+            readNumbers = readNumbers(originals.values) + readBefore,
         )
     }
+
+    /** The numbers read in [work], from the names of the chapters stored without one. */
+    fun readIn(work: Work): Set<Double> =
+        queries
+            .chapters(work.id)
+            .executeAsList()
+            .filter { chapter -> chapter.read }
+            .mapNotNullTo(HashSet()) { chapter ->
+                chapter.chapter_number
+                    ?: ChapterNumberRecognition.recognize(chapterName = chapter.title, workTitle = work.title)
+            }
 
     /** Carries what was read in the merged work [mergeId] back to its member [member], as it leaves the merge. */
     fun exportTo(

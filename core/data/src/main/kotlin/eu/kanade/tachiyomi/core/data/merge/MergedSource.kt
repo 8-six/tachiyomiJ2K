@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data.merge
 
 import eu.kanade.tachiyomi.core.data.update.ChapterListWriter
+import eu.kanade.tachiyomi.core.data.update.numbered
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.MergedMembers
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -72,21 +73,19 @@ class MergedSource(
         }
     }
 
-    /** The info member's details (fetched, or stored when its source fails), under the merged work's own title. */
+    /** The info member's details (fetched, or stored when its source fails), its title included. */
     suspend fun details(mergeKey: WorkKey): SourceWorkDetails {
-        val (merge, info) =
+        val info =
             withContext(ioDispatcher) {
                 val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOne()
                 val rows = queries.mergedMembers(merge.id).executeAsList()
 
-                merge to (rows.firstOrNull { row -> row.is_info } ?: rows.first())
+                rows.firstOrNull { row -> row.is_info } ?: rows.first()
             }
 
         val infoKey = WorkKey(sourceId = info.member_source_id, path = info.member_path)
-        val fetched = fetchDetails(infoKey)
-        val details = fetched ?: withContext(ioDispatcher) { storedDetails(infoKey) }
 
-        return details.copy(title = merge.title)
+        return fetchDetails(infoKey) ?: withContext(ioDispatcher) { storedDetails(infoKey) }
     }
 
     @Suppress("SwallowedException") // The stored details stand in, as in J2K.
@@ -180,10 +179,12 @@ class MergedSource(
             error("No chapters found")
         }
 
+        // A chapter another member now stands for leaves the list; what was read of it stays read.
+        val readNumbers = progress.readIn(work)
         val result = writer.write(work = work, chapters = combined, fetchedAt = fetchedAt)
 
         // As J2K's refresh, a chapter read in any member is read in the merge, so merging loses no progress.
-        progress.importInto(work.id)
+        progress.importInto(mergeId = work.id, readBefore = readNumbers)
 
         return MergedRefresh(chapters = combined, result = result)
     }
@@ -199,7 +200,8 @@ class MergedSource(
                         memberKey = key,
                         priority = row.priority.toInt(),
                         sourceName = sources.sourceName(key.sourceId),
-                        chapters = storedChapters(work.id),
+                        // Lists stored before their numbers were read from the names.
+                        chapters = storedChapters(work.id).numbered(work.title),
                     )
                 }
             }

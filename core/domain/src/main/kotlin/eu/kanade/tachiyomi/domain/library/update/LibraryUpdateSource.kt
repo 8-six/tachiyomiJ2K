@@ -13,6 +13,9 @@ interface LibraryUpdateSource {
     /** The source's name for messages, or null when it is missing. */
     fun sourceName(sourceId: Long): String?
 
+    /** The source's language code, or null when it is missing or has none. */
+    fun sourceLanguage(sourceId: Long): String? = null
+
     suspend fun details(key: WorkKey): SourceWorkDetails
 
     /** The full chapter list, newest first as the source gives it. */

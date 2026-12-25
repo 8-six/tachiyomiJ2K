@@ -17,6 +17,7 @@ class MergedSourcesViewModelFactory(
             mergeKey = mergeKey,
             repository = repository,
             sourceName = sources::sourceName,
+            sourceLanguage = sources::sourceLanguage,
             refresh = { key -> refresher.refresh(key) },
             deleteDownloads = { paths ->
                 if (paths.isNotEmpty()) {

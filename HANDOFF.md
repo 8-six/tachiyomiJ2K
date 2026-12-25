@@ -142,6 +142,14 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         adiantado por engano, atualizações de categorias e do app paravam. O resto está em
         "Pendências".
 
+26. [x] Achados do QA na mescla (`2d1c9229`). Fontes que não mandam o número do capítulo ficavam sem
+        ele, e a mesma obra em duas fontes aparecia com os capítulos dobrados; agora o número sai do
+        nome, como no J2K (`ChapterNumberRecognition`), o que também serve à ordem, aos capítulos
+        faltando e aos rastreadores. Vale a partir da próxima atualização de cada obra. "Usar os
+        detalhes daqui" leva também o título (no J2K ele não muda); o autor só fica se a fonte nova
+        não disser nenhum. Duas fontes de mesmo nome mostram o idioma, e na busca o selo da mescla
+        toma o lugar do da biblioteca. Falta o QA conferir.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -200,6 +208,8 @@ Conferir em um aparelho:
 - Capítulo de número 0 de um backup antigo volta sem número até a obra ser atualizada
   (`LegacyBackupDecoder`: 0 também é o valor de quem não tem número).
 - Layout da biblioteca com fonte grande (escala 2.0).
+- `HttpSource.prepareNewChapter`, que poucas extensões usam para acertar um capítulo novo, não é
+  chamado; o J2K chama.
 
 - Botões das notificações ("Marcar como lido", pausar downloads): um erro do banco ali fecharia o
   app (não reproduzido).

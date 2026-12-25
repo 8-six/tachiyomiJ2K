@@ -60,6 +60,9 @@ class SourceLibraryUpdateSource(
     override fun sourceName(sourceId: Long): String? =
         if (sourceId == LocalSource.ID) localSource.name else registry.get(sourceId)?.name
 
+    @Suppress("DEPRECATION") // Source.lang is J2K's language code, which its source names show.
+    override fun sourceLanguage(sourceId: Long): String? = registry.get(sourceId)?.lang
+
     // Through getMangaUpdate: newer extensions such as MangaDex override only it, and the old getMangaDetails and
     // getChapterList then fall back to parse methods they never implement. Its default still calls those two.
     override suspend fun details(key: WorkKey): SourceWorkDetails =
@@ -127,6 +130,8 @@ class SourceLibraryUpdateSource(
     }
 }
 
+private const val NO_NUMBER = -2f
+
 private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
 
 @Suppress("DEPRECATION") // Older extensions fill genre and scanlator instead of genres and scanlators.
@@ -159,11 +164,14 @@ internal fun SChapter.toSourceChapter(): SourceChapter =
         scanlator = scanlator.trimmedOrNull() ?: scanlators.joinToString(", ").ifEmpty { null },
     )
 
-// Older extensions fill chapter_number, with -1 for no number. It goes through its decimal text so 1.1f stays 1.1.
+// Older extensions fill chapter_number, with -1 for no number and -2 for a chapter that has none, whatever its name
+// says. It goes through its decimal text so 1.1f stays 1.1.
 @Suppress("DEPRECATION")
 private fun SChapter.sourceNumber(): Double? =
     number.trimmedOrNull()?.toDoubleOrNull()
-        ?: chapter_number.takeIf { legacy -> legacy >= 0f }?.run { toString().toDouble() }
+        ?: chapter_number
+            .takeIf { legacy -> legacy >= 0f || legacy == NO_NUMBER }
+            ?.run { toString().toDouble() }
 
 private fun String?.trimmedOrNull(): String? {
     val trimmed = this?.trim()

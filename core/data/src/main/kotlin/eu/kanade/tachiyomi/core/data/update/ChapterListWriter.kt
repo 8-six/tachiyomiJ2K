@@ -20,6 +20,12 @@ internal class ChapterListWriter(
         work: Work,
         chapters: List<SourceChapter>,
         fetchedAt: Long,
+    ): ChapterSyncResult = writeNumbered(work, chapters.numbered(work.title), fetchedAt)
+
+    private fun writeNumbered(
+        work: Work,
+        chapters: List<SourceChapter>,
+        fetchedAt: Long,
     ): ChapterSyncResult {
         val stored = queries.chapters(work.id).executeAsList().associateBy { it.path }
         val sourcePaths = chapters.mapTo(HashSet()) { it.path }

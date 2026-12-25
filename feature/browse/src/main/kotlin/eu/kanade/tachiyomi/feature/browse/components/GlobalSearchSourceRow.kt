@@ -88,7 +88,8 @@ internal fun GlobalSearchSourceRow(
                         Box {
                             SourceGridItem(
                                 coverOrigin = CoverOrigins.GLOBAL_SEARCH,
-                                entry = entry,
+                                // The merge's own badge says it; two of them do not fit on a cover.
+                                entry = if (isMerged) entry.copy(isInLibrary = false) else entry,
                                 display = CoverDisplay,
                                 onClick = actions.onClick,
                                 onLongClick = actions.onLongClick,
@@ -97,7 +98,7 @@ internal fun GlobalSearchSourceRow(
                                         .width(CoverWidth)
                                         .testTag(sourceEntryTag(entry.item.key.path))
                                         .pickSemantics(isPicking = pick != null, isPicked = isPicked || isMerged),
-                                isDuplicate = isDuplicate(entry),
+                                isDuplicate = !isMerged && isDuplicate(entry),
                             )
                             PickMark(isPicked = isPicked, isMerged = isMerged)
                         }

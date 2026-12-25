@@ -56,6 +56,20 @@ class MergedSourcesViewModelTest {
         }
 
     @Test
+    fun `two sources of one name show their languages`() =
+        runTest(main.testDispatcher) {
+            val viewModel = viewModel(merged(), sourceName = { id -> if (id == 1L) "Comick" else "MangaDex" })
+
+            advanceUntilIdle()
+
+            val names =
+                viewModel.state.value.rows
+                    .map { row -> row.sourceName }
+
+            assertEquals(listOf("Comick", "MangaDex (L2)", "MangaDex (L3)"), names)
+        }
+
+    @Test
     fun `a dragged order is saved once the finger lifts, then the info member and the updates`() =
         runTest(main.testDispatcher) {
             val mergeKey = merged()
@@ -303,6 +317,7 @@ class MergedSourcesViewModelTest {
             mergeKey = mergeKey,
             repository = MergeRepository(database, main.testDispatcher),
             sourceName = sourceName,
+            sourceLanguage = { sourceId -> "l$sourceId" },
             refresh = { key -> refreshed += key },
             deleteDownloads = { paths -> deletedDownloads += paths },
         )

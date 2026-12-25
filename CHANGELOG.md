@@ -25,6 +25,8 @@ One line per change that a user would notice.
 - Downloads: a queue that can be reordered, automatic downloads and EPUB export.
 - Trackers: J2K's services plus MangaBaka, with progress in both directions.
 - Migration, single and in batch, with an online search and a pre-migration step.
+- Chapter numbers read from the chapter names when a source sends none, so merged sources and
+  trackers match them.
 - Settings by topic, with a search, themes that switch between light and dark by themselves, a
   density control and app lock.
 - Automatic backups, statistics, widgets, launcher shortcuts and an updater inside the app.

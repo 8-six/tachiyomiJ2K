@@ -22,6 +22,9 @@ class MergedLibraryUpdateSource(
     override fun sourceName(sourceId: Long): String? =
         if (sourceId == MERGED_SOURCE_ID) mergedName else sources.sourceName(sourceId)
 
+    override fun sourceLanguage(sourceId: Long): String? =
+        if (sourceId == MERGED_SOURCE_ID) null else sources.sourceLanguage(sourceId)
+
     override suspend fun details(key: WorkKey): SourceWorkDetails =
         if (key.sourceId == MERGED_SOURCE_ID) merged.details(key) else sources.details(key)
 

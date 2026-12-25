@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.data.MergedChapterCount
 import eu.kanade.tachiyomi.core.data.MergedMemberRecord
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import java.util.Locale
 
 internal fun MergedMemberRecord.toRow(
     sourceName: String?,
@@ -19,6 +20,21 @@ internal fun MergedMemberRecord.toRow(
         usedCount = chapters.used,
         isInstalled = sourceName != null,
     )
+
+/** As J2K names a source, "MangaDex (EN)", for the names that show more than once. */
+internal fun List<MergedSourceRow>.toldApart(language: (sourceId: Long) -> String?): List<MergedSourceRow> {
+    val counts = groupingBy { row -> row.sourceName }.eachCount()
+
+    return map { row ->
+        val code = language(row.key.sourceId)
+
+        if (code.isNullOrBlank() || counts[row.sourceName] == 1) {
+            row
+        } else {
+            row.copy(sourceName = "${row.sourceName} (${code.uppercase(Locale.ROOT)})")
+        }
+    }
+}
 
 internal fun MergedSourceRow.updatedBy(member: MergedMemberRecord): MergedSourceRow =
     copy(isInfo = member.isInfo, hasChapterUpdates = member.getChapterUpdates)

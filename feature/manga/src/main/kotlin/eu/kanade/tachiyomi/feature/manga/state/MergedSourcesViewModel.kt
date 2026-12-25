@@ -18,12 +18,13 @@ import kotlinx.coroutines.sync.withLock
 /**
  * J2K's merged sources sheet: the members of [mergeKey], their priority, info member and chapter updates. As in J2K,
  * every change refreshes the merged work with [refresh], so the details screen shows the new chapters and details.
- * [sourceName] is null for a source that is not installed.
+ * [sourceName] is null for a source that is not installed; [sourceLanguage] tells two sources of one name apart.
  */
 class MergedSourcesViewModel(
     private val mergeKey: WorkKey,
     private val repository: MergeRepository,
     private val sourceName: (sourceId: Long) -> String?,
+    private val sourceLanguage: (sourceId: Long) -> String? = { null },
     private val refresh: suspend (WorkKey) -> Unit = {},
     private val deleteDownloads: suspend (chapterPaths: List<String>) -> Unit = {},
 ) : ViewModel() {
@@ -165,17 +166,19 @@ class MergedSourcesViewModel(
         val stored = repository.getMembers(mergeKey)
         val counts = repository.chapterCounts(mergeKey)
 
+        val rows =
+            stored.map { member ->
+                member.toRow(
+                    sourceName = sourceName(member.memberKey.sourceId),
+                    chapters = counts[member.memberKey] ?: MergedChapterCount(),
+                )
+            }
+
         members = stored
         _state.update { current ->
             current.copy(
                 isLoading = false,
-                rows =
-                    stored.map { member ->
-                        member.toRow(
-                            sourceName = sourceName(member.memberKey.sourceId),
-                            chapters = counts[member.memberKey] ?: MergedChapterCount(),
-                        )
-                    },
+                rows = rows.toldApart(sourceLanguage),
             )
         }
     }

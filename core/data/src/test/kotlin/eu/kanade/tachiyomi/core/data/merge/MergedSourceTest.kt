@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSettings
+import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -66,6 +67,63 @@ class MergedSourceTest {
                 val refresh = checkNotNull(merged.refresh(mergeKey, fetchedAt = 6L))
 
                 assertEquals(listOf(MergedChapterPath.encode(memberA, "/a/1.0")), refresh.chapters.map { it.path })
+            }
+        }
+
+    @Test
+    fun `chapters whose sources send no number are matched by the number in their names`() =
+        runTest {
+            MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->
+                val source = FakeUpdateSource()
+                val merged = MergedSource(fixture.database, source, StandardTestDispatcher(testScheduler))
+
+                seed(fixture, isBUpdating = true)
+                // As an earlier version left it: both copies in the merge without a number, the second one read.
+                val mergeId =
+                    fixture.queries
+                        .workByKey(source_id = MERGED_SOURCE_ID, path = "merged:1")
+                        .executeAsOne()
+                        .id
+                val oldCopy = MergedChapterPath.encode(memberB, "/b/1")
+
+                fixture.queries.insertChapter(
+                    work_id = mergeId,
+                    path = oldCopy,
+                    title = "Vol.1 Ch.1 - Start",
+                    source_order = 0L,
+                    position = 0L,
+                    read = true,
+                    bookmarked = false,
+                )
+                source.chapterLists[memberA] =
+                    listOf(
+                        SourceChapter(path = "/a/2", title = "Chapter 2"),
+                        SourceChapter(path = "/a/1", title = "Chapter 1"),
+                    )
+                source.chapterLists[memberB] =
+                    listOf(
+                        SourceChapter(path = "/b/3", title = "Vol.1 Ch.3"),
+                        SourceChapter(path = "/b/1", title = "Vol.1 Ch.1 - Start"),
+                    )
+
+                val refresh = checkNotNull(merged.refresh(mergeKey, fetchedAt = 5L))
+                val stored = fixture.queries.chapters(mergeId).executeAsList()
+
+                assertEquals(listOf(3.0, 2.0, 1.0), refresh.chapters.map { chapter -> chapter.chapterNumber })
+                assertEquals(listOf(3.0, 2.0, 1.0), stored.map { chapter -> chapter.chapter_number })
+                assertEquals(listOf(false, false, true), stored.map { chapter -> chapter.read })
+            }
+        }
+
+    @Test
+    fun `the details come from the info member with its title`() =
+        runTest {
+            MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->
+                val merged = MergedSource(fixture.database, FakeUpdateSource(), StandardTestDispatcher(testScheduler))
+
+                seed(fixture, isBUpdating = true)
+
+                assertEquals("Details /a", merged.details(mergeKey).title)
             }
         }
 

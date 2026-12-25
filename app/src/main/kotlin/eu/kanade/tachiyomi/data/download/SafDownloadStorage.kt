@@ -37,7 +37,7 @@ class SafDownloadStorage(
     override fun readBytes(path: DownloadPath): ByteArray? {
         val file = documents.find(path)?.takeUnless { it.isDirectory } ?: return null
 
-        return resolver.openInputStream(documents.uriOf(file.id))?.use { it.readBytes() }
+        return openInput(file)?.use { it.readBytes() }
             ?: throw IOException("Cannot open ${path.value}")
     }
 
@@ -54,7 +54,7 @@ class SafDownloadStorage(
     ): T? {
         val file = documents.find(path)?.takeUnless { it.isDirectory } ?: return null
 
-        return resolver.openInputStream(documents.uriOf(file.id)).use { input ->
+        return openInput(file).use { input ->
             read(input ?: throw IOException("Cannot open ${path.value}"))
         }
     }
@@ -69,7 +69,7 @@ class SafDownloadStorage(
         val id = existing?.id ?: documents.create(parentId = parent, mime = BINARY_MIME, name = name)
 
         // "wt" truncates; plain "w" leaves old bytes past the new end on some providers.
-        resolver.openOutputStream(documents.uriOf(id), "wt").use { output ->
+        openOutput(id).use { output ->
             if (output == null) throw IOException("Cannot write ${path.value}")
 
             output.buffered().use(write)
@@ -115,6 +115,14 @@ class SafDownloadStorage(
 
     /** SAF gives no free-space query for a tree, so the caller cannot check space before a download. */
     override fun availableBytes(path: DownloadPath): Long? = null
+
+    @Suppress("MissingUseCall") // The callers close it.
+    private fun openInput(file: SafNode): InputStream? =
+        fromProvider { resolver.openInputStream(documents.uriOf(file.id)) }
+
+    @Suppress("MissingUseCall") // The caller closes it.
+    private fun openOutput(id: String): OutputStream? =
+        fromProvider { resolver.openOutputStream(documents.uriOf(id), "wt") }
 
     private fun DownloadPath.parent() = DownloadPath(segments.dropLast(1))
 

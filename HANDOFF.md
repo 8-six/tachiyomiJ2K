@@ -172,6 +172,10 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
         o Android recusa desenhar o bitmap. Agora ela é decodificada pela metade, ou menos, até
         caber.
 
+31. [x] Com a pasta de downloads em um cartão ou nuvem (SAF), perder a permissão com o app aberto
+        fechava o app ao abrir um capítulo baixado. Agora a pasta conta como fora de alcance e o
+        capítulo é lido da fonte (`SafTree`).
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -233,7 +237,6 @@ Conferir em um aparelho:
 - Passagem para o próximo capítulo no fim da faixa longa; atalhos do launcher; exportar EPUB;
   migração automática; login nos rastreadores e WebView do Cloudflare com contas de teste.
 - Dobráveis; teclado no modo anônimo.
-- Suspeitas dos revisores sem prova: pasta SAF com a permissão retirada com o app aberto.
 - Layout da biblioteca com fonte grande (escala 2.0).
 
 Limitações conhecidas:

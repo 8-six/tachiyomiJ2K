@@ -8,6 +8,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -16,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowContentResolver
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -55,6 +57,37 @@ class SafDownloadStorageTest {
         provider.isRemoved = true
 
         assertFalse(storage.isReachable())
+    }
+
+    @Test
+    fun `a folder whose grant was taken back reads as gone and refuses a write as any storage does`() {
+        val chapter = DownloadPath(listOf("Source", "Title", "Chapter 1"))
+        val page = chapter.child("001.jpg")
+
+        storage.writeBytes(path = page, bytes = byteArrayOf(1))
+        provider.isRevoked = true
+
+        assertFalse(storage.isReachable())
+        assertFalse(storage.exists(chapter))
+        assertTrue(storage.list(chapter).isEmpty())
+        assertNull(storage.readBytes(page))
+        assertFalse(storage.delete(chapter))
+        assertThrows(IOException::class.java) { storage.writeBytes(path = page, bytes = byteArrayOf(2)) }
+
+        provider.isRevoked = false
+
+        assertArrayEquals(byteArrayOf(1), storage.readBytes(page))
+    }
+
+    @Test
+    fun `a page another app deleted fails as any storage does`() {
+        val page = DownloadPath(listOf("Source", "Title", "Chapter 1", "001.jpg"))
+
+        storage.writeBytes(path = page, bytes = byteArrayOf(1))
+        provider.isForgetful = true
+
+        assertThrows(IOException::class.java) { storage.readBytes(page) }
+        assertThrows(IOException::class.java) { storage.readStream(page) { input -> input.readBytes() } }
     }
 
     private companion object {

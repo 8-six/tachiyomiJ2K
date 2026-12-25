@@ -52,6 +52,9 @@ class FakeDocumentsProvider(
     /** The card with the folder was taken out: the system answers without a cursor. */
     var isRemoved = false
 
+    /** The user took the grant back: the system refuses every request. */
+    var isRevoked = false
+
     /** Another app deleted the documents: the system's provider throws this, not a missing file. */
     var isForgetful = false
 
@@ -76,6 +79,8 @@ class FakeDocumentsProvider(
         ensureCallingSource()
 
         if (isRemoved) return null
+
+        checkGrant()
 
         val parentId = DocumentsContract.getDocumentId(uri)
         val columns = projection ?: DEFAULT_PROJECTION
@@ -126,6 +131,8 @@ class FakeDocumentsProvider(
         extras: Bundle?,
     ): Bundle? {
         ensureCallingSource()
+        checkGrant()
+
         val parameters = extras ?: Bundle.EMPTY
         val target = parameters.getParcelable<Uri>("uri") ?: error("Missing target uri")
 
@@ -142,6 +149,8 @@ class FakeDocumentsProvider(
         mode: String,
     ): ParcelFileDescriptor {
         ensureCallingSource()
+        checkGrant()
+
         val id = DocumentsContract.getDocumentId(uri)
 
         require(!isForgetful) { "Missing file for $id" }
@@ -184,6 +193,10 @@ class FakeDocumentsProvider(
         selection: String?,
         selectionArgs: Array<out String>?,
     ): Int = 0
+
+    private fun checkGrant() {
+        if (isRevoked) throw SecurityException("Permission Denial: $authority")
+    }
 
     private fun ensureCallingSource() {
         val field =

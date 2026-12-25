@@ -5,8 +5,21 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import android.util.Log
 import eu.kanade.tachiyomi.core.download.DownloadPath
 import java.io.IOException
+
+/**
+ * What [ask] gets from the folder's provider. A grant that is gone, a missing file or an operation it does not know
+ * comes back as a runtime exception of the provider's choice, and all of them mean that the storage failed.
+ */
+@Suppress("TooGenericExceptionCaught")
+internal inline fun <T> fromProvider(ask: () -> T): T =
+    try {
+        ask()
+    } catch (error: RuntimeException) {
+        throw IOException("The download folder refused: ${error.message.orEmpty()}", error)
+    }
 
 /** Name-based navigation in a SAF document tree: one child query per path segment. */
 internal class SafTree(
@@ -45,14 +58,14 @@ internal class SafTree(
         name: String,
     ): String {
         val created =
-            DocumentsContract.createDocument(resolver, uriOf(parentId), mime, name)
+            fromProvider { DocumentsContract.createDocument(resolver, uriOf(parentId), mime, name) }
                 ?: throw IOException("Cannot create $name")
         val id = DocumentsContract.getDocumentId(created)
         val actualName = children(parentId).firstOrNull { it.id == id }?.name.orEmpty()
 
         // A provider may rename on conflict ("name (1)") or add an extension; the layout depends on exact names.
         if (actualName != name) {
-            DocumentsContract.deleteDocument(resolver, created)
+            fromProvider { DocumentsContract.deleteDocument(resolver, created) }
 
             throw IOException("The provider stored $name as '$actualName'")
         }
@@ -61,22 +74,26 @@ internal class SafTree(
     }
 
     /** Whether the provider still answers for the tree; it does not once its card is out or its grant is gone. */
-    fun isReachable(): Boolean =
-        try {
-            query(rootId)?.use { true } == true
-        } catch (_: SecurityException) {
-            false
-        }
+    fun isReachable(): Boolean = query(rootId)?.use { true } == true
 
+    // A folder that cannot be asked, its card out or its grant gone, answers as one without documents.
     @Suppress("MissingUseCall") // Both callers close it.
     private fun query(parentId: String): Cursor? =
-        resolver.query(
-            DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId),
-            PROJECTION,
-            null,
-            null,
-            null,
-        )
+        try {
+            fromProvider {
+                resolver.query(
+                    DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId),
+                    PROJECTION,
+                    null,
+                    null,
+                    null,
+                )
+            }
+        } catch (error: IOException) {
+            Log.w("TachiDownload", "Cannot read the download folder", error)
+
+            null
+        }
 
     fun children(parentId: String): List<SafNode> {
         val cursor = query(parentId)
@@ -103,17 +120,19 @@ internal class SafTree(
         sourceParentId: String,
         targetParentId: String,
     ): Uri =
-        DocumentsContract.moveDocument(resolver, uriOf(node.id), uriOf(sourceParentId), uriOf(targetParentId))
-            ?: throw IOException("Cannot move ${node.name}")
+        fromProvider {
+            DocumentsContract.moveDocument(resolver, uriOf(node.id), uriOf(sourceParentId), uriOf(targetParentId))
+        } ?: throw IOException("Cannot move ${node.name}")
 
     fun rename(
         uri: Uri,
         name: String,
     ) {
-        DocumentsContract.renameDocument(resolver, uri, name) ?: throw IOException("Cannot rename to $name")
+        fromProvider { DocumentsContract.renameDocument(resolver, uri, name) }
+            ?: throw IOException("Cannot rename to $name")
     }
 
-    fun delete(id: String): Boolean = DocumentsContract.deleteDocument(resolver, uriOf(id))
+    fun delete(id: String): Boolean = fromProvider { DocumentsContract.deleteDocument(resolver, uriOf(id)) }
 
     fun uriOf(id: String): Uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
 

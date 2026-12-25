@@ -43,15 +43,9 @@ class AppDownloadIndexRefresher(
         return try {
             manager.refreshIndex(works)
         } catch (error: IOException) {
-            unreadable(error)
-        } catch (error: SecurityException) {
-            unreadable(error)
+            Log.w("TachiDownload", "Cannot read the download folder", error)
+
+            null
         }
-    }
-
-    private fun unreadable(error: Exception): Int? {
-        Log.w("TachiDownload", "Cannot read the download folder", error)
-
-        return null
     }
 }

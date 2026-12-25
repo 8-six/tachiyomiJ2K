@@ -87,6 +87,8 @@ One line per change that a user would notice.
 - Local EPUB: a book that cannot be read keeps its chapters and history.
 - Library: the category selector no longer stops halfway behind the three-button navigation.
 - The cover follows the back gesture instead of landing ahead of it.
+- A downloads folder the app lost access to no longer closes the app: chapters are read from the
+  source.
 - The manga reader no longer closes the app on a page too large for Android to draw.
 - Merged sources: a change shows on the page without a refresh, and its web page and share link open
   the source the details come from.

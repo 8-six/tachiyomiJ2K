@@ -128,11 +128,13 @@ fun LibraryScreen(
         }
 
     // Remembered, so a change of the state composes only what shows it.
+    val latestKind by rememberUpdatedState(state.selectedKind)
+    val send: (LibraryEvent) -> Unit = viewModel::onEvent
     val onEvent =
-        remember(viewModel, onEditCategories, onLibrarySettings, onMigrate, onStartReading) {
+        remember(send, onEditCategories, onLibrarySettings, onMigrate, onStartReading) {
             libraryNavigation(
-                viewModel = viewModel,
-                onEditCategories = { id -> onEditCategories(viewModel.state.value.selectedKind, id) },
+                send = send,
+                onEditCategories = { id -> onEditCategories(latestKind, id) },
                 onLibrarySettings = onLibrarySettings,
                 onMigrate = onMigrate,
                 onStartReading = onStartReading,
@@ -457,7 +459,7 @@ private fun rememberLibrarySearchField(
 
 // The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.
 internal fun libraryNavigation(
-    viewModel: LibraryViewModel,
+    send: (LibraryEvent) -> Unit,
     onEditCategories: (categoryId: Long?) -> Unit,
     onLibrarySettings: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
@@ -483,12 +485,12 @@ internal fun libraryNavigation(
                 }
 
                 is LibraryEvent.MigrateClicked -> {
-                    viewModel.onEvent(LibraryEvent.SelectionCleared)
+                    send(LibraryEvent.SelectionCleared)
                     onMigrate(event.keys)
                 }
             }
         } else {
-            viewModel.onEvent(event)
+            send(event)
         }
     }
 

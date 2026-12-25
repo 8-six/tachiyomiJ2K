@@ -80,7 +80,7 @@ fun FilteredLibraryScreen(
         title = title,
         onEvent =
             libraryNavigation(
-                viewModel = viewModel,
+                send = viewModel::onEvent,
                 onEditCategories = { onEditCategories(state.selectedKind) },
                 onLibrarySettings = onLibrarySettings,
                 onMigrate = onMigrate,

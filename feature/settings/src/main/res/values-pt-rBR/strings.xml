@@ -449,7 +449,7 @@
     <string name="auto_updates">Atualizações automáticas</string>
     <string name="auto_update_app">Atualizações automáticas para o app</string>
     <string name="update_to_nightly">Versões nightly</string>
-    <string name="update_to_nightly_summary">Atualiza para a versão mais recente do app no GitHub sempre que ela mudar. Versões nightly podem ser instáveis. Com as atualizações automáticas ativadas, elas são instaladas sozinhas</string>
+    <string name="update_to_nightly_summary">Recebe cada nova versão do GitHub. Ela pode ser instável e se instala sozinha com as atualizações automáticas ativadas</string>
     <string name="check_for_beta_releases">Procurar por atualizações beta</string>
     <string name="try_new_features">Teste novas funções antes do lançamento oficial. Versões beta podem ser instáveis e são fornecidas para dar feedback ao programador.</string>
     <string name="warning">Aviso</string>

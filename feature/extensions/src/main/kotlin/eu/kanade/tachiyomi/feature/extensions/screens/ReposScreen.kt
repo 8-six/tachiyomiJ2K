@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.RepoAddRow
 import eu.kanade.tachiyomi.feature.extensions.components.RepoRow
@@ -251,7 +252,7 @@ private fun GroupedItem(
 ) {
     Surface(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = tachiCardColor(),
         modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin),
         content = content,
     )

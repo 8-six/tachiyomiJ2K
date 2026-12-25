@@ -56,10 +56,7 @@ internal fun UpdatesDayHeader(
         if (isFirst && lastUpdatedAt > 0L) {
             Text(
                 text =
-                    stringResource(
-                        R.string.recents_last_update_info,
-                        timeSpan(time = lastUpdatedAt, now = now),
-                    ),
+                    timeSpan(label = R.string.recents_last_update_info, time = lastUpdatedAt, now = now),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                 textAlign = TextAlign.End,

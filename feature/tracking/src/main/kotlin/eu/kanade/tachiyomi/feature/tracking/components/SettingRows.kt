@@ -52,7 +52,7 @@ internal fun SettingsSwitchRow(
 ) {
     TachiListItem(
         colors = tachiItemColors(),
-        supportingContent = summaryRes?.let { summary -> { Text(text = stringResource(summary)) } },
+        supportingContent = summaryRes?.let { summary -> { SettingSummary(text = stringResource(summary)) } },
         trailingContent = { TachiSwitch(checked = isChecked) },
         modifier =
             modifier
@@ -74,7 +74,7 @@ internal fun SettingsValueRow(
 ) {
     TachiListItem(
         colors = tachiItemColors(),
-        supportingContent = { Text(text = value) },
+        supportingContent = { SettingSummary(text = value) },
         modifier =
             modifier
                 .fillMaxWidth()
@@ -83,6 +83,12 @@ internal fun SettingsValueRow(
     ) {
         Text(text = stringResource(titleRes))
     }
+}
+
+// The size of the summaries on the app's other settings pages.
+@Composable
+private fun SettingSummary(text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

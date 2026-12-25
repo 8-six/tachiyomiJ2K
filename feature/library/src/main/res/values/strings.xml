@@ -71,6 +71,7 @@
     <string name="library_categories">Categories</string>
     <string name="library_title_novels">Novels</string>
     <string name="library_filter">Filter</string>
+    <string name="library_filter_handle">Resize filters</string>
     <string name="library_filter_not_started">Not started</string>
     <string name="library_filter_in_progress">In progress</string>
     <string name="library_filter_unread">Unread</string>

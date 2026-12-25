@@ -56,7 +56,7 @@ class AppAboutPageTest {
     fun `about portuguese`() = capture()
 
     @Test
-    @Config(qualifiers = "w452dp-h480dp-450dpi", fontScale = 0.85f)
+    @Config(qualifiers = "w452dp-h420dp-450dpi", fontScale = 0.85f)
     fun `about opens at its top without a search hit`() {
         show()
 
@@ -65,7 +65,7 @@ class AppAboutPageTest {
     }
 
     @Test
-    @Config(qualifiers = "w452dp-h480dp-450dpi", fontScale = 0.85f)
+    @Config(qualifiers = "w452dp-h420dp-450dpi", fontScale = 0.85f)
     fun `a search hit scrolls to its update row`() {
         val title = string(SettingsR.string.check_for_beta_releases)
         val graph = graphWithSettings()

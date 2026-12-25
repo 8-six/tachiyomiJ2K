@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.feature.more.components.StatsWeek
 import eu.kanade.tachiyomi.feature.more.components.durationText
 import eu.kanade.tachiyomi.feature.more.state.StatsUiState
 
+private const val TILES_IN_ROW = 3
 private const val MAX_SOURCES_IN_CHART = 10
 
 /**
@@ -133,14 +134,37 @@ private fun Totals(state: StatsUiState) {
         modifier = Modifier.padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = TILES_IN_ROW,
     ) {
-        StatsTile(value = overview.works.toString(), label = stringResource(R.string.stats_works))
-        StatsTile(value = overview.chapters.toString(), label = stringResource(R.string.stats_chapters))
-        StatsTile(value = overview.readChapters.toString(), label = stringResource(R.string.stats_read))
-        StatsTile(value = overview.trackedWorks.toString(), label = stringResource(R.string.stats_tracked))
-        StatsTile(value = overview.localWorks.toString(), label = stringResource(R.string.stats_local))
-        StatsTile(value = state.downloadedChapters.toString(), label = stringResource(R.string.stats_downloaded))
-        StatsTile(value = overview.sources.toString(), label = stringResource(R.string.stats_sources))
-        StatsTile(value = durationText(overview.readDuration), label = stringResource(R.string.stats_read_duration))
+        val tile = Modifier.weight(1f).fillMaxRowHeight()
+
+        StatsTile(value = overview.works.toString(), label = stringResource(R.string.stats_works), modifier = tile)
+        StatsTile(
+            value = overview.chapters.toString(),
+            label = stringResource(R.string.stats_chapters),
+            modifier = tile,
+        )
+        StatsTile(
+            value = overview.readChapters.toString(),
+            label = stringResource(R.string.stats_read),
+            modifier = tile,
+        )
+        StatsTile(
+            value = overview.trackedWorks.toString(),
+            label = stringResource(R.string.stats_tracked),
+            modifier = tile,
+        )
+        StatsTile(value = overview.localWorks.toString(), label = stringResource(R.string.stats_local), modifier = tile)
+        StatsTile(
+            value = state.downloadedChapters.toString(),
+            label = stringResource(R.string.stats_downloaded),
+            modifier = tile,
+        )
+        StatsTile(value = overview.sources.toString(), label = stringResource(R.string.stats_sources), modifier = tile)
+        StatsTile(
+            value = durationText(overview.readDuration),
+            label = stringResource(R.string.stats_read_duration),
+            modifier = tile,
+        )
     }
 }

@@ -13,6 +13,7 @@
     <string name="recents_last_read">Última leitura: %1$s</string>
     <string name="recents_last_read_chapter">Último lido: capítulo %1$s</string>
     <string name="recents_a_while_ago">há algum tempo</string>
+    <string name="recents_just_now">agora mesmo</string>
     <plurals name="recents_pages_left">
         <item quantity="one">Falta %1$d página</item>
         <item quantity="many">Faltam %1$d páginas</item>

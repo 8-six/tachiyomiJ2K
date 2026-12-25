@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +43,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.MigrationSourceItem
 import eu.kanade.tachiyomi.feature.migration.components.MigrationWorkItem
@@ -220,13 +221,16 @@ private fun SourceList(
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize().testTag(MIGRATION_SOURCES_LIST_TAG),
     ) {
-        items(items = state.sources, key = MigrationSourceGroup::sourceId) { group ->
+        itemsIndexed(items = state.sources, key = { _, group -> group.sourceId }) { index, group ->
             MigrationSourceItem(
                 group = group,
                 iconUrl = state.icons[group.sourceId],
                 onClick = { onEvent(MigrationSourcesEvent.SourceClicked(group.sourceId)) },
                 onAllClick = { onMigrate(group.works.map(MigrationLibraryWork::key)) },
-                modifier = Modifier.animateItem(),
+                modifier =
+                    Modifier
+                        .animateItem()
+                        .tachiCardRow(isFirst = index == 0, isLast = index == state.sources.lastIndex),
             )
         }
     }
@@ -242,8 +246,12 @@ private fun WorkList(
         contentPadding = contentPadding,
         modifier = Modifier.fillMaxSize().testTag(MIGRATION_WORKS_LIST_TAG),
     ) {
-        items(items = group.works, key = { work -> work.key.path }) { work ->
-            MigrationWorkItem(work = work, onClick = { onMigrate(listOf(work.key)) })
+        itemsIndexed(items = group.works, key = { _, work -> work.key.path }) { index, work ->
+            MigrationWorkItem(
+                work = work,
+                onClick = { onMigrate(listOf(work.key)) },
+                modifier = Modifier.tachiCardRow(isFirst = index == 0, isLast = index == group.works.lastIndex),
+            )
         }
     }
 }

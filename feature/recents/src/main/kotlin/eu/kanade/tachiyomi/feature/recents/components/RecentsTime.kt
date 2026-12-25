@@ -15,10 +15,10 @@ internal fun timeSpan(
     time: Long,
     now: Long,
 ): String =
-    if (time <= 0L) {
-        stringResource(R.string.recents_a_while_ago)
-    } else {
-        DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS).toString()
+    when {
+        time <= 0L -> stringResource(R.string.recents_a_while_ago)
+        now - time in 0L until DateUtils.MINUTE_IN_MILLIS -> stringResource(R.string.recents_just_now)
+        else -> DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS).toString()
     }
 
 // Mid-sentence the span loses its leading capital, so pt-BR reads "Lido há 5 minutos".

@@ -70,6 +70,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -361,16 +363,15 @@ private fun DrawerContent(
 
 @Composable
 private fun DrawerHandle(onClick: () -> Unit) {
+    val label = stringResource(R.string.library_filter_handle)
+
     Box(
         modifier =
             Modifier
+                .semantics { contentDescription = label }
                 .fillMaxWidth()
                 .height(HandleTouchHeight)
-                .clickable(
-                    onClickLabel = stringResource(R.string.library_filter),
-                    role = Role.Button,
-                    onClick = onClick,
-                ),
+                .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(

@@ -19,15 +19,32 @@ import eu.kanade.tachiyomi.feature.browse.R
 const val BROWSE_SEARCH_TAG = "browse_search"
 const val BROWSE_GLOBAL_SEARCH_TAG = "browse_global_search"
 
-/**
- * The J2K Browse top bar: the big tab title that scrolls away and the floating search pill. Typing filters the
- * sources; the keyboard's search key or the arrow runs J2K's global search with the text.
- */
+/** The big title of Browse, which scrolls away, and its tabs, which stay. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun BrowseTopBar(
-    field: TextFieldState,
+internal fun BrowseHeader(
+    current: BrowsePage,
+    hasTabs: Boolean,
+    onSelect: (BrowsePage) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
+    modifier: Modifier = Modifier,
+) {
+    TachiTabHeader(
+        title = stringResource(R.string.browse_title),
+        scrollBehavior = scrollBehavior,
+        modifier = modifier,
+    ) { _ ->
+        if (hasTabs) BrowseTabs(current = current, onSelect = onSelect)
+    }
+}
+
+/**
+ * J2K's floating search pill over the sources. Typing filters them; the keyboard's search key or the arrow runs the
+ * global search with the text.
+ */
+@Composable
+internal fun BrowseSearchBar(
+    field: TextFieldState,
     modifier: Modifier = Modifier,
     onGlobalSearch: ((String) -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -44,29 +61,23 @@ internal fun BrowseTopBar(
             }
         }
 
-    TachiTabHeader(
-        title = stringResource(R.string.browse_title),
-        scrollBehavior = scrollBehavior,
+    TachiSearchBar(
+        field = field,
+        hint = stringResource(R.string.browse_search),
+        clearLabel = stringResource(R.string.browse_search_clear),
+        onSearch = search ?: endTyping,
         modifier = modifier,
-    ) { place ->
-        TachiSearchBar(
-            field = field,
-            hint = stringResource(R.string.browse_search),
-            clearLabel = stringResource(R.string.browse_search_clear),
-            onSearch = search ?: endTyping,
-            modifier = place,
-            fieldModifier = Modifier.testTag(BROWSE_SEARCH_TAG),
-            typedActions = {
-                if (search != null) {
-                    TachiIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(R.string.global_search_title),
-                        onClick = search,
-                        modifier = Modifier.testTag(BROWSE_GLOBAL_SEARCH_TAG),
-                    )
-                }
-            },
-            actions = actions,
-        )
-    }
+        fieldModifier = Modifier.testTag(BROWSE_SEARCH_TAG),
+        typedActions = {
+            if (search != null) {
+                TachiIconButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = stringResource(R.string.global_search_title),
+                    onClick = search,
+                    modifier = Modifier.testTag(BROWSE_GLOBAL_SEARCH_TAG),
+                )
+            }
+        },
+        actions = actions,
+    )
 }

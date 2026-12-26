@@ -27,6 +27,7 @@ data class MangaReaderUiState(
     val previousTransition: ChapterTransition? = null,
     val nextTransition: ChapterTransition? = null,
     val error: ReaderError? = null,
+    val errorDetail: String? = null,
     val settings: MangaReaderSettings = MangaReaderSettings(),
     val viewerFlags: Int = 0,
     /** J2K's tap zones drawn over the pages: on first use and for every new viewer of the session. */
@@ -301,6 +302,7 @@ private fun MangaReaderUiState.failed(event: MangaReaderEvent.LoadFailed): Manga
     copy(
         isLoading = false,
         error = event.error,
+        errorDetail = event.detail,
         title = event.title ?: title,
         chapterTitle = event.chapterTitle ?: chapterTitle,
         pages = emptyList(),

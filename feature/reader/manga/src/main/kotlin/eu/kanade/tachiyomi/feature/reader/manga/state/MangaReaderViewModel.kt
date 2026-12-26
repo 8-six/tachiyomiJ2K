@@ -392,6 +392,10 @@ class MangaReaderViewModel(
 
             onEvent(MangaReaderEvent.SettingsLoaded(settings = settings, viewerFlags = flags))
 
+            val customTitle =
+                services.editing.custom
+                    .info(key = key, withCover = false)
+                    ?.title
             val all = entry?.chapters.orEmpty()
             val chapters =
                 all.shownOnly(
@@ -405,7 +409,7 @@ class MangaReaderViewModel(
 
             val opened =
                 entry?.let { found ->
-                    workTitle = found.work.title
+                    workTitle = customTitle ?: found.work.title
                     openReadingSession(
                         kind = kind,
                         chapters = chapters,
@@ -508,7 +512,7 @@ class MangaReaderViewModel(
 
         when {
             result is ChapterContentResult.Failed -> {
-                failChapter(current = current, error = result.reason.toReaderError())
+                failChapter(current = current, error = result.reason.toReaderError(), detail = result.detail)
             }
 
             page == null -> {
@@ -541,9 +545,11 @@ class MangaReaderViewModel(
     private fun failChapter(
         current: ReadingSession,
         error: ReaderError,
+        detail: String? = null,
     ) = onEvent(
         MangaReaderEvent.LoadFailed(
             error = error,
+            detail = detail,
             title = workTitle,
             chapterTitle = current.currentChapter.title,
             hasPreviousChapter = current.previousChapter != null,

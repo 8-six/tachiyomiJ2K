@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.core.ui.components
 
-import android.R
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -10,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import android.R as AndroidR
 
 const val TACHI_CHOICE_TAG = "tachi_choice_"
 
@@ -47,7 +47,7 @@ fun TachiChoiceDialog(
             }
         },
         confirmButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
         },
     )
 }

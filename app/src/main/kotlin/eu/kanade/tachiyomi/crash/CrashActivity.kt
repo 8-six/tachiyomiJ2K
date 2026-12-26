@@ -8,12 +8,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import eu.kanade.tachiyomi.App
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.locale.AppLocale
+import eu.kanade.tachiyomi.ui.main.AppTheme
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.loadTheme
 import kotlinx.coroutines.launch
 
 /** The screen after a crash, in its own process so the crashed one can end. */
@@ -28,8 +31,10 @@ class CrashActivity : ComponentActivity() {
 
         val stackTrace = intent.getStringExtra(EXTRA_STACK_TRACE).orEmpty()
 
+        val theme = Preferences(this).loadTheme()
+
         setContent {
-            TachiTheme {
+            AppTheme(theme = theme, isSystemDark = isSystemInDarkTheme()) {
                 CrashContent(stackTrace = stackTrace, onShare = ::shareLogs, onRestart = ::restart)
             }
         }

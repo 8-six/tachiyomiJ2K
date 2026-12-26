@@ -81,6 +81,7 @@
         <item quantity="one">For %1$d title</item>
         <item quantity="other">For %1$d titles</item>
     </plurals>
+    <string name="library_update_chapter_number_title">Chapter %1$s: %2$s</string>
     <string name="library_update_chapters_and_more" translatable="false">%1$s, %2$s</string>
     <plurals name="library_update_more_chapters">
         <item quantity="one">and %1$d more</item>

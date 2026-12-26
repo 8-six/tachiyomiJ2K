@@ -6,6 +6,7 @@
     <string name="browse_filter">Filtrar</string>
     <string name="browse_more_options">Mais opções</string>
     <string name="browse_group_by_repository">Agrupar por repositório</string>
+    <string name="browse_sources">Fontes</string>
     <string name="browse_extensions">Extensões</string>
     <string name="browse_local_folders">Pastas locais</string>
     <string name="browse_settings">Configurações</string>

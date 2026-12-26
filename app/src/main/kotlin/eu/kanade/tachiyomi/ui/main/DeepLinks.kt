@@ -88,11 +88,13 @@ fun requestFor(
     }
 
 private fun extensionsRequest(intent: DeepLinkIntent): MainRequest =
-    MainRequest(MainDestination.BROWSE, sheet = BrowseSheetRequest(intent.isUpdateAllExtensions))
+    MainRequest(MainDestination.BROWSE, extensions = BrowseExtensionsRequest(intent.isUpdateAllExtensions))
 
 private fun repoRequest(url: String?): MainRequest? =
     url?.let { address ->
-        MainRequest(MainDestination.BROWSE, listOf(ReposRoute(addUrl = address)), sheet = BrowseSheetRequest())
+        val routes = listOf(ReposRoute(addUrl = address))
+
+        MainRequest(MainDestination.BROWSE, routes, extensions = BrowseExtensionsRequest())
     }
 
 private fun entryRequest(intent: DeepLinkIntent): MainRequest? {

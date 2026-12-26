@@ -59,9 +59,9 @@ class TabFadeTest {
     }
 
     private companion object {
-        const val PART_WAY = 5
+        const val PART_WAY = 4
         const val FRAMES = 30
-        const val VISIBLE = 0.25f
-        const val STEP = 0.25f
+        const val VISIBLE = 0.05f
+        const val STEP = 0.5f
     }
 }

@@ -35,12 +35,12 @@ const val EXTENSIONS_SEARCH_TAG = "extensions_search"
 const val EXTENSIONS_SETTINGS_TAG = "extensions_settings"
 const val EXTENSIONS_LANGUAGES_TAG = "extensions_languages"
 
-/** What a page of the Browse sheet leaves under the tabs. */
-internal val SheetPageTop = 12.dp
+/** What a tab of Browse leaves under the tab row. */
+internal val TabPageTop = 12.dp
 
-/** The header of the Extensions page in the Browse sheet: the search and its actions on one row. */
+/** The header of the Extensions tab of Browse: the search and its actions on one row. */
 @Composable
-internal fun ExtensionsSheetHeader(
+internal fun ExtensionsHeader(
     state: ExtensionsUiState,
     onEvent: (ExtensionsEvent) -> Unit,
     onSettingsClick: () -> Unit,
@@ -55,7 +55,7 @@ internal fun ExtensionsSheetHeader(
                 Modifier.padding(
                     start = TachiTokens.ListHorizontalMargin,
                     end = TachiTokens.ListHorizontalMargin + spacing.trailingIconEdge,
-                    top = spacing.scaled(SheetPageTop),
+                    top = spacing.scaled(TabPageTop),
                 ),
         ) {
             ExtensionsSearch(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))

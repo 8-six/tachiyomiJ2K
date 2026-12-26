@@ -3,7 +3,7 @@
 Leia isto primeiro ao continuar o Tachi em outra sessão. Depois leia o [AGENTS.md](AGENTS.md).
 Atualize este arquivo no mesmo commit de cada mudança: ele é o único registro do que falta.
 
-Atualizado em 2026-12-24, 16h30 (Brasília).
+Atualizado em 2026-12-26, 1h40 (Brasília).
 
 ## Como trabalhar
 
@@ -15,11 +15,13 @@ Atualizado em 2026-12-24, 16h30 (Brasília).
   mudanças juntas e só então compile, uma vez.
 - Tempos-limite perto do tempo normal de cada passo (compilação local: 6 minutos). Um limite alto
   esconde o erro: estourar é falha a investigar, não motivo para esperar mais (decisão do dono).
-- Três sessões na nuvem, cada uma com a sua VM: "Tachi: Desenvolvedor" corrige o app na `next` e
-  divide o trabalho com "Tachi: Desenvolvedor 2", que também publica nela (`git fetch` antes);
-  "Tachi: QA" (Sonnet 5.6, esforço médio) testa no emulador, só na `work/qa` (workflows `qa-*`), e
-  relata. O desenvolvedor pede cada verificação e não testa por conta própria. Toda sessão tem
-  limite de 400 mil tokens de contexto (`.claude/settings.json`; vale para as que começam depois).
+- As sessões de 2026-12-24 a 26 (Desenvolvedor, Desenvolvedor 2 e QA) terminaram; nada ficou fora da
+  `next`. Se abrir outras, cada uma é uma VM com limite de 400 mil tokens de contexto
+  (`.claude/settings.json`), e todas publicam na `next` (`git fetch` antes).
+- Ferramentas no repositório: `tools/check.sh` (checagem antes do push), `tools/screenshots` (gravar
+  e ver as imagens das telas, [guia](docs/screenshots.md)) e `e2e/qa` (cenários no emulador, no
+  celular e medidas de quadros, [guia](e2e/qa/README.md)). Os workflows `qa-*` começam à mão, em
+  Actions.
 - Escopo congelado, salvo o que o QA encontrar: corrija conforme chega, publique e avise o QA
   (decisão do dono, 2026-12-24). O resto que aparecer vira uma linha em "Pendências", salvo queda do
   app, perda de dados ou função que não abre.
@@ -28,11 +30,15 @@ Atualizado em 2026-12-24, 16h30 (Brasília).
 
 ## Estado
 
-Os itens 1 a 15 estão na `next`. O QA final (item 10) passou no emulador e no Moto G53 de testes do
-dono, que só a VM do QA alcança; falta repetir dois pontos do item 12 e o 14. Em andamento: as
-medidas das quedas de quadro, no mesmo aparelho.
+Os itens 1 a 47 estão na `next`. O que falta, em ordem:
 
-## Fazer agora, nesta ordem
+1. Conferir em um aparelho os itens 46 e 47: nenhum dos dois passou pelo QA.
+2. Reproduzir o erro da Asura Scans no leitor ("a fonte respondeu com erro"): a tela agora mostra o
+   que a fonte respondeu, e a causa segue desconhecida.
+3. Abrir o leitor a partir da linha do capítulo, como o J2K (veja "Pendências").
+4. As quedas de quadro, que esperam a escolha do dono.
+
+## Feito
 
 Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `next`.
 
@@ -335,6 +341,24 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - Folhas com o mesmo cabeçalho: construtor de busca, editar detalhes, capas dos rastreadores,
       busca manual da migração em lote e resultados da busca na novel.
 
+47. [x] Rodada do dono de 2026-12-26 e seis achados do QA sobre `7adaca54`. Falta o QA conferir:
+    - Navegar: Fontes, Extensões, Repositórios e Migração são abas da tela, sem folha. Voltar em
+      outra aba leva às Fontes. Deslizar troca de aba só fora de Fontes, onde o gesto esconde a
+      fonte.
+    - As capas não voam mais entre as telas (`TileSharedCover` e o resto saíram). Páginas, voltar
+      com o dedo e folhas usam os tempos e as curvas do J2K (`PageMotion`, `SheetMotion`). O J2K
+      também abre o leitor a partir da linha do capítulo (`MaterialContainerTransform`): isso não
+      foi feito.
+    - Fonte do app: a tela de queda e as novels a seguem (a opção "Sistema" do leitor virou "Fonte
+      do app"), e os 15 estilos `Emphasized` também. Notificações e o widget usam a do sistema, que
+      o Android não deixa trocar.
+    - Leitor: o erro da fonte mostra o que ela respondeu e oferece o WebView. Falta reproduzir com
+      uma fonte real para saber o motivo. O título trocado em "Editar detalhes" aparece no leitor.
+    - Novel: capítulo que falha mostra os nomes e para a rolagem; toque nas margens da página vale;
+      a faixa sob o número não deixa mais uma linha; o leitor de tela fala a posição na barra.
+    - Notificação de capítulo novo diz o número quando o nome do capítulo não diz.
+    - Detalhes nas proporções do J2K e folga entre as capas da grade (`45532772`).
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m
@@ -396,11 +420,24 @@ sem esperar CPU nem coleta de lixo.
 
 Conferir em um aparelho:
 
+- Os itens 46 e 47; voltar com o dedo no meio da transição; permissão da pasta revogada; instalação
+  limpa; o que o TalkBack fala.
 - Notificações no Android 13 ou mais novo: pedido de permissão e botões.
 - Gestos: toque longo e segundo toque nas abas, deslizar entre categorias, folha do leitor deitado.
 - Passagem para o próximo capítulo no fim da faixa longa; atalhos do launcher; exportar EPUB;
   migração automática; login nos rastreadores e WebView do Cloudflare com contas de teste.
 - Dobráveis; teclado no modo anônimo.
+
+Por fazer:
+
+- Abrir o leitor a partir da linha do capítulo. No J2K é o `MaterialContainerTransform` da linha até
+  a tela inteira, 500 ms na ida e 400 na volta, e volta para a linha do capítulo em que se saiu; o
+  botão de ler da biblioteca também faz, o flutuante de Detalhes não. Ideia: guardar a posição da
+  linha tocada e desenhar a página recortada e em escala a partir dela, em `TachiNavTransitions`.
+- Botão "Capítulo N" mais largo, como no J2K: início 16, ícone e texto a 12, fim 20
+  (`TachiExtendedFab`).
+- O ícone de filtro de Detalhes não indica mais que há filtro ligado.
+- O perfil de compilação do app é anterior a estas telas: gerar outro com o workflow `qa-baseline`.
 
 Limitações conhecidas:
 
@@ -419,7 +456,6 @@ Limitações conhecidas:
   capítulo como um texto só.
 - Série local que mistura um EPUB de figuras e um só de texto abre como quadrinho, e o de texto
   aparece sem conteúdo.
-- O QA no emulador (`e2e/qa`, workflows `qa-*`) existe só na branch `work/qa`.
 
 Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já escolheu o que entrava
 (item 12), isto ficou para depois:
@@ -431,10 +467,11 @@ Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já esc
 
 ## Branches remotas
 
-- Podem ser apagadas: `claude/beautiful-planck-dxnwio`, `work/audit-a`, `work/audit-b`,
-  `work/browse`, `work/calendar`, `work/details`, `work/details-reader`, `work/gaps`,
-  `work/library`, `work/qa-shots`, `work/reader`, `work/settings`, `work/tracking`, `work/wide`.
-- Ficam: `next`, `master` (referência do J2K) e `work/qa`.
+- Fica a `next`, com tudo, e a `master`: ela é a referência do J2K que o `AGENTS.md` e o `git show
+  origin/master:<path>` usam, com commits que não estão na `next`.
+- Podem ser apagadas: `work/details-reader`, `work/gaps`, `work/qa` e `work/qa-shots`. O que servia
+  da `work/qa` está em `e2e/qa` e em `benchmark/generate-profile.sh`; o resto eram cenários de uma
+  vez só e capturas.
 
 ## Ambiente na nuvem
 
@@ -446,3 +483,7 @@ Aparência, da revisão de design do QA no Moto G53 (`eef4588f`); o dono já esc
   os `.wasm` em `--plugins`.
 - O repositório é público: nada de contas, chaves, prints ou vídeos do dono, nem títulos e capas de
   fontes reais.
+- O Android Lint local pode derrubar o processo do Gradle em `KaFirJavaInteroperabilityComponent`
+  (no CI não acontece). Contorno: `./gradlew --stop` e, na chamada, `-Dorg.gradle.jvmargs` com o
+  valor do `gradle.properties` mais `-XX:CompileCommand=quiet` e `-XX:CompileCommand=exclude,`
+  seguido do método que o `hs_err_pid*.log` mostra.

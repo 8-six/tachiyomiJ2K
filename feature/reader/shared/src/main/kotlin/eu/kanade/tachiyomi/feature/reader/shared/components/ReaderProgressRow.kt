@@ -66,7 +66,7 @@ private fun ProgressTrack(
     ) {
         Box(contentAlignment = Alignment.Center) {
             // The total holds the width of the widest place, so the slider keeps its length.
-            ProgressLabel(text = state.total, modifier = Modifier.alpha(0f).clearAndSetSemantics {})
+            ProgressLabel(text = state.total, modifier = Modifier.alpha(0f))
             ProgressLabel(text = state.position)
         }
 
@@ -80,5 +80,11 @@ private fun ProgressLabel(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(text = text, modifier = modifier, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+    // The slider says both numbers in one stop of the screen reader.
+    Text(
+        text = text,
+        modifier = modifier.clearAndSetSemantics {},
+        style = MaterialTheme.typography.labelLarge,
+        maxLines = 1,
+    )
 }

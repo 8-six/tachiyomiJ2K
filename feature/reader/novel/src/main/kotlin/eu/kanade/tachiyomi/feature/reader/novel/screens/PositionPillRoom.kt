@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import kotlin.math.ceil
+import kotlin.math.floor
 
 private val FadeHeight = 24.dp
 
@@ -27,8 +29,9 @@ internal fun Modifier.drawnAbove(
     paper: Color,
 ): Modifier =
     drawWithContent {
-        val end = size.height - room.toPx()
-        val start = end - FadeHeight.toPx()
+        // Whole pixels: the last row of a fade that ends between two was only half covered, and stood out as a line.
+        val end = floor(size.height - room.toPx())
+        val start = end - ceil(FadeHeight.toPx())
 
         clipRect(bottom = end) { this@drawWithContent.drawContent() }
 

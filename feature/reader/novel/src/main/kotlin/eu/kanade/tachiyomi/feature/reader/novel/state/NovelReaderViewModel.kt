@@ -369,7 +369,9 @@ class NovelReaderViewModel(
             if (entry == null) {
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.ENTRY_MISSING))
             } else {
-                workTitle = entry.work.title
+                val custom = services.editing.custom.info(key = key, withCover = false)
+
+                workTitle = custom?.title ?: entry.work.title
                 tools.load()
 
                 when (
@@ -381,7 +383,7 @@ class NovelReaderViewModel(
                         )
                 ) {
                     is ReadingSessionResult.Failed -> {
-                        onEvent(NovelReaderEvent.LoadFailed(opened.failure.toReaderError()))
+                        onEvent(NovelReaderEvent.LoadFailed(opened.failure.toReaderError(), title = workTitle))
                     }
 
                     is ReadingSessionResult.Ready -> {
@@ -442,7 +444,7 @@ class NovelReaderViewModel(
 
         when {
             result is ChapterContentResult.Failed -> {
-                failChapter(current = current, error = result.reason.toReaderError())
+                failChapter(current = current, error = result.reason.toReaderError(), detail = result.detail)
             }
 
             shown == null -> {
@@ -513,9 +515,13 @@ class NovelReaderViewModel(
     private fun failChapter(
         current: ReadingSession,
         error: ReaderError,
+        detail: String? = null,
     ) = onEvent(
         NovelReaderEvent.LoadFailed(
             error = error,
+            detail = detail,
+            title = workTitle,
+            chapterTitle = current.currentChapter.title,
             hasPreviousChapter = current.previousChapter != null,
             hasNextChapter = current.nextChapter != null,
         ),

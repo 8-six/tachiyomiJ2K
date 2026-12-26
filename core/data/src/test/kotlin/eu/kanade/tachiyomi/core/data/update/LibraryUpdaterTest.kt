@@ -46,7 +46,7 @@ class LibraryUpdaterTest {
 
             source.chapterLists[key] =
                 listOf(
-                    SourceChapter(path = "/c3", title = "Three"),
+                    SourceChapter(path = "/c3", title = "Three", chapterNumber = 3.0),
                     SourceChapter(path = "/c2", title = "Two"),
                     SourceChapter(path = "/c1", title = "One"),
                 )
@@ -57,6 +57,7 @@ class LibraryUpdaterTest {
 
             assertEquals(listOf("/c3", "/c1"), chapters.chapterPaths)
             assertEquals(listOf("Three", "One"), chapters.chapterTitles)
+            assertEquals(listOf(3.0, null), chapters.chapterNumbers)
             assertEquals(mapOf(key to listOf("/old")), report.removedChapterPaths)
             assertEquals(listOf(CLOCK), sync.fetchedAt)
             assertFalse(report.isCancelled)

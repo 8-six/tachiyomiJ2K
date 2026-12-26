@@ -13,10 +13,10 @@ Referência: `feat/novel-support:ui/source/*`, `master:ui/source/*`,
 
 - **Navegar (lista):** fontes instaladas + Local + plugins LNReader agrupados por
   idioma/repositório, ordenação e filtro de idioma (`source_languages`, `sources_sort`), busca de
-  fonte, chips de tipo Mangá/Novel/Todos (`source_content_type`), seção de
-  extensões/plugins/repositórios/migração numa bottom sheet com três abas, fixar/desafixar fontes,
-  ocultar NSFW conforme `show_nsfw_source`; toque abre `SourceRoute`; long press/overflow para
-  fixar, configurar fonte, abrir repositório/repositórios.
+  fonte, chips de tipo Mangá/Novel/Todos (`source_content_type`),
+  extensões/plugins/repositórios/migração em abas da própria tela, fixar/desafixar fontes, ocultar
+  NSFW conforme `show_nsfw_source`; toque abre `SourceRoute`; long press/overflow para fixar,
+  configurar fonte, abrir repositório/repositórios.
 - **Navegar na fonte:** abas Popular/Últimos/Busca (ou equivalentes do `CatalogueSource`/plugin),
   filtros da fonte (`FilterList`/dinâmicos de plugin com `getFilterSuggestions` quando existir),
   paginação infinita, estado inicial/vazio/erro com retry, favoritar obra direto nos resultados,

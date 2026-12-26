@@ -37,6 +37,7 @@ internal class LibraryWorkUpdater(
                     work = work,
                     chapterPaths = added.map { chapter -> chapter.path },
                     chapterTitles = added.map { chapter -> chapter.title },
+                    chapterNumbers = added.map { chapter -> chapter.chapterNumber },
                 )
             }
 

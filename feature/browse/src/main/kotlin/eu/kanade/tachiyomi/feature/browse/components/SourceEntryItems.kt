@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,11 +42,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
-import eu.kanade.tachiyomi.core.ui.cover.tileCoverFlight
-import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
-import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.core.ui.cover.underCover
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
@@ -81,25 +76,22 @@ internal fun SourceGridItem(
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
-    coverOrigin: String = CoverOrigins.BROWSE,
 ) {
     Column(
         modifier =
             modifier
                 .clip(MaterialTheme.shapes.large)
-                .touchesSharedCover(work = entry.item.key, origin = coverOrigin)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(scaled(ItemPadding)),
     ) {
         SourceCover(
             entry = entry,
             isDuplicate = isDuplicate,
-            coverOrigin = coverOrigin,
             shape = MaterialTheme.shapes.medium,
             isOutlined = display.isOutlined,
             isTitleBehind = !display.isCompactGrid,
             modifier = Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT),
-        ) { over ->
+        ) {
             if (display.isCompactGrid) {
                 Text(
                     text = entry.item.title,
@@ -110,7 +102,6 @@ internal fun SourceGridItem(
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
-                            .then(over)
                             .fillMaxWidth()
                             .background(TachiCoverOverlay.Scrim)
                             .padding(
@@ -146,7 +137,6 @@ internal fun SourceListItem(
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
-    coverOrigin: String = CoverOrigins.BROWSE,
 ) {
     val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
 
@@ -154,7 +144,6 @@ internal fun SourceListItem(
         modifier =
             modifier
                 .heightIn(min = ListMinHeight)
-                .touchesSharedCover(work = entry.item.key, origin = coverOrigin)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = scaled(ListHorizontalPadding), vertical = scaled(ListVerticalPadding)),
         horizontalArrangement = Arrangement.spacedBy(scaled(ListTextSpacing)),
@@ -163,7 +152,6 @@ internal fun SourceListItem(
         SourceCover(
             entry = entry,
             isDuplicate = isDuplicate,
-            coverOrigin = coverOrigin,
             shape = MaterialTheme.shapes.small,
             isOutlined = display.isOutlined,
             isBadgeShown = false,
@@ -240,43 +228,33 @@ private fun Modifier.entryClicks(
 private fun SourceCover(
     entry: CatalogEntry,
     isDuplicate: Boolean,
-    coverOrigin: String,
     shape: Shape,
     isOutlined: Boolean,
     isTitleBehind: Boolean,
     modifier: Modifier = Modifier,
     isBadgeShown: Boolean = true,
-    overlay: @Composable BoxScope.(over: Modifier) -> Unit = {},
+    overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    val flight = tileCoverFlight(work = entry.item.key, origin = coverOrigin, shape = shape)
     val isDimmed = entry.isInLibrary || isDuplicate
-    val ground = MaterialTheme.colorScheme.surfaceContainerHigh
 
     Box(
         modifier =
             modifier
                 .clip(shape)
-                .background(if (flight.isMoving) Color.Transparent else ground)
-                .coverOutline(isShown = isOutlined && !flight.isMoving, shape = shape),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .coverOutline(isShown = isOutlined, shape = shape),
     ) {
         CoverPicture(
             entry = entry,
-            coverOrigin = coverOrigin,
             shape = shape,
-            isTitleBehind = isTitleBehind && !flight.isMoving,
-            // On the picture itself, so the cover that flies back is as dim as it lands.
+            isTitleBehind = isTitleBehind,
             strength = if (isDimmed) IN_LIBRARY_ALPHA else 1f,
         )
 
-        // Only on the way there: the header's picture is at full strength, and the dim leaves over it.
-        val isVeiled = isDimmed && flight.isMoving && !flight.isReturning
-
-        DimVeil(isShown = isVeiled, ground = ground, modifier = flight.overCover)
-
-        overlay(flight.overCover)
+        overlay()
 
         if (isBadgeShown) {
-            CoverStateBadge(entry = entry, isDuplicate = isDuplicate, modifier = flight.over)
+            CoverStateBadge(entry = entry, isDuplicate = isDuplicate)
         }
     }
 }
@@ -285,7 +263,6 @@ private fun SourceCover(
 @Composable
 private fun BoxScope.CoverPicture(
     entry: CatalogEntry,
-    coverOrigin: String,
     shape: Shape,
     isTitleBehind: Boolean,
     strength: Float,
@@ -311,12 +288,10 @@ private fun BoxScope.CoverPicture(
     }
 
     if (url != null) {
-        val moving = Modifier.tileSharedCover(work = entry.item.key, origin = coverOrigin, shape = shape)
-
         CoverImage(
             model = sourceCover(sourceId = entry.item.key.sourceId, url = url),
             contentDescription = null,
-            modifier = moving.alpha(strength).fillMaxSize(),
+            modifier = Modifier.alpha(strength).fillMaxSize(),
             shape = shape,
             onLoad = { isCoverDrawn = true },
         )
@@ -327,9 +302,8 @@ private fun BoxScope.CoverPicture(
 private fun BoxScope.CoverStateBadge(
     entry: CatalogEntry,
     isDuplicate: Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    val placed = Modifier.align(Alignment.TopStart).padding(BadgePadding).then(modifier)
+    val placed = Modifier.align(Alignment.TopStart).padding(BadgePadding)
 
     if (entry.isInLibrary) {
         CoverBadge(text = stringResource(R.string.source_in_library), modifier = placed)
@@ -344,19 +318,6 @@ private fun Modifier.coverOutline(
     isShown: Boolean,
     shape: Shape,
 ): Modifier = if (isShown) border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else this
-
-@Composable
-private fun BoxScope.DimVeil(
-    isShown: Boolean,
-    ground: Color,
-    modifier: Modifier = Modifier,
-) {
-    if (isShown) {
-        val veil = ground.copy(alpha = 1f - IN_LIBRARY_ALPHA)
-
-        Box(modifier = Modifier.matchParentSize().then(modifier).background(veil))
-    }
-}
 
 // J2K marks a duplicate with a dot; a labelled badge in the tertiary color reads apart from In library.
 @Composable

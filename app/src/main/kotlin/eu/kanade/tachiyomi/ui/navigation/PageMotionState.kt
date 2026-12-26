@@ -3,8 +3,6 @@ package eu.kanade.tachiyomi.ui.navigation
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.togetherWith
 
 // The pages animate themselves in the entry decorator; the display keeps the one that leaves until its
@@ -17,6 +15,14 @@ private val PageTransform: ContentTransform = EnterTransition.None togetherWith 
  */
 internal class PageMotionState {
     var kind = PageMotionKind.PUSH
+        private set
+
+    /** How far the back gesture has gone, kept by the pages as they are drawn. */
+    var dragged = 0f
+
+    /** How far it had gone when the finger let go of it, or null while it lasts. */
+    var releasedAt: Float? = null
+        private set
 
     fun onPush(isRoot: Boolean): ContentTransform {
         kind = if (isRoot) PageMotionKind.TAB else PageMotionKind.PUSH
@@ -24,25 +30,30 @@ internal class PageMotionState {
         return PageTransform
     }
 
-    // The gesture's commit comes through here too; keeping its kind avoids a jump mid motion.
+    // The gesture's commit comes through here too: the pages go on from where the finger left them.
     fun onPop(): ContentTransform {
-        if (kind != PageMotionKind.PREDICTIVE) kind = PageMotionKind.POP
+        if (kind != PageMotionKind.PREDICTIVE) {
+            kind = PageMotionKind.POP
+        } else if (releasedAt == null) {
+            releasedAt = dragged
+        }
 
         return PageTransform
     }
 
     fun onPredictivePop(): ContentTransform {
+        if (kind != PageMotionKind.PREDICTIVE) dragged = 0f
+
         kind = PageMotionKind.PREDICTIVE
+        releasedAt = null
 
         return PageTransform
     }
 
-    /** For what moves with the page: the page's own time while a back gesture drags it, else null. */
-    fun dragSpec(easing: Easing): FiniteAnimationSpec<Float>? =
-        if (kind == PageMotionKind.PREDICTIVE) pageSpec(isInstant = false, easing = easing) else null
-
     /** A page at rest ends the gesture, so a later back button moves as a pop. */
     fun onSettled() {
         if (kind == PageMotionKind.PREDICTIVE) kind = PageMotionKind.POP
+
+        releasedAt = null
     }
 }

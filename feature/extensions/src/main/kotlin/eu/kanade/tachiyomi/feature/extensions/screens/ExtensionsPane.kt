@@ -26,16 +26,18 @@ import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSectionHeader
-import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsSheetHeader
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsHeader
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
@@ -47,7 +49,7 @@ import kotlinx.coroutines.withContext
 const val EXTENSIONS_LIST_TAG = "extensions_list"
 const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
-/** J2K's extension list: the first page of the Browse sheet, under a compact header. */
+/** J2K's extension list: the Extensions tab of Browse, under a compact header. */
 @Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
 @Composable
 fun ExtensionsPane(
@@ -92,21 +94,21 @@ fun ExtensionsPaneContent(
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            ExtensionsSheetHeader(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick)
+            ExtensionsHeader(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick)
             // The progress of a read lies over the list, so it neither pushes the rows down nor drops them back.
             Box(modifier = Modifier.weight(1f)) {
                 ExtensionsBody(
                     state = state,
                     onEvent = onEvent,
                     onExtensionClick = onExtensionClick,
-                    contentPadding = PaddingValues(),
+                    contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current),
                 )
 
                 if (state.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
             }
         }
 
-        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter).bottomBarPadding())
     }
 
     ExtensionsDialogs(state = state, onEvent = onEvent)

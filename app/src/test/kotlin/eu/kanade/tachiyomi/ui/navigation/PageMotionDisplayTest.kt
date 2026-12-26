@@ -9,8 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverPage
-import eu.kanade.tachiyomi.core.ui.cover.SharedCoverPage
+import eu.kanade.tachiyomi.core.ui.cover.LocalPageOpacity
+import eu.kanade.tachiyomi.core.ui.cover.PageOpacity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,7 +61,7 @@ class PageMotionDisplayTest {
     fun `a page tells its parts how much of it shows`() {
         val backStack = mutableStateListOf<NavKey>(HistoryRoute)
         val motion = PageMotionState()
-        var first: SharedCoverPage? = null
+        var first: PageOpacity? = null
 
         composeRule.setContent {
             NavDisplay(
@@ -71,7 +71,7 @@ class PageMotionDisplayTest {
                 entryDecorators = tachiEntryDecorators(motion = motion, tabs = rememberKeptTabs()),
                 entryProvider =
                     entryProvider {
-                        entry<HistoryRoute> { first = LocalSharedCoverPage.current }
+                        entry<HistoryRoute> { first = LocalPageOpacity.current }
                         entry<UpdatesRoute> { Text(text = "second") }
                     },
             )
@@ -80,14 +80,14 @@ class PageMotionDisplayTest {
         composeRule.waitForIdle()
         val page = checkNotNull(first)
 
-        assertEquals(1f, page.opacity())
+        assertEquals(1f, page.value())
 
         composeRule.mainClock.autoAdvance = false
         composeRule.runOnUiThread { backStack.add(UpdatesRoute) }
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(150)
 
-        assertTrue(page.opacity() < 1f)
+        assertTrue(page.value() < 1f)
     }
 
     @Test

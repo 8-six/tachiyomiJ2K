@@ -3,16 +3,18 @@ package eu.kanade.tachiyomi.core.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.NonRestartableComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 
+/** A bottom sheet that comes and goes as J2K's do. */
 @OptIn(ExperimentalMaterial3Api::class)
-@NonRestartableComposable
 @Composable
 fun TachiModalBottomSheet(
     onDismissRequest: () -> Unit,
@@ -20,11 +22,20 @@ fun TachiModalBottomSheet(
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        sheetState = sheetState,
-    ) {
-        Column(modifier = Modifier.endsAboveNavigationBar(), content = content)
+    val isReduced = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
+    val sheetMotion = remember(motion, isReduced) { if (isReduced) motion else SheetMotionScheme(motion) }
+    val travel = remember(sheetState) { SheetTravel(sheetState) }
+
+    MaterialTheme(motionScheme = sheetMotion) {
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            modifier = if (isReduced) modifier else modifier.travels(travel),
+            sheetState = sheetState,
+        ) {
+            MaterialTheme(motionScheme = motion) {
+                Column(modifier = Modifier.endsAboveNavigationBar(), content = content)
+            }
+        }
     }
 }

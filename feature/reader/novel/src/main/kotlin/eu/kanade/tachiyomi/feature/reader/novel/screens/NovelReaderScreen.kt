@@ -61,9 +61,11 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelScrollViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.appPaper
+import eu.kanade.tachiyomi.feature.reader.novel.components.family
 import eu.kanade.tachiyomi.feature.reader.novel.components.importedFontFamily
 import eu.kanade.tachiyomi.feature.reader.novel.components.novelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.paper
+import eu.kanade.tachiyomi.feature.reader.novel.components.tapsAroundPage
 import eu.kanade.tachiyomi.feature.reader.novel.components.textStyle
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
@@ -250,9 +252,10 @@ private fun rememberNovelTextStyle(
     val importedPath = state.importedFont?.path
     // One family per file, so the paged layouts keyed by style keep matching while other settings change.
     val importedFamily = remember(importedPath) { importedPath?.let(::importedFontFamily) }
+    val family = importedFamily ?: state.settings.font.family()
 
-    return remember(state.settings, paper, importedFamily) {
-        state.settings.textStyle(color = paper.text, fontFamily = importedFamily)
+    return remember(state.settings, paper, family) {
+        state.settings.textStyle(color = paper.text, fontFamily = family)
     }
 }
 
@@ -328,6 +331,7 @@ private fun NovelReaderBody(
                 error = error,
                 onRetry = { onEvent(NovelReaderEvent.RetryRequested) },
                 onOpenInWebView = onOpenInWebView,
+                detail = state.errorDetail,
             )
         }
 
@@ -341,19 +345,21 @@ private fun NovelReaderBody(
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
             key(mode) {
                 if (mode == NovelReadingMode.PAGED) {
-                    NovelPagedViewer(
-                        state = state,
-                        style = style,
-                        layouts = layouts,
-                        onEvent = onEvent,
-                        modifier =
-                            viewerModifier.padding(
-                                start = state.settings.horizontalMargin.dp,
-                                top = state.settings.verticalMargin.dp,
-                                end = state.settings.horizontalMargin.dp,
-                                bottom = maxOf(a = state.settings.verticalMargin.dp, b = pillRoom),
-                            ),
-                    )
+                    Box(modifier = Modifier.fillMaxSize().tapsAroundPage(state.isMenuVisible, onEvent)) {
+                        NovelPagedViewer(
+                            state = state,
+                            style = style,
+                            layouts = layouts,
+                            onEvent = onEvent,
+                            modifier =
+                                viewerModifier.padding(
+                                    start = state.settings.horizontalMargin.dp,
+                                    top = state.settings.verticalMargin.dp,
+                                    end = state.settings.horizontalMargin.dp,
+                                    bottom = maxOf(a = state.settings.verticalMargin.dp, b = pillRoom),
+                                ),
+                        )
+                    }
                 } else {
                     NovelScrollViewer(
                         state = state,

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
 import androidx.compose.ui.graphics.ImageBitmap
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -282,6 +283,45 @@ class NovelReaderViewModelTest {
                 assertFalse(viewModel.state.value.isLoading)
                 assertEquals(ReaderError.CONTENT_NETWORK, viewModel.state.value.error)
                 assertEquals("", viewModel.state.value.text)
+            }
+        }
+
+    @Test
+    fun `a failed chapter keeps the user's own title and what the source said`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertNovelWork(database = database)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 0L)
+
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader() {
+                        override suspend fun novelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<NovelChapterContent> =
+                            ChapterContentResult.Failed(
+                                reason = ChapterContentFailure.SOURCE_ERROR,
+                                detail = "HTTP error 500",
+                            )
+                    }
+
+                val services = novelServices(database = database, library = library, content = content)
+
+                services.editing.custom.edit(key = key, info = WorkCustomInfo(title = "My title"))
+
+                val viewModel = NovelReaderViewModel(key = key, startChapterPath = "/c1", services = services)
+
+                advanceUntilIdle()
+
+                val state = viewModel.state.value
+
+                assertEquals(ReaderError.CONTENT_SOURCE_ERROR, state.error)
+                assertEquals("HTTP error 500", state.errorDetail)
+                assertEquals("My title", state.title)
+                assertEquals("Chapter 1", state.chapterTitle)
             }
         }
 

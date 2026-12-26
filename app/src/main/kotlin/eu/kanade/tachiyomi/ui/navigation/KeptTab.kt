@@ -9,19 +9,22 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.ui.cover.SharedCoverPage
+import eu.kanade.tachiyomi.core.ui.cover.PageOpacity
 
 /** A tab's page in [KeptTabs]. The display's entry for it is only an empty place that tells it when to show. */
 @Stable
 internal class KeptTab(
     entry: NavEntry<NavKey>,
     scope: AnimatedVisibilityScope,
-    motion: PageMotionState,
     val viewModels: ViewModelStoreOwner,
 ) {
     val key: Any = entry.contentKey
 
-    val coverPage = SharedCoverPage(scope = scope, dragSpec = motion::dragSpec)
+    val opacity = PageOpacity()
+
+    /** How the page enters and leaves, or null while it is kept under another one. */
+    var scope by mutableStateOf<AnimatedVisibilityScope?>(scope)
+        private set
 
     /** The newest entry of the page: a mode of Recents is another entry with the same key. */
     var entry by mutableStateOf(entry)
@@ -35,7 +38,7 @@ internal class KeptTab(
         private set
 
     val isShown: Boolean
-        get() = coverPage.scope != null
+        get() = scope != null
 
     fun show(
         entry: NavEntry<NavKey>,
@@ -44,14 +47,14 @@ internal class KeptTab(
     ) {
         this.entry = entry
         this.lifecycle = lifecycle.coerceAtLeast(Lifecycle.State.CREATED)
-        coverPage.scope = scope
+        this.scope = scope
     }
 
     /** The place in [scope] is gone. One that has already come back in another scope stays. */
     fun cover(scope: AnimatedVisibilityScope) {
-        if (coverPage.scope !== scope) return
+        if (this.scope !== scope) return
 
-        coverPage.scope = null
+        this.scope = null
         lifecycle = Lifecycle.State.CREATED
     }
 }

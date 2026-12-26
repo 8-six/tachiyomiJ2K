@@ -6,7 +6,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
-import eu.kanade.tachiyomi.ui.main.BrowseSheetRequest
+import eu.kanade.tachiyomi.ui.main.BrowseExtensionsRequest
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.resolveRecents
@@ -16,7 +16,7 @@ internal fun tabLongPressHandler(
     backStack: NavBackStack<NavKey>,
     currentDestination: MainDestination?,
     state: () -> MainUiState,
-    browseSheet: BrowseSheetRequests,
+    browseRequests: BrowseRequests,
     onLibraryUpdate: () -> Unit,
 ): (MainDestination) -> Unit =
     { pressed ->
@@ -27,23 +27,26 @@ internal fun tabLongPressHandler(
                 selectDestination(backStack = backStack, currentDestination = currentDestination, destination = tab)
             }
 
-            if (tab.isRecents) backStack.add(DownloadsRoute) else browseSheet.ask(BrowseSheetRequest())
+            if (tab.isRecents) backStack.add(DownloadsRoute) else browseRequests.ask(BrowseExtensionsRequest())
         } else {
             onLibraryUpdate()
         }
     }
 
-/** J2K's tap on the Browse item already shown opens or closes its sheet, and on Recents opens the queue. */
+/**
+ * J2K's tap on the Browse item already shown goes to its extensions or back to its sources, and on Recents opens the
+ * queue.
+ */
 internal fun MainDestination?.tabTapHandler(
     onSelect: (MainDestination) -> Unit,
     onOpenQueue: (MainDestination) -> Unit,
-    onSheetToggle: () -> Unit,
+    onBrowseToggle: () -> Unit,
 ): (MainDestination) -> Unit =
     { tapped ->
         when {
             tapped != this -> onSelect(tapped)
             tapped.isRecents -> onOpenQueue(tapped)
-            tapped == MainDestination.BROWSE -> onSheetToggle()
+            tapped == MainDestination.BROWSE -> onBrowseToggle()
             else -> onSelect(tapped)
         }
     }

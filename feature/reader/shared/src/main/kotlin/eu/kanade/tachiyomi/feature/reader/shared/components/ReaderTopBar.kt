@@ -36,28 +36,9 @@ fun ReaderTopBar(
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         TachiTopBar(
             title = {
-                // As in J2K, the title opens the work's details.
-                val label = stringResource(R.string.reader_open_entry)
-
-                Column(
-                    modifier =
-                        Modifier
-                            .clickable(onClickLabel = label, role = Role.Button, onClick = onTitleClick)
-                            .heightIn(min = TachiTokens.TouchTarget),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = chapterTitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                // Until the names are known there is nothing to press or to read out.
+                if (title.isNotEmpty() || chapterTitle.isNotEmpty()) {
+                    ReaderTitle(title = title, chapterTitle = chapterTitle, onClick = onTitleClick)
                 }
             },
             navigationIcon = {
@@ -69,6 +50,38 @@ fun ReaderTopBar(
             },
             actions = actions,
             isTransparent = true,
+        )
+    }
+}
+
+// As in J2K, the title opens the work's details.
+@Composable
+private fun ReaderTitle(
+    title: String,
+    chapterTitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val label = stringResource(R.string.reader_open_entry)
+
+    Column(
+        modifier =
+            modifier
+                .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
+                .heightIn(min = TachiTokens.TouchTarget),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = chapterTitle,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

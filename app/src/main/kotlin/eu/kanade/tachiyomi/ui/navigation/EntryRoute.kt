@@ -20,8 +20,6 @@ data class EntryRoute(
     val coverUrl: String? = null,
     val customCoverRevision: Long? = null,
     val isFavorite: Boolean = false,
-    /** Where the tapped cover was, which the header's cover moves from and back to. */
-    val coverOrigin: String? = null,
 ) : NavKey
 
 internal fun EntryRoute.key(): WorkKey = WorkKey(sourceId = sourceId, path = path)
@@ -42,7 +40,6 @@ internal fun EntryRoute.preview(): EntryPreview? =
 internal fun entryRoute(
     key: WorkKey,
     entry: LibraryEntry?,
-    coverOrigin: String? = null,
 ): EntryRoute {
     val cover = entry?.run { details.cover }
 
@@ -53,7 +50,6 @@ internal fun entryRoute(
         coverUrl = cover?.thumbnailUrl,
         customCoverRevision = cover?.run { customCoverRevision.takeIf { hasCustomCover } },
         isFavorite = entry != null,
-        coverOrigin = coverOrigin,
     )
 }
 
@@ -61,7 +57,6 @@ internal fun entryRoute(
 internal fun entryRoute(
     key: WorkKey,
     found: CatalogEntry?,
-    coverOrigin: String? = null,
 ): EntryRoute =
     EntryRoute(
         sourceId = key.sourceId,
@@ -69,19 +64,14 @@ internal fun entryRoute(
         title = found?.run { item.title },
         coverUrl = found?.run { item.thumbnailUrl },
         isFavorite = found?.isInLibrary == true,
-        coverOrigin = coverOrigin,
     )
 
 /** The route to [work], with what a Recents row shows of it. */
-internal fun entryRoute(
-    work: RecentsWork,
-    coverOrigin: String? = null,
-): EntryRoute =
+internal fun entryRoute(work: RecentsWork): EntryRoute =
     EntryRoute(
         sourceId = work.key.sourceId,
         path = work.key.path,
         title = work.title,
         coverUrl = work.coverUrl,
         isFavorite = work.isFavorite,
-        coverOrigin = coverOrigin,
     )

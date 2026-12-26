@@ -2,7 +2,9 @@ package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
@@ -136,7 +138,6 @@ class NovelReaderContentTest {
         val events = mutableListOf<NovelReaderEvent>()
 
         show(reading, onEvent = { events += it })
-        composeRule.onNodeWithText("${reading.progressPercent}%").assertExists()
         composeRule
             .onNodeWithTag(NOVEL_READER_SLIDER_TAG)
             .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> check(setProgress(0.5f)) }
@@ -171,6 +172,41 @@ class NovelReaderContentTest {
         assertEquals(0L, shown.first())
         assertTrue(shown.last() > 0L)
         assertTrue(NovelReaderEvent.MenuToggled !in events)
+    }
+
+    @Test
+    fun aTapInTheMarginsWorksAsOnThePage() {
+        val events = mutableListOf<NovelReaderEvent>()
+        val state = reading.copy(offset = 0L, jump = null, isMenuVisible = false).paged()
+        val wide = state.settings.copy(horizontalMargin = 40, verticalMargin = 40)
+
+        show(state.copy(settings = wide), onEvent = { events += it })
+        composeRule.onRoot().performTouchInput { click(Offset(x = 4f, y = centerY)) }
+        composeRule.onRoot().performTouchInput { swipeLeft() }
+        composeRule.onRoot().performTouchInput { click(Offset(x = centerX, y = 4f)) }
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(
+                NovelReaderEvent.PageTurnRequested(isForward = false),
+                NovelReaderEvent.PageTurnRequested(isForward = true),
+                NovelReaderEvent.MenuToggled,
+            ),
+            events.filter { it is NovelReaderEvent.PageTurnRequested || it == NovelReaderEvent.MenuToggled },
+        )
+    }
+
+    @Test
+    fun theSliderSaysThePlaceItStandsAt() {
+        show(reading)
+
+        val said =
+            composeRule
+                .onNodeWithTag(NOVEL_READER_SLIDER_TAG)
+                .fetchSemanticsNode()
+                .config[SemanticsProperties.StateDescription]
+
+        assertEquals("${reading.progressPercent}% of 100%", said)
     }
 
     @Test

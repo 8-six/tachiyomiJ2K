@@ -416,6 +416,7 @@ private fun MangaReaderBody(
         error != null -> {
             MangaReaderError(
                 error = error,
+                detail = state.errorDetail,
                 onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) },
                 onOpenInWebView = onOpenInWebView,
             )
@@ -467,6 +468,7 @@ private fun MangaReaderBody(
 @Composable
 private fun MangaReaderError(
     error: ReaderError,
+    detail: String?,
     onRetry: () -> Unit,
     onOpenInWebView: (() -> Unit)?,
 ) {
@@ -483,6 +485,7 @@ private fun MangaReaderError(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 72.dp, vertical = scaled(24.dp)),
             onOpenInWebView = onOpenInWebView,
+            detail = detail,
         )
     }
 }

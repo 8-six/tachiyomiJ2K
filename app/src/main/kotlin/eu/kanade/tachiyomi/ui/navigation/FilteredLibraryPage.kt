@@ -7,8 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
-import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.screens.FilteredLibraryScreen
@@ -24,7 +22,6 @@ internal fun FilteredLibraryPage(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val covers = LocalSharedCoverSelection.current
 
     FilteredLibraryScreen(
         viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
@@ -32,9 +29,7 @@ internal fun FilteredLibraryPage(
         scope = remember(route) { route.toScope() },
         query = route.query,
         onEntryClick = { key ->
-            val origin = covers?.originOf(work = key, fallback = CoverOrigins.LIBRARY) ?: CoverOrigins.LIBRARY
-
-            backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path, coverOrigin = origin))
+            backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path))
         },
         onBack = { backStack.removeLastOrNull() },
         modifier = modifier,

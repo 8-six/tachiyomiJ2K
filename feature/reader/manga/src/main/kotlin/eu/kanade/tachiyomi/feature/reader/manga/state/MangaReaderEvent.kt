@@ -34,6 +34,8 @@ sealed interface MangaReaderEvent {
 
     data class LoadFailed(
         val error: ReaderError,
+        /** What the source said, for an error the reader has no words of its own for. */
+        val detail: String? = null,
         /** The names to show over the message, when they are known. */
         val title: String? = null,
         val chapterTitle: String? = null,

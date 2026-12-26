@@ -72,7 +72,6 @@ internal fun HistoryRow(
                 isUniform = style.isUniformCovers,
                 isOutlined = style.isOutlineOnCovers,
                 modifier = Modifier.clickable { onAction(HistoryRowAction.OpenWork) },
-                shared = recentsCoverKey(work = item.work.key, row = "history:${item.chapter.path}"),
             )
             HistoryRowText(
                 item = item,

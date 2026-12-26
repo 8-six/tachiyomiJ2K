@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,10 +26,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
-import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
-import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
+import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
@@ -93,12 +92,12 @@ fun TachiNavDisplay(
         destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
     val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
-    // Scrolling the sheet hides the bar, and nothing on the page under it would bring the bar back.
-    val browseSheet =
-        rememberBrowseSheetRequests(
+    // Scrolling one tab of Browse hides the bar, and the next one may be too short to bring it back.
+    val browseRequests =
+        rememberBrowseRequests(
             backStack = backStack,
             requests = destinationRequests,
-            onClose = { latestOnEvent(MainEvent.BottomNavVisibilityChanged(isVisible = true)) },
+            onPageChange = { latestOnEvent(MainEvent.BottomNavVisibilityChanged(isVisible = true)) },
         ) { latestState }
 
     val handleTabLongPress =
@@ -106,14 +105,14 @@ fun TachiNavDisplay(
             backStack = backStack,
             currentDestination = currentDestination,
             state = { latestState },
-            browseSheet = browseSheet,
+            browseRequests = browseRequests,
         ) { context.updateLibrary(graph.libraryUpdateScheduler) }
 
     val handleTabTap =
         currentDestination.tabTapHandler(
             onSelect = handleDestinationSelect,
             onOpenQueue = handleTabLongPress,
-            onSheetToggle = { browseSheet.asked = BrowseSheetAction.TOGGLE },
+            onBrowseToggle = { browseRequests.asked = BrowsePageRequest.TOGGLE },
         )
 
     // At a root the shell takes back only while a tab is left to return to, as J2K's callback does;
@@ -129,7 +128,7 @@ fun TachiNavDisplay(
     // The pages are the same after each navigation: with new callbacks, a tab was composed again as a page covered it
     // and once more on the way back.
     val entries =
-        remember(graph, backStack, libraryReloadEvents, reselectEvents, browseSheet) {
+        remember(graph, backStack, libraryReloadEvents, reselectEvents, browseRequests) {
             entryProvider {
                 tachiEntries(
                     graph = graph,
@@ -138,7 +137,7 @@ fun TachiNavDisplay(
                     onImportLegacy = { latestImport() },
                     libraryReloadEvents = libraryReloadEvents,
                     libraryReselectEvents = reselectEvents,
-                    browseSheet = browseSheet,
+                    browseRequests = browseRequests,
                     onBrowseClick = { latestSelect(MainDestination.BROWSE) },
                     onDestinationSelect = { destination -> latestSelect(destination) },
                     onRecentsViewJump = { destination ->
@@ -156,7 +155,7 @@ fun TachiNavDisplay(
         modifier = modifier,
         onTabLongPress = handleTabLongPress,
     ) {
-        SharedCoverHost {
+        Box(modifier = Modifier.fillMaxSize()) {
             NavDisplay(
                 backStack = backStack,
                 modifier = Modifier.fillMaxSize(),
@@ -250,7 +249,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     onImportLegacy: () -> Unit,
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
-    browseSheet: BrowseSheetRequests,
+    browseRequests: BrowseRequests,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     onRecentsViewJump: (MainDestination) -> Unit,
@@ -267,7 +266,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         onBack = onBack,
         onImportLegacy = onImportLegacy,
-        browseSheet = browseSheet,
+        browseRequests = browseRequests,
     )
     recentsEntries(
         graph = graph,
@@ -289,7 +288,6 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     entry<LibraryRoute>(metadata = TabPageMetadata) { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
         val scope = rememberCoroutineScope()
-        val covers = LocalSharedCoverSelection.current
 
         SideEffect(route.kind) {
             libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
@@ -309,9 +307,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                         ?.entries
                 val entry = entries?.firstOrNull { shown -> shown.work.key == key }
 
-                val origin = covers?.originOf(work = key, fallback = CoverOrigins.LIBRARY) ?: CoverOrigins.LIBRARY
-
-                backStack.add(entryRoute(key = key, entry = entry, coverOrigin = origin))
+                backStack.add(entryRoute(key = key, entry = entry))
             },
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),
@@ -351,9 +347,9 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
-    browseSheet: BrowseSheetRequests,
+    browseRequests: BrowseRequests,
 ) {
-    browseEntries(graph = graph, backStack = backStack, sheet = browseSheet)
+    browseEntries(graph = graph, backStack = backStack, requests = browseRequests)
     downloadsEntries(graph = graph, backStack = backStack)
 
     settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)

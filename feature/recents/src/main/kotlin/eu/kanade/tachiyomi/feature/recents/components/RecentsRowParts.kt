@@ -12,18 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
-import eu.kanade.tachiyomi.core.ui.cover.SharedCoverKey
-import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
-import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.feature.recents.R
 
 internal val RecentsCoverWidth = 60.dp
@@ -63,7 +57,6 @@ internal fun RecentsRowCover(
     isOutlined: Boolean,
     modifier: Modifier = Modifier,
     isSmall: Boolean = false,
-    shared: SharedCoverKey? = null,
 ) {
     val shape = MaterialTheme.shapes.small
     val sizeModifier =
@@ -84,29 +77,10 @@ internal fun RecentsRowCover(
         model = model,
         contentDescription = contentDescription,
         shape = shape,
-        modifier = modifier.movingRowCover(shared = shared, shape = shape).then(sizeModifier).then(outlineModifier),
+        modifier = modifier.then(sizeModifier).then(outlineModifier),
         contentScale = if (isSmall || isUniform) ContentScale.Crop else ContentScale.Fit,
     )
 }
-
-/** One row's cover: the same work shows in several rows. */
-internal fun recentsCoverKey(
-    work: WorkKey,
-    row: String,
-): SharedCoverKey = SharedCoverKey(work = work, origin = "${CoverOrigins.RECENTS}:$row")
-
-/** The cover's own place in the transition to the details, which a finger on it picks. */
-@Composable
-internal fun Modifier.movingRowCover(
-    shared: SharedCoverKey?,
-    shape: Shape,
-): Modifier =
-    if (shared == null) {
-        this
-    } else {
-        touchesSharedCover(work = shared.work, origin = shared.origin)
-            .tileSharedCover(work = shared.work, origin = shared.origin, shape = shape)
-    }
 
 @Composable
 internal fun RecentsExpandButton(

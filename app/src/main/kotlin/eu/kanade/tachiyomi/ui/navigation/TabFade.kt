@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
@@ -70,4 +69,4 @@ private fun enterSpec(
     }
 
 private fun leaveSpec(isInstant: Boolean): FiniteAnimationSpec<Float> =
-    if (isInstant) snap() else tween(durationMillis = FADE_OUT_MILLIS.toInt(), easing = LinearEasing)
+    if (isInstant) snap() else tween(durationMillis = FADE_OUT_MILLIS.toInt(), easing = Standard)

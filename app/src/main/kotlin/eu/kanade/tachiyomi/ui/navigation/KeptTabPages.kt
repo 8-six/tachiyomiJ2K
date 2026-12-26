@@ -56,11 +56,11 @@ private fun KeptTabPage(
     ) {
         PageMotionLayer(
             motion = motion,
-            transition = tab.coverPage.scope?.transition,
-            page = tab.coverPage,
+            transition = tab.scope?.transition,
+            opacity = tab.opacity,
             modifier = Modifier.showsWhile { tab.isShown }.leavesFocus(isShown = tab.isShown),
         ) {
-            EntryPage(entry = tab.entry, page = tab.coverPage)
+            EntryPage(entry = tab.entry, opacity = tab.opacity)
         }
     }
 }
@@ -93,7 +93,6 @@ private fun Modifier.leavesFocus(isShown: Boolean): Modifier {
 @Composable
 internal fun KeptTabPlace(
     tabs: KeptTabs,
-    motion: PageMotionState,
     entry: NavEntry<NavKey>,
 ) {
     val scope = LocalNavAnimatedContentScope.current
@@ -102,8 +101,7 @@ internal fun KeptTabPlace(
 
     val tab =
         tabs.find(entry.contentKey)
-            ?: KeptTab(entry = entry, scope = scope, motion = motion, viewModels = viewModels)
-                .also { added -> tabs.pages += added }
+            ?: KeptTab(entry = entry, scope = scope, viewModels = viewModels).also { added -> tabs.pages += added }
 
     tab.show(entry = entry, scope = scope, lifecycle = lifecycle)
 

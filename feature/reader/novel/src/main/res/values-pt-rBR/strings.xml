@@ -19,7 +19,7 @@
     <string name="novel_reader_custom_color">Cor personalizada</string>
     <string name="novel_reader_color">Cor %1$d</string>
     <string name="novel_reader_font">Fonte</string>
-    <string name="novel_reader_font_system">Sistema</string>
+    <string name="novel_reader_font_system">Fonte do app</string>
     <string name="novel_reader_font_serif">Serifada</string>
     <string name="novel_reader_font_monospace">Monoespaçada</string>
     <string name="novel_reader_font_nunito">Nunito</string>

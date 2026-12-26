@@ -44,7 +44,6 @@ import kotlinx.coroutines.launch
 
 const val NOVEL_READER_PAGER_TAG = "novel_reader_pager"
 
-private const val EDGE_ZONE = 1f / 3f
 private const val END_KEY = "end"
 
 /** The pages of [paged] in a pager that turns, taps and swipes on to the neighbour chapters. */
@@ -202,13 +201,7 @@ private fun PagerState.onTap(
     scope: CoroutineScope,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
-    val step =
-        when {
-            state.isMenuVisible -> 0
-            x < EDGE_ZONE -> -1
-            x > 1f - EDGE_ZONE -> 1
-            else -> 0
-        }
+    val step = tapStep(x = x, isMenuVisible = state.isMenuVisible)
 
     when {
         event != NovelReaderEvent.MenuToggled -> onEvent(event)

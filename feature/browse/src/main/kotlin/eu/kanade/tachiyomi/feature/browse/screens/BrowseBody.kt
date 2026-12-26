@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
@@ -87,7 +88,7 @@ private fun BrowseSourceList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag(BROWSE_LIST_TAG),
-        contentPadding = PaddingValues(bottom = scaled(ListBottomPadding)),
+        contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current + scaled(ListBottomPadding)),
     ) {
         state.groups.forEachIndexed { groupIndex, group ->
             val sectionKey = group.section.key()

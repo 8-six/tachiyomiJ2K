@@ -54,9 +54,12 @@ class ReaderErrorTest {
     }
 
     @Test
-    fun `only the cloudflare and login errors offer the webview`() {
+    fun `the errors the page may solve offer the webview`() {
         val offered = ReaderError.entries.filter(ReaderError::isWebViewFixable).toSet()
 
-        assertEquals(setOf(ReaderError.CONTENT_CLOUDFLARE, ReaderError.CONTENT_LOGIN_REQUIRED), offered)
+        assertEquals(
+            setOf(ReaderError.CONTENT_CLOUDFLARE, ReaderError.CONTENT_LOGIN_REQUIRED, ReaderError.CONTENT_SOURCE_ERROR),
+            offered,
+        )
     }
 }

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +15,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -44,11 +48,11 @@ import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GROUPING_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
-import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
-import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
+import eu.kanade.tachiyomi.feature.browse.components.BrowsePage
+import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
-import eu.kanade.tachiyomi.feature.browse.components.browseSheetTabTag
+import eu.kanade.tachiyomi.feature.browse.components.browseTabTag
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
@@ -297,43 +301,42 @@ class BrowseContentTest {
     }
 
     @Test
-    fun `a tap that slides a little picks its tab instead of dragging the sheet`() {
-        val shown = mutableListOf<BrowseSheetPage>()
+    fun `the tabs are part of the screen, and a page is composed only once opened`() {
+        val shown = mutableListOf<BrowsePage>()
 
-        show(loaded, sheetPage = { page -> SideEffect { shown += page } })
-        composeRule.onNodeWithTag(browseSheetTabTag(BrowseSheetPage.MIGRATION)).performTouchInput {
-            down(center)
-            moveBy(Offset(x = 2f, y = -viewConfiguration.touchSlop * 1.2f))
-            up()
+        show(loaded, otherPage = { page -> SideEffect { shown += page } })
+
+        for (page in BrowsePage.entries) {
+            composeRule.onNodeWithTag(browseTabTag(page)).assertIsDisplayed()
         }
 
+        composeRule.onNodeWithText("MangaDex (EN)").assertIsDisplayed()
+        assertEquals(emptyList<BrowsePage>(), shown)
+
+        composeRule.onNodeWithTag(browseTabTag(BrowsePage.MIGRATION)).performClick()
         composeRule.waitForIdle()
 
-        assertEquals(BrowseSheetPage.MIGRATION, shown.last())
+        assertEquals(BrowsePage.MIGRATION, shown.last())
+        composeRule.onNodeWithTag(browseTabTag(BrowsePage.MIGRATION)).assertIsSelected()
+        composeRule.onNodeWithText("MangaDex (EN)").assertIsNotDisplayed()
     }
 
     @Test
-    fun `the sheet peeks with its three tabs and composes a page only once opened`() {
-        val shown = mutableListOf<BrowseSheetPage>()
+    fun `back on another tab returns to the sources`() {
+        var backs: OnBackPressedDispatcher? = null
 
-        show(loaded, sheetPage = { page -> SideEffect { shown += page } })
-
-        for (page in BrowseSheetPage.entries) {
-            composeRule.onNodeWithTag(browseSheetTabTag(page)).assertIsDisplayed()
-        }
-
-        assertEquals(emptyList<BrowseSheetPage>(), shown)
-
-        composeRule.onNodeWithTag(browseSheetTabTag(BrowseSheetPage.MIGRATION)).performClick()
+        show(loaded, otherPage = { backs = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher })
+        composeRule.onNodeWithTag(browseTabTag(BrowsePage.EXTENSIONS)).performClick()
         composeRule.waitForIdle()
+        composeRule.runOnUiThread { checkNotNull(backs).onBackPressed() }
 
-        assertEquals(BrowseSheetPage.MIGRATION, shown.last())
+        composeRule.onNodeWithTag(browseTabTag(BrowsePage.SOURCES)).assertIsSelected()
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi", fontScale = 1.3f)
-    fun `a large font leaves the sheet's tab names whole`() {
-        show(loaded, sheetPage = {})
+    fun `a large font leaves the tab names whole`() {
+        show(loaded, otherPage = {})
 
         val layouts = mutableListOf<TextLayoutResult>()
 
@@ -345,12 +348,12 @@ class BrowseContentTest {
     }
 
     @Test
-    fun `an asked for sheet opens at the extensions once`() {
-        val shown = mutableListOf<BrowseSheetPage>()
+    fun `asked for, the extensions open once`() {
+        val shown = mutableListOf<BrowsePage>()
         var handled = 0
 
         composeRule.setContent {
-            var asked by remember { mutableStateOf<BrowseSheetAction?>(BrowseSheetAction.OPEN) }
+            var asked by remember { mutableStateOf<BrowsePageRequest?>(BrowsePageRequest.EXTENSIONS) }
 
             TachiTheme(dynamicColor = false) {
                 BrowseContent(
@@ -358,9 +361,9 @@ class BrowseContentTest {
                     onEvent = {},
                     onSourceClick = { _, _ -> },
                     onFilterClick = {},
-                    sheetPage = { page -> SideEffect { shown += page } },
-                    sheetRequest = asked,
-                    onSheetRequestHandle = {
+                    otherPage = { page -> SideEffect { shown += page } },
+                    pageRequest = asked,
+                    onPageRequestHandle = {
                         asked = null
                         handled++
                     },
@@ -370,7 +373,7 @@ class BrowseContentTest {
 
         composeRule.waitForIdle()
 
-        assertEquals(BrowseSheetPage.EXTENSIONS, shown.first())
+        assertEquals(BrowsePage.EXTENSIONS, shown.first())
         assertEquals(1, handled)
     }
 
@@ -437,7 +440,7 @@ class BrowseContentTest {
         onFilterClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
-        sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
+        otherPage: (@Composable (BrowsePage) -> Unit)? = null,
         overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     ) {
         composeRule.setContent {
@@ -449,7 +452,7 @@ class BrowseContentTest {
                     onFilterClick = onFilterClick,
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
-                    sheetPage = sheetPage,
+                    otherPage = otherPage,
                     overflowItems = overflowItems,
                 )
             }

@@ -20,23 +20,9 @@ import eu.kanade.tachiyomi.ui.main.EXTRA_SOURCE_ID
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.main.SHORTCUT_MANGA
 
-private const val MAX_CHAPTERS = 5
 private const val TITLE_MAX_LENGTH = 45
 
 internal fun String.chopTitle(): String = if (length > TITLE_MAX_LENGTH) take(TITLE_MAX_LENGTH - 1) + "…" else this
-
-/** The first chapter names of one work, then a count of the rest, as J2K's per-work notification lists them. */
-internal fun Context.newChapterNames(titles: List<String>): String {
-    if (titles.size <= MAX_CHAPTERS) return titles.joinToString(", ")
-
-    val more = titles.size - (MAX_CHAPTERS - 1)
-
-    return getString(
-        R.string.library_update_chapters_and_more,
-        titles.take(MAX_CHAPTERS - 1).joinToString(", "),
-        resources.getQuantityString(R.plurals.library_update_more_chapters, more, more),
-    )
-}
 
 // Hidden content keeps the reasons, which name no work, so the user still learns what went wrong.
 internal fun Context.failureDetails(

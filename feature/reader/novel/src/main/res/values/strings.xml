@@ -22,7 +22,7 @@
     <!-- %1$d: position of the color in the list, from 1. -->
     <string name="novel_reader_color">Color %1$d</string>
     <string name="novel_reader_font">Font</string>
-    <string name="novel_reader_font_system">System</string>
+    <string name="novel_reader_font_system">App font</string>
     <string name="novel_reader_font_serif">Serif</string>
     <string name="novel_reader_font_monospace">Monospace</string>
     <string name="novel_reader_font_nunito">Nunito</string>

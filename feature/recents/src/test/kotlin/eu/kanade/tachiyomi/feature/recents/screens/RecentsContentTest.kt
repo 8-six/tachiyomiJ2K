@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
 import android.graphics.Bitmap
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -315,14 +313,8 @@ class RecentsContentTest {
     }
 
     @Test
-    fun `rows and links move to their places at once, never drawn over each other`() = movesAtOnce(false)
-
-    // The shell lays its pages out under the shared covers' transition, which measures everything twice.
-    @Test
-    fun `rows move at once under the shared covers' transition`() = movesAtOnce(true)
-
-    private fun movesAtOnce(isInTransition: Boolean) {
-        show(grouped, isInTransition = isInTransition)
+    fun `rows and links move to their places at once, never drawn over each other`() {
+        show(grouped)
         composeRule.waitForIdle()
         val before = screen()
 
@@ -356,7 +348,6 @@ class RecentsContentTest {
         onWorkClick: (RecentsWork) -> Unit = {},
         onChapterClick: (RecentsWork, String) -> Unit = { _, _ -> },
         onViewAll: (RecentsGroup) -> Unit = {},
-        isInTransition: Boolean = false,
         density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
@@ -369,38 +360,27 @@ class RecentsContentTest {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false, density = density) {
                     val snackbar = remember { SnackbarHostState() }
 
-                    InTransition(isInTransition) {
-                        RecentsPage(
-                            tab = if (state.isGrouped) RecentsViewTab.GROUPED else RecentsViewTab.ALL,
-                            state = state.page(state.isGrouped),
-                            onEvent = { event -> onEvent(event.toRecentsEvent()) },
-                            onTabSelect = {},
-                            onDownloadsClick = {},
-                            onOptionsClick = {},
+                    RecentsPage(
+                        tab = if (state.isGrouped) RecentsViewTab.GROUPED else RecentsViewTab.ALL,
+                        state = state.page(state.isGrouped),
+                        onEvent = { event -> onEvent(event.toRecentsEvent()) },
+                        onTabSelect = {},
+                        onDownloadsClick = {},
+                        onOptionsClick = {},
+                        snackbar = snackbar,
+                    ) {
+                        RecentsContent(
+                            state = changed ?: state,
+                            onEvent = onEvent,
+                            onWorkClick = onWorkClick,
+                            onChapterClick = onChapterClick,
                             snackbar = snackbar,
-                        ) {
-                            RecentsContent(
-                                state = changed ?: state,
-                                onEvent = onEvent,
-                                onWorkClick = onWorkClick,
-                                onChapterClick = onChapterClick,
-                                snackbar = snackbar,
-                                onViewAll = onViewAll,
-                            )
-                        }
+                            onViewAll = onViewAll,
+                        )
                     }
                 }
             }
         }
-    }
-
-    @Suppress("ContentSlotReused") // Fixed for the whole test, so the slot never changes branch.
-    @Composable
-    private fun InTransition(
-        isOn: Boolean,
-        content: @Composable () -> Unit,
-    ) {
-        if (isOn) SharedTransitionLayout { content() } else content()
     }
 
     private companion object {

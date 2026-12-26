@@ -34,8 +34,11 @@ One line per change that a user would notice.
 
 ### Changed
 
-- Covers travel between the library, the details and the full cover, and every animation follows the
-  animation speed setting.
+- Pages and sheets open and close with J2K's own motion, and every animation follows the animation
+  speed setting.
+- Browse: extensions, repositories and migration are tabs of the screen instead of a sheet.
+- Details: J2K's proportions, and more room between the covers of the library grid.
+- The font of the app reaches the crash screen, and novels until another font is picked for them.
 - Rows, gaps and headers follow the density setting, with J2K's sizes by default.
 - Tracking: a compact sheet in the cover's colors changes every value in place and offers the
   trackers you are not logged in to.
@@ -46,6 +49,7 @@ One line per change that a user would notice.
   list ends at the last chapter.
 - Readers: a chapter that fails can be left for the next one, and a broken page offers a retry
   without closing the chapter.
+- Readers: an error of the source shows what the source said and offers its page in the WebView.
 - Readers: manga and novels share the same bars, menu, chapter list with bookmarks and settings
   sheet; novels show the page or percent read and go on to the next chapter with a swipe.
 - Merged entries: pick several results at once, drag the sources into order, see how many chapters

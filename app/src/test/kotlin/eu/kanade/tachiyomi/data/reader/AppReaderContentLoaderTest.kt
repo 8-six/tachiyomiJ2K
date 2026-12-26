@@ -362,7 +362,7 @@ class AppReaderContentLoaderTest {
             val key = WorkKey(source.id, "/work")
 
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR, detail = "HTTP 500"),
                 loader.mangaPageNames(key = key, chapterPath = "/chapter/fail"),
             )
             assertEquals(
@@ -386,11 +386,11 @@ class AppReaderContentLoaderTest {
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "0"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR, detail = "HTTP 500"),
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "1"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR, detail = "HTTP 500"),
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "2"),
             )
             assertEquals(
@@ -461,7 +461,7 @@ class AppReaderContentLoaderTest {
                 loader.novelText(key = key, chapterPath = "/empty"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR, detail = "plugin failure"),
                 loader.novelText(key = key, chapterPath = "/fail"),
             )
         }

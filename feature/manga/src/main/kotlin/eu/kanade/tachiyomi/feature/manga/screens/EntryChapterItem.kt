@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
+import eu.kanade.tachiyomi.domain.chapter.namesNumber
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
@@ -200,20 +201,4 @@ internal fun chapterTitle(
             chapter.title
         }
     }
-}
-
-// True when [number] stands in the title as a whole number, so "Route 10" does not name chapter 1.
-private fun String.namesNumber(number: String): Boolean {
-    var from = indexOf(number)
-
-    while (from >= 0) {
-        val before = getOrNull(from - 1)
-        val after = getOrNull(from + number.length)
-
-        if (before?.isDigit() != true && after?.isDigit() != true) return true
-
-        from = indexOf(number, from + 1)
-    }
-
-    return false
 }

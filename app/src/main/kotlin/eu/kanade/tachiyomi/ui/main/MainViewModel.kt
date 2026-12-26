@@ -10,9 +10,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
-import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
-import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.flow.Flow
@@ -75,27 +73,9 @@ class MainViewModel(
             isSideNavExpanded = preferences.sideNavExpanded().get(),
             appLanguage = AppLanguage.fromStored(preferences.appLanguage().get()),
             isIncognito = preferences.incognitoMode().get(),
-            theme = loadTheme(),
+            theme = preferences.loadTheme(),
         )
     }
-
-    private fun loadTheme(): MainThemeState =
-        MainThemeState(
-            lightTheme = resolveTheme(preferences.lightTheme()),
-            darkTheme = resolveDarkTheme(preferences.darkTheme()),
-            nightMode = ThemeNightMode.fromStored(preferences.nightMode().get()),
-            isAmoled = preferences.themeDarkAmoled().get(),
-            contrast = ThemeContrast.fromLevel(preferences.colorContrast().get()),
-            corners = ThemeCorners.fromLevel(preferences.cornerStyle().get()),
-            font = ThemeFont.fromLevel(preferences.appFont().get()),
-            density = ThemeDensity.fromLevel(preferences.uiDensity().get()),
-            isReduceMotion = preferences.reduceMotion().get(),
-            animationSpeed = preferences.animationSpeed().get(),
-            displayScale = preferences.displayScale().get(),
-            isFloatingNavBar = preferences.floatingNavBar().get(),
-            paletteStyle = ThemePaletteStyle.fromLevel(preferences.paletteStyle().get()),
-            colorSpec = ThemeColorSpec.fromLevel(preferences.colorSpec().get()),
-        )
 
     private fun observePreferences() {
         observe(preferences.startingTab().changes()) { onEvent(MainEvent.StartingTabChanged(it)) }
@@ -191,14 +171,6 @@ class MainViewModel(
     private fun updateTheme(transform: (MainThemeState) -> MainThemeState) {
         onEvent(MainEvent.ThemeChanged(theme = transform(mutableState.value.theme)))
     }
-
-    private fun resolveTheme(preference: Preference<String>): Themes =
-        Themes.fromStorage(preference.get())
-            ?: Themes.fromStorage(preference.defaultValue())
-            ?: Themes.MONET
-
-    private fun resolveDarkTheme(preference: Preference<String>): Themes =
-        Themes.resolveDark(stored = preference.get(), fallback = preference.defaultValue())
 
     private fun persistSideNavExpanded(isExpanded: Boolean) {
         if (preferences.sideNavExpanded().get() != isExpanded) {

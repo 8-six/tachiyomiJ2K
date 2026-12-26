@@ -21,9 +21,9 @@ enum class ReaderError {
     CONTENT_LOGIN_REQUIRED,
     ;
 
-    /** The user can fix this one in the WebView, so the error screen offers it. */
+    /** The page itself can fix this one or show what is wrong, so the error screen offers it in the WebView. */
     val isWebViewFixable: Boolean
-        get() = this == CONTENT_CLOUDFLARE || this == CONTENT_LOGIN_REQUIRED
+        get() = this == CONTENT_CLOUDFLARE || this == CONTENT_LOGIN_REQUIRED || this == CONTENT_SOURCE_ERROR
 }
 
 fun ChapterContentFailure.toReaderError(): ReaderError =

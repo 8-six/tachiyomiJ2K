@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.designsystem.theme
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -37,23 +38,20 @@ val NunitoFontFamily by lazy {
 // spacing per role. Where one of its widgets uses another size, the component sets it.
 internal val TachiTypography = Typography()
 
-internal fun tachiTypography(font: ThemeFont): Typography =
-    when (font) {
-        ThemeFont.SYSTEM -> {
-            TachiTypography
-        }
-
-        ThemeFont.ROUNDED -> {
-            TachiTypography.withFamily(NunitoFontFamily)
-        }
-
-        ThemeFont.SERIF -> {
-            TachiTypography.withFamily(FontFamily.Serif)
-        }
+/** The family [ThemeFont] draws with. */
+fun ThemeFont.family(): FontFamily =
+    when (this) {
+        ThemeFont.SYSTEM -> FontFamily.Default
+        ThemeFont.ROUNDED -> NunitoFontFamily
+        ThemeFont.SERIF -> FontFamily.Serif
     }
 
+internal fun tachiTypography(font: ThemeFont): Typography =
+    if (font == ThemeFont.SYSTEM) TachiTypography else TachiTypography.withFamily(font.family())
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun Typography.withFamily(family: FontFamily) =
-    Typography(
+    copy(
         displayLarge = displayLarge.withFamily(family),
         displayMedium = displayMedium.withFamily(family),
         displaySmall = displaySmall.withFamily(family),
@@ -69,6 +67,22 @@ private fun Typography.withFamily(family: FontFamily) =
         labelLarge = labelLarge.withFamily(family),
         labelMedium = labelMedium.withFamily(family),
         labelSmall = labelSmall.withFamily(family),
+        // What Material's own components draw a selected or active text with.
+        displayLargeEmphasized = displayLargeEmphasized.withFamily(family),
+        displayMediumEmphasized = displayMediumEmphasized.withFamily(family),
+        displaySmallEmphasized = displaySmallEmphasized.withFamily(family),
+        headlineLargeEmphasized = headlineLargeEmphasized.withFamily(family),
+        headlineMediumEmphasized = headlineMediumEmphasized.withFamily(family),
+        headlineSmallEmphasized = headlineSmallEmphasized.withFamily(family),
+        titleLargeEmphasized = titleLargeEmphasized.withFamily(family),
+        titleMediumEmphasized = titleMediumEmphasized.withFamily(family),
+        titleSmallEmphasized = titleSmallEmphasized.withFamily(family),
+        bodyLargeEmphasized = bodyLargeEmphasized.withFamily(family),
+        bodyMediumEmphasized = bodyMediumEmphasized.withFamily(family),
+        bodySmallEmphasized = bodySmallEmphasized.withFamily(family),
+        labelLargeEmphasized = labelLargeEmphasized.withFamily(family),
+        labelMediumEmphasized = labelMediumEmphasized.withFamily(family),
+        labelSmallEmphasized = labelSmallEmphasized.withFamily(family),
     )
 
 private fun TextStyle.withFamily(family: FontFamily) = copy(fontFamily = family)

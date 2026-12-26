@@ -74,7 +74,7 @@ class KeptTabPagesTest {
         composeRule.setContent { Pages() }
 
         val tab = tabs.pages.single()
-        val scope = checkNotNull(tab.coverPage.scope)
+        val scope = checkNotNull(tab.scope)
 
         // A frame can fall between the place that starts over and its resume, as when back is quick on a phone.
         for (state in listOf(Lifecycle.State.INITIALIZED, Lifecycle.State.DESTROYED, Lifecycle.State.RESUMED)) {

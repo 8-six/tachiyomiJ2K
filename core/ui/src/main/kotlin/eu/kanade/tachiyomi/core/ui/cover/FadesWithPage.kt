@@ -13,11 +13,11 @@ import androidx.compose.ui.graphics.graphicsLayer
  */
 @Composable
 fun Modifier.fadesWithPage(isFirstToGo: Boolean = false): Modifier {
-    val page = LocalSharedCoverPage.current ?: return this
+    val page = LocalPageOpacity.current ?: return this
 
     return graphicsLayer {
-        compositingStrategy = if (page.opacity() < 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        compositingStrategy = if (page.value() < 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
 
-        if (isFirstToGo) alpha = (page.opacity() * 2f - 1f).coerceIn(minimumValue = 0f, maximumValue = 1f)
+        if (isFirstToGo) alpha = (page.value() * 2f - 1f).coerceIn(minimumValue = 0f, maximumValue = 1f)
     }
 }

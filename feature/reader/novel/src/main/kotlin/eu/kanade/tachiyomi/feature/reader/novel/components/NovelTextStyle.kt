@@ -12,9 +12,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
 import eu.kanade.tachiyomi.core.designsystem.theme.NunitoFontFamily
+import eu.kanade.tachiyomi.core.designsystem.theme.family
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
@@ -66,22 +68,25 @@ internal fun NovelReaderSettings.customPaper(): NovelPaper {
     )
 }
 
+/** The family this choice draws with: the first one follows the font of the app, the system's unless it was changed. */
+@Composable
+@ReadOnlyComposable
 internal fun NovelFont.family(): FontFamily =
     when (this) {
-        NovelFont.SYSTEM -> FontFamily.Default
+        NovelFont.SYSTEM -> LocalTachiAppearance.current.font.family()
         NovelFont.SERIF -> FontFamily.Serif
         NovelFont.MONOSPACE -> FontFamily.Monospace
         NovelFont.NUNITO -> NunitoFontFamily
     }
 
-/** The text style of these settings; [fontFamily] is an imported font, which wins over the bundled [font]. */
+/** The text style of these settings in [fontFamily]: an imported font, or else the family of the chosen one. */
 internal fun NovelReaderSettings.textStyle(
     color: Color,
-    fontFamily: FontFamily? = null,
+    fontFamily: FontFamily,
 ): TextStyle =
     TextStyle(
         color = color,
-        fontFamily = fontFamily ?: font.family(),
+        fontFamily = fontFamily,
         fontSize = textSize.sp,
         lineHeight = (lineHeightTenths / TENTHS).em,
         // Per line, so a line holding an illustration, a table or a big heading grows instead of drawing over its

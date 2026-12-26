@@ -175,7 +175,7 @@ class SettingsNovelReaderContentTest {
     fun `an imported font is offered with the bundled ones`() {
         show(highlightKey = SettingsNovelItems.font.key, novel = SettingsNovelState(importedFonts = listOf(BOOK)))
 
-        composeRule.onNodeWithText("System").performScrollTo().performClick()
+        composeRule.onNodeWithText("App font").performScrollTo().performClick()
         composeRule.onAllNodesWithText("Book Face").onLast().performClick()
 
         assertEquals(SettingsEvent.NovelFontChanged("file:Book_Face.ttf"), events.last())

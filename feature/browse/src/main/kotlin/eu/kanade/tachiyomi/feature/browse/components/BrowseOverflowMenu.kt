@@ -30,7 +30,7 @@ const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
 /**
  * The overflow at the end of the search pill: grouping, J2K's source category and local folders, then the app's
  * [overflowItems] (J2K's incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮ opens the same main
- * menu as Library and Recents. Extensions, repositories and migration are the tabs of the Browse sheet.
+ * menu as Library and Recents. Extensions, repositories and migration are the other tabs of Browse.
  */
 @Suppress("LongParameterList") // One callback per menu entry.
 @Composable

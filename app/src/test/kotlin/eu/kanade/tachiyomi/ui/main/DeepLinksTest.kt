@@ -29,7 +29,7 @@ class DeepLinksTest {
             requestFor(DeepLinkIntent(SHORTCUT_DOWNLOADS)),
         )
         assertEquals(
-            MainRequest(MainDestination.BROWSE, sheet = BrowseSheetRequest()),
+            MainRequest(MainDestination.BROWSE, extensions = BrowseExtensionsRequest()),
             requestFor(DeepLinkIntent(SHORTCUT_EXTENSIONS)),
         )
     }
@@ -134,6 +134,8 @@ class DeepLinksTest {
         val link = DeepLinkIntent(action = "android.intent.action.VIEW", repoUrl = "https://example.org/index.min.json")
         val routes = listOf(ReposRoute(addUrl = "https://example.org/index.min.json"))
 
-        assertEquals(MainRequest(MainDestination.BROWSE, routes, sheet = BrowseSheetRequest()), requestFor(link))
+        val asked = MainRequest(MainDestination.BROWSE, routes, extensions = BrowseExtensionsRequest())
+
+        assertEquals(asked, requestFor(link))
     }
 }

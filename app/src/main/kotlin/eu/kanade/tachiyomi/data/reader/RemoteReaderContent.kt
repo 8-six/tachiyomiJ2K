@@ -81,7 +81,7 @@ internal class RemoteReaderContent(
             }
         } else {
             when (val pages = pageList(key = key, source = source, chapterPath = chapterPath)) {
-                is ChapterContentResult.Failed -> failed(pages.reason)
+                is ChapterContentResult.Failed -> pages
                 is ChapterContentResult.Ready -> ChapterContentResult.Ready(pages.content.indices.map(Int::toString))
             }
         }
@@ -139,7 +139,7 @@ internal class RemoteReaderContent(
             ChapterContentResult.Ready(cached)
         } else {
             callSource { source.getPageList(readerChapter(chapterPath)) }.fold(
-                onFailure = { error -> failed(sourceFailure(error)) },
+                onFailure = ::failedBySource,
                 onSuccess = { pages ->
                     when {
                         pages.isEmpty() -> {
@@ -175,7 +175,7 @@ internal class RemoteReaderContent(
         } else {
             when (val loaded = pageList(key = key, source = source, chapterPath = chapterPath)) {
                 is ChapterContentResult.Failed -> {
-                    failed(loaded.reason)
+                    loaded
                 }
 
                 is ChapterContentResult.Ready -> {
@@ -274,7 +274,7 @@ internal class RemoteReaderContent(
                 ChapterContentResult.Ready(page)
             } else {
                 callSource { source.getImageUrl(page) }.fold(
-                    onFailure = { error -> failed(sourceFailure(error)) },
+                    onFailure = ::failedBySource,
                     onSuccess = { url ->
                         if (url.isBlank()) {
                             failed(ChapterContentFailure.PAGE_MISSING)
@@ -298,7 +298,7 @@ internal class RemoteReaderContent(
         callSource {
             source.getImage(page).use { response -> readPageBytes(response) }
         }.fold(
-            onFailure = { error -> failed(sourceFailure(error)) },
+            onFailure = ::failedBySource,
             onSuccess = { bytes ->
                 if (bytes == null) {
                     failed(ChapterContentFailure.TOO_LARGE)
@@ -345,7 +345,7 @@ internal class RemoteReaderContent(
         callSource {
             source.getChapterText(readerChapter(chapterPath))
         }.fold(
-            onFailure = { error -> failed(sourceFailure(error)) },
+            onFailure = ::failedBySource,
             onSuccess = { html ->
                 val text = chapterText(Jsoup.parse(html))
 

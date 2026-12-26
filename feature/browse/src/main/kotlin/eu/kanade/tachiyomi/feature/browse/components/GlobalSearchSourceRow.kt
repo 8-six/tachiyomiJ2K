@@ -34,7 +34,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.FilterApplyResult
@@ -89,7 +88,6 @@ internal fun GlobalSearchSourceRow(
 
                         Box {
                             SourceGridItem(
-                                coverOrigin = CoverOrigins.GLOBAL_SEARCH,
                                 // The merge's own badge says it; two of them do not fit on a cover.
                                 entry = if (isMerged) entry.copy(isInLibrary = false) else entry,
                                 display = CoverDisplay,

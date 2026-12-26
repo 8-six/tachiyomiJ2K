@@ -42,8 +42,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
-import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
-import eu.kanade.tachiyomi.core.ui.cover.SharedCoverSelection
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -125,22 +123,6 @@ class LibraryContentTest {
         composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").performClick()
 
         assertEquals(listOf(WorkKey(sourceId = 1L, path = "/Blue Period")), clicked)
-    }
-
-    @Test
-    fun `a tap on a cover records no place for it to fly from`() {
-        val covers = SharedCoverSelection()
-        val opened = entry(title = "Blue Period", unread = 12)
-
-        show(loaded, covers = covers)
-        composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").performTouchInput {
-            down(center)
-            up()
-        }
-
-        composeRule.waitForIdle()
-
-        assertEquals("none", covers.originOf(work = opened.key, fallback = "none"))
     }
 
     @Test
@@ -650,7 +632,6 @@ class LibraryContentTest {
         onBrowseClick: () -> Unit = {},
         reselectEvents: Flow<Unit> = emptyFlow(),
         onGlobalSearch: ((String) -> Unit)? = null,
-        covers: SharedCoverSelection? = null,
         density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
@@ -658,7 +639,6 @@ class LibraryContentTest {
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalInspectionMode provides true,
-                LocalSharedCoverSelection provides covers,
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false, amoled = amoled, density = density) {

@@ -69,6 +69,24 @@ class NovelReaderUiStateTest {
     }
 
     @Test
+    fun `a failure stops the auto scroll and names the chapter that failed`() {
+        val failed =
+            loaded
+                .copy(isAutoScrolling = true)
+                .reduce(
+                    NovelReaderEvent.LoadFailed(
+                        error = ReaderError.CONTENT_NETWORK,
+                        title = "Book",
+                        chapterTitle = "Chapter 2",
+                    ),
+                )
+
+        assertFalse(failed.isAutoScrolling)
+        assertEquals("Book", failed.title)
+        assertEquals("Chapter 2", failed.chapterTitle)
+    }
+
+    @Test
     fun `a selected progress moves the offset and asks the viewer to jump`() {
         val selected = loaded.reduce(NovelReaderEvent.ProgressSelected(fraction = 0.5f))
 

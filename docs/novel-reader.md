@@ -27,7 +27,7 @@ Referência: `feat/novel-support:ui/reader/novel/*` e `feat/novel-support:novel/
 - **Aparência:** temas de `NovelReaderTheme` (claro/sépia/escuro/preto/customizado), cor de
   fundo/texto customizada e temas salvos (`novel_saved_themes`), tamanho, entrelinha, espaçamento
   entre letras/parágrafos, recuo, margens laterais/vertical, alinhamento/justificar, hifenização,
-  fonte do sistema/serifada/monoespaçada/Nunito/importadas (`novel_font`, importar e remover em
+  fonte do app/serifada/monoespaçada/Nunito/importadas (`novel_font`, importar e remover em
   `files/fonts`); configurações aplicadas na hora ao capítulo aberto.
 - **Ferramentas:** busca no capítulo (`NovelTextSearch`: caixa/acento insensível, próximo/anterior,
   contagem, destaque temporário), sumário/conteúdo do EPUB/capítulos, posição com `NovelProgress`

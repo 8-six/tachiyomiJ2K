@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
@@ -38,6 +37,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
@@ -61,7 +61,7 @@ internal const val MIGRATION_GUIDE_URL = "https://mihon.app/docs/guides/source-m
 
 /**
  * J2K's migration tab of Browse. [onMigrate] gets one work, or every work of a source from its "All" button. With
- * [isEmbedded] it is a page of the Browse sheet: no window insets, and no back arrow or title until a source is open.
+ * [isEmbedded] it is a tab of Browse: no window insets, and no back arrow or title until a source is open.
  */
 @Composable
 fun MigrationSourcesScreen(
@@ -100,15 +100,18 @@ fun MigrationSourcesContent(
     val selected = state.selectedSource
     val back = { if (selected != null) onEvent(MigrationSourcesEvent.SourceClosed) else onBack() }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+    val insets =
+        if (isEmbedded) {
+            WindowInsets(bottom = LocalBottomBarPadding.current)
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        }
 
     BackHandler(enabled = selected != null) { back() }
 
     TachiScaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
-        contentWindowInsets = if (isEmbedded) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
-        // In the sheet the page lies on the sheet's own colour.
-        containerColor = if (isEmbedded) Color.Transparent else MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentWindowInsets = insets,
         topBar = {
             MigrationSourcesTopBar(
                 state = state,
@@ -123,7 +126,7 @@ fun MigrationSourcesContent(
     }
 }
 
-// In the sheet the tab already names the page, so the bar only holds the sort menu until a source is open.
+// In Browse the tab already names the page, so the bar only holds the sort menu until a source is open.
 @Suppress("LongParameterList") // The state, its events, the back action and the two ways the bar is drawn.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

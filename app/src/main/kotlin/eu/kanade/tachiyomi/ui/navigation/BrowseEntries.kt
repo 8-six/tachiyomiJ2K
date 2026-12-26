@@ -7,11 +7,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
-import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
-import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
+import eu.kanade.tachiyomi.feature.browse.components.BrowsePage
 import eu.kanade.tachiyomi.feature.browse.screens.BrowseScreen
 import eu.kanade.tachiyomi.feature.browse.screens.GlobalSearchScreen
 import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
@@ -31,7 +29,7 @@ import eu.kanade.tachiyomi.feature.settings.SettingsSection
 internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
-    sheet: BrowseSheetRequests,
+    requests: BrowseRequests,
 ) {
     entry<BrowseRoute>(metadata = TabPageMetadata) {
         BrowseScreen(
@@ -46,12 +44,12 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.push(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
             onGlobalSearch = { query -> backStack.push(GlobalSearchRoute(query)) },
-            sheetPage = { page ->
-                BrowseSheetContent(page = page, graph = graph, backStack = backStack, sheet = sheet)
+            otherPage = { page ->
+                BrowseOtherPage(page = page, graph = graph, backStack = backStack, requests = requests)
             },
-            sheetRequest = sheet.asked,
-            onSheetRequestHandle = { sheet.asked = null },
-            onSheetClose = sheet.onClose,
+            pageRequest = requests.asked,
+            onPageRequestHandle = { requests.asked = null },
+            onPageChange = requests.onPageChange,
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
@@ -88,31 +86,34 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
     sourceEntries(graph = graph, backStack = backStack)
 }
 
-// The pages of the Browse sheet, the screens of the extension, repository and migration features.
+// The other tabs of Browse, the screens of the extension, repository and migration features.
 @Composable
-private fun BrowseSheetContent(
-    page: BrowseSheetPage,
+private fun BrowseOtherPage(
+    page: BrowsePage,
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
-    sheet: BrowseSheetRequests,
+    requests: BrowseRequests,
 ) {
     when (page) {
-        BrowseSheetPage.EXTENSIONS -> {
+        // Drawn by Browse itself.
+        BrowsePage.SOURCES -> {}
+
+        BrowsePage.EXTENSIONS -> {
             ExtensionsPane(
                 viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
                 onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
                 onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
                 onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
-                isUpdateAllRequested = sheet.isUpdateAllAsked,
-                onUpdateAllHandle = { sheet.isUpdateAllAsked = false },
+                isUpdateAllRequested = requests.isUpdateAllAsked,
+                onUpdateAllHandle = { requests.isUpdateAllAsked = false },
             )
         }
 
-        BrowseSheetPage.REPOSITORIES -> {
+        BrowsePage.REPOSITORIES -> {
             ReposPane(viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel })
         }
 
-        BrowseSheetPage.MIGRATION -> {
+        BrowsePage.MIGRATION -> {
             MigrationSourcesScreen(
                 viewModel = viewModel { (graph as MigrationGraph).migrationViewModelFactory.createSources() },
                 onBack = {},
@@ -123,7 +124,7 @@ private fun BrowseSheetContent(
     }
 }
 
-// The full screens that settings, deep links and the sheet's pages lead to.
+// The full screens that settings, deep links and Browse's tabs lead to.
 private fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
@@ -161,8 +162,6 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                 )
             }
 
-        val covers = LocalSharedCoverSelection.current
-
         GlobalSearchScreen(
             viewModel = searchViewModel,
             onBack = { backStack.removeLastOrNull() },
@@ -172,10 +171,7 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                         .flatMap { row -> (row.status as? GlobalSearchRowStatus.Results)?.entries.orEmpty() }
                         .firstOrNull { entry -> entry.item.key == key }
 
-                val fallback = CoverOrigins.GLOBAL_SEARCH
-                val origin = covers?.originOf(work = key, fallback = fallback) ?: fallback
-
-                backStack.push(entryRoute(key = key, found = found, coverOrigin = origin))
+                backStack.push(entryRoute(key = key, found = found))
             },
             onSourceClick = { source, search ->
                 backStack.push(SourceRoute(sourceId = source.id, name = source.name, search = search))
@@ -199,8 +195,6 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                 )
             }
 
-        val covers = LocalSharedCoverSelection.current
-
         SourceScreen(
             viewModel = sourceViewModel,
             onBack = { backStack.removeLastOrNull() },
@@ -209,9 +203,7 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
                     sourceViewModel.state.value.entries
                         .firstOrNull { entry -> entry.item.key == key }
 
-                val origin = covers?.originOf(work = key, fallback = CoverOrigins.BROWSE) ?: CoverOrigins.BROWSE
-
-                backStack.push(entryRoute(key = key, found = found, coverOrigin = origin))
+                backStack.push(entryRoute(key = key, found = found))
             },
             onSettingsClick = { backStack.push(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
             onWebViewClick = { url ->

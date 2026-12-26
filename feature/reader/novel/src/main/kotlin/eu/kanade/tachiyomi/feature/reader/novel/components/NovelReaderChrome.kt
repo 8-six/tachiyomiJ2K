@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
@@ -43,6 +42,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsShortc
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutBar
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutButton
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderTopBar
+import eu.kanade.tachiyomi.feature.reader.shared.components.progressSemantics
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val NOVEL_READER_SLIDER_TAG = "novel_reader_slider"
@@ -122,13 +122,7 @@ internal fun NovelReaderBottomBar(
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val progress =
-        ReaderProgressState(
-            position = state.positionText(),
-            total = state.totalText(),
-            hasPreviousChapter = !state.isLoading && state.hasPreviousChapter,
-            hasNextChapter = !state.isLoading && state.hasNextChapter,
-        )
+    val progress = state.progress()
 
     val progressRow: @Composable () -> Unit = {
         ReaderProgressRow(
@@ -196,6 +190,16 @@ internal fun NovelPositionPill(
     )
 }
 
+@Composable
+@ReadOnlyComposable
+private fun NovelReaderUiState.progress(): ReaderProgressState =
+    ReaderProgressState(
+        position = positionText(),
+        total = totalText(),
+        hasPreviousChapter = !isLoading && hasPreviousChapter,
+        hasNextChapter = !isLoading && hasNextChapter,
+    )
+
 // The pages count from the first layout on; until then, and in the scrolled modes, the place is a percent.
 @Composable
 @ReadOnlyComposable
@@ -234,7 +238,7 @@ private fun ProgressSlider(
         modifier =
             modifier
                 .testTag(NOVEL_READER_SLIDER_TAG)
-                .semantics { contentDescription = description },
+                .progressSemantics(label = description, progress = state.progress()),
         enabled = state.isReady && length > 0,
     )
 }

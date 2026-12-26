@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.reader
 
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.network.CloudflareChallengeException
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.WebAccessIssue
@@ -15,10 +16,36 @@ import java.net.SocketTimeoutException
  * because plugins and OkHttp wrap the original error.
  */
 internal fun sourceFailure(error: Throwable): ChapterContentFailure =
-    generateSequence(error) { it.cause?.takeIf { cause -> cause !== it } }
-        .take(MAX_CAUSE_DEPTH)
-        .firstNotNullOfOrNull(::directFailure)
-        ?: ChapterContentFailure.SOURCE_ERROR
+    error.causes().firstNotNullOfOrNull(::directFailure) ?: ChapterContentFailure.SOURCE_ERROR
+
+/**
+ * The failure of a chapter whose source threw [error]. The reader has its own words for every known kind; for the
+ * rest it also shows what the source said, which is all there is to go by.
+ */
+internal fun failedBySource(error: Throwable): ChapterContentResult.Failed {
+    val reason = sourceFailure(error)
+
+    return ChapterContentResult.Failed(
+        reason = reason,
+        detail = if (reason == ChapterContentFailure.SOURCE_ERROR) sourceMessage(error) else null,
+    )
+}
+
+private fun sourceMessage(error: Throwable): String {
+    val code =
+        error.causes().firstNotNullOfOrNull { cause ->
+            (cause as? HttpException)?.code ?: (cause as? NovelPluginException)?.status
+        }
+
+    val said = error.causes().map { cause -> cause.message.orEmpty().trim() }.firstOrNull(String::isNotEmpty)
+
+    val message = if (code != null) "HTTP $code" else said ?: error.javaClass.simpleName
+
+    return message.take(MAX_MESSAGE_LENGTH)
+}
+
+private fun Throwable.causes(): Sequence<Throwable> =
+    generateSequence(this) { error -> error.cause?.takeIf { cause -> cause !== error } }.take(MAX_CAUSE_DEPTH)
 
 private fun directFailure(error: Throwable): ChapterContentFailure? =
     when (error) {
@@ -47,3 +74,4 @@ private fun httpFailure(code: Int): ChapterContentFailure =
 
 private const val HTTP_TOO_MANY_REQUESTS = 429
 private const val MAX_CAUSE_DEPTH = 8
+private const val MAX_MESSAGE_LENGTH = 300

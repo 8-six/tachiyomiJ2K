@@ -24,12 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import eu.kanade.tachiyomi.core.designsystem.theme.NunitoFontFamily
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_POSITION_TAG
-import eu.kanade.tachiyomi.feature.reader.novel.components.family
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
-import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
@@ -55,7 +54,7 @@ class NovelReaderLooksTest {
 
     @Test
     fun `nunito has its regular and bold weights set`() {
-        val fonts = (NovelFont.NUNITO.family() as FontListFontFamily).fonts
+        val fonts = (NunitoFontFamily as FontListFontFamily).fonts
 
         assertTrue(fonts.map { font -> font.weight }.containsAll(listOf(FontWeight.Normal, FontWeight.Bold)))
     }

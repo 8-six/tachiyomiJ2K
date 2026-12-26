@@ -9,8 +9,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetAction
-import eu.kanade.tachiyomi.ui.main.BrowseSheetRequest
+import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
+import eu.kanade.tachiyomi.ui.main.BrowseExtensionsRequest
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainRequest
@@ -20,48 +20,48 @@ import eu.kanade.tachiyomi.ui.main.resolveRecents
 import kotlinx.coroutines.flow.Flow
 
 /**
- * What a long press, a notification or a link asks of the Browse sheet: to open at its extensions, and perhaps to
- * update them all. Browse answers each once, whenever it comes on screen, and calls [onClose] as its sheet closes.
+ * What a long press, a notification or a link asks of Browse: to open at its extensions, and perhaps to update
+ * them all. Browse answers each once, whenever it comes on screen, and calls [onPageChange] as its tab changes.
  */
 @Stable
-internal class BrowseSheetRequests(
-    val onClose: () -> Unit = {},
+internal class BrowseRequests(
+    val onPageChange: () -> Unit = {},
 ) {
-    var asked by mutableStateOf<BrowseSheetAction?>(null)
+    var asked by mutableStateOf<BrowsePageRequest?>(null)
     var isUpdateAllAsked by mutableStateOf(false)
 
-    /** Opens what [request] asks for: the sheet, and the screens over its tab. */
+    /** Opens what [request] asks for: the extensions, and the screens over Browse. */
     fun open(
         backStack: NavBackStack<NavKey>,
         request: MainRequest,
         currentDestination: MainDestination?,
     ) {
-        request.sheet?.let(::ask)
+        request.extensions?.let(::ask)
         backStack.open(request, currentDestination)
     }
 
-    fun ask(request: BrowseSheetRequest) {
-        asked = BrowseSheetAction.OPEN
+    fun ask(request: BrowseExtensionsRequest) {
+        asked = BrowsePageRequest.EXTENSIONS
         isUpdateAllAsked = isUpdateAllAsked || request.isUpdateAllRequested
     }
 }
 
 /** The requests of this shell, fed by the screens intents ask for, which also open the rest of each request. */
 @Composable
-internal fun rememberBrowseSheetRequests(
+internal fun rememberBrowseRequests(
     backStack: NavBackStack<NavKey>,
     requests: Flow<MainRequest>,
-    onClose: () -> Unit,
+    onPageChange: () -> Unit,
     state: () -> MainUiState,
-): BrowseSheetRequests {
-    val latestOnClose by rememberUpdatedState(onClose)
-    val sheet = remember { BrowseSheetRequests(onClose = { latestOnClose() }) }
+): BrowseRequests {
+    val latestOnPageChange by rememberUpdatedState(onPageChange)
+    val browse = remember { BrowseRequests(onPageChange = { latestOnPageChange() }) }
 
     DestinationRequestsEffect(requests = requests) { request ->
         val current = destinationOf(backStack.lastOrNull())
 
-        sheet.open(backStack, state().resolveRecents(request, current), current)
+        browse.open(backStack, state().resolveRecents(request, current), current)
     }
 
-    return sheet
+    return browse
 }

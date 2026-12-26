@@ -85,4 +85,6 @@
     <string name="reader_highlights">Destaques e notas</string>
     <string name="reader_chapter_numbered">Capítulo %1$d</string>
     <string name="reader_position">%1$s / %2$s</string>
+    <!-- What the screen reader says of the place, with the same two parts. -->
+    <string name="reader_position_spoken">%1$s de %2$s</string>
 </resources>

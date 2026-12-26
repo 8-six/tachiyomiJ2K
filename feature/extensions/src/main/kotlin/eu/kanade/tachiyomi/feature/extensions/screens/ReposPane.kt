@@ -20,17 +20,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.extensions.R
-import eu.kanade.tachiyomi.feature.extensions.components.SheetPageTop
+import eu.kanade.tachiyomi.feature.extensions.components.TabPageTop
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 
-/** The Repositories page of the Browse sheet: the full screen's list under chips for the two kinds. */
+/** The Repositories tab of Browse: the full screen's list under chips for the two kinds. */
 @Composable
 fun ReposPane(
     viewModel: ReposViewModel,
@@ -58,7 +60,7 @@ fun ReposPaneContent(
                 modifier =
                     Modifier
                         .padding(horizontal = TachiTokens.ListHorizontalMargin)
-                        .padding(top = LocalTachiSpacing.current.scaled(SheetPageTop)),
+                        .padding(top = LocalTachiSpacing.current.scaled(TabPageTop)),
             ) {
                 RepoKind.entries.forEach { kind ->
                     TachiFilterChip(
@@ -76,12 +78,12 @@ fun ReposPaneContent(
             ReposBody(
                 state = state,
                 onEvent = onEvent,
-                contentPadding = PaddingValues(),
+                contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current),
                 modifier = Modifier.weight(1f),
             )
         }
 
-        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter).bottomBarPadding())
     }
 
     ReposDialogs(state = state, onEvent = onEvent)

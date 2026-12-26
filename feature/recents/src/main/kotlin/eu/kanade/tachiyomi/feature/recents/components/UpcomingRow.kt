@@ -21,10 +21,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
-import eu.kanade.tachiyomi.core.ui.cover.tileSharedCover
-import eu.kanade.tachiyomi.core.ui.cover.touchesSharedCover
 import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingRelease
@@ -49,13 +46,10 @@ internal fun UpcomingRow(
             Modifier
         }
 
-    val origin = "${CoverOrigins.RECENTS}:upcoming:${release.key}"
-
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .touchesSharedCover(work = release.work.key, origin = origin)
                 .clickable(onClick = onClick)
                 .padding(
                     horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
@@ -69,7 +63,6 @@ internal fun UpcomingRow(
             shape = shape,
             modifier =
                 Modifier
-                    .tileSharedCover(work = release.work.key, origin = origin, shape = shape)
                     .size(width = CoverWidth, height = CoverHeight)
                     .then(outline),
         )

@@ -11,8 +11,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalSlider
 import eu.kanade.tachiyomi.feature.reader.manga.R
@@ -20,6 +18,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.indexOfPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.sliderStops
+import eu.kanade.tachiyomi.feature.reader.shared.components.progressSemantics
 import kotlin.math.roundToInt
 
 const val MANGA_READER_SLIDER_TAG = "manga_reader_slider"
@@ -40,7 +39,7 @@ internal fun PageSlider(
         modifier =
             modifier
                 .testTag(MANGA_READER_SLIDER_TAG)
-                .semantics { contentDescription = description },
+                .progressSemantics(label = description, progress = state.progress()),
         enabled = slider.isEnabled,
     )
 }
@@ -62,7 +61,7 @@ internal fun VerticalPageSlider(
         modifier =
             modifier
                 .testTag(MANGA_READER_SLIDER_TAG)
-                .semantics { contentDescription = description },
+                .progressSemantics(label = description, progress = state.progress()),
         enabled = slider.isEnabled,
         topToBottom = true,
     )

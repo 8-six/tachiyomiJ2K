@@ -200,7 +200,7 @@ class AndroidLibraryUpdateNotifier(
     }
 
     private fun newChapters(update: LibraryUpdateNewChapters): Notification {
-        val names = context.newChapterNames(update.chapterTitles)
+        val names = context.newChapterNames(update)
         val builder =
             NotificationCompat
                 .Builder(context, NEW_CHAPTERS_CHANNEL_ID)

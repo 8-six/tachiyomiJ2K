@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
@@ -22,16 +23,20 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 const val READER_ERROR_RETRY_TAG = "reader_error_retry"
 const val READER_ERROR_WEBVIEW_TAG = "reader_error_webview"
 
+private const val DETAIL_LINES = 6
+
 /**
- * The full-screen error of a reader: what failed and a Retry button that loads the chapter again. A Cloudflare or
- * log-in error also offers [onOpenInWebView], when the caller can open the chapter's page.
+ * The full-screen error of a reader: what failed, with the source's own [detail], and a Retry button that loads the
+ * chapter again. An error the chapter's page may solve also offers [onOpenInWebView], when the caller can open it.
  */
+@Suppress("LongParameterList") // The error, what the source said and the two ways out.
 @Composable
 fun ReaderErrorContent(
     error: ReaderError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenInWebView: (() -> Unit)? = null,
+    detail: String? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().widthIn(max = 480.dp).padding(scaled(24.dp)),
@@ -43,6 +48,17 @@ fun ReaderErrorContent(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
+
+        if (detail != null) {
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = DETAIL_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
 
         TachiTonalButton(
             onClick = onRetry,

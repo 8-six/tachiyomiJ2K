@@ -22,6 +22,9 @@ data class NovelReaderUiState(
     val isAppending: Boolean = false,
     val appendError: ReaderError? = null,
     val error: ReaderError? = null,
+    val errorDetail: String? = null,
+    /** The chapter that could not be opened, whose name stands over the message. */
+    val failedChapterTitle: String = "",
     val settings: NovelReaderSettings = NovelReaderSettings(),
     val isMenuVisible: Boolean = false,
     val isSettingsSheetVisible: Boolean = false,
@@ -38,7 +41,7 @@ data class NovelReaderUiState(
         get() = chapters.firstOrNull { chapter -> chapter.path == currentChapterPath }
 
     val chapterTitle: String
-        get() = currentChapter?.title.orEmpty()
+        get() = currentChapter?.title ?: failedChapterTitle
 
     val text: String
         get() = currentChapter?.text.orEmpty()
@@ -100,13 +103,7 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
         }
 
         is NovelReaderEvent.LoadFailed -> {
-            copy(
-                isLoading = false,
-                error = event.error,
-                chapters = emptyList(),
-                hasPreviousChapter = event.hasPreviousChapter,
-                hasNextChapter = event.hasNextChapter,
-            )
+            failed(event)
         }
 
         is NovelReaderWindowEvent -> {
@@ -147,10 +144,24 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
         }
     }
 
+private fun NovelReaderUiState.failed(event: NovelReaderEvent.LoadFailed): NovelReaderUiState =
+    copy(
+        isLoading = false,
+        error = event.error,
+        errorDetail = event.detail,
+        title = event.title ?: title,
+        failedChapterTitle = event.chapterTitle.orEmpty(),
+        chapters = emptyList(),
+        hasPreviousChapter = event.hasPreviousChapter,
+        hasNextChapter = event.hasNextChapter,
+        isAutoScrolling = false,
+    )
+
 private fun NovelReaderUiState.loading(): NovelReaderUiState =
     copy(
         isLoading = true,
         error = null,
+        failedChapterTitle = "",
         chapters = emptyList(),
         offset = 0L,
         hasPreviousChapter = false,

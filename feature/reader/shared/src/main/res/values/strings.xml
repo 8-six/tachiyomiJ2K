@@ -88,4 +88,6 @@
     <string name="reader_chapter_numbered">Chapter %1$d</string>
     <!-- %1$s: the page or percent shown. %2$s: the page count. -->
     <string name="reader_position">%1$s / %2$s</string>
+    <!-- What the screen reader says of the place, with the same two parts. -->
+    <string name="reader_position_spoken">%1$s of %2$s</string>
 </resources>

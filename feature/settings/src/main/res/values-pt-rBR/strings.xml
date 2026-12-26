@@ -270,7 +270,7 @@
     <string name="novel_text_color">Cor do texto</string>
     <string name="novel_text">Texto</string>
     <string name="novel_font">Fonte</string>
-    <string name="novel_font_system">Sistema</string>
+    <string name="novel_font_system">Fonte do app</string>
     <string name="novel_font_serif">Serifada</string>
     <string name="novel_font_monospace">Monoespaçada</string>
     <string name="novel_font_nunito">Nunito</string>

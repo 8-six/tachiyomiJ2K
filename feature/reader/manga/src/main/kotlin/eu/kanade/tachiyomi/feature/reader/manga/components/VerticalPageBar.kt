@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -63,7 +64,12 @@ internal fun VerticalPageBar(
                 // The round button turned a quarter points the skip icon up, as J2K's vertical bar does.
                 modifier = Modifier.rotate(ICON_QUARTER_TURN),
             )
-            Text(text = progress.position, style = MaterialTheme.typography.labelLarge)
+            // The slider says both numbers.
+            Text(
+                text = progress.position,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
             VerticalPageSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
             Text(
                 text =
@@ -72,6 +78,7 @@ internal fun VerticalPageBar(
                         ?.toString()
                         .orEmpty(),
                 style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.clearAndSetSemantics {},
             )
             ReaderChapterButton(
                 side = TransitionSide.NEXT,

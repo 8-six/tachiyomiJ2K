@@ -55,7 +55,7 @@ main() {
     # The few tests that measure real letters fail with boxes; the images are recorded all the same.
     "$tools/record.sh" "$@" || echo "Some tests failed, as those that measure text do with this font." >&2
 
-    python3 "$tools/contact_sheet.py" --changed --match Light --out "$out"
+    python3 "$tools/contact_sheet.py" --changed --out "$out"
     cd - >/dev/null
 }
 

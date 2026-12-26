@@ -51,7 +51,6 @@ internal fun LibraryListItem(
     isOutlined: Boolean = true,
     isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
-    coverOrigin: String? = null,
 ) {
     val resources = LocalResources.current
     val author = entry.authorText()
@@ -70,7 +69,6 @@ internal fun LibraryListItem(
             modifier
                 .heightIn(min = spacing.scaled(MinHeight).coerceAtLeast(TachiTokens.TouchTarget))
                 .then(frame)
-                .touchesLibraryCover(key = entry.key, origin = coverOrigin)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(rowPadding)
                 .clearAndSetSemantics {
@@ -89,7 +87,6 @@ internal fun LibraryListItem(
             isBadgeShown = false,
             isSourceBadgeShown = isSourceBadgeShown,
             isSelected = isSelected,
-            coverOrigin = coverOrigin,
             modifier = Modifier.size(CoverSize),
         )
 

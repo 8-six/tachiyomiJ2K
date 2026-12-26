@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.feature.manga.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,8 +35,10 @@ import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
-// J2K's space between genre chips.
-private val TagGap = 4.dp
+// J2K's genre chips and the room between them.
+private val TagGap = 8.dp
+private val TagHeight = 28.dp
+private val TagSidePadding = 16.dp
 
 private const val FOLDED_END = "folded_end"
 
@@ -180,12 +184,19 @@ private fun GenreTag(
                     onClick = { onGenreSearch(genre, false) },
                 ),
     ) {
-        Text(
-            text = genre,
-            // As the labels of the actions over them.
-            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp),
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = scaled(12.dp), vertical = scaled(6.dp)),
-        )
+        Box(
+            modifier =
+                Modifier
+                    .heightIn(min = scaled(TagHeight))
+                    .padding(horizontal = scaled(TagSidePadding)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = genre,
+                // As the labels of the actions over them.
+                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp),
+                maxLines = 1,
+            )
+        }
     }
 }

@@ -64,7 +64,7 @@ private fun SkeletonRow(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .heightIn(min = LocalTachiSpacing.current.scaled(ChapterRowHeight))
                 .padding(
-                    horizontal = LocalTachiSpacing.current.scaled(16.dp),
+                    horizontal = scaled(ChapterSideMargin + 16.dp),
                     vertical = LocalTachiSpacing.current.scaled(ChapterTextGap),
                 ),
         verticalArrangement = Arrangement.spacedBy(space = scaled(6.dp), alignment = Alignment.CenterVertically),

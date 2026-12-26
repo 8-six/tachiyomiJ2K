@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
 
 private const val SAVED_CHECK_MILLIS = 900L
 
-private val CircleSize = 22.dp
+private val CircleSize = 24.dp
 private val GlyphSize = 14.dp
 private val WarningSize = 20.dp
 private val RingWidth = 1.25.dp

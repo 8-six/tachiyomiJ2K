@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -61,9 +60,6 @@ private const val COLLAPSED_CHARS = 600
 
 private val PictureMaxHeight = 360.dp
 
-// The folded text leaves room for its chevron, so the arrow never covers a line.
-private val FoldedSpace = 20.dp
-private val ChevronDrop = 12.dp
 private val PlaceholderWidths = listOf(1f, 1f, 0.6f)
 private const val PLACEHOLDER_GAP_SHARE = 5
 
@@ -159,8 +155,7 @@ private fun DescriptionPlaceholder(modifier: Modifier = Modifier) {
     }
 }
 
-// Folded, the text fades out under the chevron, as J2K's does; both leave as the text unfolds.
-@Suppress("ktlint:tachi:fixed-gap") // The folded text is measured with this room.
+// Folded, the text fades out and the chevron lies over its last lines, as J2K's does; both leave as the text unfolds.
 @Composable
 private fun FadedDescription(
     isCut: Boolean,
@@ -171,7 +166,7 @@ private fun FadedDescription(
     val background = MaterialTheme.colorScheme.background
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        text(Modifier.padding(bottom = if (isCut && unfolding.isFolded) FoldedSpace else 0.dp))
+        text(Modifier)
 
         if (isCut && !unfolding.isUnfolded) {
             val fade =
@@ -184,7 +179,7 @@ private fun FadedDescription(
             ToggleButton(
                 isExpanded = false,
                 onClick = onToggle,
-                modifier = Modifier.align(Alignment.BottomCenter).offset(y = ChevronDrop).fadesWith(unfolding),
+                modifier = Modifier.align(Alignment.BottomCenter).fadesWith(unfolding),
             )
         }
     }
@@ -203,7 +198,7 @@ private fun Modifier.uncoversWith(
     clipToBounds().layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         // Measuring the text tells where its folded lines end.
-        val folded = if (lines.isCut) lines.bottom + FoldedSpace.roundToPx() else placeable.height
+        val folded = if (lines.isCut) lines.bottom else placeable.height
 
         layout(width = placeable.width, height = unfolding.between(folded = folded, unfolded = placeable.height)) {
             placeable.place(x = 0, y = 0)

@@ -20,7 +20,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
 internal const val LIBRARY_CATEGORY_CARD_TAG = "library_category_card"
 
@@ -48,7 +47,6 @@ internal fun LibraryCurrentCategoryCard(
             shadowElevation = CardElevation,
             modifier =
                 Modifier
-                    .fadesWithPage()
                     .heightIn(min = TachiTokens.TouchTarget)
                     .testTag(LIBRARY_CATEGORY_CARD_TAG),
         ) {

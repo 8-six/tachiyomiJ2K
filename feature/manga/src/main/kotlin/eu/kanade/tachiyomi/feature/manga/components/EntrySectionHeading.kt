@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -18,6 +22,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 internal fun EntrySectionHeading(
     text: String,
     modifier: Modifier = Modifier,
+    /** J2K names the chapter list larger and in the text's own color. */
+    isMajor: Boolean = false,
     action: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -28,7 +34,17 @@ internal fun EntrySectionHeading(
                 .padding(start = scaled(SuggestionRowEdge), end = scaled(4.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TachiHeadingText(text = text, modifier = Modifier.weight(1f))
+        if (isMajor) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+        } else {
+            TachiHeadingText(text = text, modifier = Modifier.weight(1f))
+        }
+
         action()
     }
 }

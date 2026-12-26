@@ -42,7 +42,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.core.ui.cover.LocalSharedCoverSelection
 import eu.kanade.tachiyomi.core.ui.cover.SharedCoverSelection
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
@@ -129,31 +128,19 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `a work in two sections has a cover of its own in each`() {
+    fun `a tap on a cover records no place for it to fly from`() {
         val covers = SharedCoverSelection()
-        val twice = entry(title = "Blue Period", unread = 12)
-        val sections =
-            listOf("Action", "Drama").map { name ->
-                LibrarySection(key = LibraryGroupKey.Tag(name), entries = listOf(twice))
-            }
+        val opened = entry(title = "Blue Period", unread = 12)
 
-        show(loaded.copy(sections = sections), covers = covers)
+        show(loaded, covers = covers)
+        composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").performTouchInput {
+            down(center)
+            up()
+        }
 
-        val origins =
-            (0..1).map { index ->
-                composeRule
-                    .onAllNodesWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread")[index]
-                    .performTouchInput {
-                        down(center)
-                        up()
-                    }
+        composeRule.waitForIdle()
 
-                composeRule.waitForIdle()
-                covers.originOf(work = twice.key, fallback = "none")
-            }
-
-        assertEquals(2, origins.toSet().size)
-        assertTrue("$origins", origins.all { origin -> origin.startsWith(CoverOrigins.LIBRARY) })
+        assertEquals("none", covers.originOf(work = opened.key, fallback = "none"))
     }
 
     @Test

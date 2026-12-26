@@ -34,8 +34,8 @@ const val ENTRY_HEADER_PANE_TAG = "entry_header_pane"
 private val TabletMinSide = 600.dp
 private const val HEADER_PANE_WEIGHT = 0.4f
 
-// With the 12 dp beside a row, the scroller's 48 dp handle stays off the filter and download buttons.
-private val ScrollerGutter = 36.dp
+// With the margin beside a row, at any density, the scroller's 48 dp handle stays off the filter and download buttons.
+private val ScrollerGutter = 42.dp
 
 /** Whether the window has room for J2K's tablet layout: a tablet, or as large a window, wider than tall. */
 @Composable

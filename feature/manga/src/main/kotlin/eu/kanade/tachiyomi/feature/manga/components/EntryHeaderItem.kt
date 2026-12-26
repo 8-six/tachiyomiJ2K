@@ -105,7 +105,7 @@ private fun HeaderBody(
     }
 }
 
-// The count with J2K's filter button, which takes the primary color while a filter is on.
+// The count with J2K's filter button.
 @Composable
 internal fun ChapterCountRow(
     state: EntryUiState,
@@ -114,18 +114,14 @@ internal fun ChapterCountRow(
     EntrySectionHeading(
         text = chapterCountText(state),
         modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
+        isMajor = true,
     ) {
         TachiTooltip(label = stringResource(R.string.entry_filter_and_sort)) {
             TachiIconButton(onClick = onFilter) {
                 Icon(
                     painter = painterResource(R.drawable.ic_filter_list_24dp),
                     contentDescription = stringResource(R.string.entry_filter_and_sort),
-                    tint =
-                        if (state.listSettings.shown.hasFilter) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }

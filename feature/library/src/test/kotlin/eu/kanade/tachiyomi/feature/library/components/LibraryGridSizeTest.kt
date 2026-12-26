@@ -46,6 +46,9 @@ private val Widths = listOf(320, 360, 393, 411, 452, 480, 600, 840)
 private const val LAST_STEP = 7
 private const val FRAMES = 12
 
+// The screen's margin at the default density.
+private const val SCREEN_MARGIN = 16f
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w900dp-h1600dp-mdpi")
@@ -129,6 +132,27 @@ class LibraryGridSizeTest {
         // Every frame shows it either still in its old place or already in its new one, never on the way.
         assertNotEquals(before, settled)
         assertEquals(emptyList<Offset>(), frames.filterNot { place -> place == before || place == settled })
+    }
+
+    @Test
+    fun `covers are twelve apart and stand at the screen's margin`() {
+        width = 360
+        showGridAndOptions()
+        composeRule.waitForIdle()
+
+        val tiles =
+            (1..4).map { index ->
+                composeRule.onNodeWithContentDescription("Work $index").fetchSemanticsNode().boundsInRoot
+            }
+
+        // Each tile keeps half the gap around its cover, so tiles that touch hold covers a whole gap apart.
+        val half = CoverGap.value / 2
+
+        assertEquals(SCREEN_MARGIN - half, tiles[0].left)
+        assertEquals(tiles[0].right, tiles[1].left)
+        // The three columns share a width that does not divide by three, to the pixel.
+        assertEquals(width - SCREEN_MARGIN + half, tiles[2].right, 1f)
+        assertEquals(tiles[0].bottom, tiles[3].top)
     }
 
     // Read at once: a node answers with where it is when asked, not when it was found.

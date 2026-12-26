@@ -37,7 +37,7 @@ class EntryGenreTagsTest {
     private val genres = List(12) { index -> "Genre $index" }
 
     @Test
-    fun `tags sit 4 dp apart and keep a 48 dp target`() {
+    fun `tags are 28 dp tall, 8 dp apart and keep a 48 dp target`() {
         show()
         isExpanded = true
         composeRule.waitForIdle()
@@ -46,8 +46,9 @@ class EntryGenreTagsTest {
         val beside = bounds(genres[1])
         val under = genres.map(::bounds).first { it.top > first.top }
 
-        assertEquals(4f, (beside.left - first.right).value, TOLERANCE)
-        assertEquals(4f, (under.top - first.bottom).value, TOLERANCE)
+        assertEquals(28f, (first.bottom - first.top).value, TOLERANCE)
+        assertEquals(8f, (beside.left - first.right).value, TOLERANCE)
+        assertEquals(8f, (under.top - first.bottom).value, TOLERANCE)
         composeRule.onNodeWithTag(entryGenreTag(genres.first())).assertTouchHeightIsEqualTo(48.dp)
     }
 
@@ -59,7 +60,7 @@ class EntryGenreTagsTest {
 
         val gap = (bounds(genres[1]).left - bounds(genres.first()).right).value
 
-        assertEquals(4f * ThemeDensity.COMPACT.scale / ThemeDensity.COMFORTABLE.scale, gap, TOLERANCE)
+        assertEquals(8f * ThemeDensity.COMPACT.scale / ThemeDensity.COMFORTABLE.scale, gap, TOLERANCE)
         composeRule.onNodeWithTag(entryGenreTag(genres.first())).assertTouchHeightIsEqualTo(48.dp)
     }
 

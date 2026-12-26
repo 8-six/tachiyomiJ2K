@@ -45,8 +45,11 @@ private const val READ_ALPHA = 0.38f
 private const val SELECTED_READ_ALPHA = 0.6f
 
 /** A chapter row, with [ChapterTextGap] over and under its two lines. */
-internal val ChapterRowHeight = 44.dp
-internal val ChapterTextGap = 4.dp
+internal val ChapterRowHeight = 56.dp
+internal val ChapterTextGap = 10.dp
+
+/** The room between a chapter card and the screen's side. */
+internal val ChapterSideMargin = 10.dp
 
 /**
  * One chapter row, J2K's card: the title over the date and scanlator, and a round download button. While

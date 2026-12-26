@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +19,6 @@ import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverThemed
-import eu.kanade.tachiyomi.feature.manga.components.LocalCoverOrigin
 import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
@@ -94,41 +92,39 @@ internal fun EntryDestination(
         graph.coverChoicePrefetch.prefetch(WorkKey(sourceId = route.sourceId, path = route.path))
     }
 
-    CompositionLocalProvider(LocalCoverOrigin provides route.coverOrigin) {
-        EntryScreen(
-            viewModel = entryViewModel,
-            suggestionsViewModel = suggestionsViewModel,
-            onChapterClick = { chapterPath, kind ->
-                backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
-            },
-            onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
-            modifier = modifier,
-            onBack = { backStack.removeLastOrNull() },
-            onSearch = { query, sourceName ->
-                backStack.add(searchRoute(route = route, query = query, sourceName = sourceName))
-            },
-            tracking = tracking,
-            onSuggestionOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
-            merge = merge,
-            onSuggestionsOpen = {
-                val state = entryViewModel.state.value
+    EntryScreen(
+        viewModel = entryViewModel,
+        suggestionsViewModel = suggestionsViewModel,
+        onChapterClick = { chapterPath, kind ->
+            backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
+        },
+        onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
+        modifier = modifier,
+        onBack = { backStack.removeLastOrNull() },
+        onSearch = { query, sourceName ->
+            backStack.add(searchRoute(route = route, query = query, sourceName = sourceName))
+        },
+        tracking = tracking,
+        onSuggestionOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+        merge = merge,
+        onSuggestionsOpen = {
+            val state = entryViewModel.state.value
 
-                backStack.add(
-                    SuggestionsRoute(
-                        sourceId = route.sourceId,
-                        path = route.path,
-                        title = state.title,
-                        sourceName = state.header.sourceName,
-                    ),
-                )
-            },
-            onLibrarySearch = librarySearch,
-            onOpenWebView = { url ->
-                backStack
-                    .add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
-            },
-        )
-    }
+            backStack.add(
+                SuggestionsRoute(
+                    sourceId = route.sourceId,
+                    path = route.path,
+                    title = state.title,
+                    sourceName = state.header.sourceName,
+                ),
+            )
+        },
+        onLibrarySearch = librarySearch,
+        onOpenWebView = { url ->
+            backStack
+                .add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
+        },
+    )
 
     MergedSourcesEffect(graph = graph, route = route, onRefresh = { entryViewModel.onEvent(EntryEvent.Resumed) })
 

@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,9 +29,7 @@ private val BehindTitlePadding = 4.dp
 @Composable
 internal fun BoxScope.LibraryCoverPicture(
     entry: LibraryEntryItem,
-    shape: Shape,
     isBehindTitleShown: Boolean,
-    coverOrigin: String?,
 ) {
     val cover = coverModel(entry)
     var isCoverDrawn by remember(cover) { mutableStateOf(false) }
@@ -62,10 +59,7 @@ internal fun BoxScope.LibraryCoverPicture(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             onSuccess = { isCoverDrawn = true },
-            modifier =
-                Modifier
-                    .movingLibraryCover(key = entry.key, origin = coverOrigin, shape = shape)
-                    .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

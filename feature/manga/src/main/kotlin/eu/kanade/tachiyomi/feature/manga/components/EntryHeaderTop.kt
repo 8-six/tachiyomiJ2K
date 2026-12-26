@@ -54,8 +54,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
-import eu.kanade.tachiyomi.core.ui.cover.sharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
@@ -72,6 +70,7 @@ internal val EntryHeaderTopGap = 8.dp
 private val CoverWidth = 100.dp
 private val InfoIconSize = 16.dp
 private val HeaderInfoTop = 8.dp
+private val CoverTextGap = 16.dp
 private const val COVER_RATIO = 2f / 3f
 
 // J2K's backdrop: faint under a 20 px blur, fainter where Android has no blur, fading out over its lower part.
@@ -113,7 +112,7 @@ internal fun EntryHeaderTop(
     Box(modifier = modifier.fillMaxWidth().onPlaced { coordinates -> top = coordinates }) {
         if (model != null) Backdrop(model = model, modifier = Modifier.matchParentSize())
 
-        // The text starts a little under the cover's top, 12 dp from its side.
+        // The text starts a little under the cover's top, J2K's 16 dp from its side.
         Row(
             modifier =
                 Modifier.padding(
@@ -136,7 +135,7 @@ internal fun EntryHeaderTop(
                 merge = merge,
                 modifier =
                     Modifier.weight(1f).padding(
-                        start = LocalTachiSpacing.current.scaled(12.dp),
+                        start = scaled(CoverTextGap),
                         top = LocalTachiSpacing.current.scaled(HeaderInfoTop),
                     ),
             )
@@ -179,19 +178,14 @@ private fun CoverCard(
     val description = stringResource(R.string.entry_cover_of, title)
     var isMenuOpen by remember { mutableStateOf(false) }
     val model = cover?.model
-    val origin = LocalCoverOrigin.current
     val shape = MaterialTheme.shapes.medium
-    val shared =
-        if (cover == null) Modifier else Modifier.sharedCover(work = cover.key, origin = origin, shape = shape)
 
     Box {
-        // Its shadow fades with it, or it stays behind as a frame while the page fades for the reader.
         Surface(
             shape = shape,
             shadowElevation = 4.dp,
             modifier =
-                shared
-                    .fadesWithPage()
+                Modifier
                     .width(CoverWidth)
                     .aspectRatio(COVER_RATIO)
                     .semantics { contentDescription = description }

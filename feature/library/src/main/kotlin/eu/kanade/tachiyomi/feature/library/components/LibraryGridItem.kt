@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.FirstBaseline
@@ -37,13 +36,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
-import eu.kanade.tachiyomi.core.ui.cover.TileCoverFlight
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -60,6 +57,9 @@ private const val MAX_COVER_ASPECT = 1.5f
 private const val COMFORTABLE_TITLE_LINES = 2
 
 private val ItemPadding = 4.dp
+
+/** The room between two covers, across and down: each tile keeps half of it around itself. */
+internal val CoverGap = 12.dp
 private val OutlineWidth = 1.dp
 private val BadgeInsetStart = 3.dp
 private val BadgeInsetTop = 3.dp
@@ -85,7 +85,6 @@ internal fun LibraryGridItem(
     isSelected: Boolean = false,
     isStartReadingShown: Boolean = false,
     onStartReading: () -> Unit = {},
-    coverOrigin: String? = null,
 ) {
     val resources = LocalResources.current
     val corner = MaterialTheme.shapes.medium
@@ -105,9 +104,8 @@ internal fun LibraryGridItem(
         modifier =
             modifier
                 .then(frame)
-                .touchesLibraryCover(key = entry.key, origin = coverOrigin)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(LocalTachiSpacing.current.gridGap / 2)
+                .padding(scaled(CoverGap) / 2)
                 .clearAndSetSemantics {
                     // Built only when something reads it, not for every tile that scrolls in.
                     contentDescription = libraryEntryDescription(entry, resources)
@@ -127,16 +125,14 @@ internal fun LibraryGridItem(
             isSelected = isSelected,
             isSourceBadgeShown = isSourceBadgeShown,
             isBehindTitleShown = layout != LibraryLayout.COMPACT_GRID,
-            coverOrigin = coverOrigin,
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(
                         coverAspectRatio.coerceIn(minimumValue = MIN_COVER_ASPECT, maximumValue = MAX_COVER_ASPECT),
                     ),
-        ) { flight ->
+        ) {
             GridCoverOverlay(
-                flight = flight,
                 entry = entry,
                 layout = layout,
                 author = author.takeIf { isAuthorShown },
@@ -162,14 +158,13 @@ private fun BoxScope.GridCoverOverlay(
     isSelected: Boolean,
     isPlayShown: Boolean,
     onStartReading: () -> Unit,
-    flight: TileCoverFlight,
 ) {
     if (layout == LibraryLayout.COMPACT_GRID) {
         CompactTitle(
             title = entry.title,
             author = author,
             endClearance = if (isPlayShown) StartReadingClearance else 0.dp,
-            modifier = Modifier.align(Alignment.BottomStart).then(flight.overCover),
+            modifier = Modifier.align(Alignment.BottomStart),
         )
     }
 
@@ -188,7 +183,7 @@ private fun BoxScope.GridCoverOverlay(
         }
     }
 
-    StartReadingButton(isVisible = isPlayShown, onClick = onStartReading, modifier = flight.over)
+    StartReadingButton(isVisible = isPlayShown, onClick = onStartReading)
 }
 
 @Composable
@@ -248,13 +243,11 @@ internal fun LibraryCover(
     isBadgeShown: Boolean = true,
     isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
-    coverOrigin: String? = null,
-    overlay: @Composable BoxScope.(flight: TileCoverFlight) -> Unit = {},
+    overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val ground = MaterialTheme.colorScheme.surfaceContainerHigh
-    val flight = libraryCoverFlight(key = entry.key, origin = coverOrigin, shape = shape)
     val outline =
-        if (isOutlined && !flight.isMoving) {
+        if (isOutlined) {
             val color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
 
             Modifier.border(OutlineWidth, color, shape)
@@ -268,17 +261,15 @@ internal fun LibraryCover(
                 Modifier
                     .matchParentSize()
                     .clip(shape)
-                    .background(if (flight.isMoving) Color.Transparent else ground)
+                    .background(ground)
                     .then(outline),
         ) {
             LibraryCoverPicture(
                 entry = entry,
-                shape = shape,
-                isBehindTitleShown = isBehindTitleShown && !flight.isMoving,
-                coverOrigin = coverOrigin,
+                isBehindTitleShown = isBehindTitleShown,
             )
 
-            overlay(flight)
+            overlay()
         }
 
         // As in J2K, the badge sits on the cover's corner and reaches a little past it.
@@ -288,13 +279,12 @@ internal fun LibraryCover(
                 modifier =
                     Modifier
                         .align(Alignment.TopStart)
-                        .offset(x = -BadgeInsetStart, y = -BadgeInsetTop)
-                        .then(flight.over),
+                        .offset(x = -BadgeInsetStart, y = -BadgeInsetTop),
             )
         }
 
         if (isSourceBadgeShown) {
-            CoverSourceBadge(sourceName = entry.sourceName, modifier = flight.over)
+            CoverSourceBadge(sourceName = entry.sourceName)
         }
     }
 }

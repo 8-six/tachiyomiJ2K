@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -36,15 +34,14 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -177,9 +174,16 @@ private class LibraryGridItems(
         contentPadding: PaddingValues,
         modifier: Modifier = Modifier,
     ) {
-        val direction = LocalLayoutDirection.current
-        val sidePadding =
-            contentPadding.calculateStartPadding(direction) + contentPadding.calculateEndPadding(direction)
+        // The covers, not their tiles, stand at the screen's margin.
+        val margin = TachiTokens.ListHorizontalMargin - scaled(CoverGap) / 2
+        val gridPadding =
+            PaddingValues(
+                start = margin,
+                top = contentPadding.calculateTopPadding(),
+                end = margin,
+                bottom = contentPadding.calculateBottomPadding(),
+            )
+        val sidePadding = margin * 2
 
         CompositionLocalProvider(LocalCoverSizeKey provides display.gridSize) {
             when (kind) {
@@ -202,7 +206,7 @@ private class LibraryGridItems(
                         columns = columns,
                         modifier = modifier,
                         state = scroller.staggered,
-                        contentPadding = contentPadding,
+                        contentPadding = gridPadding,
                     ) {
                         staggeredContent(this)
                     }
@@ -216,7 +220,7 @@ private class LibraryGridItems(
                         columns = columns,
                         modifier = modifier,
                         state = scroller.grid,
-                        contentPadding = contentPadding,
+                        contentPadding = gridPadding,
                         cacheWindow = CoverWindow,
                     ) {
                         gridContent(this)
@@ -422,7 +426,6 @@ private class LibraryGridItems(
 
         LibraryListItem(
             entry = entry,
-            coverOrigin = coverOrigin(itemKey),
             onClick = { items.click(entry.key) },
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -454,7 +457,6 @@ private class LibraryGridItems(
 
         LibraryGridItem(
             entry = entry,
-            coverOrigin = coverOrigin(itemKey),
             layout = layout,
             onClick = { items.click(entry.key) },
             onLongClick = {
@@ -490,9 +492,6 @@ private class LibraryGridItems(
         )
     }
 }
-
-// A work in two categories is two tiles, each with a cover of its own.
-private fun coverOrigin(itemKey: String): String = "${CoverOrigins.LIBRARY}:$itemKey"
 
 private fun headerKey(sectionId: String): String = "h:$sectionId"
 

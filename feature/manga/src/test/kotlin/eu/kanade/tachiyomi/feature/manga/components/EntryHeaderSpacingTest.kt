@@ -37,8 +37,32 @@ class EntryHeaderSpacingTest {
                 .getUnclippedBoundsInRoot()
 
         assertEquals((cover.top + 8.dp).value, title.top.value, TOLERANCE)
-        assertEquals((cover.right + 12.dp).value, title.left.value, TOLERANCE)
+        assertEquals((cover.right + 16.dp).value, title.left.value, TOLERANCE)
         assertEquals(title.bottom.value, author.top.value, TOLERANCE)
+    }
+
+    @Test
+    fun `a chapter card is 56 dp tall and 10 dp from the screen's sides`() {
+        val page = fullPage()
+
+        composeRule.setContent { EntryWithCover(state = page.copy(chapters = page.chapters.takeLast(1))) }
+        composeRule.waitForIdle()
+
+        val row = composeRule.onNodeWithText("Chapter 1").getUnclippedBoundsInRoot()
+
+        assertEquals(10f, row.left.value, TOLERANCE)
+        assertEquals(56f, (row.bottom - row.top).value, TOLERANCE)
+    }
+
+    @Test
+    fun `the chevron of a folded description lies over its last lines`() {
+        composeRule.setContent { EntryWithCover(state = fullPage()) }
+        composeRule.waitForIdle()
+
+        val text = composeRule.onNodeWithTag(ENTRY_DESCRIPTION_TAG).getUnclippedBoundsInRoot()
+        val chevron = composeRule.onNodeWithTag(ENTRY_DESCRIPTION_TOGGLE_TAG).getUnclippedBoundsInRoot()
+
+        assertEquals(text.bottom.value, chevron.bottom.value, TOLERANCE)
     }
 
     private companion object {

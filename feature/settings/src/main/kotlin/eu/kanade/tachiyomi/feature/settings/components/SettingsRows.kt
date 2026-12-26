@@ -1,17 +1,13 @@
 package eu.kanade.tachiyomi.feature.settings.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,12 +24,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
-import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
@@ -89,9 +82,10 @@ private fun SettingsDialogChoiceRow(
     )
 
     if (isDialogOpen) {
-        SettingsChoiceDialog(
-            titleRes = item.titleRes,
-            choice = choice,
+        TachiChoiceDialog(
+            title = stringResource(item.titleRes),
+            options = choice.options,
+            selected = choice.selectedIndex,
             onSelect = { index ->
                 isDialogOpen = false
                 onSelect(index)
@@ -150,55 +144,6 @@ private fun SettingsChoiceHeader(
         minHeight = if (isValueShown) LocalTachiSpacing.current.rowHeight else 0.dp,
     ) {
         SettingsTitle(item = item, isModified = isModified)
-    }
-}
-
-@Composable
-private fun SettingsChoiceDialog(
-    @StringRes titleRes: Int,
-    choice: SettingsChoice,
-    onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    TachiAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(titleRes)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small),
-            ) {
-                choice.options.forEachIndexed { index, option ->
-                    ChoiceOption(
-                        option = option,
-                        selected = index == choice.selectedIndex,
-                        onSelect = { onSelect(index) },
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(android.R.string.cancel))
-            }
-        },
-    )
-}
-
-@Composable
-private fun ChoiceOption(
-    option: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    val spacing = LocalTachiSpacing.current
-
-    TachiRadioRow(isSelected = selected, onClick = onSelect, style = TachiRowStyle(gap = spacing.small)) {
-        Text(
-            text = option,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
     }
 }
 

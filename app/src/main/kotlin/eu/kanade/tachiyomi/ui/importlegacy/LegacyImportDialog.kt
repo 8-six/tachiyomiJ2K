@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportError
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportReport
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -207,7 +208,7 @@ private fun LegacyImportProgress(
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(scaled(16.dp)),
     ) {
         TachiLoadingIndicator()
         Text(text = message, style = MaterialTheme.typography.bodyMedium)

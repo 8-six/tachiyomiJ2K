@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
@@ -135,16 +136,15 @@ private fun DuplicateGroups(
             if (index > 0) item(key = "divider-$index") { TachiDivider() }
 
             item(key = "header-${entries.first().key}") {
-                Text(
-                    text =
+                TachiSectionTitle(
+                    title =
                         pluralStringResource(
                             id = R.plurals.library_duplicate_group,
                             count = entries.size,
                             entries.size,
                         ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = spacing.medium, vertical = spacing.small),
+                    isOverCards = false,
+                    isFirst = index == 0,
                 )
             }
 

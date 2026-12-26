@@ -10,10 +10,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.ui.components.TACHI_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_SAVE_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_FIELDS_TAG
-import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
@@ -108,7 +108,7 @@ class TrackerDetailsContentTest {
     fun `the tag relevance picker lists steps of ten percent`() {
         show(TrackerDetailsUiState(dialog = TrackerDetailsDialog.MIN_TAG_RANK))
         composeRule.onNodeWithText("90%").assertExists()
-        composeRule.onNodeWithTag(TRACKING_CHOICE_TAG + 3).performClick()
+        composeRule.onNodeWithTag(TACHI_CHOICE_TAG + 3).performClick()
 
         assertEquals(listOf(TrackerDetailsEvent.MinTagRankPicked(30)), events)
     }

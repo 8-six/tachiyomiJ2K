@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
@@ -105,7 +106,9 @@ fun SourcesFilterContent(
                 query = state.query,
                 onQueryChange = { query -> onEvent(SourcesFilterEvent.QueryChanged(query)) },
                 placeholder = stringResource(R.string.browse_search),
-                modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = SearchPadding),
+                modifier =
+                    Modifier
+                        .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(SearchPadding)),
             )
 
             when {
@@ -120,7 +123,7 @@ fun SourcesFilterContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.weight(1f).testTag(SOURCES_FILTER_LIST_TAG),
-                        contentPadding = PaddingValues(bottom = ListBottomPadding),
+                        contentPadding = PaddingValues(bottom = scaled(ListBottomPadding)),
                     ) {
                         state.groups.forEach { group -> languageGroup(group = group, onEvent = onEvent) }
                     }

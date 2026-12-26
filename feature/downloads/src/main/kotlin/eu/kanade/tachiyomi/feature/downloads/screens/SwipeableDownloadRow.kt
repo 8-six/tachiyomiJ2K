@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeDirection
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
@@ -55,7 +56,7 @@ internal fun SwipeableDownloadRow(
                     imageVector = Icons.Default.Close,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(horizontal = SwipeIconPadding),
+                    modifier = Modifier.padding(horizontal = scaled(SwipeIconPadding)),
                 )
             }
         },

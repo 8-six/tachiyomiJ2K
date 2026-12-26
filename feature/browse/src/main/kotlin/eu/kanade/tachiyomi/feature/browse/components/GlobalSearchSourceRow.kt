@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
@@ -78,8 +79,8 @@ internal fun GlobalSearchSourceRow(
 
             is GlobalSearchRowStatus.Results -> {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = RowPadding - CoverGap),
-                    horizontalArrangement = Arrangement.spacedBy(CoverGap),
+                    contentPadding = PaddingValues(horizontal = scaled(RowPadding) - scaled(CoverGap)),
+                    horizontalArrangement = Arrangement.spacedBy(scaled(CoverGap)),
                 ) {
                     items(items = status.entries, key = { entry -> entry.item.key.path }) { entry ->
                         val isPicked = pick != null && entry.item.key in pick.picked
@@ -152,7 +153,7 @@ private fun RowTitle(
                 .heightIn(min = TachiTokens.TouchTarget)
                 .testTag(globalSearchOpenTag(source.id))
                 .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onClick)
-                .padding(horizontal = RowPadding, vertical = 4.dp),
+                .padding(horizontal = scaled(RowPadding), vertical = scaled(4.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -205,7 +206,7 @@ private fun RowMessage(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = RowPadding, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = scaled(RowPadding), vertical = scaled(8.dp)),
     )
 }
 
@@ -236,14 +237,14 @@ private fun RowFailure(
 
     if (row.webUrl == null) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = RowPadding, end = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = scaled(RowPadding), end = scaled(8.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FailureText(text = message, modifier = Modifier.weight(1f))
             retry()
         }
     } else {
-        Column(modifier = Modifier.fillMaxWidth().padding(start = RowPadding, end = 8.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(start = scaled(RowPadding), end = scaled(8.dp))) {
             FailureText(text = message)
             Row(modifier = Modifier.align(Alignment.End)) {
                 TachiTextButton(

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
@@ -73,7 +74,7 @@ internal fun LibraryScreenBody(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .bottomBarPadding()
-                            .padding(16.dp)
+                            .padding(scaled(16.dp))
                             .fillMaxWidth(),
                 )
             }

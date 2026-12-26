@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarHidden
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -215,7 +216,7 @@ private fun BrowseList(
             BrowseContentTypeChips(
                 selected = state.contentType,
                 onSelect = { type -> onEvent(BrowseEvent.ContentTypeSelected(type)) },
-                modifier = Modifier.padding(vertical = 4.dp),
+                modifier = Modifier.padding(vertical = scaled(4.dp)),
             )
         }
 

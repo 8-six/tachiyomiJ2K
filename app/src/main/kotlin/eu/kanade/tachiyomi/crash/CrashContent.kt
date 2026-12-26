@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 
@@ -31,10 +32,10 @@ internal fun CrashContent(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.safeDrawingPadding().padding(16.dp)) {
+        Column(modifier = Modifier.safeDrawingPadding().padding(scaled(16.dp))) {
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(scaled(12.dp)),
             ) {
                 Text(
                     text = stringResource(R.string.crash_screen_title),
@@ -53,7 +54,7 @@ internal fun CrashContent(
                 )
             }
 
-            TachiFilledButton(onClick = onShare, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+            TachiFilledButton(onClick = onShare, modifier = Modifier.fillMaxWidth().padding(top = scaled(12.dp))) {
                 Text(stringResource(R.string.crash_screen_share))
             }
 

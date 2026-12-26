@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
@@ -63,7 +64,9 @@ internal fun RecentsOptionsContent(
     val pagerState = rememberPagerState(initialPage = initialTab.ordinal) { TabTitles.size }
     val scope = rememberCoroutineScope()
 
-    Column(modifier = modifier.fillMaxWidth().padding(bottom = SheetBottom).testTag(RECENTS_OPTIONS_SHEET_TAG)) {
+    Column(
+        modifier = modifier.fillMaxWidth().padding(bottom = scaled(SheetBottom)).testTag(RECENTS_OPTIONS_SHEET_TAG),
+    ) {
         TachiTabRow(selectedTabIndex = pagerState.currentPage, containerColor = Color.Transparent) {
             TabTitles.forEachIndexed { index, title ->
                 TachiTab(

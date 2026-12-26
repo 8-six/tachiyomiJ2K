@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaPagedViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderBottomBar
@@ -480,7 +481,7 @@ private fun MangaReaderError(
                     .fillMaxSize()
                     .windowInsetsPadding(kept)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 72.dp, vertical = 24.dp),
+                    .padding(horizontal = 72.dp, vertical = scaled(24.dp)),
             onOpenInWebView = onOpenInWebView,
         )
     }

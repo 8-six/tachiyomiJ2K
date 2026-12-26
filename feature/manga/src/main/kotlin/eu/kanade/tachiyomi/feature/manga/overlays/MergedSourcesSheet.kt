@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.ReorderDrag
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
@@ -106,7 +107,7 @@ fun MergedSourcesContent(
 
         RefreshProgress(isShown = state.isRefreshing)
 
-        LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = ListEnd)) {
+        LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = scaled(ListEnd))) {
             // The first item of the list, so a source dragged to the top does not take the scroll along.
             item(key = HINT_KEY) { OrderHint(state = state) }
 
@@ -148,7 +149,7 @@ fun MergedSourcesContent(
 private fun RefreshProgress(isShown: Boolean) {
     val label = stringResource(R.string.entry_merged_refreshing)
 
-    Box(modifier = Modifier.fillMaxWidth().height(ProgressHeight).padding(horizontal = HintEdge)) {
+    Box(modifier = Modifier.fillMaxWidth().height(ProgressHeight).padding(horizontal = scaled(HintEdge))) {
         if (isShown) {
             TachiLinearProgress(modifier = Modifier.fillMaxWidth().semantics { contentDescription = label })
         }
@@ -168,7 +169,7 @@ private fun OrderHint(state: MergedSourcesUiState) {
         text = hint?.let { text -> stringResource(text) }.orEmpty(),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = HintEdge, end = HintEdge, bottom = 8.dp),
+        modifier = Modifier.padding(start = scaled(HintEdge), end = scaled(HintEdge), bottom = scaled(8.dp)),
     )
 }
 

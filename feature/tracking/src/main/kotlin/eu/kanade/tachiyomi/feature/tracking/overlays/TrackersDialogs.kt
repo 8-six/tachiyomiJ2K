@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -94,7 +95,7 @@ internal fun CredentialsDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.tracking_log_in_to, serviceName)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
                 TachiTextField(
                     value = username,
                     onValueChange = { username = it },

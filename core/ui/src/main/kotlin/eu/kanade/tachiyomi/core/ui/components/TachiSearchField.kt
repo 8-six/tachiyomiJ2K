@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.R
 import kotlinx.coroutines.flow.drop
 
@@ -69,7 +70,7 @@ fun TachiSearchField(
                     Modifier
                         .background(color = scheme.surfaceContainerHigh, shape = CircleShape)
                         .heightIn(min = FieldHeight)
-                        .padding(start = 14.dp, end = 2.dp),
+                        .padding(start = scaled(14.dp), end = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -78,7 +79,7 @@ fun TachiSearchField(
                     tint = scheme.onSurfaceVariant,
                     modifier = Modifier.size(TachiTokens.Icon),
                 )
-                Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Box(modifier = Modifier.weight(1f).padding(horizontal = scaled(12.dp))) {
                     if (field.text.isEmpty()) {
                         Text(
                             text = placeholder,

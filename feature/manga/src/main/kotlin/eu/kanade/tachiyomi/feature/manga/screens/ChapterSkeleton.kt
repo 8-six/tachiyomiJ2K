@@ -67,7 +67,7 @@ private fun SkeletonRow(modifier: Modifier = Modifier) {
                     horizontal = LocalTachiSpacing.current.scaled(16.dp),
                     vertical = LocalTachiSpacing.current.scaled(ChapterTextGap),
                 ),
-        verticalArrangement = Arrangement.spacedBy(space = 6.dp, alignment = Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(space = scaled(6.dp), alignment = Alignment.CenterVertically),
     ) {
         SkeletonBar(modifier = Modifier.fillMaxWidth(TITLE_WIDTH).height(TitleHeight))
         SkeletonBar(modifier = Modifier.fillMaxWidth(DATE_WIDTH).height(DateHeight))

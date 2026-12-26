@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
@@ -57,8 +58,8 @@ internal fun EditWorkHeader(
     val source = state.source
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = scaled(16.dp)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
         EditableCover(state = state, onPickCover = onPickCover, onEvent = onEvent)
         TachiCardGroups(modifier = Modifier.weight(1f), margin = 0.dp) {
@@ -99,12 +100,12 @@ private fun EditableCover(
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(scaled(6.dp)),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add_photo_24dp),
                     contentDescription = stringResource(R.string.entry_edit_change_cover),
-                    modifier = Modifier.padding(6.dp).size(18.dp),
+                    modifier = Modifier.padding(scaled(6.dp)).size(18.dp),
                 )
             }
         }

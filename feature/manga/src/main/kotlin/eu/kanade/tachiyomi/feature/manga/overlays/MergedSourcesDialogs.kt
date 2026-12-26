@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.overlays
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -65,11 +65,10 @@ private fun UnmergeDialog(
                     TachiCheckRow(
                         isChecked = isKeepingAll,
                         onCheckedChange = { isChecked -> isKeepingAll = isChecked },
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = scaled(8.dp)),
                     ) {
                         Text(
                             text = stringResource(R.string.entry_merged_unmerge_all),
-                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }

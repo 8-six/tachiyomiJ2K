@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -188,14 +189,14 @@ private fun LazyListScope.chartItem(
         StatsDetailsChart(
             stat = state.stat,
             values = rows.chartValues(state.stat),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = scaled(16.dp), vertical = scaled(8.dp)),
         )
     }
 }
 
 private fun LazyListScope.loadingItem() {
     item(key = "loading") {
-        LoadingState(modifier = Modifier.fillMaxWidth().padding(24.dp))
+        LoadingState(modifier = Modifier.fillMaxWidth().padding(scaled(24.dp)))
     }
 }
 

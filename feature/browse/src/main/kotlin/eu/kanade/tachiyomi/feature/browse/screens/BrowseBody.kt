@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -86,7 +87,7 @@ private fun BrowseSourceList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag(BROWSE_LIST_TAG),
-        contentPadding = PaddingValues(bottom = ListBottomPadding),
+        contentPadding = PaddingValues(bottom = scaled(ListBottomPadding)),
     ) {
         state.groups.forEachIndexed { groupIndex, group ->
             val sectionKey = group.section.key()

@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.manga.R
@@ -52,7 +53,7 @@ internal fun SuggestionCard(
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(role = Role.Button, onClick = onClick)
                 .semantics(mergeDescendants = true) { contentDescription = description }
-                .padding(bottom = 4.dp),
+                .padding(bottom = scaled(4.dp)),
     ) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(SUGGESTION_COVER_RATIO)) {
             CoverImage(
@@ -71,7 +72,7 @@ internal fun SuggestionCard(
             style = MaterialTheme.typography.bodySmall,
             maxLines = TITLE_LINES,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = scaled(4.dp)),
         )
 
         if (relation != null) {

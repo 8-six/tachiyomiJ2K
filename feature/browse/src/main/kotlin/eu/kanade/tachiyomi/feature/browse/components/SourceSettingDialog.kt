@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,11 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
@@ -31,8 +28,6 @@ import android.R as AndroidR
 
 const val SOURCE_SETTING_CONFIRM_TAG = "source_setting_confirm"
 const val SOURCE_SETTING_TEXT_FIELD_TAG = "source_setting_text_field"
-
-private val OptionSpacing = 16.dp
 
 /** The tag of one option in a list setting's dialog. */
 fun sourceSettingOptionTag(value: String): String = "source_setting_option_$value"
@@ -175,20 +170,11 @@ private fun OptionRow(
     onClick: () -> Unit,
 ) {
     val tagged = Modifier.testTag(sourceSettingOptionTag(option.value))
-    val style = TachiRowStyle(gap = OptionSpacing)
-    val label: @Composable RowScope.() -> Unit = {
-        Text(text = option.label, style = MaterialTheme.typography.bodyLarge)
-    }
+    val label: @Composable RowScope.() -> Unit = { Text(text = option.label) }
 
     if (role == Role.RadioButton) {
-        TachiRadioRow(isSelected = isSelected, onClick = onClick, modifier = tagged, style = style, content = label)
+        TachiRadioRow(isSelected = isSelected, onClick = onClick, modifier = tagged, content = label)
     } else {
-        TachiCheckRow(
-            isChecked = isSelected,
-            onCheckedChange = { onClick() },
-            modifier = tagged,
-            style = style,
-            content = label,
-        )
+        TachiCheckRow(isChecked = isSelected, onCheckedChange = { onClick() }, modifier = tagged, content = label)
     }
 }

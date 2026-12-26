@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 /** One J2K total: the value large, its name under it. */
 @Composable
@@ -23,7 +24,7 @@ internal fun StatsTile(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(scaled(12.dp))) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,

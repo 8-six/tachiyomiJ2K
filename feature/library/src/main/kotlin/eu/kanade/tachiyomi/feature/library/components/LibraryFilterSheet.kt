@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -131,12 +132,12 @@ internal fun LibraryFilterSheetContent(
     val filter = state.filter
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(bottom = SheetEdge).testTag(LIBRARY_FILTER_SHEET_TAG),
-        verticalArrangement = Arrangement.spacedBy(ChoiceGap),
+        modifier = modifier.fillMaxWidth().padding(bottom = scaled(SheetEdge)).testTag(LIBRARY_FILTER_SHEET_TAG),
+        verticalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
     ) {
         FlowRow(
-            modifier = Modifier.padding(horizontal = SheetEdge),
-            horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
+            modifier = Modifier.padding(horizontal = scaled(SheetEdge)),
+            horizontalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
         ) {
             state.shownItems.forEach { item ->
                 val group = item.group
@@ -157,8 +158,8 @@ internal fun LibraryFilterSheetContent(
 
         // J2K's second row: group by, expand or collapse, display options, then clear once filtering.
         FlowRow(
-            modifier = Modifier.padding(horizontal = SheetEdge),
-            horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
+            modifier = Modifier.padding(horizontal = scaled(SheetEdge)),
+            horizontalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             SheetActionButton(

@@ -344,7 +344,7 @@ private fun InfoLine(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 6.dp),
+            modifier = Modifier.padding(start = scaled(6.dp)),
         )
     }
 }

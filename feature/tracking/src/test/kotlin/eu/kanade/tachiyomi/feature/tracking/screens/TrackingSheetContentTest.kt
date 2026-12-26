@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.ui.components.TACHI_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_ADD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CARD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CHAPTERS_TAG
@@ -32,7 +33,6 @@ import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_RESULT_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHAPTERS_FIELD_TAG
-import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_DIALOG_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_REMOVE_ALSO_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_REPLACE_KEEP_TAG
@@ -233,7 +233,7 @@ class TrackingSheetContentTest {
     @Test
     fun `the status dialog picks at once`() {
         show(sheetState.copy(dialog = TrackingDialog.Status(TrackerIds.ANILIST)))
-        composeRule.onNodeWithTag(TRACKING_CHOICE_TAG + 1).performClick()
+        composeRule.onNodeWithTag(TACHI_CHOICE_TAG + 1).performClick()
         assertEquals(TrackingSheetEvent.StatusPicked(2), events.last())
     }
 

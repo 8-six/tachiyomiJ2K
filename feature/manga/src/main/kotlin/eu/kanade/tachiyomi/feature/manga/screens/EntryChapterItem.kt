@@ -131,7 +131,7 @@ internal fun ChapterItem(
 
         // The checkbox only shows the pick; the whole row takes the tap.
         if (isSelecting) {
-            TachiCheckbox(checked = isSelected, modifier = Modifier.padding(horizontal = 14.dp))
+            TachiCheckbox(checked = isSelected, modifier = Modifier.padding(horizontal = scaled(14.dp)))
         } else if (isDownloadable) {
             // A local chapter is already a file on the device, so J2K shows no download button.
             ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import eu.kanade.tachiyomi.core.data.WorkCustomCover
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -128,8 +129,8 @@ internal fun CoverFrameWindow(
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier.safeDrawingPadding().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.safeDrawingPadding().padding(scaled(16.dp)),
+                verticalArrangement = Arrangement.spacedBy(scaled(8.dp)),
             ) {
                 FrameHeader()
                 FrameArea(
@@ -160,7 +161,7 @@ private fun FrameActions(
     onCrop: () -> Unit,
 ) = FlowRow(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    horizontalArrangement = Arrangement.spacedBy(scaled(8.dp), Alignment.End),
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     TachiTextButton(onClick = onCancel) { Text(stringResource(R.string.entry_edit_cancel)) }
@@ -170,7 +171,7 @@ private fun FrameActions(
 
 @Composable
 private fun FrameHeader() =
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(scaled(4.dp))) {
         Text(stringResource(R.string.entry_cover_frame_title), style = MaterialTheme.typography.titleLarge)
         Text(
             text = stringResource(R.string.entry_cover_frame_hint),

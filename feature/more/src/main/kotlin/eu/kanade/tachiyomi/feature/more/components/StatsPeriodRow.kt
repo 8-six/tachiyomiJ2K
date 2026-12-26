@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -48,7 +49,7 @@ internal fun StatsPeriodRow(
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = scaled(4.dp))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -135,7 +136,7 @@ private fun PeriodDays(
 
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(state = rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(scaled(4.dp)),
     ) {
         days.forEach { day ->
             TachiFilterChip(

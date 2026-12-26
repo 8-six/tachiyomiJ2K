@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeDirection
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.manga.R
@@ -78,7 +79,7 @@ private fun SwipeBackground(
             painter = painterResource(icon),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = SwipeIconPadding),
+            modifier = Modifier.padding(horizontal = scaled(SwipeIconPadding)),
         )
     }
 }

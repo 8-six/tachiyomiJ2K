@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
@@ -33,7 +30,6 @@ internal fun EntryServiceDialog(
                     TachiRadioRow(
                         isSelected = pick.selected == id,
                         onClick = { onWorkEvent(EntryTrackingEvent.PreferredServicePicked(id)) },
-                        style = TachiRowStyle(gap = 12.dp, minHeight = LocalTachiSpacing.current.rowHeight),
                     ) {
                         Text(name)
                     }

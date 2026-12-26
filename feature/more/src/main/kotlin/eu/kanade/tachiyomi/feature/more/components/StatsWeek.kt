@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.more.R
 import java.time.format.TextStyle
 
@@ -35,7 +36,7 @@ internal fun StatsWeek(
     val locale = LocalConfiguration.current.locales[0]
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
 
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
         days.items.forEach { day ->
             val weekday = day.day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
             val description = stringResource(R.string.stats_slice_description, weekday, day.chapters)

@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +37,6 @@ internal fun HistoryResetDialog(
                 TachiCheckRow(isChecked = isWholeSeries, onCheckedChange = { checked -> isWholeSeries = checked }) {
                     Text(
                         text = stringResource(R.string.recents_reset_all_for_series),
-                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }

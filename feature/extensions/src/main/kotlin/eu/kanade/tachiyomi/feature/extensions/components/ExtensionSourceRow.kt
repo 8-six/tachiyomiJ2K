@@ -43,7 +43,7 @@ internal fun ExtensionSourceRow(
     val locale = LocalConfiguration.current.locales[0]
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier

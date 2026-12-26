@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,11 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import android.R as AndroidR
@@ -93,10 +90,7 @@ private fun SettingsMultiChoiceDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(titleRes)) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small),
-            ) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 choice.options.forEachIndexed { index, option ->
                     CheckOption(
                         option = option,
@@ -128,8 +122,7 @@ private fun CheckOption(
     TachiCheckRow(
         isChecked = checked,
         onCheckedChange = onCheckedChange,
-        style = TachiRowStyle(gap = LocalTachiSpacing.current.small),
     ) {
-        Text(text = option, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(text = option, modifier = Modifier.weight(1f))
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
@@ -54,14 +55,12 @@ private fun SearchHistory(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(start = HistoryEdge, end = HistoryEdge / 2, bottom = HistoryEdge / 2)
+                .padding(start = scaled(HistoryEdge), end = scaled(HistoryEdge) / 2, bottom = scaled(HistoryEdge) / 2)
                 .testTag(LIBRARY_SEARCH_HISTORY_TAG),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            TachiHeadingText(
                 text = stringResource(R.string.library_search_recent),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             TachiTextButton(onClick = searchState.onHistoryClear) {
@@ -70,8 +69,8 @@ private fun SearchHistory(
         }
 
         FlowRow(
-            modifier = Modifier.padding(end = HistoryEdge / 2),
-            horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+            modifier = Modifier.padding(end = scaled(HistoryEdge) / 2),
+            horizontalArrangement = Arrangement.spacedBy(scaled(ChipSpacing)),
         ) {
             searchState.history.forEach { query ->
                 TachiSuggestionChip(

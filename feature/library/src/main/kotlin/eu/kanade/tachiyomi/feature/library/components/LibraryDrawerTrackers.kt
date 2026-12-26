@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -30,8 +31,12 @@ internal fun DrawerTrackers(
     if (state.trackers.size <= 1 || state.filter.tracked == FilterState.IGNORE) return
 
     FlowRow(
-        modifier = modifier.fillMaxWidth().padding(horizontal = TrackerEdge).padding(bottom = TrackerGap),
-        horizontalArrangement = Arrangement.spacedBy(TrackerGap),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = scaled(TrackerEdge))
+                .padding(bottom = scaled(TrackerGap)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(TrackerGap)),
     ) {
         state.trackers.forEach { tracker ->
             val filter = state.filter

@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
@@ -59,12 +60,12 @@ internal fun EntrySelectionBar(
     BackHandler { onEvent(EntrySelectionEvent.Cleared) }
 
     Surface(
-        modifier = Modifier.padding(BarMargin).widthIn(max = FloatingPanelMaxWidth).fillMaxWidth(),
+        modifier = Modifier.padding(scaled(BarMargin)).widthIn(max = FloatingPanelMaxWidth).fillMaxWidth(),
         shape = RoundedCornerShape(FloatingPanelCorner),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shadowElevation = BarElevation,
     ) {
-        Column(modifier = Modifier.padding(FloatingPanelPadding)) {
+        Column(modifier = Modifier.padding(scaled(FloatingPanelPadding))) {
             SelectionCount(state = state, onEvent = onEvent, onExportEpub = onExportEpub, chapterMenu = chapterMenu)
 
             // A custom range runs its action on the second tap; there is nothing to pick from in between.

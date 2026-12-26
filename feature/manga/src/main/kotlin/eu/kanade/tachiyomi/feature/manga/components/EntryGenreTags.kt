@@ -185,7 +185,7 @@ private fun GenreTag(
             // As the labels of the actions over them.
             style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp),
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = scaled(12.dp), vertical = scaled(6.dp)),
         )
     }
 }

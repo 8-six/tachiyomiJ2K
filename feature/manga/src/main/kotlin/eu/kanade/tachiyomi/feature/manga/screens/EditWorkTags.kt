@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -52,13 +53,13 @@ internal fun TagsRow(
     val tags = form.genres
     val unused = source.genres.filter { genre -> tags.none { it.equals(genre, ignoreCase = true) } }
 
-    Column(modifier = Modifier.tachiCard().padding(start = 16.dp, end = 4.dp, bottom = 4.dp)) {
+    Column(modifier = Modifier.tachiCard().padding(start = scaled(16.dp), end = scaled(4.dp), bottom = scaled(4.dp))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LabeledTextField(
                 state = form.tag,
                 label = stringResource(R.string.entry_edit_add_tag),
                 onDone = { form.addTypedTags() },
-                modifier = Modifier.weight(1f).padding(vertical = 6.dp),
+                modifier = Modifier.weight(1f).padding(vertical = scaled(6.dp)),
             )
 
             if (tags != source.genres) {
@@ -75,7 +76,7 @@ internal fun TagsRow(
             }
         }
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
             tags.forEachIndexed { index, tag ->
                 TagChip(
                     tag = tag,

@@ -166,7 +166,7 @@ private fun NoChapters(isLocal: Boolean) {
     // Only the local source has a folder to add the files to.
     Text(
         text = stringResource(if (isLocal) R.string.entry_no_chapters_local else R.string.entry_no_chapters),
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(scaled(16.dp)),
         style = MaterialTheme.typography.bodyMedium,
     )
 }

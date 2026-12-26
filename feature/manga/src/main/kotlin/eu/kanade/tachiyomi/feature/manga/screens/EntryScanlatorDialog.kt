@@ -19,14 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.domain.library.SmartMergeMode
@@ -102,7 +100,6 @@ private fun MergeModeRow(
     TachiRadioRow(
         isSelected = isSelected,
         onClick = onClick,
-        style = TachiRowStyle(gap = 16.dp, minHeight = LocalTachiSpacing.current.rowHeight),
     ) {
         Text(text = stringResource(label))
     }
@@ -124,7 +121,6 @@ private fun ScanlatorRow(
             isChecked = isShown,
             onCheckedChange = onShownChange,
             modifier = Modifier.weight(1f),
-            style = TachiRowStyle(gap = 16.dp, minHeight = LocalTachiSpacing.current.rowHeight),
         ) {
             Text(text = name)
         }

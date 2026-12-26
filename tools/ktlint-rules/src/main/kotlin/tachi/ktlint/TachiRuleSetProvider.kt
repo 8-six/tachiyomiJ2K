@@ -13,6 +13,7 @@ class TachiRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET_ID)) {
             RuleV2Provider { ClassMemberOrderRule() },
             RuleV2Provider { OverloadsAdjacentRule() },
             RuleV2Provider { RawComponentRule() },
+            RuleV2Provider { FixedGapRule() },
         )
 }
 

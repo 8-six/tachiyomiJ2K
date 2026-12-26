@@ -37,11 +37,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
@@ -49,6 +49,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.manga.R
@@ -134,8 +135,8 @@ private fun EditFields(
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .navigationBarsPadding()
-                .padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(top = scaled(4.dp)),
+        verticalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
         EditWorkHeader(state = state, form = form, onPickCover = onPickCover, onEvent = onEvent)
         state.coverProblem?.let { problem -> CoverProblemText(problem) }
@@ -164,21 +165,23 @@ private fun EditTopBar(
     onCancel: () -> Unit,
     onSave: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiSheetHeader(
+        title = stringResource(R.string.entry_edit_sheet_title),
+        edge = TachiTokens.ListHorizontalMargin,
+        navigation = {
+            TachiIconButton(
+                icon = Icons.Filled.Close,
+                contentDescription = stringResource(R.string.entry_edit_cancel),
+                onClick = onCancel,
+            )
+        },
     ) {
-        TachiIconButton(
-            icon = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.entry_edit_cancel),
-            onClick = onCancel,
+        // The button has no room of its own around it, as an icon has.
+        TachiButton(
+            text = stringResource(R.string.entry_edit_save),
+            onClick = onSave,
+            modifier = Modifier.padding(end = scaled(12.dp)),
         )
-        Text(
-            text = stringResource(R.string.entry_edit_sheet_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() },
-        )
-        TachiButton(text = stringResource(R.string.entry_edit_save), onClick = onSave)
     }
 }
 
@@ -188,7 +191,7 @@ private fun CoverProblemText(problem: CoverProblem) {
         text = stringResource(problem.message),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.padding(horizontal = 16.dp),
+        modifier = Modifier.padding(horizontal = scaled(16.dp)),
     )
 }
 
@@ -202,7 +205,7 @@ private fun ServiceActions(
     var isComparing by rememberSaveable { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(horizontal = scaled(16.dp)),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (lookup == EntryLookup()) {
@@ -235,7 +238,7 @@ private fun ServiceButtons(
     form: WorkEditForm,
     onCompare: () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
         ServiceButton(
             text = R.string.entry_edit_auto_fill,
             icon = R.drawable.ic_auto_fix_24dp,
@@ -269,7 +272,7 @@ private fun ServiceButton(
     TachiTonalButton(
         onClick = onClick,
         enabled = isEnabled,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = scaled(12.dp), vertical = scaled(6.dp)),
         modifier = modifier,
     ) {
         if (isLoading) {
@@ -282,7 +285,7 @@ private fun ServiceButton(
             text = stringResource(text),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = scaled(8.dp)),
         )
     }
 }

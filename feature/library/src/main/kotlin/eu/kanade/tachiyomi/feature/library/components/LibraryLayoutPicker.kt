@@ -1,3 +1,6 @@
+// The small pages it draws keep their proportions at every density.
+@file:Suppress("ktlint:tachi:fixed-gap")
+
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -41,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
 private const val PREVIEW_ASPECT = 0.8f
@@ -71,7 +75,7 @@ internal fun LibraryLayoutPicker(
             modifier
                 .fillMaxWidth()
                 .selectableGroup()
-                .padding(horizontal = DisplaySheetEdge, vertical = PreviewGap),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = PreviewGap),
         horizontalArrangement = Arrangement.spacedBy(OptionGap),
     ) {
         LibraryLayout.entries.forEach { layout ->

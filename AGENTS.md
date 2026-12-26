@@ -105,7 +105,11 @@ you cannot fix it, say what failed and what you tried.
   effects. `XUiState` is one immutable class with a pure reducer. No business logic in composables.
 - Components come from `:core:ui`, which follow the app's settings; `tachi:raw-component` rejects
   Material's raw ones.
-- Sizes and gaps go through `TachiSpacing.scaled`, motion through `MaterialTheme.motionScheme`,
+- Section titles are `TachiSectionTitle` or `TachiHeadingText`, one choice of many is
+  `TachiChoiceDialog`, marked rows are `TachiCheckRow` and its siblings, and the top of a sheet is
+  `TachiSheetHeader`.
+- Sizes and gaps go through `scaled(…)`; `tachi:fixed-gap` rejects a fixed one, and a drawing that
+  keeps its size suppresses it with the reason. Motion goes through `MaterialTheme.motionScheme`,
   shapes and colors through the theme. No colors outside `:core:designsystem`.
 - Touch targets of at least 48 dp, a content description on every icon button, semantic roles.
 - No string literals in composables; plurals and format arguments instead of concatenation. Short,

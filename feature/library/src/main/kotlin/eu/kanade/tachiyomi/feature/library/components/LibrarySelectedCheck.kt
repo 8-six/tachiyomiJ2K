@@ -1,3 +1,6 @@
+// The check is drawn on a cover, whose size does not follow the density.
+@file:Suppress("ktlint:tachi:fixed-gap")
+
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.background

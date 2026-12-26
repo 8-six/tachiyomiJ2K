@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeDirection
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.feature.library.R
@@ -92,7 +93,7 @@ private fun SwipeBackground(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = SwipeIconEdge)
+                .padding(horizontal = scaled(SwipeIconEdge))
                 .graphicsLayer { alpha = progress().coerceIn(minimumValue = 0f, maximumValue = 1f) },
         contentAlignment = if (isRefresh) Alignment.CenterStart else Alignment.CenterEnd,
     ) {

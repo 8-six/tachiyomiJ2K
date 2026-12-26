@@ -29,18 +29,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.R
 
 // The width a checkbox takes in a row.
 private val BoxSlot = 24.dp
+private val LabelGap = 16.dp
 
 /**
  * J2K's "New category" on its category sheet: it asks for a name that isn't blank or one of [taken], ignoring case,
  * and hands it to [onCreate]. It is a row like the checkbox rows above it: the plus sits where their boxes do, and
- * the label starts [labelSpacing] after it, as their names do.
+ * the label starts where their names do.
  */
 @Suppress("UnstableCollections") // The names come from the dialog's rows and change with them.
 @Composable
@@ -48,7 +49,6 @@ fun NewCategoryButton(
     taken: List<String>,
     onCreate: (String) -> Unit,
     modifier: Modifier = Modifier,
-    labelSpacing: Dp = 8.dp,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -56,7 +56,7 @@ fun NewCategoryButton(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .clickable(role = Role.Button) { isOpen = true },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -70,7 +70,7 @@ fun NewCategoryButton(
             text = stringResource(R.string.ui_new_category),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = labelSpacing),
+            modifier = Modifier.padding(start = scaled(LabelGap)),
         )
     }
 

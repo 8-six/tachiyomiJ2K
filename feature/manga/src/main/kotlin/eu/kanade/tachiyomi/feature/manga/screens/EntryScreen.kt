@@ -471,7 +471,11 @@ private fun EntryBody(
         state.isMissing -> {
             Text(
                 text = stringResource(R.string.entry_missing),
-                modifier = modifier.padding(barSpace + PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp)),
+                modifier =
+                    modifier
+                        .padding(
+                            barSpace + PaddingValues(start = scaled(16.dp), end = scaled(16.dp), top = scaled(16.dp)),
+                        ),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

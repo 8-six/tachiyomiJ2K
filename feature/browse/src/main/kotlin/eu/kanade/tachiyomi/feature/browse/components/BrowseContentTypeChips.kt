@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.R
@@ -28,7 +29,7 @@ internal fun BrowseContentTypeChips(
             modifier
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = TachiTokens.ListHorizontalMargin),
-        horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ChipSpacing)),
     ) {
         SourceContentType.entries.forEach { type ->
             TachiFilterChip(

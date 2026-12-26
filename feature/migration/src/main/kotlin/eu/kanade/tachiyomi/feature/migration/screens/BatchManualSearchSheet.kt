@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.BatchManualSearch
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
@@ -52,10 +53,7 @@ internal fun BatchManualSearchContent(
                 ),
         verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
-        Text(
-            text = stringResource(R.string.migration_manual_title, title),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        TachiSheetHeader(title = stringResource(R.string.migration_manual_title, title), edge = 0.dp)
         MigrationQueryField(
             query = search.query,
             onQueryChange = { query -> onEvent(BatchMigrationEvent.ManualQueryChanged(query)) },

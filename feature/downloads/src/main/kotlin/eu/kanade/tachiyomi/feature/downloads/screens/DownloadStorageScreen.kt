@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
@@ -149,7 +150,7 @@ fun DownloadStorageContent(
                         Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
-                            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp)
+                            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(8.dp))
                             .testTag(STORAGE_DELETE_TAG),
                 ) {
                     Text(text = stringResource(R.string.storage_delete_selected, storageSize(state.selectedBytes)))
@@ -195,7 +196,7 @@ private fun StorageBody(
 
     LazyColumn(
         modifier = modifier.testTag(STORAGE_LIST_TAG),
-        contentPadding = PaddingValues(top = ListTop, bottom = ListBottom),
+        contentPadding = PaddingValues(top = scaled(ListTop), bottom = scaled(ListBottom)),
     ) {
         item(key = "folder") {
             StorageFolderCard(

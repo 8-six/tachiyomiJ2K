@@ -30,10 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ConnectedAction
 import eu.kanade.tachiyomi.feature.manga.components.ConnectedActions
@@ -75,10 +75,10 @@ internal fun EntryCoverPanel(
         shape = RoundedCornerShape(FloatingPanelCorner),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
-        Column(modifier = Modifier.padding(vertical = FloatingPanelPadding)) {
+        Column(modifier = Modifier.padding(vertical = scaled(FloatingPanelPadding))) {
             ConnectedActions(
                 actions = coverActions(model = model, title = title, onReplace = replacing?.onReplace),
-                modifier = Modifier.padding(horizontal = FloatingPanelPadding),
+                modifier = Modifier.padding(horizontal = scaled(FloatingPanelPadding)),
             )
 
             offers.problem?.let { problem ->
@@ -86,7 +86,7 @@ internal fun EntryCoverPanel(
                     text = stringResource(problem.message),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
+                    modifier = Modifier.padding(start = scaled(16.dp), top = scaled(8.dp), end = scaled(16.dp)),
                 )
             }
 
@@ -105,19 +105,18 @@ private fun CoverStrip(replacing: EntryCoverReplacing) {
     val offers = replacing.offers
 
     Column(
-        modifier = Modifier.padding(top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(top = scaled(8.dp)),
+        verticalArrangement = Arrangement.spacedBy(scaled(6.dp)),
     ) {
-        Text(
+        TachiHeadingText(
             text = stringResource(R.string.entry_edit_cover_gallery),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+            modifier = Modifier.padding(horizontal = scaled(16.dp)),
         )
 
         LazyRow(
             modifier = Modifier.fillMaxWidth().testTag(ENTRY_COVER_STRIP_TAG),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = scaled(16.dp)),
+            horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         ) {
             item(key = "source") {
                 CoverThumbnail(

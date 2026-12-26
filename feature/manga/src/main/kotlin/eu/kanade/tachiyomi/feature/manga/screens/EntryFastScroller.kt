@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollBubble
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
@@ -225,7 +226,7 @@ internal fun ChapterFastScroller(
                         modifier =
                             Modifier
                                 .align(Alignment.CenterEnd)
-                                .padding(end = 5.dp)
+                                .padding(end = scaled(5.dp))
                                 .width(4.dp)
                                 .fillMaxHeight()
                                 .background(
@@ -273,7 +274,7 @@ internal fun ChapterFastScroller(
                         modifier =
                             Modifier
                                 .align(Alignment.CenterEnd)
-                                .padding(end = 4.dp, top = 4.dp, bottom = 4.dp)
+                                .padding(end = scaled(4.dp), top = scaled(4.dp), bottom = scaled(4.dp))
                                 .width(5.dp)
                                 .fillMaxHeight()
                                 .background(color = thumbColor, shape = RoundedCornerShape(percent = 50)),
@@ -375,7 +376,7 @@ private fun ScrollBubble(
     ) {
         Text(
             text = bubbleText(bubble),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = scaled(12.dp), vertical = scaled(8.dp)),
             style = MaterialTheme.typography.labelLarge,
             maxLines = 2,
         )

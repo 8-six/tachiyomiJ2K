@@ -1,3 +1,6 @@
+// The title moves over a bar with a fixed height.
+@file:Suppress("ktlint:tachi:fixed-gap")
+
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Box
@@ -32,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import kotlin.math.roundToInt
 
 // J2K's expanded app bar: the 56 dp toolbar, then the big title 52 dp below it with 12 dp under it, so it starts where
@@ -118,8 +123,8 @@ private fun FoldingTitle(
                 .clipToBounds()
                 .foldWith(state)
                 .padding(
-                    start = 16.dp,
-                    end = 12.dp,
+                    start = TachiTokens.ListHorizontalMargin,
+                    end = scaled(12.dp),
                     top = if (isShort) ShortTitleGap else TitleGap,
                     bottom = 12.dp,
                 )

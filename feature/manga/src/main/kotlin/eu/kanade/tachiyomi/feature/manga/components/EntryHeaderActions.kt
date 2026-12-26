@@ -210,7 +210,7 @@ private fun HeaderAction(
                 .clip(MaterialTheme.shapes.medium)
                 .combinedClickable(role = Role.Button, onLongClick = toggle.onLongClick, onClick = onClick)
                 .heightIn(min = ActionMinHeight)
-                .padding(horizontal = 2.dp, vertical = 6.dp),
+                .padding(horizontal = 2.dp, vertical = scaled(6.dp)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp)),
     ) {

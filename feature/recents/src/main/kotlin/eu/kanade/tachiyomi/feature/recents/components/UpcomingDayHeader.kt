@@ -4,16 +4,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 import java.time.LocalDate
@@ -47,16 +45,13 @@ internal fun UpcomingDayHeader(
                     end = LocalTachiSpacing.current.scaled(4.dp),
                 ),
     ) {
-        Text(
+        TachiHeadingText(
             text = text,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
             modifier =
                 Modifier
                     .weight(1f)
                     .alignByBaseline()
-                    .padding(top = top, bottom = bottom)
-                    .semantics { heading() },
+                    .padding(top = top, bottom = bottom),
         )
 
         onShowMonth?.let { onClick ->

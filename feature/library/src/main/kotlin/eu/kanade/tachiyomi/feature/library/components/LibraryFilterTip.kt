@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 import eu.kanade.tachiyomi.feature.library.R
@@ -36,7 +37,9 @@ internal fun LibraryFilterTip(
         shadowElevation = 6.dp,
     ) {
         Row(
-            modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            modifier =
+                Modifier
+                    .padding(start = scaled(20.dp), end = scaled(8.dp), top = scaled(8.dp), bottom = scaled(8.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

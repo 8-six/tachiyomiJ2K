@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.R as CoreUiR
 
 const val SUGGESTIONS_SKELETON_TAG = "suggestions_skeleton"
@@ -42,14 +43,14 @@ internal fun SuggestionCardsSkeleton(modifier: Modifier = Modifier) {
                     contentDescription = label
                     testTag = SUGGESTIONS_SKELETON_TAG
                 },
-        contentPadding = PaddingValues(horizontal = SuggestionRowEdge),
-        horizontalArrangement = Arrangement.spacedBy(SuggestionCardGap),
+        contentPadding = PaddingValues(horizontal = scaled(SuggestionRowEdge)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(SuggestionCardGap)),
         userScrollEnabled = false,
     ) {
         items(count = CARDS) {
             Column(
                 modifier = Modifier.width(SuggestionCardWidth),
-                verticalArrangement = Arrangement.spacedBy(LineGap),
+                verticalArrangement = Arrangement.spacedBy(scaled(LineGap)),
             ) {
                 SkeletonBar(
                     modifier = Modifier.fillMaxWidth().aspectRatio(SUGGESTION_COVER_RATIO),

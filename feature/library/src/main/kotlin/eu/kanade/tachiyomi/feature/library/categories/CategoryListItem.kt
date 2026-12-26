@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -117,7 +118,7 @@ internal fun CategoryListItem(
     ) {
         Text(
             text = row.name,
-            modifier = Modifier.padding(start = DepthIndent * row.depth),
+            modifier = Modifier.padding(start = scaled(DepthIndent) * row.depth),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

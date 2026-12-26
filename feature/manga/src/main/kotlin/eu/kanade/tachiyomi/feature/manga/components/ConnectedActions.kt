@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 
 /** The corner of a panel that floats over the page and holds [ConnectedActions]. */
@@ -87,7 +88,7 @@ private fun ActionCell(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(space = 2.dp, alignment = Alignment.CenterVertically),
-                modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 2.dp, vertical = scaled(6.dp)),
             ) {
                 Icon(painter = action.icon, contentDescription = null, modifier = Modifier.size(ActionIcon))
                 Text(

@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
@@ -76,7 +77,7 @@ internal fun LibrarySectionsGrid(
     onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
     scroller: LibraryScroller = rememberLibraryScroller(),
-    contentPadding: PaddingValues = PaddingValues(GridPadding),
+    contentPadding: PaddingValues = PaddingValues(scaled(GridPadding)),
     onSortClick: ((LibrarySection) -> Unit)? = null,
 ) {
     val reorder = rememberLibraryReorderState(scroller)

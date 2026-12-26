@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,10 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
@@ -29,8 +26,6 @@ const val SOURCE_REMOVE_CONFIRM_TAG = "source_remove_confirm"
 const val SOURCE_SAVE_NAME_TAG = "source_save_name"
 const val SOURCE_SAVE_CONFIRM_TAG = "source_save_confirm"
 const val SOURCE_CATEGORIES_CONFIRM_TAG = "source_categories_confirm"
-
-private val CheckGap = 8.dp
 
 /** J2K's "Remove from library" popup on a long press of a library work. */
 @Composable
@@ -146,7 +141,7 @@ private fun CheckRow(
     isChecked: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    TachiCheckRow(isChecked = isChecked, onCheckedChange = onChange, style = TachiRowStyle(gap = CheckGap)) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+    TachiCheckRow(isChecked = isChecked, onCheckedChange = onChange) {
+        Text(text = label)
     }
 }

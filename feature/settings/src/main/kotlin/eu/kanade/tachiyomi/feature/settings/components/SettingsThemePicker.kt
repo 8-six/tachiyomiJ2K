@@ -1,3 +1,6 @@
+// The small pages it draws keep their proportions at every density.
+@file:Suppress("ktlint:tachi:fixed-gap")
+
 package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.annotation.StringRes
@@ -54,6 +57,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
@@ -117,7 +121,7 @@ internal fun SettingsThemePicker(
     LazyRow(
         state = listState,
         contentPadding = PaddingValues(horizontal = TachiTokens.ListHorizontalMargin),
-        horizontalArrangement = Arrangement.spacedBy(CardGap),
+        horizontalArrangement = Arrangement.spacedBy(scaled(CardGap)),
         modifier =
             modifier
                 .fillMaxWidth()

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.library.R
@@ -25,7 +26,7 @@ internal fun DrawerSeriesTypes(
     onFilterChange: (LibraryFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(SeriesGap)) {
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(scaled(SeriesGap))) {
         seriesTypes.forEach { type ->
             SeriesTypeChip(type = type, filter = filter, onFilterChange = onFilterChange)
         }

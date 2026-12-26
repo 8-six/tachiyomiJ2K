@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.more.R
 
 /** Horizontal bars, one per slice, scaled to the largest; the tracker list adds its mean score. */
@@ -28,14 +29,14 @@ internal fun StatsBars(
     val palette = statsPalette()
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(scaled(12.dp))) {
         slices.items.forEachIndexed { index, slice ->
             val label = slice.label.text()
             val description = stringResource(R.string.stats_slice_description, label, slice.works.toInt())
             val color = palette[index % palette.size]
 
             Column(modifier = Modifier.clearAndSetSemantics { contentDescription = description }) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
                     Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Text(text = slice.works.toString(), style = MaterialTheme.typography.labelLarge)
                 }

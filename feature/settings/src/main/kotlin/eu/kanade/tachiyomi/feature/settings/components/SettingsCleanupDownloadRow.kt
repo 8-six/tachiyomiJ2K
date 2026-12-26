@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
@@ -123,8 +121,7 @@ private fun CleanupOption(
         onCheckedChange = onCheckedChange,
         modifier = Modifier.testTag(tag),
         isEnabled = isEnabled,
-        style = TachiRowStyle(gap = LocalTachiSpacing.current.small),
     ) {
-        Text(text = option, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(text = option, modifier = Modifier.weight(1f))
     }
 }

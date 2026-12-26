@@ -68,7 +68,7 @@ internal fun DownloadsList(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),
+                            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(8.dp)),
                 )
             }
         }

@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 private const val COMPACT_AUTHOR_ALPHA = 0.7f
 private const val COMPACT_AUTHOR_SIZE = 0.85f
@@ -26,6 +27,7 @@ private val CompactTitlePadding = 8.dp
 private val ScrimTopPadding = 24.dp
 
 // The scrim spans the cover; only the text keeps the [endClearance] free for the play button.
+@Suppress("ktlint:tachi:fixed-gap") // The scrim is drawn on a cover.
 @Composable
 internal fun CompactTitle(
     title: String,
@@ -40,9 +42,9 @@ internal fun CompactTitle(
             .fillMaxWidth()
             .background(TachiCoverOverlay.Scrim)
             .padding(
-                start = CompactTitlePadding,
-                end = CompactTitlePadding + endClearance,
-                bottom = CompactTitlePadding,
+                start = scaled(CompactTitlePadding),
+                end = scaled(CompactTitlePadding) + endClearance,
+                bottom = scaled(CompactTitlePadding),
                 top = ScrimTopPadding,
             )
 

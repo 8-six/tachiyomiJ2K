@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 
@@ -33,8 +34,8 @@ fun ReaderErrorContent(
     onOpenInWebView: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().widthIn(max = 480.dp).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 16.dp, alignment = Alignment.CenterVertically),
+        modifier = modifier.fillMaxSize().widthIn(max = 480.dp).padding(scaled(24.dp)),
+        verticalArrangement = Arrangement.spacedBy(space = scaled(16.dp), alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(

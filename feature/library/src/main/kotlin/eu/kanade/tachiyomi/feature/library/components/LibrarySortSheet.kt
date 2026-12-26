@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.domain.library.LibrarySort
@@ -100,12 +101,12 @@ internal fun LibrarySortSheetContent(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(bottom = SheetEdge)
+                .padding(bottom = scaled(SheetEdge))
                 .testTag(LIBRARY_SORT_SHEET_TAG),
     ) {
         TachiSheetHeader(title = stringResource(R.string.library_sort_by))
 
-        Column(modifier = Modifier.padding(horizontal = SheetEdge).selectableGroup()) {
+        Column(modifier = Modifier.padding(horizontal = scaled(SheetEdge)).selectableGroup()) {
             LibrarySortOptions.forEach { option ->
                 SortRow(
                     option = option,
@@ -140,8 +141,8 @@ private fun SortRow(
                 .background(background)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
                 .semantics { direction?.let { text -> stateDescription = text } }
-                .padding(horizontal = SheetEdge),
-        horizontalArrangement = Arrangement.spacedBy(SheetEdge),
+                .padding(horizontal = scaled(SheetEdge)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(SheetEdge)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

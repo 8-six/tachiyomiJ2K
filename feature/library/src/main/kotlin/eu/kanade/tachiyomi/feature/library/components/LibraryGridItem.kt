@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
@@ -215,7 +216,7 @@ private fun ComfortableText(
                 )
             }
         },
-        modifier = Modifier.padding(top = ItemPadding, start = SubtitleSpacing, end = SubtitleSpacing),
+        modifier = Modifier.padding(top = scaled(ItemPadding), start = SubtitleSpacing, end = SubtitleSpacing),
     ) { measurables, constraints ->
         // As in J2K, the author shows only when the title fits on one line; the baselines tell
         // that without a second composition.

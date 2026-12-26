@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,9 +44,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
@@ -104,7 +103,7 @@ internal data class RowChoice(
     val note: String? = null,
 )
 
-/** A row that opens a menu with one choice marked. */
+/** A choice drawn as the fields beside it, its name over what is picked. */
 @Composable
 internal fun ChoiceRow(
     name: String,
@@ -124,7 +123,7 @@ internal fun ChoiceRow(
                     imageVector = Icons.Filled.ArrowDropDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.padding(end = scaled(12.dp)),
                 )
             } else {
                 ResetButton(name = name, onClick = { onSelect(original) })
@@ -135,24 +134,19 @@ internal fun ChoiceRow(
             FieldLabel(text = name, isActive = isOpen)
             Text(text = choice.labels[choice.selected], style = MaterialTheme.typography.bodyLarge)
         }
+    }
 
-        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            choice.labels.forEachIndexed { index, label ->
-                TachiMenuItem(
-                    text = { Text(label) },
-                    onClick = {
-                        isOpen = false
-                        onSelect(index)
-                    },
-                    trailingIcon =
-                        if (index == choice.selected) {
-                            { Icon(Icons.Filled.Check, contentDescription = null) }
-                        } else {
-                            null
-                        },
-                )
-            }
-        }
+    if (isOpen) {
+        TachiChoiceDialog(
+            title = name,
+            options = choice.labels,
+            selected = choice.selected,
+            onSelect = { index ->
+                isOpen = false
+                onSelect(index)
+            },
+            onDismiss = { isOpen = false },
+        )
     }
 }
 
@@ -174,7 +168,10 @@ private fun EditRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            modifier = Modifier.weight(1f).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(start = scaled(16.dp), end = scaled(8.dp), top = scaled(6.dp), bottom = scaled(6.dp)),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Box { content() }

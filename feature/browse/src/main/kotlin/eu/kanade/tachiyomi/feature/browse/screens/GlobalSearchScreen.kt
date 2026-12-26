@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
@@ -200,7 +201,7 @@ private fun SearchProgress(state: GlobalSearchUiState) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp)
+                .padding(vertical = scaled(4.dp))
                 .semantics { contentDescription = label }
                 .testTag(GLOBAL_SEARCH_PROGRESS_TAG),
     )
@@ -268,7 +269,7 @@ private fun GlobalSearchBody(
             LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize().testTag(GLOBAL_SEARCH_LIST_TAG),
-                contentPadding = PaddingValues(bottom = 16.dp),
+                contentPadding = PaddingValues(bottom = scaled(16.dp)),
             ) {
                 items(items = state.shownRows, key = { row -> row.source.id }) { row ->
                     GlobalSearchSourceRow(

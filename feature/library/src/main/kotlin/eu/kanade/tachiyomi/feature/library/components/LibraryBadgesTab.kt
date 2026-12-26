@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
@@ -173,7 +175,7 @@ private fun categorySwitches(
 private fun CategoryLinks(onEditCategories: () -> Unit) {
     TachiTextButton(
         onClick = onEditCategories,
-        modifier = Modifier.padding(horizontal = DisplaySheetEdge - 12.dp),
+        modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin - scaled(12.dp)),
     ) {
         Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
         Spacer(modifier = Modifier.width(8.dp))

@@ -29,7 +29,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
+import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.browse.state.SourceSearchLists
@@ -53,21 +56,31 @@ internal fun SourceHistoryList(
 ) {
     LazyColumn(modifier = modifier.fillMaxSize().testTag(SOURCE_HISTORY_TAG), contentPadding = contentPadding) {
         if (history.saved.isNotEmpty()) {
-            item(key = "saved_title") { SectionTitle(text = stringResource(R.string.source_history_saved)) }
+            item(key = "saved_title") {
+                TachiSectionTitle(
+                    title = stringResource(R.string.source_history_saved),
+                    isOverCards = false,
+                    isFirst = true,
+                )
+            }
+
             entries(entries = history.saved, icon = R.drawable.ic_bookmark_outline_24dp, actions = actions)
         }
 
         if (history.recent.isNotEmpty()) {
             item(key = "recent_title") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle(text = stringResource(R.string.source_history_recent), modifier = Modifier.weight(1f))
-                    TachiIconButton(
-                        icon = Icons.Default.Delete,
-                        contentDescription = stringResource(R.string.source_history_clear),
-                        onClick = actions.onClear,
-                        modifier = Modifier.testTag(SOURCE_HISTORY_CLEAR_TAG),
-                    )
-                }
+                TachiSectionTitle(
+                    title = stringResource(R.string.source_history_recent),
+                    isOverCards = false,
+                    action = {
+                        TachiIconButton(
+                            icon = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.source_history_clear),
+                            onClick = actions.onClear,
+                            modifier = Modifier.testTag(SOURCE_HISTORY_CLEAR_TAG),
+                        )
+                    },
+                )
             }
 
             entries(entries = history.recent, icon = R.drawable.ic_history_24dp, actions = actions)
@@ -83,19 +96,6 @@ private fun LazyListScope.entries(
     items(items = entries, key = { entry -> sourceHistoryTag(entry) }) { entry ->
         HistoryRow(entry = entry, icon = icon, actions = actions, modifier = Modifier.testTag(sourceHistoryTag(entry)))
     }
-}
-
-@Composable
-private fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(horizontal = RowPadding, vertical = 8.dp),
-    )
 }
 
 @Composable
@@ -117,9 +117,9 @@ private fun HistoryRow(
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
                 .clickable { actions.onClick(entry) }
-                .padding(start = RowPadding),
+                .padding(start = scaled(RowPadding), end = LocalTachiSpacing.current.trailingIconEdge),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
+        horizontalArrangement = Arrangement.spacedBy(scaled(RowGap)),
     ) {
         Icon(
             painter = painterResource(icon),

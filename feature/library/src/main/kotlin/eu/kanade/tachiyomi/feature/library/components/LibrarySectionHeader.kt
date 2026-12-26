@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -114,9 +115,9 @@ internal fun LibrarySectionHeader(
                 .clip(MaterialTheme.shapes.medium)
                 .then(toggle)
                 .heightIn(min = HeaderMinHeight)
-                .padding(horizontal = StartPadding)
+                .padding(horizontal = scaled(StartPadding))
                 .semantics(mergeDescendants = true) { heading() },
-        horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ArrowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onToggleCollapse != null) {
@@ -285,7 +286,7 @@ private fun SectionTitle(
 
     Row(
         modifier = modifier.then(picks),
-        horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ArrowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -306,7 +307,7 @@ private fun SectionTitle(
                 modifier =
                     Modifier
                         .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-                        .padding(horizontal = CountHorizontalPadding, vertical = CountVerticalPadding),
+                        .padding(horizontal = scaled(CountHorizontalPadding), vertical = CountVerticalPadding),
             )
         }
     }
@@ -335,8 +336,8 @@ private fun SectionSortButton(
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(role = Role.Button, onClick = onClick)
                 .then(semantics)
-                .padding(horizontal = SortPadding),
-        horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
+                .padding(horizontal = scaled(SortPadding)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ArrowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

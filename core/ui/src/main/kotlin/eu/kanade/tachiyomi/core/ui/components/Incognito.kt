@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.R
 
 private val LocalIncognito = compositionLocalOf { false }
@@ -59,7 +60,7 @@ fun IncognitoMark(modifier: Modifier = Modifier) {
             painter = painterResource(R.drawable.ic_ui_incognito_24dp),
             contentDescription = stringResource(R.string.ui_incognito_on),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier.padding(horizontal = 8.dp).size(TachiTokens.Icon),
+            modifier = modifier.padding(horizontal = scaled(8.dp)).size(TachiTokens.Icon),
         )
     }
 }

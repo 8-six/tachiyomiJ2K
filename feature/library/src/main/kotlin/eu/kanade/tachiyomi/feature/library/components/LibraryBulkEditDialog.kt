@@ -21,7 +21,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.domain.library.SeriesType
@@ -64,7 +66,7 @@ internal fun LibraryBulkEditDialog(
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(FieldSpacing),
+                verticalArrangement = Arrangement.spacedBy(scaled(FieldSpacing)),
             ) {
                 LibraryCoverStack(covers = covers)
                 LibraryBulkStatusField(pick = form.status, onPick = { pick -> change(form.copy(status = pick)) })
@@ -113,13 +115,12 @@ private fun SharedTags(
     onTypedTagChange: (String) -> Unit,
     onChange: (LibraryBulkEditForm) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(FieldSpacing)) {
-        Text(
+    Column(verticalArrangement = Arrangement.spacedBy(scaled(FieldSpacing))) {
+        TachiHeadingText(
             text = stringResource(R.string.library_edit_shared_tags),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(top = SectionSpacing),
+            modifier = Modifier.padding(top = scaled(SectionSpacing)),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(FieldSpacing)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(scaled(FieldSpacing))) {
             form.tags.forEach { tag ->
                 LibraryBulkTagChip(tag = tag, onRemove = { onChange(form.withoutTag(tag.name)) })
             }

@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
@@ -53,7 +54,7 @@ fun MergePickBar(
         modifier =
             modifier
                 .navigationBarsPadding()
-                .padding(BarMargin)
+                .padding(scaled(BarMargin))
                 .fillMaxWidth()
                 .testTag(MERGE_PICK_BAR_TAG),
     ) {
@@ -61,12 +62,12 @@ fun MergePickBar(
             TachiLoadingIndicator(
                 modifier =
                     Modifier
-                        .padding(end = BarMargin)
+                        .padding(end = scaled(BarMargin))
                         .size(MergingSize)
                         .semantics { contentDescription = running },
             )
         } else if (hasPicks) {
-            TachiFilledButton(onClick = onMerge, modifier = Modifier.padding(end = BarMargin)) {
+            TachiFilledButton(onClick = onMerge, modifier = Modifier.padding(end = scaled(BarMargin))) {
                 Text(stringResource(R.string.entry_merge_confirm))
             }
         }

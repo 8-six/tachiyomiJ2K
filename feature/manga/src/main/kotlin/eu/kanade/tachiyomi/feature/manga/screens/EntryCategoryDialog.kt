@@ -14,11 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryCategoryPick
@@ -60,8 +59,7 @@ internal fun EntryCategoryDialog(
                     TachiCheckRow(
                         isChecked = isChecked,
                         onCheckedChange = { isOn -> selected = if (isOn) selected + name else selected - name },
-                        modifier = Modifier.padding(start = DepthIndent * (pick.depths[name] ?: 0)),
-                        style = TachiRowStyle(gap = 16.dp, minHeight = LocalTachiSpacing.current.rowHeight),
+                        modifier = Modifier.padding(start = scaled(DepthIndent) * (pick.depths[name] ?: 0)),
                     ) {
                         Text(text = name)
                     }
@@ -69,7 +67,6 @@ internal fun EntryCategoryDialog(
 
                 NewCategoryButton(
                     taken = names,
-                    labelSpacing = 16.dp,
                     onCreate = { name ->
                         created = created + name
                         selected = selected + name

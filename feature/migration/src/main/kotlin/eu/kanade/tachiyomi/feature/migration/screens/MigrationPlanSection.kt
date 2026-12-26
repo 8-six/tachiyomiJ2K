@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
@@ -36,7 +37,7 @@ internal fun PlanSection(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp))) {
-        SectionTitle(stringResource(R.string.migration_plan_heading))
+        TachiHeadingText(stringResource(R.string.migration_plan_heading))
         val plan = state.plan
 
         if (state.isPlanning) {
@@ -153,7 +154,7 @@ private fun PlanDetails(
             UnmatchedTitles(plan = plan)
         }
 
-        SectionTitle(stringResource(R.string.migration_conflicts_heading))
+        TachiHeadingText(stringResource(R.string.migration_conflicts_heading))
 
         if (plan.conflicts.isEmpty()) {
             Text(
@@ -177,7 +178,7 @@ private fun UnmatchedTitles(
     val titles = plan.unmatchedTitles
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(2.dp))) {
-        SectionTitle(stringResource(R.string.migration_unmatched_heading))
+        TachiHeadingText(stringResource(R.string.migration_unmatched_heading))
 
         for (title in titles.take(UNMATCHED_SHOWN)) {
             Text(

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.CoverOrigins
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
@@ -71,7 +72,7 @@ private val ListTextSpacing = 16.dp
 private val BadgePadding = 4.dp
 
 /** A result in J2K's compact or comfortable grid: the cover, the title, and the In library badge. */
-@Suppress("LongParameterList") // Global search and the source's results share this item.
+@Suppress("ktlint:tachi:fixed-gap", "LongParameterList") // The scrim on a cover; two screens share this item.
 @Composable
 internal fun SourceGridItem(
     entry: CatalogEntry,
@@ -88,7 +89,7 @@ internal fun SourceGridItem(
                 .clip(MaterialTheme.shapes.large)
                 .touchesSharedCover(work = entry.item.key, origin = coverOrigin)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
-                .padding(ItemPadding),
+                .padding(scaled(ItemPadding)),
     ) {
         SourceCover(
             entry = entry,
@@ -129,7 +130,7 @@ internal fun SourceGridItem(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = ItemPadding),
+                modifier = Modifier.padding(top = scaled(ItemPadding)),
             )
         }
     }
@@ -155,8 +156,8 @@ internal fun SourceListItem(
                 .heightIn(min = ListMinHeight)
                 .touchesSharedCover(work = entry.item.key, origin = coverOrigin)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = ListHorizontalPadding, vertical = ListVerticalPadding),
-        horizontalArrangement = Arrangement.spacedBy(ListTextSpacing),
+                .padding(horizontal = scaled(ListHorizontalPadding), vertical = scaled(ListVerticalPadding)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ListTextSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SourceCover(

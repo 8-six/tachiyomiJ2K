@@ -18,6 +18,8 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 /** Marks a child of [TachiCardGroups] that sits between two groups instead of on a card. */
 const val TACHI_GROUP_BREAK = "tachi_group_break"
@@ -25,7 +27,6 @@ const val TACHI_GROUP_BREAK = "tachi_group_break"
 /** Marks the title of a group, which stands clear of the card before it. */
 internal const val TACHI_GROUP_TITLE = "tachi_group_title"
 
-private val CardEdge = 16.dp
 private val CardGap = 2.dp
 private val TitleTop = 20.dp
 private val OuterCorner = 24.dp
@@ -40,9 +41,11 @@ private val InnerCorner = 4.dp
 @Composable
 fun TachiCardGroups(
     modifier: Modifier = Modifier,
-    margin: Dp = CardEdge,
+    margin: Dp = TachiTokens.ListHorizontalMargin,
     content: @Composable () -> Unit,
 ) {
+    val titleTop = scaled(TitleTop)
+
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val edge = margin.roundToPx()
         val width = constraints.maxWidth
@@ -58,7 +61,7 @@ fun TachiCardGroups(
             }
 
         val children = measured.filter { child -> child.placeable.height > 0 }
-        val positions = stackPositions(children = children, gap = CardGap.roundToPx(), titleTop = TitleTop.roundToPx())
+        val positions = stackPositions(children = children, gap = CardGap.roundToPx(), titleTop = titleTop.roundToPx())
         val bottom = children.lastOrNull()?.let { last -> positions.last() + last.placeable.height } ?: 0
 
         // A height below the minimum would be centred, leaving a hole under the title.
@@ -130,8 +133,9 @@ fun Modifier.tachiCardRow(
 ): Modifier {
     val top = if (isFirst) OuterCorner else InnerCorner
     val bottom = if (isLast) OuterCorner else InnerCorner
+    val side = TachiTokens.ListHorizontalMargin
 
-    return padding(start = CardEdge, end = CardEdge, top = if (isFirst) 0.dp else CardGap)
+    return padding(start = side, end = side, top = if (isFirst) 0.dp else CardGap)
         .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom))
         .background(tachiCardColor())
 }
@@ -139,7 +143,7 @@ fun Modifier.tachiCardRow(
 /** The space between two groups that have no title. */
 @Composable
 fun TachiGroupBreak(modifier: Modifier = Modifier) {
-    Spacer(modifier = modifier.layoutId(TACHI_GROUP_BREAK).height(CardEdge))
+    Spacer(modifier = modifier.layoutId(TACHI_GROUP_BREAK).height(TachiTokens.ListHorizontalMargin))
 }
 
 @Composable

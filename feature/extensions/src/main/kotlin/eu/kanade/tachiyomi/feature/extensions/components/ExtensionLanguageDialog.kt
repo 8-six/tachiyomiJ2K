@@ -71,6 +71,6 @@ private fun LanguageCheckRow(
     modifier: Modifier = Modifier,
 ) {
     TachiCheckRow(isChecked = isChecked, onCheckedChange = onChange, modifier = modifier) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        Text(text = label)
     }
 }

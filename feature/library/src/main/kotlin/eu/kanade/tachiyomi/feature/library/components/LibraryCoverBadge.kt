@@ -1,3 +1,6 @@
+// The badge's slanted parts are drawn to its fixed height.
+@file:Suppress("ktlint:tachi:fixed-gap")
+
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.Image

@@ -2,12 +2,7 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,14 +11,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.CategoryDetails
-import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
-import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.library.R
 
 // J2K's smart category statuses, by their stored `tracker_status` value.
@@ -48,8 +42,6 @@ private val UpdateIntervals =
         72 to R.string.library_category_interval_3d,
         168 to R.string.library_category_interval_weekly,
     )
-
-private val RowMinHeight = 48.dp
 
 /** The categories that can hold [editing]: neither itself nor one of its descendants, so no cycle forms. */
 internal fun CategoryRows.parentOptions(editing: CategoryRow?): List<String> {
@@ -113,48 +105,28 @@ private fun ChoiceRow(
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = RowMinHeight)
-                .clickable(role = Role.Button) { isOpen = true }
-                .padding(vertical = 8.dp),
+    TachiListItem(
+        modifier = Modifier.clickable(role = Role.Button) { isOpen = true },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        startEdge = 0.dp,
+        endEdge = 0.dp,
+        supportingContent = {
+            Text(text = options.getOrElse(selected) { options.first() }, color = MaterialTheme.colorScheme.primary)
+        },
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            text = options.getOrElse(selected) { options.first() },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(text = label)
+    }
 
-        if (isOpen) {
-            TachiAlertDialog(
-                onDismissRequest = { isOpen = false },
-                title = { Text(text = label) },
-                text = {
-                    Column(modifier = Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
-                        options.forEachIndexed { index, option ->
-                            TachiRadioRow(
-                                isSelected = index == selected,
-                                onClick = {
-                                    onSelect(index)
-                                    isOpen = false
-                                },
-                                style = TachiRowStyle(gap = 16.dp, minHeight = RowMinHeight),
-                            ) {
-                                Text(text = option)
-                            }
-                        }
-                    }
-                },
-                confirmButton = {},
-                dismissButton = {
-                    TachiTextButton(onClick = { isOpen = false }) {
-                        Text(text = stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
+    if (isOpen) {
+        TachiChoiceDialog(
+            title = label,
+            options = options,
+            selected = selected,
+            onSelect = { index ->
+                isOpen = false
+                onSelect(index)
+            },
+            onDismiss = { isOpen = false },
+        )
     }
 }

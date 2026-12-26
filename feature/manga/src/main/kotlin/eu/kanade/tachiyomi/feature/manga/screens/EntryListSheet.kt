@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,13 +34,14 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTriStateCheckbox
+import eu.kanade.tachiyomi.core.ui.components.TachiTriStateRow
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
@@ -94,7 +94,7 @@ internal fun EntryListSheetContent(
             modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = SheetEdge)
+                .padding(bottom = scaled(SheetEdge))
                 .testTag(ENTRY_LIST_SHEET_TAG),
     ) {
         TachiSheetHeader(title = stringResource(R.string.entry_filter_and_sort))
@@ -129,7 +129,7 @@ internal fun EntryListSheetContent(
         FilterSection(settings = settings, onEvent = onEvent)
 
         if (onScanlators != null) {
-            TachiTextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = ButtonEdge)) {
+            TachiTextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = scaled(ButtonEdge))) {
                 Text(stringResource(R.string.entry_scanlators))
             }
         }
@@ -197,11 +197,9 @@ private fun FilterSection(
 
 @Composable
 private fun SheetHeading(text: String) {
-    Text(
+    TachiHeadingText(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = SheetEdge, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = scaled(SheetEdge), vertical = scaled(8.dp)),
     )
 }
 
@@ -227,7 +225,7 @@ private fun SortRow(
                 .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
                 .semantics { if (isSelected) stateDescription = direction }
-                .padding(horizontal = SheetEdge),
+                .padding(horizontal = scaled(SheetEdge)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.size(TachiTokens.Icon)) {
@@ -244,8 +242,8 @@ private fun SortRow(
         Text(
             text = label,
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = SheetEdge),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = scaled(SheetEdge)),
         )
     }
 }
@@ -259,9 +257,9 @@ private fun CheckRow(
     TachiCheckRow(
         isChecked = isChecked,
         onCheckedChange = onChange,
-        style = TachiRowStyle(edge = SheetEdge, gap = SheetEdge, minHeight = LocalTachiSpacing.current.rowHeight),
+        edge = scaled(SheetEdge),
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Text(text = label)
     }
 }
 
@@ -275,9 +273,9 @@ private fun SwitchRow(
         isChecked = isChecked,
         onCheckedChange = onChange,
         modifier = Modifier.testTag(ENTRY_SUGGESTIONS_SWITCH_TAG),
-        style = TachiRowStyle(edge = SheetEdge, gap = SheetEdge, minHeight = LocalTachiSpacing.current.rowHeight),
+        edge = scaled(SheetEdge),
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(text = label, modifier = Modifier.weight(1f))
     }
 }
 
@@ -302,21 +300,8 @@ private fun TriStateRow(
             ChapterTriState.EXCLUDE -> ToggleableState.Indeterminate
         }
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                .triStateToggleable(state = toggle, onClick = { onChange(next) }, role = Role.Checkbox)
-                .padding(horizontal = SheetEdge),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TachiTriStateCheckbox(state = toggle)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = SheetEdge),
-        )
+    TachiTriStateRow(state = toggle, onClick = { onChange(next) }, edge = scaled(SheetEdge)) {
+        Text(text = label)
     }
 }
 
@@ -329,8 +314,8 @@ private fun DefaultButtons(
 ) {
     if (isLocal) {
         FlowRow(
-            modifier = Modifier.padding(horizontal = ButtonEdge),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = scaled(ButtonEdge)),
+            horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         ) {
             TachiTextButton(onClick = onSetAsDefault) { Text(stringResource(R.string.entry_set_as_default)) }
             TachiTextButton(onClick = onReset) { Text(stringResource(R.string.entry_reset)) }

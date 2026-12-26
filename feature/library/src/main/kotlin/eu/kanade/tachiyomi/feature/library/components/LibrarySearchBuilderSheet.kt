@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.domain.library.LibrarySearchComparator
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.library.R
@@ -85,12 +86,12 @@ internal fun LibrarySearchBuilderContent(
                 .testTag(LIBRARY_SEARCH_BUILDER_TAG),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
-        Text(
-            text =
+        TachiSheetHeader(
+            title =
                 stringResource(
                     if (isOptional) R.string.library_search_filters_optional else R.string.library_search_filters,
                 ),
-            style = MaterialTheme.typography.titleMedium,
+            edge = 0.dp,
         )
 
         JoinRow(

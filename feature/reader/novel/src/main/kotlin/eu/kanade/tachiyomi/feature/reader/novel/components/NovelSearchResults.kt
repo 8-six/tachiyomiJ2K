@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.text.NovelTextSearch
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSearchState
 
@@ -68,15 +69,14 @@ internal fun NovelSearchResults(
         )
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text =
+        TachiSheetHeader(
+            title =
                 pluralStringResource(
                     id = R.plurals.novel_reader_search_results,
                     count = search.matches.size,
                     search.matches.size,
                 ),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = spacing.large, vertical = spacing.small),
+            edge = spacing.large,
         )
         LazyColumn(state = listState, contentPadding = PaddingValues(bottom = spacing.large)) {
             itemsIndexed(items = search.matches, key = { _, match -> match.start }) { index, match ->

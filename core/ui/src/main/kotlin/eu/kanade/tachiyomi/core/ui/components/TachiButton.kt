@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 // J2K's compact button; Compose keeps the 48 dp touch area.
 private val ButtonMinHeight = 36.dp
@@ -24,7 +25,7 @@ fun TachiButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = ButtonMinHeight),
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = scaled(16.dp), vertical = scaled(6.dp)),
     ) {
         Text(
             text = text,

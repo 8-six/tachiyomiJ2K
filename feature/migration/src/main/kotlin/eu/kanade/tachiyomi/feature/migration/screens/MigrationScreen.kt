@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
@@ -201,7 +202,7 @@ private fun MigrationForm(
         contentPadding = PaddingValues(LocalTachiSpacing.current.scaled(16.dp)),
         verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
     ) {
-        item(key = "source_heading") { SectionTitle(stringResource(R.string.migration_source_heading)) }
+        item(key = "source_heading") { TachiHeadingText(stringResource(R.string.migration_source_heading)) }
         item(key = "source") { TachiListItem { Text(state.sourceTitle) } }
         item(key = "flags") {
             MigrationFlagChips(
@@ -211,7 +212,7 @@ private fun MigrationForm(
         }
 
         item(key = "destination_heading") {
-            SectionTitle(stringResource(R.string.migration_destination_heading))
+            TachiHeadingText(stringResource(R.string.migration_destination_heading))
         }
 
         if (state.candidates.isEmpty()) {
@@ -258,7 +259,7 @@ private fun LazyListScope.modeItems(
     state: MigrationUiState,
     onEvent: (MigrationEvent) -> Unit,
 ) {
-    item(key = "mode_heading") { SectionTitle(stringResource(R.string.migration_mode_heading)) }
+    item(key = "mode_heading") { TachiHeadingText(stringResource(R.string.migration_mode_heading)) }
     item(key = "mode_move") {
         ModeItem(
             mode = MigrationMode.MOVE,
@@ -276,14 +277,6 @@ private fun LazyListScope.modeItems(
             onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.COPY)) },
         )
     }
-}
-
-@Composable
-internal fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text = text, style = MaterialTheme.typography.titleSmall, modifier = modifier)
 }
 
 @Composable

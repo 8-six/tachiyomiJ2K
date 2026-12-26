@@ -19,6 +19,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -76,7 +77,7 @@ private fun titleOf(state: AppUpdateDialogState): Int =
 
 @Composable
 private fun AppUpdateBody(state: AppUpdateDialogState) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(scaled(12.dp))) {
         Text(
             text = stringResource(R.string.app_update_version, state.version),
             style = MaterialTheme.typography.titleSmall,

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -87,8 +88,8 @@ internal fun OfferedCovers(
 
     LazyRow(
         modifier = modifier.testTag(COVER_ROW_TAG),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = scaled(16.dp)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
     ) {
         items(covers, key = { cover -> cover.url }) { cover ->
             CoverThumbnail(
@@ -116,7 +117,7 @@ internal fun LookupProblem(
     if (lookup == null || !hasProblem) return
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = scaled(16.dp), end = scaled(8.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -151,8 +152,8 @@ internal fun SortButton(
                     .clip(MaterialTheme.shapes.small)
                     .clickable(onClickLabel = description, role = Role.Button) { isOpen = true }
                     .heightIn(min = TachiTokens.TouchTarget)
-                    .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(horizontal = scaled(8.dp)),
+            horizontalArrangement = Arrangement.spacedBy(scaled(4.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(sort.label), style = MaterialTheme.typography.labelMedium)

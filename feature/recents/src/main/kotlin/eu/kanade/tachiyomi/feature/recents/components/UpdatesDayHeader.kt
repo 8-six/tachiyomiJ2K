@@ -11,14 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.feature.recents.R
 
 /** J2K's `DateItem` header: "Fetched today · 3 series", with the library's last update on the first. */
@@ -66,14 +65,9 @@ internal fun UpdatesDayHeader(
             )
         }
 
-        Text(
+        TachiHeadingText(
             text = header,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier =
-                Modifier
-                    .padding(top = if (isFirst && lastUpdatedAt > 0L) LocalTachiSpacing.current.scaled(6.dp) else 0.dp)
-                    .semantics { heading() },
+            modifier = Modifier.padding(top = if (isFirst && lastUpdatedAt > 0L) scaled(6.dp) else 0.dp),
         )
     }
 }

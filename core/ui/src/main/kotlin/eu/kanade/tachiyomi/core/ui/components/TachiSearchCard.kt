@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -32,12 +33,13 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
 // J2K's card frame: the 56 dp action bar, with 4 dp above and below the 48 dp card.
-// Its sides follow the cards under it.
-private val CardSide = 16.dp
 private val CardVertical = 4.dp
 
 /** Where the floating search card of a main tab sits. */
-fun Modifier.tachiSearchCardPlace(): Modifier = fillMaxWidth().padding(horizontal = CardSide, vertical = CardVertical)
+@Composable
+@ReadOnlyComposable
+fun Modifier.tachiSearchCardPlace(): Modifier =
+    fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = CardVertical)
 
 /** The floating search card of the main tabs, its corners following the app's setting. */
 @Composable

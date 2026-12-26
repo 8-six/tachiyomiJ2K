@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
@@ -59,7 +60,7 @@ internal fun SwipeableSourceItem(
                     painter = painterResource(R.drawable.ic_visibility_off_24dp),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(end = SwipeIconPadding),
+                    modifier = Modifier.padding(end = scaled(SwipeIconPadding)),
                 )
             }
         },

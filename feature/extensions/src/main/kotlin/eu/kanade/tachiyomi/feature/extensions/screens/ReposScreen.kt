@@ -230,7 +230,7 @@ private fun ReposNote(kind: RepoKind) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
             Modifier
-                .padding(horizontal = NoteEdge)
+                .padding(horizontal = scaled(NoteEdge))
                 .padding(top = spacing.scaled(NoteTop), bottom = spacing.scaled(NoteBottom)),
     )
 }

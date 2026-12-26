@@ -17,11 +17,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.statusText
@@ -73,11 +74,11 @@ internal fun TrackingSheetDialog(
         }
 
         is TrackingDialog.Score -> {
-            ChoiceDialog(
+            TachiChoiceDialog(
                 title = stringResource(R.string.tracking_score),
                 options = item.scores,
-                selectedIndex = entry.scoreIndex,
-                onPick = { index -> onEvent(TrackingSheetEvent.ScorePicked(index)) },
+                selected = entry.scoreIndex,
+                onSelect = { index -> onEvent(TrackingSheetEvent.ScorePicked(index)) },
                 onDismiss = dismiss,
             )
         }
@@ -123,11 +124,11 @@ private fun StatusDialog(
 ) {
     val labels = item.statuses.map { option -> statusText(option.label) }
 
-    ChoiceDialog(
+    TachiChoiceDialog(
         title = stringResource(R.string.tracking_status),
         options = labels,
-        selectedIndex = item.statuses.indexOfFirst { option -> option.label == entry.status },
-        onPick = { index -> onEvent(TrackingSheetEvent.StatusPicked(item.statuses[index].value)) },
+        selected = item.statuses.indexOfFirst { option -> option.label == entry.status },
+        onSelect = { index -> onEvent(TrackingSheetEvent.StatusPicked(item.statuses[index].value)) },
         onDismiss = { onEvent(TrackingSheetEvent.DialogDismissed) },
     )
 }
@@ -178,7 +179,7 @@ private fun ReadingDateDialog(
                                 TrackDate.FINISHED -> R.string.tracking_finished_reading_date
                             },
                         ),
-                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp),
+                    modifier = Modifier.padding(start = scaled(24.dp), end = scaled(12.dp), top = scaled(16.dp)),
                 )
             },
         )
@@ -203,7 +204,6 @@ private fun RemoveDialog(
                         isChecked = isAlsoFromService,
                         onCheckedChange = { isAlsoFromService = it },
                         modifier = Modifier.testTag(TRACKING_REMOVE_ALSO_TAG),
-                        style = TachiRowStyle(gap = 12.dp),
                     ) {
                         Text(text = stringResource(R.string.tracking_remove_also_from, item.name))
                     }

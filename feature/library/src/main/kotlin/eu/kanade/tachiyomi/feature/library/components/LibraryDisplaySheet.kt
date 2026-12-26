@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
@@ -63,7 +64,7 @@ internal fun LibraryDisplaySheetContent(
             modifier
                 .fillMaxWidth()
                 .then(if (isScrollable) Modifier.verticalScroll(scroll) else Modifier)
-                .padding(bottom = SheetBottom)
+                .padding(bottom = scaled(SheetBottom))
                 .testTag(LIBRARY_DISPLAY_SHEET_TAG),
     ) {
         TachiSheetHeader(title = stringResource(R.string.library_display_options)) {

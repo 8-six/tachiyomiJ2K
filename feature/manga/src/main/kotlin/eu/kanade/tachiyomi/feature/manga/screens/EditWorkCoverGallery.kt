@@ -4,29 +4,28 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
@@ -65,13 +64,13 @@ internal fun EditCoverGallery(
             columns = GridCells.Adaptive(MinCellWidth),
             contentPadding =
                 PaddingValues(
-                    start = 16.dp,
-                    top = 8.dp,
-                    end = 16.dp,
-                    bottom = 8.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                    start = scaled(16.dp),
+                    top = scaled(8.dp),
+                    end = scaled(16.dp),
+                    bottom = scaled(8.dp) + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                 ),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
+            verticalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         ) {
             sections.forEach { (service, covers) ->
                 item(key = "header:$service", span = { GridItemSpan(maxLineSpan) }) {
@@ -82,7 +81,7 @@ internal fun EditCoverGallery(
                             covers.size,
                         )
 
-                    Text(text = "$service · $count", style = MaterialTheme.typography.labelLarge)
+                    TachiHeadingText(text = "$service · $count")
                 }
 
                 items(items = covers, key = { cover -> cover.url }) { cover ->
@@ -104,20 +103,17 @@ private fun GalleryTopBar(
     picker: CoverPickerState,
     onBack: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    TachiSheetHeader(
+        title = stringResource(R.string.entry_edit_cover_gallery),
+        edge = TachiTokens.ListHorizontalMargin,
+        navigation = {
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.entry_menu_back),
+                onClick = onBack,
+            )
+        },
     ) {
-        TachiIconButton(
-            icon = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.entry_menu_back),
-            onClick = onBack,
-        )
-        Text(
-            text = stringResource(R.string.entry_edit_cover_gallery),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.titleMedium,
-        )
         SortButton(sort = picker.sort, onSort = { picker.sort = it })
     }
 }

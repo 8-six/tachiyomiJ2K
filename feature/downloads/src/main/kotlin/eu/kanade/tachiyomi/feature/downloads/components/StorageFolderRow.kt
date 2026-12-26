@@ -1,17 +1,13 @@
 package eu.kanade.tachiyomi.feature.downloads.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadFolderSize
 
 /** A work folder with its source and size; the whole row toggles its checkbox. */
@@ -26,18 +22,11 @@ internal fun StorageFolderRow(
         isChecked = isSelected,
         onCheckedChange = { onToggle() },
         modifier = modifier,
-        style =
-            TachiRowStyle(
-                edge = TachiTokens.ListHorizontalMargin,
-                gap = 0.dp,
-                minHeight = LocalTachiSpacing.current.rowHeight,
-                vertical = LocalTachiSpacing.current.extraSmall,
-            ),
+        edge = TachiTokens.ListHorizontalMargin,
     ) {
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = folder.workName,
-                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

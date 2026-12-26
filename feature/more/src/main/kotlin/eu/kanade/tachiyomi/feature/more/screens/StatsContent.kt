@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
@@ -84,7 +85,7 @@ private fun LazyListScope.statsItems(
 ) {
     item(key = "totals") { Totals(state) }
     item(key = "details") {
-        TachiCardGroups(modifier = Modifier.padding(top = DetailsTop)) {
+        TachiCardGroups(modifier = Modifier.padding(top = scaled(DetailsTop))) {
             MoreRow(
                 icon = R.drawable.ic_more_query_stats_24dp,
                 title = stringResource(R.string.stats_details),
@@ -152,7 +153,10 @@ private fun Totals(state: StatsUiState) {
 // Every tile has the height of the tallest one. The tiles of a last row that is not full share its width.
 @Composable
 private fun TotalsGrid(tiles: @Composable () -> Unit) {
-    Layout(content = tiles, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { found, constraints ->
+    Layout(content = tiles, modifier = Modifier.padding(horizontal = scaled(16.dp), vertical = scaled(4.dp))) {
+        found,
+        constraints,
+        ->
         val gap = TileGap.roundToPx()
         val rows = found.chunked(TILES_IN_ROW)
         val widths = rows.map { row -> (constraints.maxWidth - gap * (row.size - 1)) / row.size }

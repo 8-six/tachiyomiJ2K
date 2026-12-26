@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.tracking.overlays
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,12 +12,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
@@ -100,11 +98,11 @@ private fun MangaBakaDialog(
 
     when (dialog) {
         TrackerDetailsDialog.MANGABAKA_COVER_MODE -> {
-            ChoiceDialog(
+            TachiChoiceDialog(
                 title = stringResource(R.string.mangabaka_cover),
                 options = MangaBakaCoverModes.map { (_, label) -> stringResource(label) },
-                selectedIndex = MangaBakaCoverModes.indexOfFirst { it.first == mangaBaka.coverMode },
-                onPick = { index ->
+                selected = MangaBakaCoverModes.indexOfFirst { it.first == mangaBaka.coverMode },
+                onSelect = { index ->
                     pick(mangaBaka.copy(coverMode = MangaBakaCoverModes[index].first))
                 },
                 onDismiss = dismiss,
@@ -112,11 +110,11 @@ private fun MangaBakaDialog(
         }
 
         TrackerDetailsDialog.MANGABAKA_COVER_TYPE -> {
-            ChoiceDialog(
+            TachiChoiceDialog(
                 title = stringResource(R.string.mangabaka_cover_type),
                 options = MangaBakaCoverTypes.map { (_, label) -> stringResource(label) },
-                selectedIndex = MangaBakaCoverTypes.indexOfFirst { it.first == mangaBaka.coverType },
-                onPick = { index ->
+                selected = MangaBakaCoverTypes.indexOfFirst { it.first == mangaBaka.coverType },
+                onSelect = { index ->
                     pick(mangaBaka.copy(coverType = MangaBakaCoverTypes[index].first))
                 },
                 onDismiss = dismiss,
@@ -163,21 +161,21 @@ private fun ChoicesDialog(
 
     when (dialog) {
         TrackerDetailsDialog.COVER_SELECTION -> {
-            ChoiceDialog(
+            TachiChoiceDialog(
                 title = stringResource(R.string.tracker_details_cover),
                 options = CoverSelections.map { (_, label) -> stringResource(label) },
-                selectedIndex = CoverSelections.indexOfFirst { it.first == settings.coverSelection },
-                onPick = { index -> onEvent(TrackerDetailsEvent.CoverSelectionPicked(CoverSelections[index].first)) },
+                selected = CoverSelections.indexOfFirst { it.first == settings.coverSelection },
+                onSelect = { index -> onEvent(TrackerDetailsEvent.CoverSelectionPicked(CoverSelections[index].first)) },
                 onDismiss = dismiss,
             )
         }
 
         TrackerDetailsDialog.TAGS_MODE -> {
-            ChoiceDialog(
+            TachiChoiceDialog(
                 title = stringResource(R.string.tracker_details_tags_mode),
                 options = TagsModes.map { (_, label) -> stringResource(label) },
-                selectedIndex = TagsModes.indexOfFirst { it.first == settings.tagsMode },
-                onPick = { index -> onEvent(TrackerDetailsEvent.TagsModePicked(TagsModes[index].first)) },
+                selected = TagsModes.indexOfFirst { it.first == settings.tagsMode },
+                onSelect = { index -> onEvent(TrackerDetailsEvent.TagsModePicked(TagsModes[index].first)) },
                 onDismiss = dismiss,
             )
         }
@@ -186,11 +184,11 @@ private fun ChoicesDialog(
             val ranks =
                 (0..TrackerDetailsPreferences.MAX_TAG_RANK step TrackerDetailsPreferences.TAG_RANK_STEP).toList()
 
-            ChoiceDialog(
+            TachiChoiceDialog(
                 title = stringResource(R.string.anilist_min_tag_rank),
                 options = ranks.map { rank -> stringResource(R.string.tracker_details_percent, rank) },
-                selectedIndex = ranks.indexOf(settings.minTagRank),
-                onPick = { index -> onEvent(TrackerDetailsEvent.MinTagRankPicked(ranks[index])) },
+                selected = ranks.indexOf(settings.minTagRank),
+                onSelect = { index -> onEvent(TrackerDetailsEvent.MinTagRankPicked(ranks[index])) },
                 onDismiss = dismiss,
             )
         }
@@ -235,9 +233,8 @@ internal fun MultiChoiceDialog(
                         isChecked = isChecked,
                         onCheckedChange = { isOn -> picked = if (isOn) picked + key else picked - key },
                         modifier = Modifier.testTag(TRACKER_DETAILS_FIELD_TAG + key),
-                        style = TachiRowStyle(gap = 12.dp),
                     ) {
-                        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = label)
                     }
                 }
             }

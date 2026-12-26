@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
@@ -49,7 +50,7 @@ internal fun SourceModeToolbar(
         modifier = modifier,
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(ButtonGap)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(scaled(ButtonGap))) {
             ModeButton(
                 label = stringResource(R.string.source_popular),
                 icon = R.drawable.ic_heart_24dp,

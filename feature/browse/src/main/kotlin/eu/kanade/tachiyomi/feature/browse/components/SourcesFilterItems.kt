@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 
@@ -33,10 +35,10 @@ internal fun SourcesFilterLanguageItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = isEnabled, role = Role.Switch, onValueChange = onToggle)
                 .padding(horizontal = TachiTokens.ListHorizontalMargin),
-        horizontalArrangement = Arrangement.spacedBy(RowSpacing),
+        horizontalArrangement = Arrangement.spacedBy(scaled(RowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -63,10 +65,10 @@ internal fun SourcesFilterCheckItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = isChecked, role = Role.Checkbox, onValueChange = onToggle)
-                .padding(start = NestedIndent, end = TachiTokens.ListHorizontalMargin),
-        horizontalArrangement = Arrangement.spacedBy(RowSpacing),
+                .padding(start = scaled(NestedIndent), end = TachiTokens.ListHorizontalMargin),
+        horizontalArrangement = Arrangement.spacedBy(scaled(RowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

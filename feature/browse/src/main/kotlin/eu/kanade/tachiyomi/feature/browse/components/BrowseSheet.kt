@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
 import eu.kanade.tachiyomi.core.ui.components.fittingTextSize
@@ -140,7 +141,7 @@ internal fun BrowseSheet(
 private fun SheetHandle() {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxWidth().padding(vertical = HandlePadding),
+        modifier = Modifier.fillMaxWidth().padding(vertical = scaled(HandlePadding)),
     ) {
         Box(
             modifier =

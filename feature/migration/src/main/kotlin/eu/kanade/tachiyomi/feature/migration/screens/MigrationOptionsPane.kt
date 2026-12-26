@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
@@ -148,7 +149,7 @@ private fun SourceItem(
 
 @Composable
 private fun PaneTitle(text: String) {
-    SectionTitle(
+    TachiHeadingText(
         text = text,
         modifier =
             Modifier

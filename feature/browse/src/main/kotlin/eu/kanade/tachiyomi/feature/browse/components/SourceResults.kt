@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiGridCells
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -92,7 +93,7 @@ internal fun SourceResults(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (display.isList) 0.dp else GridPadding)
+                    .padding(horizontal = if (display.isList) 0.dp else scaled(GridPadding))
                     .testTag(SOURCE_RESULTS_TAG),
         ) {
             items(items = state.entries, key = { entry -> entry.item.key.path }) { entry ->
@@ -156,7 +157,7 @@ private fun SourcePageFooter(
     load: CatalogLoad,
     onEvent: (SourceEvent) -> Unit,
 ) {
-    val modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(FooterPadding)
+    val modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(scaled(FooterPadding))
 
     when (load) {
         is CatalogLoad.Loading -> {

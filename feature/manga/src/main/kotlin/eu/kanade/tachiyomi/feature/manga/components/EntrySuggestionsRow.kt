@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -67,7 +68,7 @@ fun EntrySuggestionsRow(
                         text = stringResource(R.string.entry_suggestions_none),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = SuggestionRowEdge),
+                        modifier = Modifier.padding(horizontal = scaled(SuggestionRowEdge)),
                     )
                 }
 
@@ -127,7 +128,7 @@ private fun SuggestionsHeading(
 
 @Composable
 private fun FailedSuggestions(onRetry: () -> Unit) {
-    Column(modifier = Modifier.padding(horizontal = SuggestionRowEdge)) {
+    Column(modifier = Modifier.padding(horizontal = scaled(SuggestionRowEdge))) {
         Text(
             text = stringResource(R.string.entry_suggestions_failed),
             style = MaterialTheme.typography.bodyMedium,
@@ -147,8 +148,8 @@ internal fun SuggestionCards(
 ) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = SuggestionRowEdge),
-        horizontalArrangement = Arrangement.spacedBy(SuggestionCardGap),
+        contentPadding = PaddingValues(horizontal = scaled(SuggestionRowEdge)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(SuggestionCardGap)),
     ) {
         items(cards.items, key = { item -> item.id }) { item ->
             SuggestionCard(item = item, onClick = { onClick(item) }, modifier = Modifier.width(SuggestionCardWidth))

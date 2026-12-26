@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.migration.R
@@ -22,7 +23,7 @@ internal fun LazyListScope.onlineItems(
     state: MigrationUiState,
     onEvent: (MigrationEvent) -> Unit,
 ) {
-    item(key = "online_heading") { SectionTitle(stringResource(R.string.migration_online_heading)) }
+    item(key = "online_heading") { TachiHeadingText(stringResource(R.string.migration_online_heading)) }
 
     item(key = "query") {
         MigrationQueryField(

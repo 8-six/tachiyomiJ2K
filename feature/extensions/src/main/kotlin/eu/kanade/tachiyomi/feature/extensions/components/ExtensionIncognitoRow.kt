@@ -36,7 +36,7 @@ internal fun ExtensionIncognitoRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(scaled(16.dp)),
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier

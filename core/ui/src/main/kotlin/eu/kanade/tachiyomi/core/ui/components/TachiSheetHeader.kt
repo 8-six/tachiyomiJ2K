@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 private val HeaderEdge = 24.dp
 
@@ -23,23 +24,28 @@ private val IconInset = 12.dp
 
 /**
  * The title a bottom sheet opens with: every sheet starts with this or a tab row, never with a section label. It takes
- * the small form, as J2K's compact sheets do, and [actions] sit at its end. [edge] is the room at the side of its rows.
+ * the small form, as J2K's compact sheets do, and [actions] sit at its end, with a
+ * [navigation] button before the title where the sheet has one. [edge] is the room at the side of its rows.
  */
 @Composable
 fun TachiSheetHeader(
     title: String,
     modifier: Modifier = Modifier,
-    edge: Dp = HeaderEdge,
+    edge: Dp = scaled(HeaderEdge),
+    navigation: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val iconEdge = (edge - IconInset).coerceAtLeast(0.dp)
+
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .padding(start = edge, end = (edge - IconInset).coerceAtLeast(0.dp)),
+                .padding(start = if (navigation == null) edge else iconEdge, end = iconEdge),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        navigation?.invoke()
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,

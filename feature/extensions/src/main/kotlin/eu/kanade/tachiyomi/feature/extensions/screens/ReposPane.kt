@@ -54,7 +54,7 @@ fun ReposPaneContent(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
                 modifier =
                     Modifier
                         .padding(horizontal = TachiTokens.ListHorizontalMargin)

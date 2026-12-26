@@ -134,12 +134,12 @@ private fun KindChips(
     onPick: (KindFilter) -> Unit,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         modifier =
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 4.dp),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(4.dp)),
     ) {
         KindFilter.entries.forEach { kind ->
             TachiFilterChip(

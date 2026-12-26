@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -42,8 +43,8 @@ internal fun StatsDetailsChips(
             modifier
                 .fillMaxWidth()
                 .horizontalScroll(state = rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = scaled(16.dp), vertical = scaled(4.dp)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state.filters.any { group -> group.isActive }) {

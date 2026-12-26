@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +15,7 @@ import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
@@ -158,7 +158,7 @@ internal fun SettingsRestoreReportDialog(
                 )
 
                 if (report.ignored.isNotEmpty()) {
-                    Text(text = stringResource(R.string.restore_skipped), style = MaterialTheme.typography.titleSmall)
+                    TachiHeadingText(text = stringResource(R.string.restore_skipped))
                     report.ignored.forEach { item ->
                         Text(
                             text = stringResource(R.string.restore_skipped_item, item.location, item.reason),
@@ -200,7 +200,10 @@ private fun MissingLists(check: BackupRestoreCheck) {
         R.string.restore_missing_trackers to check.missingTrackers,
     ).forEach { (title, names) ->
         if (names.isNotEmpty()) {
-            Text(text = stringResource(title), style = MaterialTheme.typography.titleSmall)
+            TachiHeadingText(
+                text = stringResource(title),
+                modifier = Modifier.padding(top = LocalTachiSpacing.current.small),
+            )
             names.forEach { name ->
                 Text(
                     text = stringResource(R.string.restore_missing_item, name),
@@ -214,12 +217,7 @@ private fun MissingLists(check: BackupRestoreCheck) {
 
 @Composable
 private fun OptionList(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small),
-    ) {
-        content()
-    }
+    Column(modifier = Modifier.verticalScroll(rememberScrollState())) { content() }
 }
 
 @Composable
@@ -233,8 +231,7 @@ private fun CheckOption(
         isChecked = checked,
         onCheckedChange = onCheckedChange,
         isEnabled = isEnabled,
-        style = TachiRowStyle(gap = LocalTachiSpacing.current.small),
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(text = label, modifier = Modifier.weight(1f))
     }
 }

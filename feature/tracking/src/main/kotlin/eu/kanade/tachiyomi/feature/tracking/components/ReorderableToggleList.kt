@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.track.metadata.OrderedSelection
 import eu.kanade.tachiyomi.core.ui.components.ReorderDrag
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
@@ -132,7 +133,7 @@ private fun ToggleListRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(end = 12.dp),
+            modifier = Modifier.weight(1f).padding(end = scaled(12.dp)),
         )
         TachiSwitch(checked = item.isEnabled, enabled = onToggle != null)
     }

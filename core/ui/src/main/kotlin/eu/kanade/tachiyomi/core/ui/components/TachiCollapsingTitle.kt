@@ -1,3 +1,6 @@
+// The title moves over a bar with a fixed height.
+@file:Suppress("ktlint:tachi:fixed-gap")
+
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Box
@@ -26,6 +29,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import kotlin.math.roundToInt
 
 const val TACHI_SMALL_TITLE_TAG = "tachi_small_title"
@@ -139,8 +144,8 @@ private fun BigTitle(
         overflow = TextOverflow.Ellipsis,
         modifier =
             modifier.padding(
-                start = 16.dp,
-                end = 12.dp,
+                start = TachiTokens.ListHorizontalMargin,
+                end = scaled(12.dp),
                 top = if (isShort) ShortTitleTopPadding else TitleTopPadding,
                 bottom = TitleBottomPadding,
             ),
@@ -160,7 +165,7 @@ private fun SmallTitle(
             style = MaterialTheme.typography.titleLarge.copy(fontSize = SmallTitleSize),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 16.dp).testTag(TACHI_SMALL_TITLE_TAG),
+            modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin).testTag(TACHI_SMALL_TITLE_TAG),
         )
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -108,8 +109,8 @@ private fun SavedSearchesRow(onClick: () -> Unit) {
 @Composable
 private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(FooterPadding),
-        horizontalArrangement = Arrangement.spacedBy(FooterPadding),
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(scaled(FooterPadding)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(FooterPadding)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TachiTextButton(

@@ -160,6 +160,7 @@ private fun DescriptionPlaceholder(modifier: Modifier = Modifier) {
 }
 
 // Folded, the text fades out under the chevron, as J2K's does; both leave as the text unfolds.
+@Suppress("ktlint:tachi:fixed-gap") // The folded text is measured with this room.
 @Composable
 private fun FadedDescription(
     isCut: Boolean,

@@ -17,6 +17,7 @@ import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
@@ -218,7 +219,7 @@ internal fun SheetSample(
     ) {
         TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.padding(top = 16.dp)) {
+                Box(modifier = Modifier.padding(top = scaled(16.dp))) {
                     TrackingSheetContent(state = state, actions = actions)
                 }
             }

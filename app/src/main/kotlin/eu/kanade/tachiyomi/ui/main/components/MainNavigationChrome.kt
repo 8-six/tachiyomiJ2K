@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
@@ -84,7 +85,7 @@ internal fun MainBottomBar(
             modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(barInsets())
-                .padding(horizontal = FloatingMargin, vertical = LocalTachiSpacing.current.small)
+                .padding(horizontal = scaled(FloatingMargin), vertical = LocalTachiSpacing.current.small)
         } else {
             modifier.fillMaxWidth()
         }

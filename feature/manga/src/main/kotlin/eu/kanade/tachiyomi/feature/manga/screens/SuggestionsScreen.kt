@@ -29,14 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
@@ -181,10 +182,10 @@ private fun SuggestionsRows(
 ) {
     LazyColumn(
         modifier = modifier.testTag(SUGGESTIONS_ROWS_TAG),
-        contentPadding = PaddingValues(bottom = ScreenEdge),
+        contentPadding = PaddingValues(bottom = scaled(ScreenEdge)),
     ) {
         items(state.rows, key = { row -> row.id }) { row ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(bottom = scaled(8.dp))) {
                 RowHeading(row = row, onEvent = onEvent)
                 RowBody(row = row, onEvent = onEvent)
             }
@@ -203,11 +204,11 @@ private fun RowHeading(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .padding(start = ScreenEdge, end = 4.dp),
+                .padding(start = scaled(ScreenEdge), end = scaled(4.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-            Text(text = row.name, style = MaterialTheme.typography.titleMedium)
+        Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+            TachiHeadingText(text = row.name)
             Text(
                 text =
                     stringResource(
@@ -245,7 +246,7 @@ private fun RowBody(
         }
 
         row.status == SuggestionsRow.Status.FAILED -> {
-            Column(modifier = Modifier.padding(horizontal = ScreenEdge)) {
+            Column(modifier = Modifier.padding(horizontal = scaled(ScreenEdge))) {
                 RowMessage(text = stringResource(R.string.entry_suggestions_failed))
                 TachiTextButton(
                     onClick = { onEvent(SuggestionsEvent.RowRetried(row.id)) },
@@ -259,7 +260,7 @@ private fun RowBody(
         row.items.isEmpty() -> {
             RowMessage(
                 text = stringResource(R.string.suggestions_row_empty),
-                modifier = Modifier.padding(horizontal = ScreenEdge),
+                modifier = Modifier.padding(horizontal = scaled(ScreenEdge)),
             )
         }
 
@@ -295,7 +296,7 @@ private fun SuggestionsGrid(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = SuggestionCardWidth),
         modifier = modifier.testTag(SUGGESTIONS_GRID_TAG),
-        contentPadding = PaddingValues(ScreenEdge),
+        contentPadding = PaddingValues(scaled(ScreenEdge)),
         horizontalArrangement = Arrangement.spacedBy(TachiTokens.GridGap),
         verticalArrangement = Arrangement.spacedBy(TachiTokens.GridGap),
     ) {

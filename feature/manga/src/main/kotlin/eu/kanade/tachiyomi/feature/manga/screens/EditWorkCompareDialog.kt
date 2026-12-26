@@ -17,14 +17,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
@@ -59,9 +57,9 @@ internal fun EditWorkCompareDialog(
             } else {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(scaled(8.dp)),
                 ) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
                         lookup.offers.forEach { offer ->
                             TachiSuggestionChip(
                                 onClick = { chosen = current.filledFrom(offer.fields) },
@@ -96,12 +94,7 @@ private fun CompareRow(
     val shown = valueText(chosen, row.field)
 
     Column(modifier = Modifier.selectableGroup()) {
-        Text(
-            text = stringResource(row.field.label),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.semantics { heading() },
-        )
+        TachiHeadingText(text = stringResource(row.field.label))
         CompareOption(
             name = stringResource(R.string.entry_edit_compare_current),
             value = kept,
@@ -130,7 +123,6 @@ private fun CompareOption(
     TachiRadioRow(
         isSelected = isSelected,
         onClick = onClick,
-        style = TachiRowStyle(gap = 12.dp, minHeight = LocalTachiSpacing.current.rowHeight, vertical = 4.dp),
     ) {
         Column {
             Text(text = name, style = MaterialTheme.typography.labelMedium)

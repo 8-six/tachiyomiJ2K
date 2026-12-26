@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.feature.reader.shared.R
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderBrightness
@@ -31,16 +31,19 @@ fun ReaderSheetHeading(
     isTitle: Boolean = false,
 ) {
     val spacing = LocalTachiSpacing.current
+    val place =
+        modifier.padding(
+            start = spacing.large,
+            top = spacing.medium,
+            end = spacing.large,
+            bottom = spacing.extraSmall,
+        )
 
-    Text(
-        text = text,
-        modifier =
-            modifier
-                .padding(start = spacing.large, top = spacing.medium, end = spacing.large, bottom = spacing.extraSmall)
-                .semantics { heading() },
-        style = if (isTitle) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-        color = if (isTitle) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
-    )
+    if (isTitle) {
+        Text(text = text, modifier = place.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    } else {
+        TachiHeadingText(text = text, modifier = place)
+    }
 }
 
 @Composable
@@ -56,9 +59,9 @@ fun ReaderSwitchRow(
         isChecked = isChecked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
-        style = TachiRowStyle(edge = spacing.large, gap = spacing.medium),
+        edge = spacing.large,
     ) {
-        Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text(text = label, modifier = Modifier.weight(1f))
     }
 }
 

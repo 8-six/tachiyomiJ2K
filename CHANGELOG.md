@@ -52,8 +52,8 @@ One line per change that a user would notice.
   each gives, and unmerge back to every entry with what was read.
 - Settings: the icon of each section has the same room on its four sides.
 - Extensions, stores, sources, downloads and migration: shorter rows, so more fit on the screen.
-- Every screen uses the same section titles, margins and cards, the download queue included, and
-  rows of chips fade at the edge.
+- Every screen uses the same section titles, margins, cards, choice dialogs, marked rows and sheet
+  headers, the download queue included, and rows of chips fade at the edge.
 
 ### Removed
 

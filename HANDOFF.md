@@ -322,6 +322,19 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - Fica assim: o toque no centro da faixa mais baixa da tela pertence à barra de gestos do
       Android.
 
+46. [x] Componentes iguais em todas as telas. Falta o QA conferir, nas densidades compacta, normal e
+        espaçosa:
+    - As margens e folgas acompanham a densidade em todas as telas (`scaled`), e a regra
+      `tachi:fixed-gap` do ktlint recusa uma nova folga fixa. Barras, selos e miniaturas desenhadas
+      mantêm o tamanho.
+    - Títulos de seção: um só estilo, azul, também em Migração, Sugestões, Duplicatas, Detalhes da
+      extensão, backup e capas dos rastreadores.
+    - Escolher uma opção abre o mesmo diálogo em Configurações, Rastreadores, Categorias, filtros da
+      fonte e nos campos Status e Tipo de "Editar detalhes", que antes abriam um menu.
+    - Linhas de marcar: mesma altura, mesmo texto e mesma distância até a caixa.
+    - Folhas com o mesmo cabeçalho: construtor de busca, editar detalhes, capas dos rastreadores,
+      busca manual da migração em lote e resultados da busca na novel.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

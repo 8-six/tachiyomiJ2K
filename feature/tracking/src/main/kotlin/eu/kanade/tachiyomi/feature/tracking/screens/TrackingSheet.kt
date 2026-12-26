@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -159,7 +160,7 @@ private fun SheetPage(
 ) {
     when (state.page()) {
         TrackingPage.LOADING -> {
-            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxWidth().padding(scaled(32.dp)), contentAlignment = Alignment.Center) {
                 TachiLoadingIndicator()
             }
         }
@@ -170,7 +171,7 @@ private fun SheetPage(
                     search = search,
                     serviceName = state.item(search.syncId)?.name.orEmpty(),
                     onEvent = actions.onEvent,
-                    modifier = Modifier.padding(bottom = 16.dp),
+                    modifier = Modifier.padding(bottom = scaled(16.dp)),
                 )
             }
         }
@@ -180,7 +181,7 @@ private fun SheetPage(
                 text = stringResource(R.string.tracking_none),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                modifier = Modifier.fillMaxWidth().padding(scaled(24.dp)),
             )
         }
 

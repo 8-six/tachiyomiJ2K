@@ -88,7 +88,7 @@ internal fun MergedSourceItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (place.isAlone) {
-            Box(modifier = Modifier.width(TextGap))
+            Box(modifier = Modifier.width(scaled(TextGap)))
         } else {
             val onMove = { by: Int -> onEvent(MergedSourcesEvent.Moved(key = row.key, by = by)) }
 
@@ -115,7 +115,7 @@ internal fun MergedSourceItem(
             modifier =
                 Modifier
                     .weight(1f)
-                    .padding(horizontal = TextGap, vertical = LocalTachiSpacing.current.scaled(RowRoom)),
+                    .padding(horizontal = scaled(TextGap), vertical = LocalTachiSpacing.current.scaled(RowRoom)),
         )
         MergedSourceMenu(row = row, isRemovable = !place.isAlone, onEvent = onEvent)
     }
@@ -180,7 +180,7 @@ private fun MemberText(
         if (row.isInfo || !row.hasChapterUpdates || !row.isInstalled) {
             FlowRow(
                 modifier = Modifier.padding(top = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(scaled(4.dp)),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (!row.isInstalled) MemberNote(text = R.string.entry_source_missing, color = colors.errorContainer)
@@ -220,7 +220,7 @@ private fun MemberNote(
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+            modifier = Modifier.padding(horizontal = scaled(6.dp), vertical = 1.dp),
         )
     }
 }

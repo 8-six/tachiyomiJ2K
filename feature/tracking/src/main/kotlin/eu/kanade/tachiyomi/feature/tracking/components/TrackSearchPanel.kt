@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
@@ -59,7 +60,7 @@ internal fun TrackSearchPanel(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = scaled(8.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TachiIconButton(
@@ -104,7 +105,7 @@ private fun SearchBody(
 
     when {
         search.isLoading -> {
-            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxWidth().padding(scaled(32.dp)), contentAlignment = Alignment.Center) {
                 TachiLoadingIndicator()
             }
         }
@@ -114,7 +115,7 @@ private fun SearchBody(
                 text = notice,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                modifier = Modifier.fillMaxWidth().padding(scaled(24.dp)),
             )
         }
 
@@ -148,8 +149,8 @@ private fun SearchResultRow(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = scaled(16.dp), vertical = scaled(8.dp)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
         ResultCover(url = result.coverUrl)
         Column(modifier = Modifier.weight(1f)) {
@@ -167,7 +168,7 @@ private fun SearchResultRow(
                         imageVector = Icons.Filled.Check,
                         contentDescription = stringResource(R.string.tracking_linked),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp).size(20.dp),
+                        modifier = Modifier.padding(start = scaled(4.dp)).size(20.dp),
                     )
                 }
             }

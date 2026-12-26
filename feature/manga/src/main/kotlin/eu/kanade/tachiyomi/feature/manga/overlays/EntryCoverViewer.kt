@@ -51,6 +51,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.size.Size
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.zoomable
@@ -160,7 +161,7 @@ private fun PictureOverPanel(
 ) {
     Layout(
         contents = listOf(picture, panel),
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(scaled(16.dp)),
     ) { (pictures, panels), constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
@@ -206,7 +207,7 @@ private fun BoxScope.CloseButton(
                 Modifier
                     .align(Alignment.TopEnd)
                     .safeDrawingPadding()
-                    .padding(8.dp)
+                    .padding(scaled(8.dp))
                     .background(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape)
                     .focusRequester(focus),
         )

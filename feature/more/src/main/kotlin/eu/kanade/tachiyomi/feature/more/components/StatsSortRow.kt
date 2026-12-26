@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.more.R
@@ -40,14 +41,17 @@ internal fun StatsSortRow(
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
-    Box(modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterEnd) {
+    Box(
+        modifier = modifier.fillMaxWidth().padding(horizontal = scaled(12.dp)),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
         Row(
             modifier =
                 Modifier
                     .defaultMinSize(minHeight = TachiTokens.TouchTarget)
                     .clickable { isOpen = true }
-                    .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = scaled(4.dp)),
+            horizontalArrangement = Arrangement.spacedBy(scaled(6.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

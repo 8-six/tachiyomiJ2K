@@ -57,7 +57,7 @@ fun TachiListItem(
                 .background(colors.containerColor)
                 .heightIn(min = spacing.rowHeight)
                 .padding(start = startEdge, end = endEdge),
-        horizontalArrangement = Arrangement.spacedBy(SlotGap),
+        horizontalArrangement = Arrangement.spacedBy(scaled(SlotGap)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.let { slot -> Slot(colors.leadingContentColor, typography.bodyLarge, slot) }

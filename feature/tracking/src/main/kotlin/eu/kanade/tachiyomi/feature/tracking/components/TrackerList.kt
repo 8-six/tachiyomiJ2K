@@ -44,7 +44,7 @@ internal fun TrackerList(
         }
     }
 
-    LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = ListEnd)) {
+    LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = scaled(ListEnd))) {
         listedTrackers(
             state = state,
             actions = actions,

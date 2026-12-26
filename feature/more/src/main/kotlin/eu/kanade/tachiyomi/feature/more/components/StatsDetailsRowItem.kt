@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.StatsChartColors
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCard
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsRow
@@ -67,7 +68,7 @@ internal fun StatsDetailsRowItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .padding(horizontal = scaled(16.dp), vertical = scaled(4.dp))
                 .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
                 .defaultMinSize(minHeight = 48.dp)
                 .clearAndSetSemantics { contentDescription = description },
@@ -113,7 +114,7 @@ private fun GroupCardHeader(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         rank?.let { value -> RankBadge(rank = value) }
@@ -159,8 +160,8 @@ private fun GroupCardContent(
     shares: GroupShares,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = scaled(16.dp), vertical = scaled(14.dp)),
+        verticalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
         GroupCardHeader(row = row, stat = stat, label = label, rank = rank, color = color)
 
@@ -230,8 +231,8 @@ private fun DurationRowContent(
     color: Color,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = scaled(16.dp), vertical = scaled(14.dp)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         rank?.let { value -> RankBadge(rank = value) }

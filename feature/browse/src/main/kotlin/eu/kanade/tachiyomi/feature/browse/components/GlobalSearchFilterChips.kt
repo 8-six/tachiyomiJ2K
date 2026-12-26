@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
@@ -45,8 +46,8 @@ internal fun GlobalSearchFilterChips(
             modifier
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = TachiTokens.ListHorizontalMargin)
-                .padding(bottom = ChipSpacing),
-        horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+                .padding(bottom = scaled(ChipSpacing)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ChipSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val extensionName = state.extensionName
@@ -91,7 +92,7 @@ internal fun GlobalSearchFilterChips(
         }
 
         if (state.isShowingContentTypeFilter) {
-            TachiVerticalDivider(modifier = Modifier.height(DividerHeight).padding(horizontal = 4.dp))
+            TachiVerticalDivider(modifier = Modifier.height(DividerHeight).padding(horizontal = scaled(4.dp)))
 
             SourceContentType.entries.forEach { type ->
                 TachiFilterChip(

@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetSlideSpec
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
@@ -242,7 +243,8 @@ private fun rememberPageArrived(): Boolean {
     return hasArrived
 }
 
-@Suppress("LongParameterList") // The stage, the slide, the callbacks and the content are separate inputs.
+// The room of the drawer's shadow is fixed; the stage, the slide, the callbacks and the content are separate.
+@Suppress("ktlint:tachi:fixed-gap", "LongParameterList")
 @Composable
 private fun DrawerSurface(
     stage: LibraryDrawerStage,
@@ -402,7 +404,10 @@ private fun FilterRow(
     onToggle: () -> Unit,
 ) {
     val padding =
-        Modifier.fillMaxWidth().padding(start = DrawerEdge, end = DrawerEdge, top = ChipsTop, bottom = ChipsBottom)
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = scaled(DrawerEdge))
+            .padding(top = scaled(ChipsTop), bottom = scaled(ChipsBottom))
     val chips = @Composable {
         FilterToggle(state = state, isExpanded = isExpanded, onFilterChange = onFilterChange, onToggle = onToggle)
         FilterChips(state = state, onFilterChange = onFilterChange)
@@ -411,7 +416,7 @@ private fun FilterRow(
     if (isWrapped) {
         FlowRow(
             modifier = padding,
-            horizontalArrangement = Arrangement.spacedBy(ChipGap),
+            horizontalArrangement = Arrangement.spacedBy(scaled(ChipGap)),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             chips()
@@ -426,7 +431,7 @@ private fun FilterRow(
                     .fadesAtEdges(scroll)
                     .horizontalScroll(scroll)
                     .then(padding),
-            horizontalArrangement = Arrangement.spacedBy(ChipGap),
+            horizontalArrangement = Arrangement.spacedBy(scaled(ChipGap)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             chips()
@@ -498,8 +503,8 @@ private fun DrawerActions(
     actions: LibraryFilterSheetActions,
 ) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = DrawerEdge).padding(bottom = ChipGap),
-        horizontalArrangement = Arrangement.spacedBy(ChipGap),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = scaled(DrawerEdge)).padding(bottom = scaled(ChipGap)),
+        horizontalArrangement = Arrangement.spacedBy(scaled(ChipGap)),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         DrawerAction(
@@ -553,7 +558,7 @@ private fun DrawerAction(
         colors =
             ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
-        Icon(painter = icon, contentDescription = null, modifier = Modifier.padding(end = ChipGap).size(20.dp))
+        Icon(painter = icon, contentDescription = null, modifier = Modifier.padding(end = scaled(ChipGap)).size(20.dp))
         Text(label)
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCard
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
@@ -52,7 +53,7 @@ internal fun ExtensionDetailsHeader(
     val info = details.info
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(scaled(16.dp)),
         modifier = modifier.fillMaxWidth().padding(TachiTokens.ListHorizontalMargin),
     ) {
         Row(
@@ -75,7 +76,7 @@ internal fun ExtensionDetailsHeader(
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
             TachiOutlinedButton(
                 onClick = onUninstall,
                 modifier = Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget).testTag(EXTENSION_UNINSTALL_TAG),
@@ -143,7 +144,7 @@ private fun Warning(text: String) {
             ),
         modifier = Modifier.fillMaxWidth().testTag(EXTENSION_WARNING_TAG),
     ) {
-        Text(text = text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(scaled(16.dp)))
     }
 }
 

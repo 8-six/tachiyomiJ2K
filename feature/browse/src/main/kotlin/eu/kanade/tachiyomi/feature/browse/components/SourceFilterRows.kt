@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,10 +33,14 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
-import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
@@ -58,20 +61,19 @@ internal fun SourceFilterRow(
     modifier: Modifier = Modifier,
 ) {
     val onChange = { changed: SourceFilter -> onEvent(SourceEvent.FilterChanged(path = path, filter = changed)) }
-    val start = if (path.child == null) RowPadding else ChildPadding
+    val end = scaled(RowPadding)
+    val start = if (path.child == null) end else scaled(ChildPadding)
 
     when (filter) {
         is SourceFilter.Header -> {
-            Text(
+            TachiHeadingText(
                 text = filter.name,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = modifier.fillMaxWidth().padding(start = start, end = RowPadding, top = RowPadding),
+                modifier = modifier.fillMaxWidth().padding(start = start, end = end, top = end),
             )
         }
 
         is SourceFilter.Separator -> {
-            TachiDivider(modifier = modifier.padding(vertical = 8.dp))
+            TachiDivider(modifier = modifier.padding(vertical = scaled(8.dp)))
         }
 
         is SourceFilter.Text -> {
@@ -80,7 +82,7 @@ internal fun SourceFilterRow(
                 onValueChange = { text -> onChange(filter.copy(text = text)) },
                 label = { Text(text = filter.name) },
                 singleLine = true,
-                modifier = modifier.fillMaxWidth().padding(start = start, end = RowPadding, top = 4.dp, bottom = 4.dp),
+                modifier = modifier.fillMaxWidth().padding(vertical = scaled(4.dp)).padding(start = start, end = end),
             )
         }
 
@@ -123,27 +125,15 @@ private fun CheckBoxRow(
     onChange: (SourceFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val toggle =
-        Modifier.toggleable(value = filter.isChecked, role = Role.Checkbox) { checked ->
-            onChange(filter.copy(isChecked = checked))
-        }
+    val edge = scaled(RowPadding)
 
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .then(toggle)
-                .padding(start = start, end = RowPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
+    TachiCheckRow(
+        isChecked = filter.isChecked,
+        onCheckedChange = { isChecked -> onChange(filter.copy(isChecked = isChecked)) },
+        modifier = modifier.padding(start = start - edge),
+        edge = edge,
     ) {
-        CheckIcon(
-            icon = if (filter.isChecked) R.drawable.ic_check_box_24dp else R.drawable.ic_check_box_blank_24dp,
-            tint = if (filter.isChecked) colors.primary else colors.onSurfaceVariant,
-        )
-        Text(text = filter.name, style = MaterialTheme.typography.bodyLarge)
+        Text(text = filter.name)
     }
 }
 
@@ -185,12 +175,12 @@ private fun TriStateRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .clickable(role = Role.Checkbox) { onChange(filter.copy(state = filter.state.next())) }
                 .then(semantics)
-                .padding(start = start, end = RowPadding),
+                .padding(start = start, end = scaled(RowPadding)),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
+        horizontalArrangement = Arrangement.spacedBy(scaled(RowGap)),
     ) {
         CheckIcon(icon = icon, tint = tint)
         Text(text = filter.name, style = MaterialTheme.typography.bodyLarge)
@@ -204,7 +194,7 @@ private fun SelectRow(
     onChange: (SourceFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    var isOpen by rememberSaveable { mutableStateOf(false) }
     val selected = filter.options.getOrNull(filter.selected).orEmpty()
 
     val semantics =
@@ -214,38 +204,26 @@ private fun SelectRow(
             role = Role.DropdownList
         }
 
-    Box(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
-                    .clickable(role = Role.DropdownList) { isExpanded = true }
-                    .then(semantics)
-                    .padding(start = start, end = RowPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RowGap),
-        ) {
-            Text(text = filter.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(
-                text = selected,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
-        }
+    TachiListItem(
+        modifier = modifier.clickable(role = Role.DropdownList) { isOpen = true }.then(semantics),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        startEdge = start,
+        supportingContent = { Text(text = selected, color = MaterialTheme.colorScheme.primary) },
+    ) {
+        Text(text = filter.name)
+    }
 
-        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            filter.options.forEachIndexed { index, option ->
-                TachiMenuItem(
-                    text = { Text(text = option) },
-                    onClick = {
-                        isExpanded = false
-                        onChange(filter.copy(selected = index))
-                    },
-                )
-            }
-        }
+    if (isOpen) {
+        TachiChoiceDialog(
+            title = filter.name,
+            options = filter.options,
+            selected = filter.selected,
+            onSelect = { index ->
+                isOpen = false
+                onChange(filter.copy(selected = index))
+            },
+            onDismiss = { isOpen = false },
+        )
     }
 }
 
@@ -275,12 +253,12 @@ private fun SortOptions(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .clickable { onChange(filter.copy(selection = SourceFilter.SortSelection(index, isAscendingNext))) }
                     .then(semantics)
-                    .padding(start = ChildPadding, end = RowPadding),
+                    .padding(start = scaled(ChildPadding), end = scaled(RowPadding)),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RowGap),
+            horizontalArrangement = Arrangement.spacedBy(scaled(RowGap)),
         ) {
             Box(modifier = Modifier.size(TachiTokens.Icon)) {
                 if (selection != null) {
@@ -314,9 +292,9 @@ private fun Expandable(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
+                    .heightIn(min = LocalTachiSpacing.current.rowHeight)
                     .clickable { isExpanded = !isExpanded }
-                    .padding(start = start, end = RowPadding),
+                    .padding(start = start, end = scaled(RowPadding)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

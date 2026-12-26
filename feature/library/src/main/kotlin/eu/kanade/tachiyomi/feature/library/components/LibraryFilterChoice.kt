@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedToggleButton
 import eu.kanade.tachiyomi.feature.library.state.NO_FILTER_CHOICE
 
@@ -83,7 +84,6 @@ internal fun loneFilterShapes(): ToggleButtonShapes =
 
 // J2K's filter groups are 32 dp high; the touch area stays 48 dp.
 private val FilterHeight = 32.dp
-private val FilterPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
 
 /** One filter button. An unset one is an outlined, empty pill, so only a picked one reads as filled. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -99,7 +99,7 @@ internal fun FilterToggle(
         onCheckedChange = onCheckedChange,
         shapes = shapes,
         modifier = Modifier.heightIn(min = FilterHeight),
-        contentPadding = FilterPadding,
+        contentPadding = PaddingValues(horizontal = scaled(12.dp), vertical = scaled(4.dp)),
         colors =
             ToggleButtonDefaults.colors(
                 containerColor = Color.Transparent,

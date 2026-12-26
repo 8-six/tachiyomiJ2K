@@ -20,8 +20,9 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
@@ -132,12 +133,11 @@ private fun PerCategorySwitch(
     TachiSwitchRow(
         isChecked = isChecked,
         onCheckedChange = onCheckedChange,
-        style = TachiRowStyle(edge = DisplaySheetEdge + 4.dp, gap = 0.dp, minHeight = 0.dp, vertical = 12.dp),
+        edge = TachiTokens.ListHorizontalMargin + scaled(4.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.library_display_layout_per_category),
-                style = MaterialTheme.typography.bodyLarge,
             )
             Text(
                 text = stringResource(R.string.library_display_layout_per_category_summary),
@@ -207,7 +207,7 @@ private fun GridSizeRow(
 
     val step = slider.value
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

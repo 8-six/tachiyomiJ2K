@@ -22,7 +22,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -30,7 +32,7 @@ private val BoxSize = 18.dp
 private val BoxBorder = 2.dp
 private val BoxCorner = 2.dp
 private val ExcludedIconSize = 14.dp
-private val RowGap = 4.dp
+private val RowGap = 16.dp
 
 /**
  * J2K's three-state box: a tap moves it from not set to included to excluded. Excluded shows a cross
@@ -56,13 +58,13 @@ internal fun CategoryFlagRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .toggleable(value = flag != CategoryFlag.DEFAULT, role = Role.Checkbox) { onChange(flag.next()) }
                 .semantics { stateDescription = state },
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
+        horizontalArrangement = Arrangement.spacedBy(scaled(RowGap)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(TachiTokens.Icon), contentAlignment = Alignment.Center) {
             if (flag == CategoryFlag.EXCLUDED) {
                 ExcludedBox()
             } else {

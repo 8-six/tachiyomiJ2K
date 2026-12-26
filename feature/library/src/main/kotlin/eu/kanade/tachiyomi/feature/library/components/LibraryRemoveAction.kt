@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,18 +13,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
-
-private val LabelSpacing = 8.dp
 
 /** The selection bar's "Remove" button and J2K's dialog behind it. */
 @Composable
@@ -113,9 +108,8 @@ private fun RemoveOptionRow(
         isChecked = isChecked,
         onCheckedChange = onChange,
         isEnabled = isEnabled,
-        style = TachiRowStyle(gap = LabelSpacing),
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        Text(text = label)
     }
 }
 

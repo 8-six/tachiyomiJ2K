@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.library.R
 
 private val RowEdge = 16.dp
@@ -32,7 +33,7 @@ internal fun LibraryGlobalSearchRow(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().padding(horizontal = RowEdge / 2, vertical = RowEdge / 4),
+        modifier = modifier.fillMaxWidth().padding(horizontal = scaled(RowEdge) / 2, vertical = scaled(RowEdge) / 4),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -41,9 +42,9 @@ internal fun LibraryGlobalSearchRow(
             modifier =
                 Modifier
                     .heightIn(min = LocalTachiSpacing.current.rowHeight)
-                    .padding(horizontal = RowEdge),
+                    .padding(horizontal = scaled(RowEdge)),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(IconGap),
+            horizontalArrangement = Arrangement.spacedBy(scaled(IconGap)),
         ) {
             Icon(imageVector = Icons.Default.Search, contentDescription = null)
             Text(

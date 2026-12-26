@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiCountRoll
 
 private val BarHeight = 56.dp
@@ -59,7 +60,7 @@ fun TachiSelectionBar(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = CountPadding)
+                        .padding(horizontal = scaled(CountPadding))
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 transitionSpec = { tachiCountRoll(isUp = targetState > initialState, isReduced = isReduced) },
                 label = "selected count",

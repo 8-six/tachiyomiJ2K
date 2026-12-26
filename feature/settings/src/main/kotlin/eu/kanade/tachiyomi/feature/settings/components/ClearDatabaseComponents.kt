@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
@@ -27,7 +27,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
-import eu.kanade.tachiyomi.core.ui.components.TachiRowStyle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseEvent
@@ -125,12 +124,10 @@ internal fun ClearDatabaseConfirmDialog(
                 TachiCheckRow(
                     isChecked = isKeepingRead,
                     onCheckedChange = { isChecked -> onEvent(ClearDatabaseEvent.KeepReadChanged(isChecked)) },
-                    modifier = Modifier.testTag(CLEAR_DATABASE_KEEP_READ_TAG).padding(top = 12.dp),
-                    style = TachiRowStyle(gap = 12.dp),
+                    modifier = Modifier.testTag(CLEAR_DATABASE_KEEP_READ_TAG).padding(top = scaled(12.dp)),
                 ) {
                     Text(
                         text = stringResource(R.string.clear_db_exclude_read),
-                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }

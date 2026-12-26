@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
@@ -65,7 +66,9 @@ internal fun SettingsValueRow(
 ) {
     TachiListItem(
         colors = tachiItemColors(),
-        supportingContent = { SettingSummary(text = value) },
+        supportingContent = {
+            Text(text = value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        },
         modifier =
             modifier
                 .fillMaxWidth()
@@ -87,8 +90,8 @@ internal fun SettingsInfoText(
     @StringRes textRes: Int,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.tachiCard().fillMaxWidth().padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(scaled(16.dp)),
+        modifier = Modifier.tachiCard().fillMaxWidth().padding(scaled(16.dp)),
     ) {
         Icon(
             imageVector = Icons.Outlined.Info,

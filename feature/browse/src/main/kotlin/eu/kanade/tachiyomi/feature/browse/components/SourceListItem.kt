@@ -65,7 +65,7 @@ internal fun SourceListItem(
                 .heightIn(min = spacing.rowHeight)
                 .combinedClickable(onLongClick = onLongClick, onClick = onClick)
                 .padding(start = spacing.scaled(IconRoom), end = spacing.trailingIconEdge),
-        horizontalArrangement = Arrangement.spacedBy(RowSpacing),
+        horizontalArrangement = Arrangement.spacedBy(scaled(RowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowIcon(name = name, url = iconUrl, isLocal = row.source.isLocal)

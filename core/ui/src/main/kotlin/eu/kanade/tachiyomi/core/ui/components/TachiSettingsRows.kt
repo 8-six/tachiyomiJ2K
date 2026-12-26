@@ -55,9 +55,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.R
 
-val TachiSettingsEdge = 16.dp
 private val SheetBlockGap = 8.dp
 private val ChoiceGap = 8.dp
 private val ChoicePadding = 8.dp
@@ -97,7 +97,7 @@ fun TachiSettingsGroup(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = TachiSettingsEdge),
+        modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
         items.forEachIndexed { index, item ->
@@ -196,9 +196,9 @@ private fun MenuItem(
                                 .fillMaxWidth()
                                 .heightIn(min = choiceHeight)
                                 .selectable(selected = index == item.selected, role = Role.RadioButton, onClick = pick)
-                                .padding(horizontal = TachiSettingsEdge),
+                                .padding(horizontal = TachiTokens.ListHorizontalMargin),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
+                        horizontalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
                     ) {
                         RadioButton(selected = index == item.selected, onClick = null)
                         Text(text = option, style = MaterialTheme.typography.bodyLarge)
@@ -227,11 +227,14 @@ fun TachiChoiceButtons(
     val isStacked = LocalDensity.current.fontScale >= STACK_FONT_SCALE
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = TachiSettingsEdge, vertical = SheetBlockGap),
-        verticalArrangement = Arrangement.spacedBy(ChoiceGap),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(SheetBlockGap)),
+        verticalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
     ) {
         title?.let { text ->
-            Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            TachiHeadingText(text = text)
         }
 
         if (isStacked) {
@@ -266,7 +269,7 @@ private fun ChoiceButtonRow(
         val labelSize =
             fittingTextSize(
                 texts = options.flatMap { option -> option.split(' ') },
-                room = (maxWidth - gaps) / options.size - ChoicePadding * 2,
+                room = (maxWidth - gaps) / options.size - scaled(ChoicePadding) * 2,
                 style = MaterialTheme.typography.labelLarge,
             )
 
@@ -304,7 +307,7 @@ private fun ChoiceButton(
         onCheckedChange = { onSelect(index) },
         modifier = modifier,
         // Narrow side padding and a second line, so a phone does not cut a label such as "More rounded".
-        contentPadding = PaddingValues(horizontal = ChoicePadding, vertical = ChoicePadding),
+        contentPadding = PaddingValues(horizontal = scaled(ChoicePadding), vertical = scaled(ChoicePadding)),
         shapes =
             when (index) {
                 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
@@ -333,13 +336,11 @@ fun TachiSettingsSection(
     TachiSectionTitle(title = title, modifier = modifier)
 }
 
-private val ItemEdge = 16.dp
-
 // The row padding follows the app density, so the sheets pack tighter in Comfortable and Compact.
 @Composable
 @ReadOnlyComposable
 private fun rowPadding(): PaddingValues =
-    PaddingValues(horizontal = ItemEdge, vertical = LocalTachiSpacing.current.itemVertical)
+    PaddingValues(horizontal = TachiTokens.ListHorizontalMargin, vertical = LocalTachiSpacing.current.itemVertical)
 
 // A switch row keeps the same container whether it is on or off, as in J2K: the state reads from the switch.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -189,6 +189,9 @@ sealed interface MangaReaderEvent {
 
     data object PreviousChapterRequested : MangaReaderEvent
 
+    /** Reading back past the start, which goes on at the last page of the previous chapter, as in J2K's pager. */
+    data object PreviousChapterEndRequested : MangaReaderEvent
+
     data object NextChapterRequested : MangaReaderEvent
 
     /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */

@@ -128,7 +128,8 @@ private fun MangaReaderUiState.pageStep(step: Int): NavigationTarget {
         pages.isEmpty() -> NavigationTarget.None
         !readingMode.isPaged -> NavigationTarget.Scroll(direction = step)
         target > lastItem -> chapterTarget(isNext = true)
-        target < 0 -> chapterTarget(isNext = false)
+        target < 0 && hasPreviousChapter -> NavigationTarget.PreviousChapterEnd
+        target < 0 -> NavigationTarget.None
         else -> NavigationTarget.Item(index = target)
     }
 }

@@ -240,7 +240,7 @@ private fun rememberPagerSwipe(
             if (side == TransitionSide.NEXT) {
                 onEvent.openNextChapter()
             } else {
-                onEvent(NovelReaderEvent.PreviousChapterRequested)
+                onEvent(NovelReaderEvent.PreviousChapterEndRequested)
             }
         },
     )
@@ -268,7 +268,7 @@ internal suspend fun PagerState.turn(
     val target = currentPage + step
 
     when {
-        target < 0 -> if (state.hasPreviousChapter) onEvent(NovelReaderEvent.PreviousChapterRequested)
+        target < 0 -> if (state.hasPreviousChapter) onEvent(NovelReaderEvent.PreviousChapterEndRequested)
         target >= pageCount -> if (state.hasNextChapter) onEvent.openNextChapter()
         state.settings.isPageMotionOn -> animateScrollToPage(target)
         else -> scrollToPage(target)

@@ -120,7 +120,7 @@ private suspend fun LazyListState.turn(
         }
 
         isChapterMode && !isForward && !canScrollBackward && state.hasPreviousChapter -> {
-            onEvent(NovelReaderEvent.PreviousChapterRequested)
+            onEvent(NovelReaderEvent.PreviousChapterEndRequested)
         }
 
         state.settings.isPageMotionOn -> {

@@ -8,6 +8,8 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.extension.ExtensionStartup
+import eu.kanade.tachiyomi.data.extension.SourcesReady
 import eu.kanade.tachiyomi.extension.AndroidExtensionPackages
 import eu.kanade.tachiyomi.extension.ChildFirstPathClassLoader
 import eu.kanade.tachiyomi.extension.ExtensionLoader
@@ -27,6 +29,9 @@ import kotlinx.coroutines.CoroutineScope
 @BindingContainer
 @ContributesTo(AppScope::class)
 object ExtensionBindings {
+    @Provides
+    fun provideSourcesReady(startup: ExtensionStartup): SourcesReady = SourcesReady { startup.awaitFirstLoad() }
+
     @Provides
     @SingleIn(AppScope::class)
     fun provideExtensionLoader(

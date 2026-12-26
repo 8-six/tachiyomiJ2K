@@ -300,6 +300,7 @@ class LocalEpubNovelTest {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
+            sourcesReady = {},
             application = application,
             localRoots = roots,
             sources = SourceRegistry(),

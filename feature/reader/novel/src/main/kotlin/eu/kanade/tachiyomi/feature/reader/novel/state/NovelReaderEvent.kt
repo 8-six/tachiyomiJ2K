@@ -82,6 +82,9 @@ sealed interface NovelReaderEvent {
 
     data object PreviousChapterRequested : NovelReaderEvent
 
+    /** Reading back past the start, which goes on at the end of the previous chapter, as in J2K's pager. */
+    data object PreviousChapterEndRequested : NovelReaderEvent
+
     data object NextChapterRequested : NovelReaderEvent
 
     /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */

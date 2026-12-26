@@ -287,6 +287,7 @@ class AppChapterDownloadSourceTest {
                             application = application,
                             sources = registry(source),
                             networkHelper = helper,
+                            sourcesReady = {},
                             ioDispatcher = dispatcher,
                         ),
                 )
@@ -531,6 +532,7 @@ class AppChapterDownloadSourceTest {
                             application = application,
                             sources = registry(source),
                             networkHelper = helper,
+                            sourcesReady = {},
                             ioDispatcher = dispatcher,
                         ),
                 )
@@ -645,6 +647,7 @@ class AppChapterDownloadSourceTest {
                     application = application,
                     sources = registry(source),
                     networkHelper = helper,
+                    sourcesReady = {},
                     ioDispatcher = dispatcher,
                 )
             val first = target(sourceId = source.id, workPath = "/novel/1", chapterPath = "/Aa", key = "collideA")
@@ -696,6 +699,7 @@ class AppChapterDownloadSourceTest {
                     application = application,
                     sources = registry(source),
                     networkHelper = helper,
+                    sourcesReady = {},
                     ioDispatcher = dispatcher,
                 )
             val prefetchRoot = File(application.cacheDir, "download-prefetch")
@@ -731,6 +735,7 @@ class AppChapterDownloadSourceTest {
                 application = application,
                 sources = registry,
                 networkHelper = helper,
+                sourcesReady = {},
                 ioDispatcher = dispatcher,
             )
 

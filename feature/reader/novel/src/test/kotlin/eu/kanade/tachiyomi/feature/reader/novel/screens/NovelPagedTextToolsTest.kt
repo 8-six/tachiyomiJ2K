@@ -145,7 +145,7 @@ class NovelPagedTextToolsTest {
 
         assertTrue(NovelReaderToolEvent.HighlightTapped(1L) in events)
         assertTrue(NovelReaderEvent.MenuToggled !in events)
-        assertTrue(NovelReaderEvent.PreviousChapterRequested !in events)
+        assertTrue(NovelReaderEvent.PreviousChapterEndRequested !in events)
     }
 
     @Test

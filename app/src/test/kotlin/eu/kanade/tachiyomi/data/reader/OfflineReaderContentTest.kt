@@ -573,6 +573,7 @@ class OfflineReaderContentTest {
         val layout = DownloadLayout()
 
         return AppReaderContentLoader(
+            sourcesReady = {},
             application = application,
             localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = registry,

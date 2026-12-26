@@ -311,6 +311,17 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
       carregamento das extensões que ele esperava era de outra instância e nunca terminava; as capas
       na abertura a frio esperavam 10 s pelo mesmo motivo.
 
+45. [x] Relatório do QA sobre `7adaca54`. Falta o QA conferir:
+    - Downloads, a atualização agendada da biblioteca e o leitor esperam as extensões carregarem
+      (`SourcesReady`): com o app recém-aberto, uma fonte ainda não carregada contava como ausente.
+    - Voltar além da primeira página abre o capítulo anterior no fim, como no J2K, nos dois
+      leitores; o botão da barra continua a abrir onde a leitura parou.
+    - Novel rolada: a última linha some aos poucos acima do percentual, sem corte.
+    - Novel: escolher de novo o modo já aberto não troca o número da página por "0%".
+    - Lista de capítulos: a data vem sempre primeiro na segunda linha.
+    - Fica assim: o toque no centro da faixa mais baixa da tela pertence à barra de gestos do
+      Android.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

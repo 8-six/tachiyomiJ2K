@@ -182,18 +182,18 @@ class NovelReaderContentTest {
         composeRule.waitForIdle()
 
         assertEquals(1, events.count { it == NovelReaderEvent.NextChapterRequested })
-        assertTrue(NovelReaderEvent.PreviousChapterRequested !in events)
+        assertTrue(NovelReaderEvent.PreviousChapterEndRequested !in events)
     }
 
     @Test
-    fun aSwipePastTheFirstPageOpensThePreviousChapter() {
+    fun aSwipePastTheFirstPageOpensTheEndOfThePreviousChapter() {
         val events = mutableListOf<NovelReaderEvent>()
 
         show(loaded.copy(hasPreviousChapter = true).paged(), onEvent = { events += it })
         composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { swipeRight() }
         composeRule.waitForIdle()
 
-        assertEquals(1, events.count { it == NovelReaderEvent.PreviousChapterRequested })
+        assertEquals(1, events.count { it == NovelReaderEvent.PreviousChapterEndRequested })
         assertTrue(NovelReaderEvent.NextChapterRequested !in events)
     }
 

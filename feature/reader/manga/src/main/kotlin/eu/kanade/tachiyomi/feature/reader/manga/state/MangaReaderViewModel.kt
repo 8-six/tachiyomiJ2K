@@ -39,6 +39,7 @@ class MangaReaderViewModel(
     private val services: MangaReaderServices,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MangaReaderUiState())
+    private var isOpeningAtEnd = false
 
     val state: StateFlow<MangaReaderUiState> = _state.asStateFlow()
 
@@ -185,10 +186,16 @@ class MangaReaderViewModel(
                 decodeShownPages()
             }
 
-            MangaReaderEvent.NextChapterRequested,
-            MangaReaderEvent.PreviousChapterRequested,
-            -> {
-                moveChapter(next = event == MangaReaderEvent.NextChapterRequested)
+            MangaReaderEvent.NextChapterRequested -> {
+                moveChapter(next = true)
+            }
+
+            MangaReaderEvent.PreviousChapterRequested -> {
+                moveChapter(next = false)
+            }
+
+            MangaReaderEvent.PreviousChapterEndRequested -> {
+                moveChapter(next = false, isAtEnd = true)
             }
 
             is MangaReaderEvent.ChapterPicked -> {
@@ -269,6 +276,8 @@ class MangaReaderViewModel(
 
                     NavigationTarget.PreviousChapter -> moveChapter(next = false)
 
+                    NavigationTarget.PreviousChapterEnd -> moveChapter(next = false, isAtEnd = true)
+
                     NavigationTarget.None,
                     NavigationTarget.ToggleMenu,
                     is NavigationTarget.Item,
@@ -299,7 +308,9 @@ class MangaReaderViewModel(
         val transition = if (side == TransitionSide.NEXT) state.nextTransition else state.previousTransition
         val isSkipped = !state.settings.isTransitionAlwaysShown && transition?.missingChapters == 0
 
-        if (isSkipped && transition.toTitle != null) moveChapter(next = side == TransitionSide.NEXT)
+        if (isSkipped && transition.toTitle != null) {
+            moveChapter(next = side == TransitionSide.NEXT, isAtEnd = side == TransitionSide.PREVIOUS)
+        }
     }
 
     private fun decodeShownPages() {
@@ -490,7 +501,10 @@ class MangaReaderViewModel(
         val resumed =
             if (pages.isEmpty()) null else resumePosition(chapter = chapter, kind = kind, contentLength = pages.size)
 
-        val page = (resumed as? ResumePositionResult.Ready)?.run { position.index.toInt() }
+        val page =
+            (resumed as? ResumePositionResult.Ready)?.run {
+                if (isOpeningAtEnd) pages.lastIndex else position.index.toInt()
+            }
 
         when {
             result is ChapterContentResult.Failed -> {
@@ -504,6 +518,7 @@ class MangaReaderViewModel(
             }
 
             else -> {
+                isOpeningAtEnd = false
                 progress.open(chapter = chapter, page = page)
                 images.open(chapterPath = chapter.path, names = pages)
                 onEvent(
@@ -545,6 +560,7 @@ class MangaReaderViewModel(
     private fun moveChapter(
         next: Boolean,
         path: String? = null,
+        isAtEnd: Boolean = false,
     ) {
         val state = _state.value
         val isAvailable =
@@ -578,6 +594,7 @@ class MangaReaderViewModel(
                 when (moved) {
                     is ReadingSessionResult.Ready -> {
                         session = moved.session
+                        isOpeningAtEnd = isAtEnd
                         loadCurrentChapter()
                     }
 

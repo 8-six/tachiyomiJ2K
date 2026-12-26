@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.download.ChapterDownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.RemoteFile
+import eu.kanade.tachiyomi.data.extension.SourcesReady
 import eu.kanade.tachiyomi.data.reader.NovelLocalImages
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -53,6 +54,7 @@ class AppChapterDownloadSource(
     application: Application,
     private val sources: SourceRegistry,
     private val networkHelper: NetworkHelper,
+    private val sourcesReady: SourcesReady,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ChapterDownloadSource {
     private val prefetchRoot = File(application.cacheDir, PREFETCH_DIR)
@@ -71,6 +73,8 @@ class AppChapterDownloadSource(
 
     override suspend fun resolveContent(target: DownloadTarget): ChapterContentSource? =
         withContext(ioDispatcher) {
+            sourcesReady.await()
+
             val origin = memberOrigin(target)
 
             when (val source = sources.get(origin.memberKey.sourceId)) {

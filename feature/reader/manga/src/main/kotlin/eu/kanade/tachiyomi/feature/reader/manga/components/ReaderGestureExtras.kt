@@ -46,4 +46,14 @@ internal fun rememberTransitionSwipe(
     shownTransition: TransitionSide?,
     onEvent: (MangaReaderEvent) -> Unit,
 ): NestedScrollConnection =
-    rememberSwipeThrough(sideOf = { shownTransition }, onOpen = { side -> onEvent(side.openEvent()) })
+    rememberSwipeThrough(
+        sideOf = { shownTransition },
+        onOpen = { side ->
+            onEvent(
+                when (side) {
+                    TransitionSide.NEXT -> MangaReaderEvent.NextChapterRequested
+                    TransitionSide.PREVIOUS -> MangaReaderEvent.PreviousChapterEndRequested
+                },
+            )
+        },
+    )

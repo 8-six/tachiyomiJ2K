@@ -335,6 +335,7 @@ private fun NovelReaderBody(
             val (reserved, scrolledUnder) = viewerInsets(mode = mode, isFullscreen = state.settings.isFullscreen)
             val viewerModifier = Modifier.fillMaxSize().windowInsetsPadding(reserved)
 
+            val paper = state.settings.paper(appPaper())
             val pillRoom = if (state.settings.isPageNumberShown) positionPillRoom() else 0.dp
 
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
@@ -358,7 +359,7 @@ private fun NovelReaderBody(
                         state = state,
                         style = style,
                         onEvent = onEvent,
-                        modifier = viewerModifier.drawnAbove(pillRoom),
+                        modifier = viewerModifier.drawnAbove(room = pillRoom, paper = paper.background),
                         insets = scrolledUnder.asPaddingValues().withRoomBelow(pillRoom),
                     )
                 }

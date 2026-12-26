@@ -60,7 +60,7 @@ class ReaderNavigationTest {
         assertEquals(NavigationTarget.Item(1), ltr.navigationTarget(ReaderAction.LEFT))
         assertEquals(NavigationTarget.NextChapter, rtl.navigationTarget(ReaderAction.LEFT_CHAPTER))
         assertEquals(NavigationTarget.PreviousChapter, ltr.navigationTarget(ReaderAction.LEFT_CHAPTER))
-        assertEquals(NavigationTarget.PreviousChapter, first.navigationTarget(ReaderAction.PREVIOUS))
+        assertEquals(NavigationTarget.PreviousChapterEnd, first.navigationTarget(ReaderAction.PREVIOUS))
         assertEquals(NavigationTarget.None, last.navigationTarget(ReaderAction.NEXT))
         assertEquals(NavigationTarget.ToggleMenu, ltr.navigationTarget(ReaderAction.TOGGLE_MENU))
         assertEquals(NavigationTarget.Scroll(1), state.inMode(ReadingMode.WEBTOON).navigationTarget(ReaderAction.NEXT))

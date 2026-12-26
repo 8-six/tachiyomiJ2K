@@ -188,7 +188,7 @@ private fun PagerItem(
                         CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
                             ChapterTransitionPage(
                                 transition = transition,
-                                onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                                onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterEndRequested) },
                             )
                         }
                     }

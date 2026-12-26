@@ -232,6 +232,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         MangaReaderEvent.ReloadRequested,
         MangaReaderEvent.PauseRequested,
         MangaReaderEvent.PreviousChapterRequested,
+        MangaReaderEvent.PreviousChapterEndRequested,
         MangaReaderEvent.NextChapterRequested,
         is MangaReaderRetryEvent,
         -> {
@@ -386,6 +387,7 @@ private fun MangaReaderUiState.applyTarget(target: NavigationTarget): MangaReade
         NavigationTarget.None,
         NavigationTarget.NextChapter,
         NavigationTarget.PreviousChapter,
+        NavigationTarget.PreviousChapterEnd,
         -> {
             this
         }

@@ -580,6 +580,12 @@ class MangaReaderViewModelTest {
                 assertEquals("Chapter 2", viewModel.state.value.chapterTitle)
                 assertTrue(viewModel.state.value.hasPreviousChapter)
                 assertFalse(viewModel.state.value.hasNextChapter)
+
+                viewModel.onEvent(MangaReaderEvent.PreviousChapterEndRequested)
+                advanceUntilIdle()
+
+                assertEquals("Chapter 1", viewModel.state.value.chapterTitle)
+                assertEquals(2, viewModel.state.value.currentPage)
             }
         }
 

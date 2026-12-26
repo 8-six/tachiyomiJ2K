@@ -134,6 +134,7 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
         NovelReaderEvent.StartReached,
         NovelReaderEvent.ContentFitsViewport,
         NovelReaderEvent.PreviousChapterRequested,
+        NovelReaderEvent.PreviousChapterEndRequested,
         NovelReaderEvent.NextChapterRequested,
         NovelReaderEvent.RetryRequested,
         NovelReaderEvent.ReloadRequested,
@@ -280,7 +281,8 @@ private fun NovelReaderUiState.reduceDisplay(event: NovelReaderDisplayEvent): No
             copy(
                 settings = changed,
                 isAutoScrolling = false,
-                page = null,
+                // The same mode again opens no new viewer, which would count the pages anew.
+                page = page.takeIf { changed.readingMode == settings.readingMode },
                 chapters = if (isContinuous) chapters else chapters.filter { it.path == currentChapterPath },
                 isAppending = isAppending && isContinuous,
                 appendError = appendError.takeIf { isContinuous },

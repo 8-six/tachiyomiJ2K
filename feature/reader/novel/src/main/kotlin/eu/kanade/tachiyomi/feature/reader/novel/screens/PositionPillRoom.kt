@@ -6,15 +6,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 
-/** The place stands under the text, not over it. Only the drawing ends there: touches still reach the list. */
-internal fun Modifier.drawnAbove(room: Dp): Modifier =
+private val FadeHeight = 24.dp
+
+/**
+ * The place stands under the text, not over it: the text fades into the [paper] above it, so no line is cut through.
+ * Only the drawing ends there: touches still reach the list.
+ */
+internal fun Modifier.drawnAbove(
+    room: Dp,
+    paper: Color,
+): Modifier =
     drawWithContent {
-        clipRect(bottom = size.height - room.toPx()) { this@drawWithContent.drawContent() }
+        val end = size.height - room.toPx()
+        val start = end - FadeHeight.toPx()
+
+        clipRect(bottom = end) { this@drawWithContent.drawContent() }
+
+        if (room > 0.dp) {
+            drawRect(
+                brush =
+                    Brush.verticalGradient(
+                        colors = listOf(paper.copy(alpha = 0f), paper),
+                        startY = start,
+                        endY = end,
+                    ),
+                topLeft = Offset(x = 0f, y = start),
+                size = Size(width = size.width, height = end - start),
+            )
+        }
     }
 
 internal fun PaddingValues.withRoomBelow(room: Dp): PaddingValues =

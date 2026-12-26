@@ -167,7 +167,7 @@ private fun LazyListScope.stripItems(
                 StripTransition(
                     transition = state.previousTransition,
                     minHeight = transitionHeight,
-                    onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                    onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterEndRequested) },
                 )
             }
 

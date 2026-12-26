@@ -220,6 +220,8 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
 
+            NovelReaderEvent.PreviousChapterEndRequested -> openPreviousAtEnd()
+
             is NovelReaderEvent.BookmarkToggled -> toggleBookmark(event)
 
             // The position is saved first, as for a chapter change, so the chapter opens where it was.
@@ -518,6 +520,12 @@ class NovelReaderViewModel(
             hasNextChapter = current.nextChapter != null,
         ),
     )
+
+    private fun openPreviousAtEnd() {
+        moveChapter(isAllowed = _state.value.hasPreviousChapter, offset = Long.MAX_VALUE) { current ->
+            current.movedToPrevious()
+        }
+    }
 
     private fun moveChapter(
         isAllowed: Boolean = true,

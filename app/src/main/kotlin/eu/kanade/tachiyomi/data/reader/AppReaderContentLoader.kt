@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.data.download.downloadSourceName
+import eu.kanade.tachiyomi.data.extension.SourcesReady
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -29,7 +30,8 @@ import java.io.File
 class AppReaderContentLoader(
     application: Application,
     localRoots: LocalRoots,
-    sources: SourceRegistry,
+    private val sources: SourceRegistry,
+    private val sourcesReady: SourcesReady,
     library: LibraryRepository,
     offlineReader: OfflineChapterReader,
     private val networkStatus: ReaderNetworkStatus,
@@ -52,6 +54,8 @@ class AppReaderContentLoader(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<List<String>> {
+        awaitSource(key.sourceId)
+
         val downloadedKey =
             ReaderCache.ChapterKey(
                 sourceId = key.sourceId,
@@ -152,6 +156,8 @@ class AppReaderContentLoader(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<NovelChapterContent> {
+        awaitSource(key.sourceId)
+
         val downloadedKey =
             ReaderCache.ChapterKey(
                 sourceId = key.sourceId,
@@ -267,6 +273,11 @@ class AppReaderContentLoader(
                 networkNovelChapter(key = key, chapterPath = chapterPath) is ChapterContentResult.Ready
             }
         }
+
+    // A chapter opened with the app: even a downloaded one is found by the name of its source.
+    private suspend fun awaitSource(sourceId: Long) {
+        if (sourceId != LocalSource.ID && sources.get(sourceId) == null) sourcesReady.await()
+    }
 
     private suspend fun networkMangaPageNames(
         key: WorkKey,

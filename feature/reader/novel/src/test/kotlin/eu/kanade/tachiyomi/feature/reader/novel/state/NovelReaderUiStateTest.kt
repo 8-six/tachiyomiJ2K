@@ -146,6 +146,17 @@ class NovelReaderUiStateTest {
     }
 
     @Test
+    fun `picking the open mode again keeps the page number`() {
+        val paged =
+            loaded
+                .reduce(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.PAGED))
+                .reduce(NovelReaderEvent.PageShown(index = 0, count = 32))
+
+        assertEquals(paged.page, paged.reduce(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.PAGED)).page)
+        assertNull(paged.reduce(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.CHAPTER)).page)
+    }
+
+    @Test
     fun `changed settings keep the reading mode and jump back to the position`() {
         val paged = loaded.reduce(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.PAGED))
         val bigger =

@@ -17,4 +17,7 @@ sealed interface NavigationTarget {
     data object NextChapter : NavigationTarget
 
     data object PreviousChapter : NavigationTarget
+
+    /** One page back from the start of the chapter. */
+    data object PreviousChapterEnd : NavigationTarget
 }

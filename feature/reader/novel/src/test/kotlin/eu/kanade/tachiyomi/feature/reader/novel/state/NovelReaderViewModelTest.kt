@@ -160,6 +160,13 @@ class NovelReaderViewModelTest {
                 assertFalse(viewModel.state.value.hasNextChapter)
                 // Each opened chapter is reported, so the app can queue the chapters ahead of it.
                 assertEquals(listOf("/c1", "/c2"), downloads.opened)
+
+                viewModel.onEvent(NovelReaderEvent.OffsetShown(3L))
+                viewModel.onEvent(NovelReaderEvent.PreviousChapterEndRequested)
+                advanceUntilIdle()
+
+                assertEquals("Chapter 1", viewModel.state.value.chapterTitle)
+                assertEquals("First chapter.".length.toLong(), viewModel.state.value.offset)
             }
         }
 

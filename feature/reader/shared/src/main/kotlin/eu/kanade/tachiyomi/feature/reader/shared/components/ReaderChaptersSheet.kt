@@ -139,5 +139,5 @@ private fun ReaderChapterItem.details(): String {
     // A local file has no scanlator: its name stands there, which is often the heading again.
     val group = scanlator?.takeUnless { name -> name.isBlank() || name.equals(heading ?: title, ignoreCase = true) }
 
-    return listOfNotNull(heading, released, group).joinToString(" • ")
+    return listOfNotNull(released, heading, group).joinToString(" • ")
 }

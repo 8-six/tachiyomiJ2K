@@ -115,6 +115,7 @@ class AppWorkerFactoryTest {
                 },
             runState = runState,
             notifier = notifier,
+            sourcesReady = {},
         )
     }
 

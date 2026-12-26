@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.core.preferences.MANGA_NON_COMPLETED
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
+import eu.kanade.tachiyomi.data.extension.SourcesReady
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
@@ -26,6 +27,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,6 +53,7 @@ class LibraryUpdateWorkerTest {
         )
     private val runState = LibraryUpdateRunState()
     private var widgetRefreshes = 0
+    private var sourcesReady = SourcesReady {}
     private val notifier = FakeLibraryUpdateNotifier(application)
     private val work = LibraryUpdateWork(key = WorkKey(sourceId = 1L, path = "/work"), title = "Work")
     private val newChapters =
@@ -85,6 +88,24 @@ class LibraryUpdateWorkerTest {
             assertTrue(notifier.dismissals > 0)
             assertTrue(preferences.libraryUpdateLastTimestamp().get() > 0L)
             assertEquals(1, widgetRefreshes)
+        }
+
+    @Test
+    fun `an update that starts the app waits for its extensions`() =
+        runTest {
+            val loaded = CompletableDeferred<Unit>()
+            val engine = FakeLibraryUpdateEngine()
+
+            sourcesReady = SourcesReady { loaded.await() }
+
+            val run = launch { worker(engine = engine, input = LibraryUpdateRequest().toInputData()).doWork() }
+
+            runCurrent()
+            assertTrue(engine.requests.isEmpty())
+
+            loaded.complete(Unit)
+            run.join()
+            assertEquals(1, engine.requests.size)
         }
 
     @Test
@@ -267,6 +288,7 @@ class LibraryUpdateWorkerTest {
                         runner = runner,
                         runState = runState,
                         notifier = notifier,
+                        sourcesReady = sourcesReady,
                     )
             }
 

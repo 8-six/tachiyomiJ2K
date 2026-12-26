@@ -906,6 +906,7 @@ class AppReaderContentLoaderTest {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
+            sourcesReady = {},
             application = application,
             localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = sources,

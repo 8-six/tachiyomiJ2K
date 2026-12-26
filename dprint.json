@@ -13,8 +13,7 @@
   "excludes": [
     "**/build",
     ".gradle",
-    ".kotlin",
-    ".agents/skills"
+    ".kotlin"
   ],
   "plugins": [
     "https://plugins.dprint.dev/json-0.28.3.wasm",

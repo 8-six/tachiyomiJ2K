@@ -37,6 +37,15 @@ Os itens 1 a 47 estão na `next`. O que falta, em ordem:
    que a fonte respondeu, e a causa segue desconhecida.
 3. Abrir o leitor a partir da linha do capítulo, como o J2K (veja "Pendências").
 4. As quedas de quadro, que esperam a escolha do dono.
+5. Rodar uma vez os workflows `qa-*`: vieram da `work/qa` com caminhos e entradas novos e ainda não
+   rodaram assim. Comece por `qa-emulator` com `only=perf_screens`, que também mostra as abas novas
+   de Navegar. Os scripts de `e2e/qa/phone` e `e2e/qa/tour` também não foram repetidos em um
+   celular.
+
+Provado aqui, sem aparelho: testes, detekt, ktlint, Android Lint dos módulos alterados, estabilidade
+do Compose, compilação do `:app` e do `:benchmark`, `tools/check.sh` e os scripts de
+`tools/screenshots`. Confira o CI do último commit da `next` antes de começar: esta sessão terminou
+sem ver o resultado.
 
 ## Feito
 

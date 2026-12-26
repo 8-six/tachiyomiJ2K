@@ -179,4 +179,10 @@ class MangaReaderUiStateTest {
 
         assertSame(state.viewerPages, state.viewerPages)
     }
+
+    @Test
+    fun `an error brings the bars back with the toolbars`() {
+        assertEquals(false, MangaReaderUiState(isLoading = false).isChromeVisible)
+        assertEquals(true, MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY).isChromeVisible)
+    }
 }

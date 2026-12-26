@@ -42,7 +42,9 @@ fun ReaderSlider(
         snapshotFlow { currentValue }.collect { stored -> slider.value = stored.toFloat() }
     }
 
-    Column(modifier = modifier.padding(horizontal = LocalTachiSpacing.current.large)) {
+    val spacing = LocalTachiSpacing.current
+
+    Column(modifier = modifier.padding(start = spacing.large, top = spacing.small, end = spacing.large)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = spec.label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Text(text = spec.valueText ?: value.toString(), style = MaterialTheme.typography.labelLarge)

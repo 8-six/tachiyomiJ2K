@@ -191,4 +191,10 @@ class NovelReaderUiStateTest {
 
         assertEquals(120L, state.copy(offset = 120L).forText().offset)
     }
+
+    @Test
+    fun `an error brings the bars back with the toolbars`() {
+        assertEquals(false, NovelReaderUiState(isLoading = false).isChromeVisible)
+        assertEquals(true, NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY).isChromeVisible)
+    }
 }

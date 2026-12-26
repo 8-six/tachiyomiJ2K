@@ -94,13 +94,17 @@ private fun DisplaySwitches(
             onCheckedChange = { isChecked -> onChange(settings.copy(isPageNumberShown = isChecked)) },
         )
 
-        // The other modes scroll on, so only the paged one has these to choose, as in J2K.
-        if (settings.readingMode == NovelReadingMode.PAGED) {
+        // One chapter at a time always ends in the transition.
+        if (settings.readingMode != NovelReadingMode.CHAPTER) {
             ReaderSwitchRow(
                 label = stringResource(SharedR.string.reader_always_show_transition),
                 isChecked = settings.isTransitionAlwaysShown,
                 onCheckedChange = { isChecked -> onChange(settings.copy(isTransitionAlwaysShown = isChecked)) },
             )
+        }
+
+        // The other modes scroll, with no page to turn.
+        if (settings.readingMode == NovelReadingMode.PAGED) {
             ReaderSwitchRow(
                 label = stringResource(SharedR.string.reader_page_transitions),
                 isChecked = settings.isPageAnimated,

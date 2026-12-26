@@ -49,6 +49,10 @@ data class NovelReaderUiState(
     val isReady: Boolean
         get() = !isLoading && error == null
 
+    /** The toolbars also stand over an error, with the ways out of it. */
+    val isChromeVisible: Boolean
+        get() = isMenuVisible || error != null
+
     /** Whether the open chapter is bookmarked, for the toolbar's menu. */
     val isChapterBookmarked: Boolean
         get() = tools.contents.any { entry -> entry.chapterPath == currentChapterPath && entry.isBookmarked }

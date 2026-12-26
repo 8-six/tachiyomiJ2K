@@ -70,6 +70,8 @@ class NovelReaderContentTest {
 
     private val oneChapter = NovelReaderSettings(seriesReadingMode = NovelReadingMode.CHAPTER)
 
+    private val continuous = NovelReaderSettings(seriesReadingMode = NovelReadingMode.CONTINUOUS)
+
     private val transition =
         ChapterTransition(
             side = TransitionSide.NEXT,
@@ -355,6 +357,20 @@ class NovelReaderContentTest {
     @Test
     fun novelReaderOneChapterEnd() {
         show(loaded.copy(nextTransition = transition, settings = oneChapter))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun theContinuousTextNamesTheChapterLeftAndTheNextOne() {
+        val chapters =
+            listOf(1, 2).map { number ->
+                NovelChapterText(path = "/c$number", title = "Chapter $number", text = text)
+            }
+
+        show(loaded.copy(chapters = chapters, settings = continuous))
+        composeRule.onNodeWithText("Finished:").assertExists()
+        composeRule.onNodeWithText("Chapter 1").assertExists()
+        composeRule.onNodeWithText("Chapter 2").assertExists()
         composeRule.onRoot().captureRoboImage()
     }
 

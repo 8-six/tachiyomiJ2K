@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
 import eu.kanade.tachiyomi.feature.reader.shared.components.rememberSwipeThrough
@@ -178,12 +179,7 @@ private fun ChapterList(
 
         state.scrollEnd?.let { transition ->
             item(key = TRANSITION_KEY, contentType = TYPE_TRANSITION) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    ChapterTransitionPage(
-                        transition = transition,
-                        onOpenChapter = { currentOnEvent.openNextChapter() },
-                    )
-                }
+                CentredTransition(transition = transition, onOpenChapter = { currentOnEvent.openNextChapter() })
             }
         }
 
@@ -192,6 +188,17 @@ private fun ChapterList(
                 WindowFooter(state = state, onRetry = { currentOnEvent(NovelReaderEvent.AppendRetried) })
             }
         }
+    }
+}
+
+@Composable
+private fun CentredTransition(
+    transition: ChapterTransition,
+    onOpenChapter: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        ChapterTransitionPage(transition = transition, onOpenChapter = onOpenChapter)
     }
 }
 
@@ -252,7 +259,23 @@ private fun LazyListScope.chapterItems(
     state.chapters.forEachIndexed { index, chapter ->
         if (hasHeaders && index > 0) {
             item(key = HEADER_KEY_PREFIX + chapter.path, contentType = TYPE_HEADER) {
-                ChapterHeader(title = chapter.title, style = style, margin = state.settings.horizontalMargin)
+                val left = state.chapters[index - 1]
+
+                // The same page as in the other modes, without its button: the text goes on into the chapter.
+                if (state.settings.isTransitionAlwaysShown) {
+                    CentredTransition(
+                        transition =
+                            ChapterTransition(
+                                side = TransitionSide.NEXT,
+                                fromTitle = left.title,
+                                toTitle = chapter.title,
+                                missingChapters = 0,
+                            ),
+                        onOpenChapter = null,
+                    )
+                } else {
+                    ChapterHeader(title = chapter.title, style = style, margin = state.settings.horizontalMargin)
+                }
             }
         }
 

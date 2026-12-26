@@ -67,7 +67,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageActionsHost
-import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
@@ -121,7 +120,7 @@ fun MangaReaderScreen(
 
     ReaderSystemWindowEffects(
         isKeepScreenOn = settings.isKeepScreenOn,
-        isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
+        isSystemBarsHidden = settings.isFullscreen && !state.isChromeVisible,
         orientation = state.orientation,
     )
     ReaderBrightnessEffect(windowBrightness = settings.brightness.window)
@@ -329,22 +328,11 @@ private fun BoxScope.ReaderChrome(
         onEvent = onEvent,
     )
 
-    if (isPageNumberVisible) {
-        PageNumberLabel(
-            state = state,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(pageNumberInsets(state))
-                    .padding(LocalTachiSpacing.current.small),
-        )
-    }
+    PageNumberSlot(state = state, isVisible = isPageNumberVisible, bars = bottomBar)
 }
 
-private val MangaReaderUiState.isChromeVisible: Boolean
-    get() = isMenuVisible || error != null
-
-// The page actions and their notices, which stay clear of the bars. The bottom one already covers the navigation bar.
+// The page actions and their notices, which stay clear of the bars and of the page number. Both already cover the
+// navigation bar.
 @Composable
 private fun BoxScope.ReaderNotices(
     state: MangaReaderUiState,
@@ -352,7 +340,7 @@ private fun BoxScope.ReaderNotices(
     onEvent: (MangaReaderEvent) -> Unit,
 ) {
     val density = LocalDensity.current
-    val barPadding = with(density) { if (state.isChromeVisible) bars.height.toDp() else 0.dp }
+    val barPadding = with(density) { if (state.isChromeVisible) bars.height.toDp() else bars.numberHeight.toDp() }
     val beside = bars.besidePadding(state)
 
     PageActionsHost(

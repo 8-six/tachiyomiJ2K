@@ -136,5 +136,8 @@ private fun ReaderChapterItem.details(): String {
     val released =
         dateUpload.takeIf { it > 0 }?.let { millis -> DateUtils.getRelativeTimeSpanString(millis).toString() }
 
-    return listOfNotNull(heading, released, scanlator?.ifBlank { null }).joinToString(" • ")
+    // A local file has no scanlator: its name stands there, which is often the heading again.
+    val group = scanlator?.takeUnless { name -> name.isBlank() || name.equals(heading ?: title, ignoreCase = true) }
+
+    return listOfNotNull(heading, released, group).joinToString(" • ")
 }

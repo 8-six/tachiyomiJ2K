@@ -84,7 +84,7 @@ fun <T> ReaderChoiceChips(
     }
 }
 
-/** Chips that wrap at the sheet's edges. */
+/** Chips that wrap at the sheet's edges, with room under them for what follows. */
 @Composable
 fun ReaderChipRow(
     modifier: Modifier = Modifier,
@@ -93,7 +93,7 @@ fun ReaderChipRow(
     val spacing = LocalTachiSpacing.current
 
     FlowRow(
-        modifier = modifier.padding(horizontal = spacing.large),
+        modifier = modifier.padding(start = spacing.large, end = spacing.large, bottom = spacing.small),
         horizontalArrangement = Arrangement.spacedBy(spacing.small),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
         content = content,

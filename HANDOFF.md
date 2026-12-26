@@ -292,6 +292,18 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - Fica assim: o botão de cortar bordas na faixa longa é do J2K; o traço do chip "Nunito" é o da
       própria fonte.
 
+43. [x] Leitores, relatório do QA sobre `81aee115`. Falta o QA conferir:
+    - Lista de capítulos da novel: o nome que repete o título aparece uma vez só.
+    - Novel rolada: o texto termina acima do percentual, e o toque vale até a borda.
+    - Contínuo: entre dois capítulos, "Concluído / Próximo" com "Sempre mostrar transição" ligado;
+      com ele desligado, só a linha e o título.
+    - Mangá: o aviso do modo de leitura fica acima do número da página.
+    - Tela de erro: as barras do sistema aparecem junto com as do leitor.
+    - Folha de ajustes: o mesmo espaço antes de cada controle deslizante e depois de cada grupo de
+      chips.
+    - Fica assim: a barra de cima cobre o começo do texto enquanto o menu está aberto, como no J2K,
+      e o brilho fica em "Filtro" no mangá (J2K) e em "Geral" na novel, que não tem essa aba.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

@@ -57,6 +57,10 @@ data class MangaReaderUiState(
     val bitmap: ImageBitmap?
         get() = pageImages[currentPage]
 
+    /** The toolbars also stand over an error, with the ways out of it. */
+    val isChromeVisible: Boolean
+        get() = isMenuVisible || error != null
+
     /** Whether the open chapter is bookmarked, for the toolbar's menu. */
     val isChapterBookmarked: Boolean
         get() = chapterList.any { chapter -> chapter.path == currentChapterPath && chapter.isBookmarked }

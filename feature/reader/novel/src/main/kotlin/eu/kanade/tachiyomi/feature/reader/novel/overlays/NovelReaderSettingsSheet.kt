@@ -192,9 +192,7 @@ private fun SizeSection(
     settings: NovelReaderSettings,
     onChange: (NovelReaderSettings) -> Unit,
 ) {
-    val spacing = LocalTachiSpacing.current
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+    Column {
         ReaderSlider(
             spec =
                 ReaderSliderSpec(
@@ -243,9 +241,7 @@ private fun LayoutSection(
     settings: NovelReaderSettings,
     onChange: (NovelReaderSettings) -> Unit,
 ) {
-    val spacing = LocalTachiSpacing.current
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
+    Column {
         ReaderSlider(
             spec =
                 ReaderSliderSpec(

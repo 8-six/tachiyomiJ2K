@@ -26,11 +26,9 @@ import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -46,11 +44,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,7 +102,7 @@ fun NovelReaderScreen(
     // The bars come back with the menu, as in the manga reader.
     ReaderSystemWindowEffects(
         isKeepScreenOn = settings.isKeepScreenOn,
-        isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
+        isSystemBarsHidden = settings.isFullscreen && !state.isChromeVisible,
         orientation = settings.orientation,
     )
     ReaderBrightnessEffect(windowBrightness = settings.brightness.window)
@@ -205,7 +201,7 @@ private fun BoxScope.NovelReaderChrome(
     onBack: () -> Unit,
     onOpenInWebView: (() -> Unit)?,
 ) {
-    val isVisible = state.isMenuVisible || state.error != null
+    val isVisible = state.isChromeVisible
     val bars = updateTransition(targetState = isVisible, label = "bars")
     val isInTheWay = state.tools.search.isOpen || state.tools.selection != null || state.page?.isPastEnd == true
     // The place stands where the bottom bar does, so it waits for the bar to be gone.
@@ -244,20 +240,6 @@ private fun BoxScope.NovelReaderChrome(
                     .padding(LocalTachiSpacing.current.small),
         )
     }
-}
-
-// The room of the page number under the page's last line: the pill and the gaps around it.
-@Composable
-@ReadOnlyComposable
-private fun positionPillRoom(): Dp {
-    val spacing = LocalTachiSpacing.current
-    val line =
-        with(LocalDensity.current) {
-            MaterialTheme.typography.labelLarge.lineHeight
-                .toDp()
-        }
-
-    return line + (spacing.extraSmall + spacing.small) * 2
 }
 
 @Composable
@@ -376,8 +358,8 @@ private fun NovelReaderBody(
                         state = state,
                         style = style,
                         onEvent = onEvent,
-                        modifier = viewerModifier,
-                        insets = scrolledUnder.asPaddingValues(),
+                        modifier = viewerModifier.drawnAbove(pillRoom),
+                        insets = scrolledUnder.asPaddingValues().withRoomBelow(pillRoom),
                     )
                 }
             }

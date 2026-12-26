@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -24,6 +26,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
+import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_POSITION_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.family
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
@@ -59,7 +62,7 @@ class NovelReaderLooksTest {
 
     @Test
     fun `the scrolled text runs behind the hidden bars and does not move when they show`() {
-        show(text = "Some text.")
+        show(text = "Some text.", settings = NovelReaderSettings(isPageNumberShown = false))
         dispatchBars(isShown = true)
         val shown = composeRule.onNodeWithText("Some text.").getUnclippedBoundsInRoot().top
 
@@ -71,6 +74,21 @@ class NovelReaderLooksTest {
         assertEquals(0.dp, list.top)
         assertEquals(composeRule.onRoot().getUnclippedBoundsInRoot().bottom, list.bottom)
         assertTrue("$shown", shown >= with(composeRule.density) { STATUS_BAR_PIXELS.toDp() })
+    }
+
+    @Test
+    fun `the place stands under the scrolled text`() {
+        show(text = (0 until LINES).joinToString(separator = "\n") { line -> "Line $line" })
+        dispatchBars(isShown = false)
+
+        val place = composeRule.onNodeWithTag(NOVEL_READER_POSITION_TAG).fetchSemanticsNode().boundsInRoot
+        val image = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        val beside =
+            (place.top.toInt() until image.height).flatMap { y ->
+                (0 until place.left.toInt() - PILL_EDGE).map { x -> image.getPixel(x, y) }
+            }
+
+        assertEquals(1, beside.distinct().size)
     }
 
     @Test
@@ -153,6 +171,7 @@ class NovelReaderLooksTest {
     private fun show(
         text: String,
         jump: NovelJump? = null,
+        settings: NovelReaderSettings = NovelReaderSettings(),
         onEvent: (NovelReaderEvent) -> Unit = {},
     ) {
         val state =
@@ -162,6 +181,7 @@ class NovelReaderLooksTest {
                 chapters = listOf(NovelChapterText(path = "/c1", title = "Chapter 1", text = text)),
                 currentChapterPath = "/c1",
                 jump = jump,
+                settings = settings,
             )
 
         composeRule.setContent {
@@ -203,6 +223,9 @@ class NovelReaderLooksTest {
         const val STATUS_BAR_PIXELS = 140
         const val NAV_BAR_PIXELS = 135
         const val LINES = 200
+
+        // The pixels its smooth edge spills into.
+        const val PILL_EDGE = 2
         const val JUMP_LINE = 50
         const val FAR = 100_000f
     }

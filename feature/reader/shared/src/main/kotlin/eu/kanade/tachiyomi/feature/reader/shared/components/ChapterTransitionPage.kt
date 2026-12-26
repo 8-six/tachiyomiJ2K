@@ -4,14 +4,13 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,16 +39,16 @@ private val TransitionMaxWidth = 480.dp
 
 /**
  * J2K's page between two chapters: the chapter being left, the one ahead, and a warning when chapters are missing
- * between them. The button opens the chapter ahead, as a swipe past this page does.
+ * between them. The button opens the chapter ahead, as a swipe past this page does; without [onOpenChapter] the text
+ * goes on into it by itself.
  */
 @Composable
 fun ChapterTransitionPage(
     transition: ChapterTransition,
-    onOpenChapter: () -> Unit,
+    onOpenChapter: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val isNext = transition.side == TransitionSide.NEXT
     val target = transition.toTitle
 
     Column(
@@ -69,37 +67,52 @@ fun ChapterTransitionPage(
                 textAlign = TextAlign.Center,
             )
         } else {
-            val first = if (isNext) transition.fromTitle else target
-            val second = if (isNext) target else transition.fromTitle
-            // J2K marks the chapter ahead: the upper one going back, the lower one going on.
-            val isMarked = transition.isTargetDownloaded
-
-            TransitionChapter(
-                label = stringResource(transition.side.firstLabel()),
-                title = first,
-                isDownloaded = isMarked.takeUnless { isNext },
-            )
-            TransitionChapter(
-                label = stringResource(transition.side.secondLabel()),
-                title = second,
-                isDownloaded = isMarked.takeIf { isNext },
-            )
+            TransitionChapters(transition = transition, target = target)
 
             if (transition.missingChapters > 0) MissingChaptersWarning(count = transition.missingChapters)
 
-            TachiTonalButton(
-                onClick = onOpenChapter,
-                modifier = Modifier.sizeIn(minHeight = TachiTokens.TouchTarget),
-            ) {
-                Icon(
-                    painter = painterResource(transition.side.buttonIcon()),
-                    contentDescription = null,
-                    modifier = Modifier.size(TachiTokens.Icon),
-                )
-                Spacer(modifier = Modifier.width(spacing.small))
-                Text(text = stringResource(transition.side.buttonText()))
-            }
+            if (onOpenChapter != null) OpenChapterButton(side = transition.side, onClick = onOpenChapter)
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.TransitionChapters(
+    transition: ChapterTransition,
+    target: String,
+) {
+    val isNext = transition.side == TransitionSide.NEXT
+    val first = if (isNext) transition.fromTitle else target
+    val second = if (isNext) target else transition.fromTitle
+    // J2K marks the chapter ahead: the upper one going back, the lower one going on.
+    val isMarked = transition.isTargetDownloaded
+
+    TransitionChapter(
+        label = stringResource(transition.side.firstLabel()),
+        title = first,
+        isDownloaded = isMarked.takeUnless { isNext },
+    )
+    TransitionChapter(
+        label = stringResource(transition.side.secondLabel()),
+        title = second,
+        isDownloaded = isMarked.takeIf { isNext },
+    )
+}
+
+@Composable
+private fun OpenChapterButton(
+    side: TransitionSide,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TachiTonalButton(onClick = onClick, modifier = modifier.sizeIn(minHeight = TachiTokens.TouchTarget)) {
+        Icon(
+            painter = painterResource(side.buttonIcon()),
+            contentDescription = null,
+            modifier = Modifier.size(TachiTokens.Icon),
+        )
+        Spacer(modifier = Modifier.width(LocalTachiSpacing.current.small))
+        Text(text = stringResource(side.buttonText()))
     }
 }
 
@@ -176,37 +189,6 @@ private fun DownloadMark(
         contentDescription = stringResource(label),
         modifier = modifier.size(TachiTokens.Icon),
     )
-}
-
-@Composable
-private fun MissingChaptersWarning(
-    count: Int,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = LocalTachiSpacing.current
-
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    ) {
-        Row(
-            modifier = Modifier.padding(spacing.medium),
-            horizontalArrangement = Arrangement.spacedBy(spacing.small),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Warning,
-                contentDescription = null,
-                modifier = Modifier.size(TachiTokens.Icon),
-            )
-            Text(
-                text = pluralStringResource(R.plurals.reader_missing_chapters, count, count),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
 }
 
 @Preview

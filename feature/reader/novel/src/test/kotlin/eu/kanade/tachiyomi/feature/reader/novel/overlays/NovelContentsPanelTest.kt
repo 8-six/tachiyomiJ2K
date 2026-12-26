@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTocEntry
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChapterItem
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersPanel
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,6 +50,30 @@ class NovelContentsPanelTest {
         composeRule.onNodeWithText("Chapter 4").performClick()
 
         assertEquals(listOf("/b#s3.xhtml"), picked)
+    }
+
+    @Test
+    fun aFileNameThatRepeatsTheHeadingIsSaidOnce() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                ReaderChaptersPanel(
+                    chapters =
+                        listOf(
+                            ReaderChapterItem(
+                                path = "/1",
+                                title = "Section 1",
+                                heading = "Chapter 1",
+                                scanlator = "Chapter 1",
+                            ),
+                        ),
+                    currentPath = "/1",
+                    onPick = {},
+                    onBookmark = { _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Chapter 1").assertExists()
     }
 
     @Test

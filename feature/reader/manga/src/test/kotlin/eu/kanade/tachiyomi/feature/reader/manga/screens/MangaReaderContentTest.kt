@@ -741,6 +741,16 @@ class MangaReaderContentTest {
     }
 
     @Test
+    fun theSeriesModeNoticeSitsAboveThePageNumber() {
+        show(loaded.copy(viewerFlags = ReadingMode.WEBTOON.flagValue, isMenuVisible = false))
+
+        val notice = composeRule.onNodeWithText("Use default").fetchSemanticsNode().boundsInRoot
+        val number = composeRule.onNodeWithTag(MANGA_READER_PAGE_NUMBER_TAG).fetchSemanticsNode().boundsInRoot
+
+        assertTrue("$notice $number", notice.bottom <= number.top)
+    }
+
+    @Test
     fun theSeriesModeNoticeLeavesTheVerticalBarUncovered() {
         show(strip)
 

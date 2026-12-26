@@ -19,6 +19,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 internal class ReaderBarSize {
     var height by mutableIntStateOf(0)
 
+    /** The height of the page number with its margins, while it shows. */
+    var numberHeight by mutableIntStateOf(0)
+
     /** The width of the vertical page bar with its margins. */
     var sideWidth by mutableIntStateOf(0)
 

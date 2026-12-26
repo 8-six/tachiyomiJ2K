@@ -7,6 +7,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 
@@ -28,14 +29,19 @@ internal fun ReaderSheet(
     val half = setOf(SheetValue.PartiallyExpanded).takeUnless { window.isShort }.orEmpty()
     val room = if (window.isShort) Modifier.heightIn(max = window.height * SHORT_WINDOW_SHARE) else Modifier
 
-    TachiModalBottomSheet(
-        onDismissRequest = onDismiss,
-        modifier = modifier,
-        sheetState =
+    // A phone turned on its side keeps no half: its sheet opens anew instead of restoring a place that is gone.
+    val sheetState =
+        key(window.isShort) {
             rememberBottomSheetState(
                 initialValue = SheetValue.Hidden,
                 enabledValues = half + SheetValue.Hidden + SheetValue.Expanded,
-            ),
+            )
+        }
+
+    TachiModalBottomSheet(
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        sheetState = sheetState,
     ) {
         Column(modifier = room, content = content)
     }

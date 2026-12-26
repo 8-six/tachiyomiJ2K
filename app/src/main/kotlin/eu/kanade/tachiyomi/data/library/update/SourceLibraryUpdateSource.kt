@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.data.library.update
 
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.data.local.LocalKindLocks
 import eu.kanade.tachiyomi.data.local.lockAwareLocalSource
@@ -28,9 +30,10 @@ import kotlinx.coroutines.withContext
 /**
  * The installed sources as the library update reads them, plus the local source, which is not in [SourceRegistry]:
  * J2K's update rescans local folders as it asks online sources. `LibraryUpdateBindings` puts the merged source in
- * front of it.
+ * front of it. One for the whole app, so an update and a merged work take turns on the same locks.
  */
 @Inject
+@SingleIn(AppScope::class)
 class SourceLibraryUpdateSource(
     private val registry: SourceRegistry,
     localRoots: LocalRoots,

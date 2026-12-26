@@ -304,6 +304,13 @@ Erros vistos nos vídeos do dono em 2026-12-24. Marque aqui o que entrar na `nex
     - Fica assim: a barra de cima cobre o começo do texto enquanto o menu está aberto, como no J2K,
       e o brilho fica em "Filtro" no mangá (J2K) e em "Geral" na novel, que não tem essa aba.
 
+44. [x] Queda e "Baixado" falso, achados pelo QA no `7adaca54`. Falta o QA conferir:
+    - Girar o celular com uma folha dos leitores aberta pela metade: não cai, e a folha continua
+      aberta, nos dois sentidos.
+    - Ao abrir, o app relê a pasta de downloads quando ela mudou, sem "Atualizar o cache". O
+      carregamento das extensões que ele esperava era de outra instância e nunca terminava; as capas
+      na abertura a frio esperavam 10 s pelo mesmo motivo.
+
 ## Agora: quedas de quadro
 
 O QA mede no Moto G53 a 120 Hz, com o nightly compilado pelo perfil (`cmd package compile -m

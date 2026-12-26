@@ -3,7 +3,9 @@ package eu.kanade.tachiyomi.data.extension
 import android.app.Application
 import android.util.Log
 import androidx.work.WorkManager
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.AppInfo
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -30,9 +32,10 @@ import uy.kohesive.injekt.api.fullType
  * Prepares what extensions need and loads the installed ones. Called once from [Application.onCreate].
  *
  * Extensions read their collaborators from Injekt in their constructors, so [provideToExtensions] runs before the first
- * load.
+ * load. One for the whole app: whoever awaits the first load must ask the instance that was started.
  */
 @Inject
+@SingleIn(AppScope::class)
 @Suppress("LongParameterList") // Each parameter is a graph collaborator; a holder class would add nothing.
 class ExtensionStartup(
     private val application: Application,

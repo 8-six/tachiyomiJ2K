@@ -1,15 +1,21 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +23,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.IntSize
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -195,6 +202,32 @@ class MangaReaderImageSettingsTest {
     fun mangaReaderSettingsLandscape() {
         show(sheet)
         captureScreenRoboImage()
+    }
+
+    @Test
+    fun aSheetOpenByHalfSurvivesTurningThePhone() {
+        var starts = 0
+        val restoration = StateRestorationTester(composeRule)
+
+        restoration.setContent {
+            val isTurned = remember { ++starts > 1 }
+            val upright = LocalWindowInfo.current
+            val window =
+                object : WindowInfo by upright {
+                    override val containerSize =
+                        upright.containerSize.run { if (isTurned) IntSize(width = height, height = width) else this }
+                }
+
+            CompositionLocalProvider(LocalWindowInfo provides window) {
+                TachiTheme(dynamicColor = false) { MangaReaderContent(state = sheet, onEvent = {}, onBack = {}) }
+            }
+        }
+
+        composeRule.onNodeWithText("Reader settings").assertIsDisplayed()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("Reader settings").assertIsDisplayed()
     }
 
     @Test

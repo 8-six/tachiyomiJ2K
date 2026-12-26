@@ -54,6 +54,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,7 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaPagedViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
@@ -100,6 +101,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
 
@@ -409,7 +411,7 @@ private fun MangaReaderBody(
     when {
         state.isLoading -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                TachiLoadingIndicator()
+                DelayedLoadingState(label = stringResource(SharedR.string.reader_loading_chapter))
             }
         }
 

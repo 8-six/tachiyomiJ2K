@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -63,7 +62,6 @@ internal fun WebhookUrlRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
                     .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
         ) {
             SettingsTitle(item = item, isModified = isModified)
@@ -104,13 +102,13 @@ private fun WebhookUrlDialog(
         confirmButton = {
             TachiTextButton(
                 onClick = { onSave(value) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_WEBHOOK_URL_SAVE_TAG),
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SETTINGS_WEBHOOK_URL_SAVE_TAG),
             ) {
                 Text(text = stringResource(AndroidR.string.ok))
             }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TachiTextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }
         },

@@ -1,24 +1,18 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -32,14 +26,17 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
@@ -151,28 +148,17 @@ private fun MigrationBody(
         }
 
         state.isLoading -> {
-            Box(
+            LoadingState(
                 modifier = Modifier.padding(contentPadding).fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                TachiLoadingIndicator()
-            }
+                label = stringResource(R.string.migration_loading),
+            )
         }
 
         state.isMissing -> {
-            Box(
-                modifier =
-                    Modifier
-                        .padding(contentPadding)
-                        .padding(LocalTachiSpacing.current.scaled(24.dp))
-                        .fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.migration_missing),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            EmptyState(
+                title = stringResource(R.string.migration_missing),
+                modifier = Modifier.padding(contentPadding).fillMaxSize(),
+            )
         }
 
         state.isChoosingOptions -> {
@@ -199,59 +185,14 @@ private fun MigrationForm(
 ) {
     LazyColumn(
         modifier = Modifier.padding(contentPadding).fillMaxSize().testTag(MIGRATION_LIST_TAG),
-        contentPadding = PaddingValues(LocalTachiSpacing.current.scaled(16.dp)),
-        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
+        contentPadding = PaddingValues(vertical = LocalTachiSpacing.current.scaled(8.dp)),
     ) {
-        item(key = "source_heading") { TachiHeadingText(stringResource(R.string.migration_source_heading)) }
-        item(key = "source") { TachiListItem { Text(state.sourceTitle) } }
-        item(key = "flags") {
-            MigrationFlagChips(
-                flags = state.options.values.flags,
-                onToggle = { flag -> onEvent(MigrationEvent.Options(MigrationOptionsEvent.FlagToggled(flag))) },
-            )
-        }
-
-        item(key = "destination_heading") {
-            TachiHeadingText(stringResource(R.string.migration_destination_heading))
-        }
-
-        if (state.candidates.isEmpty()) {
-            item(key = "no_candidates") {
-                Text(
-                    text = stringResource(R.string.migration_no_candidates),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        } else {
-            items(state.candidates, key = { row -> "${row.key.sourceId}:${row.key.path}" }) { row ->
-                CandidateItem(
-                    row = row,
-                    selected = state.selectedDestination == row.key,
-                    onClick = { onEvent(MigrationEvent.DestinationSelected(row.key)) },
-                )
-            }
-        }
-
+        formHeaderItems(state = state, onEvent = onEvent)
+        destinationItems(state = state, onEvent = onEvent)
         onlineItems(state = state, onEvent = onEvent)
-
         modeItems(state = state, onEvent = onEvent)
-
-        if (state.selectedDestination == null) {
-            item(key = "destination_hint") {
-                Text(
-                    text = stringResource(R.string.migration_select_destination),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        } else {
-            item(key = "plan") { PlanSection(state = state, onEvent = onEvent) }
-        }
-
-        item(key = "skip") {
-            TachiTextButton(onClick = onSkip, enabled = !state.isApplying, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.migration_dont_migrate))
-            }
-        }
+        planItems(state = state, onEvent = onEvent)
+        formSkipItem(state = state, onSkip = onSkip)
     }
 }
 
@@ -259,13 +200,14 @@ private fun LazyListScope.modeItems(
     state: MigrationUiState,
     onEvent: (MigrationEvent) -> Unit,
 ) {
-    item(key = "mode_heading") { TachiHeadingText(stringResource(R.string.migration_mode_heading)) }
+    item(key = "mode_heading") { TachiSectionTitle(stringResource(R.string.migration_mode_heading)) }
     item(key = "mode_move") {
         ModeItem(
             mode = MigrationMode.MOVE,
             selected = state.mode == MigrationMode.MOVE,
             enabled = !state.isApplying,
             onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.MOVE)) },
+            modifier = Modifier.tachiCardRow(isFirst = true, isLast = false),
         )
     }
 
@@ -275,6 +217,7 @@ private fun LazyListScope.modeItems(
             selected = state.mode == MigrationMode.COPY,
             enabled = !state.isApplying,
             onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.COPY)) },
+            modifier = Modifier.tachiCardRow(isFirst = false, isLast = true),
         )
     }
 }
@@ -307,6 +250,7 @@ internal fun CandidateItem(
         }
 
     TachiListItem(
+        colors = tachiItemColors(),
         modifier = modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
         supportingContent = { Text(supporting) },
         trailingContent = { TachiRadioButton(selected = selected) },
@@ -336,6 +280,7 @@ private fun ModeItem(
         }
 
     TachiListItem(
+        colors = tachiItemColors(),
         modifier =
             modifier.selectable(
                 selected = selected,

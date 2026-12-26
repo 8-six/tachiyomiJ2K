@@ -2,8 +2,9 @@ package eu.kanade.tachiyomi.feature.more.screens
 
 import android.content.ClipboardManager
 import androidx.annotation.StringRes
-import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -12,8 +13,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
@@ -80,13 +83,29 @@ class AboutContentTest {
             composeRule
                 .onNodeWithContentDescription(label)
                 .assertIsDisplayed()
-                .assertHeightIsAtLeast(48.dp)
+                .assertHeightIsEqualTo(CONTROL_HEIGHT)
+                .assertTouchHeightIsEqualTo(TachiTokens.TouchTarget)
                 .performClick()
 
             assertEquals(url, opened.last())
         }
 
         assertEquals(links.map { it.second }, opened)
+    }
+
+    @Test
+    fun `social links shrink with the compact density and keep their touch target`() {
+        setContent(density = ThemeDensity.COMPACT)
+
+        val label = string(R.string.about_website)
+        val control = TachiSpacing.forDensity(ThemeDensity.COMPACT).control
+
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(label))
+        composeRule
+            .onNodeWithContentDescription(label)
+            .assertIsDisplayed()
+            .assertHeightIsEqualTo(control)
+            .assertTouchHeightIsEqualTo(TachiTokens.TouchTarget)
     }
 
     @Test
@@ -111,9 +130,12 @@ class AboutContentTest {
         assertTrue(copied != null && copied.contains("Build time: 2026-12-18 10:00"))
     }
 
-    private fun setContent(onLinkClick: (String) -> Unit = {}) {
+    private fun setContent(
+        onLinkClick: (String) -> Unit = {},
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
+    ) {
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
+            TachiTheme(density = density, dynamicColor = false) {
                 AboutContent(
                     info = info,
                     onLinkClick = onLinkClick,
@@ -128,4 +150,8 @@ class AboutContentTest {
     private fun string(
         @StringRes id: Int,
     ): String = RuntimeEnvironment.getApplication().getString(id)
+
+    private companion object {
+        val CONTROL_HEIGHT = TachiSpacing.forDensity(ThemeDensity.COMFORTABLE).control
+    }
 }

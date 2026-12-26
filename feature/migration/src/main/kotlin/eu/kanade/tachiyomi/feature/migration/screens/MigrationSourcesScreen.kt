@@ -37,9 +37,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
@@ -191,9 +191,10 @@ private fun MigrationSourcesBody(
     ) { group ->
         when {
             state.isLoading -> {
-                Box(modifier = Modifier.padding(contentPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                    TachiLoadingIndicator()
-                }
+                LoadingState(
+                    modifier = Modifier.padding(contentPadding).fillMaxSize(),
+                    label = stringResource(R.string.migration_sources_loading),
+                )
             }
 
             group != null -> {

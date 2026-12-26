@@ -285,7 +285,7 @@ internal fun ChapterFastScroller(
     }
 }
 
-private fun LazyListState.coveredBy(topInset: Float): Int =
+internal fun LazyListState.coveredBy(topInset: Float): Int =
     (topInset.roundToInt() - layoutInfo.beforeContentPadding).coerceAtLeast(0)
 
 private fun LazyListState.firstIndexBelow(topInset: Float): Int {

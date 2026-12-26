@@ -65,6 +65,18 @@ def main() -> int:
     parser.add_argument("--only", nargs="*", default=[], help="names of the scenarios to run, without .py; all if empty")
     args = parser.parse_args()
 
+    scenarios = sorted((HERE / "scenarios").glob("*.py"))
+    known = {scenario.stem for scenario in scenarios}
+    if args.only:
+        unknown = sorted(set(args.only) - known)
+        if unknown:
+            available = ", ".join(sorted(known))
+            parser.error(f"unknown scenario(s): {', '.join(unknown)}; available: {available}")
+        scenarios = [scenario for scenario in scenarios if scenario.stem in args.only]
+    if not scenarios:
+        parser.error("no scenarios to run")
+
+    args.out.mkdir(parents=True, exist_ok=True)
     for folder in (args.apk, args.nightly):
         adb("install", "-r", str(next(folder.rglob("*.apk"))), timeout=300)
     # As a phone does overnight, from the profile the APK carries.
@@ -73,9 +85,7 @@ def main() -> int:
     rows = []
     figures = ["\t".join(COLUMNS)]
 
-    for scenario in sorted((HERE / "scenarios").glob("*.py")):
-        if args.only and scenario.stem not in args.only:
-            continue
+    for scenario in scenarios:
         start = time.time()
         result, crash, measured = run(scenario, args.out)
         figures += ["\t".join({"scenario": scenario.stem, **row}.get(name, "") for name in COLUMNS) for row in measured]

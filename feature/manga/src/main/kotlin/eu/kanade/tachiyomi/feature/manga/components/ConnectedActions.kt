@@ -26,16 +26,15 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 
-/** The corner of a panel that floats over the page and holds [ConnectedActions]. */
-internal val FloatingPanelCorner = 28.dp
+private val FloatingPanelCorner = 28.dp
 internal val FloatingPanelPadding = 8.dp
 internal val FloatingPanelMaxWidth = 480.dp
 
-// The group's outer corners follow the panel's, which are the padding further out.
-private val GroupCorner = FloatingPanelCorner - FloatingPanelPadding
 private val InnerCorner = 6.dp
 private val GroupGap = 2.dp
 private val ActionHeight = 52.dp
@@ -48,21 +47,37 @@ internal fun ConnectedActions(
     actions: List<ConnectedAction>,
     modifier: Modifier = Modifier,
 ) {
+    val corners = LocalTachiAppearance.current.corners
+
     Row(
         modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
         actions.forEachIndexed { index, action ->
-            val start = if (index == 0) GroupCorner else InnerCorner
-            val end = if (index == actions.lastIndex) GroupCorner else InnerCorner
-
             ActionCell(
                 action = action,
-                shape = RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start),
+                shape = connectedActionShape(index = index, count = actions.size, corners = corners),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
     }
+}
+
+/**
+ * The shape of one cell in a connected group; its outer corners follow the floating panel's base corner, the panel
+ * padding further out, both scaled by the theme's corner style.
+ */
+internal fun connectedActionShape(
+    index: Int,
+    count: Int,
+    corners: ThemeCorners,
+): RoundedCornerShape {
+    val group = (FloatingPanelCorner * corners.scale - FloatingPanelPadding).coerceAtLeast(0.dp)
+    val inner = InnerCorner * corners.scale
+    val start = if (index == 0) group else inner
+    val end = if (index == count - 1) group else inner
+
+    return RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start)
 }
 
 @Composable

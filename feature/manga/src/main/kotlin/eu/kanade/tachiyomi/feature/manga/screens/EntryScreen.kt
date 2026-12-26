@@ -30,7 +30,6 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -61,6 +60,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.manga.R
@@ -94,7 +94,7 @@ import kotlinx.coroutines.launch
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
 const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
 
-@Suppress("LongParameterList") // The app's navigation callbacks and the tracking button it may add.
+@Suppress("LongParameterList", "LongMethod") // The app's navigation callbacks and the tracking button it may add.
 @Composable
 fun EntryScreen(
     viewModel: EntryViewModel,
@@ -103,6 +103,13 @@ fun EntryScreen(
     onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    /** Opens a chapter row with the list's visible chapters, for the reader's return transition. */
+    onChapterRowClick: ((chapterPath: String, kind: MediaKind, visibleChapterPaths: List<String>) -> Unit)? = null,
+    /** Names a chapter row for the shared transition to the reader; null when the shell gives no scope. */
+    chapterTransitionKey: (chapterPath: String) -> String? = { null },
+    /** The chapter whose row the list should show again after the reader closes; null when nothing is pending. */
+    scrollToChapterPath: String? = null,
+    onScrollToChapterReady: () -> Unit = {},
     /** Searches [query] in the work's source by its name, or in every source when the name is null. */
     onSearch: (query: String, sourceName: String?) -> Unit = { _, _ -> },
     tracking: EntryTracking? = null,
@@ -138,6 +145,8 @@ fun EntryScreen(
                 kind,
                 sourceName,
                 onChapterClick,
+                onChapterRowClick,
+                chapterTransitionKey,
                 onMigrate,
                 onSearch,
                 tracking,
@@ -150,6 +159,11 @@ fun EntryScreen(
                 EntryActions(
                     onBack = onBack,
                     onChapterClick = { path -> onChapterClick(path, kind) },
+                    chapterTransitionKey = chapterTransitionKey,
+                    onChapterRowClick =
+                        onChapterRowClick?.let { click ->
+                            { path: String, visible: List<String> -> click(path, kind, visible) }
+                        },
                     onMigrate = onMigrate,
                     // A source that is not installed has no search of its own, so its genres search every source.
                     onGenreSearch = { genre, isGlobal -> onSearch(genre, sourceName.takeUnless { isGlobal }) },
@@ -170,9 +184,12 @@ fun EntryScreen(
             },
         modifier = modifier,
         suggestions = suggestions,
+        scrollToChapterPath = scrollToChapterPath,
+        onScrollToChapterReady = onScrollToChapterReady,
     )
 }
 
+@Suppress("LongParameterList") // The screen's state, actions and the pending return scroll.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EntryContent(
@@ -180,14 +197,23 @@ fun EntryContent(
     actions: EntryActions,
     modifier: Modifier = Modifier,
     suggestions: EntrySuggestions = EntrySuggestions(),
+    scrollToChapterPath: String? = null,
+    onScrollToChapterReady: () -> Unit = {},
 ) {
     EntryCoverTheme(accent = state.themeAccent) {
-        EntryScaffold(state = state, actions = actions, suggestions = suggestions, modifier = modifier)
+        EntryScaffold(
+            state = state,
+            actions = actions,
+            suggestions = suggestions,
+            modifier = modifier,
+            scrollToChapterPath = scrollToChapterPath,
+            onScrollToChapterReady = onScrollToChapterReady,
+        )
     }
 }
 
 // It holds the state the bar, the sheets and the list share, so it outgrows the length limit by the suggestions row.
-@Suppress("LongMethod", "CognitiveComplexMethod", "CyclomaticComplexMethod")
+@Suppress("LongMethod", "CognitiveComplexMethod", "CyclomaticComplexMethod", "LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EntryScaffold(
@@ -195,6 +221,8 @@ private fun EntryScaffold(
     actions: EntryActions,
     suggestions: EntrySuggestions,
     modifier: Modifier = Modifier,
+    scrollToChapterPath: String? = null,
+    onScrollToChapterReady: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -373,6 +401,8 @@ private fun EntryScaffold(
                         cover = coverActions,
                         onFilter = { isListSheetOpen = true },
                         onTitlePlace = { bottom -> titleBottom = bottom },
+                        scrollToChapterPath = scrollToChapterPath,
+                        onScrollToChapterReady = onScrollToChapterReady,
                     )
                 }
 
@@ -469,15 +499,12 @@ private fun EntryBody(
         }
 
         state.isMissing -> {
-            Text(
-                text = stringResource(R.string.entry_missing),
-                modifier =
-                    modifier
-                        .padding(
-                            barSpace + PaddingValues(start = scaled(16.dp), end = scaled(16.dp), top = scaled(16.dp)),
-                        ),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            Box(
+                modifier = modifier.fillMaxSize().padding(barSpace),
+                contentAlignment = Alignment.Center,
+            ) {
+                EmptyState(title = stringResource(R.string.entry_missing))
+            }
         }
 
         else -> {

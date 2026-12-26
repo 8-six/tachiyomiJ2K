@@ -10,14 +10,23 @@ BASE = [REAL, "-s", os.environ["QA_SERIAL"]]
 def quoted(text):
     return "'" + text.replace("'", "'\\''") + "'"
 
+def shell_is_root():
+    probe = subprocess.run(BASE + ["shell", "id", "-u"], capture_output=True, text=True)
+    return probe.returncode == 0 and probe.stdout.strip() == "0"
+
 args = sys.argv[1:]
 if args[:1] in (["root"], ["wait-for-device"]):
     sys.exit(0)
 if args[:1] == ["shell"]:
-    os.execv(REAL, BASE + ["shell", "su -c " + quoted(" ".join(args[1:]))])
+    command = " ".join(args[1:])
+    if shell_is_root():
+        os.execv(REAL, BASE + ["shell", command])
+    os.execv(REAL, BASE + ["shell", "su -c " + quoted(command)])
 if args[:1] == ["push"] and args[2].startswith("/data/data/"):
     subprocess.run(BASE + ["shell", "rm -rf /data/local/tmp/qa-push"], check=True)
     subprocess.run(BASE + ["push", args[1], "/data/local/tmp/qa-push"], check=True)
     copy = f"cp -R /data/local/tmp/qa-push/. '{args[2]}' && rm -rf /data/local/tmp/qa-push"
+    if shell_is_root():
+        os.execv(REAL, BASE + ["shell", copy])
     os.execv(REAL, BASE + ["shell", "su -c " + quoted(copy)])
 os.execv(REAL, BASE + args)

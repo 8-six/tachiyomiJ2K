@@ -139,6 +139,20 @@ class DownloadsScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
+    fun storageEmptyLargeFont() {
+        showStorage(DownloadStorageUiState(isLoading = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-420dpi", fontScale = 1.3f)
+    fun storageEmptyLandscapeLargeFont() {
+        showStorage(DownloadStorageUiState(isLoading = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun storageFolderMissing() {
         showStorage(
             DownloadStorageUiState(

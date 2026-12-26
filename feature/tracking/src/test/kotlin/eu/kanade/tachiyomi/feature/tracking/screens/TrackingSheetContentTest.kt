@@ -216,10 +216,60 @@ class TrackingSheetContentTest {
     }
 
     @Test
+    fun `the empty sheet keeps its title and says no tracker can follow`() {
+        show(TrackingSheetUiState(isLoading = false))
+
+        composeRule.onNodeWithText("Tracking").assertIsDisplayed()
+        composeRule.onNodeWithText("No tracker can follow this entry").assertIsDisplayed()
+    }
+
+    @Test
     fun `an empty search says so`() {
         show(searchState.copy(search = searchState.search?.copy(results = emptyList())))
 
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close search").assertIsDisplayed()
         composeRule.onNodeWithText("No results found").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failed search shows the error with retry and keeps search and back`() {
+        show(
+            searchState.copy(
+                search =
+                    searchState.search?.copy(
+                        isLoading = false,
+                        results = emptyList(),
+                        error = TrackingError.NETWORK,
+                    ),
+            ),
+        )
+
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
+        composeRule.onNodeWithText("Search failed").assertIsDisplayed()
+        composeRule.onNodeWithText("Could not reach MyAnimeList").assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").performClick()
+        composeRule.onNodeWithContentDescription("Close search").performClick()
+
+        assertEquals(
+            listOf(TrackingSheetEvent.SearchSubmitted, TrackingSheetEvent.SearchClosed),
+            events,
+        )
+    }
+
+    @Test
+    fun `a search in flight shows loading and keeps search and back`() {
+        show(
+            searchState.copy(
+                search = searchState.search?.copy(isLoading = true, results = emptyList()),
+            ),
+        )
+
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close search").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Searching…").assertIsDisplayed()
     }
 
     @Test

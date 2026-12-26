@@ -1,0 +1,17 @@
+[tools]
+java = "temurin-21.0.13.1+2.0.LTS"
+android-sdk = "24.0"
+dprint = "0.67.1"
+shellcheck = "0.11.0"
+shfmt = "3.15.0"
+bats = "1.14.0"
+
+[env]
+ANDROID_HOME = "{{env.HOME}}/.local/share/mise/installs/android-sdk/24.0"
+_.path = ["{{env.ANDROID_HOME}}/platform-tools"]
+
+[tasks.setup]
+description = "Install the Android SDK packages the build needs"
+run = '''
+sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "build-tools;36.0.0"
+'''

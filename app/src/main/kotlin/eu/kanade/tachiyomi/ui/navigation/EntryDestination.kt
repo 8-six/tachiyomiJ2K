@@ -44,6 +44,7 @@ internal fun EntryDestination(
     route: EntryRoute,
     backStack: NavBackStack<NavKey>,
     modifier: Modifier = Modifier,
+    readerReturns: ReaderReturnState? = null,
     entryViewModel: EntryViewModel =
         viewModel {
             (graph as EntryGraph).entryViewModelFactory.create(key = route.key(), preview = route.preview())
@@ -64,6 +65,21 @@ internal fun EntryDestination(
             title = { entryViewModel.state.value.title },
             onSourcesOpen = { isMergedSourcesOpen = true },
         )
+    val chapterTransitionKey =
+        remember(route) {
+            { chapterPath: String ->
+                detailsChapterTransitionKey(
+                    sourceId = route.sourceId,
+                    path = route.path,
+                    chapterPath = chapterPath,
+                )
+            }
+        }
+
+    val returnTarget =
+        readerReturns?.pendingTarget?.takeIf { target ->
+            target.sourceId == route.sourceId && target.path == route.path
+        }
 
     // As in J2K, a work opened from a filtered library does not offer to open another one.
     val librarySearch: ((String) -> Unit)? =
@@ -98,6 +114,19 @@ internal fun EntryDestination(
         onChapterClick = { chapterPath, kind ->
             backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
         },
+        onChapterRowClick = { chapterPath, kind, visibleChapterPaths ->
+            backStack.add(
+                readerRoute(
+                    route = route,
+                    chapterPath = chapterPath,
+                    kind = kind,
+                    transition = ReaderTransition(visibleChapterPaths = visibleChapterPaths),
+                ),
+            )
+        },
+        chapterTransitionKey = chapterTransitionKey,
+        scrollToChapterPath = returnTarget?.chapterPath,
+        onScrollToChapterReady = { returnTarget?.let { target -> readerReturns.targetShown(target) } },
         onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
         modifier = modifier,
         onBack = { backStack.removeLastOrNull() },

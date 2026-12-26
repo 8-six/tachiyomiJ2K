@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
@@ -85,12 +88,19 @@ internal fun NovelHighlightsPanel(
         }
 
         if (tools.highlights.isEmpty()) {
-            Text(
-                text = stringResource(R.string.novel_reader_highlights_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(spacing.large),
-            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center,
+            ) {
+                EmptyState(
+                    title = stringResource(R.string.novel_reader_highlights_empty_title),
+                    message = stringResource(R.string.novel_reader_highlights_empty),
+                )
+            }
         } else {
             ChapterHighlights(tools = tools, onEvent = onEvent)
         }

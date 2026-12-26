@@ -8,10 +8,10 @@ on:
         description: Scenarios to run, separated by spaces (empty runs them all)
         default: ""
       target:
-        description: Commit of next whose debug build is tested, or latest
+        description: Commit of next whose debug APK is tested (full or short SHA), or latest; perf_* use the rolling nightly
         default: latest
       api:
-        description: Android API level
+        description: Android API level; perf_screens needs Android 13+ (API 33), default 34
         default: "34"
 
 permissions:
@@ -29,7 +29,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # The debug APK that ci.yml already built for `next`.
+      # The debug APK that ci.yml already built for a commit of `next`. `target` selects only this debug
+      # build; scenarios named perf_* run on the nightly from the rolling release below.
       - name: Download the app
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,12 +40,40 @@ jobs:
             name=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
               --jq '[.artifacts[] | select(.name | startswith("app-debug-")) | select(.expired | not)
                 | select(.workflow_run.head_branch == "next")] | sort_by(.created_at) | last | .name')
+            if [[ -z "$name" || "$name" == null ]]; then
+              echo "::error::No unexpired app-debug artifact from a next CI run was found"
+              exit 1
+            fi
           else
-            name="app-debug-$TARGET"
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TARGET" --jq .sha)
+            if [[ -z "$sha" || "$sha" == null ]]; then
+              echo "::error::Commit $TARGET of next was not found"
+              exit 1
+            fi
+            name="app-debug-$sha"
           fi
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '.artifacts[0].workflow_run.id')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "next")]
+              | sort_by(.created_at) | last | .workflow_run.id')
+          if [[ -z "$run" || "$run" == null ]]; then
+            echo "::error::No unexpired $name debug artifact from a next CI run; target must be on next and CI keeps it for 14 days"
+            exit 1
+          fi
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$name" --dir apk
-          gh release download tachi-nightly --repo "$GITHUB_REPOSITORY" --pattern '*-x86_64.apk' --dir nightly
+          download_nightly() {
+            local attempt
+            for attempt in $(seq 1 10); do
+              rm -rf nightly
+              if gh release download tachi-nightly --repo "$GITHUB_REPOSITORY" --pattern '*-x86_64.apk' --dir nightly \
+                && ls nightly/*-x86_64.apk >/dev/null 2>&1; then
+                return 0
+              fi
+              echo "tachi-nightly is not available yet (attempt $attempt/10); retrying"
+              sleep 30
+            done
+            return 1
+          }
+          download_nightly
           mkdir -p out
           { echo "$name"; ls nightly; } | tee out/build.txt
 

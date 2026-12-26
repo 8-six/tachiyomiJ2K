@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.util.lerp
@@ -51,6 +52,8 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.size.Size
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.ImageZoom
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -72,8 +75,10 @@ private const val PERCENT = 100
 
 private const val COVER_RATIO = 2f / 3f
 
-// The header cover's corner, the theme's medium shape.
+// The header cover's corner keeps the theme's medium shape at the default corner style.
 private val HeaderCorner = 12.dp
+
+internal fun headerCornerRadius(corners: ThemeCorners): Dp = HeaderCorner * corners.scale
 
 /** J2K's tap on the cover: the whole cover over a dark scrim; a tap anywhere, back or the close button leaves. */
 @Composable
@@ -238,6 +243,7 @@ private fun ViewerPicture(
         }
 
     val isMoving = link != null && !isReduced
+    val headerCorner = headerCornerRadius(LocalTachiAppearance.current.corners)
     val shown =
         if (isMoving) Modifier else Modifier.graphicsLayer { alpha = link.shownAlpha() }
 
@@ -259,7 +265,7 @@ private fun ViewerPicture(
                     .graphicsLayer {
                         val round = if (isMoving) 1f - link.shownAlpha() else 0f
 
-                        shape = RoundedCornerShape(HeaderCorner * round)
+                        shape = RoundedCornerShape(headerCorner * round)
                         clip = true
                     },
         )

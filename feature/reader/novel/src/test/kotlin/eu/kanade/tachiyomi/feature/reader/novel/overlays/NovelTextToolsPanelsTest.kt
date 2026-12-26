@@ -156,6 +156,7 @@ class NovelTextToolsPanelsTest {
     fun exportWaitsForAHighlight() {
         showHighlights(NovelTextToolsState())
         composeRule.onNodeWithText("Export as Markdown").assertDoesNotExist()
+        composeRule.onNodeWithText("No highlights yet").assertExists()
         composeRule.onNodeWithText("Long press the text to highlight it or add a note.").assertExists()
     }
 
@@ -227,6 +228,26 @@ class NovelTextToolsPanelsTest {
     @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun novelHighlightsPortuguese() {
         showHighlights(tools)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun novelHighlightsEmptyLight() {
+        showHighlights(NovelTextToolsState())
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 1.3f)
+    fun novelHighlightsEmptyFontScale() {
+        showHighlights(NovelTextToolsState())
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
+    fun novelHighlightsEmptyLandscape() {
+        showHighlights(NovelTextToolsState())
         composeRule.onRoot().captureRoboImage()
     }
 

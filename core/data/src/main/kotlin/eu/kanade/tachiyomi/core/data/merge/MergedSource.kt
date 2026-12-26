@@ -184,7 +184,7 @@ class MergedSource(
         val result = writer.write(work = work, chapters = combined, fetchedAt = fetchedAt)
 
         // As J2K's refresh, a chapter read in any member is read in the merge, so merging loses no progress.
-        progress.importInto(mergeId = work.id, readBefore = readNumbers)
+        progress.importInto(merge = work, readBefore = readNumbers)
 
         return MergedRefresh(chapters = combined, result = result)
     }

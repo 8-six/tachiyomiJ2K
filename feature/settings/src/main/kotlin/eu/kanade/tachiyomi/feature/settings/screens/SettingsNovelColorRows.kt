@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.toHex
 import eu.kanade.tachiyomi.core.ui.components.NovelColorDialog
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
@@ -139,7 +137,6 @@ private fun NovelColorRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
                     .clickable(role = Role.Button) { isDialogOpen = true },
         ) {
             SettingsTitle(item = color.item, isModified = isModified)

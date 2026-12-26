@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -72,8 +71,6 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntry
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.search
 import eu.kanade.tachiyomi.feature.settings.state.settingsSearchIndex
-
-private val SearchPillHeight = 48.dp
 
 /**
  * J2K's main settings page: the sections in groups, and a search over every section and row. A hit opens its
@@ -237,7 +234,6 @@ private fun SettingsSearchResults(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = TachiTokens.TouchTarget)
                         .clickable(role = Role.Button) { onOpen(entry) },
             ) {
                 Text(text = entry.title)
@@ -285,7 +281,7 @@ private fun SettingsSearchPill(onClick: () -> Unit) {
                 .clip(CircleShape)
                 .background(tachiCardColor())
                 .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = SearchPillHeight)
+                .heightIn(min = TachiTokens.TouchTarget)
                 .padding(horizontal = TachiTokens.ListHorizontalMargin),
     ) {
         Icon(imageVector = Icons.Default.Search, contentDescription = null)

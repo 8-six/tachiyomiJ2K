@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_PAGER_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_POSITION_TAG
@@ -319,6 +321,89 @@ class NovelReaderContentTest {
     }
 
     @Test
+    fun errorShowsTheDetailTheSourceAnswered() {
+        show(
+            NovelReaderUiState(
+                isLoading = false,
+                error = ReaderError.CONTENT_SOURCE_ERROR,
+                errorDetail = "HTTP error 500",
+            ),
+            onEvent = {},
+        )
+
+        composeRule
+            .onNodeWithText("The source could not load this chapter. Try again later, or update the extension.")
+            .assertExists()
+        composeRule.onNodeWithText("HTTP error 500").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 2f)
+    fun longErrorDetailKeepsBothActionsVisibleAndClickable() {
+        val detail = (1..20).joinToString("\n") { "Source line $it" }
+        var retries = 0
+        var webviews = 0
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                NovelReaderContent(
+                    state =
+                        NovelReaderUiState(
+                            isLoading = false,
+                            error = ReaderError.CONTENT_CLOUDFLARE,
+                            errorDetail = detail,
+                        ),
+                    onEvent = { event -> if (event == NovelReaderEvent.RetryRequested) retries++ },
+                    onBack = {},
+                    onOpenInWebView = { webviews++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag(READER_ERROR_WEBVIEW_TAG).assertIsDisplayed().performClick()
+
+        assertEquals(1, retries)
+        assertEquals(1, webviews)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 2f)
+    fun novelReaderErrorLongDetail() {
+        val detail = (1..20).joinToString("\n") { "Source line $it" }
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                NovelReaderContent(
+                    state =
+                        NovelReaderUiState(
+                            isLoading = false,
+                            error = ReaderError.CONTENT_CLOUDFLARE,
+                            errorDetail = detail,
+                        ),
+                    onEvent = {},
+                    onBack = {},
+                    onOpenInWebView = {},
+                )
+            }
+        }
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun loadingWaitsBeforeShowingItsLabel() {
+        composeRule.mainClock.autoAdvance = false
+        show(NovelReaderUiState())
+
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS - 100)
+        composeRule.onNodeWithContentDescription("Loading chapter…").assertDoesNotExist()
+
+        composeRule.mainClock.advanceTimeBy(200)
+        composeRule.onNodeWithContentDescription("Loading chapter…").assertExists()
+    }
+
+    @Test
     fun errorRetryAsksToLoadTheChapterAgain() {
         val events = mutableListOf<NovelReaderEvent>()
 
@@ -413,11 +498,26 @@ class NovelReaderContentTest {
     @Test
     fun novelReaderLoading() {
         show(NovelReaderUiState())
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS + 1)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     fun novelReaderError() {
+        show(NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun novelReaderErrorDark() {
+        show(NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
+    fun novelReaderErrorFontScale() {
         show(NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY))
         composeRule.onRoot().captureRoboImage()
     }

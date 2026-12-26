@@ -76,6 +76,7 @@ internal fun LibrarySectionsGrid(
     scroller: LibraryScroller = rememberLibraryScroller(),
     contentPadding: PaddingValues = PaddingValues(scaled(GridPadding)),
     onSortClick: ((LibrarySection) -> Unit)? = null,
+    readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     val reorder = rememberLibraryReorderState(scroller)
     val gridModifier =
@@ -92,7 +93,7 @@ internal fun LibrarySectionsGrid(
                     .joinToString { section -> section.sectionId() },
         )
     val items =
-        remember(model, onEntryClick, onEvent, onSortClick, reorder, isRearranging) {
+        remember(model, onEntryClick, onEvent, onSortClick, reorder, isRearranging, readingTransitionKey) {
             LibraryGridItems(
                 model = model,
                 onEntryClick = onEntryClick,
@@ -100,6 +101,7 @@ internal fun LibrarySectionsGrid(
                 onSortClick = onSortClick,
                 reorder = reorder,
                 isRearranging = isRearranging,
+                readingTransitionKey = readingTransitionKey,
             )
         }
 
@@ -148,6 +150,7 @@ private fun Modifier.libraryReorderIf(
     onEvent: (LibraryEvent) -> Unit,
 ): Modifier = if (isReorderable) libraryReorderGestures(state = reorder, onDrop = onEvent) else this
 
+@Suppress("LongParameterList") // The grid's model, gestures and shared transition callback.
 private class LibraryGridItems(
     private val model: LibraryGridModel,
     private val onEntryClick: (WorkKey) -> Unit,
@@ -157,6 +160,7 @@ private class LibraryGridItems(
     // While the grid changes its columns or a category folds, everything jumps to its place at once, as J2K's
     // list does: covers that slide would fly over each other, or under a header that does not slide with them.
     private val isRearranging: Boolean,
+    private val readingTransitionKey: (WorkKey) -> String?,
 ) {
     private val display = model.display
 
@@ -477,6 +481,7 @@ private class LibraryGridItems(
             isSelected = entry.key in model.selectedKeys,
             isStartReadingShown = !display.isStartReadingHidden && !model.isSelecting,
             onStartReading = { items.onEvent(LibraryEvent.StartReadingClicked(entry.key)) },
+            startReadingTransitionKey = items.readingTransitionKey(entry.key),
         )
     }
 

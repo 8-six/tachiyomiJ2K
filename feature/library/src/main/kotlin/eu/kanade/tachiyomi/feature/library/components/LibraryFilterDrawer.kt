@@ -27,7 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,7 +96,6 @@ import kotlin.math.max
 
 const val LIBRARY_FILTER_DRAWER_TAG = "library_filter_drawer"
 
-private val DrawerCorner = 28.dp
 private val DrawerEdge = 16.dp
 private val ChipGap = 8.dp
 private val HandleWidth = 36.dp
@@ -288,6 +289,8 @@ private fun DrawerSurface(
             translationY = max(a = hiddenTravel * hiddenFraction(), b = dragged)
         }
 
+    val shape = drawerShape(MaterialTheme.shapes)
+
     Surface(
         modifier =
             Modifier
@@ -299,7 +302,7 @@ private fun DrawerSurface(
                 .then(presence)
                 .drawerSwipe(stage = stage, onStageChange = onStageChange)
                 .nestedScroll(flingSwipe),
-        shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 3.dp,
         shadowElevation = 6.dp,
@@ -307,6 +310,13 @@ private fun DrawerSurface(
         content()
     }
 }
+
+/** The drawer keeps its top corners from the theme and sits square against the navigation bar. */
+internal fun drawerShape(shapes: Shapes): CornerBasedShape =
+    shapes.extraLarge.copy(
+        bottomEnd = CornerSize(0.dp),
+        bottomStart = CornerSize(0.dp),
+    )
 
 @Suppress("LongParameterList") // The stage, the filter state, its callbacks and the options slot.
 @Composable
@@ -386,6 +396,7 @@ private fun DrawerHandle(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(
+            // The handle stays a pill in every corner style.
             modifier =
                 Modifier
                     .size(width = HandleWidth, height = HandleHeight)
@@ -453,6 +464,7 @@ private fun FilterToggle(
     val buttonColor = if (isExpanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
 
     Box(
+        // The round filter button is deliberate in every corner style.
         modifier =
             Modifier
                 .size(TachiTokens.TouchTarget)

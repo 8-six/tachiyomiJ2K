@@ -4,6 +4,7 @@
 set -euo pipefail
 
 fixtures=$(mktemp -d)
+trap 'rm -rf "$fixtures"' EXIT
 python3 - "$fixtures" <<'PY'
 import shutil
 import sys
@@ -41,11 +42,7 @@ if ! ./gradlew :app:generateBaselineProfile "${arguments[@]}"; then
     adb shell cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"' | head -60 || true
     adb shell ls -laZ /data/data/eu.kanade.tachiyomi/files/local | head -8 || true
     adb logcat -d | grep -E 'AndroidRuntime|avc: +denied.*tachiyomi|EACCES|Permission denied' | tail -30 || true
-    # The plugin merges nothing after a failed test, so the rules of the journeys that passed are merged here.
-    out=app/src/main/generated/baselineProfiles
-    for kind in baseline startup; do
-        find benchmark/build -name "*-$kind-prof*.txt" -exec awk 1 {} + | sort -u >"$out/$kind-prof.txt"
-    done
-    wc -l "$out"/*.txt
-    test -s "$out/baseline-prof.txt"
+    # The test output can contain rules from only some journeys or from a prior run.
+    # Keep it for diagnosis without replacing the checked-in profiles.
+    exit 1
 fi

@@ -101,7 +101,6 @@ private fun AboutLinkButton(
     TachiTooltip(label = label) {
         TachiIconButton(
             onClick = onClick,
-            modifier = Modifier.size(TachiTokens.TouchTarget),
             colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         ) {
             Icon(

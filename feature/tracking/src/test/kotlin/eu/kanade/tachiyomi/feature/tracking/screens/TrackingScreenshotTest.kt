@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingDialog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingError
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
 import org.junit.Rule
 import org.junit.Test
@@ -142,6 +143,29 @@ class TrackingScreenshotTest {
     @Test
     fun trackingSearchLight() {
         sheet(searchState)
+    }
+
+    @Test
+    fun trackingSearchEmpty() {
+        sheet(searchState.copy(search = searchState.search?.copy(results = emptyList())))
+    }
+
+    @Test
+    fun trackingSearchError() {
+        sheet(
+            searchState.copy(
+                search =
+                    searchState.search?.copy(
+                        results = emptyList(),
+                        error = TrackingError.NETWORK,
+                    ),
+            ),
+        )
+    }
+
+    @Test
+    fun trackingSearchLoading() {
+        sheet(searchState.copy(search = searchState.search?.copy(isLoading = true, results = emptyList())))
     }
 
     @Test

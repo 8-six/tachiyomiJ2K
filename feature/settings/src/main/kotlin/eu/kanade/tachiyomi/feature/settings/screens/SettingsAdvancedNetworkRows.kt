@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -111,7 +110,6 @@ private fun UserAgentRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
                     .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
         ) {
             SettingsTitle(item = userAgentItem, isModified = state.isUserAgentModified)
@@ -152,13 +150,13 @@ private fun UserAgentDialog(
         confirmButton = {
             TachiTextButton(
                 onClick = { onSave(value) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_USER_AGENT_SAVE_TAG),
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SETTINGS_USER_AGENT_SAVE_TAG),
             ) {
                 Text(text = stringResource(AndroidR.string.ok))
             }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TachiTextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }
         },

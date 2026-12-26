@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -35,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -177,30 +177,35 @@ private fun SheetPage(
         }
 
         TrackingPage.EMPTY -> {
-            Text(
-                text = stringResource(R.string.tracking_none),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(scaled(24.dp)),
-            )
+            Column {
+                SheetHeader(state = state, actions = actions)
+                EmptyState(title = stringResource(R.string.tracking_none))
+            }
         }
 
         TrackingPage.TRACKERS -> {
             Column {
-                TachiSheetHeader(title = stringResource(R.string.tracking_title)) {
-                    if (state.linkedCount > 0) {
-                        TachiIconButton(
-                            icon = Icons.Filled.Refresh,
-                            contentDescription = stringResource(R.string.tracking_refresh),
-                            onClick = { actions.onEvent(TrackingSheetEvent.RefreshClicked) },
-                            enabled = !state.isRefreshing,
-                            modifier = Modifier.testTag(TRACKING_REFRESH_TAG),
-                        )
-                    }
-                }
-
+                SheetHeader(state = state, actions = actions)
                 TrackerList(state = state, actions = actions)
             }
+        }
+    }
+}
+
+@Composable
+private fun SheetHeader(
+    state: TrackingSheetUiState,
+    actions: TrackingSheetActions,
+) {
+    TachiSheetHeader(title = stringResource(R.string.tracking_title)) {
+        if (state.linkedCount > 0) {
+            TachiIconButton(
+                icon = Icons.Filled.Refresh,
+                contentDescription = stringResource(R.string.tracking_refresh),
+                onClick = { actions.onEvent(TrackingSheetEvent.RefreshClicked) },
+                enabled = !state.isRefreshing,
+                modifier = Modifier.testTag(TRACKING_REFRESH_TAG),
+            )
         }
     }
 }

@@ -18,7 +18,7 @@ fun TachiAssistChip(
 ) {
     AssistChip(
         onClick = onClick,
-        label = label,
+        label = { ProvideChipLabelStyle(content = label) },
         modifier = modifier,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
@@ -34,5 +34,10 @@ fun TachiSuggestionChip(
     modifier: Modifier = Modifier,
     icon: (@Composable () -> Unit)? = null,
 ) {
-    SuggestionChip(onClick = onClick, label = label, modifier = modifier, icon = icon)
+    SuggestionChip(
+        onClick = onClick,
+        label = { ProvideChipLabelStyle(content = label) },
+        modifier = modifier,
+        icon = icon,
+    )
 }

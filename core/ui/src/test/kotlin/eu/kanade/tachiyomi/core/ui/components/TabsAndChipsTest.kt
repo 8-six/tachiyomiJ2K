@@ -1,18 +1,30 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -107,11 +119,66 @@ class TabsAndChipsTest {
     }
 
     @Test
-    fun `segmented buttons select and report the clicked option`() {
+    fun `every chip form reads its label at J2K's 13 sp`() {
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                Column {
+                    TachiFilterChip(selected = false, onClick = {}, label = { Text("Filter slot") })
+                    TachiInputChip(selected = false, onClick = {}, label = { Text("Input slot") })
+                    TachiAssistChip(onClick = {}, label = { Text("Assist") })
+                    TachiSuggestionChip(onClick = {}, label = { Text("Suggestion") })
+                }
+            }
+        }
+
+        listOf("Filter slot", "Input slot", "Assist", "Suggestion").forEach { label ->
+            val layouts = mutableListOf<TextLayoutResult>()
+
+            composeRule
+                .onNodeWithText(label, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
+
+            val layout = layouts.single()
+
+            assertEquals(13f, layout.layoutInput.style.fontSize.value, 0.01f)
+        }
+    }
+
+    @Test
+    fun `sheet tabs select and meet the touch target`() {
         var selectedIndex by mutableIntStateOf(0)
 
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
+                TachiTabRow(selectedTabIndex = selectedIndex) {
+                    listOf("General", "History", "Updates").forEachIndexed { index, title ->
+                        TachiTab(
+                            selected = selectedIndex == index,
+                            onClick = { selectedIndex = index },
+                            text = { Text(title) },
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("General").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
+        composeRule.onNodeWithText("History").performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, selectedIndex)
+        }
+
+        composeRule.onNodeWithText("History").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
+    }
+
+    @Test
+    fun `segmented buttons select and report the clicked option`() {
+        var selectedIndex by mutableIntStateOf(0)
+        var primary = 0
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                primary = MaterialTheme.colorScheme.primary.toArgb()
                 TachiSegmentedButtons(
                     options = listOf("Light", "Dark"),
                     selectedIndex = selectedIndex,
@@ -127,5 +194,13 @@ class TabsAndChipsTest {
         }
 
         composeRule.onNodeWithText("Dark").assertIsSelected().assertWidthIsAtLeast(48.dp)
+
+        val bounds = composeRule.onNodeWithText("Dark").getUnclippedBoundsInRoot()
+        val density = composeRule.density.density
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+        val x = ((bounds.left + 4.dp).value * density).toInt()
+        val y = (((bounds.top + bounds.bottom) / 2).value * density).toInt()
+
+        assertEquals(primary, pixels[x, y].toArgb())
     }
 }

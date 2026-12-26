@@ -84,5 +84,10 @@ fun TachiTonalIconButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    FilledTonalIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    FilledTonalIconButton(
+        onClick = onClick,
+        modifier = modifier.size(LocalTachiSpacing.current.control),
+        enabled = enabled,
+        content = content,
+    )
 }

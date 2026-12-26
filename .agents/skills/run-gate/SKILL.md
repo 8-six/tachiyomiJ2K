@@ -5,12 +5,14 @@ description: >-
   Android Lint, Compose stability, JVM and screenshot tests, the debug, release and benchmark APKs
   and the 64 MiB release APK budget, per module or in full, and in parts on a machine with little
   memory. Lists the known environment-only failures. Use when a CI job fails or a full local run is
-  wanted; a normal push needs only the short check in AGENTS.md.
+  wanted; a normal push needs only the short check: compile, test and typedDetekt the changed
+  modules (plus :app:compileDebugKotlin when an API changed), with `tools/check.sh`.
 ---
 
 # Run the gate
 
-Before a push the short check in `AGENTS.md` is enough; this is the full gate. Never report a check
+Before a push compile, test and run typedDetekt on the changed modules and compile `:app` when an
+API it uses changed (`tools/check.sh :module`); this is the full gate. Never report a check
 as passed when it did not run: say what you skipped.
 
 ## Setup
@@ -46,7 +48,7 @@ Run step 4 in its own command, never together with `unitTest`: the reports switc
 non-incremental compilation, which costs time and memory and invalidates the test classes.
 
 Secrets are scanned by gitleaks in CI and in the pre-commit hook; `check_docs.py` also rejects
-tokens in `AGENTS.md`, `docs/` and `.agents/`.
+tokens in the repository's Markdown (`.agents/` and any other `.md` file).
 
 ## Per module
 
@@ -116,4 +118,4 @@ name; do not change the test or the code to make them pass locally.
 - Every command above that applies to the change exited 0, or the report names the one that did
   not run and why.
 - CI on the pull request is green before any task is marked verified.
-- `HANDOFF.md` describes the change, and `CHANGELOG.md` too when a user would notice it.
+- The project's OpenChamber knowledge records the change and the pending items.

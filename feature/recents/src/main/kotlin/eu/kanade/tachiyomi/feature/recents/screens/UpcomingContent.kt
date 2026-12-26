@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,24 +14,25 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.components.RecentsRowHorizontal
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingCalendar
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingDayHeader
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingRow
@@ -125,7 +125,9 @@ private fun UpcomingList(
         if (state.isLoading) {
             item(key = "loading", contentType = "loading") { DelayedLoadingState() }
         } else if (state.shownDays.isEmpty()) {
-            item(key = "empty|${state.month}", contentType = "empty") { NoReleases(state = state) }
+            item(key = "empty|${state.month}", contentType = "empty") {
+                NoReleases(state = state, onEvent = onEvent)
+            }
         }
 
         upcomingDays(state = state, isReduced = isReduced, onEvent = onEvent, onWorkClick = onWorkClick)
@@ -191,35 +193,37 @@ private fun CalendarWithNote(
     }
 }
 
-// The search, a library without dates yet, or only this month.
+// The search, a library without dates yet, or only this month. The calendar stays above or beside this state.
 @Composable
-private fun NoReleases(state: UpcomingUiState) {
-    val text =
-        when {
-            state.days.isNotEmpty() -> {
-                stringResource(R.string.recents_no_upcoming_in, rememberUpcomingDates().month(state.month))
-            }
+private fun NoReleases(
+    state: UpcomingUiState,
+    onEvent: (UpcomingEvent) -> Unit,
+) {
+    val onShowMonth: (() -> Unit)? =
+        state.selectedDay?.let { { onEvent(UpcomingEvent.WholeMonthClicked) } }
 
-            state.query.isNotBlank() -> {
-                stringResource(R.string.recents_no_results)
-            }
-
-            else -> {
-                stringResource(R.string.recents_no_upcoming_message)
-            }
+    when {
+        state.days.isNotEmpty() -> {
+            EmptyState(
+                title = stringResource(R.string.recents_no_upcoming),
+                message = stringResource(R.string.recents_no_upcoming_in, rememberUpcomingDates().month(state.month)),
+                actionLabel = onShowMonth?.let { stringResource(R.string.recents_show_whole_month) },
+                onAction = onShowMonth,
+            )
         }
 
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
-                    vertical = LocalTachiSpacing.current.scaled(16.dp),
-                ),
-    )
+        state.query.isNotBlank() -> {
+            EmptyState(
+                title = stringResource(R.string.recents_no_results),
+                icon = Icons.Default.Search,
+            )
+        }
+
+        else -> {
+            EmptyState(
+                title = stringResource(R.string.recents_no_upcoming),
+                message = stringResource(R.string.recents_no_upcoming_message),
+            )
+        }
+    }
 }

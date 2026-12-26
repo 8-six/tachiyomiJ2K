@@ -11,7 +11,7 @@ import java.util.regex.*;
 /** Runs a file of steps inside the phone: finds, taps, waits for a still screen, captures and audits. */
 public class Tour {
     static UiAutomation ui; static PrintWriter log; static String out; static float dp; static int W, H;
-    static final String PKG = "eu.kanade.tachiyomi.nightly";
+    static String pkg;
     static boolean skip; static long t0 = SystemClock.uptimeMillis();
 
     static class N { String text, desc, cls; Rect r = new Rect(); boolean click, scroll, edit, sel; String all; }
@@ -24,7 +24,7 @@ public class Tour {
         UiAutomation.class.getDeclaredMethod("connect").invoke(ui);
         AccessibilityServiceInfo i = ui.getServiceInfo();
         i.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS; ui.setServiceInfo(i);
-        out = a[1]; new File(out).mkdirs(); dp = Float.parseFloat(a[2]);
+        out = a[1]; new File(out).mkdirs(); dp = Float.parseFloat(a[2]); pkg = a[3];
         log = new PrintWriter(new FileWriter(out + "/log.txt"), true);
         try (BufferedReader r = new BufferedReader(new FileReader(a[0]))) {
             for (String s; (s = r.readLine()) != null; ) {
@@ -46,8 +46,8 @@ public class Tour {
                 for (int k = 0; k < 5; k++) { still(1500); for (N n : nodes()) if (n.all.matches(g) && n.r.centerY() > H * 0.85) { if (on(n)) return "already"; touch(n.r.centerX(), n.r.centerY(), 0); still(2500); return "ok " + k; }
                     if (k == 2) step("fresh"); else ui.performGlobalAction(1); }
                 throw new Exception("no bar"); }
-            case "start": sh("am start -W -n " + PKG + "/eu.kanade.tachiyomi.ui.main.MainActivity"); still(3000); return "ok";
-            case "fresh": sh("am force-stop " + PKG); return step("start");
+            case "start": sh("am start -W -n " + pkg + "/eu.kanade.tachiyomi.ui.main.MainActivity"); still(3000); return "ok";
+            case "fresh": sh("am force-stop " + pkg); return step("start");
             case "tap": { N n = find(g, 2500); touch(n.r.centerX(), n.r.centerY(), 0); still(2500); return n.r.toString(); }
             case "try": { try { return step("tapnow " + g); } catch (Exception e) { return "absent"; } }
             case "tapnow": { N n = find(g, 300); touch(n.r.centerX(), n.r.centerY(), 0); still(2500); return "ok"; }

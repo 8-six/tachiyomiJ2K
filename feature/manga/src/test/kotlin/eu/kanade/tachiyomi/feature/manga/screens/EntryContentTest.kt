@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -39,10 +42,14 @@ import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FILTER_BADGE_TAG
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FILTER_BUTTON_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
@@ -51,6 +58,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
+import eu.kanade.tachiyomi.feature.manga.state.EntryScanlators
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
@@ -88,6 +96,20 @@ class EntryContentTest {
                     EntryChapterRow(path = "/2", title = "Chapter 2", isRead = false, position = 4),
                     EntryChapterRow(path = "/1", title = "Chapter 1", isRead = true, position = 0),
                 ),
+        )
+
+    private val filtered =
+        loaded.copy(
+            listSettings =
+                EntryListSettings(
+                    shown =
+                        ChapterListSettings(
+                            unread = ChapterTriState.EXCLUDE,
+                            downloaded = ChapterTriState.INCLUDE,
+                            bookmarked = ChapterTriState.EXCLUDE,
+                        ),
+                ),
+            scanlators = EntryScanlators(order = listOf("Alpha", "Beta"), hidden = setOf("Beta")),
         )
 
     @Test
@@ -180,6 +202,33 @@ class EntryContentTest {
         composeRule.onNodeWithText("Chapter 2").performClick()
 
         assertEquals(listOf("/2"), clicked)
+    }
+
+    @Test
+    fun clickingAChapterRowReportsTheVisibleChapters() {
+        val opened = mutableListOf<Pair<String, List<String>>>()
+
+        show(loaded, actions = EntryActions(onChapterRowClick = { path, visible -> opened += path to visible }))
+        composeRule.onNodeWithText("Chapter 2").performClick()
+
+        val (path, visible) = opened.single()
+
+        assertEquals("/2", path)
+        assertTrue("/2" in visible)
+    }
+
+    @Test
+    fun visibleChapterPathsKeepOnlyChapterRows() {
+        val chapters =
+            listOf(
+                EntryChapterRow(path = "/1", title = "Chapter 1", isRead = false, position = 0),
+                EntryChapterRow(path = "/2", title = "Chapter 2", isRead = false, position = 0),
+            )
+
+        assertEquals(
+            listOf("/2"),
+            visibleChapterPaths(visibleKeys = listOf("header", "/2", 42, "/missing"), chapters = chapters),
+        )
     }
 
     @Test
@@ -519,6 +568,104 @@ class EntryContentTest {
     }
 
     @Test
+    fun noFilterSummaryIsShownWithoutActiveFilters() {
+        show(loaded)
+
+        composeRule.onNodeWithText("Read, Downloaded", substring = true).assertDoesNotExist()
+        composeRule
+            .onNodeWithTag(ENTRY_FILTER_BUTTON_TAG)
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        composeRule.onNodeWithTag(ENTRY_FILTER_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun activeChapterFiltersAreSummarizedBesideTheFilterButton() {
+        show(filtered)
+
+        composeRule.onNodeWithText("Read, Downloaded, Not bookmarked, Scanlators").assertExists()
+        composeRule.onNodeWithContentDescription("Filter and sort").assertIsDisplayed()
+        composeRule
+            .onNodeWithTag(ENTRY_FILTER_BUTTON_TAG)
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    "Read, Downloaded, Not bookmarked, Scanlators",
+                ),
+            )
+        composeRule.onNodeWithTag(ENTRY_FILTER_BADGE_TAG, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun activeChapterFiltersAreSummarizedInPortuguese() {
+        show(
+            loaded.copy(
+                listSettings =
+                    EntryListSettings(
+                        shown =
+                            ChapterListSettings(
+                                unread = ChapterTriState.EXCLUDE,
+                                downloaded = ChapterTriState.INCLUDE,
+                                bookmarked = ChapterTriState.EXCLUDE,
+                            ),
+                    ),
+            ),
+        )
+
+        composeRule.onNodeWithText("Lido, Baixado, Sem marcador").assertExists()
+    }
+
+    @Test
+    fun aReturnScrollShowsTheChapterRowThatWasOutsideTheViewport() {
+        var scrollTo by mutableStateOf<String?>(null)
+        var shown = 0
+        val chapters = manyChapters()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryContent(
+                    state = loaded.copy(chapters = chapters),
+                    actions = EntryActions(),
+                    scrollToChapterPath = scrollTo,
+                    onScrollToChapterReady = { shown++ },
+                )
+            }
+        }
+
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+
+        // Without a confirmed return the list stays where it was.
+        composeRule.onNodeWithText("Chapter 48").assertIsDisplayed()
+        composeRule.onNodeWithText("Chapter 1").assertDoesNotExist()
+        assertEquals(0, shown)
+
+        composeRule.runOnUiThread { scrollTo = "/1" }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Chapter 1").assertIsDisplayed()
+        assertEquals(1, shown)
+    }
+
+    @Test
+    fun chapterItemIndexCountsMissingDividersBeforeTheRow() {
+        val chapters =
+            listOf(
+                EntryChapterRow(
+                    path = "/3",
+                    title = "Chapter 3",
+                    isRead = false,
+                    position = 0,
+                    missingBefore = 2,
+                    missingAfter = 1,
+                ),
+                EntryChapterRow(path = "/2", title = "Chapter 2", isRead = false, position = 0),
+            )
+
+        assertEquals(5, chapterItemIndex(chapterPath = "/3", chapters = chapters, startIndex = 4))
+        assertEquals(7, chapterItemIndex(chapterPath = "/2", chapters = chapters, startIndex = 4))
+    }
+
+    @Test
     fun missingEntryShowsItsMessage() {
         show(EntryUiState(isLoading = false, isMissing = true))
 
@@ -526,8 +673,27 @@ class EntryContentTest {
     }
 
     @Test
+    fun missingEntryKeepsTheBackButton() {
+        var backs = 0
+
+        show(
+            EntryUiState(isLoading = false, isMissing = true),
+            actions = EntryActions(onBack = { backs++ }),
+        )
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        assertEquals(1, backs)
+    }
+
+    @Test
     fun entryContentLight() {
         show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun entryFilterSummaryHighContrast() {
+        show(filtered, contrast = ThemeContrast.HIGH)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -545,7 +711,21 @@ class EntryContentTest {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-420dpi", fontScale = 1.3f)
+    fun entryEmptyPtBrFontScale() {
+        show(EntryUiState(isLoading = false, title = "Blue Period", header = EntryHeader(isLocal = true)))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun entryMissing() {
+        show(EntryUiState(isLoading = false, isMissing = true))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-450dpi", fontScale = 0.85f)
+    fun entryMissingLandscape() {
         show(EntryUiState(isLoading = false, isMissing = true))
         composeRule.onRoot().captureRoboImage()
     }
@@ -612,10 +792,11 @@ class EntryContentTest {
     private fun show(
         state: EntryUiState,
         darkTheme: Boolean = false,
+        contrast: ThemeContrast = ThemeContrast.STANDARD,
         actions: EntryActions = EntryActions(),
     ) {
         composeRule.setContent {
-            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false, contrast = contrast) {
                 EntryContent(state = state, actions = actions)
             }
         }

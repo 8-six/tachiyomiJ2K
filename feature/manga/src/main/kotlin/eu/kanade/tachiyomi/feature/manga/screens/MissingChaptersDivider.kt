@@ -48,6 +48,11 @@ internal fun MissingChaptersDivider(
 internal fun EntryActions.onChapterTap(
     path: String,
     isSelecting: Boolean,
+    visibleChapterPaths: List<String> = emptyList(),
 ) {
-    if (isSelecting) onSelectionEvent(EntrySelectionEvent.Toggled(path)) else onChapterClick(path)
+    if (isSelecting) {
+        onSelectionEvent(EntrySelectionEvent.Toggled(path))
+    } else {
+        onChapterRowClick?.invoke(path, visibleChapterPaths) ?: onChapterClick(path)
+    }
 }

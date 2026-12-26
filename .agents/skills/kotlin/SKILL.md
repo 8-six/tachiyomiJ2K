@@ -130,7 +130,7 @@ Rules for preconditions and exceptions:
 
 ## Comments and KDoc
 
-- Comments MUST follow `AGENTS.md`: explain why, never what.
+- Comments MUST explain why, never what.
 - KDoc MUST reference parameters inline as `[name]`. It MUST NOT use `@param` or `@return` to repeat
   the signature.
 

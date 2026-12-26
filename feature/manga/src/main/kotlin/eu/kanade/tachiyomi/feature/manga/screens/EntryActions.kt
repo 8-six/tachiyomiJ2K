@@ -16,6 +16,10 @@ data class EntryActions(
     /** The toolbar's back arrow. */
     val onBack: () -> Unit = {},
     val onChapterClick: (chapterPath: String) -> Unit = {},
+    /** Names a chapter row for the shared transition to the reader; null when the shell gives no scope. */
+    val chapterTransitionKey: (chapterPath: String) -> String? = { null },
+    /** Opens a chapter row, telling which chapters the list shows for the reader's return transition. */
+    val onChapterRowClick: ((chapterPath: String, visibleChapterPaths: List<String>) -> Unit)? = null,
     val onMigrate: () -> Unit = {},
     val onEditEvent: (EntryEditEvent) -> Unit = {},
     val onWorkEvent: (EntryWorkEvent) -> Unit = {},

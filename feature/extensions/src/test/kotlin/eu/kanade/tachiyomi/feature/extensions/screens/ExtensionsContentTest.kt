@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.height
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGES_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGE_DIALOG_TAG
@@ -24,6 +25,7 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_ROW_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSection
@@ -275,6 +277,28 @@ class ExtensionsContentTest {
             listOf(ExtensionsEvent.Install(broken), ExtensionsEvent.UninstallClicked(broken)),
             events,
         )
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-280dpi", fontScale = 1f)
+    fun `a two-line extension row is 48 dp and an untrusted warning can grow without cutting its text`() {
+        val plain = extension("Plain")
+        val rogue = extension("Rogue", ExtensionState.UNTRUSTED)
+
+        show(
+            ExtensionsUiState(
+                isLoading = false,
+                sections = listOf(ExtensionSection.Installed(listOf(plain, rogue), order = InstalledOrder.NAME)),
+            ),
+        )
+
+        val plainRow = composeRule.onNodeWithTag(EXTENSION_ROW_TAG + plain.id).getUnclippedBoundsInRoot()
+        val rogueRow = composeRule.onNodeWithTag(EXTENSION_ROW_TAG + rogue.id).getUnclippedBoundsInRoot()
+        val warning = composeRule.onNodeWithText("Untrusted", useUnmergedTree = true).getUnclippedBoundsInRoot()
+
+        assertEquals(48f, plainRow.height.value, 0.5f)
+        assertTrue(rogueRow.height.value > 48f)
+        assertTrue(warning.top >= rogueRow.top && warning.bottom <= rogueRow.bottom)
     }
 
     private fun show(state: ExtensionsUiState) {

@@ -1,21 +1,25 @@
 package eu.kanade.tachiyomi.feature.webview.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.height
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.webview.components.WEBVIEW_MENU_TAG
+import eu.kanade.tachiyomi.feature.webview.components.WEBVIEW_TOP_BAR_TAG
 import eu.kanade.tachiyomi.feature.webview.components.WebViewTopBarActions
 import eu.kanade.tachiyomi.feature.webview.state.WebViewError
 import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewUiState
 import eu.kanade.tachiyomi.feature.webview.state.reduce
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -151,6 +155,20 @@ class WebViewScreenTest {
     fun failedPageDarkScreenshot() {
         show(loaded.copy(error = WebViewError.LOAD_FAILED), isDark = true)
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun largeFontsKeepTheTitleAndUrlInsideTheBar() {
+        show(loaded)
+
+        val bar = composeRule.onNodeWithTag(WEBVIEW_TOP_BAR_TAG).getUnclippedBoundsInRoot()
+        val title = composeRule.onNodeWithText(loaded.title).getUnclippedBoundsInRoot()
+        val url = composeRule.onNodeWithText(loaded.url).getUnclippedBoundsInRoot()
+
+        assertTrue(bar.height.value > 56f)
+        assertTrue(title.top.value >= bar.top.value - 0.5f)
+        assertTrue(url.bottom.value <= bar.bottom.value + 0.5f)
     }
 
     @Test

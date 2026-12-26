@@ -306,6 +306,32 @@ class UpdatesContentTest {
     }
 
     @Test
+    fun `a folded chapter shows its scanlator when two copies share a number`() {
+        val conflict =
+            UpdatesItem(
+                key = "1|/b14",
+                work = blue,
+                chapter =
+                    chapter(path = "/b14", title = "Chapter 14", fetched = 2 * HOUR).copy(
+                        number = 14.0,
+                        scanlator = "Group A",
+                    ),
+                extraChapters =
+                    listOf(
+                        chapter(path = "/b15", title = "Chapter 14 alternate", fetched = 2 * HOUR).copy(
+                            number = 14.0,
+                            scanlator = "Group B",
+                        ),
+                    ),
+            )
+        val section = UpdatesSection(day = dayStart(daysAgo = 0), seriesCount = 1, items = listOf(conflict))
+
+        show(loaded.copy(sections = listOf(section)))
+
+        composeRule.onNodeWithText("Group B").assertExists()
+    }
+
+    @Test
     fun `the arrow folds the day's other chapters`() {
         val events = mutableListOf<UpdatesEvent>()
 

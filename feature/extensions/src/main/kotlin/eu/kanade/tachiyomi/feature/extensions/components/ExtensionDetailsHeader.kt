@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +78,7 @@ internal fun ExtensionDetailsHeader(
         Row(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
             TachiOutlinedButton(
                 onClick = onUninstall,
-                modifier = Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget).testTag(EXTENSION_UNINSTALL_TAG),
+                modifier = Modifier.weight(1f).testTag(EXTENSION_UNINSTALL_TAG),
             ) {
                 Text(
                     text =
@@ -92,8 +91,7 @@ internal fun ExtensionDetailsHeader(
             if (details.isShared) {
                 TachiOutlinedButton(
                     onClick = onAppInfo,
-                    modifier =
-                        Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget).testTag(EXTENSION_APP_INFO_TAG),
+                    modifier = Modifier.weight(1f).testTag(EXTENSION_APP_INFO_TAG),
                 ) {
                     Text(text = stringResource(R.string.extensions_app_info))
                 }

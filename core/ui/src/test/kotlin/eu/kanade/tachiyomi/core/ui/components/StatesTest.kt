@@ -1,11 +1,16 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.R
 import org.junit.Assert.assertEquals
@@ -50,6 +55,30 @@ class StatesTest {
     }
 
     @Test
+    fun `the empty and error titles share the title medium weight`() {
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                Column {
+                    EmptyState(title = "Nothing here")
+                    ErrorState(title = "Could not load")
+                }
+            }
+        }
+
+        listOf("Nothing here", "Could not load").forEach { title ->
+            val layouts = mutableListOf<TextLayoutResult>()
+
+            composeRule
+                .onNodeWithText(title, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
+
+            val layout = layouts.single()
+
+            assertEquals(FontWeight.Medium, layout.layoutInput.style.fontWeight)
+        }
+    }
+
+    @Test
     fun `error state shows the retry label and calls retry`() {
         var isRetried = false
         val retryLabel = resources.getString(R.string.ui_retry)
@@ -68,6 +97,33 @@ class StatesTest {
         composeRule.onNodeWithText("Check your connection").assertExists()
         composeRule.onNodeWithText(retryLabel).performClick()
         assertTrue(isRetried)
+    }
+
+    @Test
+    fun `error state caps its message lines with an ellipsis`() {
+        val message = (1..20).joinToString("\n") { "Source line $it" }
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                ErrorState(
+                    title = "Could not load",
+                    message = message,
+                    messageMaxLines = 2,
+                    onRetry = {},
+                )
+            }
+        }
+
+        val layouts = mutableListOf<TextLayoutResult>()
+
+        composeRule
+            .onNodeWithText(message, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
+
+        val layout = layouts.single()
+
+        assertEquals(2, layout.lineCount)
+        assertTrue(layout.isLineEllipsized(1))
     }
 
     @Test

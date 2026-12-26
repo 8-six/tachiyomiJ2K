@@ -3,7 +3,7 @@ config:
   warningsAsErrors: true
 
 comments:
-  # Comments explain why, not what. See AGENTS.md.
+  # Comments explain why, not what.
   UndocumentedPublicClass:
     active: false
   UndocumentedPublicFunction:

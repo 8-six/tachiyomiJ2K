@@ -59,6 +59,7 @@ internal fun LibraryScreenBody(
                 onBrowseClick = callbacks.onBrowseClick,
                 onSortClick = callbacks.onSortClick,
                 searchField = searchField,
+                readingTransitionKey = callbacks.readingTransitionKey,
             )
 
             LibraryPullIndicator(

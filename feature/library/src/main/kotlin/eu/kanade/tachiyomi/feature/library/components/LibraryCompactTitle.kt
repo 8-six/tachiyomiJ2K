@@ -20,6 +20,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 private const val COMPACT_AUTHOR_ALPHA = 0.7f
+
+// The app's author line under the labelMedium title sits 15% below the title's size on the compact cover.
 private const val COMPACT_AUTHOR_SIZE = 0.85f
 private const val COMPACT_TITLE_LINES = 2
 private const val COMPACT_TITLE_WITH_AUTHOR_LINES = 3

@@ -61,6 +61,7 @@
     <string name="novel_reader_search_previous">Ocorrência anterior</string>
     <string name="novel_reader_search_count">%1$d/%2$d</string>
     <string name="novel_reader_search_none">Nada encontrado</string>
+    <string name="novel_reader_highlights_empty_title">Nenhum destaque ainda</string>
     <string name="novel_reader_highlights_empty">Toque e segure no texto para destacá-lo ou anotar.</string>
     <string name="novel_reader_export_markdown">Exportar em Markdown</string>
     <string name="novel_reader_exported">Destaques exportados</string>

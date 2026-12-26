@@ -10,10 +10,16 @@ import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.ChapterContentSource
 import eu.kanade.tachiyomi.core.download.ChapterDownloadSource
+import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.core.download.DownloadQueueCodec
+import eu.kanade.tachiyomi.core.download.DownloadSource
+import eu.kanade.tachiyomi.core.download.DownloadStatus
 import eu.kanade.tachiyomi.core.download.DownloadTarget
+import eu.kanade.tachiyomi.core.download.DownloadTask
+import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.core.download.FileDownloadQueuePersistence
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
@@ -23,6 +29,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -75,6 +82,81 @@ class AppDownloadIndexRefresherTest {
                 index.withLockedIndex { loaded -> loaded.snapshot() },
             )
         }
+
+    @Test
+    fun `changing to another folder clears old downloads in the index and queue and keeps the new ones`() =
+        runTest {
+            val downloads = File(folder.root, "new-downloads")
+            val work =
+                DownloadWork(
+                    source = DownloadSource(id = MERGED_SOURCE_ID, name = "Merged source"),
+                    path = "/kept",
+                    title = "Title",
+                )
+            val first = chapterTarget(work = work, path = "/1", title = "Chapter 1")
+            val second = chapterTarget(work = work, path = "/2", title = "Chapter 2")
+            val firstDirectory = File(downloads, "Merged source/Title/Chapter 1").apply { mkdirs() }
+
+            val persistence = FileDownloadQueuePersistence(File(folder.root, "queue"))
+
+            persistence.save(
+                DownloadQueueCodec.encode(
+                    tasks =
+                        listOf(
+                            DownloadTask(target = first, status = DownloadStatus.DOWNLOADED),
+                            DownloadTask(target = second, status = DownloadStatus.DOWNLOADED),
+                        ),
+                    isPaused = true,
+                ),
+            )
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val dispatcher = UnconfinedTestDispatcher(testScheduler)
+                val library = LibraryRepository(TachiDatabase(driver), dispatcher)
+
+                index.withLockedIndex { loaded -> loaded.addChapter(work, "Chapter 2") }
+                library.restoreMissing(listOf(work(sourceId = MERGED_SOURCE_ID, path = "/kept", isFavorite = true)))
+                val manager =
+                    DownloadManager(
+                        storage = FileDownloadStorage(downloads),
+                        layout = DownloadLayout(),
+                        indexStore = index,
+                        source = NoSource,
+                        persistence = persistence,
+                        scope = backgroundScope,
+                        ioDispatcher = dispatcher,
+                    )
+
+                manager.awaitRestored()
+
+                assertEquals(
+                    listOf(first.key),
+                    manager.state.value.tasks
+                        .map { task -> task.key },
+                )
+                assertEquals(0, index.withLockedIndex { loaded -> loaded.getDownloadCount(work) })
+                assertTrue(firstDirectory.isDirectory)
+
+                val count = AppDownloadIndexRefresher(library, SourceRegistry(), manager).refresh(isOtherFolder = true)
+
+                assertEquals(1, count)
+                assertEquals(
+                    mapOf(DownloadWorkKey(MERGED_SOURCE_ID, "/kept") to setOf("chapter 1")),
+                    index.withLockedIndex { loaded -> loaded.snapshot() },
+                )
+                assertEquals(
+                    listOf(first.key),
+                    manager.state.value.tasks
+                        .map { task -> task.key },
+                )
+            }
+        }
+
+    private fun chapterTarget(
+        work: DownloadWork,
+        path: String,
+        title: String,
+    ) = DownloadTarget(work = work, chapter = DownloadChapter(path = path, title = title))
 
     private fun work(
         sourceId: Long,

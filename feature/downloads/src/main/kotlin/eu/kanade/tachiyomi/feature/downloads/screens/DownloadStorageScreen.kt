@@ -2,16 +2,21 @@ package eu.kanade.tachiyomi.feature.downloads.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
@@ -27,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -194,50 +200,98 @@ private fun StorageBody(
             stringResource(R.string.storage_total, storageSize(state.totalBytes))
         }
 
-    LazyColumn(
-        modifier = modifier.testTag(STORAGE_LIST_TAG),
-        contentPadding = PaddingValues(top = scaled(ListTop), bottom = scaled(ListBottom)),
-    ) {
-        item(key = "folder") {
-            StorageFolderCard(
-                folder = state.folder,
-                totalText = totalText,
-                isMissing = state.isFolderMissing,
-                onChangeFolder = onChangeFolder,
-                onRestart = onRestart,
-            )
-        }
+    val isEmpty =
+        !state.isLoading &&
+            !state.isDeleting &&
+            !state.isFolderMissing &&
+            state.folders.isEmpty()
 
-        when {
-            state.isLoading || state.isDeleting -> {
-                item(key = "loading") { DelayedLoadingState(label = stringResource(R.string.storage_loading)) }
+    if (isEmpty) {
+        EmptyStorageBody(
+            state = state,
+            totalText = totalText,
+            onChangeFolder = onChangeFolder,
+            onRestart = onRestart,
+            modifier = modifier,
+        )
+    } else {
+        LazyColumn(
+            modifier = modifier.testTag(STORAGE_LIST_TAG),
+            contentPadding = PaddingValues(top = scaled(ListTop), bottom = scaled(ListBottom)),
+        ) {
+            item(key = "folder") {
+                StorageFolderCard(
+                    folder = state.folder,
+                    totalText = totalText,
+                    isMissing = state.isFolderMissing,
+                    onChangeFolder = onChangeFolder,
+                    onRestart = onRestart,
+                )
             }
 
-            state.isFolderMissing -> {}
+            when {
+                state.isLoading || state.isDeleting -> {
+                    item(key = "loading") { DelayedLoadingState(label = stringResource(R.string.storage_loading)) }
+                }
 
-            state.folders.isEmpty() -> {
-                item(key = "empty") {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        EmptyState(
-                            title = stringResource(R.string.storage_empty),
-                            message = stringResource(R.string.storage_empty_message),
+                state.isFolderMissing -> {}
+
+                else -> {
+                    item(key = "gap") { Spacer(modifier = Modifier.height(FoldersTop)) }
+
+                    itemsIndexed(items = state.folders, key = { _, folder -> folder.id }) { index, folder ->
+                        StorageFolderRow(
+                            folder = folder,
+                            isSelected = folder.id in state.selected,
+                            onToggle = { onEvent(DownloadStorageEvent.FolderToggled(folder.id)) },
+                            modifier =
+                                Modifier.tachiCardRow(isFirst = index == 0, isLast = index == state.folders.lastIndex),
                         )
                     }
                 }
             }
+        }
+    }
+}
 
-            else -> {
-                item(key = "gap") { Spacer(modifier = Modifier.height(FoldersTop)) }
+@Composable
+private fun EmptyStorageBody(
+    state: DownloadStorageUiState,
+    totalText: String?,
+    onChangeFolder: () -> Unit,
+    onRestart: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .padding(top = scaled(ListTop), bottom = scaled(ListBottom)),
+    ) {
+        StorageFolderCard(
+            folder = state.folder,
+            totalText = totalText,
+            isMissing = state.isFolderMissing,
+            onChangeFolder = onChangeFolder,
+            onRestart = onRestart,
+        )
 
-                itemsIndexed(items = state.folders, key = { _, folder -> folder.id }) { index, folder ->
-                    StorageFolderRow(
-                        folder = folder,
-                        isSelected = folder.id in state.selected,
-                        onToggle = { onEvent(DownloadStorageEvent.FolderToggled(folder.id)) },
-                        modifier =
-                            Modifier.tachiCardRow(isFirst = index == 0, isLast = index == state.folders.lastIndex),
-                    )
-                }
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val viewportHeight = maxHeight
+
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(STORAGE_LIST_TAG)
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                EmptyState(
+                    title = stringResource(R.string.storage_empty),
+                    message = stringResource(R.string.storage_empty_message),
+                )
             }
         }
     }

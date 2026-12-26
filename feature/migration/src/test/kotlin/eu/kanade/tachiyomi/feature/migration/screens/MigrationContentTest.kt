@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.migration.screens
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -233,6 +234,42 @@ class MigrationContentTest {
         show(MigrationUiState(isLoading = false, isMissing = true))
 
         composeRule.onNodeWithText("This entry is no longer in the library.").assertIsDisplayed()
+    }
+
+    @Test
+    fun loadingShowsALabel() {
+        show(MigrationUiState())
+
+        composeRule.onNodeWithContentDescription("Loading migration…").assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyCandidatesAndOnlineSearchUseEmptyStates() {
+        show(loaded.copy(candidates = emptyList()))
+
+        composeRule.onNodeWithText("No similar work found in the library.").assertIsDisplayed()
+        scrollTo("No matching work in the installed sources.")
+        composeRule.onNodeWithText("No matching work in the installed sources.").assertIsDisplayed()
+    }
+
+    @Test
+    fun onlineSearchShowsALabeledLoadingState() {
+        show(loaded.copy(isSearchingOnline = true))
+
+        composeRule
+            .onNodeWithTag(MIGRATION_LIST_TAG)
+            .performScrollToNode(hasContentDescription("Searching installed sources…"))
+        composeRule.onNodeWithContentDescription("Searching installed sources…").assertIsDisplayed()
+    }
+
+    @Test
+    fun planningShowsALabeledLoadingState() {
+        show(loaded.copy(selectedDestination = destination, isPlanning = true))
+
+        composeRule
+            .onNodeWithTag(MIGRATION_LIST_TAG)
+            .performScrollToNode(hasContentDescription("Building plan…"))
+        composeRule.onNodeWithContentDescription("Building plan…").assertIsDisplayed()
     }
 
     @Test

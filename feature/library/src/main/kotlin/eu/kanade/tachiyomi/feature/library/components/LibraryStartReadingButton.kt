@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.transition.tachiSharedBounds
 import eu.kanade.tachiyomi.feature.library.R
 
 internal val StartReadingClearance = TachiTokens.TouchTarget
@@ -38,12 +39,19 @@ internal fun BoxScope.StartReadingButton(
     isVisible: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    transitionKey: String? = null,
 ) {
     // Most buttons never change while their tile is on screen; only one that does pays for a transition.
     val isShownFromStart = remember { isVisible }
 
     if (!remember { Latch() }.set(isNow = isVisible != isShownFromStart)) {
-        if (isVisible) PlayButton(onClick = onClick, modifier = modifier.align(Alignment.BottomEnd))
+        if (isVisible) {
+            PlayButton(
+                onClick = onClick,
+                transitionKey = transitionKey,
+                modifier = modifier.align(Alignment.BottomEnd),
+            )
+        }
 
         return
     }
@@ -62,7 +70,7 @@ internal fun BoxScope.StartReadingButton(
             scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) +
                 fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
     ) {
-        PlayButton(onClick = onClick)
+        PlayButton(onClick = onClick, transitionKey = transitionKey)
     }
 }
 
@@ -70,14 +78,17 @@ internal fun BoxScope.StartReadingButton(
 private fun PlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    transitionKey: String? = null,
 ) {
+    val shared = Modifier.tachiSharedBounds(transitionKey)
+
     Box(
         modifier = modifier.size(TachiTokens.TouchTarget).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier =
-                Modifier
+                shared
                     .size(StartReadingSize)
                     .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center,

@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.transition.tachiSharedBounds
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
@@ -62,6 +63,7 @@ internal fun LazyListScope.chapterRows(
     state: EntryUiState,
     actions: EntryActions,
     chapters: List<EntryChapterRow>,
+    listState: LazyListState,
 ) {
     val isSelecting = state.selection.isActive
 
@@ -81,6 +83,7 @@ internal fun LazyListScope.chapterRows(
         item(key = chapter.path, contentType = "chapter") {
             val side = scaled(ChapterSideMargin)
             val gap = LocalTachiSpacing.current.scaled(CardGap)
+            val transitionKey = actions.chapterTransitionKey(chapter.path)
 
             SwipeableChapterRow(
                 chapter = chapter,
@@ -92,6 +95,7 @@ internal fun LazyListScope.chapterRows(
                         // description unfolds, and they would cross the count row above them.
                         .animateItem(placementSpec = null)
                         .padding(start = side, end = side, bottom = gap)
+                        .tachiSharedBounds(transitionKey)
                         .clip(chapterShape(isFirst = isFirst, isLast = isLast)),
             ) {
                 ChapterItem(
@@ -102,7 +106,12 @@ internal fun LazyListScope.chapterRows(
                     isSelected = chapter.path in state.selection.paths,
                     isDownloadable =
                         !state.header.isLocal && (!state.header.isSourceMissing || chapter.isDownloadTouched),
-                    onClick = { actions.onChapterTap(chapter.path, isSelecting) },
+                    onClick = {
+                        val visibleKeys = listState.layoutInfo.visibleItemsInfo.map { item -> item.key }
+                        val visiblePaths = visibleChapterPaths(visibleKeys = visibleKeys, chapters = state.chapters)
+
+                        actions.onChapterTap(chapter.path, isSelecting, visiblePaths)
+                    },
                     onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
                     onEvent = actions.onChapterEvent,
                 )
@@ -115,6 +124,31 @@ internal fun LazyListScope.chapterRows(
             }
         }
     }
+}
+
+// The lazy item index of [chapterPath] among the items after [startIndex], mirroring chapterRows' dividers.
+internal fun chapterItemIndex(
+    chapterPath: String?,
+    chapters: List<EntryChapterRow>,
+    startIndex: Int,
+): Int? {
+    val target = chapters.indexOfFirst { chapter -> chapter.path == chapterPath }
+
+    return if (target < 0) {
+        null
+    } else {
+        val preceding = chapters.subList(fromIndex = 0, toIndex = target).sumOf { chapter -> chapter.itemCount() }
+        val divider = if (chapters[target].missingBefore > 0) 1 else 0
+
+        startIndex + preceding + divider
+    }
+}
+
+private fun EntryChapterRow.itemCount(): Int {
+    val before = if (missingBefore > 0) 1 else 0
+    val after = if (missingAfter > 0) 1 else 0
+
+    return 1 + before + after
 }
 
 private val CardGap = 2.dp
@@ -135,6 +169,17 @@ private fun missingKey(
     chapter: EntryChapterRow,
     isAfter: Boolean,
 ): String = "missing-${if (isAfter) "after" else "before"}-${chapter.path}"
+
+// The chapter paths among the visible lazy items, as J2K reads its visible ChapterItems at the reader's opening.
+internal fun visibleChapterPaths(
+    visibleKeys: List<Any?>,
+    chapters: List<EntryChapterRow>,
+): List<String> {
+    if (chapters.isEmpty()) return emptyList()
+    val paths = chapters.mapTo(HashSet()) { row -> row.path }
+
+    return visibleKeys.mapNotNull { key -> (key as? String)?.takeIf { path -> path in paths } }
+}
 
 // Queued, saved or failed: a state still worth showing when nothing more can be fetched.
 private val EntryChapterRow.isDownloadTouched: Boolean

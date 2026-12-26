@@ -112,6 +112,7 @@ fun LibraryScreen(
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: (String) -> Unit = {},
     onStartReading: (WorkKey) -> Unit = onEntryClick,
+    readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -152,6 +153,7 @@ fun LibraryScreen(
         overflowItems = overflowItems,
         reselectEvents = reselectEvents,
         onGlobalSearch = onGlobalSearch,
+        readingTransitionKey = readingTransitionKey,
     )
 }
 
@@ -173,6 +175,7 @@ fun LibraryContent(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: ((String) -> Unit)? = null,
+    readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     val drawerBack = remember { LibraryDrawerBackState() }
     var drawer by rememberLibraryDrawerStage(reselectEvents = reselectEvents, back = drawerBack)
@@ -356,6 +359,7 @@ fun LibraryContent(
                             if (drawer != LibraryDrawerStage.EXPANDED || height == 0) gridRoom = height
                         },
                         onGlobalSearch = onGlobalSearch,
+                        readingTransitionKey = readingTransitionKey,
                     ),
                 drawer = drawer,
                 drawerBack = drawerBack,
@@ -522,6 +526,7 @@ internal fun LibraryBody(
     searchField: TextFieldState,
     modifier: Modifier = Modifier,
     onGlobalSearch: ((String) -> Unit)? = null,
+    readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     val hasEntries = state.hasEntries
     // The field itself, not the state's copy of it: the row must keep up with the typing.
@@ -572,6 +577,7 @@ internal fun LibraryBody(
                         ),
                     onSortClick = onSortClick,
                     modifier = gridModifier.horizontalSwipe(state.categorySwitcher?.swipeAction(onEvent)),
+                    readingTransitionKey = readingTransitionKey,
                 )
             }
         }

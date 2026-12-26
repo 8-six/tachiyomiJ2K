@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
@@ -101,7 +100,7 @@ internal fun MainBottomBar(
 
     Surface(
         modifier = frame.testTag(BOTTOM_NAV_TAG),
-        shape = if (style.isFloating) CircleShape else RectangleShape,
+        shape = if (style.isFloating) MaterialTheme.shapes.extraLarge else RectangleShape,
         color = NavigationBarDefaults.containerColor,
         tonalElevation = NavigationBarDefaults.Elevation,
         shadowElevation = if (style.isFloating) FloatingShadow else 0.dp,
@@ -272,7 +271,7 @@ private fun BottomBarIcon(
         modifier =
             Modifier
                 .size(width = BottomBarIndicatorWidth, height = BottomBarIndicatorHeight)
-                .clip(CircleShape)
+                .clip(MaterialTheme.shapes.extraLarge)
                 .indication(interactionSource = interactionSource, indication = ripple()),
         contentAlignment = Alignment.Center,
     ) {
@@ -281,7 +280,7 @@ private fun BottomBarIcon(
                 Modifier
                     .matchParentSize()
                     .graphicsLayer(growIndicator)
-                    .background(color = colors.selectedIndicatorColor, shape = CircleShape),
+                    .background(color = colors.selectedIndicatorColor, shape = MaterialTheme.shapes.extraLarge),
         )
 
         BottomBarAnimatedIcon(

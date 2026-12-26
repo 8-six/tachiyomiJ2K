@@ -1,12 +1,14 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.DpRect
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.components.REPO_ADD_TAG
 import eu.kanade.tachiyomi.feature.extensions.overlays.REPO_DELETE_CONFIRM_TAG
@@ -18,6 +20,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.TestRepos
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,6 +104,33 @@ class ReposContentTest {
     }
 
     @Test
+    fun `the edit dialog keeps the Material spacing between its actions`() {
+        show(REPOS_EDITOR_STATE)
+
+        val delete = composeRule.onNodeWithTag(REPO_DELETE_TAG).getUnclippedBoundsInRoot()
+        val cancel = composeRule.onNodeWithText("Cancel").getUnclippedBoundsInRoot()
+        val save = composeRule.onNodeWithTag(REPO_SAVE_TAG).getUnclippedBoundsInRoot()
+
+        assertApart(first = delete, second = cancel)
+        assertApart(first = cancel, second = save)
+        assertApart(first = delete, second = save)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `the edit dialog actions stay apart in a narrow dialog at large font`() {
+        show(REPOS_EDITOR_STATE)
+
+        val delete = composeRule.onNodeWithTag(REPO_DELETE_TAG).getUnclippedBoundsInRoot()
+        val cancel = composeRule.onNodeWithText("Cancel").getUnclippedBoundsInRoot()
+        val save = composeRule.onNodeWithTag(REPO_SAVE_TAG).getUnclippedBoundsInRoot()
+
+        assertApart(first = delete, second = cancel)
+        assertApart(first = cancel, second = save)
+        assertApart(first = delete, second = save)
+    }
+
+    @Test
     fun `the delete confirmation names the store`() {
         show(REPOS_STATE.copy(removing = TestRepos.keiyoushi))
 
@@ -125,5 +155,18 @@ class ReposContentTest {
                 ReposContent(state = state, onEvent = { events += it }, onBack = {})
             }
         }
+    }
+
+    private fun assertApart(
+        first: DpRect,
+        second: DpRect,
+    ) {
+        val horizontalGap = maxOf(a = first.left - second.right, b = second.left - first.right)
+        val verticalGap = maxOf(a = first.top - second.bottom, b = second.top - first.bottom)
+
+        assertTrue(
+            "The actions touch: $first and $second",
+            horizontalGap.value > 4f || verticalGap.value > 4f,
+        )
     }
 }

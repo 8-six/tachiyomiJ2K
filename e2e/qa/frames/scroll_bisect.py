@@ -111,7 +111,7 @@ def main() -> None:
     # A lone artifact is unpacked straight into the folder, several into a folder each.
     for apk in builds:
         folder = f"/data/data/{compare.TACHI}/files/local"
-        label = apk.parent.name.removeprefix("bisect-") if apk.parent != Path(sys.argv[1]) else "C1-ac4e0c4b"
+        label = apk.parent.name.removeprefix("bisect-") if apk.parent != Path(sys.argv[1]) else apk.stem
         targets.append((label, compare.TACHI, folder, apk))
 
     for label, package, folder, apk in targets:
@@ -126,4 +126,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-# rerun for the longest slices

@@ -2,10 +2,12 @@ package eu.kanade.tachiyomi.feature.downloads.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.downloads.components.STORAGE_CHANGE_FOLDER_TAG
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadFolderSize
@@ -93,7 +95,40 @@ class DownloadStorageContentTest {
     fun `an empty folder says no downloads were found`() {
         show(DownloadStorageUiState(isLoading = false))
 
+        composeRule.onNodeWithText("Download folder").assertIsDisplayed()
         composeRule.onNodeWithText("No downloads found").assertIsDisplayed()
+        composeRule.onNodeWithText("Downloaded chapters show here", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-420dpi", fontScale = 1.3f)
+    fun `an empty folder keeps the card and its message reachable in landscape`() {
+        show(DownloadStorageUiState(isLoading = false))
+
+        composeRule.onNodeWithText("Download folder").assertIsDisplayed()
+        composeRule.onNodeWithTag(STORAGE_LIST_TAG).performScrollToNode(hasText("No downloads found"))
+        composeRule.onNodeWithText("No downloads found").assertIsDisplayed()
+        composeRule.onNodeWithText("Downloaded chapters show here", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-420dpi", fontScale = 1.3f)
+    fun `a full folder list keeps the last folder reachable in landscape`() {
+        val folders =
+            STORAGE_FOLDERS +
+                List(8) { index ->
+                    DownloadFolderSize(
+                        id = "Source/Work $index",
+                        sourceName = "Source",
+                        workName = "Work $index",
+                        bytes = 1024L,
+                    )
+                }
+
+        show(DownloadStorageUiState().withUsage(folders))
+
+        composeRule.onNodeWithTag(STORAGE_LIST_TAG).performScrollToNode(hasText("Work 7"))
+        composeRule.onNodeWithText("Work 7").assertIsDisplayed()
     }
 
     @Test

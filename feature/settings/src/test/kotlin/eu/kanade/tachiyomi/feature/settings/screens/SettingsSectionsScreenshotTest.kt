@@ -11,9 +11,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAppUpdateItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryState
@@ -116,9 +118,19 @@ class SettingsSectionsScreenshotTest {
     @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `app updates portuguese dark`() = capture(Look.DARK) { AppUpdates(it) }
 
+    @Test
+    fun `app updates compact`() =
+        capture(
+            look = Look.LIGHT,
+            density = ThemeDensity.COMPACT,
+            extraModifiedKeys = setOf(SettingsAppUpdateItems.nightly.key),
+        ) { AppUpdates(it) }
+
     private fun capture(
         look: Look,
         fontScale: Float = 1f,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
+        extraModifiedKeys: Set<String> = emptySet(),
         content: @Composable (SettingsUiState) -> Unit,
     ) {
         val state =
@@ -136,14 +148,19 @@ class SettingsSectionsScreenshotTest {
                         SettingsItems.dateFormat.key,
                         SettingsItems.nightMode.key.takeIf { look != Look.LIGHT },
                         SettingsItems.amoled.key.takeIf { look == Look.AMOLED },
-                    ),
+                    ) + extraModifiedKeys,
             )
 
         composeRule.setContent {
-            val density = LocalDensity.current
+            val currentDensity = LocalDensity.current
 
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                TachiTheme(darkTheme = look != Look.LIGHT, dynamicColor = false, amoled = look == Look.AMOLED) {
+            CompositionLocalProvider(LocalDensity provides Density(currentDensity.density, fontScale)) {
+                TachiTheme(
+                    darkTheme = look != Look.LIGHT,
+                    dynamicColor = false,
+                    amoled = look == Look.AMOLED,
+                    density = density,
+                ) {
                     content(state)
                 }
             }

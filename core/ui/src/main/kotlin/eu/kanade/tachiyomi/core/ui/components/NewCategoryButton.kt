@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -123,12 +122,12 @@ private fun NewCategoryDialog(
             SideEffect(focus) { focus.requestFocus() }
         },
         confirmButton = {
-            TextButton(onClick = { onCreate(name.trim()) }, enabled = isSavable) {
+            TachiTextButton(onClick = { onCreate(name.trim()) }, enabled = isSavable) {
                 Text(text = stringResource(R.string.ui_create))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TachiTextButton(onClick = onDismiss) {
                 Text(text = stringResource(android.R.string.cancel))
             }
         },

@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "notes": [
+    {
+      "id": "51d1f419-3b9f-468d-ba61-91eefd5ce4e7",
+      "body": "# Auditoria dos scripts de QA\n\nO código abaixo foi conferido no checkout de `cd3099256`. Os efeitos descritos decorrem da leitura do código. A auditoria não executou os cenários em aparelho ou no GitHub.\n\n- `e2e/qa/frames/screens.py`: `ONLY = (\"details\",)` limita `measure()` a Detalhes. `what_shows()` também só verifica Detalhes.\n- `e2e/qa/phone/run_phone.py`: o override de `Device.size()` muda as dimensões internas, mas mantém a resolução física. `perf_screens` pede 1272 × 2772; o script do telefone assume 720 × 1600. Gestos calculados pelo tamanho usam coordenadas incompatíveis.\n- `e2e/qa/frames/install_profile.sh`: o glob `*x86_64*.dm` não encontra o perfil `app-universal-*.dm` gerado pelo Gradle. `.github/scripts/collect-apks.sh` publica esse perfil como `tachi-<label>.dm`. O script precisa distinguir um diretório de build de um release baixado.\n- `qa-emulator.yml` e `qa-frames.yml`: baixam o nightly sem nova tentativa. `nightly.yml` apaga e recria o release. Um download nesse intervalo pode falhar. Em `qa-emulator.yml`, `target` exige o SHA completo para encontrar `app-debug-<sha>` e precisa de um artefato que ainda exista. O debug segue `target`; o nightly vem do release rolante.\n- `qa-baseline.yml`: omite os comparativos de tamanho APK antes e depois e os perfis em base64 que existiam em `7e189868` na antiga `work/qa`. O orçamento de 64 MiB é outra checagem, `:app:checkReleaseApkSize`.\n- `e2e/qa/run.py`: se nenhum cenário corresponder a `--only` e `--out` ainda não existir, escrever `perf.tsv` lança `FileNotFoundError`. Se o diretório existir, o script pode sair com sucesso sem testar nada. O workflow cria `out` antes da chamada.\n- `e2e/qa/phone/measure.py`: busca a capa sem condição e avalia `cover[0]` antes de `journey()` aplicar `ONLY`. Sem a capa, até `ONLY=a` falha antes de concluir. O percurso `c` também precisa de uma capa para abrir Detalhes.\n- `scroll_bisect.py` usa o rótulo fixo `C1-ac4e0c4b` em execução avulsa. `compare.py` e `scroll_bisect.py` têm comentários de depuração `# rerun for ...`.\n\nA confirmação em execução ainda precisa cobrir seletores das abas de Navegar, disponibilidade de `adb root` ou `su` e os resultados dos quatro workflows atuais. Veja as tarefas em **Tachi: pendências e verificação**.",
+      "createdAt": 1798262572756,
+      "updatedAt": 1798263670404,
+      "source": "agent",
+      "pinned": false,
+      "origin": {
+        "sessionId": "ses_d4f727e62ffeWkVA0kJXnCqdEI"
+      }
+    },
+    {
+      "id": "252d45b8-5768-4be9-9cdc-d164413069aa",
+      "body": "# Estado verificado em 2026-12-26\n\n- A branch `next` no GitHub e o HEAD local apontavam para `cd3099256`. O GitHub registrou oito checks bem-sucedidos para o commit. Os checks não cobrem as alterações locais da migração para o OpenChamber.\n- O [handoff versionado](https://github.com/8-six/tachiyomiJ2K/blob/cd30992562c240cc948fb23a2b4f7ee2f278b78a/HANDOFF.md) registra 47 itens como feitos. Entre eles, 21 pediam QA explícito em parte ou no todo: 12, 14, 16 a 23, 26, 33 e 39 a 47. O item 37 também pede verificar a cor da capa mesclada; o autor não reproduziu o sintoma. A transição da linha do capítulo ao leitor ficou fora da implementação do item 47.\n- Os workflows atuais chegaram com `5c0dbb4e8`. As execuções mais recentes de `qa-emulator` e `qa-baseline` que a API retornou eram da antiga `work/qa`. A API não retornou execuções de `qa-frames` ou `qa-compare-commits`. Isso não confirma validação em aparelho.\n- A API de branches do GitHub retornou só `master` e `next`. As quatro referências locais `origin/work/*` estavam obsoletas. Isso não identifica quem removeu as branches.\n- A remoção dos Markdown e as alterações de referência ainda estavam no checkout, sem commit. `mise.toml` e `.openchamber/notes-todos.json` estavam sem rastreamento pelo Git. Os arquivos antigos continuam acessíveis no commit.\n- Nesta auditoria passaram ShellCheck, shfmt, compilação sintática dos 33 scripts Python de QA, leitura YAML dos sete workflows, `check_docs.py` e seus três testes. Os checks locais não incluem build Android, cenários de QA ou medições novas.\n\nConsulte **Tachi: fontes e evidências** para achar os registros originais. Consulte **Tachi: pendências e verificação** para o trabalho aberto.",
+      "createdAt": 1798262572750,
+      "updatedAt": 1798263670414,
+      "source": "agent",
+      "pinned": false,
+      "origin": {
+        "sessionId": "ses_d4f727e62ffeWkVA0kJXnCqdEI"
+      }
+    },
+    {
+      "id": "58867070-28e8-4cb5-8c03-c818b94b1176",
+      "body": "# Checagens e ambiente\n\nAntes do push, compile, teste e rode `typedDetekt` nos módulos alterados. Compile `:app` quando uma API que ele usa mudar. `tools/check.sh :feature:library` roda `unitTest`, `typedDetekt` e `ktlintCheck` no módulo e sempre compila `:app:compileDebugKotlin`. O log completo fica em `build/check.log`. `TIMEOUT` tem padrão de 600 s.\n\nUse `.github/workflows/ci.yml` e `nightly.yml` para ver o que roda no GitHub. Para checagem local ampla, use a skill `run-gate`. `./gradlew quality` agrupa ktlint, Detekt tipado e Android Lint; no CI essas checagens rodam em jobs separados. O contrato de Markdown é `python3 -B .github/scripts/check_docs.py`.\n\nUse JUnit Jupiter para lógica, Robolectric com JUnit 4 para Compose e Roborazzi para os estados visíveis de `XContent`. Corrija bugs com um teste que falhe antes da correção. Após mudança intencional de UI, rode `tools/screenshots/record.sh`, revise as capturas e inclua as aprovadas no commit. `tools/screenshots/contact_sheet.py --changed --out build/sheets` monta a folha. `tools/screenshots/font_check.sh <saída> [módulos]` compara a resposta à troca de fonte. Evite espera ou retry na captura, `forkEvery` e pin de SDK em feature.\n\nOs cenários ficam em `e2e/qa/`. Use emulador para comportamento e comparação de builds no mesmo ambiente. Para números absolutos de desempenho, use celular real com build não depurável e o perfil instalado. Os scripts com `pm clear` exigem instalação de teste com dados sintéticos.\n\n`mise.toml` fixa JDK, Android SDK e ferramentas. `mise run setup` instala a plataforma e as duas versões de build-tools declaradas no arquivo. Mantenha os daemons por padrão; `./gradlew --stop` encerra os daemons do Gradle. Para as antigas VMs do Tachi e o contorno histórico de crash do Lint, veja o fim de `git show cd3099256:HANDOFF.md`.",
+      "createdAt": 1798262572745,
+      "updatedAt": 1798263670421,
+      "source": "agent",
+      "pinned": false,
+      "origin": {
+        "sessionId": "ses_d4f727e62ffeWkVA0kJXnCqdEI"
+      }
+    },
+    {
+      "id": "70d1e3f4-479a-47a3-aa88-5fd38d91afbe",
+      "body": "# Regras do Tachi\n\nPreserve o application ID `eu.kanade.tachiyomi`, o launcher `eu.kanade.tachiyomi.ui.main.MainActivity`, os ícones, a ABI `eu.kanade.tachiyomi.source` e os nomes que as extensões procuram por reflexão. Preserve chaves, tipos e padrões das preferências J2K, os números protobuf e a leitura de backups antigos. Dê uma chave nova a cada preferência nova. Toda mudança de schema exige migração `.sqm` e teste. O backup deve cobrir os dados do usuário. Garanta compatibilidade com API 29, compileSdk 37.1, targetSdk 37 e APK release de até 64 MiB.\n\nUse o J2K de `origin/master` como referência de comportamento e layout. Preserve os recursos que usuários e extensões usam. Escreva telas em Compose com Material 3 Expressive no estilo compacto do J2K. Evite XML de layout, Conductor, Injekt, Storio, RxJava e UniFile em código novo. Inclua strings novas em `values` e `values-pt-rBR`. Use plurais e parâmetros em vez de concatenação. Mantenha Firebase, telemetria, FlareSolverr e escrita vertical fora do produto. O parser reconhece CSS vertical, mas o leitor de novel não usa esse modo para renderizar.\n\nUse AboutLibraries offline, `com.materialkolor:material-color-utilities` para paletas e `androidx.window` para evitar a área da dobra. `ca.mpreg:imagedecoder` existe para extensões; o app decodifica com Coil e Android. Guarde as alterações do editor só ao salvar. A escolha feita no seletor sob a capa cheia é imediata.\n\n`XScreen` lê `XViewModel` e chama `XContent(state, onEvent)`. Mantenha fluxos, efeitos e lógica de negócio fora de `XContent`. Use estado imutável e reducer puro. Use componentes de `:core:ui`, dimensões por `scaled(…)` e cor, forma e movimento pelo tema. Garanta alvo de 48 dp, descrição em botões com ícone, papéis semânticos e texto de recursos. Para Kotlin, corrotinas, Compose e checagens, veja as skills em `.agents/skills`.\n\nA publicação por versão está condicionada a `RELEASES_ENABLED` e deve permanecer desligada. O nightly publica em push elegível na `next` e pode rodar manualmente. Preserve o certificado usado pelo updater. As decisões completas anteriores à migração estão em `git show cd3099256:AGENTS.md`.",
+      "createdAt": 1798262572740,
+      "updatedAt": 1798263670429,
+      "source": "agent",
+      "pinned": false,
+      "origin": {
+        "sessionId": "ses_d4f727e62ffeWkVA0kJXnCqdEI"
+      }
+    },
+    {
+      "id": "ea6034fe-c662-465b-9e1a-3a2965b760e2",
+      "body": "# Arquitetura do Tachi\n\nTachi é um leitor Android de mangá e novel. A `next` usa Compose, Material 3 Expressive, Metro e Navigation 3. A `master` mantém a referência do J2K.\n\n`settings.gradle.kts` declara 35 projetos por `include(…)`. O build composto `build-logic` fica fora dessa contagem. `:app` reúne navegação, `AppGraph` e serviços Android. Nenhum módulo de produção depende de `:app`; `:benchmark` aponta para ele como alvo dos testes de instrumentação.\n\n- Núcleo sem dependências de produção entre módulos: `:core:domain`, `:core:database`, `:core:designsystem`, `:core:download`, `:core:novel`, `:core:preferences` e `:core:testing` (uso em testes).\n- Núcleo composto: `:core:data` depende de domain e database; backup depende de data; track depende de data e domain; ui depende de designsystem e domain; network depende de `:source-api`; extension depende de domain, `:source-api` e `:source-novel-plugins`.\n- Features dependem de `:core:*`. Os leitores de mangá e novel também dependem de `:feature:reader:shared`. As dependências entre features fora dessa exceção, e de features para `:app`, `:source-*` ou `:updater`, ficam fora da arquitetura.\n- `:source-local` depende de `:source-api` em produção e de `:core:novel` em testes. `:source-api`, `:source-novel-plugins` e `:updater` não têm dependências de outros módulos do projeto.\n- JVM sem Android: backup, data, database, domain, download, novel, testing, track, updater, microbenchmark e tools:ktlint-rules.\n- Ferramentas: `:benchmark`, `:microbenchmark`, `:tools:ktlint-rules` e `build-logic`. `:app` consome regras de lint e os perfis de `:benchmark` durante o build.\n\nVeja `settings.gradle.kts` para a lista de features e os `build.gradle.kts` para as dependências efetivas. Consulte **Tachi: fontes e evidências** para achar as referências versionadas por área.",
+      "createdAt": 1798262572735,
+      "updatedAt": 1798263670438,
+      "source": "agent",
+      "pinned": false,
+      "origin": {
+        "sessionId": "ses_d4f727e62ffeWkVA0kJXnCqdEI"
+      }
+    }
+  ],
+  "todos": [
+    {
+      "id": "c474459f-5b0f-4a14-9981-8fbab82ad231",
+      "text": "Validado local/aparelho: itens 12,14,16-21,23,26,33,37,39-45; FAILs 19/20/42 corrigidos e revalidados com final2/final3; item 23/26 com fixtures 3 membros e selo live; MERGE-READ-FIX validado em aparelho; item 33 SAF/probe; item 22 API 29-32 sem crash (58 testes). Bloqueio externo: itens 18 e 22 exigem conta/credenciais reais de rastreador/Kitsu (KITSU_CLIENT_ID/SECRET vazios no debug; sem conta pessoal; login sintético cobriu UI/contraste/menus). Opcionais não bloqueantes: skeleton sob rede lenta, quota baixa SAF, modo de leitura acima do número, capítulo novel homônimo, frame sync/WebView/auto-scroll fino (lógica testada). Retomar com conta de teste autorizada e build com credenciais, repetindo work/api_tracker_check.py nos AVDs 29-32 e edição real.",
+      "completed": false,
+      "createdAt": 1798262373175,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "f3463544-8b2f-4a79-b346-bb3bd7047ef4",
+      "text": "Validação local sem disparar/publicar workflows no GitHub (proibido): 4 YAMLs parseiam e scripts existem; qa-emulator equivalente local passou run.py 10/10 e run_phone 10/10 no emulador API34 root com final3; qa-baseline equivalente gerou perfis finais 7/7 (64.416/34.633 linhas) e Release <=52.039 KiB com baseline.prof/profm conferidos; qa-frames não rodou ponta a ponta (motion.py sem numpy/Pillow no host); qa-compare-commits não rodou. Bloqueio comprovado: execução real dos 4 workflows exige despachar no GitHub, fora do escopo. Retomar com permissão: qa-emulator only=perf_screens api=34, depois qa-frames, qa-baseline e qa-compare-commits com dois commits.",
+      "completed": false,
+      "createdAt": 1798262373212,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "dd8035b9-bcd0-4d49-b875-0442ef41b751",
+      "text": "Validado local: teclado anônimo no G53 (imeOptions 0x2000003->0x3000003 e restaurado); dobrável em emulador pixel_fold API34 (rail/bottom bar, folha sobrevive a rotação/dobrar, sem crash); APIs 29-32 sem crash; login sintético de rastreador (contraste >=5,2:1); 403 Cloudflare de origem corrigido sem contornar. Bloqueios externos: sem conta real de rastreador nem Kitsu no debug (sem conta pessoal); desafio Cloudflare real não aberto no WebView (não contornar; G53 sem Edge); sem dobrável físico (emulador cobre layout/postura). Retomar com contas de teste autorizadas + build OAuth, site real com desafio sem burlar, e dobrável físico.",
+      "completed": false,
+      "createdAt": 1798262373241,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "659cd4ac-1b93-4da0-8e6a-4ca48421919a",
+      "text": "Histórico: o HANDOFF.md em cd3099256 marca os itens 1 a 47 como feitos. A marca não confirma QA em aparelho. A transição da linha do capítulo ao leitor consta como exceção no próprio item 47.",
+      "completed": true,
+      "createdAt": 1798262373339,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "2eec570c-0bb6-43d2-9d6b-ee03adfefb0c",
+      "text": "GitHub confirmou 8 de 8 checks bem-sucedidos para cd3099256 (CI e Nightly). Resultado do commit, sem cobrir as alterações locais da migração. Evidência primária histórica: /tmp/opencode/tachi-device/audited/github-checks.json.",
+      "completed": true,
+      "createdAt": 1798262373345,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "b69a8fe2-db3f-4a65-aca9-096697826c3e",
+      "text": "Limpeza remota verificada em 2026-12-26: work/details-reader, work/gaps, work/qa e work/qa-shots não constam no GitHub. As referências locais origin/work/* ainda existiam. A auditoria só consultou o remoto. Nova consulta pública, somente leitura: /tmp/opencode/tachi-device/audited/github-branches.json.",
+      "completed": true,
+      "createdAt": 1798262373333,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "fe2f4704-04c8-46bb-9d6a-e9fc072e65d6",
+      "text": "Em e2e/qa/run.py, tratar --only sem cenário correspondente antes de iniciar o QA. Com diretório novo, hoje falta --out para os TSV; com diretório existente, o comando pode sair com sucesso sem rodar cenário. Validar os dois casos. Verificado localmente: filtro inválido retorna 2 antes de chamar adb, tanto com --out novo como existente. Logs: /tmp/opencode/tachi-device/qa-isolated/only-new.log e only-existing.log.",
+      "completed": true,
+      "createdAt": 1798262373275,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "b5782357-d820-4d82-ad75-6eb32269d99e",
+      "text": "Adicionar nova tentativa ao download do release rolante tachi-nightly em qa-emulator.yml e qa-frames.yml. Validar a recuperação de um download feito no intervalo entre apagar e recriar o release. Implementação local verificada com gh simulado: duas falhas seguidas, descarte do download parcial e sucesso na terceira tentativa. Execução remota fora do escopo desta entrega. Evidência: /tmp/opencode/tachi-device/qa-isolated/workflows.log.",
+      "completed": true,
+      "createdAt": 1798262373263,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "944b4d82-6bcd-4140-b6d1-b1212841621d",
+      "text": "Restaurar comparativos de tamanho do APK e os perfis no log no qa-baseline.yml, tomando 7e189868 como referência. Os passos foram restaurados. A publicação de perfis foi condicionada à geração completa com sucesso, para não divulgar resultados antigos ou parciais. Bash e workflow verificados localmente: /tmp/opencode/tachi-device/qa-isolated/workflows.log. O artefato real segue na tarefa de geração.",
+      "completed": true,
+      "createdAt": 1798262373269,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "28b3c59c-b013-4d38-8478-f013e3b43e6f",
+      "text": "No qa-emulator, aceitar SHA curto no target, selecionar o artefato Debug atual e reservar Nightly para perf_*. Verificação: leitura do YAML confirma branch next e exclusão de expirados; o harness usa gh simulado para resolução, ausência e sucesso, sem testar a resposta real dos filtros. Evidência: /tmp/opencode/tachi-device/qa-isolated/workflows.log. Execução remota fora da entrega local.",
+      "completed": true,
+      "createdAt": 1798262373287,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "c9153c6a-50a4-4338-81a6-61238b8a43f5",
+      "text": "Aparência: decidir sobre 'Latest' traduzido como 'Recentes' em português Decisão aprovada: manter Recentes para Latest em pt-BR, como no J2K.",
+      "completed": true,
+      "createdAt": 1798262373327,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "9b992d4b-7288-4e65-b4ea-6743279b9deb",
+      "text": "Limpar resíduos em e2e/qa/frames: rótulo fixo 'C1-ac4e0c4b' em scroll_bisect.py e comentários '# rerun for ...' em compare.py/scroll_bisect.py Verificado no diff: o modo avulso usa o nome do APK e os comentários de depuração foram removidos.",
+      "completed": true,
+      "createdAt": 1798262373293,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "316d5f54-8a71-45a2-bf80-11f64d6add2c",
+      "text": "Reproduzir o erro da Asura Scans no leitor. Nightly cd3099256, emulador API 34, Asura Scans 1.6.73: capítulos 353, 352 e 351 falharam com a mensagem genérica da fonte, Retry e Open in WebView. Evidência: /tmp/opencode/tachi-device/asura/error-evidence.txt; api34/device.txt; audited/provenance.txt. A causa e a resposta não genérica da fonte continuam sem confirmação.",
+      "completed": true,
+      "createdAt": 1798262373182,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "803c02a3-8ec2-4190-bc30-b786f3eee7b2",
+      "text": "Ajustar e2e/qa/frames/install_profile.sh para usar o perfil app-universal-*.dm do build ao testar o APK x86_64. Identificar separadamente o perfil tachi-<label>.dm se a entrada vier do release. Confirmar que o script executa a instalação com o perfil. Confirmado no emulador API 34: três instalações com o perfil publicado resultaram em speed-profile / install-dm; três sem perfil ficaram em verify / install. O layout Gradle foi verificado com adb simulado. Evidência: /tmp/opencode/tachi-device/api34/install-profile/result.txt.",
+      "completed": true,
+      "createdAt": 1798262373258,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "5aa51539-b759-4f80-b3a2-4687cffdd255",
+      "text": "Corrigir e2e/qa/frames/screens.py: remover ONLY = ('details',) e medir library, recents e details (what_shows também só olha Detalhes) Corrigido e reproduzido com `python3 -B /tmp/opencode/test_qa_screens.py` e `test_qa_screens_failures.py`: Library, Recents e Details em medição e inspeção; falhas retornam 1 e as demais telas continuam. A medição real das três telas fica na validação de QA.",
+      "completed": true,
+      "createdAt": 1798262373246,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "87d965ed-3504-462f-b3d2-3ddd0d128288",
+      "text": "Corrigir e2e/qa/phone/run_phone.py: o override de Device.size() não deve adotar o tamanho pedido (ex.: TRUE_SCREEN em perf_screens) sem mudar o wm size do telefone; taps/swipes ficam na escala errada Verificado com `python3 -B /tmp/opencode/test_qa_phone_size.py`: o G53 permanece em 720 × 1600 e não altera `wm size` quando o cenário pede TRUE_SCREEN. A execução física fica na tarefa dos scripts.",
+      "completed": true,
+      "createdAt": 1798262373252,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "a52e0eed-ff0e-4470-a0fa-f1686d6aeaec",
+      "text": "Em e2e/qa/phone/measure.py, buscar a capa e montar o comando do percurso b só quando ele for selecionado em ONLY. Validar ONLY=a sem capa. O percurso c precisa da capa para entrar em Detalhes e deve relatar sua ausência. Verificado com `python3 -B /tmp/opencode/test_qa_measure.py a`: cinco medições e zero buscas de capa. `b`, `c`, `bc` e `ab` diagnosticam a ausência, preservam os resultados disponíveis e retornam 1.",
+      "completed": true,
+      "createdAt": 1798262373281,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "0e95075d-62e5-4e6c-bf35-5045dd43dd1a",
+      "text": "Quedas de quadro: medir a alocação de memória. Moto G53/API 34, Tracing não depurável, cinco ciclos de abrir e sair do leitor de CBZ: heapprofd ART estimou 430.352 bytes alocados em 26 s (265 amostras, sem perda reportada), com intervalo amostral de 64 KiB. O valor não representa memória residente, custo por quadro nem alocação nativa. Evidência: /tmp/opencode/tachi-device/g53-tracing/alloc-art-by-pid.csv, alloc-art-stats.csv, alloc.pbtxt e alloc-art.pftrace.",
+      "completed": true,
+      "createdAt": 1798262373205,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "6dc53d36-3758-45eb-ba1d-20e8b46da699",
+      "text": "Moto G53/API 34, Debug c03d5718 e dados sintéticos: permissão Android 13+; ações Marcar como lido (read=1) e Exibir capítulos (abriu Detalhes); notificação Modo anônimo desliga o modo; toque longo e segundo toque nas três abas; deslize e persistência entre duas categorias; folha Geral de mangá/novel manteve-se aberta em paisagem e retorno. Estado restaurado, sem crash. Evidência: /tmp/opencode/tachi-device/g53-debug/summary-remaining-2026-12-26.md e appearance/reader-sheet/. Ações da notificação colateral de atualizações puladas e abas novas do item 47 não fazem parte desta aprovação.",
+      "completed": true,
+      "createdAt": 1798262373229,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "899285ff-39b3-401b-a246-0032ce18823d",
+      "text": "Moto G53/API 34, Debug c03d5718: obra mesclada sintética abriu após partida a frio, servidor confirmou GET /cover.png HTTP 200, e o cabeçalho usou o tom verde esperado da capa, sem reproduzir o azul. Sem crash; DB e preferências restaurados. Evidências em /tmp/opencode/tachi-device/g53-debug/merged-cover/ e summary-remaining-2026-12-26.md.",
+      "completed": true,
+      "createdAt": 1798263670538,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "1321b3ee-5a24-4458-ba8c-98813d619157",
+      "text": "LNReader fornecido: índice de 389 plugins adicionado, nove instalados; Keiyoushi fornecido: MangaDex 1.6.8 instalado. No Debug anterior, emulador isolado API 34, catálogo, busca, detalhes e capítulo sem login passaram em 8 de 10 fontes. Sucesso: Central Novel, Novel Mania, Riwyat, Royal Road, MangaDex, Tsundoku Traduções, Illusia, Anime Center BR. BL Novels e Blog do Amon Novels ficaram com tarefas próprias. Dados descartáveis removidos, extensão MangaDex desta sessão desinstalada. Evidência: /tmp/opencode/tachi-device/real-sources/evidence.md.",
+      "completed": true,
+      "createdAt": 1798266938502,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "11e005f2-dda8-469d-8e08-c88c2a418a01",
+      "text": "Próximos lançamentos: NoReleases agora usa EmptyState compartilhado nos três vazios (mês sem previsão, busca sem resultado, biblioteca sem previsões), mantendo calendário e oferecendo 'Ver o mês' em dia selecionado sem resultados. Testes em UpcomingContentTest; golden upcomingEmpty atualizado. Verificado em /tmp/opencode/tachi-device/audit/recents-wave-a2-a3-a8.log (unitTest, typedDetekt, ktlint, Roborazzi).",
+      "completed": true,
+      "createdAt": 1798271181391,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "a3c7e045-15d8-43c3-a9a8-7061fc2a8a05",
+      "text": "Histórico e Atualizações agora usam RecentsExtraChapterRows.kt (RecentsExtraChapterRow e RecentsAndMoreRow), preservando toque longo de Histórico, scanlator de Atualizações, tempo e download; altura mínima usa TachiTokens.TouchTarget. Testes em UpdatesContentTest; verificado em /tmp/opencode/tachi-device/audit/recents-wave-a2-a3-a8.log.",
+      "completed": true,
+      "createdAt": 1798271181397,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "a4e3d35f-6f0b-499a-9afc-6b2e58622bd1",
+      "text": "Baseline e startup gerados localmente no tachi-qa-34/API 34 em 24m44s: startup, tabs, library, manga, novel, sources e settings aprovados. Baseline com 63.382 regras e startup 33.991; ambos atualizados localmente e hashes conferidos. As versões anteriores estão em /tmp/opencode/tachi-device/api34/profile-generation/before/. Evidência: status.txt, journeys.txt, coverage.txt, after.sha256 e collected-apk.txt no mesmo diretório. Falta validar o orçamento de 64 MiB do Release e avaliar cobertura das mudanças de produto posteriores ao APK de coleta. Nenhum workflow GitHub disparado. Release verificado: :app:assembleRelease :app:checkReleaseApkSize aprovado; maior APK universal 52036 KiB de 65536 KiB, todos unsigned. Evidência /tmp/opencode/tachi-iterate/release.log e /tmp/opencode/tachi-device/api34/profile-generation/release-verified.txt. Os perfis são anteriores aos lotes de UI posteriores; regenerar se o conjunto estabilizar.",
+      "completed": true,
+      "createdAt": 1798262373310,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "bf577279-e6f4-4893-92a3-0df7d89b6151",
+      "text": "TrackingSheet.kt mantém TachiSheetHeader em TrackingPage.EMPTY e usa EmptyState; TrackSearchPanel.kt usa EmptyState, ErrorState com retry (SearchSubmitted) e LoadingState para busca vazia, erro e carregamento; strings tracking_search_failed e tracking_searching. Goldens trackingSheetEmpty atualizado e trackingSearchEmpty/Error/Loading novos. Verificado em /tmp/opencode/tachi-device/audit/tracking-downloads-wave-p1-p2.log e -verify.log.",
+      "completed": true,
+      "createdAt": 1798272001162,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "cb453ec0-849f-42b2-b2d0-093b4c5f1733",
+      "text": "DownloadStorageScreen.kt mantém o cartão de pasta e centraliza EmptyState no espaço restante, com rolagem para paisagem/fonte ampliada (EmptyStorageBody extraído). Golden storageEmpty atualizado, novos storageEmptyLargeFont e storageEmptyLandscapeLargeFont. Verificado em /tmp/opencode/tachi-device/audit/tracking-downloads-wave-p1-p2.log e -verify.log.",
+      "completed": true,
+      "createdAt": 1798272001175,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "2a2ac64e-0257-42fb-adfa-8302b2b2bc42",
+      "text": "ReaderErrorContent.kt delega ao ErrorState compartilhado (novo parâmetro opcional retryModifier em ErrorState.kt), preservando Retry, Open in WebView, detalhe, testTags, insets e rolagem. Goldens escuro/fonte grande novos. Verificado com unitTest, typedDetekt, ktlintCheck e verifyRoborazziDebug em core:ui e reader shared/manga/novel. Logs em /tmp/opencode/tachi-audit-wave/reader-quality3.log e reader-verify.log.",
+      "completed": true,
+      "createdAt": 1798272001165,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "08305fe1-69ad-4a75-8cd3-6f9abadb015d",
+      "text": "NovelHighlightsSheet.kt usa EmptyState com título e instrução em área rolável/limitada; exportação oculta quando vazia. Testes e goldens claro/fonte grande/paisagem adicionados em NovelTextToolsPanelsTest. Verificado no mesmo lote dos leitores (/tmp/opencode/tachi-audit-wave/).",
+      "completed": true,
+      "createdAt": 1798272001171,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "b91ec0ac-d32a-41fe-aed1-b9c6e295a9ce",
+      "text": "FAB Capítulo N validado no Moto G53 (Debug 54681eed, Android 14): largura 271/244/217 px em Material/Confortável/Compacta, altura 98 px, rótulo completo. Evidência /tmp/opencode/tachi-device/g53-debug/product-qa/FINAL-REPORT.md e density-*-details.png.",
+      "completed": true,
+      "createdAt": 1798262373298,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "fef3df3f-31da-45b4-9e84-555b2260b7b6",
+      "text": "Filtro ativo validado no G53: com Não lidos mostra resumo Não lido, ponto/indicação no ícone e FAB Capítulo 1 preservado. Evidência details-filter-active.png/.xml no product-qa/FINAL-REPORT.md.",
+      "completed": true,
+      "createdAt": 1798262373304,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "c66ec353-bc43-4b03-b46c-e80757cceb7d",
+      "text": "Tom Selecionado validado no G53: segmento Confortável usa primary #00658C com texto onPrimary. Evidência appearance-density-inline.png e FINAL-REPORT.md.",
+      "completed": true,
+      "createdAt": 1798262373315,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "e9172c5c-47ed-4c76-a4e5-94ef5179a694",
+      "text": "Moto G53/API 34, APK 54681eed: transição shared bounds confirmada em câmera lenta na linha→leitor, volta à linha correta, botão play da Biblioteca e volta; FAB de Detalhes sem shared. Avançar para capítulo fora da faixa visível e Voltar rolou Detalhes até a linha correta. Back preditivo cancelado/concluído OK em Detalhes→Biblioteca e Leitor→Detalhes com chrome visível; chrome escondido (IMMERSIVE_STICKY) consome o primeiro gesto de borda para revelar barras, limitação do sistema registrada. Evidência /tmp/opencode/tachi-device/g53-debug/product-qa/FINAL-REPORT.md. Restauração conferida: Nightly ce73b025 reinstalado no G53, Debug c03d5718 e DB/prefs preservados (restore-nightly.txt).",
+      "completed": true,
+      "createdAt": 1798262373187,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "392f704d-303b-46c8-b568-67e5cc19c8fc",
+      "text": "SettingsListItem virou wrapper fino de TachiListItem com parâmetros opcionais não destrutivos (minHeight, paddings, gaps, textVerticalPadding); removido heightIn(min=48dp) de 11 call sites (linhas 40/48/56 dp nas densidades mantendo alvo 48dp); literais 48.dp restantes de Settings trocados por TachiTokens.TouchTarget. Testes TachiListItemTest e SettingsListItemTest. Verificado: unitTest, ktlintCheck, typedDetekt, verifyRoborazziDebug de core:ui e feature:settings. Logs em /tmp/opencode/tachi-audit-wave/settings-*.log.",
+      "completed": true,
+      "createdAt": 1798271181395,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "34571a74-63f5-47bb-9dfe-310cf2aba6e4",
+      "text": "Cantos do tema: calendario de Proximos (24dp em ROUNDED, 36 MORE_ROUNDED, 0 SQUARE), TachiCardGroups (24/4 escalados), TachiSelectionBar e paineis de selecao/leitura/filtros (extraLarge), LibraryFilterDrawer (topo extraLarge, base reta), EntryCoverViewer (12dp escalado) e ConnectedActions (externo derivado do painel, interno 6dp escalado). Excecoes circulares documentadas. Testes de forma adicionados; ktlintCheck, typedDetekt, unitTest e Roborazzi verify passaram em core/ui, library, manga e browse sem alterar goldens. Logs shapes-wave-a3-a10-*.log e relatorio em /tmp/opencode/tachi-device/audit/.",
+      "completed": true,
+      "createdAt": 1798271181389,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "38d23c30-4a19-4533-8cd7-bbce130cf301",
+      "text": "Migração alinhada: listas/opções/relatório/resultado usam TachiSectionTitle + tachiCardRow ou TachiCardGroups/TachiGroupTitle sem somar padding externo com margem; novos MigrationFormSections.kt e MigrationSummaryRow.kt. 16 goldens atualizados; 112 testes passaram, ktlintCheck/typedDetekt OK. Logs /tmp/opencode/tachi-device/audit/migration-p1p2p3-final.log.",
+      "completed": true,
+      "createdAt": 1798272001167,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "e32d131a-2399-46dd-a959-da684302bf55",
+      "text": "Estados da Migração: loading/vazio/erro com LoadingState/EmptyState/ErrorState e rótulos acessíveis; resumo/plano/relatório hierarquizados; revisão em lote separa destino/detalhe; conflitos mostram número/título do capítulo via MigrationPlan.chapters. Testes em MigrationSummariesTest e goldens atualizados. Logs migration-p1p2p3-final.log.",
+      "completed": true,
+      "createdAt": 1798272001177,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "fb553dc7-953a-4831-8bea-f80c413c3c53",
+      "text": "Carregamento com rótulo acessível concluído nos quatro conjuntos: rastreamento (LoadingState), downloads (DelayedLoadingState), leitores (DelayedLoadingState 300ms) e Migração (LoadingState com descrição); tempos curtos e semântica testados nos módulos. Evidências: tracking-downloads-wave-p1-p2.log, reader-quality3.log e migration-p1p2p3-final.log.",
+      "completed": true,
+      "createdAt": 1798272001173,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "90a69661-e209-4fb7-a745-5d296d94ed62",
+      "text": "Alvo de toque A6/A11: SourceFilterRows.kt em Compacta mantém 40dp visuais e clickable/toggleable do Compose Foundation amplia para 48dp; teste SourceFilterRowsTest cobre tipos de filtro e ausência de sobreposição visual. Literais 48dp restantes em recents/migration/settings/top bar trocados por TachiTokens.TouchTarget nos arquivos tocados. ktlintCheck/typedDetekt/unitTest de feature:browse e feature:library passaram. Logs design-a6-a14-*.log.",
+      "completed": true,
+      "createdAt": 1798271181404,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "2b709753-caef-4c4e-a06f-e3237526c957",
+      "text": "Tipografia A7/A9/A14: cabeçalho de dia itálico e linha compacta Upcoming/Previsto confirmados intencionais contra J2K/documentos; LibraryTopBar usa bodySmall puro e SearchCardHeight token; LibraryListItem 16sp J2K e LibraryCompactTitle autor 0.85em documentados como exceções. Verificado em browse/library junto com A6; sem dispositivo.",
+      "completed": true,
+      "createdAt": 1798271181402,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "2183f785-902e-4519-a649-3040392ae357",
+      "text": "Detalhes: EntryBody mostra obra ausente com EmptyState centralizado mantendo Voltar; NoChapters usa EmptyState com strings existentes, contador 0 capítulos acima e item na LazyColumn. Testes de voltar/cabeçalho/lista e goldens pt-BR fonte grande e paisagem adicionados; entryEmpty/entryMissing e dois goldens indiretos atualizados. feature:manga: 447 testes, ktlintCheck, typedDetekt e verifyRoborazziDebug passaram. Logs manga-entry-states-final.log.",
+      "completed": true,
+      "createdAt": 1798272001169,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "c960e7df-783a-4b4e-a7f8-1327ba427589",
+      "text": "TachiSelectionMark criado em core/ui (24dp/icone 16dp escalados 16/24/32 nas densidades; cantos por shapes.extraLarge/ThemeCorners; estados On/Indeterminate/Off; visual sem clique). Migrados LibrarySelectedCheck, LibraryLayoutPicker (antes 22dp e CircleShape), PickMark/GlobalSearchSourceRow e SettingsThemePicker. Busca no repo confirmou que checks restantes são status/download/header/swatch/menu, não marcador de seleção. 14 goldens atualizados em browse/library/settings; ktlint/typedDetekt/unitTest/verifyRoborazzi passaram. Logs selection-mark-*.log e layout-picker-*.log.",
+      "completed": true,
+      "createdAt": 1798271181393,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "53cd27b2-29b6-4aff-98b9-24623932e484",
+      "text": "Encerrada como defeito upstream do plugin blogdoamonnovels 1.0.2, não do Tachi: seletores [itemprop=name]/#clwd/#chapters desatualizados, status Completo sem normalizar e popular lista capítulos; site e feeds Kumo/Rimuru funcionam. Relatório /tmp/opencode/tachi-device/real-sources/failure-analysis.md.",
+      "completed": true,
+      "createdAt": 1798271181398,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "a8dd16ef-0226-4789-b593-5b1fb7f752a9",
+      "text": "Encerrada como bloqueio explícito da origem (403 Bot Verification sem cf-mitigated, tema novo com .bl-nm-card e isca anti-scraper) mais plugin 1.0.1 desatualizado; nenhum desafio contornado; sem defeito funcional do Tachi. Relatório /tmp/opencode/tachi-device/real-sources/failure-analysis.md.",
+      "completed": true,
+      "createdAt": 1798271181400,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "c476f2ad-ea2b-4200-bd8d-aa6afbc83f3e",
+      "text": "EmptyState.kt:53 passou de bodyLarge para titleMedium; ErrorState intocado. Teste StatesTest confere FontWeight.Medium nos dois títulos. 37 goldens regravados e conferidos (31 do plano + 6 títulos EmptyState em migration/manga), hashes de 594 PNGs confirmam só esses 37 mudaram, mesmas dimensões e diff restrito ao título. Verificação final dos 12 módulos e :app:compileDebugKotlin passou (6m19s, p3-final-verify2.log).",
+      "completed": true,
+      "createdAt": 1798272001179,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "e5056ee4-dd50-4456-9d4d-9923e7e22fbb",
+      "text": "Auditoria de design concluída em todo o app: componentes compartilhados (TachiSelectionMark fixo 24dp, TachiListItem, EmptyState/ErrorState/LoadingState, TachiSheetHeader, botões/chips/folhas) e módulos Browse, Library, Manga, Settings, Recents, Tracking, Downloads, Migration, More, Extensions, Readers, WebView, shell/navegação, backup/import/security. 2 bloqueantes e 5 sugestões da revisão independente corrigidos. P3 unificou EmptyState/ErrorState em titleMedium (37 goldens verificados). Gate final verde, QA final no G53 PASS nos critérios executáveis. Evidências: /tmp/opencode/tachi-device/audit/, /tmp/opencode/tachi-final/.",
+      "completed": true,
+      "createdAt": 1798267934742,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "f8fe5d11-e4ab-45d0-be64-c2744a273295",
+      "text": "Revisão autônoma concluída: no Moto G53/API 34 com APK tracing speed-profile, 5 repetições gfxinfo: abas janky 2,55% (2,19–2,91), p95 20 ms, pior 53 ms; histórico 2,00%, p95 19, pior 44. Sem ganho reproduzível; decisão de manter o código KeptTabs/setRoot. Alocações medidas por heappfd 16 KiB: ~25,6 KiB/quadro em tab-switch. Evidência /tmp/opencode/tachi-final/pending-qa/perf/REPORT.md e g53-run/.",
+      "completed": true,
+      "createdAt": 1798262373193,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "1752d21d-4058-4078-9212-84fbbf1291a3",
+      "text": "Revisão autônoma concluída: no G53/API 34 speed-profile, 5 ciclos perfetto: relayoutWindow do app 0,16–0,36 ms (soma 2,33 ms), dispatchApplyInsets máx 1,04 ms; system_server relayoutWindow 5,27–11,28 ms (mediana 8,21 ms, soma 83,35 ms). Custo relevante está no system_server; sem mudança de produção. Saída do leitor: janky 3,53%, p95 23 ms, pior 57 ms. Evidência /tmp/opencode/tachi-final/pending-qa/perf/REPORT.md.",
+      "completed": true,
+      "createdAt": 1798262373199,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "fe12dc4d-17d4-496b-8774-26e29b007310",
+      "text": "Validado no Moto G53 5G (APK final 68f66731): selo 'Na biblioteca' com preenchimento primário (0,101,140) e borda (111,117,123), 146×28 px (nó 'Blue Harbor, na biblioteca'); selo combinado na Biblioteca com segmento de download em terciário (98,89,124) e não lidos em primário. Evidência: /tmp/opencode/tachi-final/pending-qa/g53/REPORT.md; g53/task-fe12dc4d/; selo de não lidos já validado. Sem contagem numérica no selo de download capturado.",
+      "completed": true,
+      "createdAt": 1798262373321,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "69cdb261-ab08-4b9a-85f7-bfcf14adff76",
+      "text": "Validado no Moto G53 (APK final 68f66731/final2 517e9428): (1) voltar com dedo no meio da transição — BACK e gesto preditivo de borda em modo gestual cancelaram a abertura do leitor pela linha Chapter 20 e pelo botão Começar a ler, retornando a Detalhes com estado idêntico (114 nós) e sem crash; retorno do leitor por gesto também validado; navigation_mode restaurado para 0. (2) permissão da pasta revogada — grants de URI removidos pelo sistema (pm clear) e dados restaurados apontando para árvore SAF sem grant: app abriu no armazenamento interno sem crash; remoção da pasta/aviso próprio também testada. (3) instalação limpa PASS. (4) TalkBack ativado temporariamente: foco, ordem de leitura, semântica e logs TTS por-BRA validados (sem captura de áudio físico). Evidências: /tmp/opencode/tachi-final/pending-qa/g53-extra/REPORT.md, fixes/recheck/EXTRA.md e recheck/REPORT.md. Limitação: revogação ao vivo com processo aberto sem root não feita; estado sem grant coberto.",
+      "completed": true,
+      "createdAt": 1798262373223,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "c1e87c1e-0240-4de3-b73a-66b78190e8bb",
+      "text": "Validado no Moto G53 (APK final 68f66731/final2): próximo capítulo no fim da faixa longa (5/5 → transição → Capítulo 2 página 1); atalhos do launcher publicados (ShortcutManager com capas dinâmicas e deep link SHOW_DOWNLOADS); exportação de EPUB válido de 4081 bytes (ZIP/OPF/spine/imagem, script removido, sha 66e53300…); migração automática completa — busca automática achou One Piece na MangaDex e o apply moveu 1 capítulo, 1 categoria e 1 rastreamento, origem fora da biblioteca, sem crash. Evidências: /tmp/opencode/tachi-final/pending-qa/g53/REPORT.md, g53-extra/REPORT.md, fixes/recheck/EXTRA.md.",
+      "completed": true,
+      "createdAt": 1798262373235,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "f3c16532-6a5c-4ef2-961a-b6240d775dbc",
+      "text": "Decidido e corrigido com segurança (aceito pelo usuário como decisão autônoma): BL Novels devolve 403 Bot Verification com Server: cloudflare sem cf-mitigated; isCloudflareChallenge agora exige cf-mitigated: challenge ou Server cloudflare + marcador de página de desafio em preview de 32 KiB, mantendo corpo vazio/ilegível como desafio para não regredir. Página de origem Bot Verification/JSON retorna 403 sem acionar solver/WebView; desafio real com cf-mitigated continua tratado. Testes de unidade/integração em WebAccessIssueTest/CloudflareInterceptorTest; :core:network 35 testes/0 falhas e gate global final3 verde. Evidências: /tmp/opencode/tachi-final/pending-qa/apis/work/cloudflare-fix.diff, logs/core-network-verify.log, fixes/gate-report3.md. Sem contorno de Cloudflare.",
+      "completed": true,
+      "createdAt": 1798280582032,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "d9c761af-04d6-4b1d-9c74-dd9596f78100",
+      "text": "Concluída: tour/main.steps passou no Moto G53 com o APK final (0 FAIL, 222 linhas, 54 JPGs, 231715 ms, en-US) e no emulador API34 (0 FAIL, 93983 ms). e2e/qa/phone/run_phone.py passou 10/10 cenários no emulador API34 root com final3-x86_64 (a8c55063…): edit_sheet, extensions, perf_history, perf_login, perf_measure, perf_odd_files, perf_reader, perf_screens, perf_swipes, perf_undo, exit 0, sem crash; ajuste mínimo em e2e/qa/phone/adb para adb shell root direto (su -c preservado). measure.py no G53 com Tracing 74c20b9a: b/c/f (5x) e a/d/e (5x: a idle 0 quadros, d 15 páginas janky 1,62–1,99% p95 9–10ms pior 20–21ms, e scroll janky 1,03–1,47% p95 13–17ms pior 16–24ms). Evidências: /tmp/opencode/tachi-final/pending-qa/{g53,apis,phone-final,perf}/REPORT.md/PHONE-FINAL.md/MEASURE-ADE.md. Limitação: G53 não é root, então os cenários run_phone rodaram no emulador root; tour e measure rodaram no G53; avisos conhecidos de backup/EPUB Latin-1/refresh-error documentados.",
+      "completed": true,
+      "createdAt": 1798262373218,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    },
+    {
+      "id": "a5587123-698c-460a-8fd5-3217416089ea",
+      "text": "Concluída com código/testes/goldens + G53 nas densidades. Item 46: tachi:fixed-gap verde no ktlint; TachiSectionTitle/TachiGroupTitle nas telas citadas; TachiChoiceDialog em Configurações/Rastreadores/Categorias/filtros/Status/Tipo; TachiChoiceRows; TachiSheetHeader nas folhas citadas; goldens revisados e amostras G53 (marca 24dp, margens/cartões, linhas 48dp, folhas/cantos). Item 47: Navegar; transição linha/botão e retorno com gesto preditivo; PageMotion/SheetMotion por testes; fonte do app na novel e tela de queda (Nunito, 40.212 px); 15 Emphasized; erro real Asura + detalhe/WebView; título editado no leitor; novel falha/nomes/para rolagem/margens/paginado sem órfã/TalkBack 30%->32% de 100%; notificação 'Capítulo 21: Extra'; Detalhes/grade por testes/goldens. Evidências: /tmp/opencode/tachi-final/pending-qa/{g53,g53-extra,g53-final3,fixes/recheck,TRACEABILITY.md}.",
+      "completed": true,
+      "createdAt": 1798262373170,
+      "planId": "5c903da5-a03c-400c-9a61-8673e7332889"
+    }
+  ]
+}

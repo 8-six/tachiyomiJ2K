@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="migration_title">Migrar</string>
+    <string name="migration_loading">Carregando migração…</string>
     <string name="migration_missing">Esta série não está mais na biblioteca.</string>
     <string name="migration_source_heading">Origem</string>
     <string name="migration_destination_heading">Destino</string>
@@ -53,6 +54,7 @@
     <string name="migration_confirm_dialog_move_text">A origem sai da biblioteca. O progresso de leitura, as categorias e o rastreamento vão para o destino.</string>
     <string name="migration_confirm_dialog_copy_text">A origem continua na biblioteca. O progresso de leitura, as categorias e o rastreamento são copiados para o destino.</string>
     <string name="migration_batch_title">Migração</string>
+    <string name="migration_batch_loading">Carregando séries da biblioteca…</string>
     <string name="migration_batch_title_progress">Migração (%1$d/%2$d)</string>
     <string name="migration_options_heading">Opções</string>
     <string name="migration_use_first_source">Usar primeira fonte com alternativa</string>
@@ -77,6 +79,7 @@
     <string name="migration_stop">Parar</string>
     <string name="migration_batch_applying">Migrando %1$d de %2$d…</string>
     <string name="migration_report_title">Migração concluída</string>
+    <string name="migration_report_works_heading">Séries</string>
     <string name="migration_outcome_migrated">Migrada para %1$s</string>
     <string name="migration_outcome_copied">Copiada para %1$s</string>
     <string name="migration_outcome_skipped">Pulada</string>
@@ -205,6 +208,7 @@
         <item quantity="other">%1$d séries falharam</item>
     </plurals>
     <string name="migration_sources_title">Migração</string>
+    <string name="migration_sources_loading">Carregando séries da biblioteca…</string>
     <string name="migration_source_count">%1$s (%2$d)</string>
     <string name="migration_source_not_installed">Fonte não instalada</string>
     <string name="migration_source_orphaned">Órfão</string>

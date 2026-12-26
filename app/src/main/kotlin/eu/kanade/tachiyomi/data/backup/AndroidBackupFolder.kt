@@ -7,6 +7,8 @@ import androidx.core.net.toUri
 import eu.kanade.tachiyomi.data.download.canonicalTreeUri
 import eu.kanade.tachiyomi.data.download.hasPersistedTreeGrant
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 
 internal const val AUTOMATIC_FOLDER = "automatic"
 
@@ -51,10 +53,27 @@ internal fun writableFolder(
 ): File {
     val isWritable =
         try {
-            (preferred.isDirectory || preferred.mkdirs()) && preferred.canWrite()
+            (preferred.isDirectory || preferred.mkdirs()) && canWriteProbe(preferred)
         } catch (_: SecurityException) {
             false
         }
 
     return if (isWritable) preferred else fallback
+}
+
+// Scoped storage and FUSE can report isDirectory/canWrite true for a folder another app owns and still refuse writes.
+private fun canWriteProbe(folder: File): Boolean {
+    var probe: File? = null
+
+    return try {
+        probe = File.createTempFile(".tachi-backup-probe-", ".tmp", folder)
+        FileOutputStream(probe).use { output -> output.write(1) }
+        true
+    } catch (_: IOException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    } finally {
+        probe?.delete()
+    }
 }

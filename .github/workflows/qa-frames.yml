@@ -27,7 +27,22 @@ jobs:
       - name: Published nightly
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download tachi-nightly --pattern '*-x86_64.apk' --dir nightly
+        run: |
+          download_nightly() {
+            local attempt
+            for attempt in $(seq 1 10); do
+              rm -rf nightly
+              if gh release download tachi-nightly --repo "$GITHUB_REPOSITORY" --pattern '*-x86_64.apk' --dir nightly \
+                && ls nightly/*-x86_64.apk >/dev/null 2>&1; then
+                return 0
+              fi
+              echo "tachi-nightly is not available yet (attempt $attempt/10); retrying"
+              sleep 30
+            done
+            return 1
+          }
+          download_nightly
+          ls nightly
 
       - name: Trace reader and covers
         run: pip install --break-system-packages perfetto pillow

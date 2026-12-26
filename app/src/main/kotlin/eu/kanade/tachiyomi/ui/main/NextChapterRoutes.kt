@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
+import eu.kanade.tachiyomi.ui.navigation.ReaderTransition
 import eu.kanade.tachiyomi.ui.navigation.readerRoute
 
 /**
@@ -26,15 +27,26 @@ class NextChapterRoutes(
     suspend fun routeTo(
         entry: EntryRoute,
         chapterPath: String,
+        transition: ReaderTransition? = null,
     ): NavKey? {
         val work = library.getWork(WorkKey(sourceId = entry.sourceId, path = entry.path))
 
         return work
             ?.takeIf { stored -> stored.chapters.any { chapter -> chapter.path == chapterPath } }
-            ?.let { stored -> readerRoute(route = entry, chapterPath = chapterPath, kind = stored.work.kind) }
+            ?.let { stored ->
+                readerRoute(
+                    route = entry,
+                    chapterPath = chapterPath,
+                    kind = stored.work.kind,
+                    transition = transition,
+                )
+            }
     }
 
-    suspend fun routeFor(entry: EntryRoute): NavKey? {
+    suspend fun routeFor(
+        entry: EntryRoute,
+        transition: ReaderTransition? = null,
+    ): NavKey? {
         val key = WorkKey(sourceId = entry.sourceId, path = entry.path)
         val work = library.getWork(key)
         val metadata = library.getWorkMetadata(key)
@@ -55,6 +67,13 @@ class NextChapterRoutes(
                 isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
             )
 
-        return chapter?.let { next -> readerRoute(route = entry, chapterPath = next.path, kind = work.work.kind) }
+        return chapter?.let { next ->
+            readerRoute(
+                route = entry,
+                chapterPath = next.path,
+                kind = work.work.kind,
+                transition = transition,
+            )
+        }
     }
 }

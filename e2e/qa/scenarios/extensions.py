@@ -14,6 +14,26 @@ STORE = "https://github.com/keiyoushi/extensions/raw/repo/index.pb"
 NAME = "MangaDex"
 
 
+def open_extensions(device, wait):
+    """Taps the top Extensions tab. Repositories carries a chip also named Extensions below it."""
+    end = time.time() + wait
+    while True:
+        matches = []
+        for node in device.nodes():
+            values = node.get("text") or "", node.get("content-desc") or ""
+            if "Extensions" in values:
+                left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+                matches.append((top, left, right, bottom))
+        if matches:
+            top, left, right, bottom = min(matches)
+            device.tap_at((left + right) // 2, (top + bottom) // 2, wait=wait)
+            return
+        if time.time() > end:
+            device.shot("missing")
+            raise LookupError("no Extensions tab on screen")
+        time.sleep(0.5)
+
+
 def stores(device):
     """Keiyoushi is built in, so this only looks at the list and at what a repeated URL answers."""
     device.tap("Browse", wait=2)
@@ -27,7 +47,7 @@ def stores(device):
 
 def search(device):
     device.tap("Browse", wait=2)
-    device.tap("^Extensions$", wait=10)
+    open_extensions(device, wait=10)
     device.tap("Search extensions", wait=2)
     type_text(NAME)
     device.key("KEYCODE_BACK", wait=3)
@@ -139,7 +159,7 @@ def run(device):
     def details():
         restart(device)
         device.tap("Browse", wait=2)
-        device.tap("^Extensions$", wait=5)
+        open_extensions(device, wait=5)
         # Without the extension list, the name would hit the source's row in Browse and open the source.
         if device.find("Search extensions") is None:
             raise LookupError("the extension list did not open")

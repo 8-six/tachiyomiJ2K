@@ -30,11 +30,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.StatsChartColors
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCard
 import eu.kanade.tachiyomi.feature.more.R
@@ -70,7 +75,7 @@ internal fun StatsDetailsRowItem(
                 .fillMaxWidth()
                 .padding(horizontal = scaled(16.dp), vertical = scaled(4.dp))
                 .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
-                .defaultMinSize(minHeight = 48.dp)
+                .defaultMinSize(minHeight = TachiTokens.TouchTarget)
                 .clearAndSetSemantics { contentDescription = description },
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -168,28 +173,20 @@ private fun GroupCardContent(
         Row(modifier = Modifier.fillMaxWidth()) {
             MetricColumn(
                 title = stringResource(R.string.stats_count),
-                value = row.count.toString(),
+                value = boldValue(row.count.toString()),
                 percentage = shares.count,
                 modifier = Modifier.weight(1f),
             )
-            val progress =
-                if (row.totalChapters !=
-                    0
-                ) {
-                    "${row.chaptersRead} / ${row.totalChapters}"
-                } else {
-                    row.chaptersRead.toString()
-                }
 
             MetricColumn(
                 title = stringResource(R.string.stats_chapters_read),
-                value = progress,
+                value = chaptersReadText(chaptersRead = row.chaptersRead, totalChapters = row.totalChapters),
                 percentage = shares.chapters,
                 modifier = Modifier.weight(2f),
             )
             MetricColumn(
                 title = stringResource(R.string.stats_read_duration),
-                value = shares.duration,
+                value = AnnotatedString(shares.duration),
                 percentage = null,
                 modifier = Modifier.weight(1f),
             )
@@ -200,7 +197,7 @@ private fun GroupCardContent(
 @Composable
 private fun MetricColumn(
     title: String,
-    value: String,
+    value: AnnotatedString,
     percentage: String?,
     modifier: Modifier = Modifier,
 ) {
@@ -213,7 +210,6 @@ private fun MetricColumn(
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
         )
 
         if (percentage != null) {
@@ -319,6 +315,23 @@ private fun rankText(
 
     return String.format(LocalConfiguration.current.locales[0], "%02d.", index + 1)
 }
+
+// J2K's StatsDetailsAdapter bolds the count and the chapters read figure; the chapter total and the duration are
+// regular. The bold spans live here because this is what the card shows, not a heading of the theme.
+private fun boldValue(text: String): AnnotatedString =
+    buildAnnotatedString {
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text) }
+    }
+
+private fun chaptersReadText(
+    chaptersRead: Int,
+    totalChapters: Int,
+): AnnotatedString =
+    buildAnnotatedString {
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(chaptersRead.toString()) }
+
+        if (totalChapters != 0) append(" / $totalChapters")
+    }
 
 // J2K's share in parentheses, without decimals when whole; null when there is nothing to share.
 private fun percentText(

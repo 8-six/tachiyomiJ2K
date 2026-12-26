@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
@@ -127,7 +127,7 @@ private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
         confirmButton = {
             TachiTextButton(
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewConfirmed) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG),
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG),
             ) {
                 Text(text = stringResource(R.string.clear))
             }
@@ -135,7 +135,7 @@ private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
         dismissButton = {
             TachiTextButton(
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewDismissed) },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
             ) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }

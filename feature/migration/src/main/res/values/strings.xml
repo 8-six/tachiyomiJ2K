@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="migration_title">Migrate</string>
+    <string name="migration_loading">Loading migration…</string>
     <string name="migration_missing">This entry is no longer in the library.</string>
     <string name="migration_source_heading">Source</string>
     <string name="migration_destination_heading">Destination</string>
@@ -124,6 +125,7 @@
     <string name="migration_confirm_dialog_move_text">The source leaves the library. Its read progress, categories and tracking go to the destination.</string>
     <string name="migration_confirm_dialog_copy_text">The source stays in the library. Its read progress, categories and tracking are copied to the destination.</string>
     <string name="migration_batch_title">Migration</string>
+    <string name="migration_batch_loading">Loading library works…</string>
     <!-- %1$d: works searched. %2$d: works in the batch. -->
     <string name="migration_batch_title_progress">Migration (%1$d/%2$d)</string>
     <string name="migration_options_heading">Options</string>
@@ -152,6 +154,7 @@
     <!-- %1$d: works written. %2$d: works in the apply. -->
     <string name="migration_batch_applying">Migrating %1$d of %2$d…</string>
     <string name="migration_report_title">Migration finished</string>
+    <string name="migration_report_works_heading">Works</string>
     <!-- %1$s: destination title. -->
     <string name="migration_outcome_migrated">Migrated to %1$s</string>
     <!-- %1$s: destination title. -->
@@ -191,6 +194,7 @@
         <item quantity="other">%1$d series failed</item>
     </plurals>
     <string name="migration_sources_title">Migration</string>
+    <string name="migration_sources_loading">Loading library works…</string>
     <string name="migration_source_count">%1$s (%2$d)</string>
     <string name="migration_source_not_installed">Source not installed</string>
     <string name="migration_source_orphaned">Orphaned</string>

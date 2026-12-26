@@ -39,7 +39,7 @@ class CloudflareInterceptorTest {
             .Builder()
             .code(403)
             .setHeader(name = "Server", value = "cloudflare")
-            .body("<html>challenge</html>")
+            .body("<html><title>Just a moment...</title>challenge</html>")
             .build()
 
     @Test
@@ -136,5 +136,70 @@ class CloudflareInterceptorTest {
         }
 
         assertTrue(solverCalls.isEmpty())
+    }
+
+    @Test
+    fun `a 403 origin block page behind cloudflare is returned without the solver`() {
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(403)
+                .setHeader(name = "Server", value = "cloudflare")
+                .body("<html><head><title>Bot Verification</title></head><body>Bot Verification</body></html>")
+                .build(),
+        )
+        val solverCalls = mutableListOf<Request>()
+        val solver =
+            ChallengeSolver { request, _ ->
+                solverCalls += request
+                true
+            }
+
+        val client =
+            OkHttpClient
+                .Builder()
+                .cookieJar(jar)
+                .addInterceptor(CloudflareInterceptor(jar, solver))
+                .build()
+
+        client.newCall(Request.Builder().url(server.url("/page")).build()).execute().use { response ->
+            assertEquals(403, response.code)
+            assertTrue(response.body.string().contains("Bot Verification"))
+        }
+
+        assertTrue(solverCalls.isEmpty())
+    }
+
+    @Test
+    fun `the cf-mitigated challenge header still sends the page to the solver`() {
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(403)
+                .setHeader(name = "cf-mitigated", value = "challenge")
+                .body("<html>managed challenge</html>")
+                .build(),
+        )
+        server.enqueue(MockResponse.Builder().body("ok").build())
+        val solverCalls = mutableListOf<Request>()
+        val solver =
+            ChallengeSolver { request, _ ->
+                solverCalls += request
+                true
+            }
+
+        val client =
+            OkHttpClient
+                .Builder()
+                .cookieJar(jar)
+                .addInterceptor(CloudflareInterceptor(jar, solver))
+                .build()
+
+        client.newCall(Request.Builder().url(server.url("/page")).build()).execute().use { response ->
+            assertEquals(200, response.code)
+            assertEquals("ok", response.body.string())
+        }
+
+        assertEquals(1, solverCalls.size)
     }
 }

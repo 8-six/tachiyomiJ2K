@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,12 +15,18 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
-import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictKind
@@ -36,31 +44,19 @@ internal fun PlanSection(
     onEvent: (MigrationEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp))) {
-        TachiHeadingText(stringResource(R.string.migration_plan_heading))
-        val plan = state.plan
+    Column(modifier = modifier) {
+        TachiSectionTitle(stringResource(R.string.migration_plan_heading))
 
         if (state.isPlanning) {
-            Text(text = stringResource(R.string.migration_planning), style = MaterialTheme.typography.bodyMedium)
+            LoadingState(label = stringResource(R.string.migration_planning))
         }
 
-        if (plan != null) {
-            PlanDetails(plan = plan)
-        }
+        state.plan?.let { plan -> PlanDetails(plan = plan) }
 
-        val error = state.error
-
-        if (error != null) {
-            Text(
-                text = migrationErrorMessage(error),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        state.error?.let { error -> ErrorState(title = migrationErrorMessage(error)) }
 
         if (state.isApplying) {
-            TachiLinearProgress(modifier = Modifier.fillMaxWidth())
-            Text(text = stringResource(R.string.migration_applying), style = MaterialTheme.typography.bodyMedium)
+            ApplyingRow()
         }
 
         val confirmLabel =
@@ -71,8 +67,12 @@ internal fun PlanSection(
 
         TachiFilledButton(
             onClick = { onEvent(MigrationEvent.ConfirmRequested) },
-            enabled = plan != null && !state.isPlanning && !state.isApplying,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            enabled = state.plan != null && !state.isPlanning && !state.isApplying,
+            modifier =
+                Modifier
+                    .padding(horizontal = TachiTokens.ListHorizontalMargin)
+                    .fillMaxWidth()
+                    .heightIn(min = TachiTokens.TouchTarget),
         ) {
             Text(confirmLabel)
         }
@@ -136,29 +136,30 @@ private fun PlanDetails(
     plan: MigrationPlanSummary,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp))) {
-        Text(pluralCount(id = R.plurals.migration_plan_chapters, count = plan.chapters))
-        Text(pluralCount(id = R.plurals.migration_plan_history, count = plan.history))
-        Text(pluralCount(id = R.plurals.migration_plan_categories, count = plan.categories.size))
-        Text(pluralCount(id = R.plurals.migration_plan_tracking, count = plan.tracking))
+    TachiCardGroups(modifier = modifier) {
+        MigrationSummaryRow(pluralCount(id = R.plurals.migration_plan_chapters, count = plan.chapters))
+        MigrationSummaryRow(pluralCount(id = R.plurals.migration_plan_history, count = plan.history))
+        MigrationSummaryRow(pluralCount(id = R.plurals.migration_plan_categories, count = plan.categories.size))
+        MigrationSummaryRow(pluralCount(id = R.plurals.migration_plan_tracking, count = plan.tracking))
 
         if (plan.downloads > 0) {
-            Text(pluralCount(id = R.plurals.migration_plan_downloads, count = plan.downloads))
+            MigrationSummaryRow(pluralCount(id = R.plurals.migration_plan_downloads, count = plan.downloads))
         }
 
         if (plan.unmatchedChapters > 0) {
-            Text(pluralCount(id = R.plurals.migration_plan_unmatched, count = plan.unmatchedChapters))
+            MigrationSummaryRow(pluralCount(id = R.plurals.migration_plan_unmatched, count = plan.unmatchedChapters))
         }
 
         if (plan.unmatchedTitles.isNotEmpty()) {
             UnmatchedTitles(plan = plan)
         }
 
-        TachiHeadingText(stringResource(R.string.migration_conflicts_heading))
+        TachiGroupTitle(stringResource(R.string.migration_conflicts_heading))
 
         if (plan.conflicts.isEmpty()) {
-            Text(
+            MigrationSummaryRow(
                 text = stringResource(R.string.migration_no_conflicts),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
@@ -171,38 +172,30 @@ private fun PlanDetails(
 
 // Lists the first few unmatched source chapters so the user sees what the destination lacks before applying.
 @Composable
-private fun UnmatchedTitles(
-    plan: MigrationPlanSummary,
-    modifier: Modifier = Modifier,
-) {
+private fun UnmatchedTitles(plan: MigrationPlanSummary) {
     val titles = plan.unmatchedTitles
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(2.dp))) {
-        TachiHeadingText(stringResource(R.string.migration_unmatched_heading))
+    TachiGroupTitle(stringResource(R.string.migration_unmatched_heading))
 
-        for (title in titles.take(UNMATCHED_SHOWN)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    for (title in titles.take(UNMATCHED_SHOWN)) {
+        MigrationSummaryRow(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
 
-        if (titles.size > UNMATCHED_SHOWN) {
-            Text(
-                text = pluralCount(id = R.plurals.migration_unmatched_more, count = titles.size - UNMATCHED_SHOWN),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    if (titles.size > UNMATCHED_SHOWN) {
+        MigrationSummaryRow(
+            text = pluralCount(id = R.plurals.migration_unmatched_more, count = titles.size - UNMATCHED_SHOWN),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
 @Composable
-private fun ConflictRow(
-    conflict: MigrationConflictRow,
-    modifier: Modifier = Modifier,
-) {
+private fun ConflictRow(conflict: MigrationConflictRow) {
     val text =
         when (conflict.kind) {
             MigrationConflictKind.DUPLICATE_DESTINATION_NUMBER -> {
@@ -238,12 +231,30 @@ private fun ConflictRow(
             }
         }
 
-    Text(
+    MigrationSummaryRow(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
+        style = MaterialTheme.typography.bodySmall,
     )
+}
+
+@Composable
+private fun ApplyingRow() {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .tachiCardRow(isFirst = true, isLast = true)
+                .padding(LocalTachiSpacing.current.scaled(16.dp)),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp))) {
+            TachiLinearProgress(modifier = Modifier.fillMaxWidth())
+            Text(
+                text = stringResource(R.string.migration_applying),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
 }
 
 @ReadOnlyComposable

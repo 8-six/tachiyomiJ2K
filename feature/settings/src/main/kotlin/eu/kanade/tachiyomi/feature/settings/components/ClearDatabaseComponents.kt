@@ -61,7 +61,6 @@ internal fun ClearDatabaseSourceRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
                 .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onToggle() })
                 .testTag("clear_database_source_${source.id}"),
     ) {

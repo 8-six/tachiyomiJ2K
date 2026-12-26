@@ -70,6 +70,12 @@
     <string name="entry_filter_unread">Não lidos</string>
     <string name="entry_filter_downloaded">Baixados</string>
     <string name="entry_filter_bookmarked">Com marcador</string>
+    <string name="entry_filter_summary_read">Lido</string>
+    <string name="entry_filter_summary_unread">Não lido</string>
+    <string name="entry_filter_summary_downloaded">Baixado</string>
+    <string name="entry_filter_summary_not_downloaded">Não baixado</string>
+    <string name="entry_filter_summary_bookmarked">Com marcador</string>
+    <string name="entry_filter_summary_not_bookmarked">Sem marcador</string>
     <string name="entry_hide_titles">Ocultar títulos dos capítulos</string>
     <string name="entry_set_as_default">Definir como padrão</string>
     <string name="entry_reset">Voltar ao padrão</string>

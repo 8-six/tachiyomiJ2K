@@ -4,10 +4,10 @@ try Skip
 shot library
 tap Filter
 shot library-filter
-= Library
+back
 hold Shelf 01.*
 shot library-select
-= Library
+back
 tap Search title.*
 text shelf
 shot library-search
@@ -35,7 +35,7 @@ tap Repositories
 shot sheet-repositories
 tap Migration
 shot sheet-migration
-= Browse
+back
 tap More options
 shot browse-menu
 = Browse
@@ -50,7 +50,7 @@ up
 shot details-scrolled
 = Library
 tap Blue Harbor.*
-hold Chapter 98
+hold Chapter [0-9]+
 shot details-select
 = Library
 tap Blue Harbor.*

@@ -70,6 +70,7 @@
     <!-- %1$d: position of the shown match, %2$d: number of matches in the chapter. -->
     <string name="novel_reader_search_count">%1$d/%2$d</string>
     <string name="novel_reader_search_none">No matches</string>
+    <string name="novel_reader_highlights_empty_title">No highlights yet</string>
     <string name="novel_reader_highlights_empty">Long press the text to highlight it or add a note.</string>
     <string name="novel_reader_export_markdown">Export as Markdown</string>
     <string name="novel_reader_exported">Highlights exported</string>

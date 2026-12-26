@@ -1,8 +1,13 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,7 +15,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.height
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_APP_INFO_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_INCOGNITO_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
@@ -49,6 +57,19 @@ class ExtensionDetailsContentTest {
         composeRule.onNodeWithText("Uninstall").assertIsDisplayed()
         composeRule.onNodeWithTag(EXTENSION_APP_INFO_TAG).assertIsDisplayed()
         composeRule.onNodeWithText("Sources").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the header buttons shrink with the compact density and keep a 48 dp touch target`() {
+        show(DETAILS_STATE, density = ThemeDensity.COMPACT)
+
+        val uninstall = composeRule.onNodeWithTag(EXTENSION_UNINSTALL_TAG)
+        val appInfo = composeRule.onNodeWithTag(EXTENSION_APP_INFO_TAG)
+
+        assertTrue(uninstall.getUnclippedBoundsInRoot().height.value < TachiTokens.TouchTarget.value)
+        assertTrue(appInfo.getUnclippedBoundsInRoot().height.value < TachiTokens.TouchTarget.value)
+        uninstall.assertTouchHeightIsEqualTo(TachiTokens.TouchTarget)
+        appInfo.assertTouchHeightIsEqualTo(TachiTokens.TouchTarget)
     }
 
     @Test
@@ -117,6 +138,33 @@ class ExtensionDetailsContentTest {
     }
 
     @Test
+    fun `the incognito and source rows shrink with the compact density`() {
+        var density by mutableStateOf(ThemeDensity.COMFORTABLE)
+
+        composeRule.setContent {
+            TachiTheme(density = density, darkTheme = false, dynamicColor = false) {
+                ExtensionDetailsContent(
+                    state = DETAILS_STATE,
+                    onEvent = { events += it },
+                    onBack = { backs++ },
+                    onSourceSettingsClick = { sourceId, _ -> settings += sourceId },
+                )
+            }
+        }
+
+        val incognitoComfortable = composeRule.onNodeWithTag(EXTENSION_INCOGNITO_TAG).getUnclippedBoundsInRoot().height
+        val sourceComfortable = composeRule.onNodeWithText("Portuguese (Brazil)").getUnclippedBoundsInRoot().height
+
+        composeRule.runOnIdle { density = ThemeDensity.COMPACT }
+
+        val incognitoCompact = composeRule.onNodeWithTag(EXTENSION_INCOGNITO_TAG).getUnclippedBoundsInRoot().height
+        val sourceCompact = composeRule.onNodeWithText("Portuguese (Brazil)").getUnclippedBoundsInRoot().height
+
+        assertTrue(incognitoCompact < incognitoComfortable)
+        assertTrue(sourceCompact < sourceComfortable)
+    }
+
+    @Test
     fun `a hidden source shows its switch off`() {
         show(DETAILS_STATE)
 
@@ -169,9 +217,12 @@ class ExtensionDetailsContentTest {
         assertEquals(1, backs)
     }
 
-    private fun show(state: ExtensionDetailsUiState) {
+    private fun show(
+        state: ExtensionDetailsUiState,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
+    ) {
         composeRule.setContent {
-            TachiTheme(darkTheme = false, dynamicColor = false) {
+            TachiTheme(density = density, darkTheme = false, dynamicColor = false) {
                 ExtensionDetailsContent(
                     state = state,
                     onEvent = { events += it },

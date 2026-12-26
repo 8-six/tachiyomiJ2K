@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ internal const val SUGGESTION_COVER_RATIO = 2f / 3f
 private const val TITLE_LINES = 2
 private const val IN_LIBRARY_ALPHA = 0.34f
 private val BadgePadding = 4.dp
+private val BadgeStroke = 0.75.dp
 
 /**
  * A suggested work as J2K's global search card: the cover, dimmed with an "In library" badge when the library holds
@@ -92,11 +94,14 @@ private fun InLibraryBadge(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MaterialTheme.colorScheme
+
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.secondary,
-        contentColor = MaterialTheme.colorScheme.onSecondary,
+        color = colors.primary,
+        contentColor = colors.onPrimary,
+        border = BorderStroke(BadgeStroke, colors.outline),
     ) {
         Text(
             text = text,

@@ -57,13 +57,13 @@ internal fun StatsSortRow(
             Text(
                 text = stringResource(sortName(sort)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = ALPHA_SORT),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Icon(
                 painter = painterResource(R.drawable.ic_stats_sort_24dp),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = ALPHA_SORT),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -86,5 +86,3 @@ internal fun StatsSortRow(
         }
     }
 }
-
-private const val ALPHA_SORT = 0.8f

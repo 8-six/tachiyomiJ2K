@@ -4,7 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -87,15 +86,12 @@ internal fun StatsMenuChip(
                         borderWidth = 1.dp,
                         selectedBorderWidth = 1.dp,
                     ),
-                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
+                modifier = Modifier.height(FilterChipDefaults.Height),
             )
 
             if (onClear != null) {
                 TachiTooltip(label = stringResource(R.string.stats_filter_clear)) {
-                    TachiIconButton(
-                        onClick = onClear,
-                        modifier = Modifier.size(TachiTokens.TouchTarget),
-                    ) {
+                    TachiIconButton(onClick = onClear) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = stringResource(R.string.stats_filter_clear),

@@ -52,6 +52,9 @@ private val RowPadding = 16.dp
 private val ChildPadding = 32.dp
 private val RowGap = 16.dp
 
+// Filter rows keep the density's row height (40 dp in Compact), while Compose widens the touch bounds of
+// Modifier.clickable and the choice rows' toggleable to 48 dp, as it does for TachiListItem.
+
 /** One row of J2K's filter sheet; a group or a sort opens to show its children. */
 @Composable
 internal fun SourceFilterRow(

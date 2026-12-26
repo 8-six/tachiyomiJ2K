@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -10,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
-import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.domain.migration.MigrationFlags
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationFlag
@@ -22,19 +20,17 @@ internal fun MigrationFlagChips(
     onToggle: (MigrationFlag) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(4.dp))) {
-        TachiHeadingText(stringResource(R.string.migration_flags_heading))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
-            verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
-        ) {
-            for (flag in MigrationFlag.entries) {
-                TachiFilterChip(
-                    label = stringResource(flag.labelRes()),
-                    selected = flag.isOn(flags),
-                    onClick = { onToggle(flag) },
-                )
-            }
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
+        verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
+    ) {
+        for (flag in MigrationFlag.entries) {
+            TachiFilterChip(
+                label = stringResource(flag.labelRes()),
+                selected = flag.isOn(flags),
+                onClick = { onToggle(flag) },
+            )
         }
     }
 }

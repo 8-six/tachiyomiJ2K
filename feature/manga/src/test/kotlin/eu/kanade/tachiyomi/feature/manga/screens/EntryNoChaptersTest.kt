@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +29,14 @@ class EntryNoChaptersTest {
         show(isLocal = true)
 
         composeRule.onNodeWithText(LOCAL).assertExists()
+    }
+
+    @Test
+    fun `the empty state keeps the chapter list and count header`() {
+        show(isLocal = false)
+
+        composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).assertExists()
+        composeRule.onNodeWithText("0 chapters").assertExists()
     }
 
     private fun show(isLocal: Boolean) {

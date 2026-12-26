@@ -52,6 +52,8 @@ internal fun UpdatesDayHeader(
                     bottom = LocalTachiSpacing.current.scaled(4.dp),
                 ),
     ) {
+        // J2K's recent_chapters_section_item.xml keeps this last-update line as italic bodySmall, end aligned, in the
+        // accent color. It is an intentional exception to TachiHeadingText, not a second heading.
         if (isFirst && lastUpdatedAt > 0L) {
             Text(
                 text =

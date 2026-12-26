@@ -10,7 +10,7 @@ description: >-
 
 # Test on a device
 
-Open findings and what still needs a phone are listed in `HANDOFF.md`.
+Open findings and what still needs a phone are in the project's OpenChamber knowledge.
 
 ## Rules
 
@@ -116,5 +116,5 @@ confirm.
 
 For each screen: device, Android version, build package and commit, the variants run, the result,
 the screenshot names, and each finding with steps to reproduce. Findings that are not fixed at once
-go to "Pendências" in `HANDOFF.md`. Say which variants or screens you
+go to the project's OpenChamber pending tasks. Say which variants or screens you
 did not run.

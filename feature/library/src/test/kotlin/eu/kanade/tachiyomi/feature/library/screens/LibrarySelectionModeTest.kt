@@ -26,6 +26,7 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -357,12 +358,33 @@ class LibrarySelectionModeTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun `picked entries at compact density`() {
+        show(
+            state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))),
+            density = ThemeDensity.COMPACT,
+        )
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `picked entries at spacious density`() {
+        show(
+            state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))),
+            density = ThemeDensity.SPACIOUS,
+        )
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
     @OptIn(ExperimentalCoilApi::class)
     private fun show(
         state: LibraryUiState,
         onEvent: (LibraryEvent) -> Unit = {},
         onOpen: (WorkKey) -> Unit = {},
         isDark: Boolean = false,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -371,7 +393,7 @@ class LibrarySelectionModeTest {
                 LocalInspectionMode provides true,
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
-                TachiTheme(darkTheme = isDark, dynamicColor = false) {
+                TachiTheme(darkTheme = isDark, dynamicColor = false, density = density) {
                     LibraryContent(state = state, onEvent = onEvent, onEntryClick = onOpen, onImportClick = {})
                 }
             }

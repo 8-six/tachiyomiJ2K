@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -143,7 +144,7 @@ class SettingsAdvancedContentTest {
         composeRule
             .onNodeWithContentDescription(string(R.string.restore_default_, string(R.string.disabled)))
             .performScrollTo()
-            .assertHeightIsAtLeast(48.dp)
+            .assertTouchHeightIsEqualTo(48.dp)
             .performClick()
 
         assertEquals(listOf(SettingsAdvancedEvent.DohProviderRestored), events)

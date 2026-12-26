@@ -85,6 +85,7 @@ internal fun LibraryGridItem(
     isSelected: Boolean = false,
     isStartReadingShown: Boolean = false,
     onStartReading: () -> Unit = {},
+    startReadingTransitionKey: String? = null,
 ) {
     val resources = LocalResources.current
     val corner = MaterialTheme.shapes.medium
@@ -139,6 +140,7 @@ internal fun LibraryGridItem(
                 isSelected = isSelected,
                 isPlayShown = isPlayShown,
                 onStartReading = onStartReading,
+                startReadingTransitionKey = startReadingTransitionKey,
             )
         }
 
@@ -158,6 +160,7 @@ private fun BoxScope.GridCoverOverlay(
     isSelected: Boolean,
     isPlayShown: Boolean,
     onStartReading: () -> Unit,
+    startReadingTransitionKey: String?,
 ) {
     if (layout == LibraryLayout.COMPACT_GRID) {
         CompactTitle(
@@ -183,7 +186,11 @@ private fun BoxScope.GridCoverOverlay(
         }
     }
 
-    StartReadingButton(isVisible = isPlayShown, onClick = onStartReading)
+    StartReadingButton(
+        isVisible = isPlayShown,
+        onClick = onStartReading,
+        transitionKey = startReadingTransitionKey,
+    )
 }
 
 @Composable

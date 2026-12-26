@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -163,7 +162,7 @@ private fun SideRailToggle(
         TachiTooltip(label = contentDescription) {
             TachiIconButton(
                 onClick = { onEvent(MainEvent.SideNavExpandedChanged(isExpanded = !isExpanded)) },
-                modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SIDE_RAIL_TOGGLE_TAG),
+                modifier = Modifier.testTag(SIDE_RAIL_TOGGLE_TAG),
             ) {
                 Icon(
                     painter = painterResource(iconRes),
@@ -407,7 +406,7 @@ private fun RailIndicator(
             modifier =
                 Modifier
                     .size(width = RailIndicatorWidth, height = RailIndicatorHeight)
-                    .clip(CircleShape)
+                    .clip(MaterialTheme.shapes.extraLarge)
                     .background(if (isSelected) colors.selectedIndicatorColor else Color.Transparent),
             contentAlignment = Alignment.Center,
         ) {

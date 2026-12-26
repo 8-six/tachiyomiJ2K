@@ -41,5 +41,11 @@ fun TachiInputChip(
     modifier: Modifier = Modifier,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
-    InputChip(selected = selected, onClick = onClick, label = label, modifier = modifier, trailingIcon = trailingIcon)
+    InputChip(
+        selected = selected,
+        onClick = onClick,
+        label = { ProvideChipLabelStyle(content = label) },
+        modifier = modifier,
+        trailingIcon = trailingIcon,
+    )
 }

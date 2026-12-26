@@ -36,6 +36,8 @@
     <string name="tracking_search">Search</string>
     <string name="tracking_close_search">Close search</string>
     <string name="tracking_no_results">No results found</string>
+    <string name="tracking_search_failed">Search failed</string>
+    <string name="tracking_searching">Searching…</string>
     <string name="tracking_no_match">No match found</string>
     <string name="tracking_linked">Linked</string>
     <string name="tracking_not_logged_in">Not logged in</string>

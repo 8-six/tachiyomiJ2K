@@ -10,9 +10,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,7 +26,10 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.BROWSE_BADGE_TAG
@@ -168,6 +173,19 @@ class MainSideRailTest {
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(280.dp)
         composeRule.onNodeWithText(string(R.string.history)).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h600dp-mdpi", fontScale = 0.85f)
+    fun `side rail toggle follows the compact density and keeps a 48 dp touch target`() {
+        show(MainUiState(isNovelAvailable = true), themeDensity = ThemeDensity.COMPACT)
+        val control = TachiSpacing.forDensity(ThemeDensity.COMPACT).control
+
+        composeRule
+            .onNodeWithTag(SIDE_RAIL_TOGGLE_TAG)
+            .assertWidthIsEqualTo(control)
+            .assertHeightIsEqualTo(control)
+            .assertTouchHeightIsEqualTo(TachiTokens.TouchTarget)
     }
 
     @Test
@@ -370,12 +388,14 @@ class MainSideRailTest {
             .boundsInRoot
             .top
 
+    @Suppress("LongParameterList") // The test's state, callbacks and display options.
     private fun show(
         state: MainUiState,
         destination: MainDestination? = MainDestination.LIBRARY,
         onEvent: (MainEvent) -> Unit = {},
         onDestinationSelect: (MainDestination) -> Unit = {},
         fontScale: Float? = null,
+        themeDensity: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
@@ -387,7 +407,7 @@ class MainSideRailTest {
                 }
 
             CompositionLocalProvider(LocalDensity provides providedDensity) {
-                TachiTheme(dynamicColor = false) {
+                TachiTheme(density = themeDensity, dynamicColor = false) {
                     MainContent(
                         state = state,
                         destination = destination,

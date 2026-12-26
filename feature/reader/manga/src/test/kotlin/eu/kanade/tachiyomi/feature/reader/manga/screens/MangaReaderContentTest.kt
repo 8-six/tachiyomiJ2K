@@ -39,6 +39,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.FoldArea
+import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.core.ui.components.LocalFoldArea
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_AUTOMATION_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
@@ -72,6 +73,7 @@ import kotlin.math.abs
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
+@Suppress("LargeClass") // Reader chrome, loading, error and screenshot regressions share the same fixture.
 class MangaReaderContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -388,6 +390,36 @@ class MangaReaderContentTest {
     }
 
     @Test
+    fun errorShowsTheDetailTheSourceAnswered() {
+        show(
+            MangaReaderUiState(
+                isLoading = false,
+                error = ReaderError.CONTENT_SOURCE_ERROR,
+                errorDetail = "HTTP error 500",
+            ),
+            onOpenInWebView = {},
+        )
+
+        composeRule
+            .onNodeWithText("The source could not load this chapter. Try again later, or update the extension.")
+            .assertExists()
+        composeRule.onNodeWithText("HTTP error 500").assertExists()
+        composeRule.onNodeWithTag(READER_ERROR_WEBVIEW_TAG).assertExists()
+    }
+
+    @Test
+    fun loadingWaitsBeforeShowingItsLabel() {
+        composeRule.mainClock.autoAdvance = false
+        show(MangaReaderUiState())
+
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS - 100)
+        composeRule.onNodeWithContentDescription("Loading chapter…").assertDoesNotExist()
+
+        composeRule.mainClock.advanceTimeBy(200)
+        composeRule.onNodeWithContentDescription("Loading chapter…").assertExists()
+    }
+
+    @Test
     fun aFailedChapterHasNoSliderAndItsMessageStaysWhenTheBarsHide() {
         composeRule.setContent {
             val view = LocalView.current
@@ -600,11 +632,26 @@ class MangaReaderContentTest {
     @Test
     fun mangaReaderLoading() {
         show(MangaReaderUiState())
+        composeRule.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS + 1)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     fun mangaReaderError() {
+        show(MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_FILE_MISSING))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun mangaReaderErrorDark() {
+        show(MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_FILE_MISSING), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
+    fun mangaReaderErrorFontScale() {
         show(MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_FILE_MISSING))
         composeRule.onRoot().captureRoboImage()
     }

@@ -11,7 +11,9 @@ def q(trace, sql):
     if out.returncode: raise SystemExit(out.stderr[-800:])
     return list(csv.DictReader(io.StringIO(out.stdout)))
 
-PKG = "eu.kanade.tachiyomi.nightly"
+PKG = os.environ.get("TACHI_QA_PACKAGE", "eu.kanade.tachiyomi.nightly")
+if PKG not in ("eu.kanade.tachiyomi.nightly", "eu.kanade.tachiyomi.debug"):
+    sys.exit("Use the Nightly or the optimized Tracing test package")
 for key in sys.argv[2:]:
     t = f"{sys.argv[1]}/{key}.pftrace"
     p = q(t, f"select upid from process where name='{PKG}' order by upid desc limit 1")[0]["upid"]

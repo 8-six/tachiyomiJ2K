@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -65,6 +66,7 @@ private val ListHorizontalPadding = 16.dp
 private val ListVerticalPadding = 6.dp
 private val ListTextSpacing = 16.dp
 private val BadgePadding = 4.dp
+private val BadgeStroke = 0.75.dp
 
 /** A result in J2K's compact or comfortable grid: the cover, the title, and the In library badge. */
 @Suppress("ktlint:tachi:fixed-gap", "LongParameterList") // The scrim on a cover; two screens share this item.
@@ -327,12 +329,14 @@ private fun CoverBadge(
     isDuplicate: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraSmall
 
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraSmall,
-        color = if (isDuplicate) colors.tertiary else colors.secondary,
-        contentColor = if (isDuplicate) colors.onTertiary else colors.onSecondary,
+        shape = shape,
+        color = if (isDuplicate) colors.tertiary else colors.primary,
+        contentColor = if (isDuplicate) colors.onTertiary else colors.onPrimary,
+        border = BorderStroke(BadgeStroke, colors.outline),
     ) {
         Text(
             text = text,

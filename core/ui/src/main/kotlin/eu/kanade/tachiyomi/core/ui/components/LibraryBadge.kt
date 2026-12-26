@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -86,7 +87,12 @@ private fun UnreadBadge(unread: LibraryUnreadBadge) {
                     formatArgs = arrayOf<Any>(unread.count),
                 )
 
-            BadgeChip(text = unread.count.toString(), contentDescription = description)
+            BadgeChip(
+                text = unread.count.toString(),
+                contentDescription = description,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            )
         }
     }
 }
@@ -101,7 +107,12 @@ private fun DownloadBadge(download: LibraryDownloadBadge) {
             val description = stringResource(R.string.ui_badge_on_device)
             val icon = painterResource(R.drawable.ic_file_download_24dp)
 
-            BadgeChip(icon = icon, contentDescription = description)
+            BadgeChip(
+                icon = icon,
+                contentDescription = description,
+                color = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+            )
         }
 
         is LibraryDownloadBadge.Count -> {
@@ -117,6 +128,8 @@ private fun DownloadBadge(download: LibraryDownloadBadge) {
                 text = download.count.toString(),
                 icon = icon,
                 contentDescription = description,
+                color = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
             )
         }
     }
@@ -141,15 +154,16 @@ private fun NovelBadge() {
 @Composable
 private fun BadgeChip(
     contentDescription: String,
-    modifier: Modifier = Modifier,
     text: String? = null,
     icon: Painter? = null,
+    color: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
 ) {
     Surface(
-        modifier = modifier.clearAndSetSemantics { this.contentDescription = contentDescription },
+        modifier = Modifier.clearAndSetSemantics { this.contentDescription = contentDescription },
         shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = color,
+        contentColor = contentColor,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = TachiTokens.Spacing, vertical = BadgeGap),

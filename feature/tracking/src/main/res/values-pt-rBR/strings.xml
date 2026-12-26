@@ -36,6 +36,8 @@
     <string name="tracking_search">Pesquisar</string>
     <string name="tracking_close_search">Fechar pesquisa</string>
     <string name="tracking_no_results">Nenhum resultado encontrado</string>
+    <string name="tracking_search_failed">A pesquisa falhou</string>
+    <string name="tracking_searching">Pesquisando…</string>
     <string name="tracking_no_match">Não foi encontrado resultado similar</string>
     <string name="tracking_linked">Vinculado</string>
     <string name="tracking_not_logged_in">Não conectado</string>

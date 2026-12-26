@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.migration.state
 
 import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
 import eu.kanade.tachiyomi.domain.migration.MigrationChapterNumber
+import eu.kanade.tachiyomi.domain.migration.MigrationChapterNumberParser
 import eu.kanade.tachiyomi.domain.migration.MigrationConflict
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
@@ -17,7 +18,7 @@ internal fun MigrationPlan.toSummary(): MigrationPlanSummary =
         tracking = tracking.size,
         downloads = downloads.size,
         unmatchedChapters = unmatched.sourceChapters.size,
-        conflicts = conflicts.map(::conflictRow),
+        conflicts = conflicts.map { conflict -> conflictRow(conflict) },
         unmatchedTitles = unmatched.sourceChapterTitles,
     )
 
@@ -38,7 +39,7 @@ internal fun MigrationApplyReport.toSummary(destinationTitle: String): Migration
         downloadsFailed = downloadRelocation.failed,
     )
 
-private fun conflictRow(conflict: MigrationConflict): MigrationConflictRow =
+private fun MigrationPlan.conflictRow(conflict: MigrationConflict): MigrationConflictRow =
     when (conflict) {
         is MigrationConflict.DuplicateChapterNumber -> {
             MigrationConflictRow(
@@ -67,17 +68,33 @@ private fun conflictRow(conflict: MigrationConflict): MigrationConflictRow =
         is MigrationConflict.ExistingChapterState -> {
             MigrationConflictRow(
                 kind = MigrationConflictKind.EXISTING_CHAPTER_STATE,
-                target = conflict.destinationPath,
+                target = chapterNumberOrTitle(conflict.destinationPath),
             )
         }
 
         is MigrationConflict.ExistingHistory -> {
             MigrationConflictRow(
                 kind = MigrationConflictKind.EXISTING_HISTORY,
-                target = conflict.destinationPath,
+                target = chapterTitleOrNumber(conflict.destinationPath),
             )
         }
     }
+
+// The conflict messages already say "Chapter %s", so the destination chapter is named by its number when it has one.
+private fun MigrationPlan.chapterNumberOrTitle(path: String): String {
+    val chapter = chapters.firstOrNull { it.path == path } ?: return path
+
+    return MigrationChapterNumberParser.parse(chapter.title)?.let(::chapterNumber)
+        ?: chapter.title.takeIf { it.isNotBlank() }
+        ?: path
+}
+
+// History reads naturally with the chapter's own title; a blank title falls back to its path.
+private fun MigrationPlan.chapterTitleOrNumber(path: String): String {
+    val chapter = chapters.firstOrNull { it.path == path } ?: return path
+
+    return chapter.title.takeIf { it.isNotBlank() } ?: path
+}
 
 private fun chapterNumber(number: MigrationChapterNumber): String =
     if (number.fraction == 0) {

@@ -28,6 +28,9 @@ def seed(device) -> None:
             time.sleep(5)
     shell("settings put secure immersive_mode_confirmations confirmed")
     device.reset()
+    if int(shell("getprop ro.build.version.sdk")) >= 33:
+        # The cached seed restores app files, not the system's runtime permission grants.
+        shell(f"pm grant {device.package} android.permission.POST_NOTIFICATIONS")
     data = f"/data/data/{device.package}"
     saved = f"/data/local/tmp/qa-seed-{device.package}.tar"
     if restore(device, data, saved):

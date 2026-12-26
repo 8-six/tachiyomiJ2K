@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +37,6 @@ import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ConnectedAction
 import eu.kanade.tachiyomi.feature.manga.components.ConnectedActions
 import eu.kanade.tachiyomi.feature.manga.components.CoverThumbnail
-import eu.kanade.tachiyomi.feature.manga.components.FloatingPanelCorner
 import eu.kanade.tachiyomi.feature.manga.components.FloatingPanelMaxWidth
 import eu.kanade.tachiyomi.feature.manga.components.FloatingPanelPadding
 import eu.kanade.tachiyomi.feature.manga.screens.message
@@ -72,7 +70,7 @@ internal fun EntryCoverPanel(
                 .widthIn(max = FloatingPanelMaxWidth)
                 .fillMaxWidth()
                 .pointerInput(Unit) { detectTapGestures {} },
-        shape = RoundedCornerShape(FloatingPanelCorner),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
         Column(modifier = Modifier.padding(vertical = scaled(FloatingPanelPadding))) {

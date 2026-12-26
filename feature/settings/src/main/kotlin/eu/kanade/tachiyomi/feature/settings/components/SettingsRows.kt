@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
@@ -175,7 +173,7 @@ internal fun SettingsSwitchRow(
 
                         RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks)
                     } else if (keepsRestoreRoom) {
-                        Spacer(modifier = Modifier.size(TachiTokens.TouchTarget))
+                        Spacer(modifier = Modifier.size(LocalTachiSpacing.current.control))
                     }
 
                     TachiSwitch(checked = checked, enabled = enabled)
@@ -184,7 +182,6 @@ internal fun SettingsSwitchRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
                     .alpha(if (enabled) 1f else DISABLED_ALPHA)
                     .toggleable(
                         value = checked,
@@ -215,7 +212,6 @@ internal fun SettingsActionRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
                     .clickable(role = Role.Button, onClick = onClick),
         ) {
             Text(text = title)

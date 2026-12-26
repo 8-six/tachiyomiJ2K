@@ -153,23 +153,25 @@ private fun Totals(state: StatsUiState) {
 // Every tile has the height of the tallest one. The tiles of a last row that is not full share its width.
 @Composable
 private fun TotalsGrid(tiles: @Composable () -> Unit) {
+    val gap = scaled(TileGap)
+
     Layout(content = tiles, modifier = Modifier.padding(horizontal = scaled(16.dp), vertical = scaled(4.dp))) {
         found,
         constraints,
         ->
-        val gap = TileGap.roundToPx()
+        val gapPx = gap.roundToPx()
         val rows = found.chunked(TILES_IN_ROW)
-        val widths = rows.map { row -> (constraints.maxWidth - gap * (row.size - 1)) / row.size }
+        val widths = rows.map { row -> (constraints.maxWidth - gapPx * (row.size - 1)) / row.size }
         val height = found.maxOf { tile -> tile.maxIntrinsicHeight(widths.first()) }
         val placed =
             rows.zip(widths) { row, width ->
                 row.map { tile -> tile.measure(Constraints.fixed(width = width, height = height)) }
             }
 
-        layout(width = constraints.maxWidth, height = rows.size * (height + gap) - gap) {
+        layout(width = constraints.maxWidth, height = rows.size * (height + gapPx) - gapPx) {
             placed.forEachIndexed { index, row ->
                 row.forEachIndexed { place, tile ->
-                    tile.placeRelative(x = place * (tile.width + gap), y = index * (height + gap))
+                    tile.placeRelative(x = place * (tile.width + gapPx), y = index * (height + gapPx))
                 }
             }
         }

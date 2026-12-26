@@ -254,7 +254,7 @@ class MergeRepository(
                     val others =
                         if (isKeepingAll) undo.restoreOthers(merge = merge, primary = primary) else emptyList()
 
-                    for (member in others + primary) progress.exportTo(mergeId = merge.id, member = member)
+                    for (member in others + primary) progress.exportTo(merge = merge, member = member)
                     undo.deleteMerge(merge = merge, keptId = primary.id)
                 }
 

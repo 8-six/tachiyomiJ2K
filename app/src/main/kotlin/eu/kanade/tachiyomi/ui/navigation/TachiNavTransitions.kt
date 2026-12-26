@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -37,6 +38,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.cover.LocalPageOpacity
 import eu.kanade.tachiyomi.core.ui.cover.PageOpacity
+import eu.kanade.tachiyomi.core.ui.transition.TachiSharedTransitionPage
 import eu.kanade.tachiyomi.ui.main.NavigationPage
 
 private const val TAB_PAGE = "tachi.tabPage"
@@ -67,7 +69,7 @@ internal fun tachiEntryDecorators(
                     val opacity = remember(scope) { PageOpacity() }
 
                     PageMotionLayer(motion = motion, transition = scope.transition, opacity = opacity) {
-                        EntryPage(entry = entry, opacity = opacity)
+                        EntryPage(entry = entry, opacity = opacity, visibilityScope = scope)
                     }
                 }
             }
@@ -84,16 +86,19 @@ internal fun tachiEntryDecorators(
 internal fun EntryPage(
     entry: NavEntry<NavKey>,
     opacity: PageOpacity,
+    visibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    NavigationPage(
-        isTabPage = TAB_PAGE in entry.metadata,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        val place = if (FULL_SCREEN in entry.metadata) Modifier else Modifier.keepBarSpace()
+    TachiSharedTransitionPage(visibilityScope = visibilityScope) {
+        NavigationPage(
+            isTabPage = TAB_PAGE in entry.metadata,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            val place = if (FULL_SCREEN in entry.metadata) Modifier else Modifier.keepBarSpace()
 
-        CompositionLocalProvider(LocalPageOpacity provides opacity) {
-            Box(modifier = Modifier.fillMaxSize().then(place), propagateMinConstraints = true) {
-                entry.Content()
+            CompositionLocalProvider(LocalPageOpacity provides opacity) {
+                Box(modifier = Modifier.fillMaxSize().then(place), propagateMinConstraints = true) {
+                    entry.Content()
+                }
             }
         }
     }

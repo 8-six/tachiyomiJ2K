@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
@@ -105,7 +105,7 @@ private fun BuildItems(
         onClick = onCheckForUpdates.takeUnless { updateCheck == UpdateCheckStatus.CHECKING },
         trailing =
             if (updateCheck == UpdateCheckStatus.CHECKING) {
-                { TachiLoadingIndicator(modifier = Modifier.size(TachiTokens.TouchTarget)) }
+                { TachiLoadingIndicator(modifier = Modifier.size(LocalTachiSpacing.current.control)) }
             } else {
                 null
             },

@@ -17,9 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -30,6 +33,10 @@ import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewUiState
 
 const val WEBVIEW_MENU_TAG = "webview_menu"
+const val WEBVIEW_TOP_BAR_TAG = "webview_top_bar"
+
+private val TopBarMinHeight = 56.dp
+private val TitleVerticalPadding = 4.dp
 
 /** What the top bar does outside the state: WebView history, the browser and leaving. */
 data class WebViewTopBarActions(
@@ -54,8 +61,17 @@ internal fun WebViewTopBar(
     actions: WebViewTopBarActions,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+    val typography = MaterialTheme.typography
+    val titleHeight = with(density) { typography.titleMedium.lineHeight.toDp() }
+    val urlHeight = with(density) { typography.bodySmall.lineHeight.toDp() }
+    val textHeight = titleHeight + if (state.url.isNotBlank()) urlHeight else 0.dp
+    // Two lines do not fit the 56 dp toolbar at large font scales.
+    val barHeight = maxOf(a = TopBarMinHeight, b = textHeight + scaled(TitleVerticalPadding))
+
     TachiTopBar(
-        modifier = modifier,
+        modifier = modifier.testTag(WEBVIEW_TOP_BAR_TAG),
+        expandedHeight = barHeight,
         title = {
             Column {
                 Text(

@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
@@ -25,7 +24,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
 private const val HALF_TURN = 180f
 
@@ -59,7 +57,6 @@ internal fun SettingsExpandableHeader(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
                 .clickable(role = Role.Button, onClick = onToggle)
                 // TalkBack says whether the rows show from the action offered.
                 .semantics {

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -25,6 +26,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerAccount
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginKind
 
 const val TRACKER_ACCOUNT_TAG = "tracker_account_"
+const val TRACKER_LOGO_TAG = "tracker_logo_"
 
 /** J2K's tracker row of the tracking settings: its logo and name, and a check while it is logged in. */
 @Composable
@@ -41,10 +43,20 @@ internal fun TrackerAccountRow(
             else -> stringResource(R.string.tracking_logged_in_mark)
         }
 
+    val spacing = LocalTachiSpacing.current
+
     TachiListItem(
         colors = tachiItemColors(),
-        startEdge = LocalTachiSpacing.current.scaled(LogoRoom),
-        leadingContent = { TrackerLogo(syncId = account.syncId, size = TrackerLogoSize) },
+        startEdge = 0.dp,
+        leadingPadding = spacing.scaled(LogoRoom),
+        leadingGap = spacing.scaled(LogoRoom),
+        leadingContent = {
+            TrackerLogo(
+                syncId = account.syncId,
+                modifier = Modifier.testTag(TRACKER_LOGO_TAG + account.syncId),
+                size = TrackerLogoSize,
+            )
+        },
         supportingContent = { Text(text = summary) },
         trailingContent = {
             when {

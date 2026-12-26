@@ -34,8 +34,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.tracking.R
@@ -95,27 +97,24 @@ private fun SearchBody(
     onEvent: (TrackingSheetEvent) -> Unit,
 ) {
     val resources = LocalResources.current
-    val notice =
-        when {
-            search.isLoading -> null
-            search.error != null -> resources.errorText(search.error, serviceName)
-            search.results.isEmpty() -> stringResource(R.string.tracking_no_results)
-            else -> null
-        }
 
     when {
         search.isLoading -> {
-            Box(modifier = Modifier.fillMaxWidth().padding(scaled(32.dp)), contentAlignment = Alignment.Center) {
-                TachiLoadingIndicator()
-            }
+            LoadingState(label = stringResource(R.string.tracking_searching))
         }
 
-        notice != null -> {
-            Text(
-                text = notice,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().padding(scaled(24.dp)),
+        search.error != null -> {
+            ErrorState(
+                title = stringResource(R.string.tracking_search_failed),
+                message = resources.errorText(search.error, serviceName),
+                onRetry = { onEvent(TrackingSheetEvent.SearchSubmitted) },
+            )
+        }
+
+        search.results.isEmpty() -> {
+            EmptyState(
+                title = stringResource(R.string.tracking_no_results),
+                icon = Icons.Default.Search,
             )
         }
 

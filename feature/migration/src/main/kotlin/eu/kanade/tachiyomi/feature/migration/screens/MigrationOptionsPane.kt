@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,7 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
@@ -20,14 +21,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
-import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
@@ -49,54 +53,96 @@ internal fun MigrationOptionsPane(
             modifier = Modifier.weight(1f).testTag(MIGRATION_OPTIONS_TAG),
             contentPadding = PaddingValues(vertical = LocalTachiSpacing.current.small),
         ) {
-            item(key = "flags") {
-                MigrationFlagChips(
-                    flags = options.values.flags,
-                    onToggle = { flag -> onEvent(MigrationOptionsEvent.FlagToggled(flag)) },
-                    modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.scaled(16.dp)),
-                )
-            }
-
-            item(key = "options_heading") { PaneTitle(stringResource(R.string.migration_options_heading)) }
-            item(key = "first_source") {
-                PickItem(
-                    label = stringResource(R.string.migration_use_first_source),
-                    selected = !options.values.isMostChapters,
-                    onClick = { onEvent(MigrationOptionsEvent.MostChaptersSelected(isMostChapters = false)) },
-                )
-            }
-
-            item(key = "most_chapters") {
-                PickItem(
-                    label = stringResource(R.string.migration_use_most_chapters),
-                    selected = options.values.isMostChapters,
-                    onClick = { onEvent(MigrationOptionsEvent.MostChaptersSelected(isMostChapters = true)) },
-                )
-            }
-
-            item(key = "skip") {
-                SkipItem(
-                    checked = options.values.isPreMigrationSkipped,
-                    onChange = { checked -> onEvent(MigrationOptionsEvent.SkipPreMigrationToggled(checked)) },
-                )
-            }
-
-            item(key = "extra_search") {
-                ExtraSearchField(
-                    text = options.extraSearch,
-                    onChange = { text -> onEvent(MigrationOptionsEvent.ExtraSearchChanged(text)) },
-                )
-            }
-
+            flagItems(options = options, onEvent = onEvent)
+            criteriaItems(options = options, onEvent = onEvent)
             sourceItems(options = options, onEvent = onEvent)
         }
 
         TachiFilledButton(
             onClick = onStart,
             enabled = options.isStartAvailable,
-            modifier = Modifier.padding(LocalTachiSpacing.current.scaled(16.dp)).fillMaxWidth().heightIn(min = 48.dp),
+            modifier =
+                Modifier
+                    .padding(LocalTachiSpacing.current.scaled(16.dp))
+                    .fillMaxWidth()
+                    .heightIn(min = TachiTokens.TouchTarget),
         ) {
             Text(stringResource(R.string.migration_batch_start))
+        }
+    }
+}
+
+private fun LazyListScope.flagItems(
+    options: MigrationOptions,
+    onEvent: (MigrationOptionsEvent) -> Unit,
+) {
+    item(key = "flags_heading") {
+        TachiSectionTitle(
+            title = stringResource(R.string.migration_flags_heading),
+            isFirst = true,
+        )
+    }
+
+    item(key = "flags") {
+        Box(
+            modifier =
+                Modifier
+                    .tachiCardRow(isFirst = true, isLast = true)
+                    .padding(LocalTachiSpacing.current.scaled(16.dp)),
+        ) {
+            MigrationFlagChips(
+                flags = options.values.flags,
+                onToggle = { flag -> onEvent(MigrationOptionsEvent.FlagToggled(flag)) },
+            )
+        }
+    }
+}
+
+private fun LazyListScope.criteriaItems(
+    options: MigrationOptions,
+    onEvent: (MigrationOptionsEvent) -> Unit,
+) {
+    item(key = "options_heading") { TachiSectionTitle(stringResource(R.string.migration_options_heading)) }
+    item(key = "first_source") {
+        PickItem(
+            label = stringResource(R.string.migration_use_first_source),
+            selected = !options.values.isMostChapters,
+            onClick = { onEvent(MigrationOptionsEvent.MostChaptersSelected(isMostChapters = false)) },
+            modifier = Modifier.tachiCardRow(isFirst = true, isLast = false),
+        )
+    }
+
+    item(key = "most_chapters") {
+        PickItem(
+            label = stringResource(R.string.migration_use_most_chapters),
+            selected = options.values.isMostChapters,
+            onClick = { onEvent(MigrationOptionsEvent.MostChaptersSelected(isMostChapters = true)) },
+            modifier = Modifier.tachiCardRow(isFirst = false, isLast = false),
+        )
+    }
+
+    item(key = "skip") {
+        SkipItem(
+            checked = options.values.isPreMigrationSkipped,
+            onChange = { checked -> onEvent(MigrationOptionsEvent.SkipPreMigrationToggled(checked)) },
+            modifier = Modifier.tachiCardRow(isFirst = false, isLast = false),
+        )
+    }
+
+    item(key = "extra_search") {
+        Box(
+            modifier =
+                Modifier
+                    .tachiCardRow(isFirst = false, isLast = true)
+                    .padding(
+                        horizontal = LocalTachiSpacing.current.scaled(16.dp),
+                        vertical = LocalTachiSpacing.current.scaled(8.dp),
+                    ),
+        ) {
+            ExtraSearchField(
+                text = options.extraSearch,
+                onChange = { text -> onEvent(MigrationOptionsEvent.ExtraSearchChanged(text)) },
+            )
         }
     }
 }
@@ -106,24 +152,43 @@ private fun LazyListScope.sourceItems(
     onEvent: (MigrationOptionsEvent) -> Unit,
 ) {
     item(key = "sources_heading") {
-        PaneTitle(stringResource(R.string.migration_sources_heading))
-        Text(
-            text =
+        Column {
+            TachiSectionTitle(title = stringResource(R.string.migration_sources_heading))
+            val hint =
                 stringResource(
-                    if (options.sources.isEmpty()) R.string.migration_sources_none else R.string.migration_sources_hint,
-                ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.scaled(16.dp)),
-        )
+                    if (options.sources.isEmpty()) {
+                        R.string.migration_sources_none
+                    } else {
+                        R.string.migration_sources_hint
+                    },
+                )
+
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier.padding(
+                        start = TachiTokens.ListHorizontalMargin * 2,
+                        end = TachiTokens.ListHorizontalMargin * 2,
+                        bottom = LocalTachiSpacing.current.scaled(8.dp),
+                    ),
+            )
+        }
     }
 
-    items(items = options.orderedSources, key = { source -> source.id }) { source ->
+    itemsIndexed(items = options.orderedSources, key = { _, source -> source.id }) { index, source ->
         SourceItem(
             source = source,
             checked = options.isSelected(source.id),
             onToggle = { onEvent(MigrationOptionsEvent.SourceToggled(source.id)) },
-            modifier = Modifier.animateItem(),
+            modifier =
+                Modifier
+                    .animateItem()
+                    .tachiCardRow(
+                        isFirst = index == 0,
+                        isLast = index == options.orderedSources.lastIndex,
+                    ),
         )
     }
 }
@@ -136,6 +201,7 @@ private fun SourceItem(
     modifier: Modifier = Modifier,
 ) {
     TachiListItem(
+        colors = tachiItemColors(),
         modifier = modifier.toggleable(value = checked, onValueChange = { onToggle() }, role = Role.Checkbox),
         leadingContent = { TachiCheckbox(checked = checked) },
         trailingContent =
@@ -148,35 +214,17 @@ private fun SourceItem(
 }
 
 @Composable
-private fun PaneTitle(text: String) {
-    TachiHeadingText(
-        text = text,
-        modifier =
-            Modifier
-                .padding(
-                    start = LocalTachiSpacing.current.scaled(16.dp),
-                    end = LocalTachiSpacing.current.scaled(16.dp),
-                    top = LocalTachiSpacing.current.scaled(12.dp),
-                    bottom = LocalTachiSpacing.current.scaled(4.dp),
-                ),
-    )
-}
-
-@Composable
 private fun ExtraSearchField(
     text: String,
     onChange: (String) -> Unit,
 ) {
-    val side = LocalTachiSpacing.current.scaled(16.dp)
-    val gap = LocalTachiSpacing.current.scaled(4.dp)
-
     TachiTextField(
         value = text,
         onValueChange = onChange,
         label = { Text(stringResource(R.string.migration_extra_search)) },
         placeholder = { Text(stringResource(R.string.migration_extra_search_example)) },
         singleLine = true,
-        modifier = Modifier.padding(horizontal = side, vertical = gap).fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -185,9 +233,11 @@ private fun PickItem(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     TachiListItem(
-        modifier = Modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+        colors = tachiItemColors(),
+        modifier = modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
         leadingContent = { TachiRadioButton(selected = selected) },
     ) {
         Text(label)
@@ -198,9 +248,11 @@ private fun PickItem(
 private fun SkipItem(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     TachiListItem(
-        modifier = Modifier.toggleable(value = checked, onValueChange = onChange, role = Role.Switch),
+        colors = tachiItemColors(),
+        modifier = modifier.toggleable(value = checked, onValueChange = onChange, role = Role.Switch),
         supportingContent = { Text(stringResource(R.string.migration_skip_next_time_supporting)) },
         trailingContent = { TachiSwitch(checked = checked) },
     ) {

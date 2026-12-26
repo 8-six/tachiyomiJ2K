@@ -5,7 +5,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -26,7 +24,6 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.button
@@ -190,83 +187,23 @@ private fun HistoryExtraChapters(
 
     shown.forEach { chapter ->
         if (chapter == null) {
-            Text(
-                text =
-                    pluralStringResource(
-                        id = R.plurals.recents_and_more,
-                        count = hidden,
-                        hidden,
-                    ),
-                color = MaterialTheme.colorScheme.outline,
-                style = MaterialTheme.typography.bodySmall,
-                modifier =
-                    Modifier
-                        .padding(
-                            start = startPadding,
-                            top = LocalTachiSpacing.current.scaled(4.dp),
-                            bottom = LocalTachiSpacing.current.scaled(4.dp),
-                        ),
-            )
+            RecentsAndMoreRow(hidden = hidden, startPadding = startPadding)
         } else {
-            HistoryExtraChapter(
-                chapter = chapter,
-                now = now,
+            RecentsExtraChapterRow(
+                title = chapter.title,
+                isRead = chapter.isRead,
+                subtitle = timeSpan(label = R.string.recents_read, time = chapter.lastRead, now = now),
                 startPadding = startPadding,
-                downloads = downloads,
-                onAction = onAction,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HistoryExtraChapter(
-    chapter: HistoryChapter,
-    now: Long,
-    startPadding: Dp,
-    downloads: RecentsWorkDownloads,
-    onAction: (HistoryRowAction) -> Unit,
-) {
-    val download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead)
-    val clicks =
-        Modifier.combinedClickable(
-            onClick = { onAction(HistoryRowAction.OpenChapter(chapter.path)) },
-            onLongClick = {
-                onAction(HistoryRowAction.ResetChapter(chapterPath = chapter.path, chapterTitle = chapter.title))
-            },
-        )
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .then(clicks)
-                .padding(
-                    start = startPadding,
-                    end = LocalTachiSpacing.current.scaled(if (download == null) RecentsRowHorizontal else 4.dp),
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(6.dp))) {
-            Text(
-                text = chapter.title,
-                color = recentsChapterColor(chapter.isRead),
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = timeSpan(label = R.string.recents_read, time = chapter.lastRead, now = now),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-
-        download?.let { shown ->
-            RecentsDownloadButton(
-                download = shown,
-                onAction = { action -> onAction(HistoryRowAction.Download(chapter.path, action)) },
+                download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead),
+                onDownloadAction = { action ->
+                    onAction(HistoryRowAction.Download(chapter.path, action))
+                },
+                onClick = { onAction(HistoryRowAction.OpenChapter(chapter.path)) },
+                onLongClick = {
+                    onAction(
+                        HistoryRowAction.ResetChapter(chapterPath = chapter.path, chapterTitle = chapter.title),
+                    )
+                },
             )
         }
     }

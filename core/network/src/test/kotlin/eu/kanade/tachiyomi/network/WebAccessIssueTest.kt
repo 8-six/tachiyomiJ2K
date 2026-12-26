@@ -6,6 +6,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,9 +18,11 @@ import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 class WebAccessIssueTest {
+    @Suppress("MissingUseCall") // The response owns and closes the body when the caller closes it with use.
     private fun response(
         code: Int,
         headers: Map<String, String> = emptyMap(),
+        body: String = "",
     ): Response =
         Response
             .Builder()
@@ -28,18 +31,48 @@ class WebAccessIssueTest {
             .code(code)
             .message("status")
             .apply { headers.forEach { (name, value) -> header(name, value) } }
+            .body(body.toResponseBody())
             .build()
 
     private fun isChallenge(
         code: Int,
         headers: Map<String, String> = emptyMap(),
-    ): Boolean = response(code = code, headers = headers).use { response -> isCloudflareChallenge(response) }
+        body: String = "",
+    ): Boolean =
+        response(code = code, headers = headers, body = body).use { response ->
+            isCloudflareChallenge(response)
+        }
 
     @Test
     fun `a 403 or 503 from cloudflare is a challenge`() {
         assertTrue(isChallenge(code = 403, headers = mapOf("Server" to "cloudflare")))
         assertTrue(isChallenge(code = 503, headers = mapOf("Server" to "cloudflare-nginx")))
         assertTrue(isChallenge(code = 403, headers = mapOf("cf-mitigated" to "challenge")))
+        assertTrue(
+            isChallenge(
+                code = 403,
+                headers = mapOf("Server" to "cloudflare"),
+                body = "<html><title>Just a moment...</title></html>",
+            ),
+        )
+    }
+
+    @Test
+    fun `an origin block page behind cloudflare is not a challenge`() {
+        val originBlock =
+            "<!DOCTYPE html>" +
+                "<html lang='pt-BR'><head><title>Bot Verification</title></head>" +
+                "<body><h1>Bot Verification</h1>" +
+                "<script src='https://static.cloudflareinsights.com/beacon.min.js'></script></body></html>"
+
+        assertFalse(isChallenge(code = 403, headers = mapOf("Server" to "cloudflare"), body = originBlock))
+        assertFalse(
+            isChallenge(
+                code = 403,
+                headers = mapOf("Server" to "cloudflare"),
+                body = "<html><body>Access denied</body></html>",
+            ),
+        )
     }
 
     @Test

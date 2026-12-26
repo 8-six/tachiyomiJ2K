@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.more.R
 
@@ -42,11 +42,10 @@ internal fun StatsDetailsTopBar(
     TachiTopBar(
         title = {
             if (isSearching) {
-                TachiTextField(
+                TachiBarField(
                     value = query,
                     onValueChange = onQueryChange,
                     placeholder = { Text(text = stringResource(R.string.stats_search_rows), maxLines = 1) },
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 )
             } else {

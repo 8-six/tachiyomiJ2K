@@ -27,6 +27,7 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
@@ -35,6 +36,7 @@ import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
 import eu.kanade.tachiyomi.domain.release.ReleaseForecast
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.components.UPCOMING_CALENDAR_TAG
+import eu.kanade.tachiyomi.feature.recents.components.calendarCornerRadius
 import eu.kanade.tachiyomi.feature.recents.state.RecentsKindFilter
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingDaysBuilder
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingEvent
@@ -222,7 +224,27 @@ class UpcomingContentTest {
     fun `a month without releases says so`() {
         show(loaded.copy(month = YearMonth.parse("2027-02")))
 
+        composeRule.onNodeWithText("No upcoming releases").assertExists()
         composeRule.onNodeWithText("Nothing expected in February 2027").assertExists()
+    }
+
+    @Test
+    fun `a selected day without releases offers the whole month back`() {
+        val events = mutableListOf<UpcomingEvent>()
+
+        show(
+            state =
+                loaded.copy(
+                    month = YearMonth.parse("2027-02"),
+                    selectedDay = LocalDate.parse("2027-02-10"),
+                ),
+            onEvent = { event -> events += event },
+        )
+
+        composeRule.onNodeWithText("Nothing expected in February 2027").assertExists()
+        composeRule.onNodeWithText("Show month").performClick()
+
+        assertEquals(listOf(UpcomingEvent.WholeMonthClicked), events)
     }
 
     @Test
@@ -230,6 +252,7 @@ class UpcomingContentTest {
         show(UpcomingUiState(today = TODAY, isLoading = false))
 
         composeRule.onNodeWithTag(UPCOMING_CALENDAR_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("No upcoming releases").assertIsDisplayed()
         composeRule.onNodeWithText("Ongoing series in the library", substring = true).assertIsDisplayed()
     }
 
@@ -238,6 +261,13 @@ class UpcomingContentTest {
         show(UpcomingUiState(today = TODAY, isLoading = false, query = "nothing"))
 
         composeRule.onNodeWithText("No results found").assertExists()
+    }
+
+    @Test
+    fun `calendar corners keep their default and follow the appearance setting`() {
+        assertEquals(24.dp, calendarCornerRadius(ThemeCorners.ROUNDED))
+        assertEquals(36.dp, calendarCornerRadius(ThemeCorners.MORE_ROUNDED))
+        assertEquals(0.dp, calendarCornerRadius(ThemeCorners.SQUARE))
     }
 
     @Test

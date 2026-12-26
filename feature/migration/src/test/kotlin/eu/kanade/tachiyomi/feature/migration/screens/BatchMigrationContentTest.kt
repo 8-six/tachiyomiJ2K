@@ -13,6 +13,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
+import eu.kanade.tachiyomi.feature.migration.state.BatchManualSearch
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationItem
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationOutcomeKind
@@ -170,10 +171,66 @@ class BatchMigrationContentTest {
 
         show(report, onDone = { done += 1 })
         composeRule.onNodeWithText("Migration finished").assertIsDisplayed()
+        composeRule.onNodeWithText("Works").assertIsDisplayed()
         composeRule.onNodeWithText("Migrated to Frieren").assertIsDisplayed()
         composeRule.onNodeWithText("Back to library").performClick()
 
         assertEquals(1, done)
+    }
+
+    @Test
+    fun loadingShowsALabel() {
+        show(BatchMigrationUiState(phase = BatchMigrationPhase.LOADING))
+
+        composeRule.onNodeWithContentDescription("Loading library works…").assertIsDisplayed()
+    }
+
+    @Test
+    fun reviewSeparatesTheDestinationFromItsDetails() {
+        show(review)
+
+        composeRule.onNodeWithText("Migrating to Frieren").assertIsDisplayed()
+        composeRule.onNodeWithText("MangaDex · 120 chapters").assertIsDisplayed()
+    }
+
+    @Test
+    fun searchingRowHasALabeledIndicator() {
+        show(review)
+
+        composeRule.onNodeWithContentDescription("Searching…").assertIsDisplayed()
+    }
+
+    @Test
+    fun manualSearchShowsALabeledPreparingState() {
+        showManual(BatchManualSearch(item = frieren, query = "Frieren", isPreparing = true))
+
+        composeRule.onNodeWithContentDescription("Loading chapters…").assertIsDisplayed()
+    }
+
+    @Test
+    fun manualSearchWithoutChaptersShowsAnError() {
+        showManual(BatchManualSearch(item = frieren, query = "Frieren", hasNoChapters = true))
+
+        composeRule
+            .onNodeWithText("No chapters found, this series cannot be used for migration")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun manualSearchFailureOffersRetry() {
+        val events = mutableListOf<BatchMigrationEvent>()
+
+        showManual(BatchManualSearch(item = frieren, query = "Frieren", hasFailed = true), onEvent = { events += it })
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(listOf<BatchMigrationEvent>(BatchMigrationEvent.ManualQuerySubmitted), events)
+    }
+
+    @Test
+    fun manualSearchWithoutResultsShowsAnEmptyState() {
+        showManual(BatchManualSearch(item = frieren, query = "Frieren"))
+
+        composeRule.onNodeWithText("No matching work in the installed sources.").assertIsDisplayed()
     }
 
     @Test
@@ -253,6 +310,21 @@ class BatchMigrationContentTest {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                 BatchMigrationContent(state = state, onEvent = onEvent, onDone = onDone, onBack = {})
+            }
+        }
+    }
+
+    private fun showManual(
+        search: BatchManualSearch,
+        onEvent: (BatchMigrationEvent) -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                BatchManualSearchContent(
+                    search = search,
+                    title = "Frieren",
+                    onEvent = onEvent,
+                )
             }
         }
     }

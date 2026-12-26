@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -19,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
@@ -58,15 +61,43 @@ internal fun ChapterList(
     contentPadding: PaddingValues = PaddingValues(bottom = state.listClearance),
     /** Null when the header has its own pane. */
     header: (@Composable () -> Unit)? = null,
+    scrollToChapterPath: String? = null,
+    onScrollToChapterReady: () -> Unit = {},
 ) {
     val chapters = remember(state.chapters, stage) { state.chapters.revealedAt(stage) }
     // With the first rows: a block that came a frame later would push them down.
     val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ROWS }
     val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
     val isAwaiting = state.isAwaitingChapters
-    val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL && !isAwaiting) 1 else 0
+    val isFirstFetch = isAwaiting && !state.isLoading
+    val emptyItems = state.emptyItems(stage = stage, isAwaiting = isAwaiting)
     // The header, when it is in this list, and the chapter count.
     val leadingItems = (if (header != null) 2 else 1) + rollingItems + emptyItems
+    val chapterStartIndex =
+        state.chapterStartIndex(
+            hasHeader = header != null,
+            rollingItems = rollingItems,
+            emptyItems = emptyItems,
+            isFirstFetch = isFirstFetch,
+        )
+    val targetIndex =
+        chapterItemIndex(
+            chapterPath = scrollToChapterPath,
+            chapters = chapters,
+            startIndex = chapterStartIndex,
+        )
+    val topInsetPx = with(LocalDensity.current) { barSpace.calculateTopPadding().toPx() }
+    val isListSettled = state.isListSettled(stage = stage, isAwaiting = isAwaiting)
+
+    ChapterReturnEffect(
+        scrollToChapterPath = scrollToChapterPath,
+        targetIndex = targetIndex,
+        isListSettled = isListSettled,
+        listState = listState,
+        topInsetPx = topInsetPx,
+        onScrollToChapterReady = onScrollToChapterReady,
+    )
+
     val bubbles =
         remember(chapters, leadingItems) {
             EntryScrollLabels { scrollBubbles(chapters, scrollMode(state.chapters), leadingItems) }
@@ -87,15 +118,61 @@ internal fun ChapterList(
             countRow(state = state, isShown = stage >= REVEAL_ROWS && !isAwaiting, onFilter = onFilter)
 
             standInRows(
-                isFirstFetch = isAwaiting && !state.isLoading,
+                isFirstFetch = isFirstFetch,
                 isEmpty = emptyItems > 0,
                 isLocal = state.header.isLocal,
             )
 
-            chapterRows(state = state, actions = actions, chapters = chapters)
+            chapterRows(state = state, actions = actions, chapters = chapters, listState = listState)
         }
     }
 }
+
+@Suppress("LongParameterList") // The list state, the target and its callback.
+@Composable
+private fun ChapterReturnEffect(
+    scrollToChapterPath: String?,
+    targetIndex: Int?,
+    isListSettled: Boolean,
+    listState: LazyListState,
+    topInsetPx: Float,
+    onScrollToChapterReady: () -> Unit,
+) {
+    val ready by rememberUpdatedState(onScrollToChapterReady)
+
+    LaunchedEffect(scrollToChapterPath, targetIndex, isListSettled) {
+        if (scrollToChapterPath != null && targetIndex != null) {
+            listState.scrollToItem(index = targetIndex, scrollOffset = -listState.coveredBy(topInsetPx))
+            ready()
+        } else if (scrollToChapterPath != null && isListSettled) {
+            // The chapter is filtered out or gone; the request is finished even if there is no row to show.
+            ready()
+        }
+    }
+}
+
+private fun EntryUiState.emptyItems(
+    stage: Int,
+    isAwaiting: Boolean,
+): Int = if (chapters.isEmpty() && stage >= REVEAL_ALL && !isAwaiting) 1 else 0
+
+private fun EntryUiState.chapterStartIndex(
+    hasHeader: Boolean,
+    rollingItems: Int,
+    emptyItems: Int,
+    isFirstFetch: Boolean,
+): Int =
+    (if (hasHeader) 1 else 0) +
+        (if (isLoading) 1 else 0) +
+        rollingItems +
+        1 +
+        (if (isFirstFetch) 1 else 0) +
+        emptyItems
+
+private fun EntryUiState.isListSettled(
+    stage: Int,
+    isAwaiting: Boolean,
+): Boolean = !isLoading && !isAwaiting && stage >= REVEAL_ALL
 
 // The header, when it shows in this list, and the spinner under it while the work loads.
 private fun LazyListScope.headerRows(
@@ -164,9 +241,7 @@ internal fun LazyListScope.suggestionRows(
 @Composable
 private fun NoChapters(isLocal: Boolean) {
     // Only the local source has a folder to add the files to.
-    Text(
-        text = stringResource(if (isLocal) R.string.entry_no_chapters_local else R.string.entry_no_chapters),
-        modifier = Modifier.padding(scaled(16.dp)),
-        style = MaterialTheme.typography.bodyMedium,
+    EmptyState(
+        title = stringResource(if (isLocal) R.string.entry_no_chapters_local else R.string.entry_no_chapters),
     )
 }

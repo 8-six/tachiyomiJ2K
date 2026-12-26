@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,6 +103,29 @@ class ButtonsAndTargetsTest {
         }
 
         assertEquals(parent.right, composeRule.onNodeWithContentDescription("Named").getBoundsInRoot().right)
+    }
+
+    @Test
+    fun `a tonal icon button follows the spacing control and keeps the touch target`() {
+        var control = 0.dp
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                control = LocalTachiSpacing.current.control
+                TachiTonalIconButton(onClick = {}, modifier = Modifier.testTag("tonal")) {
+                    Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh")
+                }
+            }
+        }
+
+        val bounds = composeRule.onNodeWithTag("tonal").getBoundsInRoot()
+
+        assertEquals(control.value, (bounds.right - bounds.left).value, 0.5f)
+        assertEquals(control.value, (bounds.bottom - bounds.top).value, 0.5f)
+        composeRule
+            .onNodeWithTag("tonal")
+            .assertTouchHeightIsEqualTo(48.dp)
+            .assertTouchWidthIsEqualTo(48.dp)
     }
 
     @Test

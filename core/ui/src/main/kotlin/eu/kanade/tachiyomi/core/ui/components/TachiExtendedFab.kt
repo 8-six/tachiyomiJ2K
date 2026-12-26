@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.speed
 import eu.kanade.tachiyomi.core.ui.cover.fadesWithPage
 
@@ -54,7 +55,15 @@ fun TachiExtendedFab(
         modifier = modifier.fadesWithPage(isFirstToGo = true).semantics { contentDescription = description },
     ) {
         Row(
-            modifier = Modifier.defaultMinSize(minWidth = FabSize, minHeight = FabSize).padding(spacing.medium),
+            modifier =
+                Modifier
+                    .defaultMinSize(minWidth = FabSize, minHeight = FabSize)
+                    .padding(
+                        start = spacing.scaled(16.dp),
+                        top = spacing.medium,
+                        end = spacing.scaled(16.dp),
+                        bottom = spacing.medium,
+                    ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon()
@@ -70,7 +79,7 @@ fun TachiExtendedFab(
                     softWrap = false,
                     modifier =
                         Modifier
-                            .padding(start = spacing.small, end = spacing.extraSmall)
+                            .padding(start = spacing.scaled(12.dp), end = spacing.scaled(4.dp))
                             .clearAndSetSemantics {},
                 )
             }

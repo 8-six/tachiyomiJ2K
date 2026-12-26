@@ -23,9 +23,10 @@ private val HeaderEdge = 24.dp
 private val IconInset = 12.dp
 
 /**
- * The title a bottom sheet opens with: every sheet starts with this or a tab row, never with a section label. It takes
- * the small form, as J2K's compact sheets do, and [actions] sit at its end, with a
- * [navigation] button before the title where the sheet has one. [edge] is the room at the side of its rows.
+ * The title a bottom sheet opens with: every titled sheet opens with this or a tab row, never with a section label.
+ * J2K's chip-only filter sheet and page-action list have no title of their own. It takes the small form, as J2K's
+ * compact sheets do, and [actions] sit at its end, with a [navigation] button before the title where the sheet has
+ * one. [edge] is the room at the side of its rows.
  */
 @Composable
 fun TachiSheetHeader(

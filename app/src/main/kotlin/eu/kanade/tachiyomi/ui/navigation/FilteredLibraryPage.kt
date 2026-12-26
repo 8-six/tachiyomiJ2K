@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.screens.FilteredLibraryScreen
@@ -22,6 +23,10 @@ internal fun FilteredLibraryPage(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val readingTransitionKey =
+        remember {
+            { key: WorkKey -> libraryChapterTransitionKey(sourceId = key.sourceId, path = key.path) }
+        }
 
     FilteredLibraryScreen(
         viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
@@ -39,7 +44,15 @@ internal fun FilteredLibraryPage(
         onStartReading = { key ->
             val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
 
-            coroutineScope.launch { backStack.add(graph.nextChapterRoutes.routeFor(entry) ?: entry) }
+            coroutineScope.launch {
+                backStack.add(
+                    graph.nextChapterRoutes.routeFor(
+                        entry = entry,
+                        transition = ReaderTransition(isFromLibrary = true),
+                    ) ?: entry,
+                )
+            }
         },
+        readingTransitionKey = readingTransitionKey,
     )
 }

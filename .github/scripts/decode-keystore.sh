@@ -31,7 +31,7 @@ check_secrets() {
 
     for name in "${SECRETS[@]}"; do
         if [[ -z "${!name:-}" ]]; then
-            printf '::error::Repository secret %s is not set. See AGENTS.md, section CI and release.\n' "${name}"
+            printf '::error::Repository secret %s is not set. See the project knowledge for CI and release setup.\n' "${name}"
             return 1
         fi
     done

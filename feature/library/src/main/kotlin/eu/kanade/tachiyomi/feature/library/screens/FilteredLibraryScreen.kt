@@ -63,6 +63,7 @@ fun FilteredLibraryScreen(
     onLibrarySettings: () -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     onStartReading: (WorkKey) -> Unit = onEntryClick,
+    readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -89,6 +90,7 @@ fun FilteredLibraryScreen(
         onEntryClick = onEntryClick,
         onBack = onBack,
         modifier = modifier,
+        readingTransitionKey = readingTransitionKey,
     )
 }
 
@@ -106,6 +108,7 @@ fun FilteredLibraryContent(
     onEntryClick: (WorkKey) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
     val scroller = rememberLibraryScroller()
@@ -165,6 +168,7 @@ fun FilteredLibraryContent(
                     onBrowseClick = {},
                     onSortClick = sortSheet::open,
                     searchField = rememberTextFieldState(),
+                    readingTransitionKey = readingTransitionKey,
                 )
             }
         }

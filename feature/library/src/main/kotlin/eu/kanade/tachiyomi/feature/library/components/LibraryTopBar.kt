@@ -54,8 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
@@ -66,9 +66,8 @@ import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.feature.library.R
 
-// J2K's search card: the 56 dp action bar less its 4 dp margins.
-private val SearchCardHeight = 48.dp
-private val SubtitleSize = 12.sp
+// J2K's search card: the 56 dp action bar less its 4 dp margins, a touch target tall.
+private val SearchCardHeight = TachiTokens.TouchTarget
 
 // J2K's action bar above the big title.
 private val ToolbarRowHeight = 56.dp
@@ -385,7 +384,8 @@ internal fun SearchHint(
         ) {
             Text(
                 text = subtitle.orEmpty(),
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = SubtitleSize),
+                // J2K's search toolbar subtitle is textAppearanceBodySmall.
+                style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

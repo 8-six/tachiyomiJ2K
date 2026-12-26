@@ -1,11 +1,9 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,13 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesChapter
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
@@ -162,77 +158,18 @@ private fun UpdatesExtraChapters(
 
     shown.forEach { chapter ->
         if (chapter == null) {
-            Text(
-                text = pluralStringResource(id = R.plurals.recents_and_more, count = hidden, hidden),
-                color = MaterialTheme.colorScheme.outline,
-                style = MaterialTheme.typography.bodySmall,
-                modifier =
-                    Modifier
-                        .padding(
-                            start = startPadding,
-                            top = LocalTachiSpacing.current.scaled(4.dp),
-                            bottom = LocalTachiSpacing.current.scaled(4.dp),
-                        ),
-            )
+            RecentsAndMoreRow(hidden = hidden, startPadding = startPadding)
         } else {
-            UpdatesExtraChapter(
-                chapter = chapter,
-                scanlator = chapter.scanlator?.takeIf { hasScanlatorConflict(item = item, chapter = chapter) },
+            RecentsExtraChapterRow(
+                title = chapter.title,
+                isRead = chapter.isRead,
+                subtitle = chapter.scanlator?.takeIf { hasScanlatorConflict(item = item, chapter = chapter) },
                 startPadding = startPadding,
                 download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead),
-                onAction = onAction,
-            )
-        }
-    }
-}
-
-@Composable
-private fun UpdatesExtraChapter(
-    chapter: UpdatesChapter,
-    scanlator: String?,
-    startPadding: Dp,
-    download: RecentsChapterDownload?,
-    onAction: (UpdatesRowAction) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable { onAction(UpdatesRowAction.OpenChapter(chapter.path)) }
-                .padding(
-                    start = startPadding,
-                    end = LocalTachiSpacing.current.scaled(if (download == null) RecentsRowHorizontal else 4.dp),
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f).padding(vertical = LocalTachiSpacing.current.scaled(6.dp)),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = chapter.title,
-                color = recentsChapterColor(chapter.isRead),
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            if (scanlator != null) {
-                Text(
-                    text = scanlator,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
-        download?.let { shown ->
-            RecentsDownloadButton(
-                download = shown,
-                onAction = { action -> onAction(UpdatesRowAction.Download(chapter.path, action)) },
+                onDownloadAction = { action ->
+                    onAction(UpdatesRowAction.Download(chapter.path, action))
+                },
+                onClick = { onAction(UpdatesRowAction.OpenChapter(chapter.path)) },
             )
         }
     }

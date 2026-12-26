@@ -31,10 +31,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.recents.R
@@ -45,8 +48,10 @@ import java.time.YearMonth
 
 const val UPCOMING_CALENDAR_TAG = "upcoming_calendar"
 
-// The search card's shape, so the two containers of the page match.
-private val CalendarShape = RoundedCornerShape(24.dp)
+// The calendar keeps its deliberate 24 dp corners at the default setting, scaled like the theme shapes otherwise.
+private val CalendarCorner = 24.dp
+
+internal fun calendarCornerRadius(corners: ThemeCorners): Dp = CalendarCorner * corners.scale
 
 /** A month of predicted releases: a click on a marked day narrows the list under it to that day. */
 @Composable
@@ -59,10 +64,11 @@ internal fun UpcomingCalendar(
     val isReduced = LocalReduceMotion.current
     val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val shape = RoundedCornerShape(calendarCornerRadius(LocalTachiAppearance.current.corners))
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag(UPCOMING_CALENDAR_TAG),
-        shape = CalendarShape,
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(

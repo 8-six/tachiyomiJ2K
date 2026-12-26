@@ -1,8 +1,12 @@
 package eu.kanade.tachiyomi.feature.more.screens
 
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -11,11 +15,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import eu.kanade.tachiyomi.core.data.LibraryOverview
 import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
@@ -25,6 +32,7 @@ import eu.kanade.tachiyomi.feature.more.state.StatsFilterKind
 import eu.kanade.tachiyomi.feature.more.state.StatsLabel
 import eu.kanade.tachiyomi.feature.more.state.StatsUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +48,16 @@ class StatsDetailsContentTest {
 
     private val events = mutableListOf<StatsDetailsEvent>()
     private val libraries = mutableListOf<Pair<String, LibraryScope>>()
+
+    @Test
+    fun `the stat chip keeps the app's chip height and a 48 dp touch target`() {
+        show(StatsDetailsSamples.byType)
+
+        composeRule
+            .onNodeWithText("Series type")
+            .assertHeightIsEqualTo(FilterChipDefaults.Height)
+            .assertTouchHeightIsEqualTo(TachiTokens.TouchTarget)
+    }
 
     @Test
     fun `the stat chip lists every stat and picks one`() {
@@ -172,6 +190,17 @@ class StatsDetailsContentTest {
         composeRule.onNodeWithText("Clear all").performClick()
 
         assertEquals(StatsDetailsEvent.FiltersCleared, events.last())
+    }
+
+    @Test
+    fun `the search field sits inside the toolbar height`() {
+        show(StatsDetailsSamples.byType)
+
+        composeRule.onNodeWithContentDescription("Search").performClick()
+        val field = composeRule.onNode(hasSetTextAction()).assertIsDisplayed()
+        val height = field.getUnclippedBoundsInRoot().height
+
+        assertTrue("The search field is $height high", height <= 57.dp)
     }
 
     @Test

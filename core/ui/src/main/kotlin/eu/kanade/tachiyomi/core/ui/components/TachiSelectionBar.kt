@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +25,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiCountRoll
 
 private val BarHeight = 56.dp
-private val BarShape = RoundedCornerShape(28.dp)
 private val CountPadding = 4.dp
 
 /**
@@ -46,7 +44,7 @@ fun TachiSelectionBar(
 ) {
     Surface(
         modifier = modifier.heightIn(min = BarHeight),
-        shape = BarShape,
+        shape = MaterialTheme.shapes.extraLarge,
         color = color,
         contentColor = contentColorFor(color),
     ) {

@@ -60,7 +60,7 @@ private fun KeptTabPage(
             opacity = tab.opacity,
             modifier = Modifier.showsWhile { tab.isShown }.leavesFocus(isShown = tab.isShown),
         ) {
-            EntryPage(entry = tab.entry, opacity = tab.opacity)
+            EntryPage(entry = tab.entry, opacity = tab.opacity, visibilityScope = tab.scope)
         }
     }
 }

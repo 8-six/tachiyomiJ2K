@@ -20,7 +20,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.logging.Level
 import java.util.logging.Logger
 
-@Suppress("LongParameterList", "TooManyFunctions") // Queue operations and persistence share one state lock.
+// Queue operations and persistence share one state lock.
+@Suppress("LargeClass", "LongParameterList", "TooManyFunctions")
 class DownloadManager(
     private val storage: DownloadStorage,
     private val layout: DownloadLayout,
@@ -405,18 +406,31 @@ class DownloadManager(
         isOtherFolder: Boolean = false,
     ): Int? =
         withActionLock {
-            withContext(ioDispatcher) {
-                val before = indexStore.withLockedIndex { index -> index.snapshot() }
-                val found = folderReader.read(works = works, known = before, isOtherFolder = isOtherFolder)
-                val after = found?.snapshot()
+            var isQueueChanged = false
+            val count =
+                withContext(ioDispatcher) {
+                    val before = indexStore.withLockedIndex { index -> index.snapshot() }
+                    val found = folderReader.read(works = works, known = before, isOtherFolder = isOtherFolder)
+                    val after = found?.snapshot()
 
-                if (after != null && after != before) {
-                    indexStore.applySnapshotChanges(before = before, after = after, save = false)
-                    saveIndexLocked()
+                    if (after != null && after != before) {
+                        indexStore.applySnapshotChanges(before = before, after = after, save = false)
+                        saveIndexLocked()
+                    }
+
+                    if (found != null) {
+                        isQueueChanged = reconcileCompletedTasksLocked(index = found, works = works)
+                    }
+
+                    found?.let { index -> works.sumOf(index::getDownloadCount) }
                 }
 
-                found?.let { index -> works.sumOf(index::getDownloadCount) }
+            if (isQueueChanged) {
+                publishLocked()
+                persistQueueLocked()
             }
+
+            count
         }
 
     /** Queues again what failed on the download folder, once it answers. Returns how many chapters it did. */
@@ -485,16 +499,102 @@ class DownloadManager(
                 }
             }
 
-        queue.replaceAll(tasks = normalized, isPaused = decoded.isPaused)
+        val restored = reconcileRestoredTasks(normalized)
+
+        queue.replaceAll(tasks = restored, isPaused = decoded.isPaused)
         val starts = scheduleLocked()
 
         publishLocked()
 
-        if (normalized != decoded.tasks || starts.isNotEmpty()) {
+        if (restored != decoded.tasks || starts.isNotEmpty()) {
             persistQueueLocked()
         }
 
         return starts
+    }
+
+    private suspend fun reconcileRestoredTasks(tasks: List<DownloadTask>): List<DownloadTask> {
+        val completed = tasks.filter { task -> task.status == DownloadStatus.DOWNLOADED }
+
+        if (completed.isEmpty()) return tasks
+
+        val works = completed.map { task -> task.target.work }.distinctBy { work -> work.key }
+        val artifacts = withContext(ioDispatcher) { readWorkArtifacts(works = works) }
+        val stale =
+            if (artifacts == null) {
+                emptyList()
+            } else {
+                completed.filterNot { task -> isArtifactPresent(task = task, artifacts = artifacts) }
+            }
+
+        if (stale.isNotEmpty()) {
+            withContext(ioDispatcher) {
+                indexStore.withLockedIndex { index ->
+                    val before = index.snapshot()
+
+                    index.removeChapters(targets = stale.map { task -> task.target }, layout = layout)
+
+                    if (index.snapshot() != before) {
+                        saveIndexLocked()
+                    }
+                }
+            }
+        }
+
+        val staleKeys = stale.mapTo(mutableSetOf()) { task -> task.key }
+
+        return tasks.filterNot { task -> task.key in staleKeys }
+    }
+
+    private fun readWorkArtifacts(works: List<DownloadWork>): Map<String, Set<String>>? {
+        if (!storage.isReachable()) return null
+
+        val artifacts = mutableMapOf<String, Set<String>>()
+
+        for (work in works) {
+            val dir = layout.workDir(work)
+
+            if (dir.value !in artifacts) {
+                artifacts[dir.value] =
+                    storage
+                        .list(dir)
+                        .mapTo(mutableSetOf()) { entry -> entry.name.lowercase() }
+            }
+        }
+
+        return artifacts
+    }
+
+    private fun isArtifactPresent(
+        task: DownloadTask,
+        artifacts: Map<String, Set<String>>,
+    ): Boolean {
+        val names = artifacts[layout.workDir(task.target.work).value].orEmpty()
+
+        return layout.validChapterDirNames(task.target.chapter).any { name ->
+            val lowerName = name.lowercase()
+
+            lowerName in names || "$lowerName${DownloadLayout.CBZ_SUFFIX}" in names
+        }
+    }
+
+    private fun reconcileCompletedTasksLocked(
+        index: DownloadIndex,
+        works: List<DownloadWork>,
+    ): Boolean {
+        val refreshed = works.mapTo(mutableSetOf()) { work -> work.key }
+        val stale =
+            queue.tasks.filter { task ->
+                task.status == DownloadStatus.DOWNLOADED &&
+                    task.target.work.key in refreshed &&
+                    !index.isChapterDownloaded(target = task.target, storage = storage, layout = layout)
+            }
+
+        for (task in stale) {
+            queue.remove(task.key)
+        }
+
+        return stale.isNotEmpty()
     }
 
     private fun scheduleLocked(): List<Job> {

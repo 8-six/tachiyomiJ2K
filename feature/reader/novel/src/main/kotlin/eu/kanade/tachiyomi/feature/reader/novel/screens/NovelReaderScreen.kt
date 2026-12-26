@@ -45,6 +45,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPositionPill
@@ -82,6 +83,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.shared.readerDim
 import android.view.KeyEvent as AndroidKeyEvent
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
 
@@ -322,7 +324,7 @@ private fun NovelReaderBody(
     when {
         state.isLoading -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                TachiLoadingIndicator()
+                DelayedLoadingState(label = stringResource(SharedR.string.reader_loading_chapter))
             }
         }
 

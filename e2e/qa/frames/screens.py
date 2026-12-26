@@ -86,6 +86,9 @@ def details(device) -> None:
     device.tap(f"^{library_seed.FIRST}($|,)", wait=6)
 
 
+SCREENS = (("library", library, 12), ("recents", recents, 12), ("details", details, 14))
+
+
 SWIPES: list[tuple[float, str]] = []
 
 
@@ -129,29 +132,32 @@ def long_frames(label: str, run: int, query, package: str) -> None:
               f"\tgpu={gpu / 1e6:.0f}\t{heavy}", flush=True)
 
 
-def what_shows(label: str, device, times: int) -> None:
+def what_shows(label: str, device) -> int:
     """A second, untimed pass: what is on screen after each swipe, to tell the header's frames from the rows'."""
-    details(device)
-    swipe = 0
-    for direction, start, end in (("down", 0.750, 0.250), ("up", 0.250, 0.750)):
-        for _ in range(times):
-            device.swipe(0.500, start, 0.500, end, ms=200, wait=1.5)
-            swipe += 1
-            words = runs.shown(device)
-            header = any(w.startswith(library_seed.FIRST) for w in words)
-            chapters = [w for w in words if w.startswith("Chapter")]
-            print(f"SHOWS\t{label}\tswipe {swipe} {direction}\ttitle={'yes' if header else 'no'}"
-                  f"\trows={len(chapters)}\t{chapters[:1]} {chapters[-1:]}", flush=True)
+    failed = 0
+    for name, reach, times in SCREENS:
+        swipe = 0
+        prefix = "Chapter" if name == "details" else "Work "
+        try:
+            reach(device)
+            for direction, start, end in (("down", 0.750, 0.250), ("up", 0.250, 0.750)):
+                for _ in range(times):
+                    device.swipe(0.500, start, 0.500, end, ms=200, wait=1.5)
+                    swipe += 1
+                    words = runs.shown(device)
+                    header = any(w.startswith(library_seed.FIRST) for w in words)
+                    rows = [w for w in words if w.startswith(prefix)]
+                    print(f"SHOWS\t{label}\t{name}\tswipe {swipe} {direction}\ttitle={'yes' if header else 'no'}"
+                          f"\trows={len(rows)}\t{rows[:1]} {rows[-1:]}", flush=True)
+        except Exception as error:
+            failed += 1
+            print(f"SHOWS\t{label}\t{name}\tfailed: {error}", flush=True)
+    return failed
 
 
-# Narrowed to the screen a batch changed; None measures all three.
-ONLY = ("details",)
-
-
-def measure(label: str, device) -> None:
-    for name, reach, times in (("library", library, 12), ("recents", recents, 12), ("details", details, 14)):
-        if ONLY and name not in ONLY:
-            continue
+def measure(label: str, device) -> int:
+    failed = 0
+    for name, reach, times in SCREENS:
         for run in (1, 2, 3):
             try:
                 reach(device)
@@ -176,8 +182,14 @@ def measure(label: str, device) -> None:
                 if name == "details":
                     long_frames(label, run, query, device.package)
             except Exception as error:
-                print(f"ROW\t{label}\t{name}\t{run}\tfailed: {error}; on screen: {runs.shown(device)[:20]}",
+                failed += 1
+                try:
+                    shown = runs.shown(device)[:20]
+                except Exception as shown_error:
+                    shown = f"<unavailable: {shown_error}>"
+                print(f"ROW\t{label}\t{name}\t{run}\tfailed: {error}; on screen: {shown}",
                       flush=True)
+    return failed
 
 
 def main() -> None:
@@ -197,22 +209,34 @@ def main() -> None:
          next(Path(sys.argv[1]).rglob("*.apk"))),
     )
     print("ROW\tbuild\tscreen\trun\t" + "\t".join(runs.COLUMNS) + "\tworst_frames_ms\tframes_over_100ms", flush=True)
+    failed = 0
     for label, package, folder, apk in targets:
-        device = scroll_bisect.prepare(label, package, folder, apk, series)
-        # Opening the first work writes its chapters, which the history copies.
-        details(device)
-        time.sleep(10)
-        seed_history(package)
-        shell(f"cmd package compile --reset {package}", timeout=300)
-        if package == compare.TACHI:
-            compare.restart(device)
-            shell(f"am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n {package}"
-                  "/androidx.profileinstaller.ProfileInstallReceiver")
-            time.sleep(3)
-        shell(f"cmd package compile -m speed-profile -f {package}", timeout=900)
-        time.sleep(45)
-        measure(label, device)
-        what_shows(label, device, 14)
+        try:
+            device = scroll_bisect.prepare(label, package, folder, apk, series)
+            # Opening the first work writes its chapters, which the history copies.
+            details(device)
+            time.sleep(10)
+            seed_history(package)
+            shell(f"cmd package compile --reset {package}", timeout=300)
+            if package == compare.TACHI:
+                compare.restart(device)
+                shell(f"am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n {package}"
+                      "/androidx.profileinstaller.ProfileInstallReceiver")
+                time.sleep(3)
+            shell(f"cmd package compile -m speed-profile -f {package}", timeout=900)
+            time.sleep(45)
+        except Exception as error:
+            failed += 1
+            print(f"# {label}: setup failed: {type(error).__name__}: {error}", flush=True)
+            continue
+        for action in (measure, what_shows):
+            try:
+                failed += action(label, device)
+            except Exception as error:
+                failed += 1
+                print(f"# {label}: {action.__name__} failed: {type(error).__name__}: {error}", flush=True)
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

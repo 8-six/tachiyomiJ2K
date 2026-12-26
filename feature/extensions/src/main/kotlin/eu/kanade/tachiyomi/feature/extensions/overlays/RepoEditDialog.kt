@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.extensions.overlays
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -70,19 +69,21 @@ internal fun RepoEditDialog(
             }
         },
         dismissButton = {
-            Row {
-                if (editor.original != null) {
-                    TachiTextButton(
-                        onClick = { onEvent(ReposEvent.RemoveClicked) },
-                        enabled = !editor.isSaving,
-                        modifier = Modifier.testTag(REPO_DELETE_TAG),
-                    ) {
-                        Text(text = stringResource(R.string.repos_delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
+            // Material arranges the dismiss actions from the dialog's end, so Cancel comes first in code to sit to
+            // the right of Delete, keeping the usual Delete, Cancel, Save order. Each action emitted here is its own
+            // child of the dialog's FlowRow, with the dialog's spacing and a wrap of its own; a Row would glue them
+            // together without a gap.
+            TachiTextButton(onClick = { onEvent(ReposEvent.EditDismissed) }, enabled = !editor.isSaving) {
+                Text(text = stringResource(R.string.extensions_cancel))
+            }
 
-                TachiTextButton(onClick = { onEvent(ReposEvent.EditDismissed) }, enabled = !editor.isSaving) {
-                    Text(text = stringResource(R.string.extensions_cancel))
+            if (editor.original != null) {
+                TachiTextButton(
+                    onClick = { onEvent(ReposEvent.RemoveClicked) },
+                    enabled = !editor.isSaving,
+                    modifier = Modifier.testTag(REPO_DELETE_TAG),
+                ) {
+                    Text(text = stringResource(R.string.repos_delete), color = MaterialTheme.colorScheme.error)
                 }
             }
         },

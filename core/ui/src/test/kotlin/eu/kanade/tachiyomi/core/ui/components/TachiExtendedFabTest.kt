@@ -11,9 +11,11 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -77,6 +79,32 @@ class TachiExtendedFabTest {
         assertTrue("$widths", widths.last() < widths.first())
         assertEquals("$widths", 0, clipped)
         button.assertHasClickAction()
+    }
+
+    @Test
+    fun `the expanded button keeps the J2K padding around its icon and label`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                TachiExtendedFab(
+                    expanded = isExpanded,
+                    onClick = {},
+                    label = "",
+                    description = "Continue",
+                    icon = { Box(Modifier.size(24.dp)) },
+                )
+            }
+        }
+
+        val button = composeRule.onNodeWithContentDescription("Continue")
+
+        // 16 dp start + 24 dp icon + 12 dp gap + 4 dp before an empty label + 16 dp end = 72 dp.
+        assertEquals(72f, button.getUnclippedBoundsInRoot().width.value, 0.5f)
+
+        composeRule.runOnUiThread { isExpanded = false }
+        composeRule.waitForIdle()
+
+        // The folded button stays 56 dp square.
+        assertEquals(56f, button.getUnclippedBoundsInRoot().width.value, 0.5f)
     }
 
     @Test

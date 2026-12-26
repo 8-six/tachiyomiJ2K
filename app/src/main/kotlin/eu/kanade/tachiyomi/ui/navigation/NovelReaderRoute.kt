@@ -8,4 +8,5 @@ data class NovelReaderRoute(
     val sourceId: Long,
     val path: String,
     val chapterPath: String,
+    val transition: ReaderTransition? = null,
 ) : NavKey

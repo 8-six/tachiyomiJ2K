@@ -58,6 +58,7 @@ class DownloadManagerTest {
                     ),
                 )
 
+            storage.createDirectories(layout.chapterDir(work = work, chapter = downloaded.chapter))
             persistence.payload = DownloadQueueCodec.encode(tasks = tasks, isPaused = true)
             val manager = createManager(scope = this, dispatcher = StandardTestDispatcher(testScheduler))
 

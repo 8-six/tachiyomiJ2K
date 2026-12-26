@@ -18,7 +18,9 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
 /** Marks a child of [TachiCardGroups] that sits between two groups instead of on a card. */
@@ -29,6 +31,8 @@ internal const val TACHI_GROUP_TITLE = "tachi_group_title"
 
 private val CardGap = 2.dp
 private val TitleTop = 20.dp
+
+// Grouped rows keep their deliberate large outer corners and small inner ones, scaled by the theme's corner style.
 private val OuterCorner = 24.dp
 private val InnerCorner = 4.dp
 
@@ -45,6 +49,7 @@ fun TachiCardGroups(
     content: @Composable () -> Unit,
 ) {
     val titleTop = scaled(TitleTop)
+    val corners = LocalTachiAppearance.current.corners
 
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val edge = margin.roundToPx()
@@ -68,12 +73,14 @@ fun TachiCardGroups(
         layout(width = width, height = constraints.constrainHeight(bottom + edge)) {
             children.forEachIndexed { index, child ->
                 if (child.isCard) {
+                    val isFirst = children.getOrNull(index - 1)?.isCard != true
+                    val isLast = children.getOrNull(index + 1)?.isCard != true
+
                     placeCard(
                         placeable = child.placeable,
                         x = edge,
                         y = positions[index],
-                        isFirst = children.getOrNull(index - 1)?.isCard != true,
-                        isLast = children.getOrNull(index + 1)?.isCard != true,
+                        shape = cardShape(isFirst = isFirst, isLast = isLast, corners = corners),
                     )
                 } else {
                     child.placeable.place(x = edge, y = positions[index])
@@ -109,16 +116,24 @@ private fun Placeable.PlacementScope.placeCard(
     placeable: Placeable,
     x: Int,
     y: Int,
-    isFirst: Boolean,
-    isLast: Boolean,
+    shape: RoundedCornerShape,
 ) {
     placeable.placeWithLayer(x = x, y = y) {
-        val top = if (isFirst) OuterCorner else InnerCorner
-        val bottom = if (isLast) OuterCorner else InnerCorner
-
-        shape = RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
+        this.shape = shape
         clip = true
     }
+}
+
+/** The shape of a group row: the outer corners at its ends and the tighter inner ones between rows. */
+internal fun cardShape(
+    isFirst: Boolean,
+    isLast: Boolean,
+    corners: ThemeCorners,
+): RoundedCornerShape {
+    val top = (if (isFirst) OuterCorner else InnerCorner) * corners.scale
+    val bottom = (if (isLast) OuterCorner else InnerCorner) * corners.scale
+
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
 }
 
 /**
@@ -131,12 +146,11 @@ fun Modifier.tachiCardRow(
     isFirst: Boolean,
     isLast: Boolean,
 ): Modifier {
-    val top = if (isFirst) OuterCorner else InnerCorner
-    val bottom = if (isLast) OuterCorner else InnerCorner
+    val shape = cardShape(isFirst = isFirst, isLast = isLast, corners = LocalTachiAppearance.current.corners)
     val side = TachiTokens.ListHorizontalMargin
 
     return padding(start = side, end = side, top = if (isFirst) 0.dp else CardGap)
-        .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom))
+        .clip(shape)
         .background(tachiCardColor())
 }
 

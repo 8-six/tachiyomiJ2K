@@ -7,7 +7,6 @@ from bridge import adb
 home(); cover = d.find("^Blue Harbor($|,)")
 B = f"input tap {cover[0]} {cover[1]}; sleep 2; input keyevent 4; sleep 2; "
 C = f"input tap {FAB[0]} {FAB[1]}; sleep 3; input keyevent 4; sleep 2; "
-import os
 for key, setup, action, seconds in [j for j in (("b", home, B, 24), ("c", details, C, 29)) if j[0] in os.environ.get("ONLY", "bc")]:
     setup()
     on(f"perfetto -o /data/misc/perfetto-traces/{key}.pftrace -t {seconds}s -b 96mb --background "

@@ -10,8 +10,8 @@ from bridge import shell
 
 dev.SCREEN = (720, 1600, 280)
 
-def size(self, width, height, density):  # The phone keeps its own screen.
-    self.width, self.height = width, height
+def size(self, width, height, density):  # The phone keeps its own screen; ignore sizes a scenario asks for.
+    self.width, self.height = dev.SCREEN[:2]
 
 def restore(self):
     self.slow(1)
@@ -33,7 +33,15 @@ def launch(self):  # pm clear can drop the app's language after it was set: set 
 
 dev.Device.size, dev.Device.restore, dev.Device.reset, dev.Device.launch = size, restore, reset, launch
 out = Path(sys.argv[1]).resolve()
+failed = False
 for name in sys.argv[2:]:
     start = time.time()
-    result, crash, _ = runner.run(REPO / "e2e/qa/scenarios" / f"{name}.py", out)
+    try:
+        result, crash, _ = runner.run(REPO / "e2e/qa/scenarios" / f"{name}.py", out)
+    except Exception as error:
+        result, crash = f"failed: {type(error).__name__}: {error}", ""
     print(f"{name}\t{result}\t{crash}\t{time.time() - start:.0f}s", flush=True)
+    if result != "ok" or crash:
+        failed = True
+if failed:
+    sys.exit(1)

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,6 +34,8 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import java.util.Locale
+
+const val EXTENSION_ROW_TAG = "extension_row_"
 
 private val IconSize = 32.dp
 
@@ -85,6 +88,7 @@ internal fun ExtensionRow(
             .then(clickable)
             .heightIn(min = spacing.rowHeight)
             .padding(start = spacing.scaled(IconRoom), end = spacing.trailingIconEdge)
+            .testTag(EXTENSION_ROW_TAG + extension.id)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),

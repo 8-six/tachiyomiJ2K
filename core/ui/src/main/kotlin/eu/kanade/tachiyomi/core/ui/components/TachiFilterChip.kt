@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,6 +15,15 @@ import androidx.compose.ui.unit.sp
 
 // J2K's Theme.TextAppearance.Chip.
 internal val ChipTextSize = 13.sp
+
+/** The text style every chip reads its label with, as J2K's Theme.TextAppearance.Chip. */
+@Composable
+internal fun ProvideChipLabelStyle(content: @Composable () -> Unit) {
+    ProvideTextStyle(
+        value = MaterialTheme.typography.labelLarge.copy(fontSize = ChipTextSize),
+        content = content,
+    )
+}
 
 /** The app's filter chip. A [isQuiet] one has no outline, for a second row under a row of chips. */
 @Composable
@@ -57,7 +67,7 @@ fun TachiFilterChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = label,
+        label = { ProvideChipLabelStyle(content = label) },
         modifier = modifier,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,

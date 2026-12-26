@@ -16,19 +16,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.R
 
 // State layout exposes title, message, retry label and icon together.
 
-/** A failure with an optional retry; [secondaryAction] goes under it, as the WebView that can fix the failure. */
+/**
+ * A failure with an optional retry; [retryModifier] adjusts that button, and [secondaryAction] goes under it, as the
+ * WebView that can fix the failure. [messageMaxLines] caps the message with an ellipsis so the actions stay on screen.
+ */
 @Suppress("LongParameterList")
 @Composable
 fun ErrorState(
     title: String,
     modifier: Modifier = Modifier,
+    retryModifier: Modifier = Modifier,
     message: String? = null,
+    messageMaxLines: Int? = null,
     retryLabel: String? = null,
     onRetry: (() -> Unit)? = null,
     icon: ImageVector = Icons.Default.Warning,
@@ -65,11 +71,13 @@ fun ErrorState(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                maxLines = messageMaxLines ?: Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
             )
         }
 
         if (onRetry != null) {
-            TachiButton(text = buttonLabel, onClick = onRetry)
+            TachiButton(text = buttonLabel, onClick = onRetry, modifier = retryModifier)
         }
 
         secondaryAction?.invoke()

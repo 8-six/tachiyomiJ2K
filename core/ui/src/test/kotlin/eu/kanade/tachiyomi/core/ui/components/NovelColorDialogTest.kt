@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
@@ -38,7 +40,7 @@ class NovelColorDialogTest {
         composeRule.onNodeWithContentDescription("#1F1F1F").assertIsSelected()
         composeRule.onNodeWithContentDescription("#5B4636").performClick()
         composeRule.onNodeWithText("#5B4636").assertExists()
-        composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).performClick()
+        composeRule.onNodeWithTag(NOVEL_COLOR_CONFIRM_TAG).assertTouchHeightIsEqualTo(48.dp).performClick()
 
         assertEquals(listOf<Color?>(Color(0xFF5B4636)), picks)
     }

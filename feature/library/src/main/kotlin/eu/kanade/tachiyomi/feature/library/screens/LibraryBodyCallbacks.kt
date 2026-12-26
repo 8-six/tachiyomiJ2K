@@ -18,4 +18,5 @@ internal data class LibraryBodyCallbacks(
     val onSheetChange: (LibrarySheet) -> Unit,
     val onDrawerHeightChange: (Int) -> Unit = {},
     val onGlobalSearch: ((String) -> Unit)? = null,
+    val readingTransitionKey: (WorkKey) -> String? = { null },
 )

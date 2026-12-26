@@ -37,6 +37,8 @@ private val TextSpacing = 12.dp
 
 // A list row spends three quarters of the density's small step above and below its content.
 private const val LIST_VERTICAL_SHARE = 0.75f
+
+// J2K's list title: labelLarge at 16 sp.
 private val TitleSize = 16.sp
 private const val TITLE_LINES = 2
 

@@ -23,15 +23,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,13 +41,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
 private const val PREVIEW_ASPECT = 0.8f
 private val PreviewCorner = 16.dp
 private val PreviewInset = 10.dp
 private val PreviewGap = 6.dp
-private val CheckSize = 22.dp
 private val OptionGap = 8.dp
 private const val LAYOUT_LABEL_LINES = 1
 private const val COVER_ALPHA = 0.35f
@@ -149,7 +145,6 @@ private fun SelectedCheck(
     isSelected: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
 
     AnimatedVisibility(
@@ -158,17 +153,7 @@ private fun SelectedCheck(
         enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
         exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
-        Box(
-            modifier = Modifier.size(CheckSize).background(colors.primary, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = colors.onPrimary,
-                modifier = Modifier.size(CheckSize - 6.dp),
-            )
-        }
+        TachiSelectionMark()
     }
 }
 

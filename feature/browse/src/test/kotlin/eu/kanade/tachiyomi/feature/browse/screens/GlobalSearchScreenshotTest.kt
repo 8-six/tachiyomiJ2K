@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchUiState
 import org.junit.Rule
@@ -104,13 +105,26 @@ class GlobalSearchScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun globalSearchPickingCompact() {
+        show(GlobalSearchContentTest.RESULTS, pick = GlobalSearchContentTest.PICK, density = ThemeDensity.COMPACT)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun globalSearchPickingSpacious() {
+        show(GlobalSearchContentTest.RESULTS, pick = GlobalSearchContentTest.PICK, density = ThemeDensity.SPACIOUS)
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun show(
         state: GlobalSearchUiState,
         darkTheme: Boolean = false,
         pick: GlobalSearchPick? = null,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         composeRule.setContent {
-            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false, density = density) {
                 GlobalSearchContent(
                     state = state,
                     onEvent = {},

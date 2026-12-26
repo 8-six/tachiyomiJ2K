@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -177,6 +178,20 @@ class MigrationSourcesContentTest {
     fun migrationSourcesLight() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun loadingShowsALabel() {
+        show(MigrationSourcesUiState())
+
+        composeRule.onNodeWithContentDescription("Loading library works…").assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyShowsTheSharedEmptyState() {
+        show(MigrationSourcesUiState(isLoading = false))
+
+        composeRule.onNodeWithText("No library works to migrate.").assertIsDisplayed()
     }
 
     @Test

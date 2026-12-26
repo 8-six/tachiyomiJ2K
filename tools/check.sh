@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# check.sh - The checks of AGENTS.md before a push, with only the failures on screen.
+# check.sh - The checks before a push, with only the failures on screen.
 #
 # Usage: check.sh :module...
 #   check.sh :feature:library :core:ui   -> tests, detekt and ktlint of both, then compiles :app

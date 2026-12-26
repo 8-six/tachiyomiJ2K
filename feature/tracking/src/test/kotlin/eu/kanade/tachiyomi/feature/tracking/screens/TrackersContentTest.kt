@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -9,8 +10,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_ACCOUNT_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_LOGO_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TrackerLogoSize
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_LOGIN_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_LOGOUT_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_PASSWORD_TAG
@@ -90,6 +95,25 @@ class TrackersContentTest {
         composeRule.onNodeWithTag(TRACKERS_LOGOUT_TAG).performClick()
 
         assertEquals(TrackersEvent.LogoutConfirmed, events.last())
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-280dpi", fontScale = 1f)
+    fun `a tracker logo has the same room on every side and the row is 48 dp tall`() {
+        show(trackersState)
+
+        val row = composeRule.onNodeWithTag(TRACKER_ACCOUNT_TAG + TrackerIds.MYANIMELIST).getUnclippedBoundsInRoot()
+        val logo =
+            composeRule
+                .onNodeWithTag(TRACKER_LOGO_TAG + TrackerIds.MYANIMELIST, useUnmergedTree = true)
+                .getUnclippedBoundsInRoot()
+
+        assertEquals(TrackerLogoSize.value, logo.width.value, 0.5f)
+        assertEquals(TrackerLogoSize.value, logo.height.value, 0.5f)
+        assertEquals(48f, row.height.value, 0.5f)
+        assertEquals(8f, (logo.left - row.left).value, 0.5f)
+        assertEquals(8f, (logo.top - row.top).value, 0.5f)
+        assertEquals(8f, (row.bottom - logo.bottom).value, 0.5f)
     }
 
     private fun show(state: TrackersUiState) {

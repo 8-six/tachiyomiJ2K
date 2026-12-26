@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -61,7 +60,7 @@ internal fun EntrySelectionBar(
 
     Surface(
         modifier = Modifier.padding(scaled(BarMargin)).widthIn(max = FloatingPanelMaxWidth).fillMaxWidth(),
-        shape = RoundedCornerShape(FloatingPanelCorner),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shadowElevation = BarElevation,
     ) {

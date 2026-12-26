@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
@@ -53,10 +54,12 @@ internal fun RepoAddRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalTachiSpacing.current
+
     TachiListItem(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick).testTag(REPO_ADD_TAG),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        startEdge = GlobeEdge,
+        startEdge = spacing.scaled(GlobeEdge),
         leadingContent = {
             Box(
                 modifier = Modifier.size(GlobeSlot),
@@ -91,6 +94,7 @@ internal fun RepoRow(
 ) {
     val editLabel =
         stringResource(if (repo.kind == RepoKind.PLUGIN) R.string.repos_edit_plugin else R.string.repos_edit)
+    val spacing = LocalTachiSpacing.current
 
     TachiListItem(
         modifier = modifier.clickable(onClickLabel = editLabel, role = Role.Button, onClick = onClick),
@@ -106,8 +110,8 @@ internal fun RepoRow(
                 )
             }
         },
-        startEdge = GlobeEdge,
-        endEdge = LocalTachiSpacing.current.trailingIconEdge,
+        startEdge = spacing.scaled(GlobeEdge),
+        endEdge = spacing.trailingIconEdge,
         supportingContent = { RepoSupportingText(repo) },
         trailingContent = { RepoActions(repo = repo, onToggle = onToggle, onOpen = onOpen) },
     ) {

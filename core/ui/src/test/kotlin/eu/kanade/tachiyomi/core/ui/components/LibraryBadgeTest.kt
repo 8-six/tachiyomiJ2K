@@ -1,5 +1,9 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -7,6 +11,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.R
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +79,33 @@ class LibraryBadgeTest {
         show(badge, MediaKind.NOVEL)
 
         composeRule.onNodeWithContentDescription(resources.getString(R.string.ui_badge_novel)).assertExists()
+    }
+
+    @Test
+    fun `unread count badge uses the J2K primary cover badge color`() {
+        var primary = 0
+        val badge =
+            DomainLibraryBadge(
+                unread = LibraryUnreadBadge.Count(5),
+                download = LibraryDownloadBadge.Hidden,
+                languageTag = null,
+            )
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                primary = MaterialTheme.colorScheme.primary.toArgb()
+                LibraryBadge(badge = badge, kind = MediaKind.MANGA)
+            }
+        }
+
+        val description = resources.getQuantityString(R.plurals.ui_badge_unread_chapters, 5, 5)
+        val pixels = composeRule.onNodeWithContentDescription(description).captureToImage().toPixelMap()
+        val hasPrimaryPixel =
+            (0 until pixels.width).any { x ->
+                (0 until pixels.height).any { y -> pixels[x, y].toArgb() == primary }
+            }
+
+        assertTrue("The unread badge is not filled with the primary color", hasPrimaryPixel)
     }
 
     @Test

@@ -15,8 +15,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -26,6 +28,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.transition.TachiSharedTransitionLayout
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
@@ -58,7 +61,9 @@ import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Suppress("LongParameterList", "LongMethod") // Stable parameters; the shell kept in one place.
@@ -84,6 +89,11 @@ fun TachiNavDisplay(
 
     val motion = remember { PageMotionState() }
     val tabs = rememberKeptTabs()
+    val readerReturns = remember { ReaderReturnState() }
+
+    LaunchedEffect(backStack, readerReturns) {
+        snapshotFlow { backStack.toList() }.collect(readerReturns::onBackStackChanged)
+    }
 
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
@@ -143,9 +153,12 @@ fun TachiNavDisplay(
                     onRecentsViewJump = { destination ->
                         selectDestination(backStack, destinationOf(backStack.lastOrNull()), destination)
                     },
+                    readerReturns = readerReturns,
                 )
             }
         }
+
+    val sharedTransitionDirection = remember(motion) { { motion.sharedTransitionDirection() } }
 
     MainContent(
         state = state,
@@ -155,18 +168,24 @@ fun TachiNavDisplay(
         modifier = modifier,
         onTabLongPress = handleTabLongPress,
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            NavDisplay(
-                backStack = backStack,
-                modifier = Modifier.fillMaxSize(),
-                onBack = handleBack,
-                transitionSpec = { motion.onPush(isRoot = backStack.size == 1) },
-                popTransitionSpec = { motion.onPop() },
-                predictivePopTransitionSpec = { motion.onPredictivePop() },
-                entryDecorators = tachiEntryDecorators(motion = motion, tabs = tabs),
-                entryProvider = entries,
-            )
-            KeptTabPages(tabs = tabs, motion = motion)
+        TachiSharedTransitionLayout(
+            direction = sharedTransitionDirection,
+            modifier = Modifier.fillMaxSize(),
+        ) { sharedTransitionScope ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                NavDisplay(
+                    backStack = backStack,
+                    modifier = Modifier.fillMaxSize(),
+                    onBack = handleBack,
+                    sharedTransitionScope = sharedTransitionScope,
+                    transitionSpec = { motion.onPush(isRoot = backStack.size == 1) },
+                    popTransitionSpec = { motion.onPop() },
+                    predictivePopTransitionSpec = { motion.onPredictivePop() },
+                    entryDecorators = tachiEntryDecorators(motion = motion, tabs = tabs),
+                    entryProvider = entries,
+                )
+                KeptTabPages(tabs = tabs, motion = motion)
+            }
         }
     }
 }
@@ -253,6 +272,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     onRecentsViewJump: (MainDestination) -> Unit,
+    readerReturns: ReaderReturnState,
 ) {
     libraryEntry(
         graph = graph,
@@ -274,10 +294,10 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         onViewPick = onDestinationSelect,
         onViewJump = onRecentsViewJump,
     )
-    detailEntries(graph = graph, backStack = backStack)
+    detailEntries(graph = graph, backStack = backStack, readerReturns = readerReturns)
 }
 
-@Suppress("LongParameterList") // The library's event flows and navigation.
+@Suppress("LongParameterList", "LongMethod") // The library's event flows and navigation.
 private fun EntryProviderScope<NavKey>.libraryEntry(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
@@ -288,6 +308,10 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     entry<LibraryRoute>(metadata = TabPageMetadata) { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
         val scope = rememberCoroutineScope()
+        val readingTransitionKey =
+            remember {
+                { key: WorkKey -> libraryChapterTransitionKey(sourceId = key.sourceId, path = key.path) }
+            }
 
         SideEffect(route.kind) {
             libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
@@ -318,10 +342,18 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
             reselectEvents = libraryReselectEvents,
+            readingTransitionKey = readingTransitionKey,
             onStartReading = { key ->
                 val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
 
-                scope.launch { backStack.add(graph.nextChapterRoutes.routeFor(entry) ?: entry) }
+                scope.launch {
+                    backStack.add(
+                        graph.nextChapterRoutes.routeFor(
+                            entry = entry,
+                            transition = ReaderTransition(isFromLibrary = true),
+                        ) ?: entry,
+                    )
+                }
             },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
         )
@@ -359,6 +391,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 private fun EntryProviderScope<NavKey>.detailEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    readerReturns: ReaderReturnState,
 ) {
     entry<EntryRoute> { route ->
         EntryDestination(
@@ -366,6 +399,7 @@ private fun EntryProviderScope<NavKey>.detailEntries(
             route = route,
             backStack = backStack,
             modifier = Modifier.fillMaxSize(),
+            readerReturns = readerReturns,
         )
     }
 
@@ -388,55 +422,91 @@ private fun EntryProviderScope<NavKey>.detailEntries(
         )
     }
 
-    readerEntries(graph = graph, backStack = backStack)
+    readerEntries(graph = graph, backStack = backStack, readerReturns = readerReturns)
     migrationEntry(graph = graph, backStack = backStack)
     webViewEntry(graph = graph, backStack = backStack)
 }
 
+@Suppress("LongMethod") // The two reader destinations and their shared state.
 private fun EntryProviderScope<NavKey>.readerEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    readerReturns: ReaderReturnState,
 ) {
     entry<MangaReaderRoute>(metadata = FullScreenMetadata) { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
+        val readerViewModel =
+            viewModel {
+                (graph as MangaReaderGraph).mangaReaderViewModelFactory.create(
+                    key = key,
+                    chapterPath = route.chapterPath,
+                )
+            }
 
-        MangaReaderScreen(
-            viewModel =
-                viewModel {
-                    (graph as MangaReaderGraph).mangaReaderViewModelFactory.create(
-                        key = key,
-                        chapterPath = route.chapterPath,
-                    )
-                },
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.fillMaxSize(),
-            // A local work has no web page, so the reader leaves the button out.
-            onOpenInWebView =
-                rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
-                    .takeUnless { key.sourceId == LocalSource.ID },
-            onLeave = { destination -> backStack.leaveReader(key = key, destination = destination) },
-        )
+        val currentChapterPath by
+            remember(readerViewModel) {
+                readerViewModel.state.map { state -> state.currentChapterPath }.distinctUntilChanged()
+            }.collectAsStateWithLifecycle(initialValue = route.chapterPath)
+
+        SideEffect {
+            readerReturns.readerShown(
+                key = key,
+                transition = route.transition,
+                startChapterPath = route.chapterPath,
+                currentChapterPath = currentChapterPath,
+            )
+        }
+
+        ReaderTransitionHost(transitionKey = route.transitionKey(currentChapterPath)) {
+            MangaReaderScreen(
+                viewModel = readerViewModel,
+                onBack = { backStack.removeLastOrNull() },
+                modifier = Modifier.fillMaxSize(),
+                // A local work has no web page, so the reader leaves the button out.
+                onOpenInWebView =
+                    rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
+                        .takeUnless { key.sourceId == LocalSource.ID },
+                onLeave = { destination -> backStack.leaveReader(key = key, destination = destination) },
+            )
+        }
     }
 
     entry<NovelReaderRoute>(metadata = FullScreenMetadata) { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
+        val readerViewModel =
+            viewModel {
+                (graph as NovelReaderGraph).novelReaderViewModelFactory.create(
+                    key = key,
+                    chapterPath = route.chapterPath,
+                )
+            }
 
-        NovelReaderScreen(
-            viewModel =
-                viewModel {
-                    (graph as NovelReaderGraph).novelReaderViewModelFactory.create(
-                        key = key,
-                        chapterPath = route.chapterPath,
-                    )
-                },
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.fillMaxSize(),
-            // A local work has no web page, so the reader leaves the button out.
-            onOpenInWebView =
-                rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
-                    .takeUnless { key.sourceId == LocalSource.ID },
-            onLeave = { destination -> backStack.leaveReader(key = key, destination = destination) },
-        )
+        val currentChapterPath by
+            remember(readerViewModel) {
+                readerViewModel.state.map { state -> state.currentChapterPath }.distinctUntilChanged()
+            }.collectAsStateWithLifecycle(initialValue = route.chapterPath)
+
+        SideEffect {
+            readerReturns.readerShown(
+                key = key,
+                transition = route.transition,
+                startChapterPath = route.chapterPath,
+                currentChapterPath = currentChapterPath,
+            )
+        }
+
+        ReaderTransitionHost(transitionKey = route.transitionKey(currentChapterPath)) {
+            NovelReaderScreen(
+                viewModel = readerViewModel,
+                onBack = { backStack.removeLastOrNull() },
+                modifier = Modifier.fillMaxSize(),
+                // A local work has no web page, so the reader leaves the button out.
+                onOpenInWebView =
+                    rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
+                        .takeUnless { key.sourceId == LocalSource.ID },
+                onLeave = { destination -> backStack.leaveReader(key = key, destination = destination) },
+            )
+        }
     }
 }
 
@@ -504,14 +574,25 @@ internal fun readerRoute(
     route: EntryRoute,
     chapterPath: String,
     kind: MediaKind,
+    transition: ReaderTransition? = null,
 ): NavKey =
     when (kind) {
         MediaKind.MANGA -> {
-            MangaReaderRoute(sourceId = route.sourceId, path = route.path, chapterPath = chapterPath)
+            MangaReaderRoute(
+                sourceId = route.sourceId,
+                path = route.path,
+                chapterPath = chapterPath,
+                transition = transition,
+            )
         }
 
         MediaKind.NOVEL -> {
-            NovelReaderRoute(sourceId = route.sourceId, path = route.path, chapterPath = chapterPath)
+            NovelReaderRoute(
+                sourceId = route.sourceId,
+                path = route.path,
+                chapterPath = chapterPath,
+                transition = transition,
+            )
         }
     }
 

@@ -70,6 +70,89 @@ class MergedReadProgressTest {
             }
         }
 
+    @Test
+    fun `merging carries a read recognised from the member title when no number is stored`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            MergeFixture(dispatcher).use { fixture ->
+                fixture.work(base, isFavorite = true)
+                fixture.work(other, isFavorite = false)
+                val baseId = workId(fixture, base)
+                val otherId = workId(fixture, other)
+
+                fixture.insertChapter(workId = baseId, path = "/a/2", title = "Chapter 2")
+                fixture.insertChapter(workId = otherId, path = "/b/2", title = "Capítulo 2", read = true)
+
+                val mergeKey =
+                    checkNotNull(MergeRepository(fixture.database, dispatcher).merge(baseKey = base, otherKey = other))
+                val source =
+                    FakeUpdateSource().apply {
+                        chapterLists[base] = emptyList()
+                        chapterLists[other] = emptyList()
+                    }
+
+                MergedSource(fixture.database, source, dispatcher).refresh(mergeKey, fetchedAt = 2L)
+                val chapter = checkNotNull(chaptersByPath(fixture, mergeKey)[MergedChapterPath.encode(base, "/a/2")])
+
+                assertEquals(2.0, chapter.chapter_number)
+                assertTrue(chapter.read)
+            }
+        }
+
+    @Test
+    fun `unmerging exports read numbers recognised from titles when members store no number`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            MergeFixture(dispatcher).use { fixture ->
+                fixture.work(base, isFavorite = true)
+                fixture.work(other, isFavorite = false)
+                val baseId = workId(fixture, base)
+                val otherId = workId(fixture, other)
+
+                for (key in listOf(base, other)) {
+                    val id = if (key == base) baseId else otherId
+                    val prefix = key.path
+
+                    fixture.insertChapter(
+                        workId = id,
+                        path = "$prefix/2",
+                        title = "Chapter 2",
+                        sourceOrder = 1L,
+                    )
+                    fixture.insertChapter(
+                        workId = id,
+                        path = "$prefix/3",
+                        title = "Capítulo 3",
+                        sourceOrder = 0L,
+                    )
+                }
+
+                val repository = MergeRepository(fixture.database, dispatcher)
+                val mergeKey = checkNotNull(repository.merge(baseKey = base, otherKey = other))
+                val mergeId = workId(fixture, mergeKey)
+
+                for ((path, title) in listOf("/b/2" to "Chapter 2", "/b/3" to "Capítulo 3")) {
+                    fixture.queries.insertChapter(
+                        work_id = mergeId,
+                        path = MergedChapterPath.encode(other, path),
+                        title = title,
+                        source_order = 0L,
+                        position = 0L,
+                        read = true,
+                        bookmarked = false,
+                    )
+                }
+
+                assertEquals(base, repository.unmerge(mergeKey = mergeKey, isKeepingAll = true))
+                val chapters = chaptersByPath(fixture, base)
+
+                assertTrue(checkNotNull(chapters["/a/2"]).read)
+                assertTrue(checkNotNull(chapters["/a/3"]).read)
+            }
+        }
+
     private suspend fun mergedWithProgress(
         fixture: MergeFixture,
         dispatcher: CoroutineDispatcher,
@@ -98,6 +181,24 @@ class MergedReadProgressTest {
         MergedSource(fixture.database, source, dispatcher).refresh(mergeKey, fetchedAt = 2L)
 
         return mergeKey
+    }
+
+    private fun MergeFixture.insertChapter(
+        workId: Long,
+        path: String,
+        title: String,
+        read: Boolean = false,
+        sourceOrder: Long = 0L,
+    ) {
+        queries.insertChapter(
+            work_id = workId,
+            path = path,
+            title = title,
+            source_order = sourceOrder,
+            position = 0L,
+            read = read,
+            bookmarked = false,
+        )
     }
 
     private fun workId(

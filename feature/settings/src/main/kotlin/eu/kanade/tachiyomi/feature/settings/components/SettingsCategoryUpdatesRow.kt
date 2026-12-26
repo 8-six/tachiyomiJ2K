@@ -77,7 +77,6 @@ internal fun SettingsCategoryUpdatesRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
                     .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
         ) {
             SettingsTitle(item = item, isModified = isModified)

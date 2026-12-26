@@ -60,6 +60,8 @@ internal fun EntryPanes(
     cover: EntryCoverActions,
     onFilter: () -> Unit,
     onTitlePlace: (bottom: Int) -> Unit = {},
+    scrollToChapterPath: String? = null,
+    onScrollToChapterReady: () -> Unit = {},
 ) {
     val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
     val header = @Composable {
@@ -99,6 +101,8 @@ internal fun EntryPanes(
                 modifier = Modifier.weight(1f - HEADER_PANE_WEIGHT),
                 contentPadding = barSpace + PaddingValues(end = ScrollerGutter, bottom = state.listClearance),
                 onFilter = onFilter,
+                scrollToChapterPath = scrollToChapterPath,
+                onScrollToChapterReady = onScrollToChapterReady,
             )
         }
     } else {
@@ -111,6 +115,8 @@ internal fun EntryPanes(
             barSpace = barSpace,
             header = header,
             onFilter = onFilter,
+            scrollToChapterPath = scrollToChapterPath,
+            onScrollToChapterReady = onScrollToChapterReady,
         )
     }
 }

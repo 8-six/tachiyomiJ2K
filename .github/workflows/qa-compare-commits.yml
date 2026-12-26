@@ -1,0 +1,64 @@
+# Builds the nightly of each commit given and compares their frames on one emulator. The figures are in the log.
+name: QA compare commits
+
+on:
+  workflow_dispatch:
+    inputs:
+      commits:
+        description: Commits to compare, separated by spaces
+        required: true
+      script:
+        description: runs compares journeys with J2K, scroll_bisect scrolls the library alone
+        type: choice
+        default: runs
+        options: [runs, scroll_bisect]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+
+      # The nightly release keeps one build, so each is built here, with its own profile.
+      - name: Build the commits
+        env:
+          COMMITS: ${{ inputs.commits }}
+        run: |
+          for sha in $COMMITS; do
+            git worktree add "../$sha" "$sha"
+            (cd "../$sha" && ./gradlew :app:assembleNightly)
+            mkdir -p "builds/$sha"
+            cp "../$sha"/app/build/outputs/apk/nightly/*x86_64*.apk "builds/$sha/"
+          done
+
+      - name: Trace reader and covers
+        run: pip install --break-system-packages perfetto pillow
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          disk-size: 12G
+          disable-animations: false
+          script: python3 -u e2e/qa/frames/${{ inputs.script }}.py builds

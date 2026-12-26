@@ -1,0 +1,92 @@
+"""Runs every scenario of e2e/qa/scenarios against the app and writes the captures and a summary."""
+
+import argparse
+import importlib.util
+import sys
+import time
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from bridge import adb, shell  # noqa: E402
+from device import DEBUG, NIGHTLY, Device  # noqa: E402
+from perf import COLUMNS  # noqa: E402
+
+
+def crashes() -> str:
+    return adb("logcat", "-d", "-b", "crash").decode(errors="replace").strip()
+
+
+def run(scenario: Path, out: Path) -> tuple[str, str, list[dict[str, str]]]:
+    spec = importlib.util.spec_from_file_location(scenario.stem, scenario)
+    module = importlib.util.module_from_spec(spec)
+    folder = out / scenario.stem
+    # Scenarios named perf_* measure the optimized build; the others look at the debug build.
+    package = NIGHTLY if scenario.stem.startswith("perf_") else DEBUG
+    device = Device(folder, package=package)
+    adb("logcat", "-b", "all", "-c")
+    failure = ""
+
+    try:
+        device.restore()
+        spec.loader.exec_module(module)
+        module.run(device)
+    except Exception:  # A broken scenario must not stop the others.
+        failure = traceback.format_exc()
+        (folder / "error.txt").write_text(failure)
+
+    crash = crashes()
+    if package in crash:
+        (folder / "crash.txt").write_text(crash)
+
+    # A scenario goes on after a failed step, so its error files count too: a green row must mean it tested.
+    missed = len(list(folder.glob("error-*.txt")))
+    result = "failed" if failure else f"failed: {missed} steps" if missed else "ok"
+
+    return (result, "crash" if package in crash else "", device.figures)
+
+
+def settle(seconds: int = 120) -> None:
+    """Waits for the system to finish starting, so its load doesn't end up in the captures and the figures."""
+    shell("settings put global hide_error_dialogs 1")
+    shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS; am force-stop com.google.android.apps.nexuslauncher")
+    end = time.time() + seconds
+    while time.time() < end and float(shell("cat /proc/loadavg").split()[0]) > 3:
+        time.sleep(3)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--apk", type=Path, required=True)
+    parser.add_argument("--nightly", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", nargs="*", default=[], help="names of the scenarios to run, without .py; all if empty")
+    args = parser.parse_args()
+
+    for folder in (args.apk, args.nightly):
+        adb("install", "-r", str(next(folder.rglob("*.apk"))), timeout=300)
+    # As a phone does overnight, from the profile the APK carries.
+    shell(f"cmd package compile -m speed-profile -f {NIGHTLY}", timeout=300)
+    settle()
+    rows = []
+    figures = ["\t".join(COLUMNS)]
+
+    for scenario in sorted((HERE / "scenarios").glob("*.py")):
+        if args.only and scenario.stem not in args.only:
+            continue
+        start = time.time()
+        result, crash, measured = run(scenario, args.out)
+        figures += ["\t".join({"scenario": scenario.stem, **row}.get(name, "") for name in COLUMNS) for row in measured]
+        rows.append(f"{scenario.stem}\t{result}\t{crash}\t{time.time() - start:.0f}s")
+        print(rows[-1], flush=True)
+
+    (args.out / "perf.tsv").write_text("\n".join(figures) + "\n")
+    (args.out / "summary.tsv").write_text("\n".join(rows) + "\n")
+
+    return int(any("\tfailed" in row or "\tcrash\t" in row for row in rows))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -75,6 +75,7 @@ adb -s <serial> exec-out screencap -p > <out-dir>/<screen>-<variant>.png
 document needs one; never commit one with personal data. Look at each screenshot you take.
 
 For repeatable flows, Maestro runs `e2e/maestro` (`maestro test e2e/maestro/launch.yaml`).
+Scripted captures, films and frame figures are in `e2e/qa` (see its README).
 
 ## The matrix
 

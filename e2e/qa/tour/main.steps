@@ -1,0 +1,123 @@
+fresh
+try Skip
+= Library
+shot library
+tap Filter
+shot library-filter
+= Library
+hold Shelf 01.*
+shot library-select
+= Library
+tap Search title.*
+text shelf
+shot library-search
+= Recents
+pages recents
+down
+tap Display options
+shot recents-options
+= Recents
+tap All
+shot recents-all
+tap History
+shot recents-history
+tap Updates
+shot recents-updates
+tap Grouped
+= Recents
+tap Download queue
+shot queue
+= Browse
+shot browse
+tap Extensions
+shot sheet-extensions
+tap Repositories
+shot sheet-repositories
+tap Migration
+shot sheet-migration
+= Browse
+tap More options
+shot browse-menu
+= Browse
+row Local source
+shot local
+= Library
+tap Blue Harbor.*
+tap More options
+shot details-menu
+back
+up
+shot details-scrolled
+= Library
+tap Blue Harbor.*
+hold Chapter 98
+shot details-select
+= Library
+tap Blue Harbor.*
+ls
+tap Chapter 1|Start.*|Resume.*|Continue.*
+ms 800
+shot reader
+at 360,800
+shot reader-menu
+= Recents
+tap More options
+tap Settings
+pages settings
+= Recents
+tap More options
+tap Settings
+row Appearance
+pages set-appearance
+= Recents
+tap More options
+tap Settings
+row Library
+pages set-library
+= Recents
+tap More options
+tap Settings
+row Reading
+pages set-reading
+= Recents
+tap More options
+tap Settings
+row Sources
+pages set-sources
+= Recents
+tap More options
+tap Settings
+row Downloads
+pages set-downloads
+= Recents
+tap More options
+tap Settings
+row Tracking
+pages set-tracking
+= Recents
+tap More options
+tap Settings
+row Backup
+pages set-backup
+= Recents
+tap More options
+tap Settings
+row Storage
+pages set-storage
+= Recents
+tap More options
+tap Settings
+row Security
+pages set-security
+= Library
+tap More options
+tap Statistics
+pages Statistics
+= Library
+tap More options
+tap About
+pages About
+= Library
+tap More options
+tap Help
+pages Help

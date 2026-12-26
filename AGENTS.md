@@ -19,6 +19,8 @@ when an API it uses changed:
 ./gradlew :feature:library:unitTest :feature:library:typedDetekt :app:compileDebugKotlin
 ```
 
+`tools/check.sh :feature:library` does this and shows only the failures.
+
 CI runs the rest after the push. Fix what it reports before you start something else:
 
 ```bash
@@ -119,10 +121,11 @@ you cannot fix it, say what failed and what you tried.
 
 - JUnit Jupiter for logic, Robolectric with JUnit 4 rules for Compose, Roborazzi for the visible
   states of each `XContent`. Fix a bug with a test that fails without the fix.
-- After an intended UI change, record the images, look at them and commit them: `./gradlew
-  :<module>:recordRoborazziDebug -Proborazzi.test.verify=false -Proborazzi.test.record=true`.
+- After an intended UI change, record the images, look at them and commit them:
+  `tools/screenshots/record.sh :<module>`, then the sheets of [screenshots](docs/screenshots.md).
 - Never skip or weaken a test to get green. No waits or retries in a capture, and no `forkEvery` or
   SDK pin on a feature module.
+- On a device or an emulator, or on GitHub without one: [e2e/qa](e2e/qa/README.md).
 - Performance numbers count only on a real phone with a non-debuggable build. An emulator is for
   behavior.
 

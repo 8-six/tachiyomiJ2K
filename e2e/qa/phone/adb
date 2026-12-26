@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""`adb` for a rooted test phone: shell commands run as root, as on the emulator after `adb root`.
+
+Put this folder first in PATH. QA_ADB is the real adb, QA_SERIAL the device.
+"""
+import os, subprocess, sys
+REAL = os.environ["QA_ADB"]
+BASE = [REAL, "-s", os.environ["QA_SERIAL"]]
+
+def quoted(text):
+    return "'" + text.replace("'", "'\\''") + "'"
+
+args = sys.argv[1:]
+if args[:1] in (["root"], ["wait-for-device"]):
+    sys.exit(0)
+if args[:1] == ["shell"]:
+    os.execv(REAL, BASE + ["shell", "su -c " + quoted(" ".join(args[1:]))])
+if args[:1] == ["push"] and args[2].startswith("/data/data/"):
+    subprocess.run(BASE + ["shell", "rm -rf /data/local/tmp/qa-push"], check=True)
+    subprocess.run(BASE + ["push", args[1], "/data/local/tmp/qa-push"], check=True)
+    copy = f"cp -R /data/local/tmp/qa-push/. '{args[2]}' && rm -rf /data/local/tmp/qa-push"
+    os.execv(REAL, BASE + ["shell", "su -c " + quoted(copy)])
+os.execv(REAL, BASE + args)

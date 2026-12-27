@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,6 +47,7 @@ private val ActionIcon = 20.dp
 internal fun ConnectedActions(
     actions: List<ConnectedAction>,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.secondaryContainer,
 ) {
     val corners = LocalTachiAppearance.current.corners
 
@@ -56,6 +58,7 @@ internal fun ConnectedActions(
         actions.forEachIndexed { index, action ->
             ActionCell(
                 action = action,
+                color = if (action.isActive) MaterialTheme.colorScheme.secondaryContainer else color,
                 shape = connectedActionShape(index = index, count = actions.size, corners = corners),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
@@ -83,6 +86,7 @@ internal fun connectedActionShape(
 @Composable
 private fun ActionCell(
     action: ConnectedAction,
+    color: Color,
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
@@ -92,7 +96,7 @@ private fun ActionCell(
         Surface(
             onClick = action.onClick,
             shape = shape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            color = color,
             modifier =
                 Modifier.heightIn(min = ActionHeight).fillMaxWidth().semantics {
                     role = Role.Button

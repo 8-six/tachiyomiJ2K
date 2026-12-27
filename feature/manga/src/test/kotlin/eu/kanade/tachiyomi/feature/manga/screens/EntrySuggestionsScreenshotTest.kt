@@ -61,7 +61,7 @@ class EntrySuggestionsScreenshotTest {
         capture(EntrySuggestions(status = EntrySuggestions.Status.LOADING))
     }
 
-    // J2K's order: the related works, the suggestions, then the count over the chapters it counts.
+    // J2K's order: the related works and the suggestions, then the count over the chapters it counts.
     @Test
     @Config(qualifiers = "w452dp-h1400dp-450dpi", fontScale = 0.85f)
     fun theChapterCountSitsBetweenTheSuggestionsAndTheChapters() {
@@ -69,12 +69,10 @@ class EntrySuggestionsScreenshotTest {
             EntryWithCover(state = suggestionsEntryState(), suggestions = loadedSuggestions())
         }
 
-        val related = composeRule.onNodeWithText("Related").getBoundsInRoot()
         val suggestions = composeRule.onNodeWithText("Suggestions").getBoundsInRoot()
         val count = composeRule.onNodeWithText("1 chapter").getBoundsInRoot()
         val first = composeRule.onNodeWithText("Chapter 1").getBoundsInRoot()
 
-        assertTrue(related.top < suggestions.top)
         assertTrue(suggestions.bottom <= count.top)
         assertTrue(count.bottom <= first.top)
     }

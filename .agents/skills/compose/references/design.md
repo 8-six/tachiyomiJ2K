@@ -27,8 +27,17 @@ and accessibility.
 | Section title that only names its group              | `titleSmall`  | `primary`          |
 | Section title with controls: fold, sort or filter    | `titleMedium` | `onSurface`        |
 
+Section titles aside, `primary` is for what is chosen or can be tapped. Information stays in `onSurfaceVariant`, and a
+problem is in `error`.
+
 ## Actions
 
+- **Main button**: at the bottom of the screen or the sheet, in `primary`, to the right of the other choice, the two
+  joined. A form that is longer than the screen has "Save" at the top instead.
+- **Menu**: an action has an icon before it. What is on or off has a checkbox at the end, and the menu stays open for
+  the next one. One choice of many shows the chosen one in `primary`.
+- **Selecting the chapters of a work**: the top bar becomes close, the count, select all and invert. The bottom bar has
+  the actions, with the rest under "More".
 - **One choice of many**: two or three short options are connected buttons in the row. More open a bottom sheet with the
   radio at the end, and a tap picks and closes. Inside a sheet the choice opens a dialog, so sheets never stack.
 - **Number**: a `−`, the value and a `+`, for a reader who wants one step more or less. A slider is for what is judged
@@ -43,6 +52,7 @@ and accessibility.
 
 ## Exceptions
 
+- Sort and filter of the chapters are a menu on the filter button, so the list changes in view behind it.
 - The calendar of Upcoming keeps its own corner of 24.
 - The title of a chapter in the list of its work is `bodyMedium`, as in J2K, because that list is long.
 - A row of Recents has three lines, and the one in the middle is `bodyMedium` in `onSurface`, as in J2K.

@@ -4,28 +4,35 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertTouchHeightIsEqualTo
-import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SELECTION_TOOLBAR_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
@@ -43,6 +50,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
@@ -139,11 +147,8 @@ class EntrySelectionContentTest {
         val events = mutableListOf<EntryWorkEvent>()
 
         show(novelSelecting, actions = EntryActions(onWorkEvent = { events += it }))
-        composeRule
-            .onNodeWithContentDescription("Export as EPUB")
-            .assertTouchWidthIsEqualTo(48.dp)
-            .assertTouchHeightIsEqualTo(48.dp)
-            .performClick()
+        openMenu()
+        composeRule.onNodeWithText("Export as EPUB").performClick()
 
         assertEquals(listOf<EntryWorkEvent>(EntryEpubEvent.Opened), events)
     }
@@ -158,16 +163,17 @@ class EntrySelectionContentTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Export as EPUB").assertDoesNotExist()
+        openMenu()
+        composeRule.onNodeWithText("Export as EPUB").assertDoesNotExist()
 
         state = novelSelecting.copy(selection = EntrySelection(paths = setOf("/3"), anchor = "/3"))
-        composeRule.onNodeWithContentDescription("Export as EPUB").assertDoesNotExist()
+        composeRule.onNodeWithText("Export as EPUB").assertDoesNotExist()
 
         state = novelSelecting.copy(isExportingEpub = true)
-        composeRule.onNodeWithContentDescription("Export as EPUB").assertDoesNotExist()
+        composeRule.onNodeWithText("Export as EPUB").assertDoesNotExist()
 
         state = novelSelecting
-        composeRule.onNodeWithContentDescription("Export as EPUB").assertExists()
+        composeRule.onNodeWithText("Export as EPUB").assertExists()
     }
 
     @Test
@@ -181,12 +187,13 @@ class EntrySelectionContentTest {
     }
 
     @Test
-    fun theArrowEndsTheSelectionBeforeItLeavesThePage() {
+    fun theSelectionReplacesTheArrowThatLeavesThePage() {
         val events = mutableListOf<EntrySelectionEvent>()
         var backs = 0
 
         show(selecting, actions = EntryActions(onBack = { backs++ }, onSelectionEvent = { events += it }))
-        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Close selection").performClick()
 
         assertEquals(listOf(EntrySelectionEvent.Cleared), events)
         assertEquals(0, backs)
@@ -203,7 +210,7 @@ class EntrySelectionContentTest {
         repeat(FLINGS) { composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performTouchInput { swipeUp() } }
 
         val row = composeRule.onNodeWithText("Chapter 30").getUnclippedBoundsInRoot()
-        val bar = composeRule.onNodeWithText("1 selected").getUnclippedBoundsInRoot()
+        val bar = composeRule.onNodeWithTag(ENTRY_SELECTION_TOOLBAR_TAG).getUnclippedBoundsInRoot()
 
         assertTrue(row.bottom < bar.top)
     }
@@ -214,10 +221,10 @@ class EntrySelectionContentTest {
 
         show(selecting, actions = EntryActions(onBulkAction = { actions += it }))
         composeRule.onNodeWithContentDescription("Mark as unread").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Mark previous as read").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Mark as read").performClick()
         composeRule.onNodeWithText("Bookmark").performClick()
-        composeRule.onNodeWithContentDescription("Remove bookmark").performClick()
+        openMenu()
+        composeRule.onNodeWithText("Remove bookmark").performClick()
         composeRule.onNodeWithText("Download").performClick()
         composeRule.onNodeWithContentDescription("Delete downloads").performClick()
         composeRule.onNodeWithText("Delete the download of 1 chapter?").assertExists()
@@ -233,6 +240,37 @@ class EntrySelectionContentTest {
             ),
             actions,
         )
+    }
+
+    @Test
+    fun aCustomRangeSaysWhatToTapNextAndOffersNoActions() {
+        var state by
+            mutableStateOf(loaded.copy(selection = EntrySelection(rangeAction = EntryBulkAction.MARK_READ)))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) { EntryContent(state = state, actions = EntryActions()) }
+        }
+
+        composeRule.onNodeWithText("Select starting chapter").assertExists()
+        composeRule.onNodeWithTag(ENTRY_SELECTION_TOOLBAR_TAG).assertDoesNotExist()
+
+        state =
+            loaded.copy(selection = EntrySelection(paths = setOf("/3"), rangeAction = EntryBulkAction.MARK_READ))
+
+        composeRule.onNodeWithText("Select ending chapter").assertExists()
+        composeRule.onNodeWithTag(ENTRY_SELECTION_TOOLBAR_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun chapterMenuPtBr() {
+        captureChapterMenu()
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 1.3f)
+    fun chapterMenuDarkFontScale() {
+        captureChapterMenu(darkTheme = true)
     }
 
     @Test
@@ -304,6 +342,29 @@ class EntrySelectionContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    // The menu shows in a window of its own, so the whole screen is captured.
+    private fun captureChapterMenu(darkTheme: Boolean = false) {
+        val page = fullPage()
+        val chapters = page.chapters.map { row -> row.copy(readAt = 0L) }
+
+        show(
+            page.copy(chapters = chapters, selection = EntrySelection(paths = setOf("/41"), anchor = "/41")),
+            darkTheme = darkTheme,
+        )
+        composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performScrollToIndex(FIRST_CHAPTERS)
+        openMenu()
+        captureScreenRoboImage()
+    }
+
+    private fun openMenu() {
+        composeRule
+            .onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag(ENTRY_SELECTION_TOOLBAR_TAG)))
+            .onLast()
+            // A touch leaves a ripple, which runs on the real clock and changes the images.
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+    }
+
     private fun show(
         state: EntryUiState,
         darkTheme: Boolean = false,
@@ -318,5 +379,6 @@ class EntrySelectionContentTest {
 
     private companion object {
         const val FLINGS = 8
+        const val FIRST_CHAPTERS = 2
     }
 }

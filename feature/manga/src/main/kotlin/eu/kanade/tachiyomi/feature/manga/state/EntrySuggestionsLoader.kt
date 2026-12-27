@@ -24,7 +24,7 @@ class EntrySuggestionsLoader(
     val isRowEnabled: Boolean
         get() = preferences.mangaSuggestions().get() != MODE_NEVER
 
-    /** The sort sheet's switch: on is J2K's default of searching on Wi-Fi only. */
+    /** The filter menu's switch: on is J2K's default of searching on Wi-Fi only. */
     fun setRowEnabled(isEnabled: Boolean) {
         preferences.mangaSuggestions().set(if (isEnabled) MODE_UNMETERED else MODE_NEVER)
     }

@@ -195,7 +195,7 @@ private fun MemberText(
 private fun chapterText(row: MergedSourceRow): String =
     if (row.usedCount < row.chapterCount) {
         pluralStringResource(
-            id = R.plurals.entry_merged_chapters_used,
+            id = R.plurals.entry_chapters_of_total,
             count = row.chapterCount,
             row.usedCount,
             row.chapterCount,

@@ -122,21 +122,26 @@ class EntryViewModelSelectionTest {
         }
 
     @Test
-    fun `mark previous as read is offered for one pick and marks the chapters before it`() =
+    fun `picks read only in part leave the way back to the menu`() =
         selecting { viewModel ->
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/3"))
-
-            assertTrue(EntryBulkAction.MARK_PREVIOUS_READ in viewModel.state.value.bulkActions)
-
-            viewModel.onBulkAction(EntryBulkAction.MARK_PREVIOUS_READ)
+            viewModel.onBulkAction(EntryBulkAction.MARK_READ)
             settle()
+            viewModel.onEvent(EntrySelectionEvent.LongPressed("/3"))
 
-            assertEquals(setOf("/2", "/1"), readPaths())
+            assertTrue(EntryBulkAction.MARK_UNREAD in viewModel.state.value.bulkActions)
+            assertEquals(emptyList<EntryBulkAction>(), viewModel.state.value.extraBulkActions)
+            assertEquals(
+                "/3",
+                viewModel.state.value.pickedChapter
+                    ?.path,
+            )
 
-            viewModel.onEvent(EntrySelectionEvent.LongPressed("/5"))
-            viewModel.onEvent(EntrySelectionEvent.Toggled("/4"))
+            viewModel.onEvent(EntrySelectionEvent.Toggled("/2"))
 
-            assertFalse(EntryBulkAction.MARK_PREVIOUS_READ in viewModel.state.value.bulkActions)
+            assertTrue(EntryBulkAction.MARK_READ in viewModel.state.value.bulkActions)
+            assertEquals(listOf(EntryBulkAction.MARK_UNREAD), viewModel.state.value.extraBulkActions)
+            assertEquals(null, viewModel.state.value.pickedChapter)
         }
 
     @Test
@@ -148,10 +153,8 @@ class EntryViewModelSelectionTest {
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/3"))
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/1"))
 
-            assertTrue(
-                viewModel.state.value.bulkActions
-                    .containsAll(listOf(EntryBulkAction.BOOKMARK, EntryBulkAction.REMOVE_BOOKMARK)),
-            )
+            assertTrue(EntryBulkAction.BOOKMARK in viewModel.state.value.bulkActions)
+            assertEquals(listOf(EntryBulkAction.REMOVE_BOOKMARK), viewModel.state.value.extraBulkActions)
 
             viewModel.onBulkAction(EntryBulkAction.BOOKMARK)
             settle()

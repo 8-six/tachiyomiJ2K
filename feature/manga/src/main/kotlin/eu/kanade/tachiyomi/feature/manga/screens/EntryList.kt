@@ -16,15 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ChapterCountRow
-import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySectionGap
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
@@ -36,16 +33,6 @@ import eu.kanade.tachiyomi.feature.manga.state.isAwaitingChapters
 import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
 import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 
-// The selection bar's two rows and the space around them.
-private val SelectionBarClearance = 152.dp
-
-/** The selection bar spans the list, so the last chapter scrolls clear of it. The read button moves aside instead. */
-internal val EntryUiState.listClearance: Dp
-    get() = if (selection.isActive) SelectionBarClearance else 0.dp
-
-// The suggestions and the relations rows.
-private const val SUGGESTION_ITEMS = 2
-
 @Suppress("LongParameterList", "LongMethod") // The inputs plus the list overlay.
 @Composable
 internal fun ChapterList(
@@ -56,9 +43,9 @@ internal fun ChapterList(
     listState: LazyListState,
     stage: Int,
     barSpace: PaddingValues,
-    onFilter: () -> Unit,
+    filter: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(bottom = state.listClearance),
+    contentPadding: PaddingValues = PaddingValues(),
     /** Null when the header has its own pane. */
     header: (@Composable () -> Unit)? = null,
     scrollToChapterPath: String? = null,
@@ -67,7 +54,7 @@ internal fun ChapterList(
     val chapters = remember(state.chapters, stage) { state.chapters.revealedAt(stage) }
     // With the first rows: a block that came a frame later would push them down.
     val shownSuggestions = suggestions.takeIf { stage >= REVEAL_ROWS }
-    val rollingItems = if (shownSuggestions != null) SUGGESTION_ITEMS else 0
+    val rollingItems = if (shownSuggestions != null) 1 else 0
     val isAwaiting = state.isAwaitingChapters
     val isFirstFetch = isAwaiting && !state.isLoading
     val emptyItems = state.emptyItems(stage = stage, isAwaiting = isAwaiting)
@@ -115,7 +102,7 @@ internal fun ChapterList(
                 suggestionRows(state = state, suggestions = shownSuggestions, actions = actions)
             }
 
-            countRow(state = state, isShown = stage >= REVEAL_ROWS && !isAwaiting, onFilter = onFilter)
+            countRow(state = state, isShown = stage >= REVEAL_ROWS && !isAwaiting, filter = filter)
 
             standInRows(
                 isFirstFetch = isFirstFetch,
@@ -199,10 +186,10 @@ private fun LazyListScope.standInRows(
 private fun LazyListScope.countRow(
     state: EntryUiState,
     isShown: Boolean,
-    onFilter: () -> Unit,
+    filter: @Composable () -> Unit,
 ) {
     item(key = "count", contentType = "count") {
-        if (isShown) ChapterCountRow(state = state, onFilter = onFilter)
+        if (isShown) ChapterCountRow(state = state, filter = filter)
     }
 }
 
@@ -215,14 +202,6 @@ internal fun LazyListScope.suggestionRows(
     // The searches go through the source's rate limiter, so they wait until the chapters came or failed.
     val isSearchDue = !state.isAwaitingChapters
     val open = { item: EntrySuggestion -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) }
-
-    item(key = "relations", contentType = "relations") {
-        EntryRelationsRow(
-            suggestions = suggestions,
-            onClick = open,
-            modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
-        )
-    }
 
     // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
     item(key = "suggestions", contentType = "suggestions") {

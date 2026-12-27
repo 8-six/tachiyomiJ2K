@@ -58,7 +58,7 @@ internal fun EntryPanes(
     headerState: LazyListState,
     barSpace: PaddingValues,
     cover: EntryCoverActions,
-    onFilter: () -> Unit,
+    filter: @Composable () -> Unit,
     onTitlePlace: (bottom: Int) -> Unit = {},
     scrollToChapterPath: String? = null,
     onScrollToChapterReady: () -> Unit = {},
@@ -99,8 +99,8 @@ internal fun EntryPanes(
                 stage = stage,
                 barSpace = barSpace,
                 modifier = Modifier.weight(1f - HEADER_PANE_WEIGHT),
-                contentPadding = barSpace + PaddingValues(end = ScrollerGutter, bottom = state.listClearance),
-                onFilter = onFilter,
+                contentPadding = barSpace + PaddingValues(end = ScrollerGutter),
+                filter = filter,
                 scrollToChapterPath = scrollToChapterPath,
                 onScrollToChapterReady = onScrollToChapterReady,
             )
@@ -114,7 +114,7 @@ internal fun EntryPanes(
             stage = stage,
             barSpace = barSpace,
             header = header,
-            onFilter = onFilter,
+            filter = filter,
             scrollToChapterPath = scrollToChapterPath,
             onScrollToChapterReady = onScrollToChapterReady,
         )

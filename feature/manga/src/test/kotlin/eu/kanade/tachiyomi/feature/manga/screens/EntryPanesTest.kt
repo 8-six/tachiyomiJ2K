@@ -95,7 +95,7 @@ class EntryPanesTest {
             .onNode(hasContentDescription("Filter and sort") and hasAnyAncestor(hasTestTag(ENTRY_CHAPTERS_TAG)))
             .performClick()
 
-        composeRule.onNodeWithText("By upload date").assertExists()
+        composeRule.onNodeWithText("Upload date").assertExists()
     }
 
     @Test

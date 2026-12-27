@@ -46,7 +46,6 @@
     <string name="entry_continue_reading">Continuar lendo</string>
     <string name="entry_chapter_number">Capítulo %1$s</string>
     <string name="entry_chapter_number_title">Capítulo %1$s: %2$s</string>
-    <string name="entry_chapter_menu">Opções do capítulo</string>
     <string name="entry_mark_read">Marcar como lido</string>
     <string name="entry_mark_unread">Marcar como não lido</string>
     <string name="entry_mark_previous_read">Marcar anteriores como lidos</string>
@@ -60,21 +59,22 @@
     <string name="entry_download_cancel">Cancelar download</string>
     <string name="entry_download_delete">Apagar download</string>
     <string name="entry_download_retry">Tentar baixar novamente</string>
-    <string name="entry_sort">Ordenar</string>
-    <string name="entry_sort_source">Pela fonte</string>
-    <string name="entry_sort_number">Pelo número do capítulo</string>
-    <string name="entry_sort_upload_date">Pela data de envio</string>
+    <string name="entry_sort">Ordenar por</string>
+    <string name="entry_sort_source">Ordem da fonte</string>
+    <string name="entry_sort_number">Número do capítulo</string>
+    <string name="entry_sort_upload_date">Data de envio</string>
     <string name="entry_sort_descending">Decrescente</string>
-    <string name="entry_filter">Filtrar</string>
+    <string name="entry_filter">Mostrar só</string>
     <string name="entry_filter_unread">Não lidos</string>
     <string name="entry_filter_downloaded">Baixados</string>
     <string name="entry_filter_bookmarked">Com marcador</string>
-    <string name="entry_filter_summary_read">Lido</string>
-    <string name="entry_filter_summary_unread">Não lido</string>
-    <string name="entry_filter_summary_downloaded">Baixado</string>
-    <string name="entry_filter_summary_not_downloaded">Não baixado</string>
-    <string name="entry_filter_summary_bookmarked">Com marcador</string>
-    <string name="entry_filter_summary_not_bookmarked">Sem marcador</string>
+    <string name="entry_filter_read">Lidos</string>
+    <string name="entry_filter_not_downloaded">Não baixados</string>
+    <string name="entry_filter_not_bookmarked">Sem marcador</string>
+    <string name="entry_filter_list">Na lista</string>
+    <string name="entry_filter_defaults">Padrão</string>
+    <string name="entry_default_sort">Ordem</string>
+    <string name="entry_default_filters">Filtros</string>
     <string name="entry_hide_titles">Ocultar títulos dos capítulos</string>
     <string name="entry_set_as_default">Definir como padrão</string>
     <string name="entry_reset">Voltar ao padrão</string>
@@ -83,6 +83,7 @@
     <string name="entry_merge_disabled">Mostrar os capítulos de cada grupo</string>
     <string name="entry_scanlator_move_up">Subir %1$s</string>
     <string name="entry_scanlator_priority_reset">Redefinir prioridade</string>
+    <string name="entry_scanlators_order">Prioridade e mescla</string>
     <string name="entry_categories">Adicionar às categorias</string>
     <string name="entry_ok">OK</string>
     <string name="entry_source_unavailable">A fonte desta série não está instalada.</string>
@@ -149,9 +150,9 @@
     </plurals>
     <string name="entry_action_read">Lido</string>
     <string name="entry_action_unread">Não lido</string>
-    <string name="entry_action_previous">Anteriores</string>
     <string name="entry_action_bookmark">Marcar</string>
     <string name="entry_action_remove_bookmark">Desmarcar</string>
+    <string name="entry_action_more">Mais</string>
     <string name="entry_selection_close">Fechar seleção</string>
     <string name="entry_select">Selecionar</string>
     <string name="entry_select_all">Selecionar tudo</string>
@@ -164,11 +165,10 @@
     </plurals>
     <string name="entry_delete">Apagar</string>
     <string name="entry_suggestions">Sugestões</string>
-    <string name="entry_suggestions_none">Sem sugestões para este título.</string>
     <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente novamente.</string>
     <string name="entry_suggestions_retry">Tentar novamente</string>
     <string name="entry_suggestions_show_all">Mostrar todas as sugestões</string>
-    <string name="entry_suggestions_switch">Mostrar sugestões na página de detalhes</string>
+    <string name="entry_suggestions_switch">Mostrar sugestões</string>
     <string name="entry_related">Relacionados</string>
     <string name="entry_relation_prequel">Prelúdio</string>
     <string name="entry_relation_sequel">Continuação</string>
@@ -194,7 +194,7 @@
     <string name="entry_merged_is_info">Fornece os detalhes</string>
     <string name="entry_merged_no_updates">Sem novos capítulos</string>
     <string name="entry_merged_stop_updates">Não receber novos capítulos</string>
-    <plurals name="entry_merged_chapters_used">
+    <plurals name="entry_chapters_of_total">
         <item quantity="one">%1$d de %2$d capítulo</item>
         <item quantity="many">%1$d de %2$d capítulos</item>
         <item quantity="other">%1$d de %2$d capítulos</item>

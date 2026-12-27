@@ -4,9 +4,6 @@ package eu.kanade.tachiyomi.feature.manga.state
 enum class EntryBulkAction {
     MARK_READ,
     MARK_UNREAD,
-
-    /** Offered for one picked chapter: the chapters before it in the list are marked read, as in its menu. */
-    MARK_PREVIOUS_READ,
     BOOKMARK,
     REMOVE_BOOKMARK,
     DOWNLOAD,

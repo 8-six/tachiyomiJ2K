@@ -9,5 +9,7 @@ internal data class ConnectedAction(
     val icon: Painter,
     val label: String,
     val description: String = label,
+    /** Whether what it opens is on screen. */
+    val isActive: Boolean = false,
     val onClick: () -> Unit,
 )

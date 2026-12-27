@@ -82,9 +82,7 @@ internal fun ChapterItem(
 
     val title = chapterTitle(chapter, isTitleHidden)
     val hiddenLabel = stringResource(R.string.entry_chapter_hidden).takeIf { chapter.isHidden }
-    val uploaded = uploadedLabel(chapter)
-
-    val details = listOfNotNull(hiddenLabel, uploaded, progress(chapter, kind), chapter.scanlator?.ifBlank { null })
+    val details = listOfNotNull(hiddenLabel) + chapterDetails(chapter, kind)
     val container by animateColorAsState(
         targetValue = if (isSelected) scheme.secondaryContainer else tachiCardColor(),
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -180,7 +178,15 @@ internal fun ChapterDownloadAction.label(): Int =
         ChapterDownloadAction.RETRY -> R.string.entry_download_retry
     }
 
-internal fun uploadedLabel(chapter: EntryChapterRow): String? =
+/** When the chapter came out, how far it was read and who translated it: what is known of them. */
+@Composable
+@ReadOnlyComposable
+internal fun chapterDetails(
+    chapter: EntryChapterRow,
+    kind: MediaKind,
+): List<String> = listOfNotNull(uploadedLabel(chapter), progress(chapter, kind), chapter.scanlator?.ifBlank { null })
+
+private fun uploadedLabel(chapter: EntryChapterRow): String? =
     chapter.uploadDate ?: chapter.uploadedAt.takeIf { millis -> millis > 0 }?.let { millis ->
         DateUtils.getRelativeTimeSpanString(millis).toString()
     }

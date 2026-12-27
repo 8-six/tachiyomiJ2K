@@ -5,20 +5,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.feature.manga.components.ENTRY_RELATIONS_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_ALL_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_RETRY_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_SUGGESTIONS_TAG
@@ -31,6 +32,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkRelation
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,10 +56,9 @@ class EntrySuggestionsRowTest {
         composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).assertDoesNotExist()
     }
 
-    // The chapters under the row stay where they are from before the search to after it found nothing.
     @Test
-    fun `the row takes the same room before, during and after an empty search`() {
-        var suggestions by mutableStateOf(EntrySuggestions(status = EntrySuggestions.Status.PENDING))
+    fun `the row leaves no room once the search finds nothing`() {
+        var suggestions by mutableStateOf(EntrySuggestions(status = EntrySuggestions.Status.LOADING))
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -68,21 +69,24 @@ class EntrySuggestionsRowTest {
             }
         }
 
-        val below = composeRule.onNodeWithText("Below")
-        val top = below.getUnclippedBoundsInRoot().top
+        suggestions = EntrySuggestions(status = EntrySuggestions.Status.HIDDEN)
 
-        listOf(EntrySuggestions.Status.LOADING, EntrySuggestions.Status.EMPTY).forEach { status ->
-            suggestions = EntrySuggestions(status = status)
+        composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_TAG).assertDoesNotExist()
+        assertEquals(0.dp, composeRule.onNodeWithText("Below").getUnclippedBoundsInRoot().top)
+    }
 
-            assertEquals(top, below.getUnclippedBoundsInRoot().top)
-        }
+    @Test
+    fun `related works show on their own when the search finds nothing`() {
+        show(loadedSuggestions().copy(status = EntrySuggestions.Status.HIDDEN, items = emptyList()))
 
-        composeRule.onNodeWithText("No suggestions for this title.").assertIsDisplayed()
+        composeRule.onNodeWithText("Related").assertIsDisplayed()
+        composeRule.onNodeWithText("Side story").assertIsDisplayed()
+        composeRule.onNodeWithText("Suggestions").assertDoesNotExist()
     }
 
     @Test
     fun `a suggestion opens on tap`() {
-        show(loadedSuggestions())
+        show(loadedSuggestions().copy(relations = emptyList()))
         composeRule.onNodeWithText("Ao Haru Ride").performClick()
 
         assertEquals(EntrySuggestionsEvent.Clicked(loadedSuggestions().items.first()), events.last())
@@ -135,7 +139,7 @@ class EntrySuggestionsRowTest {
 
     @Test
     fun `a work the library holds says so on its card`() {
-        show(loadedSuggestions())
+        show(loadedSuggestions().copy(relations = emptyList()))
 
         composeRule.onNodeWithContentDescription("Honey and Clover, In library").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Ao Haru Ride").assertIsDisplayed()
@@ -144,15 +148,54 @@ class EntrySuggestionsRowTest {
     @Test
     fun `related works are listed with their relation and open on tap`() {
         show(loadedSuggestions())
-        composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performScrollToNode(hasTestTag(ENTRY_RELATIONS_TAG))
-
-        composeRule.onNodeWithTag(ENTRY_RELATIONS_TAG).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Blue Period Short Stories, Side story, In library").assertExists()
         composeRule.onNodeWithText("Side story").assertIsDisplayed()
         composeRule.onNodeWithText("Adaptation").assertIsDisplayed()
         composeRule.onNodeWithText("Blue Period (Anime)").performClick()
 
         assertEquals(EntrySuggestionsEvent.Clicked(loadedSuggestions().relations[1]), events.last())
+    }
+
+    @Test
+    fun `related works that come late show before the suggestions`() {
+        var suggestions by mutableStateOf(loadedSuggestions().copy(relations = emptyList()))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntrySuggestionsRow(suggestions = suggestions, onClick = {}, onRetry = {})
+            }
+        }
+
+        suggestions = loadedSuggestions()
+
+        val related = composeRule.onNodeWithText("Blue Period Short Stories").assertIsDisplayed()
+        val suggested = composeRule.onNodeWithText("Ao Haru Ride")
+
+        assertTrue(related.getUnclippedBoundsInRoot().left < suggested.getUnclippedBoundsInRoot().left)
+    }
+
+    @Test
+    fun `a work that is both related and suggested shows once`() {
+        val related = relatedWork(title = "Blue Period Next", relation = WorkRelation.SEQUEL)
+
+        show(
+            EntrySuggestions(
+                status = EntrySuggestions.Status.LOADED,
+                items = listOf(related.copy(relation = null)),
+                relations = listOf(related),
+            ),
+        )
+
+        composeRule.onAllNodesWithText("Blue Period Next").assertCountEquals(1)
+        composeRule.onNodeWithText("Sequel").assertIsDisplayed()
+    }
+
+    @Test
+    fun `related works keep the retry of a failed search after them`() {
+        show(loadedSuggestions().copy(status = EntrySuggestions.Status.FAILED, items = emptyList()))
+        composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_RETRY_TAG).performScrollTo().performClick()
+
+        assertEquals(EntrySuggestionsEvent.Retried("Blue Period"), events.last())
     }
 
     @Test
@@ -168,7 +211,6 @@ class EntrySuggestionsRowTest {
         show(EntrySuggestions(status = EntrySuggestions.Status.LOADING))
 
         composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_ALL_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(ENTRY_RELATIONS_TAG).assertDoesNotExist()
     }
 
     private fun show(suggestions: EntrySuggestions) {

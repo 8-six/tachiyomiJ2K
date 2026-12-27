@@ -105,14 +105,6 @@ internal class EntryChapterActions(
                 )
             }
 
-            EntryBulkAction.MARK_PREVIOUS_READ -> {
-                picked.singleOrNull()?.let { chapter ->
-                    val event = EntryChapterEvent.PreviousMarked(path = chapter.path, isRead = true)
-
-                    run(event = event, chapter = chapter, source = source, downloads = downloads)
-                }
-            }
-
             EntryBulkAction.BOOKMARK, EntryBulkAction.REMOVE_BOOKMARK -> {
                 val isBookmarked = action == EntryBulkAction.BOOKMARK
 

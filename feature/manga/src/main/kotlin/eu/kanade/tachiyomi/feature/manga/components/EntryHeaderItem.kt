@@ -4,27 +4,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
-import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryActions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
@@ -32,8 +21,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.missingChapters
 
 const val ENTRY_HEADER_TAG = "entry_header"
-const val ENTRY_FILTER_BUTTON_TAG = "entry_filter_button"
-const val ENTRY_FILTER_BADGE_TAG = "entry_filter_badge"
 
 // J2K's margins above the sections of `manga_header_item`: the tags sit closer to their description.
 internal val EntrySectionGap = 12.dp
@@ -113,53 +100,31 @@ private fun HeaderBody(
     }
 }
 
-// The count with J2K's filter button.
+/** The count of the chapters, or of those the filters let through, with J2K's filter button. */
 @Composable
 internal fun ChapterCountRow(
     state: EntryUiState,
-    onFilter: () -> Unit,
+    filter: @Composable () -> Unit,
 ) {
-    val filterSummary = activeFilterSummary(state)
-
     EntrySectionHeading(
         text = chapterCountText(state),
         modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(EntrySectionGap)),
         isMajor = true,
-        summary = filterSummary,
-    ) {
-        TachiTooltip(label = stringResource(R.string.entry_filter_and_sort)) {
-            TachiIconButton(
-                onClick = onFilter,
-                modifier =
-                    Modifier
-                        .testTag(ENTRY_FILTER_BUTTON_TAG)
-                        .semantics { if (filterSummary != null) stateDescription = filterSummary },
-            ) {
-                BadgedBox(
-                    badge = {
-                        if (filterSummary != null) {
-                            Badge(
-                                modifier = Modifier.testTag(ENTRY_FILTER_BADGE_TAG),
-                                containerColor = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_filter_list_24dp),
-                        contentDescription = stringResource(R.string.entry_filter_and_sort),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-    }
+        action = { filter() },
+    )
 }
 
 @Composable
 private fun chapterCountText(state: EntryUiState): String {
+    val shown = state.chapters.size
+    val total = shown + state.filteredOut
     val count =
-        pluralStringResource(id = R.plurals.entry_chapter_count, count = state.chapters.size, state.chapters.size)
+        if (state.filteredOut == 0) {
+            pluralStringResource(id = R.plurals.entry_chapter_count, count = shown, shown)
+        } else {
+            pluralStringResource(id = R.plurals.entry_chapters_of_total, count = total, shown, total)
+        }
+
     val missing = state.missingChapters
 
     return if (missing > 0) {
@@ -171,37 +136,4 @@ private fun chapterCountText(state: EntryUiState): String {
     } else {
         count
     }
-}
-
-// J2K's currentFilters(): the active chapter filters in the order its sheet lists them.
-@ReadOnlyComposable
-@Composable
-private fun activeFilterSummary(state: EntryUiState): String? {
-    val filters = state.listSettings.shown
-    val parts =
-        buildList {
-            when (filters.unread) {
-                ChapterTriState.INCLUDE -> add(stringResource(R.string.entry_filter_summary_unread))
-                ChapterTriState.EXCLUDE -> add(stringResource(R.string.entry_filter_summary_read))
-                ChapterTriState.ANY -> Unit
-            }
-
-            when (filters.downloaded) {
-                ChapterTriState.INCLUDE -> add(stringResource(R.string.entry_filter_summary_downloaded))
-                ChapterTriState.EXCLUDE -> add(stringResource(R.string.entry_filter_summary_not_downloaded))
-                ChapterTriState.ANY -> Unit
-            }
-
-            when (filters.bookmarked) {
-                ChapterTriState.INCLUDE -> add(stringResource(R.string.entry_filter_summary_bookmarked))
-                ChapterTriState.EXCLUDE -> add(stringResource(R.string.entry_filter_summary_not_bookmarked))
-                ChapterTriState.ANY -> Unit
-            }
-
-            if (state.scanlators.hidden.isNotEmpty()) {
-                add(stringResource(R.string.entry_scanlators))
-            }
-        }
-
-    return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
 }

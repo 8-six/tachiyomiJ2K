@@ -115,6 +115,7 @@ class EntryUiStateTest {
         assertEquals(listOf("/2"), state.chapters.map { it.path })
         assertEquals(listOf("Beta", "Alpha"), state.scanlators.order)
         assertEquals(setOf("Alpha"), state.scanlators.hidden)
+        assertEquals(2, state.filteredOut)
     }
 
     @Test

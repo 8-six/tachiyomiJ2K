@@ -144,14 +144,7 @@ class EntrySuggestionsViewModel(
             }
 
             found.isEmpty() -> {
-                val kept =
-                    if (status == EntrySuggestions.Status.LOADING) {
-                        EntrySuggestions.Status.EMPTY
-                    } else {
-                        EntrySuggestions.Status.HIDDEN
-                    }
-
-                copy(status = kept, items = emptyList())
+                copy(status = EntrySuggestions.Status.HIDDEN, items = emptyList())
             }
 
             else -> {

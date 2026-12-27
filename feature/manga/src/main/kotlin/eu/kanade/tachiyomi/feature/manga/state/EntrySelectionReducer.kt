@@ -41,22 +41,46 @@ internal fun EntrySelection.within(rows: List<EntryChapterRow>): EntrySelection 
     return copy(paths = kept, anchor = anchor?.takeIf { path -> path in kept })
 }
 
-/** The bulk actions that would change at least one picked chapter. */
+/** The buttons of the selection bar: only actions that would change a picked chapter, one per kind of change. */
 val EntryUiState.bulkActions: List<EntryBulkAction>
     get() {
-        val picked = chapters.filter { row -> row.path in selection.paths }
+        val picked = pickedRows
         val statuses = picked.mapNotNull { row -> row.download?.status }.toSet()
 
+        if (picked.isEmpty()) return emptyList()
+
         return buildList {
-            if (picked.any { row -> !row.isRead }) add(EntryBulkAction.MARK_READ)
-            if (picked.any { row -> row.isRead }) add(EntryBulkAction.MARK_UNREAD)
-            if (picked.size == 1) add(EntryBulkAction.MARK_PREVIOUS_READ)
-            if (picked.any { row -> !row.isBookmarked }) add(EntryBulkAction.BOOKMARK)
-            if (picked.any { row -> row.isBookmarked }) add(EntryBulkAction.REMOVE_BOOKMARK)
+            add(if (picked.any { row -> !row.isRead }) EntryBulkAction.MARK_READ else EntryBulkAction.MARK_UNREAD)
+            add(
+                if (picked.any { row -> !row.isBookmarked }) {
+                    EntryBulkAction.BOOKMARK
+                } else {
+                    EntryBulkAction.REMOVE_BOOKMARK
+                },
+            )
+
             if (ChapterDownloadStatus.NOT_DOWNLOADED in statuses) add(EntryBulkAction.DOWNLOAD)
             if (ChapterDownloadStatus.DOWNLOADED in statuses) add(EntryBulkAction.DELETE_DOWNLOAD)
         }
     }
+
+/** What the bar leaves to its menu: the way back for picks that are read or bookmarked only in part. */
+val EntryUiState.extraBulkActions: List<EntryBulkAction>
+    get() {
+        val picked = pickedRows
+
+        return buildList {
+            if (picked.distinctBy { row -> row.isRead }.size > 1) add(EntryBulkAction.MARK_UNREAD)
+            if (picked.distinctBy { row -> row.isBookmarked }.size > 1) add(EntryBulkAction.REMOVE_BOOKMARK)
+        }
+    }
+
+/** The one picked chapter, which the bar's menu is then about. */
+val EntryUiState.pickedChapter: EntryChapterRow?
+    get() = pickedRows.singleOrNull()
+
+private val EntryUiState.pickedRows: List<EntryChapterRow>
+    get() = chapters.filter { row -> row.path in selection.paths }
 
 private fun EntrySelection.longPressed(
     path: String,

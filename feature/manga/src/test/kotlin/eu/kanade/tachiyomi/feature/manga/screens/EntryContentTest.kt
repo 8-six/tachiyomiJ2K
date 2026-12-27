@@ -48,8 +48,6 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
-import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FILTER_BADGE_TAG
-import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FILTER_BUTTON_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
@@ -110,6 +108,7 @@ class EntryContentTest {
                         ),
                 ),
             scanlators = EntryScanlators(order = listOf("Alpha", "Beta"), hidden = setOf("Beta")),
+            filteredOut = 45,
         )
 
     @Test
@@ -457,7 +456,7 @@ class EntryContentTest {
         repeat(FRAMES_TO_SWAP) { composeRule.mainClock.advanceTimeByFrame() }
 
         composeRule.onNodeWithContentDescription("Close selection").assertExists()
-        composeRule.onNodeWithContentDescription("More options").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
     }
 
     @Test
@@ -466,7 +465,7 @@ class EntryContentTest {
         val picked = loaded.copy(selection = EntrySelection(paths = setOf("/3")))
 
         show(picked, actions = EntryActions(onChapterEvent = { chapters += it }))
-        composeRule.onNodeWithContentDescription("Chapter options").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Mark previous as read").performClick()
 
         assertEquals(listOf(EntryChapterEvent.PreviousMarked(path = "/3", isRead = true)), chapters)
@@ -484,7 +483,7 @@ class EntryContentTest {
             }
 
         show(loaded.copy(chapters = chapters, selection = EntrySelection(paths = setOf("/3"))))
-        composeRule.onNodeWithContentDescription("Chapter options").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Read ", substring = true, useUnmergedTree = true).assertExists()
 
         // The row and the menu's header both show it.
@@ -580,10 +579,10 @@ class EntryContentTest {
     }
 
     @Test
-    fun activeChapterFiltersAreSummarizedBesideTheFilterButton() {
+    fun activeChapterFiltersCountTheChaptersAndMarkTheFilterButton() {
         show(filtered)
 
-        composeRule.onNodeWithText("Read, Downloaded, Not bookmarked, Scanlators").assertExists()
+        composeRule.onNodeWithText("3 of 48 chapters").assertExists()
         composeRule.onNodeWithContentDescription("Filter and sort").assertIsDisplayed()
         composeRule
             .onNodeWithTag(ENTRY_FILTER_BUTTON_TAG)
@@ -594,26 +593,6 @@ class EntryContentTest {
                 ),
             )
         composeRule.onNodeWithTag(ENTRY_FILTER_BADGE_TAG, useUnmergedTree = true).assertExists()
-    }
-
-    @Test
-    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
-    fun activeChapterFiltersAreSummarizedInPortuguese() {
-        show(
-            loaded.copy(
-                listSettings =
-                    EntryListSettings(
-                        shown =
-                            ChapterListSettings(
-                                unread = ChapterTriState.EXCLUDE,
-                                downloaded = ChapterTriState.INCLUDE,
-                                bookmarked = ChapterTriState.EXCLUDE,
-                            ),
-                    ),
-            ),
-        )
-
-        composeRule.onNodeWithText("Lido, Baixado, Sem marcador").assertExists()
     }
 
     @Test
@@ -693,7 +672,7 @@ class EntryContentTest {
     }
 
     @Test
-    fun entryFilterSummaryHighContrast() {
+    fun entryFilteredHighContrast() {
         show(filtered, contrast = ThemeContrast.HIGH)
         composeRule.onRoot().captureRoboImage()
     }

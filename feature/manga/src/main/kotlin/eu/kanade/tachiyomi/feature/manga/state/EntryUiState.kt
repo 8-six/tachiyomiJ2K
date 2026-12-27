@@ -18,6 +18,8 @@ data class EntryUiState(
     /** The cover's main color, read once the cover loads; the screen takes its colors when the header asks. */
     val coverAccent: Int? = null,
     val chapters: List<EntryChapterRow> = emptyList(),
+    /** How many chapters the filters and the hidden scanlators leave out of [chapters]. */
+    val filteredOut: Int = 0,
     val readingTarget: EntryReadingTarget? = null,
     val readButtonSide: ReadButtonSide = ReadButtonSide.END,
     val listSettings: EntryListSettings = EntryListSettings(),
@@ -197,6 +199,7 @@ private fun EntryUiState.listed(list: EntryChapterList?): EntryUiState {
         isFavorite = source.entry.work.isFavorite,
         header = source.header,
         chapters = rows,
+        filteredOut = built.filteredOut,
         readingTarget = built.readingTarget,
         listSettings = built.settings,
         scanlators = built.scanlators,

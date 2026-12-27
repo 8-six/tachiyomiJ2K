@@ -14,7 +14,7 @@ sealed interface EntrySuggestionsEvent {
         val suggestion: EntrySuggestion,
     ) : EntrySuggestionsEvent
 
-    /** The sort sheet's switch shows or hides the row for every work. */
+    /** The filter menu's switch shows or hides the row for every work. */
     data class RowToggled(
         val isEnabled: Boolean,
     ) : EntrySuggestionsEvent

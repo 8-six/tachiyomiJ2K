@@ -277,8 +277,6 @@ class MigrationViewModelTest {
 
     private fun candidates(): MigrationCandidates =
         MigrationCandidates(
-            sourceTitle = "Obra",
-            sourceKind = MediaKind.MANGA,
             candidates =
                 listOf(
                     ScoredMigrationCandidate(

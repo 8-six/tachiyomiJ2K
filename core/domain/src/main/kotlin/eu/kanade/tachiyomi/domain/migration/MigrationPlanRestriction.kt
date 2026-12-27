@@ -16,24 +16,8 @@ fun MigrationPlan.restrictedTo(flags: MigrationFlags): MigrationPlan =
                 history = unmatched.history.keptIf(flags.hasHistory),
                 downloads = unmatched.downloads.keptIf(flags.hasDownloads),
             ),
-        conflicts = conflicts.filter { conflict -> isConflictKept(conflict = conflict, flags = flags) },
         customInfo = customInfo.takeIf { flags.hasCustomInfo },
         hasCustomCover = flags.hasCustomInfo && hasCustomCover,
     )
 
 private fun <T> List<T>.keptIf(isKept: Boolean): List<T> = if (isKept) this else emptyList()
-
-private fun isConflictKept(
-    conflict: MigrationConflict,
-    flags: MigrationFlags,
-): Boolean =
-    when (conflict) {
-        is MigrationConflict.ExistingChapterState -> flags.hasChapters
-
-        is MigrationConflict.ExistingHistory -> flags.hasHistory
-
-        is MigrationConflict.DuplicateChapterNumber,
-        is MigrationConflict.DuplicateChapterTitle,
-        is MigrationConflict.DuplicateSourceChapterNumber,
-        -> true
-    }

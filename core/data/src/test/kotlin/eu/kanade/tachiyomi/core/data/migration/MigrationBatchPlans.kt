@@ -25,7 +25,6 @@ internal object MigrationBatchPlans {
             tracking = emptyList(),
             downloads = emptyList(),
             unmatched =
-                MigrationUnmatched(sourceChapters = emptyList(), history = emptyList(), downloads = emptyList()),
-            conflicts = emptyList(),
+                MigrationUnmatched(history = emptyList(), downloads = emptyList()),
         )
 }

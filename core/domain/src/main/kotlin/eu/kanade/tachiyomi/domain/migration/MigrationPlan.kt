@@ -14,7 +14,6 @@ data class MigrationPlan(
     val tracking: List<MigrationTracking>,
     val downloads: List<MigrationDownload>,
     val unmatched: MigrationUnmatched,
-    val conflicts: List<MigrationConflict>,
     val customInfo: MigrationCustomInfo? = null,
     val hasCustomCover: Boolean = false,
 ) {

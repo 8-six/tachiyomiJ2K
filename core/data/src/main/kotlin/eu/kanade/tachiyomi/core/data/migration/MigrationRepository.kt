@@ -69,8 +69,6 @@ class MigrationRepository(
                     )
 
                 MigrationCandidates(
-                    sourceTitle = record.work.title,
-                    sourceKind = record.work.kind,
                     candidates = ranked,
                 )
             }
@@ -155,8 +153,6 @@ class MigrationRepository(
 
         return if (gateway == null) {
             MigrationOnlineCandidates(
-                sourceTitle = record.work.title,
-                sourceKind = record.work.kind,
                 candidates = emptyList(),
                 failedSources = 0,
             )
@@ -199,8 +195,6 @@ class MigrationRepository(
             val ranked = ownFirst.take(MAX_ONLINE_CANDIDATES)
 
             MigrationOnlineCandidates(
-                sourceTitle = record.work.title,
-                sourceKind = record.work.kind,
                 candidates = ranked,
                 failedSources = found.failedSources,
             )

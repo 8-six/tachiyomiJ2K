@@ -70,8 +70,7 @@ class MigrationFlagsTest {
         assertTrue(restricted.unmatched.downloads.isEmpty())
         assertNull(restricted.customInfo)
         assertFalse(restricted.hasCustomCover)
-        assertTrue(restricted.conflicts.none { conflict -> conflict is MigrationConflict.ExistingChapterState })
-        assertEquals(plan.unmatched.sourceChapters, restricted.unmatched.sourceChapters)
+        assertEquals(plan.unmatched.sourceChapterTitles, restricted.unmatched.sourceChapterTitles)
     }
 
     @Test

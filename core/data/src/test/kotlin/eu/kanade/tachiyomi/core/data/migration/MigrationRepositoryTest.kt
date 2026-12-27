@@ -46,8 +46,6 @@ class MigrationRepositoryTest {
                 val candidates = checkNotNull(repository.candidates(sourceKey))
                 val scored = candidates.candidates.single()
 
-                assertEquals("Obra", candidates.sourceTitle)
-                assertEquals(MediaKind.MANGA, candidates.sourceKind)
                 assertEquals(destinationKey, scored.candidate.key)
                 assertEquals("Ana", scored.candidate.author)
                 assertEquals(2, scored.candidate.chapterCount)

@@ -17,20 +17,17 @@ object MigrationPlanner {
             return MigrationPlanningResult.Rejected(rejection)
         }
 
-        val conflicts = mutableListOf<MigrationConflict>()
         val mapped =
             MigrationChapterMapper.map(
                 source = source.chapters,
                 destination = destination.chapters,
                 kind = source.work.kind,
-                conflicts = conflicts,
             )
         val history =
             mergeHistory(
                 source = source,
                 destination = destination,
                 sourceToDestination = mapped.sourceToDestination,
-                conflicts = conflicts,
             )
         val downloads = mapDownloads(source = source, sourceToDestination = mapped.sourceToDestination)
         val tracking =
@@ -45,7 +42,6 @@ object MigrationPlanner {
         val unmatchedChapters = source.chapters.filter { it.path !in mapped.sourceToDestination }
         val unmatched =
             MigrationUnmatched(
-                sourceChapters = unmatchedChapters.map { it.path },
                 history = history.unmatched,
                 downloads = downloads.unmatched,
                 sourceChapterTitles = unmatchedChapters.map { it.title },
@@ -64,7 +60,6 @@ object MigrationPlanner {
                 tracking = tracking,
                 downloads = downloads.entries,
                 unmatched = unmatched,
-                conflicts = conflicts,
                 customInfo = source.customInfo,
                 hasCustomCover = source.hasCustomCover,
             ),
@@ -111,7 +106,6 @@ object MigrationPlanner {
         source: MigrationSource,
         destination: MigrationDestination,
         sourceToDestination: Map<String, String>,
-        conflicts: MutableList<MigrationConflict>,
     ): HistoryMerge {
         val unmatched = mutableListOf<MigrationReadHistory>()
         val mappedSource = mutableMapOf<String, MigrationReadHistory>()
@@ -146,12 +140,6 @@ object MigrationPlanner {
             val lastRead = maxOf(a = existing?.lastRead ?: 0L, b = mapped?.lastRead ?: 0L)
             val readDuration = maxOf(a = existing?.readDuration ?: 0L, b = mapped?.readDuration ?: 0L)
 
-            recordHistoryConflict(
-                path = path,
-                existing = existing,
-                mapped = mapped,
-                conflicts = conflicts,
-            )
             entries += MigrationReadHistory(chapterPath = path, lastRead = lastRead, readDuration = readDuration)
         }
 
@@ -176,29 +164,6 @@ object MigrationPlanner {
         }
 
         return merged
-    }
-
-    private fun recordHistoryConflict(
-        path: String,
-        existing: MigrationReadHistory?,
-        mapped: MigrationReadHistory?,
-        conflicts: MutableList<MigrationConflict>,
-    ) {
-        if (existing == null || mapped == null) return
-
-        val hasDestinationState = existing.lastRead > 0L || existing.readDuration > 0L
-        val hasDifference = existing.lastRead != mapped.lastRead || existing.readDuration != mapped.readDuration
-
-        if (hasDestinationState && hasDifference) {
-            conflicts +=
-                MigrationConflict.ExistingHistory(
-                    destinationPath = path,
-                    sourceLastRead = mapped.lastRead,
-                    destinationLastRead = existing.lastRead,
-                    sourceReadDuration = mapped.readDuration,
-                    destinationReadDuration = existing.readDuration,
-                )
-        }
     }
 
     private fun mapDownloads(

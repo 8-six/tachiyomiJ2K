@@ -25,8 +25,6 @@ internal class FakeMigrationStore(
     var applyResult: Result<MigrationApplyReport> = Result.failure(IllegalStateException("not set")),
     var onlineResult: MigrationOnlineCandidates? =
         MigrationOnlineCandidates(
-            sourceTitle = "Obra",
-            sourceKind = MediaKind.MANGA,
             candidates = emptyList(),
             failedSources = 0,
         ),

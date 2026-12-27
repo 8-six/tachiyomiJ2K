@@ -9,5 +9,4 @@ data class MigrationChapterWrite(
     val position: ReadingPosition,
     val isRead: Boolean,
     val isBookmarked: Boolean,
-    val sourcePaths: List<String>,
 )

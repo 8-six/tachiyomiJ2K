@@ -45,8 +45,6 @@ class MigrationPlannerTest {
         assertEquals(ReadingPosition.Page(12), first.position)
         assertTrue(first.isRead)
         assertTrue(first.isBookmarked)
-        assertEquals(listOf("/s1"), first.sourcePaths)
-        assertEquals(listOf("/s2"), plan.chapters[1].sourcePaths)
         assertEquals(3L, plan.chapters[1].position.index)
         assertEquals(10L, plan.chapters[0].sourceOrder)
     }
@@ -62,8 +60,7 @@ class MigrationPlannerTest {
         val plan = plan(source = source, destination = destination)
 
         assertTrue(plan.chapters.single().isRead)
-        assertEquals(listOf("/s1"), plan.chapters.single().sourcePaths)
-        assertTrue(plan.unmatched.sourceChapters.isEmpty())
+        assertTrue(plan.unmatched.sourceChapterTitles.isEmpty())
     }
 
     @Test
@@ -82,7 +79,7 @@ class MigrationPlannerTest {
 
         val plan = plan(source = source, destination = destination)
 
-        assertEquals(listOf("/s5"), plan.unmatched.sourceChapters)
+        assertEquals(listOf("Chapter 5"), plan.unmatched.sourceChapterTitles)
         assertEquals(listOf("/s5"), plan.unmatched.history.map { it.chapterPath })
         assertEquals(listOf("/s5"), plan.unmatched.downloads)
         assertEquals(
@@ -117,7 +114,7 @@ class MigrationPlannerTest {
     }
 
     @Test
-    fun `existing destination state is merged with max values and recorded as conflicts`() {
+    fun `existing destination state is merged with max values`() {
         val source =
             sourceWork(
                 chapters = listOf(chapter(path = "/s1", title = "Chapter 1", order = 1, position = 4)),
@@ -139,12 +136,10 @@ class MigrationPlannerTest {
             MigrationReadHistory(chapterPath = "/d1", lastRead = 200, readDuration = 80),
             plan.history.single(),
         )
-        assertInstanceOf(MigrationConflict.ExistingChapterState::class.java, plan.conflicts[0])
-        assertInstanceOf(MigrationConflict.ExistingHistory::class.java, plan.conflicts[1])
     }
 
     @Test
-    fun `duplicate destination chapters and duplicate source numbers are conflicts`() {
+    fun `duplicate destination chapters stay unmatched and duplicate source numbers merge`() {
         val duplicateDestination =
             candidateWork(
                 chapters =
@@ -167,7 +162,7 @@ class MigrationPlannerTest {
                     listOf(
                         chapter(path = "/s1", title = "Ch. 1", order = 1),
                         chapter(path = "/s2", title = "Chapter 1", order = 2, isBookmarked = true),
-                        chapter(path = "/s3", title = "Prologue", order = 3),
+                        chapter(path = "/s3", title = "Prólogo", order = 3),
                     ),
             )
 
@@ -186,13 +181,10 @@ class MigrationPlannerTest {
                 destination = candidateWork(chapters = listOf(chapter(path = "/d1", title = "Chapter 1", order = 1))),
             )
 
-        assertTrue(sourcePlan.conflicts.any { it is MigrationConflict.DuplicateChapterNumber })
-        assertTrue(sourcePlan.unmatched.sourceChapters.containsAll(listOf("/s1", "/s2")))
-        assertTrue(titlePlan.conflicts.any { it is MigrationConflict.DuplicateChapterTitle })
-        assertTrue(mergedPlan.conflicts.any { it is MigrationConflict.DuplicateSourceChapterNumber })
+        assertEquals(listOf("Ch. 1", "Chapter 1", "Prólogo"), sourcePlan.unmatched.sourceChapterTitles)
+        assertEquals(listOf("Ch. 1", "Chapter 1", "Prólogo"), titlePlan.unmatched.sourceChapterTitles)
         val merged = mergedPlan.chapters.single()
 
-        assertEquals(listOf("/s1", "/s2"), merged.sourcePaths)
         assertTrue(merged.isRead)
         assertTrue(merged.isBookmarked)
     }

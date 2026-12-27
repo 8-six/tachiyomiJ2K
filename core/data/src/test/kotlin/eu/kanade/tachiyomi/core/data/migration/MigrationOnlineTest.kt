@@ -62,8 +62,6 @@ class MigrationOnlineTest {
 
                 val candidates = checkNotNull(repository.onlineCandidates(sourceKey))
 
-                assertEquals("Obra", candidates.sourceTitle)
-                assertEquals(MediaKind.MANGA, candidates.sourceKind)
                 assertEquals(
                     listOf(onlineKey, second.key, existingKey, unrelated.key),
                     candidates.candidates.map { scored -> scored.candidate.key },

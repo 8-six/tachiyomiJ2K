@@ -81,7 +81,6 @@ class MigrationSummariesTest {
         copy(
             unmatched =
                 MigrationUnmatched(
-                    sourceChapters = titles.map { title -> "/$title" },
                     history = emptyList(),
                     downloads = emptyList(),
                     sourceChapterTitles = titles.toList(),

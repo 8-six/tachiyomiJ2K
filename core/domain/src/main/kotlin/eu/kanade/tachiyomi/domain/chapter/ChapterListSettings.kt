@@ -9,10 +9,4 @@ data class ChapterListSettings(
     val bookmarked: ChapterTriState = ChapterTriState.ANY,
     /** J2K's "Hide chapter titles": rows show the chapter number in place of the title. */
     val isTitleHidden: Boolean = false,
-) {
-    val hasFilter: Boolean
-        get() =
-            unread != ChapterTriState.ANY ||
-                downloaded != ChapterTriState.ANY ||
-                bookmarked != ChapterTriState.ANY
-}
+)

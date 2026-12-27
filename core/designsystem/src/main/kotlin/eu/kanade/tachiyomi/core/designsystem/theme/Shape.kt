@@ -10,8 +10,6 @@ private val MediumCorner = 12.dp
 private val LargeCorner = 16.dp
 private val ExtraLargeCorner = 28.dp
 
-internal val TachiShapes = tachiShapes(ThemeCorners.ROUNDED)
-
 internal fun tachiShapes(corners: ThemeCorners): Shapes {
     val scale = corners.scale
 

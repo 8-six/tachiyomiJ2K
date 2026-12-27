@@ -26,7 +26,6 @@ private const val FADE_THROUGH_START_SCALE = 0.92f
 private const val COUNT_ROLL_MILLIS = 150
 private const val SHEET_ENTER_MILLIS = 400
 private const val SHEET_EXIT_MILLIS = 200
-private const val SHEET_FADE_MILLIS = 150
 private const val BAR_ENTER_MILLIS = 200
 private const val BAR_EXIT_MILLIS = 150
 
@@ -64,25 +63,7 @@ fun tachiCountRoll(
     return enter togetherWith exit
 }
 
-/** A bottom sheet enters on emphasized decelerate in 400 ms, as J2K's Motion tokens do. */
-fun tachiSheetEnter(isReduced: Boolean): EnterTransition =
-    if (isReduced) {
-        EnterTransition.None
-    } else {
-        slideInVertically(tween(SHEET_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height } +
-            fadeIn(tween(SHEET_FADE_MILLIS))
-    }
-
-/** A bottom sheet leaves on emphasized accelerate in 200 ms. */
-fun tachiSheetExit(isReduced: Boolean): ExitTransition =
-    if (isReduced) {
-        ExitTransition.None
-    } else {
-        slideOutVertically(tween(SHEET_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height } +
-            fadeOut(tween(SHEET_FADE_MILLIS))
-    }
-
-/** The slide of a sheet that stays composed: the same curves and times as [tachiSheetEnter] and [tachiSheetExit]. */
+/** The slide of a sheet that stays composed: in on emphasized decelerate and out on accelerate, as J2K's tokens. */
 fun tachiSheetSlideSpec(
     isEntering: Boolean,
     isReduced: Boolean,

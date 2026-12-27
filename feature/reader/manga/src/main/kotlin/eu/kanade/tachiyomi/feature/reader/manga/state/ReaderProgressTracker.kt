@@ -28,9 +28,6 @@ internal class ReaderProgressTracker(
     private var candidate: ProgressSnapshot? = null
     private var isAtEnd: Boolean = false
 
-    val savedProgress: ProgressSnapshot?
-        get() = saved
-
     fun open(
         chapter: Chapter,
         page: Int,

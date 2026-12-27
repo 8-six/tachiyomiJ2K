@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="more_title">More</string>
     <string name="more_back">Back</string>
     <string name="more_incognito">Incognito mode</string>
     <string name="more_incognito_summary">Pauses reading history</string>
-    <string name="more_downloads">Download queue</string>
-    <string name="more_categories">Categories</string>
     <string name="more_statistics">Statistics</string>
     <string name="more_settings">Settings</string>
     <string name="more_about">About</string>

@@ -93,7 +93,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
-import eu.kanade.tachiyomi.core.ui.components.TachiSecondaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
@@ -514,7 +513,6 @@ internal fun TabSection() {
 
     KitSection("Tabs") {
         Specimen("TachiPrimaryTabs") { TachiPrimaryTabs(tabs = tabs, selectedIndex = 0, onSelect = {}) }
-        Specimen("TachiSecondaryTabs") { TachiSecondaryTabs(tabs = tabs, selectedIndex = 0, onSelect = {}) }
         Specimen("TachiTabRow with TachiTab") {
             TachiTabRow(selectedTabIndex = 0) {
                 TachiTab(selected = true, onClick = {}, text = { Text("Filter") })

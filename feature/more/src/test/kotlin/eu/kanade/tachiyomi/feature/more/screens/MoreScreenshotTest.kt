@@ -11,7 +11,6 @@ import eu.kanade.tachiyomi.core.data.LibraryOverview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
-import eu.kanade.tachiyomi.feature.more.state.MoreUiState
 import eu.kanade.tachiyomi.feature.more.state.StatsDay
 import eu.kanade.tachiyomi.feature.more.state.StatsLabel
 import eu.kanade.tachiyomi.feature.more.state.StatsSlice
@@ -68,20 +67,6 @@ class MoreScreenshotTest {
         )
 
     @Test
-    fun moreLight() = capture { More() }
-
-    @Test
-    @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun moreDark() = capture(darkTheme = true) { More() }
-
-    @Test
-    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
-    fun morePortuguese() = capture { More() }
-
-    @Test
-    fun moreLargeFont() = capture(fontScale = LARGE_FONT) { More() }
-
-    @Test
     fun aboutLight() = capture { About() }
 
     @Test
@@ -114,25 +99,6 @@ class MoreScreenshotTest {
 
     @Test
     fun statsFailed() = capture { Stats(StatsUiState(isLoading = false, isLoadFailed = true)) }
-
-    @Composable
-    private fun More() {
-        MoreContent(
-            state = MoreUiState(isIncognito = true),
-            versionName = "1.8.0",
-            actions =
-                MoreActions(
-                    onIncognitoChange = {},
-                    onDownloadsClick = {},
-                    onCategoriesClick = {},
-                    onStatisticsClick = {},
-                    onSettingsClick = {},
-                    onAboutClick = {},
-                    onHelpClick = {},
-                ),
-            onBack = {},
-        )
-    }
 
     @Composable
     private fun About() {

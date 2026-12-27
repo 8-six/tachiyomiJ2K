@@ -54,10 +54,6 @@ class NovelJsContext private constructor(
     var timings: String = ""
         internal set
 
-    /** Bytes of the JavaScript heap in use, for the memory budget and tests. */
-    val memoryUsedBytes: Long
-        get() = js.memoryUsage.memoryUsedSize
-
     val meta: NovelPluginMeta
         get() = checkNotNull(loadedMeta) { "The metadata of $pluginId is not loaded" }
 

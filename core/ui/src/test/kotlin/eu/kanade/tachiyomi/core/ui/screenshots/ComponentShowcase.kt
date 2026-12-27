@@ -140,7 +140,7 @@ fun StatesShowcase(modifier: Modifier = Modifier) {
     }
 }
 
-private fun showcaseBitmap(): Bitmap {
+internal fun showcaseBitmap(): Bitmap {
     val bitmap = Bitmap.createBitmap(BITMAP_WIDTH, BITMAP_HEIGHT, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val paint = Paint()

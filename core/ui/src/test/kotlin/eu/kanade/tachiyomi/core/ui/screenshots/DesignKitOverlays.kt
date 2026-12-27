@@ -1,0 +1,137 @@
+// The kit always draws at the default density.
+@file:Suppress("ktlint:tachi:fixed-gap")
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package eu.kanade.tachiyomi.core.ui.screenshots
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTooltipState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
+import eu.kanade.tachiyomi.core.ui.components.NovelColorDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
+import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTip
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+
+private val SheetEdge = 16.dp
+private val TipRoom = 80.dp
+
+// The date picker needs the tall one. The short one leaves less of the empty screen over a sheet.
+private const val TALL_SCREEN = 620
+private const val SHORT_SCREEN = 380
+
+// 2026-01-15, so the calendar never moves.
+private const val SAMPLE_DAY = 1_768_435_200_000L
+
+/** Something that opens in a window of its own. */
+internal data class KitOverlay(
+    val name: String,
+    val screenHeight: Int = TALL_SCREEN,
+    val content: @Composable () -> Unit,
+)
+
+/** The overlays that share a column. The others stand under the colors. */
+internal val kitDialogs =
+    setOf("TachiAlertDialog", "TachiChoiceDialog", "TachiChoiceSheet", "TachiModalBottomSheet", "NovelColorDialog")
+
+internal val kitOverlays: List<KitOverlay> =
+    listOf(
+        KitOverlay("TachiAlertDialog") {
+            TachiAlertDialog(
+                onDismissRequest = {},
+                title = { Text("Delete downloads?") },
+                text = { Text("The chapters leave this device.") },
+                confirmButton = { TachiDestructiveButton(onClick = {}) { Text("Delete") } },
+                dismissButton = { TachiTextButton(onClick = {}) { Text("Cancel") } },
+            )
+        },
+        KitOverlay("TachiChoiceDialog") {
+            TachiChoiceDialog(
+                title = "Sort by",
+                options = listOf("Title", "Last read", "Date added"),
+                selected = 1,
+                onSelect = {},
+                onDismiss = {},
+            )
+        },
+        KitOverlay("TachiChoiceSheet") {
+            TachiChoiceSheet(
+                title = "Automatic updates",
+                options = listOf("Never", "Every 12 hours", "Daily"),
+                selected = 2,
+                onSelect = {},
+                onDismiss = {},
+            )
+        },
+        KitOverlay(name = "TachiModalBottomSheet", screenHeight = SHORT_SCREEN) {
+            TachiModalBottomSheet(onDismissRequest = {}) {
+                TachiSheetHeader(title = "Display")
+                TachiSwitchRow(isChecked = true, onCheckedChange = {}, edge = SheetEdge) {
+                    Text(text = "Unread badge", modifier = Modifier.weight(1f))
+                }
+
+                TachiSwitchRow(isChecked = false, onCheckedChange = {}, edge = SheetEdge) {
+                    Text(text = "Language badge", modifier = Modifier.weight(1f))
+                }
+            }
+        },
+        KitOverlay("NovelColorDialog") {
+            NovelColorDialog(
+                title = "Background",
+                color = NovelPapers.Sepia.background,
+                swatches = NovelPapers.CustomBackgrounds,
+                paper = { color ->
+                    NovelPaper(background = color ?: NovelPapers.Light.background, text = NovelPapers.Sepia.text)
+                },
+                onPick = {},
+                onDismiss = {},
+            )
+        },
+        KitOverlay("TachiDatePickerDialog") {
+            TachiDatePickerDialog(
+                onDismissRequest = {},
+                confirmButton = { TachiTextButton(onClick = {}) { Text("OK") } },
+                dismissButton = { TachiTextButton(onClick = {}) { Text("Cancel") } },
+            ) {
+                DatePicker(state = rememberDatePickerState(initialSelectedDateMillis = SAMPLE_DAY))
+            }
+        },
+        KitOverlay("TachiDropdownMenu with TachiMenuItem") {
+            Box {
+                TachiDropdownMenu(expanded = true, onDismissRequest = {}) {
+                    TachiMenuItem(text = { Text("Download") }, onClick = {})
+                    TachiMenuItem(text = { Text("Mark as read") }, onClick = {})
+                    TachiMenuItem(text = { Text("Unavailable") }, onClick = {}, enabled = false)
+                }
+            }
+        },
+        KitOverlay("TachiTooltip and TachiTip") {
+            TachiTooltip(label = "Shown on a long press") {
+                TachiTip(
+                    label = "Name of an icon button",
+                    state = rememberTooltipState(initialIsVisible = true, isPersistent = true),
+                    modifier = Modifier.padding(TipRoom),
+                ) {
+                    Text("Anchor")
+                }
+            }
+        },
+    )

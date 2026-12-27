@@ -33,6 +33,10 @@ easy to miss:
 
 A component that a second feature needs moves to `:core:ui`.
 
+To see them all, with the colors, text styles and icons, run `tools/screenshots/design_kit.sh` and open
+`build/design-kit/light.png`. A new component of `:core:ui` goes on that kit, in `DesignKitComponents.kt`, or in
+`DesignKitOverlays.kt` when it opens in a window of its own. `DesignKitTest` fails while one is missing.
+
 ## Theme values
 
 - **Sides of a screen**: `TachiTokens.ListHorizontalMargin`, or `CardMargin` for a card of a list. Any other gap goes

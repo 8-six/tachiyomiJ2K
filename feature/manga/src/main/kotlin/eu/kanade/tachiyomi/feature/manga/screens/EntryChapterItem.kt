@@ -31,14 +31,17 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.domain.chapter.namesNumber
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 
 // Material's disabled strength, as J2K's hint color: a read chapter is told apart at a glance.
 private const val READ_ALPHA = 0.38f
@@ -136,7 +139,12 @@ internal fun ChapterItem(
             TachiCheckbox(checked = isSelected, modifier = Modifier.padding(horizontal = scaled(14.dp)))
         } else if (isDownloadable) {
             // A local chapter is already a file on the device, so J2K shows no download button.
-            ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+            ChapterDownloadButton(
+                download = chapter.download ?: ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
+                onAction = { action ->
+                    onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = action))
+                },
+            )
         }
     }
 }
@@ -163,13 +171,13 @@ internal fun BookmarkIcon(color: Int) {
     )
 }
 
-internal fun EntryDownloadAction.label(): Int =
+internal fun ChapterDownloadAction.label(): Int =
     when (this) {
-        EntryDownloadAction.DOWNLOAD -> R.string.entry_download
-        EntryDownloadAction.START_NOW -> R.string.entry_download_start_now
-        EntryDownloadAction.CANCEL -> R.string.entry_download_cancel
-        EntryDownloadAction.DELETE -> R.string.entry_download_delete
-        EntryDownloadAction.RETRY -> R.string.entry_download_retry
+        ChapterDownloadAction.DOWNLOAD -> R.string.entry_download
+        ChapterDownloadAction.START_NOW -> R.string.entry_download_start_now
+        ChapterDownloadAction.CANCEL -> R.string.entry_download_cancel
+        ChapterDownloadAction.DELETE -> R.string.entry_download_delete
+        ChapterDownloadAction.RETRY -> R.string.entry_download_retry
     }
 
 internal fun uploadedLabel(chapter: EntryChapterRow): String? =

@@ -24,10 +24,10 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
@@ -50,8 +50,8 @@ class EntrySelectionContentTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val downloaded = EntryChapterDownload(EntryDownloadStatus.DOWNLOADED)
-    private val notDownloaded = EntryChapterDownload(EntryDownloadStatus.NOT_DOWNLOADED)
+    private val downloaded = ChapterDownload(ChapterDownloadStatus.DOWNLOADED)
+    private val notDownloaded = ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED)
 
     private val loaded =
         EntryUiState(

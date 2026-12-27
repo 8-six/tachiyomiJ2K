@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
 // J2K's `delete_removed_chapters`.
 private const val ASK = 0
@@ -55,7 +56,7 @@ internal fun downloadedAmong(
     val gone = removed.toSet()
     val rows =
         state.chapters.filter { row ->
-            row.path in gone && state.downloads[row.path]?.status == EntryDownloadStatus.DOWNLOADED
+            row.path in gone && state.downloads[row.path]?.status == ChapterDownloadStatus.DOWNLOADED
         }
 
     return RemovedDownloads(paths = rows.map { row -> row.path }, titles = rows.map { row -> row.title })

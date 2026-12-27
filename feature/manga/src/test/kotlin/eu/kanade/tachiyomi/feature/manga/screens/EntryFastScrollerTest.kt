@@ -28,8 +28,8 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollBubble
 import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
 import org.junit.Assert.assertEquals
@@ -63,7 +63,7 @@ class EntryFastScrollerTest {
 
         val event = events.single() as EntryChapterEvent.DownloadRequested
 
-        assertEquals(EntryDownloadAction.DOWNLOAD, event.action)
+        assertEquals(ChapterDownloadAction.DOWNLOAD, event.action)
         assertEquals(emptyList<String>(), opened)
     }
 

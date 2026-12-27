@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -41,8 +42,8 @@ internal fun UpcomingDayHeader(
                 .fillMaxWidth()
                 .heightIn(min = 32.dp)
                 .padding(
-                    start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
-                    end = LocalTachiSpacing.current.scaled(4.dp),
+                    start = TachiTokens.CardTextMargin,
+                    end = TachiTokens.CardMargin,
                 ),
     ) {
         TachiHeadingText(

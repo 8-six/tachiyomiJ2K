@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.feature.manga.state
 import androidx.lifecycle.ViewModelStore
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -80,7 +83,7 @@ class EntryReadUndoTest {
                 viewModel.onWorkEvent(EntryWorkEvent.MessageShown)
                 advanceUntilIdle()
 
-                assertEquals(listOf(listOf("/1") to EntryDownloadAction.DELETE), downloads.runs)
+                assertEquals(listOf(listOf("/1") to ChapterDownloadAction.DELETE), downloads.runs)
                 assertEquals(listOf(listOf("/1")), tracking.markedRead)
             }
         }
@@ -99,7 +102,7 @@ class EntryReadUndoTest {
                 advanceUntilIdle()
 
                 assertTrue(chapter().isRead)
-                assertEquals(listOf(listOf("/1") to EntryDownloadAction.DELETE), downloads.runs)
+                assertEquals(listOf(listOf("/1") to ChapterDownloadAction.DELETE), downloads.runs)
                 assertEquals(listOf(listOf("/1")), tracking.markedRead)
             }
         }
@@ -108,7 +111,7 @@ class EntryReadUndoTest {
         markInitialized()
         insertChapter(StoredChapter(path = "/1", sourceOrder = 0L, position = PLACE, isRead = isRead))
         preferences.removeAfterMarkedAsRead().set(true)
-        downloads.states.value = mapOf("/1" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED))
+        downloads.states.value = mapOf("/1" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
     }
 
     private suspend fun EntryFixture.chapter(): Chapter = checkNotNull(library.getWork(key)).chapters.single()

@@ -6,6 +6,9 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.library.SmartMergeMode
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -87,8 +90,8 @@ class EntryViewModelTest {
                 seeded()
                 downloads.states.value =
                     mapOf(
-                        "/2" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED),
-                        "/1" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED),
+                        "/2" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED),
+                        "/1" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED),
                     )
                 val viewModel = viewModel()
 
@@ -166,7 +169,7 @@ class EntryViewModelTest {
                 preferences.removeAfterMarkedAsRead().set(true)
                 downloads.states.value =
                     stored.associate { chapter ->
-                        chapter.path to EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADED)
+                        chapter.path to ChapterDownload(status = ChapterDownloadStatus.DOWNLOADED)
                     }
 
                 val viewModel = viewModel()
@@ -174,7 +177,7 @@ class EntryViewModelTest {
                 viewModel.onChapterEvent(EntryChapterEvent.PreviousMarked(path = "/3", isRead = true))
                 advanceUntilIdle()
 
-                assertEquals(listOf(listOf("/1") to EntryDownloadAction.DELETE), downloads.runs)
+                assertEquals(listOf(listOf("/1") to ChapterDownloadAction.DELETE), downloads.runs)
             }
         }
 
@@ -212,14 +215,14 @@ class EntryViewModelTest {
 
                 viewModel
                     .onChapterEvent(
-                        EntryChapterEvent.DownloadRequested(path = "/1", action = EntryDownloadAction.DOWNLOAD),
+                        EntryChapterEvent.DownloadRequested(path = "/1", action = ChapterDownloadAction.DOWNLOAD),
                     )
-                downloads.states.value = mapOf("/1" to EntryChapterDownload(EntryDownloadStatus.QUEUED))
+                downloads.states.value = mapOf("/1" to ChapterDownload(ChapterDownloadStatus.QUEUED))
                 advanceUntilIdle()
 
-                assertEquals(listOf(listOf("/1") to EntryDownloadAction.DOWNLOAD), downloads.runs)
+                assertEquals(listOf(listOf("/1") to ChapterDownloadAction.DOWNLOAD), downloads.runs)
                 assertEquals(
-                    EntryDownloadStatus.QUEUED,
+                    ChapterDownloadStatus.QUEUED,
                     viewModel.state.value.chapters
                         .single { it.path == "/1" }
                         .download

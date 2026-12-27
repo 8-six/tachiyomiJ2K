@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingUiState
@@ -69,7 +70,7 @@ internal fun UpcomingCalendar(
     Surface(
         modifier = modifier.fillMaxWidth().testTag(UPCOMING_CALENDAR_TAG),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = tachiCardColor(),
     ) {
         Column(
             modifier =

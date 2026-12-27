@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -21,7 +23,7 @@ class EntryEpubExportTest {
     @JvmField
     val main = MainDispatcherExtension()
 
-    private val downloaded = EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADED)
+    private val downloaded = ChapterDownload(status = ChapterDownloadStatus.DOWNLOADED)
 
     @Test
     fun `the menu entry shows for a novel with a downloaded chapter only`() {

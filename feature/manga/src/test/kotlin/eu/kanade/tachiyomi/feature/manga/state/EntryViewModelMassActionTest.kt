@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,7 +27,7 @@ class EntryViewModelMassActionTest {
     @Test
     fun `download next takes the first unread chapters not downloaded yet in reading order`() =
         withEntry { viewModel ->
-            downloads.states.value = mapOf("/2" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED))
+            downloads.states.value = mapOf("/2" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
             settle()
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/1"))
             viewModel.onBulkAction(EntryBulkAction.MARK_READ)
@@ -40,9 +43,9 @@ class EntryViewModelMassActionTest {
 
             assertEquals(
                 listOf(
-                    listOf("/3") to EntryDownloadAction.DOWNLOAD,
-                    listOf("/3", "/4", "/5") to EntryDownloadAction.DOWNLOAD,
-                    listOf("/1", "/3", "/4", "/5") to EntryDownloadAction.DOWNLOAD,
+                    listOf("/3") to ChapterDownloadAction.DOWNLOAD,
+                    listOf("/3", "/4", "/5") to ChapterDownloadAction.DOWNLOAD,
+                    listOf("/1", "/3", "/4", "/5") to ChapterDownloadAction.DOWNLOAD,
                 ),
                 downloads.runs.map { (paths, action) -> paths.sorted() to action },
             )
@@ -52,7 +55,7 @@ class EntryViewModelMassActionTest {
     fun `remove read and remove all but bookmarked take only downloaded chapters`() =
         withEntry { viewModel ->
             downloads.states.value =
-                listOf("/1", "/2", "/3").associateWith { EntryChapterDownload(EntryDownloadStatus.DOWNLOADED) }
+                listOf("/1", "/2", "/3").associateWith { ChapterDownload(ChapterDownloadStatus.DOWNLOADED) }
 
             settle()
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/1"))
@@ -71,8 +74,8 @@ class EntryViewModelMassActionTest {
 
             assertEquals(
                 listOf(
-                    listOf("/1") to EntryDownloadAction.DELETE,
-                    listOf("/1", "/3") to EntryDownloadAction.DELETE,
+                    listOf("/1") to ChapterDownloadAction.DELETE,
+                    listOf("/1", "/3") to ChapterDownloadAction.DELETE,
                 ),
                 downloads.runs.map { (paths, action) -> paths.sorted() to action },
             )
@@ -96,7 +99,7 @@ class EntryViewModelMassActionTest {
     fun `a custom range picks the first and last chapter, then runs its action and ends`() =
         withEntry { viewModel ->
             downloads.states.value =
-                stored.associate { chapter -> chapter.path to EntryChapterDownload(EntryDownloadStatus.NOT_DOWNLOADED) }
+                stored.associate { chapter -> chapter.path to ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED) }
 
             settle()
             viewModel.onEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DOWNLOAD))
@@ -108,7 +111,7 @@ class EntryViewModelMassActionTest {
             settle()
 
             assertEquals(
-                listOf(listOf("/2", "/3", "/4") to EntryDownloadAction.DOWNLOAD),
+                listOf(listOf("/2", "/3", "/4") to ChapterDownloadAction.DOWNLOAD),
                 downloads.runs.map { (paths, action) -> paths.sorted() to action },
             )
             assertFalse(viewModel.state.value.selection.isActive)

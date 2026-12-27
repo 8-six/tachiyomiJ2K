@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.feature.recents.state
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.flow.first
 
 /**
@@ -31,8 +33,8 @@ internal suspend fun RecentsDownloads.removeDownloadAfterMarkedRead(
         val requested = RecentsDownloadChapter(work = key, chapterPath = chapterPath)
         val state = states(setOf(requested)).first()[requested]
 
-        if (state?.status == RecentsDownloadStatus.DOWNLOADED) {
-            run(RecentsDownloadRequest(chapter = requested, action = RecentsDownloadAction.DELETE))
+        if (state?.status == ChapterDownloadStatus.DOWNLOADED) {
+            run(RecentsDownloadRequest(chapter = requested, action = ChapterDownloadAction.DELETE))
         }
     }
 }

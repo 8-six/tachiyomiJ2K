@@ -20,5 +20,5 @@ internal fun RecentsGroupHeader(
             RecentsGroup.NEW_ADDITIONS -> R.string.recents_newly_added
         }
 
-    TachiSectionTitle(title = stringResource(title), modifier = modifier, isOverCards = false)
+    TachiSectionTitle(title = stringResource(title), modifier = modifier)
 }

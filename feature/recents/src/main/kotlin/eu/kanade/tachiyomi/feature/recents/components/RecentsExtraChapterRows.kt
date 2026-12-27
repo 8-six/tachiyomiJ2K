@@ -19,9 +19,10 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 
 /**
  * One folded extra chapter under a Recents row, as J2K's `recent_sub_chapter_item`: the title and a supporting
@@ -34,8 +35,8 @@ internal fun RecentsExtraChapterRow(
     isRead: Boolean,
     subtitle: String?,
     startPadding: Dp,
-    download: RecentsChapterDownload?,
-    onDownloadAction: (RecentsDownloadAction) -> Unit,
+    download: ChapterDownload?,
+    onDownloadAction: (ChapterDownloadAction) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
@@ -80,7 +81,7 @@ internal fun RecentsExtraChapterRow(
         }
 
         download?.let { shown ->
-            RecentsDownloadButton(
+            ChapterDownloadButton(
                 download = shown,
                 onAction = onDownloadAction,
             )

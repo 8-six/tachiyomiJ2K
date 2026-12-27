@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+
 /**
  * One chapter as the list shows it. [number] is the formatted chapter number, shown in place of [title] when titles
  * are hidden; [download] is null when the chapter cannot be downloaded.
@@ -13,7 +15,7 @@ data class EntryChapterRow(
     val bookmarkColor: Int = 0,
     val scanlator: String? = null,
     val number: String? = null,
-    val download: EntryChapterDownload? = null,
+    val download: ChapterDownload? = null,
     /** The upload date as the user's date format writes it, or null when the source gave none. */
     val uploadDate: String? = null,
     /** The upload time in milliseconds when the row shows it as relative time, or 0. */

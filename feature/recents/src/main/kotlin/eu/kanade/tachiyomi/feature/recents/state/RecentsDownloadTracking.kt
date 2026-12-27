@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.recents.state
 
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -47,7 +48,7 @@ internal fun RecentsEntry.downloadChapter(): RecentsDownloadChapter =
         is RecentsEntry.Addition -> RecentsDownloadChapter(work = item.work.key, chapterPath = item.chapter.path)
     }
 
-private fun Map<RecentsDownloadChapter, RecentsChapterDownload>.byWork() =
+private fun Map<RecentsDownloadChapter, ChapterDownload>.byWork() =
     entries
         .groupBy(keySelector = { entry -> entry.key.work })
         .mapValues { (_, chapters) -> chapters.associate { entry -> entry.key.chapterPath to entry.value } }

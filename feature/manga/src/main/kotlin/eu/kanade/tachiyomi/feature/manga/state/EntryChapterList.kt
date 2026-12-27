@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListing
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.library.LibrarySmartMerge
 import eu.kanade.tachiyomi.domain.library.ScanlatorCoverage
 import java.text.DateFormat
@@ -24,7 +26,7 @@ data class EntryChapterList(
 
 internal fun buildChapterList(
     source: EntrySource,
-    downloads: Map<String, EntryChapterDownload>,
+    downloads: Map<String, ChapterDownload>,
 ): EntryChapterList {
     val shown = ChapterFlags.settings(flags = source.chapterFlags, defaults = source.defaults)
     val visible = visibleChapters(source = source, downloads = downloads)
@@ -101,7 +103,7 @@ private fun first(
 /** The chapters in the order the list shows them, for actions that work on that order. */
 internal fun visibleChapters(
     source: EntrySource,
-    downloads: Map<String, EntryChapterDownload>,
+    downloads: Map<String, ChapterDownload>,
 ): List<Chapter> =
     ChapterListing.visible(
         // Shown hidden chapters pass the listing as ordinary ones; their rows still mark them.
@@ -114,7 +116,7 @@ internal fun visibleChapters(
         settings = ChapterFlags.settings(flags = source.chapterFlags, defaults = source.defaults),
         scanlators = source.scanlators,
         isSmartMergeGlobal = source.isSmartMergeGlobal,
-        isDownloaded = { chapter -> downloads[chapter.path]?.status == EntryDownloadStatus.DOWNLOADED },
+        isDownloaded = { chapter -> downloads[chapter.path]?.status == ChapterDownloadStatus.DOWNLOADED },
     )
 
 private fun scanlators(source: EntrySource): EntryScanlators {
@@ -135,7 +137,7 @@ private fun scanlators(source: EntrySource): EntryScanlators {
 }
 
 private fun Chapter.toRow(
-    download: EntryChapterDownload?,
+    download: ChapterDownload?,
     numbers: DecimalFormat,
     dates: DateFormat?,
     naming: ChapterNaming,

@@ -17,9 +17,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
@@ -38,7 +38,7 @@ internal data class EntryMassChoices(
 internal val EntryUiState.massChoices: EntryMassChoices
     get() =
         EntryMassChoices(
-            hasDownloads = !header.isLocal && downloads.values.any { it.status == EntryDownloadStatus.DOWNLOADED },
+            hasDownloads = !header.isLocal && downloads.values.any { it.status == ChapterDownloadStatus.DOWNLOADED },
             hasBookmarks = chapters.any { row -> row.isBookmarked },
             hasUnread = chapters.any { row -> !row.isRead },
             hasRead = chapters.any { row -> row.isRead },

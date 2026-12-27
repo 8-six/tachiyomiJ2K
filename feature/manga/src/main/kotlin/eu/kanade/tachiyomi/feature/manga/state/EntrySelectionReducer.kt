@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
+
 internal fun EntryUiState.reduceSelection(event: EntrySelectionEvent): EntryUiState =
     when (event) {
         is EntrySelectionEvent.LongPressed -> {
@@ -51,8 +53,8 @@ val EntryUiState.bulkActions: List<EntryBulkAction>
             if (picked.size == 1) add(EntryBulkAction.MARK_PREVIOUS_READ)
             if (picked.any { row -> !row.isBookmarked }) add(EntryBulkAction.BOOKMARK)
             if (picked.any { row -> row.isBookmarked }) add(EntryBulkAction.REMOVE_BOOKMARK)
-            if (EntryDownloadStatus.NOT_DOWNLOADED in statuses) add(EntryBulkAction.DOWNLOAD)
-            if (EntryDownloadStatus.DOWNLOADED in statuses) add(EntryBulkAction.DELETE_DOWNLOAD)
+            if (ChapterDownloadStatus.NOT_DOWNLOADED in statuses) add(EntryBulkAction.DOWNLOAD)
+            if (ChapterDownloadStatus.DOWNLOADED in statuses) add(EntryBulkAction.DELETE_DOWNLOAD)
         }
     }
 
@@ -92,5 +94,5 @@ private fun EntrySelection.toggled(path: String): EntrySelection =
 val EntryUiState.downloadedPickCount: Int
     get() =
         chapters.count { row ->
-            row.path in selection.paths && row.download?.status == EntryDownloadStatus.DOWNLOADED
+            row.path in selection.paths && row.download?.status == ChapterDownloadStatus.DOWNLOADED
         }

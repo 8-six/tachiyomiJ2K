@@ -1,6 +1,6 @@
-package eu.kanade.tachiyomi.feature.manga.state
+package eu.kanade.tachiyomi.domain.download
 
-enum class EntryDownloadAction {
+enum class ChapterDownloadAction {
     DOWNLOAD,
 
     /** J2K's "Start downloading now": the queued chapter moves to the front of the queue. */

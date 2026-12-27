@@ -18,8 +18,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.tachiCardShape
 import eu.kanade.tachiyomi.core.ui.transition.tachiSharedBounds
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
@@ -171,4 +171,4 @@ internal fun visibleChapterPaths(
 
 // Queued, saved or failed: a state still worth showing when nothing more can be fetched.
 private val EntryChapterRow.isDownloadTouched: Boolean
-    get() = download != null && download.status != EntryDownloadStatus.NOT_DOWNLOADED
+    get() = download != null && download.status != ChapterDownloadStatus.NOT_DOWNLOADED

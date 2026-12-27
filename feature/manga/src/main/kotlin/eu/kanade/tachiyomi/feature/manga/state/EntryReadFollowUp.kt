@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
 /** What comes after chapters are marked read: the trackers hear of it, and their downloads may go. */
 internal class EntryReadFollowUp(
@@ -12,7 +15,7 @@ internal class EntryReadFollowUp(
     // unless "Remove bookmarked chapters" is on.
     suspend fun run(
         chapters: List<Chapter>,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ) {
         val preferences = services.preferences
 
@@ -23,7 +26,7 @@ internal class EntryReadFollowUp(
         val isRemovingBookmarked = preferences.removeBookmarkedChapters().get()
         val removable =
             chapters.filter { chapter ->
-                downloads[chapter.path]?.status == EntryDownloadStatus.DOWNLOADED &&
+                downloads[chapter.path]?.status == ChapterDownloadStatus.DOWNLOADED &&
                     (isRemovingBookmarked || !chapter.isBookmarked)
             }
 
@@ -31,7 +34,7 @@ internal class EntryReadFollowUp(
             services.downloads.run(
                 key = key,
                 chapterPaths = removable.map { chapter -> chapter.path },
-                action = EntryDownloadAction.DELETE,
+                action = ChapterDownloadAction.DELETE,
             )
         }
     }

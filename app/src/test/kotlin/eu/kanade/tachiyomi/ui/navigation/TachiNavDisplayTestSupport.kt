@@ -29,6 +29,8 @@ import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
 import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
@@ -42,9 +44,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.state.CoverAccents
 import eu.kanade.tachiyomi.feature.manga.state.CoverFile
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloads
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryLibraryIndexSource
@@ -329,12 +329,12 @@ private fun noEntryDownloads(): EntryDownloads =
         override fun states(
             key: WorkKey,
             chapterPaths: Set<String>,
-        ): Flow<Map<String, EntryChapterDownload>> = flowOf(emptyMap())
+        ): Flow<Map<String, ChapterDownload>> = flowOf(emptyMap())
 
         override suspend fun run(
             key: WorkKey,
             chapterPaths: List<String>,
-            action: EntryDownloadAction,
+            action: ChapterDownloadAction,
         ) = Unit
 
         override suspend fun deleteRemoved(

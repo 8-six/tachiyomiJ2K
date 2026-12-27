@@ -26,11 +26,12 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
+import eu.kanade.tachiyomi.feature.manga.state.actions
 
 // A long chapter title wraps instead of widening the menu.
 private val HeaderMaxWidth = 280.dp
@@ -211,10 +212,10 @@ private fun MenuItem(
     )
 }
 
-private fun EntryDownloadAction.icon(): Int =
+private fun ChapterDownloadAction.icon(): Int =
     when (this) {
-        EntryDownloadAction.DOWNLOAD, EntryDownloadAction.RETRY -> R.drawable.ic_file_download_24dp
-        EntryDownloadAction.START_NOW -> R.drawable.ic_arrow_downward_24dp
-        EntryDownloadAction.CANCEL -> R.drawable.ic_download_off_24dp
-        EntryDownloadAction.DELETE -> R.drawable.ic_delete_24dp
+        ChapterDownloadAction.DOWNLOAD, ChapterDownloadAction.RETRY -> R.drawable.ic_file_download_24dp
+        ChapterDownloadAction.START_NOW -> R.drawable.ic_arrow_downward_24dp
+        ChapterDownloadAction.CANCEL -> R.drawable.ic_download_off_24dp
+        ChapterDownloadAction.DELETE -> R.drawable.ic_delete_24dp
     }

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+
 /**
  * What the ViewModel feeds the reducer; the screen sends [EntryWorkEvent], [EntryChapterEvent] and [EntryListEvent].
  */
@@ -11,7 +13,7 @@ sealed interface EntryEvent {
     ) : EntryEvent
 
     data class DownloadsChanged(
-        val downloads: Map<String, EntryChapterDownload>,
+        val downloads: Map<String, ChapterDownload>,
         /** The list built for these [downloads], when what is downloaded changed. */
         val list: EntryChapterList? = null,
     ) : EntryEvent

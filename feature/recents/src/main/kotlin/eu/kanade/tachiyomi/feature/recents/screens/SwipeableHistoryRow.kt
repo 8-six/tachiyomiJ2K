@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRow
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowAction
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
@@ -34,13 +36,15 @@ internal fun SwipeableHistoryRow(
     item: HistoryItem,
     isExpanded: Boolean,
     style: HistoryRowStyle,
+    isFirst: Boolean,
+    isLast: Boolean,
     actions: HistoryListActions,
     modifier: Modifier = Modifier,
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     TachiSwipeRow(
         onSwipe = { actions.onSwipe(item) },
-        modifier = modifier,
+        modifier = modifier.tachiCardRow(isFirst = isFirst, isLast = isLast),
         isStartToEndEnabled = false,
         background = { _, _ ->
             Box(
@@ -64,7 +68,7 @@ internal fun SwipeableHistoryRow(
             item = item,
             isExpanded = isExpanded,
             style = style,
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+            modifier = Modifier.tachiCard(),
             downloads = downloads,
             onAction = { action -> handleHistoryRowAction(item = item, action = action, actions = actions) },
         )

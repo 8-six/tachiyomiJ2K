@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+
 /** Actions on one chapter row, each naming the chapter by its path. */
 sealed interface EntryChapterEvent {
     val path: String
@@ -26,7 +28,7 @@ sealed interface EntryChapterEvent {
 
     data class DownloadRequested(
         override val path: String,
-        val action: EntryDownloadAction,
+        val action: ChapterDownloadAction,
     ) : EntryChapterEvent
 
     /** J2K's "Hide chapter" and "Unhide chapter". */

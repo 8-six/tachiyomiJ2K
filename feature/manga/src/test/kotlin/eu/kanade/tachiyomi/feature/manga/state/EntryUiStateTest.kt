@@ -11,6 +11,9 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -124,20 +127,20 @@ class EntryUiStateTest {
                 bookmarked = ChapterTriState.ANY,
                 defaults = ChapterListSettings(),
             )
-        val downloaded = EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADED)
+        val downloaded = ChapterDownload(status = ChapterDownloadStatus.DOWNLOADED)
         val state =
             loaded(chapters = listOf(middle, newest, oldest), flags = flags)
                 .reduce(EntryEvent.DownloadsChanged(mapOf("/2" to downloaded)))
 
         assertEquals(listOf("/2"), state.chapters.map { it.path })
         assertEquals(downloaded, state.chapters.single().download)
-        assertEquals(listOf(EntryDownloadAction.DELETE), downloaded.actions)
+        assertEquals(listOf(ChapterDownloadAction.DELETE), downloaded.actions)
     }
 
     @Test
     fun `a download's progress replaces only its own row`() {
         val running = { progress: Float ->
-            mapOf("/2" to EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADING, progress = progress))
+            mapOf("/2" to ChapterDownload(status = ChapterDownloadStatus.DOWNLOADING, progress = progress))
         }
 
         val before =
@@ -158,7 +161,7 @@ class EntryUiStateTest {
         val state = loaded(chapters = listOf(newest))
         val source = checkNotNull(state.source)
         val stale = buildChapterList(source, emptyMap())
-        val running = mapOf(newest.path to EntryChapterDownload(EntryDownloadStatus.DOWNLOADING, progress = 0.5f))
+        val running = mapOf(newest.path to ChapterDownload(ChapterDownloadStatus.DOWNLOADING, progress = 0.5f))
 
         val after =
             state

@@ -21,7 +21,7 @@ import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
 
 internal val RecentsCoverGap = 12.dp
-internal val RecentsRowHorizontal = 16.dp
+internal val RecentsRowHorizontal = 12.dp
 private val RecentsCoverOutlineWidth = 1.dp
 private const val MAX_EXTRA_CHAPTERS = 20
 

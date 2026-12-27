@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
@@ -31,9 +31,9 @@ internal fun manyChapters(): List<EntryChapterRow> =
             uploadDate = "${COUNT - number + 1} days ago",
             download =
                 when (number) {
-                    COUNT - 1 -> EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADED)
-                    COUNT - 2 -> EntryChapterDownload(status = EntryDownloadStatus.DOWNLOADING, progress = 0.4f)
-                    else -> EntryChapterDownload(status = EntryDownloadStatus.NOT_DOWNLOADED)
+                    COUNT - 1 -> ChapterDownload(status = ChapterDownloadStatus.DOWNLOADED)
+                    COUNT - 2 -> ChapterDownload(status = ChapterDownloadStatus.DOWNLOADING, progress = 0.4f)
+                    else -> ChapterDownload(status = ChapterDownloadStatus.NOT_DOWNLOADED)
                 },
         )
     }

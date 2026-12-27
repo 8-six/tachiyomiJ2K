@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowAction
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
@@ -35,6 +37,8 @@ internal fun SwipeableUpdatesRow(
     item: UpdatesItem,
     isExpanded: Boolean,
     style: UpdatesRowStyle,
+    isFirst: Boolean,
+    isLast: Boolean,
     actions: UpdatesListActions,
     modifier: Modifier = Modifier,
     body: UpdatesRowBody = UpdatesRowBody.UpdateDate,
@@ -42,7 +46,7 @@ internal fun SwipeableUpdatesRow(
 ) {
     TachiSwipeRow(
         onSwipe = { actions.onSwipe(item) },
-        modifier = modifier,
+        modifier = modifier.tachiCardRow(isFirst = isFirst, isLast = isLast),
         isStartToEndEnabled = false,
         isSpringingBack = true,
         background = { _, _ ->
@@ -67,7 +71,7 @@ internal fun SwipeableUpdatesRow(
             item = item,
             isExpanded = isExpanded,
             style = style,
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+            modifier = Modifier.tachiCard(),
             body = body,
             downloads = downloads,
             onAction = { action ->

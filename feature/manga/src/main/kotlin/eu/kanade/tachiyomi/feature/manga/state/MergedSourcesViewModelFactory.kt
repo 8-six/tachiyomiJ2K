@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.MergeRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 
 @Inject
@@ -21,7 +22,7 @@ class MergedSourcesViewModelFactory(
             refresh = { key -> refresher.refresh(key) },
             deleteDownloads = { paths ->
                 if (paths.isNotEmpty()) {
-                    downloads.run(key = mergeKey, chapterPaths = paths, action = EntryDownloadAction.DELETE)
+                    downloads.run(key = mergeKey, chapterPaths = paths, action = ChapterDownloadAction.DELETE)
                 }
             },
         )

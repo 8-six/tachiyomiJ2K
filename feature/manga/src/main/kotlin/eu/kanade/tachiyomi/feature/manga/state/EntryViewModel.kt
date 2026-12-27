@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterFilterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -293,7 +294,7 @@ class EntryViewModel(
 
     private suspend fun build(
         source: EntrySource,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ): EntryChapterList = withContext(defaultDispatcher) { buildChapterList(source = source, downloads = downloads) }
 
     private suspend fun readInTurn(isOpening: Boolean) {
@@ -486,7 +487,7 @@ class EntryViewModel(
             }
     }
 
-    private suspend fun onDownloads(downloads: Map<String, EntryChapterDownload>) {
+    private suspend fun onDownloads(downloads: Map<String, ChapterDownload>) {
         if (!_state.value.isListOutdatedBy(downloads)) {
             onEvent(EntryEvent.DownloadsChanged(downloads))
         } else {

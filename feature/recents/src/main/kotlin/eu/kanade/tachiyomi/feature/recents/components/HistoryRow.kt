@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
@@ -153,7 +154,7 @@ private fun HistoryRowButtons(
 ) {
     Column {
         downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
-            RecentsDownloadButton(
+            ChapterDownloadButton(
                 download = download,
                 onAction = { action -> onAction(HistoryRowAction.Download(item.chapter.path, action)) },
             )

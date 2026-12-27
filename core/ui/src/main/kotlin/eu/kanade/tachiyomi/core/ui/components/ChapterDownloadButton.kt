@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.manga.screens
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.MutableTransitionState
@@ -13,8 +13,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,17 +29,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiProgressRing
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
+import eu.kanade.tachiyomi.core.ui.R
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 private const val SAVED_CHECK_MILLIS = 900L
+private const val PERCENT = 100
 
 private val CircleSize = 24.dp
 private val GlyphSize = 14.dp
@@ -45,41 +45,89 @@ private val WarningSize = 20.dp
 private val RingWidth = 1.25.dp
 
 /**
- * J2K's round download button on a chapter row: an outlined arrow to queue it, a greyed one or the progress ring to
- * cancel it, a filled arrow once it is saved, with a check for a moment as it finishes, and a warning to retry after
- * a failure.
+ * J2K's round download button on a chapter row: an outlined arrow to download it, a greyed one or the progress ring
+ * while it waits or downloads, a filled arrow once it is saved, with a check for a moment as it finishes, and a warning
+ * after a failure. Downloading and retrying happen on tap; the other states open J2K's small menu first, so nothing is
+ * cancelled or deleted by a stray tap.
  */
 @Composable
-internal fun ChapterDownloadIcon(
-    chapter: EntryChapterRow,
-    onEvent: (EntryChapterEvent) -> Unit,
+fun ChapterDownloadButton(
+    download: ChapterDownload,
+    onAction: (ChapterDownloadAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val status = chapter.download?.status ?: EntryDownloadStatus.NOT_DOWNLOADED
-    val action = status.rowAction()
-    val label = stringResource(action?.label() ?: R.string.entry_downloaded)
+    var isMenuShown by remember { mutableStateOf(false) }
+    val label = downloadLabel(download)
 
-    TachiTooltip(label = label, modifier = modifier) {
-        TachiIconButton(
-            onClick = {
-                action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
-            },
-            enabled = action != null,
-            modifier = Modifier.semantics { contentDescription = label },
-        ) {
-            FadingGlyph(
-                shown = status to rememberJustSaved(status),
-                progress = chapter.download?.progress ?: 0f,
-            )
+    Box(modifier = modifier) {
+        TachiTooltip(label = label) {
+            TachiIconButton(
+                onClick = {
+                    val action = download.tapAction
+
+                    if (action == null) isMenuShown = true else onAction(action)
+                },
+                modifier = Modifier.semantics { contentDescription = label },
+            ) {
+                FadingGlyph(
+                    shown = download.status to rememberJustSaved(download.status),
+                    progress = download.progress,
+                )
+            }
+        }
+
+        TachiDropdownMenu(expanded = isMenuShown, onDismissRequest = { isMenuShown = false }) {
+            download.menuActions.forEach { action ->
+                TachiMenuItem(
+                    text = { Text(text = stringResource(action.label())) },
+                    onClick = {
+                        isMenuShown = false
+                        onAction(action)
+                    },
+                )
+            }
         }
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun downloadLabel(download: ChapterDownload): String =
+    when (download.status) {
+        ChapterDownloadStatus.NOT_DOWNLOADED -> {
+            stringResource(R.string.ui_download)
+        }
+
+        ChapterDownloadStatus.QUEUED -> {
+            stringResource(R.string.ui_download_queued)
+        }
+
+        ChapterDownloadStatus.DOWNLOADING -> {
+            stringResource(R.string.ui_download_progress, (download.progress * PERCENT).roundToInt())
+        }
+
+        ChapterDownloadStatus.DOWNLOADED -> {
+            stringResource(R.string.ui_downloaded)
+        }
+
+        ChapterDownloadStatus.ERROR -> {
+            stringResource(R.string.ui_download_failed)
+        }
+    }
+
+private fun ChapterDownloadAction.label(): Int =
+    when (this) {
+        ChapterDownloadAction.DOWNLOAD, ChapterDownloadAction.RETRY -> R.string.ui_download
+        ChapterDownloadAction.START_NOW -> R.string.ui_download_start_now
+        ChapterDownloadAction.CANCEL -> R.string.ui_download_cancel
+        ChapterDownloadAction.DELETE -> R.string.ui_download_delete
+    }
 
 // The glyph, fading from one state to the next. Most rows never change while they are on screen, and a crossfade
 // costs a row's composition a transition, so it is made at the first change, starting from what was on screen.
 @Composable
 private fun FadingGlyph(
-    shown: Pair<EntryDownloadStatus, Boolean>,
+    shown: Pair<ChapterDownloadStatus, Boolean>,
     progress: Float,
 ) {
     val first = remember { shown }
@@ -104,7 +152,7 @@ private fun FadingGlyph(
 
 // True for a moment after the download ends while the row is on screen; a row that shows up saved says nothing.
 @Composable
-private fun rememberJustSaved(status: EntryDownloadStatus): Boolean {
+private fun rememberJustSaved(status: ChapterDownloadStatus): Boolean {
     var previous by remember { mutableStateOf(status) }
     var isJustSaved by remember { mutableStateOf(false) }
 
@@ -126,47 +174,38 @@ private fun rememberJustSaved(status: EntryDownloadStatus): Boolean {
 
 // The first look at the disk also takes a row from "not downloaded" to "saved", and nothing was downloaded then.
 internal fun isDownloadFinished(
-    previous: EntryDownloadStatus,
-    status: EntryDownloadStatus,
+    previous: ChapterDownloadStatus,
+    status: ChapterDownloadStatus,
 ): Boolean =
-    status == EntryDownloadStatus.DOWNLOADED &&
-        (previous == EntryDownloadStatus.QUEUED || previous == EntryDownloadStatus.DOWNLOADING)
-
-// What a tap on the button does for each state; a saved chapter has no action.
-private fun EntryDownloadStatus.rowAction(): EntryDownloadAction? =
-    when (this) {
-        EntryDownloadStatus.NOT_DOWNLOADED -> EntryDownloadAction.DOWNLOAD
-        EntryDownloadStatus.QUEUED, EntryDownloadStatus.DOWNLOADING -> EntryDownloadAction.CANCEL
-        EntryDownloadStatus.ERROR -> EntryDownloadAction.RETRY
-        EntryDownloadStatus.DOWNLOADED -> null
-    }
+    status == ChapterDownloadStatus.DOWNLOADED &&
+        (previous == ChapterDownloadStatus.QUEUED || previous == ChapterDownloadStatus.DOWNLOADING)
 
 @Composable
 private fun DownloadGlyph(
-    status: EntryDownloadStatus,
+    status: ChapterDownloadStatus,
     progress: Float,
     hasCheck: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
-    val isFilled = status == EntryDownloadStatus.DOWNLOADED
+    val isFilled = status == ChapterDownloadStatus.DOWNLOADED
     val container =
         when (status) {
-            EntryDownloadStatus.DOWNLOADED -> Modifier.background(colors.primary, CircleShape)
-            EntryDownloadStatus.NOT_DOWNLOADED -> Modifier.border(RingWidth, colors.primary, CircleShape)
-            EntryDownloadStatus.QUEUED -> Modifier.border(RingWidth, colors.outlineVariant, CircleShape)
-            EntryDownloadStatus.DOWNLOADING, EntryDownloadStatus.ERROR -> Modifier
+            ChapterDownloadStatus.DOWNLOADED -> Modifier.background(colors.primary, CircleShape)
+            ChapterDownloadStatus.NOT_DOWNLOADED -> Modifier.border(RingWidth, colors.primary, CircleShape)
+            ChapterDownloadStatus.QUEUED -> Modifier.border(RingWidth, colors.outlineVariant, CircleShape)
+            ChapterDownloadStatus.DOWNLOADING, ChapterDownloadStatus.ERROR -> Modifier
         }
 
     val tint =
         when {
             isFilled -> colors.onPrimary
-            status == EntryDownloadStatus.ERROR -> colors.error
-            status == EntryDownloadStatus.QUEUED -> colors.outline
+            status == ChapterDownloadStatus.ERROR -> colors.error
+            status == ChapterDownloadStatus.QUEUED -> colors.outline
             else -> colors.primary
         }
 
     Box(modifier = Modifier.size(CircleSize).then(container), contentAlignment = Alignment.Center) {
-        if (status == EntryDownloadStatus.DOWNLOADING) {
+        if (status == ChapterDownloadStatus.DOWNLOADING) {
             TachiProgressRing(
                 progress = { progress },
                 modifier = Modifier.size(CircleSize),
@@ -175,7 +214,7 @@ private fun DownloadGlyph(
         }
 
         when (status) {
-            EntryDownloadStatus.ERROR -> {
+            ChapterDownloadStatus.ERROR -> {
                 Icon(
                     imageVector = Icons.Filled.Warning,
                     contentDescription = null,
@@ -184,10 +223,10 @@ private fun DownloadGlyph(
                 )
             }
 
-            EntryDownloadStatus.NOT_DOWNLOADED,
-            EntryDownloadStatus.QUEUED,
-            EntryDownloadStatus.DOWNLOADING,
-            EntryDownloadStatus.DOWNLOADED,
+            ChapterDownloadStatus.NOT_DOWNLOADED,
+            ChapterDownloadStatus.QUEUED,
+            ChapterDownloadStatus.DOWNLOADING,
+            ChapterDownloadStatus.DOWNLOADED,
             -> {
                 Icon(
                     painter =

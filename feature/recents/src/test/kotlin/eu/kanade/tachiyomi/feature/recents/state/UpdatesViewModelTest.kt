@@ -12,6 +12,9 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -126,7 +129,7 @@ class UpdatesViewModelTest {
 
             fixture.work(path = "/blue", title = "Blue Period")
             fixture.chapters(path = "/blue", ChapterRecord(path = "/b1", title = "Chapter 1", dateFetch = NOW - HOUR))
-            fixture.downloads.queue.value = mapOf(chapter to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED))
+            fixture.downloads.queue.value = mapOf(chapter to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
             fixture.preferences.removeAfterMarkedAsRead().set(true)
             advanceUntilIdle()
 
@@ -134,7 +137,7 @@ class UpdatesViewModelTest {
             advanceUntilIdle()
 
             assertEquals(
-                listOf(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE)),
+                listOf(RecentsDownloadRequest(chapter = chapter, action = ChapterDownloadAction.DELETE)),
                 fixture.downloads.requests,
             )
         }
@@ -149,7 +152,7 @@ class UpdatesViewModelTest {
                 path = "/blue",
                 ChapterRecord(path = "/b1", title = "Chapter 1", dateFetch = NOW - HOUR, isBookmarked = true),
             )
-            fixture.downloads.queue.value = mapOf(chapter to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED))
+            fixture.downloads.queue.value = mapOf(chapter to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
             fixture.preferences.removeAfterMarkedAsRead().set(true)
             advanceUntilIdle()
 
@@ -164,7 +167,7 @@ class UpdatesViewModelTest {
             advanceUntilIdle()
 
             assertEquals(
-                listOf(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE)),
+                listOf(RecentsDownloadRequest(chapter = chapter, action = ChapterDownloadAction.DELETE)),
                 fixture.downloads.requests,
             )
         }
@@ -183,8 +186,8 @@ class UpdatesViewModelTest {
             )
             fixture.downloads.queue.value =
                 mapOf(
-                    first to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress = 0.5f),
-                    second to RecentsChapterDownload(RecentsDownloadStatus.NOT_DOWNLOADED),
+                    first to ChapterDownload(ChapterDownloadStatus.DOWNLOADING, progress = 0.5f),
+                    second to ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
                 )
             advanceUntilIdle()
 
@@ -194,7 +197,7 @@ class UpdatesViewModelTest {
 
             assertEquals(setOf(first, second), fixture.downloads.requestedSets.last())
             assertEquals(
-                RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress = 0.5f),
+                ChapterDownload(ChapterDownloadStatus.DOWNLOADING, progress = 0.5f),
                 buttons.button(chapterPath = "/b1", isRead = false),
             )
 
@@ -217,7 +220,7 @@ class UpdatesViewModelTest {
             val request =
                 RecentsDownloadRequest(
                     chapter = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1"),
-                    action = RecentsDownloadAction.DELETE,
+                    action = ChapterDownloadAction.DELETE,
                 )
 
             fixture.viewModel.onEvent(UpdatesEvent.DownloadRequested(request))

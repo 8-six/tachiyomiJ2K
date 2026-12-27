@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
@@ -80,7 +81,7 @@ internal fun UpdatesRow(
             )
 
             downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
-                RecentsDownloadButton(
+                ChapterDownloadButton(
                     download = download,
                     onAction = { action -> onAction(UpdatesRowAction.Download(item.chapter.path, action)) },
                 )

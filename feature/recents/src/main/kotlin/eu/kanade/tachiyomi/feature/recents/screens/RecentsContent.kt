@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -44,6 +45,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
@@ -241,10 +243,16 @@ private fun LazyListScope.recentsSection(
         }
     }
 
-    items(items = section.entries, key = { entry -> entry.key }, contentType = { entry -> entry::class }) { entry ->
+    itemsIndexed(
+        items = section.entries,
+        key = { _, entry -> entry.key },
+        contentType = { _, entry -> entry::class },
+    ) { index, entry ->
         RecentsEntryRow(
             entry = entry,
             styles = styles,
+            isFirst = index == 0,
+            isLast = index == section.entries.lastIndex && section.group?.viewAllLabel() == null,
             downloads = downloads.forWork(entry.downloadChapter().work),
             actions = actions,
         )
@@ -252,23 +260,26 @@ private fun LazyListScope.recentsSection(
 }
 
 // J2K ends the grouped New chapters and Continue reading sections with a way to the whole list.
+@StringRes
+private fun RecentsGroup.viewAllLabel(): Int? =
+    when (this) {
+        RecentsGroup.NEW_CHAPTERS -> R.string.recents_view_all_updates
+        RecentsGroup.CONTINUE_READING -> R.string.recents_view_history
+        RecentsGroup.NEW_ADDITIONS -> null
+    }
+
 private fun LazyListScope.viewAllFooter(
     group: RecentsGroup?,
     onViewAll: (RecentsGroup) -> Unit,
 ) {
-    val label =
-        when (group) {
-            RecentsGroup.NEW_CHAPTERS -> R.string.recents_view_all_updates
-            RecentsGroup.CONTINUE_READING -> R.string.recents_view_history
-            RecentsGroup.NEW_ADDITIONS, null -> return
-        }
+    val label = group?.viewAllLabel() ?: return
 
     item(key = "footer|$group", contentType = "footer") {
         ViewAllLink(label = label, onClick = { onViewAll(group) })
     }
 }
 
-// J2K's footer, in the column of the rows' text.
+// J2K's footer, in the column of the rows' text, closes the card of its section.
 @Composable
 private fun ViewAllLink(
     @StringRes label: Int,
@@ -277,12 +288,12 @@ private fun ViewAllLink(
 ) {
     val spacing = LocalTachiSpacing.current
     val textStart =
-        spacing.scaled(RecentsRowHorizontal) + TachiTokens.LargeCover.width +
-            spacing.scaled(RecentsCoverGap)
+        spacing.scaled(RecentsRowHorizontal) + TachiTokens.LargeCover.width + spacing.scaled(RecentsCoverGap)
 
     Row(
         modifier =
             modifier
+                .tachiCardRow(isFirst = false, isLast = true)
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = TachiTokens.TouchTarget)
@@ -304,10 +315,13 @@ private fun ViewAllLink(
     }
 }
 
+@Suppress("LongParameterList") // The entry, where it sits on its card, and what every row of the list shares.
 @Composable
 private fun RecentsEntryRow(
     entry: RecentsEntry,
     styles: RecentsRowStyles,
+    isFirst: Boolean,
+    isLast: Boolean,
     downloads: RecentsWorkDownloads,
     actions: RecentsListActions,
     modifier: Modifier = Modifier,
@@ -318,6 +332,8 @@ private fun RecentsEntryRow(
                 item = entry.item,
                 isExpanded = false,
                 style = styles.history,
+                isFirst = isFirst,
+                isLast = isLast,
                 actions = actions.history,
                 modifier = modifier,
                 downloads = downloads,
@@ -329,6 +345,8 @@ private fun RecentsEntryRow(
                 item = entry.item,
                 isExpanded = false,
                 style = styles.updates,
+                isFirst = isFirst,
+                isLast = isLast,
                 actions = actions.updates,
                 modifier = modifier,
                 body = UpdatesRowBody.FetchedAndUpdated,
@@ -341,6 +359,8 @@ private fun RecentsEntryRow(
                 item = entry.item,
                 isExpanded = false,
                 style = styles.updates,
+                isFirst = isFirst,
+                isLast = isLast,
                 actions = actions.updates,
                 modifier = modifier,
                 body = UpdatesRowBody.Added(entry.dateAdded),

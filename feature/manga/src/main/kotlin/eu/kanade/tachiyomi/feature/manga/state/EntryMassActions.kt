@@ -4,6 +4,9 @@ import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListing
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
 private const val NEXT_FIVE = 5
 
@@ -44,11 +47,11 @@ internal class EntryMassActions(
     private fun toDownload(
         action: EntryMassAction,
         source: EntrySource,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ): List<Chapter> {
         val waiting =
             visibleChapters(source = source, downloads = downloads).filter { chapter ->
-                downloads.statusOf(chapter) == EntryDownloadStatus.NOT_DOWNLOADED
+                downloads.statusOf(chapter) == ChapterDownloadStatus.NOT_DOWNLOADED
             }
 
         return when (action) {
@@ -72,9 +75,9 @@ internal class EntryMassActions(
     private fun toRemove(
         action: EntryMassAction,
         chapters: List<Chapter>,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ): List<Chapter> {
-        val downloaded = chapters.filter { chapter -> downloads.statusOf(chapter) == EntryDownloadStatus.DOWNLOADED }
+        val downloaded = chapters.filter { chapter -> downloads.statusOf(chapter) == ChapterDownloadStatus.DOWNLOADED }
 
         return when (action) {
             EntryMassAction.REMOVE_NON_BOOKMARKED -> downloaded.filter { chapter -> !chapter.isBookmarked }
@@ -114,7 +117,7 @@ internal class EntryMassActions(
         services.downloads.run(
             key = key,
             chapterPaths = chapters.map { chapter -> chapter.path },
-            action = EntryDownloadAction.DOWNLOAD,
+            action = ChapterDownloadAction.DOWNLOAD,
         )
     }
 
@@ -124,10 +127,10 @@ internal class EntryMassActions(
         services.downloads.run(
             key = key,
             chapterPaths = chapters.map { chapter -> chapter.path },
-            action = EntryDownloadAction.DELETE,
+            action = ChapterDownloadAction.DELETE,
         )
     }
 }
 
-private fun Map<String, EntryChapterDownload>.statusOf(chapter: Chapter): EntryDownloadStatus =
-    this[chapter.path]?.status ?: EntryDownloadStatus.NOT_DOWNLOADED
+private fun Map<String, ChapterDownload>.statusOf(chapter: Chapter): ChapterDownloadStatus =
+    this[chapter.path]?.status ?: ChapterDownloadStatus.NOT_DOWNLOADED

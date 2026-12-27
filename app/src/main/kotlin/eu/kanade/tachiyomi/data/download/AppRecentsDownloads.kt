@@ -18,12 +18,12 @@ import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadTask
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.di.IoDispatcher
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.extension.SourceRegistry
-import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -58,9 +58,7 @@ class AppRecentsDownloads(
     // Deleting a chapter the queue no longer holds changes the index but not the queue state, so it is counted here.
     private val deletions = MutableStateFlow(0)
 
-    override fun states(
-        chapters: Set<RecentsDownloadChapter>,
-    ): Flow<Map<RecentsDownloadChapter, RecentsChapterDownload>> =
+    override fun states(chapters: Set<RecentsDownloadChapter>): Flow<Map<RecentsDownloadChapter, ChapterDownload>> =
         flow {
             val targets = targets(chapters)
 
@@ -72,27 +70,27 @@ class AppRecentsDownloads(
         val target = targets(setOf(request.chapter))[request.chapter] ?: return
 
         when (request.action) {
-            RecentsDownloadAction.DOWNLOAD -> {
+            ChapterDownloadAction.DOWNLOAD -> {
                 downloads.enqueue(listOf(target))
             }
 
             // J2K's "Start downloading now" also starts a paused queue.
-            RecentsDownloadAction.START_NOW -> {
+            ChapterDownloadAction.START_NOW -> {
                 manager.moveToFront(target.key)
                 downloads.resume()
             }
 
-            RecentsDownloadAction.CANCEL -> {
+            ChapterDownloadAction.CANCEL -> {
                 downloads.cancel(target.key)
             }
 
-            RecentsDownloadAction.DELETE -> {
+            ChapterDownloadAction.DELETE -> {
                 downloads.deleteChapter(target)
                 deletions.update { count -> count + 1 }
             }
 
             // A failed chapter cleared from the queue is downloaded again from the start.
-            RecentsDownloadAction.RETRY -> {
+            ChapterDownloadAction.RETRY -> {
                 if (!downloads.retry(target.key)) downloads.enqueue(listOf(target))
             }
         }
@@ -148,26 +146,26 @@ class AppRecentsDownloads(
     private fun statesOf(
         targets: Map<RecentsDownloadChapter, DownloadTarget>,
         queue: DownloadQueueState,
-    ): Map<RecentsDownloadChapter, RecentsChapterDownload> {
+    ): Map<RecentsDownloadChapter, ChapterDownload> {
         val tasks = queue.tasks.associateBy { task -> task.key }
 
         return indexStore.withLockedIndex { index ->
             targets.mapValues { (_, target) ->
                 tasks[target.key]?.toDownload()
                     ?: if (index.isChapterDownloaded(target = target, storage = storage, layout = layout)) {
-                        RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED)
+                        ChapterDownload(ChapterDownloadStatus.DOWNLOADED)
                     } else {
-                        RecentsChapterDownload(RecentsDownloadStatus.NOT_DOWNLOADED)
+                        ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED)
                     }
             }
         }
     }
 
-    private fun DownloadTask.toDownload(): RecentsChapterDownload =
+    private fun DownloadTask.toDownload(): ChapterDownload =
         when (status) {
-            DownloadStatus.QUEUED -> RecentsChapterDownload(RecentsDownloadStatus.QUEUED)
-            DownloadStatus.DOWNLOADING -> RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress.fraction)
-            DownloadStatus.DOWNLOADED -> RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED)
-            DownloadStatus.ERROR -> RecentsChapterDownload(RecentsDownloadStatus.ERROR)
+            DownloadStatus.QUEUED -> ChapterDownload(ChapterDownloadStatus.QUEUED)
+            DownloadStatus.DOWNLOADING -> ChapterDownload(ChapterDownloadStatus.DOWNLOADING, progress.fraction)
+            DownloadStatus.DOWNLOADED -> ChapterDownload(ChapterDownloadStatus.DOWNLOADED)
+            DownloadStatus.ERROR -> ChapterDownload(ChapterDownloadStatus.ERROR)
         }
 }

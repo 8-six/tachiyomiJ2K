@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -170,11 +173,11 @@ class EntryViewModelSelectionTest {
         selecting { viewModel ->
             downloads.states.value =
                 mapOf(
-                    "/5" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED),
-                    "/4" to EntryChapterDownload(EntryDownloadStatus.QUEUED),
-                    "/3" to EntryChapterDownload(EntryDownloadStatus.NOT_DOWNLOADED),
-                    "/2" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED),
-                    "/1" to EntryChapterDownload(EntryDownloadStatus.NOT_DOWNLOADED),
+                    "/5" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED),
+                    "/4" to ChapterDownload(ChapterDownloadStatus.QUEUED),
+                    "/3" to ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
+                    "/2" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED),
+                    "/1" to ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
                 )
             settle()
             viewModel.onEvent(EntrySelectionEvent.AllSelected)
@@ -189,8 +192,8 @@ class EntryViewModelSelectionTest {
 
             assertEquals(
                 listOf(
-                    listOf("/3", "/1") to EntryDownloadAction.DOWNLOAD,
-                    listOf("/5", "/2") to EntryDownloadAction.DELETE,
+                    listOf("/3", "/1") to ChapterDownloadAction.DOWNLOAD,
+                    listOf("/5", "/2") to ChapterDownloadAction.DELETE,
                 ),
                 downloads.runs.map { (paths, action) -> paths.sortedDescending() to action },
             )
@@ -200,14 +203,14 @@ class EntryViewModelSelectionTest {
     fun `marking picks read deletes their downloads when that setting is on`() =
         selecting { viewModel ->
             preferences.removeAfterMarkedAsRead().set(true)
-            downloads.states.value = mapOf("/2" to EntryChapterDownload(EntryDownloadStatus.DOWNLOADED))
+            downloads.states.value = mapOf("/2" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
             settle()
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/3"))
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/2"))
             viewModel.onBulkAction(EntryBulkAction.MARK_READ)
             settle()
 
-            assertEquals(listOf(listOf("/2") to EntryDownloadAction.DELETE), downloads.runs)
+            assertEquals(listOf(listOf("/2") to ChapterDownloadAction.DELETE), downloads.runs)
         }
 
     private fun selecting(block: suspend EntryFixture.(EntryViewModel) -> Unit) =

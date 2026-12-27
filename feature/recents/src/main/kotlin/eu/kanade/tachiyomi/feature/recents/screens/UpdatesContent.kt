@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -153,11 +154,17 @@ private fun LazyListScope.updatesSection(
         )
     }
 
-    items(items = section.items, key = { item -> item.key }, contentType = { "update" }) { item ->
+    itemsIndexed(
+        items = section.items,
+        key = { _, item -> item.key },
+        contentType = { _, _ -> "update" },
+    ) { index, item ->
         SwipeableUpdatesRow(
             item = item,
             isExpanded = state.isExpanded(item),
             style = style,
+            isFirst = index == 0,
+            isLast = index == section.items.lastIndex,
             actions = actions,
             downloads = state.downloads.forWork(item.work.key),
         )

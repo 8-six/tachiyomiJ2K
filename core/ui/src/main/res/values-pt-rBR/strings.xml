@@ -32,4 +32,12 @@
     <string name="ui_create">Criar</string>
     <string name="ui_no_file_picker">Nenhum app seletor de arquivos encontrado</string>
     <string name="ui_no_link_app">Nenhum app consegue abrir este link</string>
+    <string name="ui_download">Baixar</string>
+    <string name="ui_download_queued">Na fila de download</string>
+    <string name="ui_download_progress">Baixando, %1$d%%</string>
+    <string name="ui_downloaded">Baixado</string>
+    <string name="ui_download_failed">Falha no download, toque para tentar novamente</string>
+    <string name="ui_download_start_now">Iniciar download agora</string>
+    <string name="ui_download_cancel">Cancelar download</string>
+    <string name="ui_download_delete">Apagar download</string>
 </resources>

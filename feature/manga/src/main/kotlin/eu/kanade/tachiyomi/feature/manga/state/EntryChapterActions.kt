@@ -4,6 +4,9 @@ import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListing
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
 /** J2K's chapter menu: read marks, bookmarks, downloads and links for one chapter of the list. */
 internal class EntryChapterActions(
@@ -31,7 +34,7 @@ internal class EntryChapterActions(
         event: EntryChapterEvent,
         chapter: Chapter,
         source: EntrySource,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ): EntryEvent? =
         when (event) {
             is EntryChapterEvent.ReadToggled -> {
@@ -121,11 +124,11 @@ internal class EntryChapterActions(
             }
 
             EntryBulkAction.DOWNLOAD -> {
-                runDownloads(picked = picked, status = EntryDownloadStatus.NOT_DOWNLOADED, downloads = downloads)
+                runDownloads(picked = picked, status = ChapterDownloadStatus.NOT_DOWNLOADED, downloads = downloads)
             }
 
             EntryBulkAction.DELETE_DOWNLOAD -> {
-                runDownloads(picked = picked, status = EntryDownloadStatus.DOWNLOADED, downloads = downloads)
+                runDownloads(picked = picked, status = ChapterDownloadStatus.DOWNLOADED, downloads = downloads)
             }
         }
     }
@@ -133,7 +136,7 @@ internal class EntryChapterActions(
     private suspend fun markRead(
         chapters: List<Chapter>,
         isRead: Boolean,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ): EntryEvent? {
         services.chapters.setChaptersRead(key = key, paths = chapters.map { chapter -> chapter.path }, isRead = isRead)
 
@@ -145,12 +148,18 @@ internal class EntryChapterActions(
     // Queued, downloading and failed picks keep their state: only the chapter menu cancels or retries them.
     private suspend fun runDownloads(
         picked: List<Chapter>,
-        status: EntryDownloadStatus,
-        downloads: Map<String, EntryChapterDownload>,
+        status: ChapterDownloadStatus,
+        downloads: Map<String, ChapterDownload>,
     ) {
         val paths = picked.map { chapter -> chapter.path }.filter { path -> downloads[path]?.status == status }
         val action =
-            if (status == EntryDownloadStatus.DOWNLOADED) EntryDownloadAction.DELETE else EntryDownloadAction.DOWNLOAD
+            if (status ==
+                ChapterDownloadStatus.DOWNLOADED
+            ) {
+                ChapterDownloadAction.DELETE
+            } else {
+                ChapterDownloadAction.DOWNLOAD
+            }
 
         if (paths.isNotEmpty()) services.downloads.run(key = key, chapterPaths = paths, action = action)
     }

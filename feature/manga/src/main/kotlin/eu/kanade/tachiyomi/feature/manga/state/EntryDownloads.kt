@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import kotlinx.coroutines.flow.Flow
 
 /** The download queue as the details screen uses it; the app backs it with its download manager. */
@@ -12,12 +14,12 @@ interface EntryDownloads {
     fun states(
         key: WorkKey,
         chapterPaths: Set<String>,
-    ): Flow<Map<String, EntryChapterDownload>>
+    ): Flow<Map<String, ChapterDownload>>
 
     suspend fun run(
         key: WorkKey,
         chapterPaths: List<String>,
-        action: EntryDownloadAction,
+        action: ChapterDownloadAction,
     )
 
     /** Deletes the files of [chapterPaths], which the source no longer lists and the library no longer stores. */

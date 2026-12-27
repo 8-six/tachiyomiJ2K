@@ -2,17 +2,12 @@ package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -20,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
@@ -27,8 +23,6 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingRelease
 
 private val MonthlyDays = 28..31
-private val CoverWidth = 36.dp
-private val CoverHeight = 48.dp
 
 /** A predicted release: "Chapter 46 · Weekly" under the title. The whole row opens the work's details. */
 @Composable
@@ -38,7 +32,7 @@ internal fun UpcomingRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = MaterialTheme.shapes.extraSmall
+    val shape = MaterialTheme.shapes.small
     val outline =
         if (isCoverOutlined) {
             Modifier.border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = shape)
@@ -46,45 +40,26 @@ internal fun UpcomingRow(
             Modifier
         }
 
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(
-                    horizontal = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
-                    vertical = LocalTachiSpacing.current.scaled(4.dp),
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CoverImage(
-            model = sourceCover(sourceId = release.work.key.sourceId, url = release.work.coverUrl),
-            contentDescription = null,
-            shape = shape,
-            modifier =
-                Modifier
-                    .size(width = CoverWidth, height = CoverHeight)
-                    .then(outline),
-        )
-        Column(modifier = Modifier.weight(1f).padding(horizontal = LocalTachiSpacing.current.scaled(RecentsCoverGap))) {
-            Text(
-                text = release.work.title,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    TachiWorkRow(
+        title = release.work.title,
+        cover = {
+            CoverImage(
+                model = sourceCover(sourceId = release.work.key.sourceId, url = release.work.coverUrl),
+                contentDescription = null,
+                shape = shape,
+                modifier = outline,
             )
+        },
+        modifier = modifier.clickable(onClick = onClick),
+        supportingContent = {
             Text(
                 text = stringResource(R.string.recents_release_detail, chapter(release), cadence(release)),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-
-        EstimatedLabel()
-    }
+        },
+        trailingContent = { EstimatedLabel() },
+    )
 }
 
 @Composable

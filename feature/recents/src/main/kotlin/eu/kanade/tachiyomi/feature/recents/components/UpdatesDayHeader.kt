@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.feature.recents.R
@@ -46,8 +47,8 @@ internal fun UpdatesDayHeader(
             modifier
                 .fillMaxWidth()
                 .padding(
-                    start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
-                    end = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
+                    start = TachiTokens.CardTextMargin,
+                    end = TachiTokens.CardTextMargin,
                     top = LocalTachiSpacing.current.scaled(16.dp),
                     bottom = LocalTachiSpacing.current.scaled(4.dp),
                 ),

@@ -28,13 +28,13 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
-import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesChapter
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
@@ -124,13 +124,13 @@ class UpdatesContentTest {
                         mapOf(
                             blue.key to
                                 mapOf(
-                                    "/b14" to RecentsChapterDownload(RecentsDownloadStatus.NOT_DOWNLOADED),
+                                    "/b14" to ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
                                     "/b15" to
-                                        RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress = 0.4f),
-                                    "/b13" to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED),
+                                        ChapterDownload(ChapterDownloadStatus.DOWNLOADING, progress = 0.4f),
+                                    "/b13" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED),
                                 ),
-                            frieren.key to mapOf("/f41" to RecentsChapterDownload(RecentsDownloadStatus.QUEUED)),
-                            lord.key to mapOf("/l3" to RecentsChapterDownload(RecentsDownloadStatus.ERROR)),
+                            frieren.key to mapOf("/f41" to ChapterDownload(ChapterDownloadStatus.QUEUED)),
+                            lord.key to mapOf("/l3" to ChapterDownload(ChapterDownloadStatus.ERROR)),
                         ),
                 ),
         )
@@ -234,8 +234,8 @@ class UpdatesContentTest {
 
         assertEquals(
             listOf(
-                download(blue, "/b14", RecentsDownloadAction.DOWNLOAD),
-                download(lord, "/l3", RecentsDownloadAction.RETRY),
+                download(blue, "/b14", ChapterDownloadAction.DOWNLOAD),
+                download(lord, "/l3", ChapterDownloadAction.RETRY),
             ),
             events,
         )
@@ -250,15 +250,15 @@ class UpdatesContentTest {
         composeRule.onNodeWithContentDescription("Queued for download").performClick()
         composeRule.onNodeWithText("Start downloading now").performClick()
         composeRule.onNodeWithContentDescription("Downloading, 40%").performClick()
-        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithText("Cancel download").performClick()
         composeRule.onNodeWithContentDescription("Downloaded").performClick()
-        composeRule.onNodeWithText("Delete").performClick()
+        composeRule.onNodeWithText("Delete download").performClick()
 
         assertEquals(
             listOf(
-                download(frieren, "/f41", RecentsDownloadAction.START_NOW),
-                download(blue, "/b15", RecentsDownloadAction.CANCEL),
-                download(blue, "/b13", RecentsDownloadAction.DELETE),
+                download(frieren, "/f41", ChapterDownloadAction.START_NOW),
+                download(blue, "/b15", ChapterDownloadAction.CANCEL),
+                download(blue, "/b13", ChapterDownloadAction.DELETE),
             ),
             events,
         )
@@ -407,7 +407,7 @@ class UpdatesContentTest {
     private fun download(
         work: RecentsWork,
         chapterPath: String,
-        action: RecentsDownloadAction,
+        action: ChapterDownloadAction,
     ): UpdatesEvent =
         UpdatesEvent.DownloadRequested(
             RecentsDownloadRequest(

@@ -10,6 +10,9 @@ import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -168,18 +171,18 @@ class HistoryViewModelTest {
             fixture.chapter(workId = blue, path = "/b1", sourceOrder = 1L, isRead = true)
             fixture.chapter(workId = blue, path = "/b2", sourceOrder = 0L, isRead = false)
             fixture.read(workId = blue, path = "/b1", lastRead = NOW - HOUR)
-            fixture.downloads.queue.value = mapOf(next to RecentsChapterDownload(RecentsDownloadStatus.QUEUED))
+            fixture.downloads.queue.value = mapOf(next to ChapterDownload(ChapterDownloadStatus.QUEUED))
             advanceUntilIdle()
 
             assertEquals(setOf(next, read), fixture.downloads.requestedSets.last())
             assertEquals(
-                RecentsChapterDownload(RecentsDownloadStatus.QUEUED),
+                ChapterDownload(ChapterDownloadStatus.QUEUED),
                 fixture.viewModel.state.value.downloads
                     .forWork(BLUE_KEY)
                     .button(chapterPath = "/b2", isRead = false),
             )
 
-            val request = RecentsDownloadRequest(chapter = next, action = RecentsDownloadAction.CANCEL)
+            val request = RecentsDownloadRequest(chapter = next, action = ChapterDownloadAction.CANCEL)
 
             fixture.viewModel.onEvent(HistoryEvent.DownloadRequested(request))
             advanceUntilIdle()

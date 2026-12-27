@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
 @Immutable
 data class EntryUiState(
@@ -32,7 +34,7 @@ data class EntryUiState(
     val coverOffers: EntryCoverOffers = EntryCoverOffers(),
     /** What [chapters] were built from, kept so a download change rebuilds them. */
     val source: EntrySource? = null,
-    val downloads: Map<String, EntryChapterDownload> = emptyMap(),
+    val downloads: Map<String, ChapterDownload> = emptyMap(),
     val selection: EntrySelection = EntrySelection(),
     /** Set while the file creator is to open for an EPUB export. */
     val epubRequest: EntryEpubRequest? = null,
@@ -139,7 +141,7 @@ val EntryUiState.isEpubExportable: Boolean
     get() =
         kind == MediaKind.NOVEL &&
             !isExportingEpub &&
-            chapters.any { row -> row.download?.status == EntryDownloadStatus.DOWNLOADED }
+            chapters.any { row -> row.download?.status == ChapterDownloadStatus.DOWNLOADED }
 
 /** The selection bar's "Export as EPUB": for a novel with a downloaded pick, while no export runs. */
 val EntryUiState.isSelectionEpubExportable: Boolean
@@ -147,7 +149,7 @@ val EntryUiState.isSelectionEpubExportable: Boolean
         kind == MediaKind.NOVEL &&
             !isExportingEpub &&
             chapters.any { row ->
-                row.path in selection.paths && row.download?.status == EntryDownloadStatus.DOWNLOADED
+                row.path in selection.paths && row.download?.status == ChapterDownloadStatus.DOWNLOADED
             }
 
 /** The chapters the list skips over, for the count under the header. */
@@ -160,7 +162,7 @@ val EntryUiState.themeAccent: Int?
 
 // A download's progress arrives many times a second, and building the list again for each one stalls the main thread
 // on a long work. The list can only change when what is downloaded does; otherwise the rows that moved are replaced.
-private fun EntryUiState.withDownloads(next: Map<String, EntryChapterDownload>): EntryUiState =
+private fun EntryUiState.withDownloads(next: Map<String, ChapterDownload>): EntryUiState =
     if (isListOutdatedBy(next)) {
         copy(downloads = next).rebuilt()
     } else {
@@ -168,13 +170,13 @@ private fun EntryUiState.withDownloads(next: Map<String, EntryChapterDownload>):
     }
 
 /** Whether [next] changes which chapters are downloaded, which the list's filter and order follow. */
-internal fun EntryUiState.isListOutdatedBy(next: Map<String, EntryChapterDownload>): Boolean =
+internal fun EntryUiState.isListOutdatedBy(next: Map<String, ChapterDownload>): Boolean =
     next.downloaded() != downloads.downloaded()
 
-private fun Map<String, EntryChapterDownload>.downloaded(): Set<String> =
-    filterValues { download -> download.status == EntryDownloadStatus.DOWNLOADED }.keys
+private fun Map<String, ChapterDownload>.downloaded(): Set<String> =
+    filterValues { download -> download.status == ChapterDownloadStatus.DOWNLOADED }.keys
 
-private fun List<EntryChapterRow>.withDownloads(next: Map<String, EntryChapterDownload>): List<EntryChapterRow> =
+private fun List<EntryChapterRow>.withDownloads(next: Map<String, ChapterDownload>): List<EntryChapterRow> =
     if (all { row -> row.download == next[row.path] }) {
         this
     } else {

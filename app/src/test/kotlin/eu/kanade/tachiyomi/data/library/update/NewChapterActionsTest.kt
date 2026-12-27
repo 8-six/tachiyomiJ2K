@@ -19,13 +19,13 @@ import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateWork
-import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
 import eu.kanade.tachiyomi.ui.main.EXTRA_CHAPTER_PATH
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,10 +60,10 @@ class NewChapterActionsTest {
     private val downloads =
         object : RecentsDownloads {
             override fun states(chapters: Set<RecentsDownloadChapter>) =
-                flowOf(chapters.associateWith { RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED) })
+                flowOf(chapters.associateWith { ChapterDownload(ChapterDownloadStatus.DOWNLOADED) })
 
             override suspend fun run(request: RecentsDownloadRequest) {
-                if (request.action == RecentsDownloadAction.DELETE) deleted += request.chapter.chapterPath
+                if (request.action == ChapterDownloadAction.DELETE) deleted += request.chapter.chapterPath
             }
         }
     private val key = WorkKey(sourceId = 7L, path = "/work")

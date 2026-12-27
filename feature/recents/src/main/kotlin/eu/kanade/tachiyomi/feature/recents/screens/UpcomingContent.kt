@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,6 +33,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingCalendar
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingDayHeader
@@ -152,12 +154,19 @@ private fun LazyListScope.upcomingDays(
             )
         }
 
-        items(items = day.releases, key = { release -> release.key }, contentType = { "release" }) { release ->
+        itemsIndexed(
+            items = day.releases,
+            key = { _, release -> release.key },
+            contentType = { _, _ -> "release" },
+        ) { index, release ->
             UpcomingRow(
                 release = release,
                 isCoverOutlined = state.isOutlineOnCovers,
                 onClick = { onWorkClick(release.work) },
-                modifier = Modifier.moving(scope = this, isReduced = isReduced),
+                modifier =
+                    Modifier
+                        .moving(scope = this, isReduced = isReduced)
+                        .tachiCardRow(isFirst = index == 0, isLast = index == day.releases.lastIndex),
             )
         }
     }

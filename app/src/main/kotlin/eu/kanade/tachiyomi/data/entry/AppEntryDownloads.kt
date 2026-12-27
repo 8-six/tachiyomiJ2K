@@ -5,15 +5,11 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateDownloads
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloads
-import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -38,49 +34,27 @@ class AppEntryDownloads(
     override fun states(
         key: WorkKey,
         chapterPaths: Set<String>,
-    ): Flow<Map<String, EntryChapterDownload>> {
+    ): Flow<Map<String, ChapterDownload>> {
         val chapters =
             chapterPaths.mapTo(mutableSetOf()) { path -> RecentsDownloadChapter(work = key, chapterPath = path) }
 
         return downloads.states(chapters).map { states ->
-            states.entries.associate { (chapter, download) -> chapter.chapterPath to download.toEntry() }
+            states.entries.associate { (chapter, download) -> chapter.chapterPath to download }
         }
     }
 
     override suspend fun run(
         key: WorkKey,
         chapterPaths: List<String>,
-        action: EntryDownloadAction,
+        action: ChapterDownloadAction,
     ) {
         chapterPaths.forEach { path ->
             downloads.run(
                 RecentsDownloadRequest(
                     chapter = RecentsDownloadChapter(work = key, chapterPath = path),
-                    action = action.toRecents(),
+                    action = action,
                 ),
             )
         }
     }
 }
-
-private fun RecentsChapterDownload.toEntry(): EntryChapterDownload =
-    EntryChapterDownload(
-        status =
-            when (status) {
-                RecentsDownloadStatus.NOT_DOWNLOADED -> EntryDownloadStatus.NOT_DOWNLOADED
-                RecentsDownloadStatus.QUEUED -> EntryDownloadStatus.QUEUED
-                RecentsDownloadStatus.DOWNLOADING -> EntryDownloadStatus.DOWNLOADING
-                RecentsDownloadStatus.DOWNLOADED -> EntryDownloadStatus.DOWNLOADED
-                RecentsDownloadStatus.ERROR -> EntryDownloadStatus.ERROR
-            },
-        progress = progress,
-    )
-
-private fun EntryDownloadAction.toRecents(): RecentsDownloadAction =
-    when (this) {
-        EntryDownloadAction.DOWNLOAD -> RecentsDownloadAction.DOWNLOAD
-        EntryDownloadAction.START_NOW -> RecentsDownloadAction.START_NOW
-        EntryDownloadAction.CANCEL -> RecentsDownloadAction.CANCEL
-        EntryDownloadAction.DELETE -> RecentsDownloadAction.DELETE
-        EntryDownloadAction.RETRY -> RecentsDownloadAction.RETRY
-    }

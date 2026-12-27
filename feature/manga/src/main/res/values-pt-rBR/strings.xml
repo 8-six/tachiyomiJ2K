@@ -60,7 +60,6 @@
     <string name="entry_download_cancel">Cancelar download</string>
     <string name="entry_download_delete">Apagar download</string>
     <string name="entry_download_retry">Tentar baixar novamente</string>
-    <string name="entry_downloaded">Baixado</string>
     <string name="entry_sort">Ordenar</string>
     <string name="entry_sort_source">Pela fonte</string>
     <string name="entry_sort_number">Pelo número do capítulo</string>

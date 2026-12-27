@@ -11,6 +11,9 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,7 +60,7 @@ class RecentsViewModelTest {
             )
             val chapter = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")
 
-            fixture.downloads.queue.value = mapOf(chapter to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED))
+            fixture.downloads.queue.value = mapOf(chapter to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
             fixture.preferences.removeAfterMarkedAsRead().set(true)
             advanceUntilIdle()
 
@@ -72,7 +75,7 @@ class RecentsViewModelTest {
                 fixture.chapterRepository.getChapter(key = BLUE_KEY, chapterPath = "/b1")?.isRead == true,
             )
             assertEquals(
-                listOf(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE)),
+                listOf(RecentsDownloadRequest(chapter = chapter, action = ChapterDownloadAction.DELETE)),
                 fixture.downloads.requests,
             )
         }

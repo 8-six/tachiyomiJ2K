@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.data.ChapterRepository
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -23,7 +24,7 @@ internal class EntryReadMarks(
 
     suspend fun toggle(
         chapter: Chapter,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ): EntryEvent {
         settle()
 
@@ -69,7 +70,7 @@ internal class EntryReadMarks(
     // Closing the page keeps the mark, so what follows it outlives the page's scope.
     private fun followUpOnceKept(
         mark: Pending,
-        downloads: Map<String, EntryChapterDownload>,
+        downloads: Map<String, ChapterDownload>,
     ) {
         scope.launch {
             withContext(NonCancellable) {

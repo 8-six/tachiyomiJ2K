@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -147,11 +148,13 @@ private fun HistoryList(
         contentPadding =
             PaddingValues(bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current),
     ) {
-        items(items = state.items, key = { item -> item.key }) { item ->
+        itemsIndexed(items = state.items, key = { _, item -> item.key }) { index, item ->
             SwipeableHistoryRow(
                 item = item,
                 isExpanded = state.isExpanded(item),
                 style = style,
+                isFirst = index == 0,
+                isLast = index == state.items.lastIndex,
                 actions = actions,
                 downloads = state.downloads.forWork(item.work.key),
             )

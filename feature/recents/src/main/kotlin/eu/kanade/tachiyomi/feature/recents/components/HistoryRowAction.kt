@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 
 internal sealed interface HistoryRowAction {
     data object OpenWork : HistoryRowAction
@@ -22,6 +22,6 @@ internal sealed interface HistoryRowAction {
 
     data class Download(
         val chapterPath: String,
-        val action: RecentsDownloadAction,
+        val action: ChapterDownloadAction,
     ) : HistoryRowAction
 }

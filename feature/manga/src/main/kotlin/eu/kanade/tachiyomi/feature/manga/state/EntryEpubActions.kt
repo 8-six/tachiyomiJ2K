@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
 private const val EPUB_EXTENSION = ".epub"
 
@@ -19,7 +20,7 @@ internal class EntryEpubActions(
             state.chapters
                 .asSequence()
                 .filter { row -> picked.isEmpty() || row.path in picked }
-                .filter { row -> row.download?.status == EntryDownloadStatus.DOWNLOADED }
+                .filter { row -> row.download?.status == ChapterDownloadStatus.DOWNLOADED }
                 .map { row -> row.path }
                 .toList()
 

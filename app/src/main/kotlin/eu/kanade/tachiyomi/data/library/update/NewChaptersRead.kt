@@ -5,11 +5,11 @@ import eu.kanade.tachiyomi.core.data.ChapterRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
 import kotlinx.coroutines.flow.first
 
@@ -51,9 +51,9 @@ class NewChaptersRead(
         val states = downloads.states(removable.toSet()).first()
 
         removable
-            .filter { chapter -> states[chapter]?.status == RecentsDownloadStatus.DOWNLOADED }
+            .filter { chapter -> states[chapter]?.status == ChapterDownloadStatus.DOWNLOADED }
             .forEach { chapter ->
-                downloads.run(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE))
+                downloads.run(RecentsDownloadRequest(chapter = chapter, action = ChapterDownloadAction.DELETE))
             }
     }
 }

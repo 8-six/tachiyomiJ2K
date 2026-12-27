@@ -11,12 +11,12 @@ import eu.kanade.tachiyomi.core.download.shouldRemoveAfterReading
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.library.update.categoryIds
 import eu.kanade.tachiyomi.di.ApplicationScope
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.session.orderedChapters
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
-import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -63,7 +63,7 @@ class AppReaderDownloads(
         val states = downloads.states(chapters.values.toSet()).first()
 
         return chapterPaths.filterTo(mutableSetOf()) { path ->
-            states[chapters.getValue(path)]?.status == RecentsDownloadStatus.DOWNLOADED
+            states[chapters.getValue(path)]?.status == ChapterDownloadStatus.DOWNLOADED
         }
     }
 
@@ -84,7 +84,7 @@ class AppReaderDownloads(
                 chaptersAhead = ahead,
                 // A chapter the queue cannot download is left out of the states and so never queued.
                 isDownloaded = { chapter ->
-                    states[chapters.getValue(chapter)]?.status != RecentsDownloadStatus.NOT_DOWNLOADED
+                    states[chapters.getValue(chapter)]?.status != ChapterDownloadStatus.NOT_DOWNLOADED
                 },
             )
 
@@ -93,7 +93,7 @@ class AppReaderDownloads(
                 .run(
                     RecentsDownloadRequest(
                         chapter = chapters.getValue(chapter),
-                        action = RecentsDownloadAction.DOWNLOAD,
+                        action = ChapterDownloadAction.DOWNLOAD,
                     ),
                 )
         }
@@ -125,10 +125,10 @@ class AppReaderDownloads(
         val chapter = target?.let { found -> RecentsDownloadChapter(work = key, chapterPath = found.path) }
 
         if (isRemoved && chapter != null && isDownloaded(chapter)) {
-            downloads.run(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE))
+            downloads.run(RecentsDownloadRequest(chapter = chapter, action = ChapterDownloadAction.DELETE))
         }
     }
 
     private suspend fun isDownloaded(chapter: RecentsDownloadChapter): Boolean =
-        downloads.states(setOf(chapter)).first()[chapter]?.status == RecentsDownloadStatus.DOWNLOADED
+        downloads.states(setOf(chapter)).first()[chapter]?.status == ChapterDownloadStatus.DOWNLOADED
 }

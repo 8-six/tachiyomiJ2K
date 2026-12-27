@@ -32,11 +32,12 @@ and accessibility.
 - **Confirm what cannot be undone**: the confirm button is in `error`, as for deleting downloads or clearing data.
   Marking as read, or a removal that offers Undo, keeps `primary`.
 - **Floating button**: `primary` with `onPrimary`.
-- **Chapter download button**: the drawing of `ChapterDownloadIcon` everywhere. A tap downloads or retries. In the other
-  states it opens a menu: download now, cancel or delete, whichever the state allows.
+- **Chapter download button**: `ChapterDownloadButton` everywhere. A tap downloads or retries. In the other states it
+  opens a menu: download now, cancel or delete, whichever the state allows.
 
 ## Exceptions
 
+- The calendar of Upcoming keeps its own corner of 24.
 - The title of a chapter in the list of its work is `bodyMedium`, as in J2K, because that list is long.
 - A row of Recents has three lines, and the one in the middle is `bodyMedium` in `onSurface`, as in J2K.
 - The date of the last update in Recents is italic `bodySmall` in `primary`, as in J2K.

@@ -4,7 +4,9 @@ Needs `tailscaled --tun=userspace-networking --socks5-server=localhost:1055` and
     tunnel.py scan 30000 50000        lists the open ports
     tunnel.py fwd 15002:<port>        then: adb connect 127.0.0.1:15002
 """
-import asyncio, struct, sys
+import asyncio
+import struct
+import sys
 
 PHONE = __import__("os").environ["PHONE_IP"]
 

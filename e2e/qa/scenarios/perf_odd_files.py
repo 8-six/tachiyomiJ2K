@@ -1,22 +1,18 @@
 """Behaviour checks with synthetic series: automatic backup, the last category, the tabs, odd books."""
 
-import io
-import sys
 import tempfile
 import time
 import zipfile
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa/frames")
-sys.path.insert(0, str(Path(__file__).parent))
-
-import compare  # noqa: E402
-import fixtures  # noqa: E402
-from bridge import adb, shell  # noqa: E402
-from fixtures import step  # noqa: E402
-from seed import seed, tab  # noqa: E402
+import fixtures
+from bridge import adb, shell
+from fixtures import step
+from seed import seed, tab
 
 BOOKS = "Accent Shelf"
+# More than the 6 hours of the shortest backup period, in seconds.
+HOURS_7 = 25200
 
 
 def words(device) -> list:
@@ -27,8 +23,9 @@ def say(device, tag: str, count: int = 24) -> None:
     print(f"# {tag}: {words(device)[:count]}", flush=True)
 
 
-def alive(device) -> str:
-    return shell(f"pidof {device.package} || true") or "DEAD"
+def check_alive(device) -> None:
+    if not shell(f"pidof {device.package} || true"):
+        raise AssertionError("the app closed")
 
 
 def epub(path: Path, pages: list, cover: bytes) -> None:
@@ -73,7 +70,7 @@ def books(device) -> None:
         for source in (root, torn):
             shell(f"mkdir -p '{folder}/{source.name}'")
             for file in source.iterdir():
-                adb("push", str(file), f"/data/local/tmp/qa-file", timeout=60)
+                adb("push", str(file), "/data/local/tmp/qa-file", timeout=60)
                 shell(f"cp /data/local/tmp/qa-file '{folder}/{source.name}/{file.name}'")
         owner, label = shell(f"stat -c '%u %C' /data/data/{device.package}").split()
         shell(f"chown -R {owner}:{owner} '{folder}' && chcon -R {label} '{folder}'")
@@ -109,7 +106,12 @@ def run(device) -> None:
             device.tap_at(device.x(0.5), device.y(0.5), wait=2)
             device.shot(f"epub-{volume}")
             say(device, f"volume {volume} reader", 8)
-            print(f"# alive: {alive(device)}", flush=True)
+            check_alive(device)
+            shown = " ".join(words(device))
+            if "no readable content" in shown:
+                raise AssertionError(f"volume {volume} opened empty")
+            if "Ã" in shown:
+                raise AssertionError(f"volume {volume} was read in the wrong encoding")
 
     step(device, "epub", epubs)
 
@@ -124,19 +126,21 @@ def run(device) -> None:
                 break
         say(device, "torn menu")
         device.tap("^Save", wait=1)
+        saved = device.wait_for("Picture saved", timeout=5)
         device.shot("torn-save")
-        say(device, "after save")
-        print(f"# alive: {alive(device)}", flush=True)
+        check_alive(device)
+        if saved is None:
+            raise AssertionError("no notice that the picture was saved")
 
     step(device, "torn", torn)
 
     def retap():
         tab(device, "Library")
         for turn in (1, 2, 3):
-            # The label in the bar, not the page's large title of the same name.
-            device.tap_at(device.x(0.165), device.y(0.87), wait=2)
+            device.tap_at(*device.bar_item("Library"), wait=2)
             device.shot(f"retap-{turn}")
             say(device, f"retap {turn}", 40)
+        check_alive(device)
 
     step(device, "retap", retap)
 
@@ -144,20 +148,27 @@ def run(device) -> None:
         settings(device, "^Backup$", "^Backup frequency")
         device.tap("Every 6 hours", wait=2)
         say(device, "backup page", 30)
+        find = f"find /data/media/0 /data/data/{device.package} -name '*.tachibk' 2>/dev/null || true"
+        before = set(shell(find).splitlines())
         shell("settings put global auto_time 0")
-        find = "find /data/media/0 /data/data/{0} -name '*.tachibk' 2>/dev/null || true".format(device.package)
-        print(f"# who: {shell('id -u')}, before: {shell(find).split()}", flush=True)
-        for turn in range(1, 5):
-            shell("date @$(($(date +%s) + 25200)) >/dev/null")
-            jobs = shell("dumpsys jobscheduler | grep -E 'JOB .*%s' | grep -oE '/[0-9]+:' | tr -dc '0-9\\n' || true"
-                         % device.package)
-            for job in sorted(set(jobs.split())):
-                shell(f"cmd jobscheduler run -f -n androidx.work.systemjobscheduler {device.package} {job} || true")
-            time.sleep(15)
-            print(f"# turn {turn}, jobs {jobs.split()}: {shell(find).split()}", flush=True)
-        shell("settings put global auto_time 1")
-        log = shell("logcat -d | grep -iE 'BackupWorker|BackupSched|AutomaticBackup|WM-WorkerWrapper' | tail -15 || true")
-        print("".join(f"# log: {line[:220]}\n" for line in log.splitlines()), flush=True)
+        moved = 0
+        try:
+            for turn in range(1, 5):
+                shell(f"date @$(($(date +%s) + {HOURS_7})) >/dev/null")
+                moved += HOURS_7
+                jobs = shell(f"dumpsys jobscheduler | grep -E 'JOB .*{device.package}' | grep -oE '/[0-9]+:' "
+                             "| tr -dc '0-9\\n' || true")
+                for job in sorted(set(jobs.split())):
+                    shell(f"cmd jobscheduler run -f -n androidx.work.systemjobscheduler {device.package} {job} || true")
+                time.sleep(15)
+                made = set(shell(find).splitlines()) - before
+                print(f"# turn {turn}, jobs {jobs.split()}: {sorted(made)}", flush=True)
+                if made:
+                    return
+        finally:
+            # A phone without a network would otherwise stay in the future.
+            shell(f"date @$(($(date +%s) - {moved})) >/dev/null; settings put global auto_time 1")
+        log = shell("logcat -d | grep -iE 'BackupWorker|BackupSched|AutomaticBackup' | tail -15 || true")
+        raise AssertionError(f"no automatic backup was written\n{log}")
 
     step(device, "backup", backup)
-    print(f"# end alive: {alive(device)}", flush=True)

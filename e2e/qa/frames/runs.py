@@ -1,19 +1,19 @@
 """Three runs of the same gestures in J2K and in two builds of Tachi, on one emulator, and one trace of each build.
 
-Arguments: a folder holding one folder per Tachi build, each named after its commit and holding the x86_64 APK.
+Arguments: a folder holding one folder per Tachi build, each named after its commit and holding its APK.
 """
 
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa")
-sys.path.insert(0, "e2e/qa/frames")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import trace  # noqa: E402
 
 import compare  # noqa: E402
 import perf  # noqa: E402
-import trace  # noqa: E402
-from bridge import adb, shell  # noqa: E402
+from bridge import adb, apk_in, shell  # noqa: E402
 from device import Device  # noqa: E402
 
 COLUMNS = ("frames", "seconds", "p50_ms", "p90_ms", "p99_ms", "janky_percent", "missed_vsync", "slow_ui", "slow_draw")
@@ -78,7 +78,7 @@ def measure(label: str, device) -> None:
                 result = figures(device.package, reach())
                 print(f"ROW\t{label}\t{name}\t{run}\t" + "\t".join(result[key] for key in COLUMNS), flush=True)
             except Exception as error:
-                print(f"ROW\t{label}\t{name}\t{run}\tfailed: {error}; on screen: {shown(device)[:30]}", flush=True)
+                compare.failed(f"ROW\t{label}\t{name}\t{run}\tfailed: {error}; on screen: {shown(device)[:30]}")
 
 
 def prepare(package: str, folder: str, apk: Path, series: Path) -> Device:
@@ -102,24 +102,22 @@ def prepare(package: str, folder: str, apk: Path, series: Path) -> Device:
 
 def main() -> None:
     builds = sorted(Path(sys.argv[1]).iterdir())
-    adb("root")
-    adb("wait-for-device")
-    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
-    j2k_apk = compare.OUT / "j2k.apk"
-    compare.urllib.request.urlretrieve(compare.J2K_APK, j2k_apk)
+    compare.start(compare.J2K, compare.TACHI)
+    j2k_apk = compare.j2k_apk()
     series = compare.OUT / "local"
     compare.build_fixtures(series)
     print("ROW\tbuild\tscreen\trun\t" + "\t".join(COLUMNS), flush=True)
     measure("j2k", prepare(compare.J2K, "/sdcard/TachiyomiJ2K/local", j2k_apk, series))
 
     for build in builds:
-        apk = next(build.rglob("*x86_64*.apk"))
+        apk = apk_in(build)
         device = prepare(compare.TACHI, f"/data/data/{compare.TACHI}/files/local", apk, series)
         measure(build.name, device)
         library(device)
         out = compare.OUT / f"{build.name}.pftrace"
         trace.record(device, out)
         trace.report(build.name, out, device.package)
+    compare.finish()
 
 
 if __name__ == "__main__":

@@ -1,29 +1,11 @@
 """The way out of the reader, its colours, history and an empty search, with local series."""
 
-import re
-import sys
 import time
 
-sys.path.insert(0, "e2e/qa/frames")
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
-
-from bridge import shell  # noqa: E402
-from fixtures import step, type_text  # noqa: E402
-from seed import details, seed, tab  # noqa: E402
-
-NAVIGATION = "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar."
-
-
-def read_button(device) -> tuple[int, int]:
-    """The floating button of Details: a chapter row can carry the same words, on the left."""
-    device.wait_for(r"Read chapter [0-9]+|Start reading|^Continue")
-    for node in device.nodes():
-        label = node.get("text") or node.get("content-desc") or ""
-        if re.fullmatch(r"Read chapter [0-9]+|Start reading|Continue.*|Chapter [0-9]+", label):
-            left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-            if left > device.width * 0.55 and top > device.height * 0.7:
-                return (left + right) // 2, (top + bottom) // 2
-    raise LookupError("no read button on Details")
+from bridge import shell
+from device import NAVIGATION
+from fixtures import step, type_text
+from seed import details, read_button, seed, tab
 
 
 def open_reader(device) -> None:
@@ -116,8 +98,9 @@ def run(device) -> None:
         start = time.time()
         while time.time() - start < 10:
             at = time.time() - start
-            words = [n.get("text") or "" for n in device.nodes()]
-            print(f"# notice at {at:.1f}s: {[w for w in words if 'ould not' in w]}", flush=True)
-            time.sleep(0.5)
+            if any("ould not refresh" in (n.get("text") or "") for n in device.nodes()):
+                print(f"# notice at {at:.1f}s", flush=True)
+                return
+        raise AssertionError("no notice that the refresh failed")
 
     step(device, "refresh-error", refresh_error)

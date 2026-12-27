@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Does an install that carries the baseline profile (a .dm beside the APK) compile it at once?
-# Argument: the folder with the x86_64 APK and its baselineProfiles folder, or a downloaded release with its .dm.
+# Argument: the folder with the nightly APK and its baselineProfiles folder, or a downloaded release with its .dm.
 set -euo pipefail
 
 if (($# != 1)); then
-    echo "usage: $0 <folder with x86_64 APK and baseline profile>" >&2
+    echo "usage: $0 <folder with nightly APK and baseline profile>" >&2
     exit 2
 fi
 folder=${1%/}
@@ -14,14 +14,21 @@ if [[ ! -d "$folder" ]]; then
     exit 1
 fi
 
+package=eu.kanade.tachiyomi.nightly
+if [[ "$(adb shell getprop ro.boot.qemu)" != 1 && "${QA_ERASE:-}" != 1 ]]; then
+    echo "error: this erases $package on a phone: set QA_ERASE=1 if nothing on it is worth keeping" >&2
+    exit 1
+fi
+abi=$(adb shell getprop ro.product.cpu.abi)
+
 shopt -s nullglob
-apks=("$folder"/*x86_64*.apk)
+apks=("$folder"/*"$abi"*.apk)
 if ((${#apks[@]} == 0)); then
-    echo "error: no x86_64 APK found in $folder" >&2
+    echo "error: no $abi APK found in $folder" >&2
     exit 1
 fi
 if ((${#apks[@]} > 1)); then
-    echo "error: expected one x86_64 APK in $folder, found: ${apks[*]}" >&2
+    echo "error: expected one $abi APK in $folder, found: ${apks[*]}" >&2
     exit 1
 fi
 apk=${apks[0]}
@@ -56,7 +63,6 @@ if ((${#profiles[@]} == 0)); then
     exit 1
 fi
 
-package=eu.kanade.tachiyomi.nightly
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 echo "# api $(adb shell getprop ro.build.version.sdk)"

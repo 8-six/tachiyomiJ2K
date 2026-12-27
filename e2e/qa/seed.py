@@ -1,5 +1,6 @@
 """The seeded library most scenarios start from: added by hand once, then kept on the device and unpacked."""
 
+import re
 import shutil
 import sys
 import time
@@ -9,8 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "frames"))
 
 import compare  # noqa: E402
 from bridge import adb, shell  # noqa: E402
-
-NAVIGATION = "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar."
 
 
 def tab(device, name: str) -> None:
@@ -28,9 +27,6 @@ def seed(device) -> None:
             time.sleep(5)
     shell("settings put secure immersive_mode_confirmations confirmed")
     device.reset()
-    if int(shell("getprop ro.build.version.sdk")) >= 33:
-        # The cached seed restores app files, not the system's runtime permission grants.
-        shell(f"pm grant {device.package} android.permission.POST_NOTIFICATIONS")
     data = f"/data/data/{device.package}"
     saved = f"/data/local/tmp/qa-seed-{device.package}.tar"
     if restore(device, data, saved):
@@ -58,3 +54,15 @@ def details(device) -> None:
     tab(device, "Library")
     device.tap(compare.BLUE)
     device.wait_for("chapters$")
+
+
+def read_button(device) -> tuple[int, int]:
+    """The floating button of Details: a chapter row can carry the same words, on the left."""
+    device.wait_for(r"Read chapter [0-9]+|Start reading|^Continue")
+    for node in device.nodes():
+        label = node.get("text") or node.get("content-desc") or ""
+        if re.fullmatch(r"Read chapter [0-9]+|Start reading|Continue.*|Chapter [0-9]+", label):
+            left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            if left > device.width * 0.55 and top > device.height * 0.7:
+                return (left + right) // 2, (top + bottom) // 2
+    raise LookupError("no read button on Details")

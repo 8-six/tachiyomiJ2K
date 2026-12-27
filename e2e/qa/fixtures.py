@@ -113,9 +113,8 @@ def push(package: str) -> None:
 
 
 def clean_start(device) -> None:
-    """A fresh install with the series in place and no notification prompt in the way of the script."""
+    """A fresh install with the series in place."""
     device.reset()
-    shell(f"pm grant {device.package} android.permission.POST_NOTIFICATIONS")
     device.launch()
     push(device.package)
     device.launch()

@@ -75,7 +75,7 @@ def headings(device):
 def browse_source(device):
     """Opens the source and reads from it. Publishes counts and times only: never a capture or a UI dump.
 
-    Every failure is caught here, so no helper can save the source's screen to the public branch.
+    A failed tap saves a capture, so `private` turns captures off while the source is on screen.
     """
     facts = []
 
@@ -85,6 +85,7 @@ def browse_source(device):
     try:
         restart(device)
         device.tap("Browse", wait=3)
+        device.private = True
         point = device.find(NAME)
         if point is None:
             raise LookupError("the source is not listed in Browse")
@@ -121,6 +122,7 @@ def browse_source(device):
         (device.out / "error-browse-source.txt").write_text(type(error).__name__)
     (device.out / "source-facts.txt").write_text("\n".join(facts) + "\n")
     shell(f"am force-stop {device.package}")
+    device.private = False
 
 
 def restart(device):
@@ -181,7 +183,10 @@ def run(device):
         asked = device.find("^OK$") is not None
         if asked:
             device.tap("^OK$", wait=8)
-        facts = f"installed before: {before}\nsystem asked: {asked}\ninstalled after: {installed()}\n"
+        after = installed()
+        facts = f"installed before: {before}\nsystem asked: {asked}\ninstalled after: {after}\n"
         (device.out / "uninstall-facts.txt").write_text(facts)
+        if not before or after:
+            raise AssertionError("the extension was not uninstalled")
 
     step(device, "uninstalled", confirm)

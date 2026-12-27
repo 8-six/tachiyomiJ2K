@@ -1,7 +1,7 @@
 """Traces the moments right after a cold start in J2K and the published Tachi nightly, on the standard library.
 
 Each moment runs twice: as installed, with nothing compiled, and after compiling from the baseline profile.
-Argument: the folder holding the Tachi nightly's x86_64 APK.
+Argument: the folder holding the Tachi nightly's APK.
 """
 
 import collections
@@ -11,15 +11,13 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa")
-sys.path.insert(0, "e2e/qa/frames")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import compare  # noqa: E402
 import library_seed  # noqa: E402
 import runs  # noqa: E402
 import scroll_bisect  # noqa: E402
-from bridge import adb, shell  # noqa: E402
-from device import Device  # noqa: E402
+from bridge import adb, apk_in, shell  # noqa: E402
 from perfetto.trace_processor import TraceProcessor  # noqa: E402
 
 TRACE = "/data/misc/perfetto-traces/cold.pftrace"
@@ -82,20 +80,17 @@ def trace_moment(label: str, mode: str, moment: str, device, action) -> None:
 
 
 def main() -> None:
-    adb("root")
-    adb("wait-for-device")
-    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
+    compare.start(compare.J2K, compare.TACHI)
     series = compare.OUT / "local"
     library_seed.build(series)
     for chapter in range(2, 101):
         folder = series / library_seed.FIRST
         shutil.copy(folder / "Chapter 1.cbz", folder / f"Chapter {chapter}.cbz")
-    j2k = compare.OUT / "j2k.apk"
-    compare.urllib.request.urlretrieve(compare.J2K_APK, j2k)
+    j2k = compare.j2k_apk()
     targets = (
         ("J2K", compare.J2K, "/sdcard/TachiyomiJ2K/local", j2k),
         ("Tachi", compare.TACHI, f"/data/data/{compare.TACHI}/files/local",
-         next(Path(sys.argv[1]).rglob("*.apk"))),
+         apk_in(Path(sys.argv[1]))),
     )
     for label, package, folder, apk in targets:
         device = scroll_bisect.prepare(label, package, folder, apk, series)
@@ -113,7 +108,8 @@ def main() -> None:
                 try:
                     trace_moment(label, mode, moment, device, action)
                 except Exception as error:
-                    print(f"COLD\t{label}\t{mode}\t{moment}\tfailed: {error}", flush=True)
+                    compare.failed(f"COLD\t{label}\t{mode}\t{moment}\tfailed: {error}")
+    compare.finish()
 
 
 if __name__ == "__main__":

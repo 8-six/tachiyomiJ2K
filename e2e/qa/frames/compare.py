@@ -10,19 +10,47 @@ import time
 import urllib.request
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import fixtures  # noqa: E402
 import perf  # noqa: E402
-from bridge import adb, shell  # noqa: E402
-from device import Device  # noqa: E402
+from bridge import abi, adb, apk_in, require_erasable, shell  # noqa: E402
+from device import Device, keep_settings  # noqa: E402
 
 J2K = "eu.kanade.tachiyomi.j2k"
 TACHI = "eu.kanade.tachiyomi.nightly"
-J2K_APK = "https://github.com/Jays2Kings/tachiyomiJ2K/releases/download/v1.8.1/tachiyomij2k-x86_64-v1.8.1.apk"
+J2K_RELEASE = "https://github.com/Jays2Kings/tachiyomiJ2K/releases/download/v1.8.1"
 SHELVES = [f"Shelf {number:02}" for number in range(1, 19)]
 BLUE = "^Blue Harbor($|,)"
 OUT = Path(tempfile.mkdtemp())
+FAILED: list[str] = []
+
+
+def start(*packages: str) -> None:
+    """Readies the device of a script that erases `packages`."""
+    for package in packages:
+        require_erasable(package)
+    keep_settings()
+    adb("root")
+    adb("wait-for-device")
+    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
+
+
+def failed(row: str) -> None:
+    """Notes a failure and lets the script go on; `finish` then ends it with an error."""
+    FAILED.append(row)
+    print(row, flush=True)
+
+
+def finish() -> None:
+    if FAILED:
+        raise SystemExit(f"{len(FAILED)} failed")
+
+
+def j2k_apk() -> Path:
+    path = OUT / "j2k.apk"
+    urllib.request.urlretrieve(f"{J2K_RELEASE}/tachiyomij2k-{abi()}-v1.8.1.apk", path)
+    return path
 
 
 def build_fixtures(root: Path) -> None:
@@ -70,6 +98,9 @@ def fill_library(device) -> None:
                 added.add(title)
         device.swipe(0.500, 0.688, 0.500, 0.312, wait=1)
     print(f"# {device.package}: {len(added)} works long-pressed", flush=True)
+    missing = {"Blue Harbor", *SHELVES} - added
+    if missing:
+        raise LookupError(f"not found in the local source: {sorted(missing)}")
 
 
 def journeys(device):
@@ -150,20 +181,16 @@ def measure(label: str, device, hints: bool = False) -> None:
                 profile_of(device, name)
         except Exception as error:
             shown = [n.get("text") or n.get("content-desc") for n in device.nodes()]
-            print(f"ROW\t{label}\t{name}\tfailed: {error}; on screen: {[t for t in shown if t][:8]} ... {[t for t in shown if t][-14:]}", flush=True)
+            failed(f"ROW\t{label}\t{name}\tfailed: {error}; on screen: {[t for t in shown if t][:8]} ... {[t for t in shown if t][-14:]}")
 
 
 COLUMNS = ("frames", "fps", "janky_percent", "p50_ms", "p90_ms", "p95_ms", "p99_ms")
 
 
 def main() -> None:
-    nightly = next(Path(sys.argv[1]).rglob("*x86_64*.apk"))
-    adb("root")
-    adb("wait-for-device")
-    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
-    j2k_apk = OUT / "j2k.apk"
-    urllib.request.urlretrieve(J2K_APK, j2k_apk)
-    adb("install", "-r", str(j2k_apk), timeout=300)
+    start(J2K, TACHI)
+    nightly = apk_in(Path(sys.argv[1]))
+    adb("install", "-r", str(j2k_apk()), timeout=300)
     adb("install", "-r", str(nightly), timeout=300)
     series = OUT / "local"
     build_fixtures(series)
@@ -192,6 +219,7 @@ def main() -> None:
     time.sleep(3)
     print(shell(f"cmd package compile -m speed-profile -f {TACHI}", timeout=600), flush=True)
     measure("tachi with profile", devices[TACHI], hints=True)
+    finish()
 
 
 if __name__ == "__main__":

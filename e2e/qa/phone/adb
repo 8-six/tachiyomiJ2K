@@ -3,30 +3,41 @@
 
 Put this folder first in PATH. QA_ADB is the real adb, QA_SERIAL the device.
 """
-import os, subprocess, sys
+import os
+import subprocess
+import sys
+
 REAL = os.environ["QA_ADB"]
 BASE = [REAL, "-s", os.environ["QA_SERIAL"]]
+STAGE = "/data/local/tmp/qa-stage"
+# Folders that only root reads; adb's own push and pull run as the shell user.
+PRIVATE = ("/data/data/", "/data/misc/")
+
 
 def quoted(text):
     return "'" + text.replace("'", "'\\''") + "'"
 
-def shell_is_root():
+
+def as_root(command):
     probe = subprocess.run(BASE + ["shell", "id", "-u"], capture_output=True, text=True)
-    return probe.returncode == 0 and probe.stdout.strip() == "0"
+    if probe.returncode == 0 and probe.stdout.strip() == "0":
+        return BASE + ["shell", command]
+    return BASE + ["shell", "su -c " + quoted(command)]
+
 
 args = sys.argv[1:]
 if args[:1] in (["root"], ["wait-for-device"]):
     sys.exit(0)
 if args[:1] == ["shell"]:
-    command = " ".join(args[1:])
-    if shell_is_root():
-        os.execv(REAL, BASE + ["shell", command])
-    os.execv(REAL, BASE + ["shell", "su -c " + quoted(command)])
-if args[:1] == ["push"] and args[2].startswith("/data/data/"):
-    subprocess.run(BASE + ["shell", "rm -rf /data/local/tmp/qa-push"], check=True)
-    subprocess.run(BASE + ["push", args[1], "/data/local/tmp/qa-push"], check=True)
-    copy = f"cp -R /data/local/tmp/qa-push/. '{args[2]}' && rm -rf /data/local/tmp/qa-push"
-    if shell_is_root():
-        os.execv(REAL, BASE + ["shell", copy])
-    os.execv(REAL, BASE + ["shell", "su -c " + quoted(copy)])
+    os.execv(REAL, as_root(" ".join(args[1:])))
+if args[:1] == ["push"] and args[2].startswith(PRIVATE):
+    subprocess.run(as_root(f"rm -rf {STAGE}"), check=True)
+    subprocess.run(BASE + ["push", args[1], STAGE], check=True)
+    source = f"{STAGE}/." if os.path.isdir(args[1]) else STAGE
+    os.execv(REAL, as_root(f"cp -R {source} {quoted(args[2])} && rm -rf {STAGE}"))
+if args[:1] == ["pull"] and args[1].startswith(PRIVATE):
+    subprocess.run(as_root(f"rm -rf {STAGE} && cp {quoted(args[1])} {STAGE} && chmod 644 {STAGE}"), check=True)
+    result = subprocess.run(BASE + ["pull", STAGE, *args[2:]]).returncode
+    subprocess.run(as_root(f"rm -rf {STAGE}"), check=True)
+    sys.exit(result)
 os.execv(REAL, BASE + args)

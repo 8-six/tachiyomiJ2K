@@ -4,7 +4,12 @@ python3 e2e/qa/phone/worst_frames.py <folder with b.pftrace and c.pftrace> b c
 
 TRACE_PROCESSOR is the path of Perfetto's `trace_processor` Python script.
 """
-import csv, io, os, subprocess, sys
+import csv
+import io
+import os
+import subprocess
+import sys
+
 
 def q(trace, sql):
     out = subprocess.run([sys.executable, "-I", os.environ["TRACE_PROCESSOR"], "-Q", sql, trace], capture_output=True, text=True, timeout=120)

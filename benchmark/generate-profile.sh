@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Generates the app's baseline and startup profiles on the one connected emulator, with synthetic series.
+# Generates the app's baseline and startup profiles on the one connected emulator or rooted phone, with synthetic series.
 # The rules are per method, so an emulator is fine; its timings say nothing about a phone.
 set -euo pipefail
+
+if [[ "$(adb shell getprop ro.boot.qemu)" != 1 && "${QA_ERASE:-}" != 1 ]]; then
+    echo "error: this erases eu.kanade.tachiyomi on a phone: set QA_ERASE=1 if nothing on it is worth keeping" >&2
+    exit 1
+fi
 
 fixtures=$(mktemp -d)
 trap 'rm -rf "$fixtures"' EXIT
@@ -36,7 +41,7 @@ if [ -n "${JOURNEY:-}" ]; then
 fi
 
 if ! ./gradlew :app:generateBaselineProfile "${arguments[@]}"; then
-    # The report stays on the runner, so the reason and what was on screen go to the log.
+    # The reason, and what was on screen, go to the log.
     find benchmark/build/outputs -name 'TEST-*.xml' -exec grep -h -A12 '<failure' {} + | head -60 || true
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true
     adb shell cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"' | head -60 || true

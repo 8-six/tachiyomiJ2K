@@ -1,4 +1,4 @@
-"""Frame, start, memory and CPU figures of one action, read from the system.
+"""Frame, memory and CPU figures of one action, read from the system.
 
 The emulator draws in software, so the figures compare builds and screens with each other. They are not a phone's.
 """
@@ -8,10 +8,6 @@ import time
 
 from bridge import shell
 
-COLUMNS = (
-    "scenario", "what", "frames", "fps", "janky_percent", "p50_ms", "p90_ms", "p95_ms", "p99_ms",
-    "slow_ui_thread", "slow_draw", "memory_mb", "cpu_s", "start_ms",
-)
 # A longer pause than this between two frames is the screen at rest, not a slow frame.
 REST_NS = 250_000_000
 
@@ -71,14 +67,3 @@ def measure(package: str, action) -> dict[str, str]:
         "memory_mb": memory_mb(package),
         "cpu_s": f"{cpu_seconds(package) - before:.1f}",
     }
-
-
-def cold_start_ms(package: str, activity: str, times: int = 5) -> str:
-    """The median of several cold starts, up to the first frame."""
-    results = []
-    for _ in range(times):
-        shell(f"am force-stop {package}")
-        time.sleep(1)
-        results.append(int(summary_number(shell(f"am start -W -n {activity}"), r"TotalTime: (\d+)") or 0))
-        time.sleep(1)
-    return str(sorted(results)[len(results) // 2])

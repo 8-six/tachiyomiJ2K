@@ -1,19 +1,14 @@
 """The main screens at a tall phone's size: Portuguese and dark, then English and light, then at full size.
 
-Needs Android 13+ (API 33) for `cmd locale set-app-locales`; the qa-emulator api input defaults to 34.
+Needs Android 13+ (API 33) for `cmd locale set-app-locales`.
 """
 
-import sys
-import time
 
-sys.path.insert(0, "e2e/qa/frames")
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
-
-import compare  # noqa: E402
-from bridge import shell  # noqa: E402
-from device import TRUE_SCREEN  # noqa: E402
-from fixtures import NOVEL, step  # noqa: E402
-from seed import seed  # noqa: E402
+import compare
+from bridge import sdk
+from device import TRUE_SCREEN
+from fixtures import NOVEL, step
+from seed import seed
 
 LIBRARY, RECENTS, BROWSE = "^(Library|Biblioteca)$", "^(Recents|Recentes)$", "^(Browse|Navegar)$"
 MORE = "^(More options|Mais opções)$"
@@ -42,19 +37,8 @@ def tappable_novel(device):
 
 
 def require_locale_support() -> None:
-    raw = shell("getprop ro.build.version.sdk").strip()
-    try:
-        api = int(raw)
-    except ValueError:
-        raise RuntimeError(
-            f"perf_screens needs Android 13+ (API {MIN_API}) for cmd locale set-app-locales; "
-            f"could not read ro.build.version.sdk (got {raw!r}); the qa-emulator api input defaults to 34"
-        ) from None
-    if api < MIN_API:
-        raise RuntimeError(
-            f"perf_screens needs Android 13+ (API {MIN_API}) for cmd locale set-app-locales; "
-            f"device is API {api}; the qa-emulator api input defaults to 34"
-        )
+    if sdk() < MIN_API:
+        raise RuntimeError(f"perf_screens needs Android 13+ (API {MIN_API}) for its languages; this is API {sdk()}")
 
 
 def run(device) -> None:

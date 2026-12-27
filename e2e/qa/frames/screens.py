@@ -10,14 +10,13 @@ import tempfile
 import time
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa")
-sys.path.insert(0, "e2e/qa/frames")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import compare  # noqa: E402
 import library_seed  # noqa: E402
 import runs  # noqa: E402
 import scroll_bisect  # noqa: E402
-from bridge import adb, shell  # noqa: E402
+from bridge import adb, apk_in, shell  # noqa: E402
 from perfetto.trace_processor import TraceProcessor  # noqa: E402
 
 TRACE = "/data/misc/perfetto-traces/screen.pftrace"
@@ -193,20 +192,17 @@ def measure(label: str, device) -> int:
 
 
 def main() -> None:
-    adb("root")
-    adb("wait-for-device")
-    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
+    compare.start(compare.J2K, compare.TACHI)
     series = compare.OUT / "local"
     library_seed.build(series)
     first = series / library_seed.FIRST
     for chapter in range(2, 101):
         (first / f"Chapter {chapter}.cbz").write_bytes((first / "Chapter 1.cbz").read_bytes())
-    j2k = compare.OUT / "j2k.apk"
-    compare.urllib.request.urlretrieve(compare.J2K_APK, j2k)
+    j2k = compare.j2k_apk()
     targets = (
         ("J2K", compare.J2K, "/sdcard/TachiyomiJ2K/local", j2k),
         ("Tachi", compare.TACHI, f"/data/data/{compare.TACHI}/files/local",
-         next(Path(sys.argv[1]).rglob("*.apk"))),
+         apk_in(Path(sys.argv[1]))),
     )
     print("ROW\tbuild\tscreen\trun\t" + "\t".join(runs.COLUMNS) + "\tworst_frames_ms\tframes_over_100ms", flush=True)
     failed = 0

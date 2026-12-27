@@ -1,13 +1,9 @@
 """The trackers' browser login on an old Android: it must reach the browser and come back without closing the app."""
 
-import sys
 
-sys.path.insert(0, "e2e/qa/frames")
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
-
-from bridge import shell  # noqa: E402
-from fixtures import step  # noqa: E402
-from seed import tab  # noqa: E402
+from bridge import shell
+from fixtures import step
+from seed import tab
 
 
 def resumed() -> str:
@@ -19,21 +15,24 @@ def run(device) -> None:
     device.launch()
     print(f"# api {shell('getprop ro.build.version.sdk')}", flush=True)
 
-    for name in ("AniList", "MyAnimeList", "Shikimori"):
+    # Shikimori needs a client id that the published builds do not carry, so it never reaches the browser.
+    for name in ("AniList", "MyAnimeList"):
         def login(name=name):
             tab(device, "Library")
             device.tap("More options")
             device.tap("^Settings$")
             device.tap("^Tracking$")
             device.tap(f"^{name}$", wait=6)
-            print(f"# {name} login: {resumed()}", flush=True)
+            if device.package in resumed():
+                raise AssertionError(f"the login did not open the browser: {resumed()}")
             device.back(wait=2)
             for _ in range(4):
                 if device.package in resumed():
                     break
                 device.back(wait=2)
             pid = shell(f"pidof {device.package} || true")
-            print(f"# {name} back: {resumed()} pid={pid or 'none'}", flush=True)
             device.shot(f"after-{name.lower()}")
+            if not pid or device.package not in resumed():
+                raise AssertionError(f"Back did not return to the app: {resumed()} pid={pid or 'none'}")
 
         step(device, name, login)

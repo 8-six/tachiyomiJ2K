@@ -1,33 +1,67 @@
-"""One-off navigation on the test phone: python3 ui.py 'tap:^Browse$' 'shot:browse' 'back' ..."""
-import re, sys, time
-from pathlib import Path
-import os
-OUT = Path(os.environ.get("QA_OUT", "/tmp/qa"))
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
-import device as dev
-from bridge import shell, adb
+"""One-off steps on the device: python3 ui.py start 'tap:^Browse$' 'shot:browse' back ls
 
-d = dev.Device.__new__(dev.Device)
-d.package = "eu.kanade.tachiyomi.nightly"
-d.activity = d.package + "/eu.kanade.tachiyomi.ui.main.MainActivity"
-d.width, d.height = 720, 1600
-d.count, d.out = 0, OUT / "audit"
-shots = OUT / "audit"
-shots.mkdir(parents=True, exist_ok=True)
-for step in sys.argv[1:]:
-    verb, _, arg = step.partition(":")
+tap, hold, wait_for: a pattern. at: x,y. swipe: x1,y1,x2,y2. up, down, back, start, ls. shot: a name.
+sh: a shell command. wait: seconds. Fractions such as 0.5 are of the screen, integers are pixels.
+"""
+
+import os
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from bridge import adb, shell  # noqa: E402
+from device import NIGHTLY, Device  # noqa: E402
+
+device = Device(Path(os.environ.get("QA_OUT", "/tmp/qa")) / "audit", package=NIGHTLY)
+
+
+def numbers(text: str) -> list:
+    return [float(part) if "." in part else int(part) for part in text.split(",")]
+
+
+def start() -> None:
+    shell(f"am force-stop {device.package}")
+    device.launch()
+
+
+def ls() -> None:
+    print([text for node in device.nodes() if (text := node.get("text") or node.get("content-desc"))])
+
+
+def wait_for(label: str) -> None:
+    if device.wait_for(label) is None:
+        raise LookupError(f"nothing on screen matches {label!r}")
+
+
+ALONE = {
+    "up": lambda: device.swipe(0.5, 0.75, 0.5, 0.31, ms=250, wait=1.5),
+    "down": lambda: device.swipe(0.5, 0.31, 0.5, 0.75, ms=250, wait=1.5),
+    "back": lambda: device.back(wait=1.5),
+    "start": start,
+    "ls": ls,
+}
+WITH_VALUE = {
+    "tap": lambda value: device.tap(value, wait=2),
+    "hold": lambda value: device.tap(value, wait=2, hold=True),
+    "wait_for": wait_for,
+    "at": lambda value: device.tap_at(*numbers(value), wait=2),
+    "swipe": lambda value: device.swipe(*numbers(value), wait=1.5),
+    "shot": lambda value: (device.out / f"{value}.png").write_bytes(adb("exec-out", "screencap", "-p")),
+    "sh": lambda value: print(shell(value)),
+    "wait": lambda value: time.sleep(float(value)),
+}
+
+steps = [step.partition(":") for step in sys.argv[1:]]
+for verb, colon, _ in steps:
+    if verb not in (WITH_VALUE if colon else ALONE):
+        sys.exit(f"unknown step {verb + colon!r}\n\n{__doc__}")
+for verb, colon, value in steps:
     try:
-        if verb == "tap": d.tap(arg, wait=2)
-        elif verb == "hold": d.tap(arg, wait=2, hold=True)
-        elif verb == "at": d.tap_at(*map(int, arg.split(",")), wait=2)
-        elif verb == "up": d.swipe(360, 1200, 360, 500, ms=250, wait=1.5)
-        elif verb == "down": d.swipe(360, 500, 360, 1200, ms=250, wait=1.5)
-        elif verb == "swipe": d.swipe(*map(int, arg.split(",")), ms=300, wait=1.5)
-        elif verb == "back": d.back(wait=1.5)
-        elif verb == "shot": (shots / (arg + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))
-        elif verb == "sh": print(shell(arg))
-        elif verb == "start": shell("am force-stop " + d.package); d.launch()
-        elif verb == "wait": time.sleep(float(arg))
-        elif verb == "ls": print([ (n.get("text") or n.get("content-desc")) for n in d.nodes() if n.get("text") or n.get("content-desc")])
-    except Exception as error:
-        print("failed", step, type(error).__name__, error)
+        if colon:
+            WITH_VALUE[verb](value)
+        else:
+            ALONE[verb]()
+    except Exception as error:  # The next steps would act on the wrong screen.
+        sys.exit(f"failed {verb}{colon}{value}: {type(error).__name__}: {error}")

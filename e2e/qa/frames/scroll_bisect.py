@@ -1,6 +1,6 @@
 """Library scroll of several builds on one emulator, to find the change that costs frames.
 
-Argument: a folder holding one folder per build, each named for its label and holding the x86_64 APK.
+Argument: a folder holding one folder per build, each named for its label and holding its APK.
 Every build is compiled fully, so that their differing baseline profiles do not count.
 """
 
@@ -8,14 +8,14 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa")
-sys.path.insert(0, "e2e/qa/frames")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import trace  # noqa: E402
 
 import compare  # noqa: E402
 import library_seed  # noqa: E402
 import runs  # noqa: E402
-import trace  # noqa: E402
-from bridge import adb, shell  # noqa: E402
+from bridge import adb, apk_in, shell  # noqa: E402
 from device import Device  # noqa: E402
 from perfetto.trace_processor import TraceProcessor  # noqa: E402
 
@@ -61,11 +61,10 @@ def measure(label: str, device) -> None:
     runs.library(device)
     print(f"# {label}: GC slices in one run: {collections_of_garbage(device, compare.OUT / f'{label}-gc.pftrace')}",
           flush=True)
-    if label.startswith(("C0", "C1", "J2K")):
-        runs.library(device)
-        out = compare.OUT / f"{label}.pftrace"
-        trace.record(device, out)
-        trace.report(label, out, device.package)
+    runs.library(device)
+    out = compare.OUT / f"{label}.pftrace"
+    trace.record(device, out)
+    trace.report(label, out, device.package)
 
 
 def prepare(label: str, package: str, folder: str, apk: Path, series: Path) -> Device:
@@ -98,21 +97,14 @@ def add_first(device) -> None:
 
 
 def main() -> None:
-    builds = sorted(Path(sys.argv[1]).rglob("*.apk"))
-    adb("root")
-    adb("wait-for-device")
-    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
+    compare.start(compare.J2K, compare.TACHI)
     series = compare.OUT / "local"
     library_seed.build(series)
-    j2k = compare.OUT / "j2k.apk"
-    compare.urllib.request.urlretrieve(compare.J2K_APK, j2k)
+    j2k = compare.j2k_apk()
     print("ROW\tbuild\trun\t" + "\t".join(runs.COLUMNS), flush=True)
     targets = [("J2K", compare.J2K, "/sdcard/TachiyomiJ2K/local", j2k)]
-    # A lone artifact is unpacked straight into the folder, several into a folder each.
-    for apk in builds:
-        folder = f"/data/data/{compare.TACHI}/files/local"
-        label = apk.parent.name.removeprefix("bisect-") if apk.parent != Path(sys.argv[1]) else apk.stem
-        targets.append((label, compare.TACHI, folder, apk))
+    for build in sorted(Path(sys.argv[1]).iterdir()):
+        targets.append((build.name, compare.TACHI, f"/data/data/{compare.TACHI}/files/local", apk_in(build)))
 
     for label, package, folder, apk in targets:
         device = None
@@ -121,7 +113,8 @@ def main() -> None:
             measure(label, device)
         except Exception as error:
             on_screen = runs.shown(device)[:30] if device else []
-            print(f"ROW\t{label}\tfailed: {type(error).__name__}: {error}; on screen: {on_screen}", flush=True)
+            compare.failed(f"ROW\t{label}\tfailed: {type(error).__name__}: {error}; on screen: {on_screen}")
+    compare.finish()
 
 
 if __name__ == "__main__":

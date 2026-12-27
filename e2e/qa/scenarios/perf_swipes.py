@@ -1,13 +1,8 @@
 """Swipes on rows: below the threshold it springs back, past it the action runs, and the way back."""
 
-import sys
-import time
 
-sys.path.insert(0, "e2e/qa/frames")
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
-
-from fixtures import step  # noqa: E402
-from seed import details, seed, tab  # noqa: E402
+from fixtures import step
+from seed import details, seed, tab
 
 
 def swipes(device, label: str, name: str, left: bool = True, right: bool = True) -> None:
@@ -20,8 +15,7 @@ def swipes(device, label: str, name: str, left: bool = True, right: bool = True)
     for kind, start, end in moves:
         point = device.find(label)
         if point is None:
-            print(f"# {name}: no row for {kind}", flush=True)
-            return
+            raise LookupError(f"{name}: no row for the {kind} swipe")
         device.record(f"{name}-{kind}", lambda: device.swipe(start, point[1], end, point[1], ms=400, wait=1.5),
                       seconds=4)
         device.shot(f"{name}-{kind}-after")
@@ -51,5 +45,5 @@ def run(device) -> None:
         tab(device, "Library")
         swipes(device, "^Default", "header", left=False)
 
-    for name, action in (("history", history), ("header", header)):
+    for name, action in (("chapters", chapters), ("history", history), ("header", header)):
         step(device, name, action)

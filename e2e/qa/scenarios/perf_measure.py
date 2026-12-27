@@ -1,17 +1,11 @@
 """The same screens of J2K 1.8.1 and Tachi, each as a capture and its bounds, to measure in dp."""
 
-import sys
 import time
-import urllib.request
 
-sys.path.insert(0, "e2e/qa/frames")
-
-import compare  # noqa: E402
-from bridge import adb, shell  # noqa: E402
-from device import Device  # noqa: E402
-from fixtures import step  # noqa: E402
-
-NAVIGATION = "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar."
+import compare
+from bridge import adb, shell
+from device import NAVIGATION, Device
+from fixtures import step
 
 
 def keep(device, name: str) -> None:
@@ -69,9 +63,7 @@ def run(nightly) -> None:
     adb("root")
     adb("wait-for-device")
     shell("settings put secure immersive_mode_confirmations confirmed")
-    apk = compare.OUT / "j2k.apk"
-    urllib.request.urlretrieve(compare.J2K_APK, apk)
-    adb("install", "-r", str(apk), timeout=300)
+    adb("install", "-r", str(compare.j2k_apk()), timeout=300)
     series = compare.OUT / "local"
     compare.build_fixtures(series)
     apps = []

@@ -52,7 +52,7 @@ public class Tour {
             case "try": { try { return step("tapnow " + g); } catch (Exception e) { return "absent"; } }
             case "tapnow": { N n = find(g, 300); touch(n.r.centerX(), n.r.centerY(), 0); still(2500); return "ok"; }
             case "hold": { N n = find(g, 2500); touch(n.r.centerX(), n.r.centerY(), 700); still(2000); return "ok"; }
-            case "at": { String[] c = g.split(","); touch(Integer.parseInt(c[0]), Integer.parseInt(c[1]), 0); still(2500); return "ok"; }
+            case "at": { String[] c = g.split(","); touch(at(c[0], W), at(c[1], H), 0); still(2500); return "ok"; }
             case "wait": { N n = find(g, 12000); still(1500); return n.all; }
             case "ms": SystemClock.sleep(Integer.parseInt(g)); return "ok";
             case "still": still(3000); return "ok";
@@ -84,6 +84,9 @@ public class Tour {
         }
         throw new Exception("unknown step");
     }
+
+    /** A value with a point is a fraction of the screen, any other a pixel. */
+    static int at(String v, int size) { return v.contains(".") ? Math.round(Float.parseFloat(v) * size) : Integer.parseInt(v); }
 
     static String sh(String c) throws Exception {
         java.lang.Process p = new ProcessBuilder("sh", "-c", c).redirectErrorStream(true).start();

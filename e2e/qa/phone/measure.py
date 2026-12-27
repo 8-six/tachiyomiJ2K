@@ -1,99 +1,132 @@
-"""Frame figures of the main journeys. Taps by position on a 720x1600 screen: no screen dump while measuring."""
-import os, re, sys, time
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
-import device as dev
-from bridge import shell
+"""Frame figures of the main journeys, five times each. ONLY=bc picks some by their letter.
 
-X = os.environ.get("TACHI_QA_PACKAGE", "eu.kanade.tachiyomi.nightly")
-if X not in ("eu.kanade.tachiyomi.nightly", "eu.kanade.tachiyomi.debug"):
-    sys.exit("Use the Nightly or the optimized Tracing test package")
-d = dev.Device.__new__(dev.Device); d.width, d.height = 720, 1600
-d.activity = X + "/eu.kanade.tachiyomi.ui.main.MainActivity"
-LIB, REC, BRO = (120, 1463), (360, 1463), (600, 1463)
+Every position is found before the figures start, so no screen dump runs while they are read. Needs the library of
+restore.py. TACHI_QA_PACKAGE=eu.kanade.tachiyomi.debug measures a debug package built with optimization.
+"""
 
-def on(command, pause=0.0):
-    shell(command, timeout=60); time.sleep(pause)
+import os
+import re
+import sys
+from pathlib import Path
 
-def tap(point, pause=2.5):
-    on(f"input tap {point[0]} {point[1]}", pause)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-def home():
-    on(f"am force-stop {X}; am start -W -n {d.activity}", 2); tap(LIB, 3)
+import seed  # noqa: E402
+from bridge import shell  # noqa: E402
+from device import DEBUG, NIGHTLY, Device  # noqa: E402
 
-def stats():
-    text = shell(f"dumpsys gfxinfo {X}")
-    get = lambda pattern: re.search(pattern, text).group(1)
-    histogram = re.search(r"HISTOGRAM: (.*)", text).group(1)
-    worst = max((int(ms) for ms, n in re.findall(r"(\d+)ms=(\d+)", histogram) if int(n)), default=0)
+PACKAGE = os.environ.get("TACHI_QA_PACKAGE", NIGHTLY)
+if PACKAGE not in (NIGHTLY, DEBUG):
+    sys.exit("TACHI_QA_PACKAGE must be the nightly or the debug package")
+OUT = Path(os.environ.get("QA_OUT", "/tmp/qa"))
+COVER = "^Blue Harbor($|,)"
+TABS = ("Recents", "Browse", "Library")
+
+device = Device(OUT / "measure", package=PACKAGE)
+
+
+def chosen(letter: str) -> bool:
+    return letter in os.environ.get("ONLY", letter)
+
+
+def tap(point: tuple[int, int]) -> str:
+    return f"input tap {point[0]} {point[1]}"
+
+
+def swipe(x1: float, y1: float, x2: float, y2: float, ms: int) -> str:
+    return f"input swipe {device.x(x1)} {device.y(y1)} {device.x(x2)} {device.y(y2)} {ms}"
+
+
+def home() -> None:
+    shell(f"am force-stop {PACKAGE}")
+    device.launch()
+    device.tap("^Library$", wait=3)
+
+
+def idle() -> str:
+    home()
+    return "sleep 10"
+
+
+def open_details() -> str:
+    home()
+    cover = device.wait_for(COVER)
+    if cover is None:
+        raise LookupError("Blue Harbor is not in the library: run restore.py")
+    return f"{tap(cover)}; sleep 2; input keyevent 4; sleep 2"
+
+
+def open_reader() -> str:
+    home()
+    device.tap(COVER, wait=4)
+    return f"{tap(seed.read_button(device))}; sleep 3; input keyevent 4; sleep 2"
+
+
+def turn_pages() -> str:
+    home()
+    device.tap(COVER, wait=4)
+    device.tap_at(*seed.read_button(device), wait=4)
+    return f"for i in $(seq 15); do {swipe(0.14, 0.5, 0.86, 0.5, 150)}; sleep 0.7; done; sleep 1"
+
+
+def scroll_source() -> str:
+    home()
+    device.tap_at(*device.bar_item("Browse"), wait=3)
+    device.tap("^Local source$", wait=4)
+    down, up = swipe(0.5, 0.75, 0.5, 0.25, 200), swipe(0.5, 0.25, 0.5, 0.75, 200)
+    return "; ".join(f"for i in $(seq 6); do {move}; sleep 0.6; done" for move in (down, up)) + "; sleep 1"
+
+
+def switch_tabs() -> str:
+    home()
+    taps = [tap(device.bar_item(name)) for name in TABS]
+    return "; ".join(f"{command}; sleep 0.8" for command in taps * 5)
+
+
+# Each one goes to its screen and gives the shell command to measure.
+JOURNEYS = {
+    "a library idle 10s": idle,
+    "b library-details-back": open_details,
+    "c details-reader-exit": open_reader,
+    "d 15 pages": turn_pages,
+    "e source list scroll": scroll_source,
+    "f tabs": switch_tabs,
+}
+
+
+def stats() -> list[str]:
+    text = shell(f"dumpsys gfxinfo {PACKAGE}")
+
+    def get(pattern: str) -> str:
+        match = re.search(pattern, text)
+        if match is None:
+            raise LookupError(f"gfxinfo has no {pattern!r}")
+        return match.group(1)
+
+    frames = re.findall(r"(\d+)ms=(\d+)", get(r"HISTOGRAM: (.*)"))
+    worst = max((int(ms) for ms, count in frames if int(count)), default=0)
     return [get(r"Total frames rendered: (\d+)"), get(r"Janky frames: (\d+ \([\d.]+%\))"),
-            *[get(rf"\b{p}th percentile: (\d+)ms") for p in (50, 90, 95, 99)], str(worst)]
+            *(get(rf"\b{p}th percentile: (\d+)ms") for p in (50, 90, 95, 99)), str(worst)]
 
-def journey(name, setup, action, reps=5):
-    if os.environ.get("ONLY") and name[0] not in os.environ["ONLY"]: return 0
-    try:
-        setup()
-    except LookupError as error:
-        print(f"# {name}: {error}", flush=True)
-        return 1
-    except Exception as error:
-        print(f"# {name}: failed: {type(error).__name__}: {error}", flush=True)
-        return 1
+
+def main() -> int:
     failed = 0
-    for rep in range(1, reps + 1):
-        try:
-            on(f"dumpsys gfxinfo {X} reset >/dev/null")
-            on(action() if callable(action) else action)
-            row = "\t".join([name, str(rep), *stats()])
-        except LookupError as error:
-            print(f"# {name}: {error}", flush=True)
-            failed = 1
+    print("journey\trep\tframes\tjanky\tp50\tp90\tp95\tp99\tworst")
+    for name, prepare in JOURNEYS.items():
+        if not chosen(name[0]):
             continue
-        except Exception as error:
+        try:
+            command = prepare()
+            for rep in range(1, 6):
+                shell(f"dumpsys gfxinfo {PACKAGE} reset >/dev/null")
+                shell(command)
+                print("\t".join([name, str(rep), *stats()]), flush=True)
+        except Exception as error:  # The other journeys start from the app's own start.
             print(f"# {name}: failed: {type(error).__name__}: {error}", flush=True)
             failed = 1
-            continue
-        print(row, flush=True)
+    print(shell("dumpsys battery | grep -E 'temperature|level'; dumpsys thermalservice | grep -m1 'Thermal Status'"))
     return failed
 
-def source():
-    home(); tap(BRO, 3)
-    point = d.find("^Local source$")
-    if point is None:
-        raise LookupError("source 'Local source' not found")
-    tap(point, 4)
 
-def cover_point():
-    point = d.find("^Blue Harbor($|,)")
-    if point is None:
-        raise LookupError("cover 'Blue Harbor' not found on Library")
-    return point
-
-def details():
-    home(); tap(cover_point(), 4)
-
-FAB = (588, 1438)
-def reader():
-    details(); tap(FAB, 4)
-
-cover = None
-def library():
-    global cover
-    home(); cover = cover_point()
-
-def cover_action():
-    if cover is None:
-        raise LookupError("cover 'Blue Harbor' not found on Library")
-    return f"input tap {cover[0]} {cover[1]}; sleep 2; input keyevent 4; sleep 2"
-
-print("journey\trep\tframes\tjanky\tp50\tp90\tp95\tp99\tworst")
-failures = 0
-failures += journey("a library idle 10s", home, "sleep 10")
-failures += journey("b library-details-back", library, cover_action)
-failures += journey("c details-reader-exit", details, f"input tap {FAB[0]} {FAB[1]}; sleep 3; input keyevent 4; sleep 2")
-failures += journey("d 15 pages", reader, "for i in $(seq 15); do input swipe 100 800 620 800 150; sleep 0.7; done; sleep 1")
-failures += journey("e source list scroll", source, "for i in $(seq 6); do input swipe 360 1200 360 400 200; sleep 0.6; done; "
-        "for i in $(seq 6); do input swipe 360 400 360 1200 200; sleep 0.6; done; sleep 1")
-failures += journey("f tabs", home, "; ".join(f"input tap {x} {y}; sleep 0.8" for _ in range(5) for x, y in (REC, BRO, LIB)))
-print("temperature", shell("dumpsys battery | grep temperature; dumpsys thermalservice | grep -m1 'Thermal Status'; dumpsys battery | grep level"))
-if failures:
-    sys.exit(1)
+if __name__ == "__main__":
+    sys.exit(main())

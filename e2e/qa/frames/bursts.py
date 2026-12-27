@@ -10,13 +10,12 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "e2e/qa")
-sys.path.insert(0, "e2e/qa/frames")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import compare  # noqa: E402
 import library_seed  # noqa: E402
 import scroll_bisect  # noqa: E402
-from bridge import adb, shell  # noqa: E402
+from bridge import adb, apk_in, shell  # noqa: E402
 from perfetto.trace_processor import TraceProcessor  # noqa: E402
 
 TRACE = "/data/misc/perfetto-traces/bursts.pftrace"
@@ -165,12 +164,10 @@ def report(label: str, trace: Path, package: str) -> None:
 
 
 def main() -> None:
-    adb("root")
-    adb("wait-for-device")
-    shell("settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed")
+    compare.start(compare.TACHI)
     series = compare.OUT / "local"
     library_seed.build(series)
-    apk = next(Path(sys.argv[1]).rglob("*.apk"))
+    apk = apk_in(Path(sys.argv[1]))
     device = scroll_bisect.prepare("Tachi", compare.TACHI, f"/data/data/{compare.TACHI}/files/local", apk, series)
     shell(f"pm grant {compare.TACHI} android.permission.POST_NOTIFICATIONS")
     shell(f"cmd package compile --reset {compare.TACHI}", timeout=300)
@@ -187,7 +184,8 @@ def main() -> None:
             report(label, out, compare.TACHI)
         except Exception as error:
             shown = [n.get("text") or n.get("content-desc") for n in device.nodes()]
-            print(f"# {label}: failed: {error!r}; on screen: {[t for t in shown if t][:20]}", flush=True)
+            compare.failed(f"# {label}: failed: {error!r}; on screen: {[t for t in shown if t][:20]}")
+    compare.finish()
 
 
 if __name__ == "__main__":

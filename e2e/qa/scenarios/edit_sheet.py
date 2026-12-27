@@ -1,7 +1,7 @@
 """The Edit details sheet from open to save: tag menu, keyboard, discard question, dark, and a novel."""
 
-from fixtures import NOVEL, TITLES, clean_start, step, type_text
 from bridge import shell
+from fixtures import NOVEL, TITLES, clean_start, step, type_text
 
 
 def restart(device):
@@ -27,6 +27,7 @@ def open_edit(device, title):
 
 def run(device):
     clean_start(device)
+    device.dark(False)
     add(device, TITLES[0])
     add(device, NOVEL)
 

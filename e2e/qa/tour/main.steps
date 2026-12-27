@@ -58,7 +58,7 @@ ls
 tap Chapter 1|Start.*|Resume.*|Continue.*
 ms 800
 shot reader
-at 360,800
+at 0.5,0.5
 shot reader-menu
 = Recents
 tap More options

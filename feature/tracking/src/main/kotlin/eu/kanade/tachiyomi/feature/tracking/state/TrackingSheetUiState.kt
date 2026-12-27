@@ -19,17 +19,17 @@ data class TrackingSheetUiState(
     /** The page of a browser login to open. */
     val authUrl: String? = null,
 ) {
-    /** The trackers the sheet opens with, as J2K: the logged-in ones; with none, each one offers its login. */
-    val listed: List<TrackerItem>
-        get() = items.filter { item -> item.isLogged }.ifEmpty { items }
+    /** The trackers that follow the work, each on a card of its own. */
+    val linked: List<TrackerItem>
+        get() = items.filter { item -> item.isLinked }
 
-    /** The logged-out trackers behind "Add another tracker". */
+    /** The other trackers, to add the work to or log in to first. */
     val offered: List<TrackerItem>
-        get() = if (items.any { item -> item.isLogged }) items.filterNot { item -> item.isLogged } else emptyList()
+        get() = items.filterNot { item -> item.isLinked }
 
-    /** How many logged-in trackers link the work, J2K's "Tracked" state of the details button. */
+    /** How many trackers link the work, J2K's "Tracked" state of the details button. */
     val linkedCount: Int
-        get() = items.count { item -> item.isLogged && item.entry != null }
+        get() = linked.size
 }
 
 fun TrackingSheetUiState.item(syncId: Int): TrackerItem? = items.firstOrNull { it.syncId == syncId }

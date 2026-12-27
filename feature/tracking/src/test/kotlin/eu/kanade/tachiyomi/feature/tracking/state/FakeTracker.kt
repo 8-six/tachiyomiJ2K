@@ -24,7 +24,7 @@ internal open class FakeTracker(
     val searches = mutableListOf<String>()
 
     override val supportsReadingDates: Boolean = true
-    override val supportsPrivateTracking: Boolean = true
+    override var supportsPrivateTracking: Boolean = true
     override val canRemoveFromService: Boolean = true
     override val statuses: List<Int> = listOf(READING, COMPLETED, PLANNING)
     override val completedStatus: Int = COMPLETED

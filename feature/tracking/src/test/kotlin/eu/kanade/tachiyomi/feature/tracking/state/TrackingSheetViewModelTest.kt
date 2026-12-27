@@ -32,7 +32,9 @@ class TrackingSheetViewModelTest {
 
                 advanceUntilIdle()
 
-                val items = viewModel.state.value.listed
+                val items =
+                    viewModel.state.value.items
+                        .filter { it.isLogged }
 
                 assertEquals(listOf(2), items.map { it.syncId })
                 assertTrue(items[0].isLogged)
@@ -44,7 +46,8 @@ class TrackingSheetViewModelTest {
 
                 assertEquals(
                     listOf(2, 6),
-                    viewModel.state.value.listed
+                    viewModel.state.value.items
+                        .filter { it.isLogged }
                         .map { it.syncId },
                 )
             }
@@ -63,7 +66,8 @@ class TrackingSheetViewModelTest {
 
                 assertEquals(
                     listOf(2, 1),
-                    viewModel.state.value.listed
+                    viewModel.state.value.items
+                        .filter { it.isLogged }
                         .map { it.syncId },
                 )
 
@@ -74,29 +78,8 @@ class TrackingSheetViewModelTest {
                 // A tracker the order doesn't name keeps its place after the named ones.
                 assertEquals(
                     listOf(1, 2),
-                    viewModel.state.value.listed
-                        .map { it.syncId },
-                )
-            }
-        }
-
-    @Test
-    fun `with a tracker signed in the sheet offers the others apart`() =
-        runTest(main.testDispatcher) {
-            withFixture(this) {
-                tracker.logIn()
-                val viewModel = viewModel()
-
-                advanceUntilIdle()
-
-                assertEquals(
-                    listOf(1),
-                    viewModel.state.value.listed
-                        .map { it.syncId },
-                )
-                assertEquals(
-                    listOf(2),
-                    viewModel.state.value.offered
+                    viewModel.state.value.items
+                        .filter { it.isLogged }
                         .map { it.syncId },
                 )
             }
@@ -122,7 +105,8 @@ class TrackingSheetViewModelTest {
                 assertNull(viewModel.state.value.authUrl)
                 assertEquals(
                     listOf(2 to true),
-                    viewModel.state.value.listed
+                    viewModel.state.value.items
+                        .filter { it.isLogged }
                         .map { it.syncId to it.isLogged },
                 )
                 assertTrue(sessions.statuses.value.isEmpty())
@@ -203,7 +187,7 @@ class TrackingSheetViewModelTest {
         }
 
     @Test
-    fun `a lone result links right away when nothing is linked`() =
+    fun `a lone result is picked, and links in private when asked`() =
         runTest(main.testDispatcher) {
             withFixture(this) {
                 tracker.logIn()
@@ -212,7 +196,17 @@ class TrackingSheetViewModelTest {
 
                 advanceUntilIdle()
 
-                viewModel.onEvent(TrackingSheetEvent.AddClicked(syncId = 1, isPrivate = true))
+                viewModel.onEvent(TrackingSheetEvent.AddClicked(1))
+                advanceUntilIdle()
+
+                assertEquals(
+                    0,
+                    viewModel.state.value.search
+                        ?.pickedIndex,
+                )
+                assertTrue(tracker.bound.isEmpty())
+
+                viewModel.onEvent(TrackingSheetEvent.ResultPicked(index = 0, isPrivate = true))
                 advanceUntilIdle()
 
                 assertTrue(tracker.bound.single().isPrivate)
@@ -224,6 +218,25 @@ class TrackingSheetViewModelTest {
                         ?.entry
                         ?.isPrivate,
                 )
+            }
+        }
+
+    @Test
+    fun `a lone result links right away on a tracker without private entries`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                tracker.logIn()
+                tracker.supportsPrivateTracking = false
+                tracker.searchResults = listOf(FakeTracker.result(1, "Blue Period"))
+                val viewModel = viewModel()
+
+                advanceUntilIdle()
+
+                viewModel.onEvent(TrackingSheetEvent.AddClicked(1))
+                advanceUntilIdle()
+
+                assertFalse(tracker.bound.single().isPrivate)
+                assertNull(viewModel.state.value.search)
             }
         }
 

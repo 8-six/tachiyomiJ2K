@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -26,12 +27,12 @@ import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_LESS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_LOGIN_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TAG
-import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TRACKERS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_SCORE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_STATUS_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_RESULT_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
+import eu.kanade.tachiyomi.feature.tracking.components.formatDate
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHAPTERS_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_DIALOG_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_REMOVE_ALSO_TAG
@@ -69,7 +70,6 @@ class TrackingSheetContentTest {
         composeRule.onNodeWithTag(TRACKER_SCORE_TAG + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_DATE_TAG + TrackDate.FINISHED.name + "_" + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_ADD_TAG + TrackerIds.MYANIMELIST).performClick()
-        composeRule.onNodeWithContentDescription("Add tracking privately").performClick()
 
         assertEquals(
             listOf(
@@ -80,7 +80,6 @@ class TrackingSheetContentTest {
                 TrackingSheetEvent.ScoreClicked(TrackerIds.ANILIST),
                 TrackingSheetEvent.DateEditClicked(TrackerIds.ANILIST, TrackDate.FINISHED),
                 TrackingSheetEvent.AddClicked(TrackerIds.MYANIMELIST),
-                TrackingSheetEvent.AddClicked(TrackerIds.MYANIMELIST, isPrivate = true),
             ),
             events,
         )
@@ -89,34 +88,49 @@ class TrackingSheetContentTest {
     @Test
     fun `the card shows the linked work and each value says what it is`() {
         show(sheetState)
-        composeRule.onNodeWithText("Blue Period").assertIsDisplayed()
+        composeRule.onNodeWithText("Private · Blue Period").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Status: Reading").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Chapters: 12 / 60").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Score: 8").assertIsDisplayed()
-        composeRule.onNodeWithText("Blue Period").performClick()
+        composeRule.onNodeWithContentDescription("Finished: Suggested: Nov 26, 2023").assertIsDisplayed()
+        composeRule.onNodeWithText("Private · Blue Period").performClick()
 
         assertEquals(TrackingSheetEvent.TitleClicked(TrackerIds.ANILIST), events.last())
     }
 
     @Test
-    fun `the logged out trackers unfold and each one logs in`() {
+    fun `the other trackers are always in sight and each one adds or logs in`() {
         show(sheetState)
-        composeRule.onNodeWithText("Kitsu").assertDoesNotExist()
-        composeRule.onNodeWithText("Add another tracker").performClick()
+        composeRule.onNodeWithText("Also track on").assertIsDisplayed()
+        composeRule.onNodeWithText("Not logged in").assertIsDisplayed()
         composeRule.onNodeWithTag(TRACKER_LOGIN_TAG + TrackerIds.KITSU).performClick()
-        assertEquals(TrackingSheetEvent.LoginClicked(TrackerIds.KITSU), events.last())
+        composeRule.onNodeWithTag(TRACKER_ADD_TAG + TrackerIds.MYANIMELIST).performClick()
 
-        composeRule.onNodeWithText("Add another tracker").performClick()
-        composeRule.onNodeWithText("Kitsu").assertDoesNotExist()
+        assertEquals(
+            listOf(
+                TrackingSheetEvent.LoginClicked(TrackerIds.KITSU),
+                TrackingSheetEvent.AddClicked(TrackerIds.MYANIMELIST),
+            ),
+            events,
+        )
     }
 
     @Test
-    fun `with nobody logged in every tracker offers its login at once`() {
+    fun `with nobody logged in every tracker offers its login`() {
         show(loggedOutState)
-        composeRule.onNodeWithTag(TRACKER_MORE_TRACKERS_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Track on").assertIsDisplayed()
         composeRule.onNodeWithTag(TRACKER_LOGIN_TAG + TrackerIds.MYANIMELIST).performClick()
 
         assertEquals(TrackingSheetEvent.LoginClicked(TrackerIds.MYANIMELIST), events.last())
+    }
+
+    @Test
+    fun `a tracker without scores or dates ends its card at the chapters`() {
+        show(linkedState.copy(items = linkedState.items.filter { it.syncId == TrackerIds.KOMGA }))
+
+        composeRule.onNodeWithContentDescription("Status: Unread").assertIsDisplayed()
+        composeRule.onNodeWithText("Started").assertDoesNotExist()
+        composeRule.onNodeWithText("Score").assertDoesNotExist()
     }
 
     @Test
@@ -199,20 +213,61 @@ class TrackingSheetContentTest {
     @Test
     fun `the search panel searches again, picks a result and goes back`() {
         show(searchState)
-        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).performTextReplacement("Blue")
         composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).performImeAction()
         composeRule.onNodeWithTag(TRACK_SEARCH_RESULT_TAG + 0).performClick()
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).performTextReplacement("Blue")
         composeRule.onNodeWithContentDescription("Close search").performClick()
 
         assertEquals(
             listOf(
-                TrackingSheetEvent.QueryChanged("Blue"),
                 TrackingSheetEvent.SearchSubmitted,
-                TrackingSheetEvent.ResultPicked(index = 0, isPrivate = false),
+                TrackingSheetEvent.ResultSelected(0),
+                TrackingSheetEvent.QueryChanged("Blue"),
                 TrackingSheetEvent.SearchClosed,
             ),
             events,
         )
+    }
+
+    @Test
+    fun `a picked result is tracked in private or for all to see`() {
+        show(pickedState)
+        composeRule.onNodeWithTag(TRACK_SEARCH_RESULT_TAG + 0).assertIsSelected()
+        composeRule.onNodeWithText("Blue Period, on MyAnimeList").assertIsDisplayed()
+        composeRule.onNodeWithText("Track privately").performClick()
+        composeRule.onNodeWithText("Track").performClick()
+
+        assertEquals(
+            listOf(
+                TrackingSheetEvent.ResultPicked(index = 0, isPrivate = true),
+                TrackingSheetEvent.ResultPicked(index = 0, isPrivate = false),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `a tracker without private entries only offers to track`() {
+        show(pickedState.copy(search = pickedState.search?.copy(isPrivateSupported = false)))
+        composeRule.onNodeWithText("Track privately").assertDoesNotExist()
+        composeRule.onNodeWithText("Track").performClick()
+
+        assertEquals(TrackingSheetEvent.ResultPicked(index = 0, isPrivate = false), events.last())
+    }
+
+    @Test
+    fun `nothing is tracked before a result is picked, and the query can be cleared`() {
+        show(searchState)
+        composeRule.onNodeWithText("Track").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Clear search").performClick()
+
+        assertEquals(TrackingSheetEvent.QueryChanged(""), events.last())
+    }
+
+    @Test
+    fun `a date of this year leaves the year out`() {
+        assertEquals("Nov 14", formatDate(millis = STARTED_AT, now = SUGGESTED_FINISH))
+        assertEquals("Nov 14, 2023", formatDate(millis = STARTED_AT, now = SUGGESTED_FINISH * 2))
     }
 
     @Test
@@ -246,7 +301,7 @@ class TrackingSheetContentTest {
         )
 
         composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
+        composeRule.onNodeWithText("Track on MyAnimeList").assertIsDisplayed()
         composeRule.onNodeWithText("Search failed").assertIsDisplayed()
         composeRule.onNodeWithText("Could not reach MyAnimeList").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").performClick()
@@ -267,7 +322,7 @@ class TrackingSheetContentTest {
         )
 
         composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
+        composeRule.onNodeWithText("Track on MyAnimeList").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Close search").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Searching…").assertIsDisplayed()
     }

@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tracking_title">Tracking</string>
+    <string name="tracking_also_track_on">Also track on</string>
+    <string name="tracking_track_on">Track on</string>
+    <string name="tracking_track_on_service">Track on %1$s</string>
+    <string name="tracking_title_on_service">%1$s, on %2$s</string>
+    <string name="tracking_track">Track</string>
+    <string name="tracking_private">Private</string>
+    <string name="tracking_started">Started</string>
+    <string name="tracking_finished">Finished</string>
+    <string name="tracking_started_reading_date">Started reading date</string>
+    <string name="tracking_finished_reading_date">Finished reading date</string>
+    <string name="tracking_choose_date">Choose</string>
+    <string name="tracking_clear_search">Clear search</string>
     <string name="tracking_refresh">Refresh tracking</string>
     <string name="tracking_offline">No internet connection</string>
     <string name="tracking_chapters_of">%1$d / %2$d</string>
     <string name="tracking_none">No tracker can follow this entry</string>
     <string name="tracking_back">Back</string>
     <string name="tracking_add">Add tracking</string>
-    <string name="tracking_add_another">Add another tracker</string>
-    <string name="tracking_add_privately">Add tracking privately</string>
     <string name="tracking_options">Track options</string>
-    <string name="tracking_tracked_privately">Tracked privately</string>
     <string name="tracking_track_privately">Track privately</string>
     <string name="tracking_track_publicly">Track publicly</string>
     <string name="tracking_open_in_browser">Open in browser</string>
@@ -27,13 +36,10 @@
     <string name="tracking_chapter_less">One chapter less</string>
     <string name="tracking_chapter_more">One chapter more</string>
     <string name="tracking_unknown_status">Unknown status</string>
-    <string name="tracking_started_reading_date">Started reading date</string>
-    <string name="tracking_finished_reading_date">Finished reading date</string>
     <string name="tracking_use_suggested_date">Use suggested date</string>
     <string name="tracking_suggested_date">Suggested: %1$s</string>
     <string name="tracking_edit">Edit</string>
     <string name="tracking_search_hint">Search %1$s</string>
-    <string name="tracking_search">Search</string>
     <string name="tracking_close_search">Close search</string>
     <string name="tracking_no_results">No results found</string>
     <string name="tracking_search_failed">Search failed</string>

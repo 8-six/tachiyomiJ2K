@@ -156,6 +156,8 @@ internal val searchState =
             ),
     )
 
+internal val pickedState = searchState.copy(search = searchState.search?.copy(pickedIndex = 0))
+
 internal val trackersState =
     TrackersUiState(
         progress = TrackingProgressSettings(),

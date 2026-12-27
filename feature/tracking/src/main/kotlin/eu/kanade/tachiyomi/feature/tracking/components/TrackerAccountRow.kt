@@ -25,6 +25,9 @@ import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerAccount
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginKind
 
+// What the row leaves around its logo, the same on every side.
+private val LogoRoom = 8.dp
+
 const val TRACKER_ACCOUNT_TAG = "tracker_account_"
 const val TRACKER_LOGO_TAG = "tracker_logo_"
 

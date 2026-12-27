@@ -43,16 +43,14 @@ class TrackingSheetReducerTest {
     }
 
     @Test
-    fun `logged out trackers are listed only while none is logged in and offered after that`() {
+    fun `the trackers that don't follow the work are offered`() {
         val loggedOut = TrackerItem(syncId = 3, name = "Gamma", isLogged = false, isEnhanced = false)
-        val mixed = state.copy(items = listOf(linked, unlinked, loggedOut))
-        val none = state.copy(items = listOf(loggedOut))
+        val left = linked.copy(syncId = 4, isLogged = false)
+        val mixed = state.copy(items = listOf(linked, unlinked, loggedOut, left))
 
-        assertEquals(listOf(linked, unlinked), mixed.listed)
-        assertEquals(listOf(loggedOut), mixed.offered)
+        assertEquals(listOf(linked), mixed.linked)
+        assertEquals(listOf(unlinked, loggedOut, left), mixed.offered)
         assertEquals(loggedOut, mixed.item(3))
-        assertEquals(listOf(loggedOut), none.listed)
-        assertEquals(emptyList<TrackerItem>(), none.offered)
     }
 
     @Test
@@ -67,6 +65,7 @@ class TrackingSheetReducerTest {
         assertNull(open.reduce(TrackingSheetEvent.ScorePicked(3)).dialog)
         assertNull(open.reduce(TrackingSheetEvent.DialogDismissed).dialog)
         assertEquals("ab", open.reduce(TrackingSheetEvent.QueryChanged("ab")).search?.query)
+        assertEquals(2, open.reduce(TrackingSheetEvent.ResultSelected(2)).search?.pickedIndex)
         assertNull(open.reduce(TrackingSheetEvent.SearchClosed).search)
         assertEquals(1, state.linkedCount)
     }

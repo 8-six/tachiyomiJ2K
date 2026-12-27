@@ -14,19 +14,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
 
-private val CardGap = 8.dp
+private const val OFFERED_TITLE_KEY = "offered"
+
+private val CardGap = 12.dp
+private val TitleTop = 20.dp
 private val ListEnd = 16.dp
 
-/** The listed trackers over the folded ones the user could still log in to. */
+/** A card for each tracker that follows the work, over the others it could be added to. */
 @Composable
 internal fun TrackerList(
     state: TrackingSheetUiState,
@@ -34,7 +41,6 @@ internal fun TrackerList(
 ) {
     // J2K reads a tracker again after its entry was opened in the browser, where the user may have changed it.
     var openedInBrowser by rememberSaveable { mutableStateOf<Int?>(null) }
-    var isMoreShown by rememberSaveable { mutableStateOf(false) }
 
     LifecycleResumeEffect(actions) {
         openedInBrowser?.let { syncId -> actions.onEvent(TrackingSheetEvent.BrowserReturned(syncId)) }
@@ -45,90 +51,63 @@ internal fun TrackerList(
     }
 
     LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = scaled(ListEnd))) {
-        listedTrackers(
+        linkedTrackers(
             state = state,
             actions = actions,
             onOpenBrowser = { syncId -> openedInBrowser = syncId },
         )
 
-        if (state.offered.isNotEmpty()) {
-            offeredTrackers(
-                state = state,
-                actions = actions,
-                isExpanded = isMoreShown,
-                onToggle = { isMoreShown = !isMoreShown },
-            )
-        }
+        if (state.offered.isNotEmpty()) offeredTrackers(state = state, actions = actions)
     }
 }
 
-// Every linked tracker is a card of its own; the ones to add next to each other share one.
-private fun LazyListScope.listedTrackers(
+private fun LazyListScope.linkedTrackers(
     state: TrackingSheetUiState,
     actions: TrackingSheetActions,
     onOpenBrowser: (Int) -> Unit,
 ) {
-    val listed = state.listed
-
-    itemsIndexed(listed, key = { _, item -> item.syncId }) { index, item ->
-        val isBusy = item.syncId in state.busy
-
-        if (item.entry != null) {
-            TrackerCard(
-                item = item,
-                status = TrackerCardStatus(isBusy = isBusy, isFailed = item.syncId in state.failed),
-                actions = actions,
-                modifier = Modifier.placedIn(this).cardGap(hasGap = index > 0),
-                onOpenBrowser = { onOpenBrowser(item.syncId) },
-            )
-        } else {
-            val isFirst = index == 0 || listed[index - 1].entry != null
-            val isLast = index == listed.lastIndex || listed[index + 1].entry != null
-
-            UnlinkedTrackerRow(
-                item = item,
-                isBusy = isBusy,
-                onEvent = actions.onEvent,
-                modifier =
-                    Modifier
-                        .placedIn(this)
-                        .cardGap(hasGap = isFirst && index > 0)
-                        .tachiCardRow(isFirst = isFirst, isLast = isLast),
-            )
-        }
+    itemsIndexed(state.linked, key = { _, item -> item.syncId }) { index, item ->
+        TrackerCard(
+            item = item,
+            status = TrackerCardStatus(isBusy = item.syncId in state.busy, isFailed = item.syncId in state.failed),
+            actions = actions,
+            modifier = Modifier.placedIn(this).cardGap(hasGap = index > 0),
+            onOpenBrowser = { onOpenBrowser(item.syncId) },
+        )
     }
 }
 
 private fun LazyListScope.offeredTrackers(
     state: TrackingSheetUiState,
     actions: TrackingSheetActions,
-    isExpanded: Boolean,
-    onToggle: () -> Unit,
 ) {
     val offered = state.offered
+    val hasLinked = state.linked.isNotEmpty()
 
-    item(key = TRACKER_MORE_TRACKERS_TAG) {
-        MoreTrackersRow(
-            isExpanded = isExpanded,
-            onToggle = onToggle,
+    item(key = OFFERED_TITLE_KEY) {
+        TachiGroupTitle(
+            title =
+                stringResource(
+                    if (hasLinked) R.string.tracking_also_track_on else R.string.tracking_track_on,
+                ),
             modifier =
                 Modifier
                     .placedIn(this)
-                    .cardGap(hasGap = true)
-                    .tachiCardRow(isFirst = true, isLast = !isExpanded),
+                    .padding(horizontal = TachiTokens.CardMargin)
+                    .padding(top = if (hasLinked) scaled(TitleTop) else 0.dp),
         )
     }
 
-    if (isExpanded) {
-        itemsIndexed(offered, key = { _, item -> item.syncId }) { index, item ->
-            UnlinkedTrackerRow(
-                item = item,
-                isBusy = item.syncId in state.busy,
-                onEvent = actions.onEvent,
-                modifier =
-                    Modifier.placedIn(this).tachiCardRow(isFirst = false, isLast = index == offered.lastIndex),
-            )
-        }
+    itemsIndexed(offered, key = { _, item -> item.syncId }) { index, item ->
+        UnlinkedTrackerRow(
+            item = item,
+            isBusy = item.syncId in state.busy,
+            onEvent = actions.onEvent,
+            modifier =
+                Modifier
+                    .placedIn(this)
+                    .tachiCardRow(isFirst = index == 0, isLast = index == offered.lastIndex),
+        )
     }
 }
 

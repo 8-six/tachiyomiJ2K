@@ -5,6 +5,8 @@ fun TrackingSheetUiState.reduce(event: TrackingSheetEvent): TrackingSheetUiState
     when (event) {
         is TrackingSheetEvent.QueryChanged -> copy(search = search?.copy(query = event.query))
 
+        is TrackingSheetEvent.ResultSelected -> copy(search = search?.copy(pickedIndex = event.index))
+
         TrackingSheetEvent.SearchClosed -> copy(search = null)
 
         TrackingSheetEvent.DialogDismissed,

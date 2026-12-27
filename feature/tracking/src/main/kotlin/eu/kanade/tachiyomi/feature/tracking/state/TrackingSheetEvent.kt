@@ -26,7 +26,6 @@ sealed interface TrackingSheetEvent {
     /** J2K's "Add tracking": a search, or a match on the source's own server for an enhanced tracker. */
     data class AddClicked(
         val syncId: Int,
-        val isPrivate: Boolean = false,
     ) : TrackingSheetEvent
 
     /** The linked entry's title: search again to link another entry; an enhanced tracker unlinks. */
@@ -41,6 +40,11 @@ sealed interface TrackingSheetEvent {
     data object SearchSubmitted : TrackingSheetEvent
 
     data object SearchClosed : TrackingSheetEvent
+
+    /** A tap on a result, which only marks it. */
+    data class ResultSelected(
+        val index: Int,
+    ) : TrackingSheetEvent
 
     data class ResultPicked(
         val index: Int,

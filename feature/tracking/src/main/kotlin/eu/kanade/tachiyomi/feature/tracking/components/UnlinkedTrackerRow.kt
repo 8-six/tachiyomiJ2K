@@ -2,17 +2,22 @@ package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerItem
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
@@ -28,37 +33,50 @@ internal fun UnlinkedTrackerRow(
     onEvent: (TrackingSheetEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        TrackerIdentity(
-            item = item,
-            isBusy = isBusy,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .testTag((if (item.isLogged) TRACKER_ADD_TAG else TRACKER_LOGIN_TAG) + item.syncId)
-                    .clickable(enabled = !isBusy, role = Role.Button) {
-                        onEvent(
-                            if (item.isLogged) {
-                                TrackingSheetEvent.AddClicked(item.syncId)
-                            } else {
-                                TrackingSheetEvent.LoginClicked(item.syncId)
-                            },
-                        )
+    val status =
+        when {
+            !item.isLogged -> R.string.tracking_not_logged_in
+            item.isEnhanced -> R.string.tracking_turned_on
+            else -> R.string.tracking_logged_in_mark
+        }
+
+    val click =
+        Modifier.clickable(
+            enabled = !isBusy,
+            onClickLabel = stringResource(if (item.isLogged) R.string.tracking_add else R.string.tracking_log_in),
+            role = Role.Button,
+            onClick = {
+                onEvent(
+                    if (item.isLogged) {
+                        TrackingSheetEvent.AddClicked(item.syncId)
+                    } else {
+                        TrackingSheetEvent.LoginClicked(item.syncId)
                     },
-        ) {
+                )
+            },
+        )
+
+    Row(
+        modifier =
+            modifier
+                .testTag((if (item.isLogged) TRACKER_ADD_TAG else TRACKER_LOGIN_TAG) + item.syncId)
+                .then(click)
+                .padding(end = LocalTachiSpacing.current.scaled(TrackerRowEdge)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TrackerIdentity(item = item, isBusy = isBusy, modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(if (item.isLogged) R.string.tracking_add else R.string.tracking_log_in),
+                text = stringResource(status),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        if (item.isLogged && item.isPrivateSupported) {
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_add_tracking_private_24dp),
-                contentDescription = stringResource(R.string.tracking_add_privately),
-                onClick = { onEvent(TrackingSheetEvent.AddClicked(syncId = item.syncId, isPrivate = true)) },
-            )
-        }
+        Icon(
+            imageVector = Icons.Filled.Add,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(TachiTokens.Icon),
+        )
     }
 }

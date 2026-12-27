@@ -1,11 +1,9 @@
 package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -23,11 +21,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
@@ -52,8 +46,8 @@ internal fun DateCell(
     val label =
         stringResource(
             when (date) {
-                TrackDate.STARTED -> R.string.tracking_started_reading_date
-                TrackDate.FINISHED -> R.string.tracking_finished_reading_date
+                TrackDate.STARTED -> R.string.tracking_started
+                TrackDate.FINISHED -> R.string.tracking_finished
             },
         )
 
@@ -100,7 +94,7 @@ internal fun DateCell(
     }
 }
 
-// The date once there is one, else what it would be; a screen reader hears both.
+// The date once there is one, else the suggested one, which the picker then opens on.
 @Composable
 private fun DateValue(
     label: String,
@@ -110,35 +104,28 @@ private fun DateValue(
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = MaterialTheme.colorScheme
-    val value = dates.millis.takeIf { it > 0L }?.let(::formatDate)
+    val date = dates.millis.takeIf { it > 0L }?.let { formatDate(it) }
     val suggestion = dates.suggestion?.let { stringResource(R.string.tracking_suggested_date, formatDate(it)) }
-    val description = listOfNotNull("$label: ${value ?: "-"}", suggestion).joinToString()
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = spacing.control)
                 .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = description }
-                .padding(horizontal = spacing.scaled(TrackerRowEdge), vertical = spacing.extraSmall),
-        verticalArrangement = Arrangement.Center,
+                .padding(horizontal = spacing.small),
     ) {
-        Text(
-            text = value ?: label,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (value == null) colors.onSurfaceVariant else colors.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        TrackerValue(
+            label = label,
+            value = date ?: suggestion ?: stringResource(R.string.tracking_choose_date),
+            color = if (date == null && suggestion != null) colors.primary else colors.onSurface,
         )
 
-        suggestion?.let { text ->
+        if (date != null && suggestion != null) {
             Text(
-                text = text,
+                text = suggestion,
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(bottom = spacing.small),
             )
         }
     }

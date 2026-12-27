@@ -2,21 +2,25 @@ package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -25,12 +29,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.tracking.R
+import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerItem
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
@@ -43,13 +48,13 @@ const val TRACKER_MORE_TAG = "tracker_more_"
 
 private val ScoreIcon = 16.dp
 
-// Room for the star and two digits, so the scores line up between trackers.
-private val ScoreWidth = 40.dp
+// Room for the star and two digits, so the dates line up between trackers.
+private val ScoreWidth = 72.dp
 
-/** A linked tracker's status, chapters and score, each changed in place. */
+/** A linked tracker's status and chapters. */
 @Composable
-internal fun TrackerValues(
-    item: TrackerItem,
+internal fun TrackerProgress(
+    syncId: Int,
     entry: TrackedEntry,
     onEvent: (TrackingSheetEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -57,23 +62,71 @@ internal fun TrackerValues(
     val edge = LocalTachiSpacing.current.scaled(TrackerRowEdge)
 
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TrackerValue(
-            label = stringResource(R.string.tracking_status),
-            value = statusText(entry.status),
-            onClick = { onEvent(TrackingSheetEvent.StatusClicked(item.syncId)) },
-            modifier = Modifier.weight(1f).testTag(TRACKER_STATUS_TAG + item.syncId),
-            edge = edge,
-        )
-        ChapterStepper(syncId = item.syncId, entry = entry, onEvent = onEvent)
+        Row(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .testTag(TRACKER_STATUS_TAG + syncId)
+                    .clickable(role = Role.Button) { onEvent(TrackingSheetEvent.StatusClicked(syncId)) }
+                    .padding(end = LocalTachiSpacing.current.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TrackerValue(
+                label = stringResource(R.string.tracking_status),
+                value = statusText(entry.status),
+                modifier = Modifier.weight(1f).padding(start = edge),
+            )
+            Icon(
+                imageVector = Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
+        ChapterStepper(syncId = syncId, entry = entry, onEvent = onEvent)
+    }
+}
+
+/** A linked tracker's score and reading dates, whichever of them it keeps. */
+@Composable
+internal fun ScoreAndDates(
+    item: TrackerItem,
+    entry: TrackedEntry,
+    onEvent: (TrackingSheetEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val edge = LocalTachiSpacing.current.scaled(TrackerRowEdge)
+
+    Row(modifier = modifier.fillMaxWidth()) {
         if (item.scores.isNotEmpty()) {
             TrackerValue(
                 label = stringResource(R.string.tracking_score),
-                value = entry.score ?: "-",
-                onClick = { onEvent(TrackingSheetEvent.ScoreClicked(item.syncId)) },
-                modifier = Modifier.widthIn(min = ScoreWidth + edge * 2).testTag(TRACKER_SCORE_TAG + item.syncId),
-                icon = Icons.Filled.Star,
-                edge = edge,
+                value = entry.score ?: "–",
+                icon = ImageVector.vectorResource(R.drawable.ic_star_outline_24dp),
+                modifier =
+                    Modifier
+                        .alignByBaseline()
+                        .testTag(TRACKER_SCORE_TAG + item.syncId)
+                        .clickable(role = Role.Button) { onEvent(TrackingSheetEvent.ScoreClicked(item.syncId)) }
+                        .widthIn(min = ScoreWidth)
+                        .padding(start = edge, end = LocalTachiSpacing.current.small),
+            )
+        }
+
+        if (item.hasReadingDates) {
+            DateCell(
+                syncId = item.syncId,
+                date = TrackDate.STARTED,
+                dates = ReadingDateValue(millis = entry.startedAt, suggestion = entry.startSuggestion),
+                onEvent = onEvent,
+                modifier = Modifier.weight(1f).alignByBaseline(),
+            )
+            DateCell(
+                syncId = item.syncId,
+                date = TrackDate.FINISHED,
+                dates = ReadingDateValue(millis = entry.finishedAt, suggestion = entry.finishSuggestion),
+                onEvent = onEvent,
+                modifier = Modifier.weight(1f).alignByBaseline(),
             )
         }
     }
@@ -95,8 +148,7 @@ private fun ChapterStepper(
             enabled = entry.lastChapterRead > 0,
             modifier = Modifier.testTag(TRACKER_LESS_TAG + syncId),
         )
-        TrackerValue(
-            label = stringResource(R.string.tracking_chapters),
+        ChapterCount(
             value =
                 if (hasTotal) {
                     stringResource(R.string.tracking_chapters_of, entry.lastChapterRead, entry.totalChapters)
@@ -116,40 +168,73 @@ private fun ChapterStepper(
     }
 }
 
-// The value alone, to keep the row short; a screen reader hears what it is too.
-@Suppress("LongParameterList") // What it says, its action, and the look of the three cells.
+// Between its two buttons it needs no label to be read; a screen reader still hears what it is.
 @Composable
-private fun TrackerValue(
-    label: String,
+private fun ChapterCount(
     value: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    icon: ImageVector? = null,
-    edge: Dp = 0.dp,
 ) {
-    val spacing = LocalTachiSpacing.current
-    val color = MaterialTheme.colorScheme.primary
+    val label = stringResource(R.string.tracking_chapters)
 
-    Row(
+    Box(
         modifier =
             modifier
-                .heightIn(min = spacing.control)
+                .sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget)
                 .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = "$label: $value" }
-                .padding(horizontal = edge),
-        horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall),
-        verticalAlignment = Alignment.CenterVertically,
+                .semantics { contentDescription = "$label: $value" },
+        contentAlignment = Alignment.Center,
     ) {
-        icon?.let { image ->
-            Icon(imageVector = image, contentDescription = null, tint = color, modifier = Modifier.size(ScoreIcon))
-        }
+        Text(text = value, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+    }
+}
 
+/** A value of a tracker's card under its [label], read as one by a screen reader. */
+@Composable
+internal fun TrackerValue(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    icon: ImageVector? = null,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Column(
+        modifier =
+            modifier
+                .heightIn(min = spacing.rowHeight)
+                .padding(vertical = spacing.small)
+                .semantics { contentDescription = "$label: $value" },
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text(
-            text = value,
-            style = MaterialTheme.typography.labelLarge,
-            color = color,
-            maxLines = 2,
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon?.let { image ->
+                Icon(
+                    imageVector = image,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(ScoreIcon),
+                )
+            }
+
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge,
+                color = color,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

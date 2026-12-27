@@ -16,4 +16,8 @@ data class TrackerItem(
     val isPrivateSupported: Boolean = false,
     val hasReadingDates: Boolean = false,
     val isRemovableFromService: Boolean = false,
-)
+) {
+    /** An [entry] outlives a log out, but can't be changed until the next login. */
+    val isLinked: Boolean
+        get() = isLogged && entry != null
+}

@@ -66,7 +66,7 @@ class TrackingSheetViewModel(
         when (event) {
             is TrackingSheetEvent.Refresh -> refresh(event)
 
-            is TrackingSheetEvent.AddClicked -> add(syncId = event.syncId, isPrivate = event.isPrivate)
+            is TrackingSheetEvent.AddClicked -> add(event.syncId)
 
             is TrackingSheetEvent.TitleClicked -> onTitle(event.syncId)
 
@@ -86,6 +86,7 @@ class TrackingSheetViewModel(
 
             // The reducer already applied these.
             is TrackingSheetEvent.QueryChanged,
+            is TrackingSheetEvent.ResultSelected,
             is TrackingSheetEvent.OpenDialog,
             TrackingSheetEvent.DialogDismissed,
             TrackingSheetEvent.MessageShown,
@@ -187,32 +188,25 @@ class TrackingSheetViewModel(
             // J2K: an enhanced tracker's title unlinks it, since its match can't be changed.
             run(service) { tracking.delete(key, syncId) }
         } else {
-            openSearch(service = service, isPrivate = false)
+            openSearch(service)
         }
     }
 
-    private fun add(
-        syncId: Int,
-        isPrivate: Boolean,
-    ) {
+    private fun add(syncId: Int) {
         val service = catalog.service(syncId) ?: return
 
         if (service is EnhancedTrackService) {
             match(service = service, enhanced = service)
         } else {
-            openSearch(service = service, isPrivate = isPrivate)
+            openSearch(service)
         }
     }
 
-    private fun openSearch(
-        service: TrackService,
-        isPrivate: Boolean,
-    ) {
+    private fun openSearch(service: TrackService) {
         val search =
             TrackSearchState(
                 syncId = service.id,
                 query = work?.title.orEmpty(),
-                isPrivate = isPrivate,
                 isPrivateSupported = service.supportsPrivateTracking,
                 linkedUrl = linked(service)?.trackingUrl,
             )
@@ -230,7 +224,7 @@ class TrackingSheetViewModel(
         searchJob?.cancel()
         searchJob =
             viewModelScope.launch {
-                updateSearch { it.copy(isLoading = true, error = null, results = emptyList()) }
+                updateSearch { it.copy(isLoading = true, error = null, results = emptyList(), pickedIndex = null) }
 
                 try {
                     val found =
@@ -239,12 +233,20 @@ class TrackingSheetViewModel(
                     results = found
                     updateSearch { it.copy(isLoading = false, results = found.map(::toResult)) }
 
-                    // J2K links a lone result right away when nothing is linked yet.
-                    if (found.size == 1 && linked(service) == null) pick(index = 0, isPrivate = search.isPrivate)
+                    if (found.size == 1 && linked(service) == null) takeLoneResult(search)
                 } catch (e: IOException) {
                     updateSearch { it.copy(isLoading = false, error = e.toTrackingError()) }
                 }
             }
+    }
+
+    // J2K links a lone result right away. A tracker that can track in private still has to ask how.
+    private fun takeLoneResult(search: TrackSearchState) {
+        if (search.isPrivateSupported) {
+            updateSearch { it.copy(pickedIndex = 0) }
+        } else {
+            pick(index = 0, isPrivate = false)
+        }
     }
 
     private fun pick(
@@ -258,15 +260,14 @@ class TrackingSheetViewModel(
         if (search == null || service == null || result == null) return
 
         val current = linked(service)
-        val isPick = isPrivate || search.isPrivate
 
         if (current != null && service.canRemoveFromService && current.trackingUrl != result.track.trackingUrl) {
-            val replace = TrackingDialog.Replace(syncId = service.id, resultIndex = index, isPrivate = isPick)
+            val replace = TrackingDialog.Replace(syncId = service.id, resultIndex = index, isPrivate = isPrivate)
 
             _state.update { it.copy(dialog = replace) }
         } else {
             closeSearch()
-            link(service = service, track = result.track, isPrivate = isPick)
+            link(service = service, track = result.track, isPrivate = isPrivate)
         }
     }
 

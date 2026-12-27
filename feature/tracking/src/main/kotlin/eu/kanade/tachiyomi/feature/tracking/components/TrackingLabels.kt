@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.tracking.components
 
 import android.content.res.Resources
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -12,6 +13,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 /** J2K's name of a tracker status; a status without a label reads as unknown. */
 @Composable
@@ -25,11 +27,23 @@ internal fun Resources.errorText(
     serviceName: String,
 ): String = getString(errorRes(error), serviceName)
 
-/** A reading date as the device's medium date, in the device's zone. */
-internal fun formatDate(millis: Long): String =
-    DateTimeFormatter
-        .ofLocalizedDate(FormatStyle.MEDIUM)
-        .format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
+/** A reading date in the device's zone and form, without the year when it is this one. */
+internal fun formatDate(
+    millis: Long,
+    now: Long = System.currentTimeMillis(),
+): String {
+    val zone = ZoneId.systemDefault()
+    val locale = Locale.getDefault()
+    val date = Instant.ofEpochMilli(millis).atZone(zone)
+    val formatter =
+        if (date.year == Instant.ofEpochMilli(now).atZone(zone).year) {
+            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+        } else {
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        }
+
+    return formatter.format(date)
+}
 
 @StringRes
 private fun errorRes(error: TrackingError): Int =

@@ -123,7 +123,7 @@ private fun PrivacyItem(
     } else {
         TrackingMenuItem(
             label = R.string.tracking_track_privately,
-            icon = painterResource(R.drawable.ic_public_off_24dp),
+            icon = painterResource(R.drawable.ic_lock_24dp),
             onClick = onClick,
         )
     }

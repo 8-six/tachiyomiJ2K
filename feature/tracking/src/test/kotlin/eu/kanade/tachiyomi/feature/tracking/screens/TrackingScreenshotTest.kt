@@ -16,7 +16,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
-import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MORE_TRACKERS_TAG
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
@@ -122,14 +121,6 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun trackingMoreTrackersDark() {
-        composeRule.setContent { SheetSample(state = sheetState, darkTheme = true) }
-        open(TRACKER_MORE_TRACKERS_TAG)
-        composeRule.onRoot().captureRoboImage()
-    }
-
-    @Test
     fun trackingMenu() {
         menu(TRACKER_MENU_TAG + TrackerIds.ANILIST)
     }
@@ -171,13 +162,13 @@ class TrackingScreenshotTest {
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackingSearchDark() {
-        sheet(searchState, darkTheme = true)
+        sheet(pickedState, darkTheme = true)
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackingSearchPtBrFontScale() {
-        sheet(searchState)
+        sheet(pickedState)
     }
 
     @Test

@@ -17,12 +17,11 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerItem
 
 internal val TrackerLogoSize = 32.dp
+private val LinkedLogoSize = 40.dp
+private val LogoGap = 12.dp
 
-// What the row leaves over and under its logo, so the room is the same on every side.
-internal val LogoRoom = 8.dp
-
-/** Where the values of the tracking sheet start inside their card, and the gap after its logo. */
-internal val TrackerRowEdge = 12.dp
+/** Where the rows of the tracking sheet start and end inside their card. */
+internal val TrackerRowEdge = 16.dp
 
 /** A tracker's logo and name over a [second] line: what the sheet's rows open with. */
 @Composable
@@ -38,15 +37,19 @@ internal fun TrackerIdentity(
         modifier =
             modifier
                 .heightIn(min = spacing.rowHeight)
-                .padding(horizontal = spacing.scaled(LogoRoom), vertical = spacing.extraSmall),
-        horizontalArrangement = Arrangement.spacedBy(spacing.scaled(TrackerRowEdge)),
+                .padding(horizontal = spacing.scaled(TrackerRowEdge), vertical = spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(spacing.scaled(LogoGap)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TrackerLogo(syncId = item.syncId, size = TrackerLogoSize, isBusy = isBusy)
+        TrackerLogo(
+            syncId = item.syncId,
+            size = if (item.isLinked) LinkedLogoSize else TrackerLogoSize,
+            isBusy = isBusy,
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.name,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

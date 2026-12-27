@@ -55,11 +55,7 @@ class FixedGapRule :
             else -> false
         }
 
-    private fun ASTNode.isGapSize(): Boolean {
-        val size = DP.matchEntire(text) ?: return false
-
-        return size.groupValues.last().toFloat() in SMALLEST_GAP..LARGEST_GAP
-    }
+    private fun ASTNode.isGapSize(): Boolean = dpSize()?.let { size -> size in SMALLEST_GAP..LARGEST_GAP } == true
 
     private fun ASTNode.namedGaps(): Set<String> =
         getChildren(null)
@@ -67,21 +63,11 @@ class FixedGapRule :
             .mapNotNull { child -> child.findChildByType(ElementType.IDENTIFIER)?.text }
             .toSet()
 
-    private fun ASTNode.callee(): String? = findChildByType(ElementType.REFERENCE_EXPRESSION)?.text
-
-    private fun ASTNode.isInPreview(): Boolean =
-        generateSequence(treeParent) { parent -> parent.treeParent }.any { parent ->
-            parent.elementType == ElementType.FUN &&
-                PREVIEW in parent.findChildByType(ElementType.MODIFIER_LIST)?.text.orEmpty()
-        }
-
     private companion object {
         const val SCALED = "scaled"
-        const val PREVIEW = "@Preview"
         const val SMALLEST_GAP = 5f
         const val LARGEST_GAP = 32f
 
-        val DP = Regex("""(\d+(?:\.\d+)?)\.dp""")
         val GAP_CALLS = setOf("padding", "spacedBy", "PaddingValues")
 
         // A widget is drawn by the launcher, outside the app's theme.

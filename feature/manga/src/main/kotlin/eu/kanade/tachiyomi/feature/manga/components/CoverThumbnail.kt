@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 
+@Suppress("ktlint:tachi:fixed-shape") // A strip to choose from, not the cover of a row.
 internal val CoverThumbnailWidth = 64.dp
 private const val COVER_RATIO = 2f / 3f
 

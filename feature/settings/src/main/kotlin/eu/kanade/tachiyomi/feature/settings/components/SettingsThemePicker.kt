@@ -1,5 +1,5 @@
-// The small pages it draws keep their proportions at every density.
-@file:Suppress("ktlint:tachi:fixed-gap")
+// The small pages it draws keep their proportions at every density and corner setting.
+@file:Suppress("ktlint:tachi:fixed-gap", "ktlint:tachi:fixed-shape")
 
 package eu.kanade.tachiyomi.feature.settings.components
 

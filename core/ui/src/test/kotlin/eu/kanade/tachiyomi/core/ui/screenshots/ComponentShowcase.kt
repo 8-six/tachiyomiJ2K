@@ -25,13 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.R
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LibraryBadge
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
+import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
@@ -39,9 +38,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
-import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
-import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
-import eu.kanade.tachiyomi.domain.library.LibraryBadge as DomainLibraryBadge
 
 private val CoverWidth = 96.dp
 private val CoverHeight = 136.dp
@@ -57,14 +53,6 @@ fun ComponentShowcase(modifier: Modifier = Modifier) {
     val query = remember { mutableStateOf("Blue Period") }
     val tabs = remember { listOf(TachiTab("Manga"), TachiTab("Novel")) }
     val segments = remember { listOf("Grid", "List") }
-    val badge =
-        remember {
-            DomainLibraryBadge(
-                unread = LibraryUnreadBadge.Count(12),
-                download = LibraryDownloadBadge.Count(3),
-                languageTag = "en",
-            )
-        }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -93,7 +81,7 @@ fun ComponentShowcase(modifier: Modifier = Modifier) {
 
             TachiSegmentedButtons(options = segments, selectedIndex = 0, onSelect = {})
 
-            LibraryBadge(badge = badge, kind = MediaKind.NOVEL)
+            TachiCoverLabel(text = "In library")
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(spacing.small),

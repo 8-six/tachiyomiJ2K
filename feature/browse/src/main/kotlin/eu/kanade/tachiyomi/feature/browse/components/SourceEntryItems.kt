@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -38,7 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
+import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.cover.underCover
@@ -57,8 +57,6 @@ private val ItemPadding = 4.dp
 private val OverlayPadding = 4.dp
 private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
-private val BadgePadding = 4.dp
-private val BadgeStroke = 0.75.dp
 
 /** A result in J2K's compact or comfortable grid: the cover, the title, and the In library badge. */
 @Suppress("ktlint:tachi:fixed-gap", "LongParameterList") // The scrim on a cover; two screens share this item.
@@ -71,10 +69,10 @@ internal fun SourceGridItem(
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
 ) {
+    // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
         modifier =
             modifier
-                .clip(MaterialTheme.shapes.large)
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(scaled(ItemPadding)),
     ) {
@@ -160,11 +158,11 @@ internal fun SourceListItem(
         trailingContent =
             when {
                 entry.isInLibrary -> {
-                    { CoverBadge(text = stringResource(R.string.source_in_library)) }
+                    { TachiCoverLabel(text = stringResource(R.string.source_in_library)) }
                 }
 
                 isDuplicate -> {
-                    { CoverBadge(text = stringResource(R.string.source_duplicate), isDuplicate = true) }
+                    { TachiCoverLabel(text = stringResource(R.string.source_duplicate), isDuplicate = true) }
                 }
 
                 else -> {
@@ -225,21 +223,24 @@ private fun SourceCover(
 ) {
     val isDimmed = entry.isInLibrary || isDuplicate
 
-    Box(
-        modifier =
-            modifier
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .coverOutline(isShown = isOutlined, shape = shape),
-    ) {
-        CoverPicture(
-            entry = entry,
-            shape = shape,
-            isTitleBehind = isTitleBehind,
-            strength = if (isDimmed) IN_LIBRARY_ALPHA else 1f,
-        )
+    Box(modifier = modifier) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .coverOutline(isShown = isOutlined, shape = shape),
+        ) {
+            CoverPicture(
+                entry = entry,
+                shape = shape,
+                isTitleBehind = isTitleBehind,
+                strength = if (isDimmed) IN_LIBRARY_ALPHA else 1f,
+            )
 
-        overlay()
+            overlay()
+        }
 
         if (isBadgeShown) {
             CoverStateBadge(entry = entry, isDuplicate = isDuplicate)
@@ -291,12 +292,12 @@ private fun BoxScope.CoverStateBadge(
     entry: CatalogEntry,
     isDuplicate: Boolean,
 ) {
-    val placed = Modifier.align(Alignment.TopStart).padding(BadgePadding)
+    val placed = Modifier.align(Alignment.TopStart).coverBadgeOverhang()
 
     if (entry.isInLibrary) {
-        CoverBadge(text = stringResource(R.string.source_in_library), modifier = placed)
+        TachiCoverLabel(text = stringResource(R.string.source_in_library), modifier = placed)
     } else if (isDuplicate) {
-        CoverBadge(text = stringResource(R.string.source_duplicate), isDuplicate = true, modifier = placed)
+        TachiCoverLabel(text = stringResource(R.string.source_duplicate), isDuplicate = true, modifier = placed)
     }
 }
 
@@ -306,28 +307,3 @@ private fun Modifier.coverOutline(
     isShown: Boolean,
     shape: Shape,
 ): Modifier = if (isShown) border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else this
-
-// J2K marks a duplicate with a dot; a labelled badge in the tertiary color reads apart from In library.
-@Composable
-private fun CoverBadge(
-    text: String,
-    modifier: Modifier = Modifier,
-    isDuplicate: Boolean = false,
-) {
-    val colors = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.extraSmall
-
-    Surface(
-        modifier = modifier,
-        shape = shape,
-        color = if (isDuplicate) colors.tertiary else colors.primary,
-        contentColor = if (isDuplicate) colors.onTertiary else colors.onPrimary,
-        border = BorderStroke(BadgeStroke, colors.outline),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = BadgePadding, vertical = 1.dp),
-        )
-    }
-}

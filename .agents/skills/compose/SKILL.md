@@ -8,8 +8,8 @@ Tachi looks like J2K: **compact**, regular weight, one accent color, quick quiet
 [`design.md`](references/design.md): read it before drawing or reviewing a list, a title, a dialog or a button.
 
 Readers change the theme, density, corners, font and animation speed in Settings > Appearance. A value written by hand
-ignores all of them. ktlint catches two of these, Material's own components and fixed gaps, and names the replacement.
-The rest of this skill passes the linters when it is wrong.
+ignores all of them. ktlint catches Material's own components, fixed gaps, fixed corners and the cover of a row with a
+size of its own, and names the replacement. The rest of this skill passes the linters when it is wrong.
 
 ## Components
 
@@ -22,6 +22,7 @@ easy to miss:
 | Title of a group                | `TachiSectionTitle` in a list, `TachiGroupTitle` inside `TachiCardGroups` |
 | Title elsewhere                 | `TachiHeadingText`                                                        |
 | Work in a list                  | `TachiWorkRow`                                                            |
+| Label on a cover                | `TachiCoverLabel` with `coverBadgeOverhang`                               |
 | Top of a sheet                  | `TachiSheetHeader` or a tab row                                           |
 | Row that is checked or switched | `TachiCheckRow`, `TachiRadioRow`, `TachiSwitchRow`, `TachiTriStateRow`    |
 | One choice of many              | `TachiChoiceSheet`, or `TachiChoiceDialog` inside a sheet or a dialog     |

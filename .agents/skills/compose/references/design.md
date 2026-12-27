@@ -14,6 +14,8 @@ and accessibility.
   corners setting. The color is `surfaceContainerHigh`, for chapters as well.
 - **Cover in a row**: 40×40 in a row of one or two lines, 60×80 in a taller one. The corner is `shapes.small`.
 - **Icon of a source or an extension**: 32.
+- **Badge of a cover**: the library's pill, at the top start and 3 past the corner. In library, Duplicate and Merged use
+  the same one. In a list it stands at the end of the row.
 
 ## Text
 

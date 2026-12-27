@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
@@ -61,8 +61,6 @@ private val ItemPadding = 4.dp
 /** The room between two covers, across and down: each tile keeps half of it around itself. */
 internal val CoverGap = 12.dp
 private val OutlineWidth = 1.dp
-private val BadgeInsetStart = 3.dp
-private val BadgeInsetTop = 3.dp
 private val SourceBadgeInset = 4.dp
 private val SubtitleSpacing = 2.dp
 
@@ -279,14 +277,10 @@ internal fun LibraryCover(
             overlay()
         }
 
-        // As in J2K, the badge sits on the cover's corner and reaches a little past it.
         if (isBadgeShown) {
             LibraryCoverBadge(
                 badge = entry.badge,
-                modifier =
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .offset(x = -BadgeInsetStart, y = -BadgeInsetTop),
+                modifier = Modifier.align(Alignment.TopStart).coverBadgeOverhang(),
             )
         }
 

@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
+import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
 import eu.kanade.tachiyomi.feature.browse.R
 
 private val TilePadding = 4.dp
@@ -28,7 +28,6 @@ internal fun BoxScope.PickMark(
     isBase: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    val corner = Modifier.align(Alignment.TopEnd).padding(TilePadding + MarkPadding)
 
     if (isPicked) {
         Box(
@@ -38,14 +37,11 @@ internal fun BoxScope.PickMark(
                     .padding(TilePadding)
                     .border(width = PickedOutline, color = colors.primary, shape = MaterialTheme.shapes.medium),
         )
-        TachiSelectionMark(modifier = corner)
+        TachiSelectionMark(modifier = Modifier.align(Alignment.TopEnd).padding(TilePadding + MarkPadding))
     } else if (isMerged) {
-        Surface(modifier = corner, shape = MaterialTheme.shapes.extraSmall, color = colors.primary) {
-            Text(
-                text = stringResource(if (isBase) R.string.global_search_merge_base else R.string.global_search_merged),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(horizontal = MarkPadding, vertical = 1.dp),
-            )
-        }
+        TachiCoverLabel(
+            text = stringResource(if (isBase) R.string.global_search_merge_base else R.string.global_search_merged),
+            modifier = Modifier.align(Alignment.TopStart).padding(TilePadding).coverBadgeOverhang(),
+        )
     }
 }

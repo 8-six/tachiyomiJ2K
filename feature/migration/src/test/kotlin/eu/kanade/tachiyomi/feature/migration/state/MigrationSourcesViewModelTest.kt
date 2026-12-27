@@ -25,7 +25,7 @@ class MigrationSourcesViewModelTest {
         FakeMigrationStore().apply {
             library +=
                 listOf(
-                    work(sourceId = 1L, title = "Frieren", source = "mangadex"),
+                    work(sourceId = 1L, title = "Frieren", source = "Aqua"),
                     work(sourceId = 2L, title = "Dandadan", source = "Comick"),
                     work(sourceId = 2L, title = "Blue Lock", source = "Comick"),
                     work(sourceId = 3L, title = "Berserk", source = null),
@@ -34,7 +34,7 @@ class MigrationSourcesViewModelTest {
         }
 
     @Test
-    fun `sources are grouped with their counts and sorted by name by default`() =
+    fun `sources are grouped with their counts, the ones in need first and then by name`() =
         runTest {
             val viewModel = MigrationSourcesViewModel(store = store)
 
@@ -44,16 +44,16 @@ class MigrationSourcesViewModelTest {
 
             assertFalse(state.isLoading)
             assertEquals(
-                listOf("3", "Batoto", "Comick", "mangadex"),
+                listOf("3", "Batoto", "Aqua", "Comick"),
                 state.sources.map(MigrationSourceGroup::displayName),
             )
-            assertEquals(listOf(1, 1, 2, 1), state.sources.map { group -> group.works.size })
-            assertEquals(listOf("Blue Lock", "Dandadan"), state.sources[2].works.map(MigrationLibraryWork::title))
+            assertEquals(listOf(1, 1, 1, 2), state.sources.map { group -> group.works.size })
+            assertEquals(listOf("Blue Lock", "Dandadan"), state.sources[3].works.map(MigrationLibraryWork::title))
             assertEquals(listOf(false, true, false, false), state.sources.map(MigrationSourceGroup::isObsolete))
         }
 
     @Test
-    fun `most entries puts the biggest source first and obsolete puts missing and orphaned sources first`() =
+    fun `most entries sorts inside each group and the old obsolete order sorts by name`() =
         runTest {
             val picked = mutableListOf<MigrationSourceOrder>()
             val viewModel = MigrationSourcesViewModel(store = store, onOrderChanged = picked::add)
@@ -63,16 +63,15 @@ class MigrationSourcesViewModelTest {
             viewModel.onEvent(MigrationSourcesEvent.OrderSelected(MigrationSourceOrder.MostEntries))
 
             assertEquals(
-                listOf(2L, 3L, 4L, 1L),
+                listOf(3L, 4L, 2L, 1L),
                 viewModel.state.value.sources
                     .map(MigrationSourceGroup::sourceId),
             )
 
             viewModel.onEvent(MigrationSourcesEvent.OrderSelected(MigrationSourceOrder.Obsolete))
 
-            // Missing and orphaned sources first, each part by name: "3" before "Batoto", "Comick" before "mangadex".
             assertEquals(
-                listOf(3L, 4L, 2L, 1L),
+                listOf(3L, 4L, 1L, 2L),
                 viewModel.state.value.sources
                     .map(MigrationSourceGroup::sourceId),
             )
@@ -88,10 +87,9 @@ class MigrationSourcesViewModelTest {
             advanceUntilIdle()
 
             assertEquals(
-                2L,
+                listOf(3L, 4L, 2L, 1L),
                 viewModel.state.value.sources
-                    .first()
-                    .sourceId,
+                    .map(MigrationSourceGroup::sourceId),
             )
         }
 

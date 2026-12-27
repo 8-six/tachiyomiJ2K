@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,11 +10,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -21,23 +25,29 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
@@ -52,13 +62,19 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesViewModel
 
 const val MIGRATION_SOURCES_LIST_TAG = "migration_sources_list"
 const val MIGRATION_WORKS_LIST_TAG = "migration_works_list"
+const val MIGRATION_ALL_TAG = "migration_all_action"
 
 // J2K BrowseController.HELP_URL.
 internal const val MIGRATION_GUIDE_URL = "https://mihon.app/docs/guides/source-migration"
 
+private val ListBottomPadding = 16.dp
+
+// Room under the works for the button over them.
+private val ButtonRoom = 88.dp
+
 /**
- * J2K's migration tab of Browse, a page here. [onMigrate] gets one work, or every work of a source from its "All"
- * button.
+ * J2K's migration tab of Browse, a page here. [onMigrate] gets one work, or every work of a source from its
+ * "Migrate all" button.
  */
 @Composable
 fun MigrationSourcesScreen(
@@ -107,9 +123,29 @@ fun MigrationSourcesContent(
                 scrollBehavior = scroll,
             )
         },
+        floatingActionButton = {
+            // One work alone migrates from its own row.
+            if (selected != null && selected.works.size > 1) {
+                MigrateAllButton(onClick = { onMigrate(selected.works.map(MigrationLibraryWork::key)) })
+            }
+        },
     ) { padding ->
         MigrationSourcesBody(state = state, onEvent = onEvent, onMigrate = onMigrate, contentPadding = padding)
     }
+}
+
+@Composable
+private fun MigrateAllButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.migration_source_all)
+
+    TachiExtendedFab(
+        expanded = true,
+        onClick = onClick,
+        label = label,
+        description = label,
+        modifier = Modifier.testTag(MIGRATION_ALL_TAG),
+        icon = { Icon(painter = painterResource(R.drawable.ic_swap_horiz_24dp), contentDescription = null) },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -184,7 +220,7 @@ private fun MigrationSourcesBody(
             }
 
             else -> {
-                SourceList(state = state, onEvent = onEvent, onMigrate = onMigrate, contentPadding = contentPadding)
+                SourceList(state = state, onEvent = onEvent, contentPadding = contentPadding)
             }
         }
     }
@@ -194,25 +230,45 @@ private fun MigrationSourcesBody(
 private fun SourceList(
     state: MigrationSourcesUiState,
     onEvent: (MigrationSourcesEvent) -> Unit,
-    onMigrate: (List<WorkKey>) -> Unit,
     contentPadding: PaddingValues,
 ) {
+    val (stale, others) = remember(state.sources) { state.sources.partition(MigrationSourceGroup::isStale) }
+
     LazyColumn(
-        contentPadding = contentPadding,
+        contentPadding = contentPadding + PaddingValues(bottom = scaled(ListBottomPadding)),
         modifier = Modifier.fillMaxSize().testTag(MIGRATION_SOURCES_LIST_TAG),
     ) {
-        itemsIndexed(items = state.sources, key = { _, group -> group.sourceId }) { index, group ->
-            MigrationSourceItem(
-                group = group,
-                iconUrl = state.icons[group.sourceId],
-                onClick = { onEvent(MigrationSourcesEvent.SourceClicked(group.sourceId)) },
-                onAllClick = { onMigrate(group.works.map(MigrationLibraryWork::key)) },
-                modifier =
-                    Modifier
-                        .animateItem()
-                        .tachiCardRow(isFirst = index == 0, isLast = index == state.sources.lastIndex),
-            )
-        }
+        sourceGroup(title = R.string.migration_group_stale, groups = stale, state = state, onEvent = onEvent)
+        sourceGroup(title = R.string.migration_group_others, groups = others, state = state, onEvent = onEvent)
+    }
+}
+
+private fun LazyListScope.sourceGroup(
+    @StringRes title: Int,
+    groups: List<MigrationSourceGroup>,
+    state: MigrationSourcesUiState,
+    onEvent: (MigrationSourcesEvent) -> Unit,
+) {
+    if (groups.isEmpty()) return
+
+    item(key = "header:$title", contentType = "header") {
+        TachiSectionTitle(title = stringResource(title), modifier = Modifier.animateItem())
+    }
+
+    itemsIndexed(
+        items = groups,
+        key = { _, group -> group.sourceId },
+        contentType = { _, _ -> "source" },
+    ) { index, group ->
+        MigrationSourceItem(
+            group = group,
+            iconUrl = state.icons[group.sourceId],
+            onClick = { onEvent(MigrationSourcesEvent.SourceClicked(group.sourceId)) },
+            modifier =
+                Modifier
+                    .animateItem()
+                    .tachiCardRow(isFirst = index == 0, isLast = index == groups.lastIndex),
+        )
     }
 }
 
@@ -223,7 +279,7 @@ private fun WorkList(
     contentPadding: PaddingValues,
 ) {
     LazyColumn(
-        contentPadding = contentPadding,
+        contentPadding = contentPadding + PaddingValues(bottom = ButtonRoom),
         modifier = Modifier.fillMaxSize().testTag(MIGRATION_WORKS_LIST_TAG),
     ) {
         itemsIndexed(items = group.works, key = { _, work -> work.key.path }) { index, work ->

@@ -1,17 +1,23 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import coil3.annotation.ExperimentalCoilApi
+import coil3.asImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -45,14 +51,18 @@ class MigrationSourcesContentTest {
     private val loaded =
         MigrationSourcesUiState(
             isLoading = false,
-            order = MigrationSourceOrder.Obsolete,
+            order = MigrationSourceOrder.Alphabetically,
             sources =
                 listOf(
                     MigrationSourceGroup(
                         sourceId = 3L,
                         name = null,
+                        savedName = "Tsuki Reader",
                         language = "",
-                        works = listOf(work(sourceId = 3L, title = "Berserk")),
+                        works =
+                            listOf("Berserk", "Monster", "Pluto", "Vagabond").map {
+                                work(sourceId = 3L, title = it)
+                            },
                     ),
                     MigrationSourceGroup(
                         sourceId = 4L,
@@ -72,17 +82,32 @@ class MigrationSourcesContentTest {
         )
 
     @Test
-    fun `a source row opens its works and the all button migrates every work of it`() {
+    fun `a source row opens its works`() {
         val events = mutableListOf<MigrationSourcesEvent>()
-        val migrated = mutableListOf<List<WorkKey>>()
 
-        show(loaded, onEvent = events::add, onMigrate = migrated::add)
+        show(loaded, onEvent = events::add)
 
-        composeRule.onNodeWithText("Comick (2)").performClick()
-        composeRule.onNodeWithContentDescription("Migrate all works of Comick").performClick()
+        composeRule.onNodeWithText("Comick").performClick()
 
         assertEquals(listOf(MigrationSourcesEvent.SourceClicked(2L)), events)
+    }
+
+    @Test
+    fun `migrate all takes every work of the picked source`() {
+        val migrated = mutableListOf<List<WorkKey>>()
+
+        show(loaded.copy(selectedSourceId = 2L), onMigrate = migrated::add)
+
+        composeRule.onNodeWithTag(MIGRATION_ALL_TAG).performClick()
+
         assertEquals(listOf(listOf(blueLock.key, dandadan.key)), migrated)
+    }
+
+    @Test
+    fun `a source with one work has no migrate all`() {
+        show(loaded.copy(selectedSourceId = 1L))
+
+        composeRule.onNodeWithTag(MIGRATION_ALL_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -101,17 +126,26 @@ class MigrationSourcesContentTest {
     }
 
     @Test
-    fun `an orphaned source shows its language and orphaned and a missing source shows not installed`() {
+    fun `the sources in need of another say why, under their own title`() {
         show(loaded)
 
-        composeRule.onNodeWithText("English  ORPHANED").assertExists()
-        composeRule.onAllNodesWithText("ORPHANED", substring = true).assertCountEquals(1)
-        composeRule.onAllNodesWithText("Source not installed").assertCountEquals(1)
+        composeRule.onNodeWithText("Need another source").assertIsDisplayed()
+        composeRule.onNodeWithText("4 works • source not installed").assertIsDisplayed()
+        composeRule.onNodeWithText("1 work • extension abandoned").assertIsDisplayed()
+        composeRule.onNodeWithText("Other sources").assertIsDisplayed()
+        composeRule.onNodeWithText("2 works • English").assertIsDisplayed()
     }
 
     @Test
-    fun `a missing source shows its saved name and the generic icon, never a digit`() {
-        val works = listOf(work(sourceId = 9123L, title = "Gone").copy(savedSourceName = "Gone Reader"))
+    fun `without a source in need there is no title for them`() {
+        show(loaded.copy(sources = loaded.sources.filterNot(MigrationSourceGroup::isStale)))
+
+        composeRule.onNodeWithText("Need another source").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a missing source shows its saved name, and the generic icon when it never had one`() {
+        val works = listOf(work(sourceId = 9122L, title = "Gone"))
 
         show(
             MigrationSourcesUiState(
@@ -119,19 +153,20 @@ class MigrationSourcesContentTest {
                 sources =
                     listOf(
                         MigrationSourceGroup(
-                            sourceId = 9123L,
+                            sourceId = 9122L,
                             name = null,
                             language = "",
                             works = works,
                             savedName = "Gone Reader",
                         ),
+                        MigrationSourceGroup(sourceId = 9123L, name = null, language = "", works = works),
                     ),
             ),
         )
 
-        composeRule.onNodeWithText("Gone Reader", substring = true).assertExists()
-        composeRule.onNodeWithText("9123", substring = true).assertDoesNotExist()
-        composeRule.onNodeWithTag(MIGRATION_GENERIC_ICON_TAG, useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("Gone Reader").assertExists()
+        composeRule.onNodeWithText("9123").assertExists()
+        composeRule.onAllNodesWithTag(MIGRATION_GENERIC_ICON_TAG, useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test
@@ -242,15 +277,29 @@ class MigrationSourcesContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @OptIn(ExperimentalCoilApi::class)
     private fun show(
         state: MigrationSourcesUiState,
         darkTheme: Boolean = false,
         onEvent: (MigrationSourcesEvent) -> Unit = {},
         onMigrate: (List<WorkKey>) -> Unit = {},
     ) {
+        // Each work has a cover of its own color, so the ones that lie over each other can be told apart.
+        val covers =
+            AsyncImagePreviewHandler { request ->
+                val color = COVER_COLORS[request.data.hashCode().mod(COVER_COLORS.size)]
+
+                Bitmap.createBitmap(2, 3, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }.asImage()
+            }
+
         composeRule.setContent {
-            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                MigrationSourcesContent(state = state, onEvent = onEvent, onBack = {}, onMigrate = onMigrate)
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides covers,
+            ) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    MigrationSourcesContent(state = state, onEvent = onEvent, onBack = {}, onMigrate = onMigrate)
+                }
             }
         }
     }
@@ -264,5 +313,10 @@ class MigrationSourcesContentTest {
             title = title,
             kind = MediaKind.MANGA,
             sourceName = null,
+            coverUrl = "/covers/$title.png",
         )
+
+    private companion object {
+        val COVER_COLORS = listOf(0xFFE8743B, 0xFF4F7033, 0xFF5E366E, 0xFF35586E).map(Long::toInt)
+    }
 }

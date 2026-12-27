@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.feature.migration.state
 import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues.MigrationSourceOrder
 
-/** J2K's `BaseMigrationPresenter.findSourcesWithManga`: one group per source, sorted by the chosen order. */
+/** J2K's `BaseMigrationPresenter.findSourcesWithManga`: one group per source, in the order of [sortSources]. */
 internal fun groupBySource(
     works: List<MigrationLibraryWork>,
     order: MigrationSourceOrder,
@@ -25,20 +25,20 @@ internal fun groupBySource(
     return sortSources(groups, order)
 }
 
+/**
+ * The sources that are gone or orphaned come first, so the works that most need a move are on top. J2K did that only in
+ * its "Obsolete" order, which is a stored value of the setting still and now sorts by name.
+ */
 internal fun sortSources(
     groups: List<MigrationSourceGroup>,
     order: MigrationSourceOrder,
 ): List<MigrationSourceGroup> {
     val byName = compareBy(String.CASE_INSENSITIVE_ORDER, MigrationSourceGroup::displayName)
-    val comparator =
+    val byOrder =
         when (order) {
-            MigrationSourceOrder.Alphabetically -> byName
-
-            MigrationSourceOrder.MostEntries -> compareByDescending<MigrationSourceGroup> { group -> group.works.size }
-
-            // Sources that are gone or orphaned come first, so the works that most need a move are on top.
-            MigrationSourceOrder.Obsolete -> compareByDescending(MigrationSourceGroup::isStale)
+            MigrationSourceOrder.MostEntries -> compareByDescending { group -> group.works.size }
+            MigrationSourceOrder.Alphabetically, MigrationSourceOrder.Obsolete -> byName
         }
 
-    return groups.sortedWith(comparator.then(byName))
+    return groups.sortedWith(compareByDescending(MigrationSourceGroup::isStale).then(byOrder).then(byName))
 }

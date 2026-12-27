@@ -126,18 +126,22 @@
         <item quantity="one">%1$d series failed</item>
         <item quantity="other">%1$d series failed</item>
     </plurals>
-    <string name="migration_sources_title">Migration</string>
+    <string name="migration_sources_title">Migrate works</string>
     <string name="migration_sources_loading">Loading library works…</string>
-    <string name="migration_source_count">%1$s (%2$d)</string>
-    <string name="migration_source_not_installed">Source not installed</string>
-    <string name="migration_source_orphaned">Orphaned</string>
-    <string name="migration_source_all">All</string>
-    <string name="migration_source_all_description">Migrate all works of %1$s</string>
+    <plurals name="migration_source_works">
+        <item quantity="one">%1$d work</item>
+        <item quantity="other">%1$d works</item>
+    </plurals>
+    <string name="migration_group_stale">Need another source</string>
+    <string name="migration_group_others">Other sources</string>
+    <string name="migration_note_novels">novels</string>
+    <string name="migration_source_not_installed">source not installed</string>
+    <string name="migration_source_abandoned">extension abandoned</string>
+    <string name="migration_source_all">Migrate all</string>
     <string name="migration_sources_empty">No library works to migrate.</string>
     <string name="migration_sources_sort">Sort by</string>
     <string name="migration_sort_alphabetically">Alphabetically</string>
     <string name="migration_sort_most_entries">Most entries</string>
-    <string name="migration_sort_obsolete">Obsolete</string>
     <string name="migration_choose_sources">Sources</string>
     <string name="migration_pick_sources">Pick sources</string>
     <string name="migration_match_none">Select none</string>

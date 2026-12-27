@@ -23,6 +23,12 @@ import eu.kanade.tachiyomi.feature.migration.R
 
 const val MIGRATION_SORT_TAG = "migration_sort_action"
 
+private val SORT_OPTIONS =
+    listOf(
+        MigrationSourceOrder.Alphabetically to R.string.migration_sort_alphabetically,
+        MigrationSourceOrder.MostEntries to R.string.migration_sort_most_entries,
+    )
+
 /** J2K's `action_migration_sort` submenu: one checked order. */
 @Composable
 internal fun MigrationSortMenu(
@@ -41,11 +47,11 @@ internal fun MigrationSortMenu(
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            MigrationSourceOrder.entries.forEach { option ->
+            SORT_OPTIONS.forEach { (option, label) ->
                 TachiMenuItem(
-                    text = { Text(stringResource(option.label())) },
+                    text = { Text(stringResource(label)) },
                     trailingIcon =
-                        if (option == order) {
+                        if (option == order.shown()) {
                             { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
                         } else {
                             null
@@ -60,9 +66,6 @@ internal fun MigrationSortMenu(
     }
 }
 
-private fun MigrationSourceOrder.label(): Int =
-    when (this) {
-        MigrationSourceOrder.Alphabetically -> R.string.migration_sort_alphabetically
-        MigrationSourceOrder.MostEntries -> R.string.migration_sort_most_entries
-        MigrationSourceOrder.Obsolete -> R.string.migration_sort_obsolete
-    }
+// J2K's "Obsolete" sorts by name here, with the obsolete sources in a group of their own.
+private fun MigrationSourceOrder.shown(): MigrationSourceOrder =
+    if (this == MigrationSourceOrder.Obsolete) MigrationSourceOrder.Alphabetically else this

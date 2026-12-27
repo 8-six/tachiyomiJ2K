@@ -19,7 +19,7 @@ data class MigrationSourceGroup(
     val isInstalled: Boolean
         get() = name != null
 
-    /** A source J2K's "Obsolete" order puts first: not installed, or orphaned by its repositories. */
+    /** Its works need another source: it is not installed, or its repositories orphaned it. */
     val isStale: Boolean
         get() = !isInstalled || isObsolete
 

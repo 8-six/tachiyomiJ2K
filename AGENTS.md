@@ -4,7 +4,8 @@ An Android manga and novel reader: TachiyomiJ2K rebuilt with Compose, Material 3
 is the reference for behavior and layout. Port what it does, not how it is built: `git show origin/master:<path>`.
 
 Skills live in `.agents/skills`. Load `kotlin` before touching Kotlin, Gradle scripts included, `compose` as well before
-touching a screen, and `anti-slop` before writing anything, this file included. Ask before adding a dependency.
+touching a screen, `device-qa` before running the app on a device, and `anti-slop` before writing anything, this file
+included. Ask before adding a dependency.
 
 ## Build and check
 

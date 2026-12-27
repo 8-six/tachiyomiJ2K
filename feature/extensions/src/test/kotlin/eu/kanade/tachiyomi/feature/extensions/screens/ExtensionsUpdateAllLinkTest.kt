@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 import eu.kanade.tachiyomi.feature.extensions.state.FakeExtensionsCatalog
+import eu.kanade.tachiyomi.feature.extensions.state.FakeMissingSources
 import eu.kanade.tachiyomi.feature.extensions.state.FakePreferenceStore
 import eu.kanade.tachiyomi.feature.extensions.state.extension
 import kotlinx.coroutines.CompletableDeferred
@@ -37,16 +38,21 @@ class ExtensionsUpdateAllLinkTest {
         preferences.hasPromptedBeforeUpdateAll().set(true)
         catalog.refreshGate = gate
 
-        val viewModel = ExtensionsViewModel(catalog = catalog, preferences = preferences)
+        val viewModel =
+            ExtensionsViewModel(catalog = catalog, missing = FakeMissingSources(), preferences = preferences)
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 var isAsked by remember { mutableStateOf(true) }
 
-                ExtensionsPane(
+                ExtensionsScreen(
                     viewModel = viewModel,
                     onExtensionClick = {},
+                    onStoresClick = {},
                     onSettingsClick = {},
+                    onWebsiteClick = { _, _ -> },
+                    onMigrationClick = {},
+                    onMigrate = {},
                     isUpdateAllRequested = isAsked,
                     onUpdateAllHandle = { isAsked = false },
                 )

@@ -2,19 +2,15 @@
 <resources>
     <string name="extensions_title">Extensions</string>
     <string name="extensions_back">Back</string>
-    <string name="extensions_search">Search extensions…</string>
+    <string name="extensions_search">Search extensions</string>
     <string name="extensions_search_clear">Clear search</string>
     <string name="extensions_refresh">Refresh</string>
     <string name="extensions_kind_all">All</string>
     <string name="extensions_kind_manga">Manga</string>
     <string name="extensions_kind_novel">Novel</string>
-    <plurals name="extensions_updates_pending">
-        <item quantity="one">%d update pending</item>
-        <item quantity="other">%d updates pending</item>
-    </plurals>
     <string name="extensions_installed">Installed</string>
     <string name="extensions_other">Other</string>
-    <string name="extensions_all_languages">All</string>
+    <string name="extensions_all_languages">All languages</string>
     <string name="extensions_update_all">Update all</string>
     <string name="extensions_sort_by">Sort by</string>
     <string name="extensions_order_name">Name</string>
@@ -56,34 +52,27 @@
     <string name="extensions_uninstall_message">Its sources leave Browse. Entries from them stay in your library.</string>
     <string name="extensions_cancel">Cancel</string>
     <string name="repos_title">Extension stores</string>
-    <string name="repos_tab_extensions">Extensions</string>
-    <string name="repos_tab_plugins">LNReader plugins</string>
-    <string name="repos_info_extensions">Add more stores to Tachi. This should be the URL to the store\'s index file</string>
-    <string name="repos_info_plugins">Add LNReader plugin repositories. This should be the URL to the repository\'s plugin index file</string>
     <string name="repos_add">Add store</string>
-    <string name="repos_add_plugin">Add repository</string>
-    <string name="repos_edit">Edit store</string>
-    <string name="repos_edit_plugin">Edit repository</string>
+    <string name="repos_edit">Edit</string>
     <string name="repos_url">URL</string>
     <string name="repos_save">Save</string>
-    <string name="repos_delete">Delete</string>
+    <string name="repos_delete">Remove</string>
     <string name="repos_checking">Checking…</string>
     <string name="repos_error_blank">The URL cannot be blank</string>
     <string name="repos_error_invalid">Invalid store URL. It must start with https://</string>
     <string name="repos_error_duplicate">This store already exists!</string>
     <string name="repos_error_unreachable">Could not reach or parse this store</string>
-    <string name="repos_delete_title">Delete store</string>
-    <string name="repos_delete_message">Do you wish to delete the store \"%1$s\"?</string>
-    <string name="repos_deleted">Store deleted</string>
+    <string name="repos_delete_title">Remove store</string>
+    <string name="repos_delete_message">Do you wish to remove the store \"%1$s\"?</string>
+    <string name="repos_deleted">Store removed</string>
     <string name="repos_undo">Undo</string>
     <string name="repos_change_failed">Could not change the stores</string>
-    <string name="repos_enable">Enable repo</string>
-    <string name="repos_disable">Disable repo</string>
+    <string name="repos_enable">Enable</string>
+    <string name="repos_disable">Disable</string>
     <string name="repos_disabled">Disabled</string>
-    <string name="repos_website">Website of %1$s</string>
-    <string name="repos_discord">Discord of %1$s</string>
+    <string name="repos_website">Open website</string>
+    <string name="repos_discord">Open Discord</string>
     <string name="repos_empty">No stores yet</string>
-    <string name="repos_empty_plugins">No plugin repositories yet</string>
     <string name="repos_failed">Could not load the stores</string>
     <plurals name="repos_extension_count">
         <item quantity="one">%d extension</item>
@@ -93,7 +82,7 @@
         <item quantity="one">%d plugin</item>
         <item quantity="other">%d plugins</item>
     </plurals>
-    <string name="repos_check_failed">Could not be read the last time</string>
+    <string name="repos_check_failed">Did not answer the last time</string>
     <string name="extensions_settings">Extension settings</string>
     <string name="extensions_more_options">More options</string>
     <string name="extensions_open_repo">Open source repo</string>
@@ -105,9 +94,6 @@
         <item quantity="other">%d cookies cleared</item>
     </plurals>
     <string name="extensions_cookies_clear_failed">Could not clear the cookies</string>
-    <string name="extensions_filter_languages">Filter languages</string>
-    <string name="extensions_done">Done</string>
-    <string name="extensions_no_languages">No languages</string>
     <string name="extensions_trust_warning">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
     <string name="extensions_update_all_notice">Some extensions may still prompt to be installed first.</string>
     <string name="extensions_open_webview">Open in WebView</string>
@@ -115,4 +101,23 @@
     <string name="extensions_failed_load">Could not load</string>
     <string name="extensions_failed_version">Unsupported version</string>
     <string name="extensions_failed_unsigned">Not signed</string>
+    <plurals name="extensions_updates_count">
+        <item quantity="one">%d update</item>
+        <item quantity="other">%d updates</item>
+    </plurals>
+    <string name="extensions_pending_group">Pending</string>
+    <string name="extensions_available">Available</string>
+    <plurals name="extensions_missing">
+        <item quantity="one">Not installed, %d entry in the library</item>
+        <item quantity="other">Not installed, %d entries in the library</item>
+    </plurals>
+    <string name="extensions_migrate">Migrate</string>
+    <string name="extensions_migrate_works">Migrate entries</string>
+    <string name="extensions_novels">novels</string>
+    <string name="extensions_filter">Filter</string>
+    <string name="extensions_show_nsfw">Show 18+</string>
+    <string name="repos_help">About the stores</string>
+    <string name="repos_info">Add more stores to Tachi. This should be the URL to the store\'s index file: a repository of Tachiyomi extensions for manga, or of LNReader plugins for novels.</string>
+    <string name="repos_options">Options of %1$s</string>
+    <string name="repos_unread">Not read yet</string>
 </resources>

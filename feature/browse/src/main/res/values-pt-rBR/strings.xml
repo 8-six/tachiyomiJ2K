@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="browse_title">Navegar</string>
+    <string name="browse_title">Explorar</string>
     <string name="browse_search">Pesquisar fontes…</string>
     <string name="browse_search_clear">Limpar pesquisa</string>
     <string name="browse_filter">Filtrar</string>
     <string name="browse_more_options">Mais opções</string>
     <string name="browse_group_by_repository">Agrupar por repositório</string>
-    <string name="browse_sources">Fontes</string>
-    <string name="browse_extensions">Extensões</string>
     <string name="browse_local_folders">Pastas locais</string>
     <string name="browse_settings">Configurações</string>
     <string name="browse_section_pinned">Fixadas</string>
@@ -118,17 +116,15 @@
     <string name="global_search_failed_message">A pesquisa falhou: %1$s</string>
     <string name="global_search_empty_query_message">Digite um título para procurá-lo em todas as fontes de uma vez.</string>
     <string name="global_search_no_sources">Nenhuma fonte para pesquisar</string>
-    <string name="global_search_no_sources_message">Desative Só fixadas ou ative mais idiomas no Filtro de Navegar.</string>
+    <string name="global_search_no_sources_message">Desative Só fixadas ou ative mais idiomas no Filtro de Explorar.</string>
     <plurals name="global_search_progress">
         <item quantity="one">%1$d de %2$d fonte pesquisada</item>
         <item quantity="many">%1$d de %2$d fontes pesquisadas</item>
         <item quantity="other">%1$d de %2$d fontes pesquisadas</item>
     </plurals>
-    <string name="browse_migration">Migração</string>
-    <string name="browse_repositories">Repositórios</string>
     <string name="source_local_help_guide">Guia sobre a fonte local</string>
     <string name="source_categories">Categorias de fontes</string>
-    <string name="source_categories_summary">Agrupe fontes para limitar Navegar ou a pesquisa global a um grupo.</string>
+    <string name="source_categories_summary">Agrupe fontes para limitar Explorar ou a pesquisa global a um grupo.</string>
     <string name="source_category_none">Nenhuma</string>
     <string name="source_category_edit">Editar categorias</string>
     <string name="source_category_new">Nova categoria</string>

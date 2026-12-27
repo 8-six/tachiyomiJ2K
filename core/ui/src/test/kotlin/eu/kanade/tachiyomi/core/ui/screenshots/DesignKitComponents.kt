@@ -76,8 +76,10 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRows
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
@@ -93,7 +95,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedCard
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiPairButton
 import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
-import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiProgressRing
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
@@ -123,7 +124,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
-import eu.kanade.tachiyomi.core.ui.components.TachiTitleTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
@@ -155,6 +155,7 @@ internal fun ButtonSection() {
         SpecimenRow("TachiButton, TachiFilledButton, TachiTonalButton") {
             TachiButton(text = "Save", onClick = {})
             TachiButton(text = "Disabled", onClick = {}, enabled = false)
+            TachiButton(text = "Add", onClick = {}, icon = Icons.Default.Add)
             TachiFilledButton(onClick = {}) { Text("Filled") }
             TachiTonalButton(onClick = {}) { Text("Tonal") }
         }
@@ -419,6 +420,8 @@ internal fun SettingsSection() {
             )
         }
 
+        FoldSpecimen()
+
         Specimen("TachiStepperRow, TachiChoiceRow, TachiValueRow, TachiFoldRow with TachiFoldRows") {
             TachiCardGroups(margin = 0.dp) {
                 TachiStepperRow(
@@ -447,6 +450,19 @@ internal fun SettingsSection() {
                 selected = 0,
                 onSelect = {},
             )
+        }
+    }
+}
+
+@Composable
+private fun FoldSpecimen() {
+    Specimen("TachiFoldTitle, TachiFoldCountRow") {
+        TachiFoldTitle(title = "Installed", count = 12, isExpanded = true, onExpandedChange = {}) {
+            RefreshButton()
+        }
+
+        TachiCardGroups(margin = 0.dp) {
+            TachiFoldCountRow(label = "English", count = 48, isExpanded = false, onExpandedChange = {})
         }
     }
 }
@@ -493,7 +509,11 @@ internal fun BarSection() {
         }
 
         Specimen("TachiTabHeader") {
-            TachiTabHeader(title = "Recents", scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()) { place ->
+            TachiTabHeader(
+                title = "Recents",
+                scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
+                actions = { RefreshButton() },
+            ) { place ->
                 TachiSearchBar(
                     field = rememberTextFieldState(),
                     hint = "Search recents",
@@ -550,19 +570,12 @@ internal fun FieldSection() {
 
 @Composable
 internal fun TabSection() {
-    val tabs = remember { listOf(TachiTab("Manga"), TachiTab("Novels")) }
-
     KitSection("Tabs") {
-        Specimen("TachiPrimaryTabs") { TachiPrimaryTabs(tabs = tabs, selectedIndex = 0, onSelect = {}) }
         Specimen("TachiTabRow with TachiTab") {
             TachiTabRow(selectedTabIndex = 0) {
                 TachiTab(selected = true, onClick = {}, text = { Text("Filter") })
                 TachiTab(selected = false, onClick = {}, text = { Text("Sort") })
             }
-        }
-
-        Specimen("TachiTitleTabs") {
-            TachiTitleTabs(titles = listOf("Reader", "General"), selected = 0, onSelect = {})
         }
     }
 }

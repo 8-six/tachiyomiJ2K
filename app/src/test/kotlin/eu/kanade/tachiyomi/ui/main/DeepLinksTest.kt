@@ -23,13 +23,13 @@ class DeepLinksTest {
     }
 
     @Test
-    fun `downloads and extensions open above their tab`() {
+    fun `downloads open above their tab and extensions are a tab`() {
         assertEquals(
             MainRequest(MainDestination.RECENTS_GROUPED, listOf(DownloadsRoute)),
             requestFor(DeepLinkIntent(SHORTCUT_DOWNLOADS)),
         )
         assertEquals(
-            MainRequest(MainDestination.BROWSE, extensions = BrowseExtensionsRequest()),
+            MainRequest(MainDestination.EXTENSIONS),
             requestFor(DeepLinkIntent(SHORTCUT_EXTENSIONS)),
         )
     }
@@ -134,7 +134,7 @@ class DeepLinksTest {
         val link = DeepLinkIntent(action = "android.intent.action.VIEW", repoUrl = "https://example.org/index.min.json")
         val routes = listOf(ReposRoute(addUrl = "https://example.org/index.min.json"))
 
-        val asked = MainRequest(MainDestination.BROWSE, routes, extensions = BrowseExtensionsRequest())
+        val asked = MainRequest(MainDestination.EXTENSIONS, routes)
 
         assertEquals(asked, requestFor(link))
     }

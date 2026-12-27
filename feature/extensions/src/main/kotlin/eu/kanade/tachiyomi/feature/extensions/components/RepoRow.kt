@@ -1,163 +1,73 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
-import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoCheck
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
+import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 
-const val REPO_ADD_TAG = "repo_add"
-const val REPO_TOGGLE_TAG = "repo_toggle"
-
-private const val DISABLED_ALPHA = 0.5f
-private const val SCHEME_END = "://"
-
-// The globe takes the place of an extension's icon, so the texts of both lists start at one line.
-private val GlobeEdge = 8.dp
-private val GlobeSlot = 32.dp
-
-/** J2K's first row, "Add store". */
-@Composable
-internal fun RepoAddRow(
-    kind: RepoKind,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = LocalTachiSpacing.current
-
-    TachiListItem(
-        modifier = modifier.clickable(role = Role.Button, onClick = onClick).testTag(REPO_ADD_TAG),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        startEdge = spacing.scaled(GlobeEdge),
-        leadingContent = {
-            Box(
-                modifier = Modifier.size(GlobeSlot),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-        },
-    ) {
-        Text(
-            text = stringResource(if (kind == RepoKind.PLUGIN) R.string.repos_add_plugin else R.string.repos_add),
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
-
-/**
- * J2K's store row: the globe opens the store's page, the name or URL (struck through when off), then Discord and
- * the switch. A press edits the URL; the edit dialog also deletes it.
- */
+/** A store: its name, or its URL until it was read, how that went, and a ⋮ with all it can do. A press edits it. */
 @Composable
 internal fun RepoRow(
     repo: RepoInfo,
-    onClick: () -> Unit,
-    onToggle: () -> Unit,
+    onEvent: (ReposEvent) -> Unit,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val editLabel =
-        stringResource(if (repo.kind == RepoKind.PLUGIN) R.string.repos_edit_plugin else R.string.repos_edit)
-    val spacing = LocalTachiSpacing.current
+    val editLabel = stringResource(R.string.repos_edit)
 
-    TachiListItem(
-        modifier = modifier.clickable(onClickLabel = editLabel, role = Role.Button, onClick = onClick),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        leadingContent = {
-            Box(modifier = Modifier.size(GlobeSlot), contentAlignment = Alignment.Center) {
-                TachiIconButton(
-                    icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
-                    contentDescription = stringResource(R.string.repos_website, repo.title),
-                    onClick = { onOpen(repo.website ?: repo.url) },
-                    modifier = Modifier.wrapContentSize(unbounded = true),
+    ExtensionListRow(
+        title = repo.title,
+        summary = status(repo),
+        icon = {
+            Box(modifier = Modifier.size(ExtensionIconSize), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_store_24dp),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        startEdge = spacing.scaled(GlobeEdge),
-        endEdge = spacing.trailingIconEdge,
-        supportingContent = { RepoSupportingText(repo) },
-        trailingContent = { RepoActions(repo = repo, onToggle = onToggle, onOpen = onOpen) },
+        modifier =
+            modifier.clickable(onClickLabel = editLabel, role = Role.Button) {
+                onEvent(ReposEvent.EditClicked(repo))
+            },
+        isProblem = repo.isEnabled && repo.check == RepoCheck.Failed,
+        isOff = !repo.isEnabled,
     ) {
-        Text(
-            text = repo.title,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textDecoration = if (repo.isEnabled) null else TextDecoration.LineThrough,
-            modifier = Modifier.alpha(if (repo.isEnabled) 1f else DISABLED_ALPHA),
-        )
+        RepoMenu(repo = repo, onEvent = onEvent, onOpen = onOpen)
     }
 }
 
-// How its last read went, then its URL when the title is not the URL already. Its end tells two stores of one site
-// apart, so a long one is cut in the middle.
-@Composable
-private fun RepoSupportingText(repo: RepoInfo) {
-    val status = status(repo)
-    val isUrlShown = repo.title != repo.url
-
-    Column {
-        if (status != null) {
-            val isFailed = repo.isEnabled && repo.check == RepoCheck.Failed
-
-            Text(
-                text = status,
-                color = if (isFailed) MaterialTheme.colorScheme.error else Color.Unspecified,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        if (isUrlShown) {
-            Text(
-                text = repo.url.substringAfter(SCHEME_END),
-                maxLines = 1,
-                overflow = TextOverflow.MiddleEllipsis,
-            )
-        }
-    }
-}
-
-// A switched off repository is not read, so its last read says nothing.
+// A switched off store is not read, so its last read says nothing. One not read yet shows where it is.
 @Composable
 @ReadOnlyComposable
-private fun status(repo: RepoInfo): String? {
+private fun status(repo: RepoInfo): String {
     val check = repo.check
     val plural = if (repo.kind == RepoKind.PLUGIN) R.plurals.repos_plugin_count else R.plurals.repos_extension_count
 
@@ -165,39 +75,78 @@ private fun status(repo: RepoInfo): String? {
         !repo.isEnabled -> stringResource(R.string.repos_disabled)
         check is RepoCheck.Read -> pluralStringResource(id = plural, count = check.count, check.count)
         check == RepoCheck.Failed -> stringResource(R.string.repos_check_failed)
-        else -> null
+        else -> stringResource(R.string.repos_unread)
     }
 }
 
 @Composable
-private fun RepoActions(
+private fun RepoMenu(
     repo: RepoInfo,
-    onToggle: () -> Unit,
+    onEvent: (ReposEvent) -> Unit,
     onOpen: (String) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        repo.discordUrl?.let { discord ->
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_discord_24dp),
-                contentDescription = stringResource(R.string.repos_discord, repo.title),
-                onClick = { onOpen(discord) },
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    var isOpen by remember { mutableStateOf(false) }
 
-        if (repo.isSwitchable) {
-            TachiIconButton(
-                icon =
-                    ImageVector
-                        .vectorResource(if (repo.isEnabled) R.drawable.ic_eye_24dp else R.drawable.ic_eye_off_24dp),
-                contentDescription =
-                    stringResource(
-                        if (repo.isEnabled) R.string.repos_disable else R.string.repos_enable,
-                    ),
-                onClick = onToggle,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag(REPO_TOGGLE_TAG),
+    // The menu closes before the entry acts, so nothing comes back to an open menu.
+    val pick = { action: () -> Unit ->
+        isOpen = false
+        action()
+    }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Default.MoreVert,
+            contentDescription = stringResource(R.string.repos_options, repo.title),
+            onClick = { isOpen = true },
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            if (repo.isSwitchable) {
+                RepoMenuItem(
+                    label = if (repo.isEnabled) R.string.repos_disable else R.string.repos_enable,
+                    icon = if (repo.isEnabled) R.drawable.ic_eye_off_24dp else R.drawable.ic_eye_24dp,
+                    onClick = { pick { onEvent(ReposEvent.EnabledToggled(repo)) } },
+                )
+            }
+
+            RepoMenuItem(
+                label = R.string.repos_edit,
+                icon = R.drawable.ic_edit_24dp,
+                onClick = { pick { onEvent(ReposEvent.EditClicked(repo)) } },
+            )
+            RepoMenuItem(
+                label = R.string.repos_website,
+                icon = R.drawable.ic_open_in_webview_24dp,
+                onClick = { pick { onOpen(repo.website ?: repo.url) } },
+            )
+
+            repo.discordUrl?.let { discord ->
+                RepoMenuItem(
+                    label = R.string.repos_discord,
+                    icon = R.drawable.ic_discord_24dp,
+                    onClick = { pick { onOpen(discord) } },
+                )
+            }
+
+            RepoMenuItem(
+                label = R.string.repos_delete,
+                icon = R.drawable.ic_delete_24dp,
+                onClick = { pick { onEvent(ReposEvent.RemoveClicked(repo)) } },
             )
         }
     }
+}
+
+@Composable
+private fun RepoMenuItem(
+    @StringRes label: Int,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+) {
+    TachiMenuItem(
+        text = { Text(text = stringResource(label)) },
+        leadingIcon = { Icon(painter = painterResource(icon), contentDescription = null) },
+        onClick = onClick,
+    )
 }

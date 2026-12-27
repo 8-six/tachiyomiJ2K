@@ -46,11 +46,11 @@ class ReposViewModel(
     fun onEvent(event: ReposEvent) {
         when (event) {
             is ReposEvent.KindPicked -> {
-                _state.update { state -> state.copy(kind = event.kind) }
+                updateEditor { editor -> editor.copy(kind = event.kind, error = null) }
             }
 
             is ReposEvent.AddClicked -> {
-                _state.update { state -> state.copy(editor = RepoEditor(kind = state.kind, text = event.url)) }
+                _state.update { state -> state.copy(editor = RepoEditor(kind = RepoKind.EXTENSION, text = event.url)) }
             }
 
             is ReposEvent.EditClicked -> {
@@ -73,8 +73,8 @@ class ReposViewModel(
                 toggle(event.repo)
             }
 
-            ReposEvent.RemoveClicked -> {
-                askRemoval()
+            is ReposEvent.RemoveClicked -> {
+                _state.update { state -> state.copy(removing = event.repo) }
             }
 
             ReposEvent.RemoveConfirmed -> {
@@ -213,13 +213,6 @@ class ReposViewModel(
         if (!repo.isSwitchable) return
 
         change { repos.setEnabled(url = repo.url, isEnabled = !repo.isEnabled) }
-    }
-
-    private fun askRemoval() {
-        val editor = _state.value.editor ?: return
-        val repo = _state.value.repos.firstOrNull { repo -> repo.kind == editor.kind && repo.url == editor.original }
-
-        _state.update { state -> state.copy(editor = null, removing = repo) }
     }
 
     private fun remove() {

@@ -10,6 +10,8 @@ sealed interface ExtensionsEvent {
         val kind: KindFilter,
     ) : ExtensionsEvent
 
+    data object NsfwToggled : ExtensionsEvent
+
     data class OrderPicked(
         val order: InstalledOrder,
     ) : ExtensionsEvent
@@ -25,12 +27,6 @@ sealed interface ExtensionsEvent {
     ) : ExtensionsEvent
 
     data object UpdateAll : ExtensionsEvent
-
-    /** An available row's WebView button; the screen opens the page itself. */
-    data class WebsiteClicked(
-        val url: String,
-        val title: String,
-    ) : ExtensionsEvent
 
     /** OK on J2K's notice before the first "Update all", which is then not shown again. */
     data object UpdateAllConfirmed : ExtensionsEvent
@@ -53,14 +49,13 @@ sealed interface ExtensionsEvent {
 
     data object UninstallDismissed : ExtensionsEvent
 
-    data object LanguagesClicked : ExtensionsEvent
-
-    data class LanguageToggled(
-        val language: String,
-        val isEnabled: Boolean,
+    /** Opens or closes [group], which stays so the next time. */
+    data class GroupToggled(
+        val group: String,
     ) : ExtensionsEvent
 
-    data object LanguagesDismissed : ExtensionsEvent
+    /** Opens or closes the row the updates share. */
+    data object UpdatesToggled : ExtensionsEvent
 
     data object Refreshed : ExtensionsEvent
 

@@ -40,26 +40,6 @@ class TabsAndChipsTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `primary tabs select and report the clicked tab`() {
-        var selectedIndex by mutableIntStateOf(0)
-        val tabs = listOf(TachiTab("Manga"), TachiTab("Novel"))
-
-        composeRule.setContent {
-            TachiTheme(darkTheme = false, dynamicColor = false) {
-                TachiPrimaryTabs(tabs = tabs, selectedIndex = selectedIndex, onSelect = { selectedIndex = it })
-            }
-        }
-
-        composeRule.onNodeWithText("Manga").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
-        composeRule.onNodeWithText("Novel").performClick()
-        composeRule.runOnIdle {
-            assertEquals(1, selectedIndex)
-        }
-
-        composeRule.onNodeWithText("Novel").assertIsSelected()
-    }
-
-    @Test
     fun `filter chips toggle selection and meet the touch target`() {
         var isSelected by mutableStateOf(false)
 

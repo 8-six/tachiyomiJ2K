@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
-import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,70 +26,82 @@ class ExtensionsViewModelTest {
     private val rogue = extension("Rogue", ExtensionState.UNTRUSTED)
     private val webtoons = extension("Webtoons")
     private val catalog = FakeExtensionsCatalog(listOf(mangaDex, komga, bato, rogue, webtoons))
-    private val store = FakePreferenceStore()
+    private val missing = FakeMissingSources()
     private val preferences =
-        Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false)).apply {
-            enabledLanguages().set(setOf("all", "en"))
-            hasPromptedBeforeUpdateAll().set(true)
-        }
+        Preferences(store = FakePreferenceStore(), defaults = PreferenceDefaults(isDynamicColorAvailable = false))
+            .apply {
+                enabledLanguages().set(setOf("all", "en"))
+                hasPromptedBeforeUpdateAll().set(true)
+            }
 
     @Test
-    fun `the catalog fills the sections`() =
+    fun `the catalog fills the groups, and the sources the library misses join them`() =
         withViewModel { viewModel ->
-            val state = viewModel.state.value
-
-            assertFalse(state.isLoading)
-            assertEquals(listOf("updates", "installed", "available:en"), state.sections.map { section -> section.key })
-            assertFalse(state.isShowingKinds)
+            assertEquals(listOf(komga, mangaDex), viewModel.state.value.groups.updates)
             assertEquals(1, catalog.refreshes)
-            assertFalse(state.isRefreshing)
+            assertTrue(viewModel.state.value.isRead)
+
+            missing.sources.value = listOf(missing("Maré Scans"))
+            advanceUntilIdle()
+
+            assertEquals(missing.sources.value, viewModel.state.value.groups.missing)
         }
 
     @Test
-    fun `a novel plugin shows the kind chips and the kind filters the list`() =
+    fun `the kind and the query filter the list`() =
         withViewModel { viewModel ->
-            catalog.list.value = catalog.list.value + extension("Royal Road", kind = ExtensionKind.NOVEL)
-            advanceUntilIdle()
-            assertTrue(viewModel.state.value.isShowingKinds)
+            val novel = extension("Royal Road", kind = ExtensionKind.NOVEL)
 
+            catalog.list.value += novel
             viewModel.onEvent(ExtensionsEvent.KindPicked(KindFilter.NOVEL))
             advanceUntilIdle()
+            assertEquals(listOf(novel), viewModel.listed())
 
-            assertEquals(KindFilter.NOVEL, viewModel.state.value.kind)
-            val names =
-                viewModel.state.value.sections
-                    .flatMap { section -> section.items }
-                    .map { item -> item.name }
-
-            assertEquals(listOf("Royal Road"), names)
-        }
-
-    @Test
-    fun `the query filters the list`() =
-        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.KindPicked(KindFilter.ALL))
             viewModel.onEvent(ExtensionsEvent.QueryChanged("web"))
             advanceUntilIdle()
-
-            assertEquals("web", viewModel.state.value.query)
-            assertEquals(
-                listOf(webtoons),
-                viewModel.state.value.sections
-                    .flatMap { it.items },
-            )
+            assertEquals(listOf(webtoons), viewModel.listed())
         }
 
     @Test
-    fun `picking an order saves it and resorts the installed group`() =
+    fun `picking an order and showing NSFW are saved`() =
         withViewModel { viewModel ->
+            val isShown = preferences.showNsfwSources().get()
+
             viewModel.onEvent(ExtensionsEvent.OrderPicked(InstalledOrder.RECENTLY_INSTALLED))
+            viewModel.onEvent(ExtensionsEvent.NsfwToggled)
             advanceUntilIdle()
 
             assertEquals(InstalledOrder.RECENTLY_INSTALLED.value, preferences.installedExtensionsOrder().get())
-            val installed =
-                viewModel.state.value.sections
-                    .first { it is ExtensionSection.Installed }
+            assertEquals(InstalledOrder.RECENTLY_INSTALLED, viewModel.state.value.order)
+            assertEquals(!isShown, preferences.showNsfwSources().get())
+            assertEquals(!isShown, viewModel.state.value.isShowingNsfw)
+        }
 
-            assertEquals(InstalledOrder.RECENTLY_INSTALLED, (installed as ExtensionSection.Installed).order)
+    @Test
+    fun `a fold is remembered and toggled back`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.GroupToggled(ExtensionGroups.INSTALLED))
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.isInstalledOpen)
+            assertEquals(setOf(ExtensionGroups.INSTALLED), preferences.toggledExtensionGroups().get())
+
+            viewModel.onEvent(ExtensionsEvent.GroupToggled(ExtensionGroups.INSTALLED))
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.isInstalledOpen)
+
+            viewModel.onEvent(ExtensionsEvent.UpdatesToggled)
+            assertTrue(viewModel.state.value.isShowingUpdates)
+        }
+
+    @Test
+    fun `an install turns its language on, so its sources show, and an update does not`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.Install(extension("Rawkuma", lang = "ja")))
+            viewModel.onEvent(ExtensionsEvent.Install(extension("Union", ExtensionState.HAS_UPDATE, lang = "pt")))
+            advanceUntilIdle()
+
+            assertEquals(setOf("all", "en", "ja"), preferences.enabledLanguages().get())
         }
 
     @Test
@@ -277,64 +288,6 @@ class ExtensionsViewModelTest {
         }
 
     @Test
-    fun `the language dialog opens and closes`() =
-        withViewModel { viewModel ->
-            viewModel.onEvent(ExtensionsEvent.LanguagesClicked)
-            assertTrue(viewModel.state.value.isPickingLanguages)
-
-            viewModel.onEvent(ExtensionsEvent.LanguagesDismissed)
-            assertFalse(viewModel.state.value.isPickingLanguages)
-        }
-
-    @Test
-    fun `the language filter lists the languages and stores its choice in j2k's key`() =
-        withViewModel { viewModel ->
-            assertEquals(listOf("all", "en"), viewModel.state.value.availableLanguages)
-            assertEquals(setOf("all", "en"), viewModel.state.value.enabledLanguages)
-
-            viewModel.onEvent(ExtensionsEvent.LanguageToggled(language = "en", isEnabled = false))
-            advanceUntilIdle()
-
-            assertEquals(setOf("all"), preferences.enabledLanguages().get())
-            assertEquals(setOf("all"), viewModel.state.value.enabledLanguages)
-            assertFalse(
-                viewModel.state.value.sections
-                    .any { section -> section is ExtensionSection.Available },
-            )
-            assertEquals(setOf("all"), store.raw()[PreferenceKeys.ENABLED_LANGUAGES])
-        }
-
-    @Test
-    fun `the language filter includes installed extensions and enabled languages`() =
-        withViewModel { viewModel ->
-            preferences.enabledLanguages().set(setOf("all"))
-            catalog.list.value =
-                listOf(
-                    extension("MangaDex", state = ExtensionState.UNTRUSTED, lang = ""),
-                    extension("Old Reader", state = ExtensionState.OBSOLETE, lang = "pt"),
-                )
-            advanceUntilIdle()
-
-            assertEquals(listOf("all", "pt", "other"), viewModel.state.value.availableLanguages)
-            assertEquals(setOf("all"), viewModel.state.value.enabledLanguages)
-        }
-
-    @Test
-    fun `the language filter keeps enabled languages without any extension`() =
-        withViewModel { viewModel ->
-            preferences.enabledLanguages().set(setOf("en"))
-            catalog.list.value = emptyList()
-            advanceUntilIdle()
-
-            assertEquals(listOf("en"), viewModel.state.value.availableLanguages)
-
-            preferences.enabledLanguages().set(emptySet())
-            advanceUntilIdle()
-
-            assertEquals(emptyList<String>(), viewModel.state.value.availableLanguages)
-        }
-
-    @Test
     fun `a refresh reports the repositories that failed`() =
         withViewModel { viewModel ->
             catalog.failedRepositories = 2
@@ -345,9 +298,12 @@ class ExtensionsViewModelTest {
             assertEquals(ExtensionsMessage.RepositoriesFailed(2), viewModel.state.value.message)
         }
 
+    private fun ExtensionsViewModel.listed(): List<ExtensionInfo> =
+        state.value.groups.run { updates + untrusted + installed + available.flatMap { language -> language.items } }
+
     private fun withViewModel(block: suspend TestScope.(ExtensionsViewModel) -> Unit) =
         runTest(main.testDispatcher) {
-            val viewModel = ExtensionsViewModel(catalog = catalog, preferences = preferences)
+            val viewModel = ExtensionsViewModel(catalog = catalog, missing = missing, preferences = preferences)
 
             advanceUntilIdle()
             block(viewModel)

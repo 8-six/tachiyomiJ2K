@@ -11,7 +11,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -52,7 +51,7 @@ class ExtensionDetailsContentTest {
         show(DETAILS_STATE)
 
         composeRule.onNodeWithText("Version: 1.4.12").assertIsDisplayed()
-        composeRule.onNodeWithText("Language: All").assertIsDisplayed()
+        composeRule.onNodeWithText("Language: All languages").assertIsDisplayed()
         composeRule.onNodeWithText("18+").assertIsDisplayed()
         composeRule.onNodeWithText("Uninstall").assertIsDisplayed()
         composeRule.onNodeWithTag(EXTENSION_APP_INFO_TAG).assertIsDisplayed()
@@ -78,7 +77,7 @@ class ExtensionDetailsContentTest {
 
         composeRule.onNodeWithTag(EXTENSION_UNINSTALL_TAG).performClick()
         composeRule.onNodeWithTag(EXTENSION_APP_INFO_TAG).performClick()
-        composeRule.onNodeWithContentDescription("Update").performClick()
+        composeRule.onNodeWithText("Update").performClick()
         composeRule.onNodeWithText("Portuguese (Brazil)").performClick()
         composeRule.onAllNodesWithContentDescription("Settings of MangaDex")[0].performClick()
 

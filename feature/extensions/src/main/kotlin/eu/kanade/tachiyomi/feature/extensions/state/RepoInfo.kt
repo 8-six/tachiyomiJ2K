@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 
 /**
  * One repository as the screen shows it. [name] and [discordUrl] come from the index once it was read; [website] is
- * the page the globe button opens. Only an extension repository can be switched off.
+ * the page its menu opens. Only an extension repository can be switched off.
  */
 @Immutable
 data class RepoInfo(
@@ -17,7 +17,7 @@ data class RepoInfo(
     val check: RepoCheck? = null,
 ) {
     val title: String
-        get() = name?.takeIf { it.isNotBlank() } ?: url
+        get() = name?.takeIf { it.isNotBlank() } ?: RepoUrls.shorten(url)
 
     val isSwitchable: Boolean
         get() = kind == RepoKind.EXTENSION

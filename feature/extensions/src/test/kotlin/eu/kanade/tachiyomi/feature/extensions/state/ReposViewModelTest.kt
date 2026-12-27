@@ -29,16 +29,15 @@ class ReposViewModelTest {
         get() = state.value.editor?.error
 
     @Test
-    fun `the repositories load sorted by URL and the tab shows its kind`() =
+    fun `the repositories load sorted by URL and grouped by kind`() =
         withViewModel { viewModel ->
             val state = viewModel.state.value
 
             assertFalse(state.isLoading)
-            assertEquals(listOf(keiyoushi), state.shown)
-
-            viewModel.onEvent(ReposEvent.KindPicked(RepoKind.PLUGIN))
-
-            assertEquals(listOf(lnreader), viewModel.state.value.shown)
+            assertEquals(
+                mapOf(RepoKind.EXTENSION to listOf(keiyoushi), RepoKind.PLUGIN to listOf(lnreader)),
+                state.groups,
+            )
         }
 
     @Test
@@ -50,7 +49,8 @@ class ReposViewModelTest {
 
             assertNull(viewModel.state.value.editor)
             assertTrue(
-                viewModel.state.value.shown
+                viewModel
+                    .shown()
                     .any { repo -> repo.url == OTHER },
             )
             assertEquals(1, catalog.refreshes)
@@ -103,7 +103,7 @@ class ReposViewModelTest {
             save(viewModel, OTHER)
 
             assertEquals(RepoError.DUPLICATE, viewModel.error)
-            assertEquals(1, viewModel.state.value.shown.size)
+            assertEquals(1, viewModel.shown().size)
         }
 
     @Test
@@ -127,7 +127,8 @@ class ReposViewModelTest {
 
             assertEquals(
                 listOf(OTHER),
-                viewModel.state.value.shown
+                viewModel
+                    .shown()
                     .map { repo -> repo.url },
             )
             assertEquals(1, catalog.refreshes)
@@ -136,17 +137,16 @@ class ReposViewModelTest {
     @Test
     fun `a removal asks first, then offers undo`() =
         withViewModel { viewModel ->
-            viewModel.onEvent(ReposEvent.EditClicked(keiyoushi))
-            viewModel.onEvent(ReposEvent.RemoveClicked)
+            viewModel.onEvent(ReposEvent.RemoveClicked(keiyoushi))
 
-            assertNull(viewModel.state.value.editor)
             assertEquals(keiyoushi, viewModel.state.value.removing)
 
             viewModel.onEvent(ReposEvent.RemoveConfirmed)
             advanceUntilIdle()
 
             assertTrue(
-                viewModel.state.value.shown
+                viewModel
+                    .shown()
                     .isEmpty(),
             )
             assertEquals(ReposMessage.Removed(keiyoushi), viewModel.state.value.message)
@@ -157,7 +157,8 @@ class ReposViewModelTest {
 
             assertEquals(
                 listOf(KEIYOUSHI),
-                viewModel.state.value.shown
+                viewModel
+                    .shown()
                     .map { repo -> repo.url },
             )
             assertEquals(2, catalog.refreshes)
@@ -166,13 +167,12 @@ class ReposViewModelTest {
     @Test
     fun `dismissing the removal keeps the repository`() =
         withViewModel { viewModel ->
-            viewModel.onEvent(ReposEvent.EditClicked(keiyoushi))
-            viewModel.onEvent(ReposEvent.RemoveClicked)
+            viewModel.onEvent(ReposEvent.RemoveClicked(keiyoushi))
             viewModel.onEvent(ReposEvent.RemoveDismissed)
             advanceUntilIdle()
 
             assertNull(viewModel.state.value.removing)
-            assertEquals(listOf(keiyoushi), viewModel.state.value.shown)
+            assertEquals(listOf(keiyoushi), viewModel.shown())
         }
 
     @Test
@@ -182,7 +182,8 @@ class ReposViewModelTest {
             advanceUntilIdle()
 
             val disabled =
-                viewModel.state.value.shown
+                viewModel
+                    .shown()
                     .single()
 
             assertFalse(disabled.isEnabled)
@@ -191,7 +192,8 @@ class ReposViewModelTest {
             advanceUntilIdle()
 
             assertTrue(
-                viewModel.state.value.shown
+                viewModel
+                    .shown()
                     .single()
                     .isEnabled,
             )
@@ -199,14 +201,15 @@ class ReposViewModelTest {
         }
 
     @Test
-    fun `a plugin repository is added to the plugin tab, which has no switch`() =
+    fun `a plugin repository is added to its group, which has no switch`() =
         withViewModel { viewModel ->
             repos.readable += OTHER
+            viewModel.onEvent(ReposEvent.AddClicked())
             viewModel.onEvent(ReposEvent.KindPicked(RepoKind.PLUGIN))
 
             save(viewModel, OTHER)
 
-            val shown = viewModel.state.value.shown
+            val shown = viewModel.shown(RepoKind.PLUGIN)
 
             assertEquals(listOf(OTHER, LNREADER), shown.map { repo -> repo.url })
             assertTrue(shown.all { repo -> repo.kind == RepoKind.PLUGIN && !repo.isSwitchable })
@@ -214,7 +217,8 @@ class ReposViewModelTest {
             viewModel.onEvent(ReposEvent.EnabledToggled(shown.first()))
             advanceUntilIdle()
             assertTrue(
-                viewModel.state.value.shown
+                viewModel
+                    .shown(RepoKind.PLUGIN)
                     .all { repo -> repo.isEnabled },
             )
         }
@@ -223,6 +227,7 @@ class ReposViewModelTest {
     fun `the same URL may be a store and a plugin repository`() =
         withViewModel { viewModel ->
             repos.readable += KEIYOUSHI
+            viewModel.onEvent(ReposEvent.AddClicked())
             viewModel.onEvent(ReposEvent.KindPicked(RepoKind.PLUGIN))
 
             save(viewModel, KEIYOUSHI)
@@ -245,8 +250,11 @@ class ReposViewModelTest {
             advanceUntilIdle()
 
             assertFalse(viewModel.state.value.isFailed)
-            assertEquals(listOf(keiyoushi), viewModel.state.value.shown)
+            assertEquals(listOf(keiyoushi), viewModel.shown())
         }
+
+    private fun ReposViewModel.shown(kind: RepoKind = RepoKind.EXTENSION): List<RepoInfo> =
+        state.value.groups[kind].orEmpty()
 
     private fun TestScope.save(
         viewModel: ReposViewModel,

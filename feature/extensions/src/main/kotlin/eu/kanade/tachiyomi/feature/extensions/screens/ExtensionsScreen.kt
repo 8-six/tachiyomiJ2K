@@ -1,15 +1,15 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -19,47 +19,54 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
-import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
-import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
-import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
-import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSectionHeader
-import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsHeader
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionListActions
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsList
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
-import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
-const val EXTENSIONS_LIST_TAG = "extensions_list"
 const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
-/** J2K's extension list: the Extensions tab of Browse, under a compact header. */
+/**
+ * The Extensions tab: what waits for the user, what is installed and what each language still offers. It leads to an
+ * extension's details, the stores, the settings of extensions, the website of one still to install and to migration,
+ * where [onMigrate] gets the works that lost their source.
+ */
 @Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
 @Composable
-fun ExtensionsPane(
+fun ExtensionsScreen(
     viewModel: ExtensionsViewModel,
     onExtensionClick: (String) -> Unit,
+    onStoresClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onWebsiteClick: (url: String, title: String) -> Unit,
+    onMigrationClick: () -> Unit,
+    onMigrate: (List<WorkKey>) -> Unit,
     modifier: Modifier = Modifier,
-    onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
     isUpdateAllRequested: Boolean = false,
     onUpdateAllHandle: () -> Unit = {},
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -71,44 +78,73 @@ fun ExtensionsPane(
         }
     }
 
-    ExtensionsPaneContent(
+    ExtensionsContent(
         state = state,
-        onEvent = { event -> viewModel.route(event = event, onWebsiteClick = onWebsiteClick) },
-        onExtensionClick = onExtensionClick,
-        onSettingsClick = onSettingsClick,
+        onEvent = viewModel::onEvent,
         modifier = modifier,
+        onExtensionClick = onExtensionClick,
+        onStoresClick = onStoresClick,
+        onSettingsClick = onSettingsClick,
+        onWebsiteClick = onWebsiteClick,
+        onMigrationClick = onMigrationClick,
+        onMigrate = onMigrate,
+        overflowItems = overflowItems,
     )
 }
 
+@Suppress("LongParameterList") // The state, its events and the ways out of the screen.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExtensionsPaneContent(
+fun ExtensionsContent(
     state: ExtensionsUiState,
     onEvent: (ExtensionsEvent) -> Unit,
     modifier: Modifier = Modifier,
     onExtensionClick: (String) -> Unit = {},
+    onStoresClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
+    onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
+    onMigrationClick: () -> Unit = {},
+    onMigrate: (List<WorkKey>) -> Unit = {},
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
+    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbar = remember { SnackbarHostState() }
 
     ExtensionsMessageEffect(state = state, host = snackbar, onEvent = onEvent)
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            ExtensionsHeader(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick)
-            // The progress of a read lies over the list, so it neither pushes the rows down nor drops them back.
-            Box(modifier = Modifier.weight(1f)) {
-                ExtensionsBody(
-                    state = state,
-                    onEvent = onEvent,
-                    onExtensionClick = onExtensionClick,
-                    contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current),
-                )
+    TachiScaffold(
+        modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
+        topBar = {
+            ExtensionsTopBar(
+                state = state,
+                onEvent = onEvent,
+                onStoresClick = onStoresClick,
+                onMigrationClick = onMigrationClick,
+                onSettingsClick = onSettingsClick,
+                scrollBehavior = topBarScroll,
+                overflowItems = overflowItems,
+            )
+        },
+        snackbarHost = { TachiSnackbarHost(hostState = snackbar, modifier = Modifier.bottomBarPadding()) },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        // The progress of a read lies over the list, so it neither pushes the rows down nor drops them back.
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            ExtensionsBody(
+                state = state,
+                actions =
+                    ExtensionListActions(
+                        onEvent = onEvent,
+                        onOpen = onExtensionClick,
+                        onWebsite = onWebsiteClick,
+                        onMigrate = onMigrate,
+                    ),
+                onStoresClick = onStoresClick,
+                contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current),
+            )
 
-                if (state.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
-            }
+            if (state.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
         }
-
-        TachiSnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter).bottomBarPadding())
     }
 
     ExtensionsDialogs(state = state, onEvent = onEvent)
@@ -138,8 +174,8 @@ private fun ExtensionsMessageEffect(
 @Composable
 private fun ExtensionsBody(
     state: ExtensionsUiState,
-    onEvent: (ExtensionsEvent) -> Unit,
-    onExtensionClick: (String) -> Unit,
+    actions: ExtensionListActions,
+    onStoresClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -153,6 +189,8 @@ private fun ExtensionsBody(
                 EmptyState(
                     title = stringResource(R.string.extensions_empty),
                     icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
+                    actionLabel = stringResource(R.string.repos_title),
+                    onAction = onStoresClick,
                 )
             }
         }
@@ -160,21 +198,12 @@ private fun ExtensionsBody(
         else -> {
             ExtensionsList(
                 state = state,
-                onEvent = onEvent,
-                onExtensionClick = onExtensionClick,
+                actions = actions,
                 contentPadding = contentPadding,
                 modifier = modifier,
             )
         }
     }
-}
-
-// Opening a page is navigation, which the screen does; everything else is the view model's.
-private fun ExtensionsViewModel.route(
-    event: ExtensionsEvent,
-    onWebsiteClick: (url: String, title: String) -> Unit,
-) {
-    if (event is ExtensionsEvent.WebsiteClicked) onWebsiteClick(event.url, event.title) else onEvent(event)
 }
 
 @Composable
@@ -187,79 +216,6 @@ private fun ExtensionsDialogs(
     }
 
     if (state.isAskingUpdateAll) UpdateAllDialog(onEvent = onEvent)
-
-    if (state.isPickingLanguages) {
-        ExtensionLanguageDialog(
-            state = state,
-            onToggle = { language, isEnabled ->
-                onEvent(ExtensionsEvent.LanguageToggled(language = language, isEnabled = isEnabled))
-            },
-            onDismiss = { onEvent(ExtensionsEvent.LanguagesDismissed) },
-        )
-    }
-}
-
-@Composable
-private fun ExtensionsList(
-    state: ExtensionsUiState,
-    onEvent: (ExtensionsEvent) -> Unit,
-    onExtensionClick: (String) -> Unit,
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
-) {
-    LazyColumn(
-        contentPadding = contentPadding,
-        modifier = modifier.fillMaxSize().testTag(EXTENSIONS_LIST_TAG),
-    ) {
-        state.sections.forEach { section ->
-            item(key = section.key, contentType = "header") {
-                ExtensionSectionHeader(
-                    section = section,
-                    isUpdating = state.isUpdating,
-                    onUpdateAll = { onEvent(ExtensionsEvent.UpdateAll) },
-                    onUpdatesCancel = { onEvent(ExtensionsEvent.CancelUpdates) },
-                    onOrderPick = { onEvent(ExtensionsEvent.OrderPicked(it)) },
-                )
-            }
-
-            itemsIndexed(
-                items = section.items,
-                key = { _, item -> "${section.key}/${item.id}" },
-                contentType = { _, _ -> "extension" },
-            ) { index, extension ->
-                ExtensionRow(
-                    extension = extension,
-                    step = state.steps[extension.id],
-                    onInstall = { onEvent(ExtensionsEvent.Install(extension)) },
-                    onTrust = { onEvent(ExtensionsEvent.Trust(extension)) },
-                    onCancel = { onEvent(ExtensionsEvent.CancelInstall(extension)) },
-                    isInstallingPrivately = state.isInstallingPrivately,
-                    modifier =
-                        Modifier
-                            .animateItem()
-                            .tachiCardRow(isFirst = index == 0, isLast = index == section.items.lastIndex),
-                    onUninstall = { onEvent(ExtensionsEvent.UninstallClicked(extension)) },
-                    onWebsiteClick =
-                        extension.websiteUrl?.let { url ->
-                            { onEvent(ExtensionsEvent.WebsiteClicked(url = url, title = extension.name)) }
-                        },
-                    // J2K opens the details of what is on the device; an extension still to install has none.
-                    onClick =
-                        if (extension.state == ExtensionState.AVAILABLE) {
-                            null
-                        } else {
-                            { onExtensionClick(extension.id) }
-                        },
-                    onLongClick =
-                        if (extension.state == ExtensionState.AVAILABLE) {
-                            null
-                        } else {
-                            { onEvent(ExtensionsEvent.UninstallClicked(extension)) }
-                        },
-                )
-            }
-        }
-    }
 }
 
 @Composable

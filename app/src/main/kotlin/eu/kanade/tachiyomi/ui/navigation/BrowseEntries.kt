@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -9,7 +8,6 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
-import eu.kanade.tachiyomi.feature.browse.components.BrowsePage
 import eu.kanade.tachiyomi.feature.browse.screens.BrowseScreen
 import eu.kanade.tachiyomi.feature.browse.screens.GlobalSearchScreen
 import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
@@ -17,19 +15,10 @@ import eu.kanade.tachiyomi.feature.browse.screens.SourceScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceSettingsScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchRowStatus
-import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
-import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
-import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsPane
-import eu.kanade.tachiyomi.feature.extensions.screens.ReposPane
-import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
-import eu.kanade.tachiyomi.feature.migration.MigrationGraph
-import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
-import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
 internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
-    requests: BrowseRequests,
 ) {
     entry<BrowseRoute>(metadata = TabPageMetadata) {
         BrowseScreen(
@@ -44,19 +33,11 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.push(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
             onGlobalSearch = { query -> backStack.push(GlobalSearchRoute(query)) },
-            otherPage = { page ->
-                BrowseOtherPage(page = page, graph = graph, backStack = backStack, requests = requests)
-            },
-            pageRequest = requests.asked,
-            onPageRequestHandle = { requests.asked = null },
-            onPageChange = requests.onPageChange,
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
         )
     }
-
-    extensionEntries(graph = graph, backStack = backStack)
 
     entry<SourceSettingsRoute> { route ->
         SourceSettingsScreen(
@@ -84,68 +65,6 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
     }
 
     sourceEntries(graph = graph, backStack = backStack)
-}
-
-// The other tabs of Browse, the screens of the extension, repository and migration features.
-@Composable
-private fun BrowseOtherPage(
-    page: BrowsePage,
-    graph: AppGraph,
-    backStack: NavBackStack<NavKey>,
-    requests: BrowseRequests,
-) {
-    when (page) {
-        // Drawn by Browse itself.
-        BrowsePage.SOURCES -> {}
-
-        BrowsePage.EXTENSIONS -> {
-            ExtensionsPane(
-                viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
-                onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
-                onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
-                onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
-                isUpdateAllRequested = requests.isUpdateAllAsked,
-                onUpdateAllHandle = { requests.isUpdateAllAsked = false },
-            )
-        }
-
-        BrowsePage.REPOSITORIES -> {
-            ReposPane(viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel })
-        }
-
-        BrowsePage.MIGRATION -> {
-            MigrationSourcesScreen(
-                viewModel = viewModel { (graph as MigrationGraph).migrationViewModelFactory.createSources() },
-                onBack = {},
-                onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::push) },
-                isEmbedded = true,
-            )
-        }
-    }
-}
-
-// The full screens that settings, deep links and Browse's tabs lead to.
-private fun EntryProviderScope<NavKey>.extensionEntries(
-    graph: AppGraph,
-    backStack: NavBackStack<NavKey>,
-) {
-    entry<ReposRoute> { route ->
-        ReposScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
-            addUrl = route.addUrl,
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
-
-    entry<ExtensionDetailsRoute> { route ->
-        ExtensionDetailsScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).extensionDetailsViewModelFactory.create(route.id) },
-            onBack = { backStack.removeLastOrNull() },
-            onSourceSettingsClick = { sourceId, name -> backStack.push(SourceSettingsRoute(sourceId, name)) },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
 }
 
 // A source's own list and global search, which opens it with the query.

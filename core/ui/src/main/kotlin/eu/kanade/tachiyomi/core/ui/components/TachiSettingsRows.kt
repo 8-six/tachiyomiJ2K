@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -215,7 +216,7 @@ private fun MenuItem(
  * one filled. Labels stay on one line, so at a large font scale the buttons stack in a column
  * instead of squeezing.
  */
-@Suppress("UnstableCollections") // The tabs build the labels once per change.
+@Suppress("UnstableCollections", "LongParameterList") // Labels built once per change; the choice, title and margin.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TachiChoiceButtons(
@@ -224,6 +225,7 @@ fun TachiChoiceButtons(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
+    margin: Dp = TachiTokens.ListHorizontalMargin,
 ) {
     val isStacked = LocalDensity.current.fontScale >= STACK_FONT_SCALE
 
@@ -231,7 +233,7 @@ fun TachiChoiceButtons(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(SheetBlockGap)),
+                .padding(horizontal = margin, vertical = scaled(SheetBlockGap)),
         verticalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
     ) {
         title?.let { text ->

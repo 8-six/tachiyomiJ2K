@@ -24,7 +24,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
-import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -60,9 +59,7 @@ internal fun ExtensionAction(
         }
 
         step == InstallStep.ERROR -> {
-            TachiOutlinedButton(onClick = onInstall, modifier = tagged) {
-                Text(text = stringResource(R.string.extensions_retry))
-            }
+            RowButton(label = stringResource(R.string.extensions_retry), onClick = onInstall, modifier = tagged)
         }
 
         extension.loadError != null -> {
@@ -74,12 +71,7 @@ internal fun ExtensionAction(
         }
 
         extension.state == ExtensionState.HAS_UPDATE -> {
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_update_24dp),
-                contentDescription = stringResource(R.string.extensions_update),
-                onClick = onInstall,
-                modifier = tagged,
-            )
+            RowButton(label = stringResource(R.string.extensions_update), onClick = onInstall, modifier = tagged)
         }
 
         extension.state == ExtensionState.AVAILABLE -> {
@@ -108,17 +100,9 @@ private fun FailedButtons(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         if (extension.state == ExtensionState.HAS_UPDATE) {
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_update_24dp),
-                contentDescription = stringResource(R.string.extensions_update),
-                onClick = onUpdate,
-            )
-        }
-
-        if (onUninstall != null) {
-            TachiOutlinedButton(onClick = onUninstall) {
-                Text(text = stringResource(R.string.extensions_uninstall))
-            }
+            RowButton(label = stringResource(R.string.extensions_update), onClick = onUpdate)
+        } else if (onUninstall != null) {
+            RowButton(label = stringResource(R.string.extensions_uninstall), onClick = onUninstall)
         }
     }
 }
@@ -132,9 +116,7 @@ private fun TrustButton(
 ) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
 
-    TachiOutlinedButton(onClick = { isAsking = true }, modifier = modifier) {
-        Text(text = stringResource(R.string.extensions_trust))
-    }
+    RowButton(label = stringResource(R.string.extensions_trust), onClick = { isAsking = true }, modifier = modifier)
 
     if (isAsking) {
         TachiAlertDialog(

@@ -1,11 +1,22 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
 import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_FILTER_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
+import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,7 +47,7 @@ class ExtensionsScreenshotTest {
     @Test
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun listPortuguese() {
-        show(EXTENSIONS_STATE)
+        show(EXTENSIONS_STATE_PORTUGUESE)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -45,6 +56,35 @@ class ExtensionsScreenshotTest {
     fun listLargeFont() {
         show(EXTENSIONS_STATE.copy(isRefreshing = true))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun listOpen() {
+        show(
+            EXTENSIONS_STATE_OPEN.copy(
+                kind = KindFilter.MANGA,
+                steps = mapOf(KOMGA.id to InstallStep.DOWNLOADING, WEBTOONS.id to InstallStep.ERROR),
+            ),
+        )
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun listFilter() {
+        show(EXTENSIONS_STATE)
+        open(EXTENSIONS_FILTER_TAG)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun listMenu() {
+        show(EXTENSIONS_STATE)
+        open(EXTENSIONS_MORE_TAG)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
     }
 
     @Test
@@ -59,8 +99,16 @@ class ExtensionsScreenshotTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                Surface { ExtensionsPaneContent(state = state, onEvent = {}) }
+                Surface { ExtensionsContent(state = state, onEvent = {}) }
             }
         }
+    }
+
+    // A touch would leave its ripple in the image, never the same twice.
+    private fun open(tag: String) {
+        // An icon button's tag is on the tooltip around it.
+        val tagged = hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag))
+
+        composeRule.onNode(hasClickAction() and tagged).performSemanticsAction(SemanticsActions.OnClick)
     }
 }

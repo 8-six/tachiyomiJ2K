@@ -4,17 +4,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -25,31 +27,32 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
-import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
-import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
-import eu.kanade.tachiyomi.feature.extensions.components.RepoAddRow
 import eu.kanade.tachiyomi.feature.extensions.components.RepoRow
 import eu.kanade.tachiyomi.feature.extensions.overlays.RepoDeleteDialog
 import eu.kanade.tachiyomi.feature.extensions.overlays.RepoEditDialog
+import eu.kanade.tachiyomi.feature.extensions.overlays.RepoHelpDialog
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ReposMessage
@@ -57,9 +60,9 @@ import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 
 const val REPOS_LIST_TAG = "repos_list"
+const val REPO_ADD_TAG = "repo_add"
 
-private val NoteTop = 12.dp
-private val NoteBottom = 8.dp
+private val AddButtonHeight = 56.dp
 
 @Composable
 fun ReposScreen(
@@ -94,7 +97,8 @@ fun ReposContent(
 
     TachiScaffold(
         modifier = modifier,
-        topBar = { ReposTopBar(state = state, onEvent = onEvent, onBack = onBack) },
+        topBar = { ReposTopBar(state = state, onBack = onBack) },
+        bottomBar = { if (!state.isLoading && !state.isFailed) AddStoreButton(onEvent = onEvent) },
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         ReposBody(state = state, onEvent = onEvent, contentPadding = padding)
@@ -143,15 +147,9 @@ internal fun ReposDialogs(
 @Composable
 private fun ReposTopBar(
     state: ReposUiState,
-    onEvent: (ReposEvent) -> Unit,
     onBack: () -> Unit,
 ) {
-    val kinds = RepoKind.entries
-    val tabs =
-        listOf(
-            TachiTab(title = stringResource(R.string.repos_tab_extensions)),
-            TachiTab(title = stringResource(R.string.repos_tab_plugins)),
-        )
+    var isShowingHelp by rememberSaveable { mutableStateOf(false) }
 
     Column {
         TachiTopBar(
@@ -163,18 +161,37 @@ private fun ReposTopBar(
                     onClick = onBack,
                 )
             },
-        )
-
-        TachiPrimaryTabs(
-            tabs = tabs,
-            selectedIndex = kinds.indexOf(state.kind),
-            onSelect = { index -> onEvent(ReposEvent.KindPicked(kinds[index])) },
+            actions = {
+                TachiIconButton(
+                    icon = Icons.Outlined.Info,
+                    contentDescription = stringResource(R.string.repos_help),
+                    onClick = { isShowingHelp = true },
+                )
+            },
         )
 
         if (state.isRefreshing) {
             TachiLinearProgress(modifier = Modifier.fillMaxWidth())
         }
     }
+
+    if (isShowingHelp) RepoHelpDialog(onDismiss = { isShowingHelp = false })
+}
+
+@Composable
+private fun AddStoreButton(onEvent: (ReposEvent) -> Unit) {
+    TachiButton(
+        text = stringResource(R.string.repos_add),
+        icon = Icons.Default.Add,
+        onClick = { onEvent(ReposEvent.AddClicked()) },
+        modifier =
+            Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = TachiTokens.CardMargin, vertical = scaled(8.dp))
+                .fillMaxWidth()
+                .heightIn(min = AddButtonHeight)
+                .testTag(REPO_ADD_TAG),
+    )
 }
 
 @Composable
@@ -185,62 +202,45 @@ private fun ReposList(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = rememberLinkHandler()
-    val shown = state.shown
     val open: (String) -> Unit = { url -> uriHandler.openUri(url) }
 
     LazyColumn(
         contentPadding = contentPadding,
         modifier = modifier.fillMaxSize().testTag(REPOS_LIST_TAG),
     ) {
-        item(key = "info", contentType = "info") { ReposNote(kind = state.kind) }
-
-        item(key = "add/${state.kind}", contentType = "add") {
-            RepoAddRow(
-                kind = state.kind,
-                onClick = { onEvent(ReposEvent.AddClicked()) },
-                modifier = Modifier.tachiCardRow(isFirst = true, isLast = shown.isEmpty()),
-            )
+        if (state.repos.isEmpty()) {
+            item(key = "empty", contentType = "empty") {
+                EmptyState(
+                    title = stringResource(R.string.repos_empty),
+                    icon = ImageVector.vectorResource(R.drawable.ic_store_24dp),
+                    modifier = Modifier.fillParentMaxHeight(),
+                )
+            }
         }
 
-        if (shown.isEmpty()) {
-            item(key = "empty/${state.kind}", contentType = "empty") { ReposEmpty(kind = state.kind) }
-        }
+        state.groups.forEach { (kind, repos) ->
+            item(key = kind.name, contentType = "title") {
+                TachiSectionTitle(title = stringResource(kind.label()), modifier = Modifier.animateItem())
+            }
 
-        itemsIndexed(items = shown, key = { _, repo -> "${repo.kind}/${repo.url}" }) { index, repo ->
-            RepoRow(
-                repo = repo,
-                onClick = { onEvent(ReposEvent.EditClicked(repo)) },
-                onToggle = { onEvent(ReposEvent.EnabledToggled(repo)) },
-                onOpen = open,
-                modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = index == shown.lastIndex),
-            )
+            itemsIndexed(items = repos, key = { _, repo -> "${repo.kind}/${repo.url}" }) { index, repo ->
+                RepoRow(
+                    repo = repo,
+                    onEvent = onEvent,
+                    onOpen = open,
+                    modifier =
+                        Modifier.animateItem().tachiCardRow(isFirst = index == 0, isLast = index == repos.lastIndex),
+                )
+            }
         }
     }
 }
 
-// J2K's note above the list.
-@Composable
-private fun ReposNote(kind: RepoKind) {
-    val note = if (kind == RepoKind.PLUGIN) R.string.repos_info_plugins else R.string.repos_info_extensions
-    val spacing = LocalTachiSpacing.current
-
-    Text(
-        text = stringResource(note),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier =
-            Modifier
-                .padding(horizontal = TachiTokens.CardTextMargin)
-                .padding(top = spacing.scaled(NoteTop), bottom = spacing.scaled(NoteBottom)),
-    )
-}
-
-@Composable
-private fun ReposEmpty(kind: RepoKind) {
-    val text = if (kind == RepoKind.PLUGIN) R.string.repos_empty_plugins else R.string.repos_empty
-
-    EmptyState(title = stringResource(text))
-}
+internal fun RepoKind.label(): Int =
+    when (this) {
+        RepoKind.EXTENSION -> R.string.extensions_kind_manga
+        RepoKind.PLUGIN -> R.string.extensions_kind_novel
+    }
 
 @Composable
 internal fun ReposMessageEffect(

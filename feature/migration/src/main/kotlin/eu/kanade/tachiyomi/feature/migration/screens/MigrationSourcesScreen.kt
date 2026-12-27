@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -38,7 +36,6 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
@@ -60,8 +57,8 @@ const val MIGRATION_WORKS_LIST_TAG = "migration_works_list"
 internal const val MIGRATION_GUIDE_URL = "https://mihon.app/docs/guides/source-migration"
 
 /**
- * J2K's migration tab of Browse. [onMigrate] gets one work, or every work of a source from its "All" button. With
- * [isEmbedded] it is a tab of Browse: no window insets, and no back arrow or title until a source is open.
+ * J2K's migration tab of Browse, a page here. [onMigrate] gets one work, or every work of a source from its "All"
+ * button.
  */
 @Composable
 fun MigrationSourcesScreen(
@@ -69,7 +66,6 @@ fun MigrationSourcesScreen(
     onBack: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     modifier: Modifier = Modifier,
-    isEmbedded: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -82,7 +78,6 @@ fun MigrationSourcesScreen(
         onBack = onBack,
         onMigrate = onMigrate,
         modifier = modifier,
-        isEmbedded = isEmbedded,
     )
 }
 
@@ -95,29 +90,20 @@ fun MigrationSourcesContent(
     onBack: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     modifier: Modifier = Modifier,
-    isEmbedded: Boolean = false,
 ) {
     val selected = state.selectedSource
     val back = { if (selected != null) onEvent(MigrationSourcesEvent.SourceClosed) else onBack() }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
-    val insets =
-        if (isEmbedded) {
-            WindowInsets(bottom = LocalBottomBarPadding.current)
-        } else {
-            ScaffoldDefaults.contentWindowInsets
-        }
 
     BackHandler(enabled = selected != null) { back() }
 
     TachiScaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
-        contentWindowInsets = insets,
         topBar = {
             MigrationSourcesTopBar(
                 state = state,
                 onEvent = onEvent,
                 onBack = back,
-                isEmbedded = isEmbedded,
                 scrollBehavior = scroll,
             )
         },
@@ -126,35 +112,25 @@ fun MigrationSourcesContent(
     }
 }
 
-// In Browse the tab already names the page, so the bar only holds the sort menu until a source is open.
-@Suppress("LongParameterList") // The state, its events, the back action and the two ways the bar is drawn.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MigrationSourcesTopBar(
     state: MigrationSourcesUiState,
     onEvent: (MigrationSourcesEvent) -> Unit,
     onBack: () -> Unit,
-    isEmbedded: Boolean,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val selected = state.selectedSource
-    val isTitled = selected != null || !isEmbedded
     val uriHandler = rememberLinkHandler()
 
     TachiTopBar(
-        windowInsets = if (isEmbedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,
-        isTransparent = isEmbedded,
-        title = {
-            if (isTitled) Text(selected?.displayName ?: stringResource(R.string.migration_sources_title))
-        },
+        title = { Text(selected?.displayName ?: stringResource(R.string.migration_sources_title)) },
         navigationIcon = {
-            if (isTitled) {
-                TachiIconButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.migration_back),
-                    onClick = onBack,
-                )
-            }
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.migration_back),
+                onClick = onBack,
+            )
         },
         actions = {
             TachiIconButton(

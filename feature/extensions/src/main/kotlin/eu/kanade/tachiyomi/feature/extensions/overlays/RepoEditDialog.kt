@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.extensions.overlays
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -16,11 +18,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.extensions.R
+import eu.kanade.tachiyomi.feature.extensions.screens.label
 import eu.kanade.tachiyomi.feature.extensions.state.RepoEditor
 import eu.kanade.tachiyomi.feature.extensions.state.RepoError
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
@@ -28,11 +33,10 @@ import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 
 const val REPO_URL_FIELD_TAG = "repo_url_field"
 const val REPO_SAVE_TAG = "repo_save"
-const val REPO_DELETE_TAG = "repo_delete"
 
 /**
  * J2K edits a store in its row; here a dialog holds the URL, shows why it was refused under the field, and spins
- * while the index is read. An edited store also offers Delete, as J2K's row does while it is edited.
+ * while the index is read. A new store also says what it lists.
  */
 @Composable
 internal fun RepoEditDialog(
@@ -41,21 +45,18 @@ internal fun RepoEditDialog(
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { FocusRequester() }
-    val isPlugin = editor.kind == RepoKind.PLUGIN
-    val title =
-        when {
-            editor.original != null && isPlugin -> R.string.repos_edit_plugin
-            editor.original != null -> R.string.repos_edit
-            isPlugin -> R.string.repos_add_plugin
-            else -> R.string.repos_add
-        }
+    val isNew = editor.original == null
 
     TachiAlertDialog(
         onDismissRequest = { onEvent(ReposEvent.EditDismissed) },
         modifier = modifier,
-        title = { Text(text = stringResource(title)) },
+        title = { Text(text = stringResource(if (isNew) R.string.repos_add else R.string.repos_edit)) },
         text = {
-            UrlField(editor = editor, onEvent = onEvent, modifier = Modifier.focusRequester(focus))
+            Column(verticalArrangement = Arrangement.spacedBy(scaled(12.dp))) {
+                if (isNew) KindField(editor = editor, onEvent = onEvent)
+
+                UrlField(editor = editor, onEvent = onEvent, modifier = Modifier.focusRequester(focus))
+            }
 
             SideEffect(focus) { focus.requestFocus() }
         },
@@ -69,24 +70,26 @@ internal fun RepoEditDialog(
             }
         },
         dismissButton = {
-            // Material arranges the dismiss actions from the dialog's end, so Cancel comes first in code to sit to
-            // the right of Delete, keeping the usual Delete, Cancel, Save order. Each action emitted here is its own
-            // child of the dialog's FlowRow, with the dialog's spacing and a wrap of its own; a Row would glue them
-            // together without a gap.
             TachiTextButton(onClick = { onEvent(ReposEvent.EditDismissed) }, enabled = !editor.isSaving) {
                 Text(text = stringResource(R.string.extensions_cancel))
             }
-
-            if (editor.original != null) {
-                TachiTextButton(
-                    onClick = { onEvent(ReposEvent.RemoveClicked) },
-                    enabled = !editor.isSaving,
-                    modifier = Modifier.testTag(REPO_DELETE_TAG),
-                ) {
-                    Text(text = stringResource(R.string.repos_delete), color = MaterialTheme.colorScheme.error)
-                }
-            }
         },
+    )
+}
+
+// A store lists manga extensions or novel plugins, and only its owner knows which before it is read.
+@Composable
+private fun KindField(
+    editor: RepoEditor,
+    onEvent: (ReposEvent) -> Unit,
+) {
+    val kinds = RepoKind.entries
+
+    TachiChoiceButtons(
+        options = kinds.map { kind -> stringResource(kind.label()) },
+        selected = kinds.indexOf(editor.kind),
+        onSelect = { index -> if (!editor.isSaving) onEvent(ReposEvent.KindPicked(kinds[index])) },
+        margin = 0.dp,
     )
 }
 
@@ -101,7 +104,7 @@ private fun UrlField(
     TachiTextField(
         value = editor.text,
         onValueChange = { text -> onEvent(ReposEvent.TextChanged(text)) },
-        modifier = modifier.testTag(REPO_URL_FIELD_TAG),
+        modifier = modifier.fillMaxWidth().testTag(REPO_URL_FIELD_TAG),
         enabled = !editor.isSaving,
         label = { Text(text = stringResource(R.string.repos_url)) },
         placeholder = { Text(text = "https://") },

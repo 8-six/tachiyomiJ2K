@@ -2,20 +2,15 @@
 <resources>
     <string name="extensions_title">Extensões</string>
     <string name="extensions_back">Voltar</string>
-    <string name="extensions_search">Pesquisar extensões…</string>
+    <string name="extensions_search">Pesquisar extensões</string>
     <string name="extensions_search_clear">Limpar pesquisa</string>
     <string name="extensions_refresh">Atualizar lista</string>
-    <string name="extensions_kind_all">Todos</string>
+    <string name="extensions_kind_all">Tudo</string>
     <string name="extensions_kind_manga">Mangá</string>
     <string name="extensions_kind_novel">Novel</string>
-    <plurals name="extensions_updates_pending">
-        <item quantity="one">%d atualização pendente</item>
-        <item quantity="many">%d atualizações pendentes</item>
-        <item quantity="other">%d atualizações pendentes</item>
-    </plurals>
     <string name="extensions_installed">Instaladas</string>
     <string name="extensions_other">Outro</string>
-    <string name="extensions_all_languages">Todos</string>
+    <string name="extensions_all_languages">Todos os idiomas</string>
     <string name="extensions_update_all">Atualizar tudo</string>
     <string name="extensions_sort_by">Ordenar por</string>
     <string name="extensions_order_name">Nome</string>
@@ -55,37 +50,30 @@
     <string name="extensions_obsolete_warning">Nenhum repositório oferece mais esta extensão. Ela pode parar de funcionar e causar problemas no app, então é recomendado desinstalá-la.</string>
     <string name="extensions_untrusted_warning">Esta extensão foi assinada com um certificado em que você ainda não confiou, então ela não foi carregada. Uma extensão maliciosa pode ler os logins salvos no app ou executar qualquer código. Confie nela só se aceitar esse risco.</string>
     <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
-    <string name="extensions_uninstall_message">As fontes dela saem da aba Navegar. As séries delas continuam na sua biblioteca.</string>
+    <string name="extensions_uninstall_message">As fontes dela saem da aba Explorar. As séries delas continuam na sua biblioteca.</string>
     <string name="extensions_cancel">Cancelar</string>
     <string name="repos_title">Lojas de extensões</string>
-    <string name="repos_tab_extensions">Extensões</string>
-    <string name="repos_tab_plugins">Plugins LNReader</string>
-    <string name="repos_info_extensions">Adicione mais lojas ao Tachi. Deve ser a URL do arquivo de índice da loja</string>
-    <string name="repos_info_plugins">Adicione repositórios de plugins LNReader. Deve ser a URL do arquivo de índice de plugins do repositório</string>
     <string name="repos_add">Adicionar loja</string>
-    <string name="repos_add_plugin">Adicionar repositório</string>
-    <string name="repos_edit">Editar loja</string>
-    <string name="repos_edit_plugin">Editar repositório</string>
+    <string name="repos_edit">Editar</string>
     <string name="repos_url">URL</string>
     <string name="repos_save">Salvar</string>
-    <string name="repos_delete">Excluir</string>
+    <string name="repos_delete">Remover</string>
     <string name="repos_checking">Verificando…</string>
     <string name="repos_error_blank">A URL não pode ficar em branco</string>
     <string name="repos_error_invalid">URL de loja inválida. Ela deve começar com https://</string>
     <string name="repos_error_duplicate">Esta loja já existe!</string>
     <string name="repos_error_unreachable">Não foi possível acessar ou ler esta loja</string>
-    <string name="repos_delete_title">Excluir loja</string>
-    <string name="repos_delete_message">Deseja excluir a loja \"%1$s\"?</string>
-    <string name="repos_deleted">Loja excluída</string>
+    <string name="repos_delete_title">Remover loja</string>
+    <string name="repos_delete_message">Deseja remover a loja \"%1$s\"?</string>
+    <string name="repos_deleted">Loja removida</string>
     <string name="repos_undo">Desfazer</string>
     <string name="repos_change_failed">Não foi possível alterar as lojas</string>
-    <string name="repos_enable">Ativar repositório</string>
-    <string name="repos_disable">Desativar repositório</string>
+    <string name="repos_enable">Ativar</string>
+    <string name="repos_disable">Desativar</string>
     <string name="repos_disabled">Desativada</string>
-    <string name="repos_website">Site de %1$s</string>
-    <string name="repos_discord">Discord de %1$s</string>
+    <string name="repos_website">Abrir site</string>
+    <string name="repos_discord">Abrir Discord</string>
     <string name="repos_empty">Nenhuma loja ainda</string>
-    <string name="repos_empty_plugins">Nenhum repositório de plugins ainda</string>
     <string name="repos_failed">Não foi possível carregar as lojas</string>
     <plurals name="repos_extension_count">
         <item quantity="one">%d extensão</item>
@@ -97,7 +85,7 @@
         <item quantity="many">%d plugins</item>
         <item quantity="other">%d plugins</item>
     </plurals>
-    <string name="repos_check_failed">Não pôde ser lida na última vez</string>
+    <string name="repos_check_failed">Não respondeu da última vez</string>
     <string name="extensions_settings">Configurações de extensões</string>
     <string name="extensions_more_options">Mais opções</string>
     <string name="extensions_open_repo">Abrir repositório da fonte</string>
@@ -110,9 +98,6 @@
         <item quantity="other">%d cookies limpos</item>
     </plurals>
     <string name="extensions_cookies_clear_failed">Não foi possível limpar os cookies</string>
-    <string name="extensions_filter_languages">Filtrar idiomas</string>
-    <string name="extensions_done">Concluído</string>
-    <string name="extensions_no_languages">Nenhum idioma</string>
     <string name="extensions_trust_warning">Extensões maliciosas podem ler credenciais de login salvas ou executar código arbitrário.\n\nAo confiar nesta extensão, você aceita esses riscos.</string>
     <string name="extensions_update_all_notice">Algumas extensões podem solicitar sua confirmação para serem instaladas.</string>
     <string name="extensions_open_webview">Abrir no WebView</string>
@@ -120,4 +105,25 @@
     <string name="extensions_failed_load">Não foi possível carregar</string>
     <string name="extensions_failed_version">Versão sem suporte</string>
     <string name="extensions_failed_unsigned">Sem assinatura</string>
+    <plurals name="extensions_updates_count">
+        <item quantity="one">%d atualização</item>
+        <item quantity="many">%d atualizações</item>
+        <item quantity="other">%d atualizações</item>
+    </plurals>
+    <string name="extensions_pending_group">Pendentes</string>
+    <string name="extensions_available">Disponíveis</string>
+    <plurals name="extensions_missing">
+        <item quantity="one">Não instalada, %d obra na biblioteca</item>
+        <item quantity="many">Não instalada, %d obras na biblioteca</item>
+        <item quantity="other">Não instalada, %d obras na biblioteca</item>
+    </plurals>
+    <string name="extensions_migrate">Migrar</string>
+    <string name="extensions_migrate_works">Migrar obras</string>
+    <string name="extensions_novels">novels</string>
+    <string name="extensions_filter">Filtrar</string>
+    <string name="extensions_show_nsfw">Mostrar +18</string>
+    <string name="repos_help">Sobre as lojas</string>
+    <string name="repos_info">Adicione mais lojas ao Tachi. Deve ser a URL do arquivo de índice da loja: um repositório de extensões do Tachiyomi para mangás ou de plugins do LNReader para novels.</string>
+    <string name="repos_options">Opções de %1$s</string>
+    <string name="repos_unread">Ainda não lida</string>
 </resources>

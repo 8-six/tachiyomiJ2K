@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.extensions.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.logging.Level
@@ -25,6 +27,7 @@ import java.util.logging.Logger
 @Suppress("TooGenericExceptionCaught") // A failed catalog call becomes a snackbar instead of a crash.
 class ExtensionsViewModel(
     private val catalog: ExtensionsCatalog,
+    private val missing: MissingSources,
     private val preferences: Preferences,
 ) : ViewModel() {
     private val _state =
@@ -33,6 +36,9 @@ class ExtensionsViewModel(
         )
     private val search = MutableStateFlow(Search())
     private val installs = mutableMapOf<String, Job>()
+
+    // Read once, so that an install that turns a language on does not move its group from under the finger.
+    private val firstLanguages = preferences.enabledLanguages().get()
     private val logger = Logger.getLogger(ExtensionsViewModel::class.java.name)
 
     val state: StateFlow<ExtensionsUiState> = _state.asStateFlow()
@@ -57,11 +63,17 @@ class ExtensionsViewModel(
                 _state.update { state -> state.copy(kind = event.kind) }
             }
 
+            ExtensionsEvent.NsfwToggled -> {
+                preferences.showNsfwSources().let { setting -> setting.set(!setting.get()) }
+            }
+
             is ExtensionsEvent.OrderPicked -> {
                 preferences.installedExtensionsOrder().set(event.order.value)
             }
 
             is ExtensionsEvent.Install -> {
+                if (event.extension.state == ExtensionState.AVAILABLE) turnOnLanguage(event.extension.lang)
+
                 install(id = event.extension.id, name = event.extension.name)
             }
 
@@ -82,8 +94,6 @@ class ExtensionsViewModel(
 
                 if (!isNoticeDue) updates().forEach { update -> install(id = update.id, name = update.name) }
             }
-
-            is ExtensionsEvent.WebsiteClicked -> {}
 
             ExtensionsEvent.UpdateAllDismissed -> {
                 _state.update { state -> state.copy(isAskingUpdateAll = false) }
@@ -109,16 +119,12 @@ class ExtensionsViewModel(
                 uninstall()
             }
 
-            ExtensionsEvent.LanguagesClicked -> {
-                _state.update { state -> state.copy(isPickingLanguages = true) }
+            is ExtensionsEvent.GroupToggled -> {
+                preferences.toggledExtensionGroups().toggle(event.group)
             }
 
-            ExtensionsEvent.LanguagesDismissed -> {
-                _state.update { state -> state.copy(isPickingLanguages = false) }
-            }
-
-            is ExtensionsEvent.LanguageToggled -> {
-                toggleLanguage(language = event.language, isEnabled = event.isEnabled)
+            ExtensionsEvent.UpdatesToggled -> {
+                _state.update { state -> state.copy(isShowingUpdates = !state.isShowingUpdates) }
             }
 
             ExtensionsEvent.Refreshed -> {
@@ -131,10 +137,7 @@ class ExtensionsViewModel(
         }
     }
 
-    private fun updates(): List<ExtensionInfo> =
-        _state.value.sections
-            .filterIsInstance<ExtensionSection.Updates>()
-            .flatMap { section -> section.items }
+    private fun updates(): List<ExtensionInfo> = _state.value.groups.updates
 
     private fun watch() {
         viewModelScope.launch {
@@ -143,52 +146,44 @@ class ExtensionsViewModel(
             }
         }
 
+        viewModelScope.launch {
+            preferences.toggledExtensionGroups().changes().collect { groups ->
+                _state.update { state -> state.copy(toggledGroups = groups) }
+            }
+        }
+
         val filters =
             combine(
                 flow = search,
-                flow2 = preferences.enabledLanguages().changes(),
-                flow3 = preferences.showNsfwSources().changes(),
-                flow4 = preferences.installedExtensionsOrder().changes(),
-            ) { current, languages, isShowingNsfw, order ->
+                flow2 = preferences.showNsfwSources().changes(),
+                flow3 = preferences.installedExtensionsOrder().changes(),
+            ) { current, isShowingNsfw, order ->
                 ExtensionListFilter(
                     query = current.query,
                     kind = current.kind,
-                    enabledLanguages = languages,
                     isShowingNsfw = isShowingNsfw,
                     order = InstalledOrder.fromStored(order),
+                    firstLanguages = firstLanguages,
                 )
             }
 
+        // The list does not wait for the works without a source, which are known only after the first load.
+        val missingSources = missing.sources.onStart { emit(emptyList()) }
+
         viewModelScope.launch {
-            combine(flow = catalog.extensions, flow2 = filters) { extensions, filter ->
-                val enabledLanguages =
-                    filter.enabledLanguages.mapTo(mutableSetOf()) { lang -> lang.ifBlank { OTHER_LANGUAGE } }
-
-                val languages =
-                    (
-                        extensions.asSequence().map { extension -> extension.lang.ifBlank { OTHER_LANGUAGE } } +
-                            enabledLanguages.asSequence()
-                    ).distinct()
-                        .sortedWith(languageOrder(enabled = enabledLanguages))
-                        .toList()
-
-                Listed(
-                    sections = ExtensionSections.build(extensions = extensions, filter = filter),
-                    isShowingKinds = extensions.map { extension -> extension.kind }.distinct().size > 1,
-                    languages = languages,
-                    enabledLanguages = enabledLanguages,
-                )
+            combine(flow = catalog.extensions, flow2 = missingSources, flow3 = filters) { extensions, missing, filter ->
+                filter to ExtensionGroups.build(extensions = extensions, missing = missing, filter = filter)
             }.catch { error ->
                 logger.log(Level.WARNING, "The extension list failed to load", error)
-                emit(Listed())
-            }.collect { listed ->
+                emit(ExtensionListFilter() to ExtensionGroups())
+            }.collect { (filter, groups) ->
                 _state.update { state ->
                     state.copy(
                         isLoading = false,
-                        sections = listed.sections,
-                        isShowingKinds = listed.isShowingKinds,
-                        availableLanguages = listed.languages,
-                        enabledLanguages = listed.enabledLanguages,
+                        groups = groups,
+                        isShowingNsfw = filter.isShowingNsfw,
+                        order = filter.order,
+                        locale = filter.locale,
                     )
                 }
             }
@@ -277,16 +272,11 @@ class ExtensionsViewModel(
         }
     }
 
-    private fun toggleLanguage(
-        language: String,
-        isEnabled: Boolean,
-    ) {
+    // The sources of a language that is off are hidden, and this one was just asked for.
+    private fun turnOnLanguage(lang: String) {
         val languages = preferences.enabledLanguages()
-        val others = languages.get().filterNot { existing -> existing.ifBlank { OTHER_LANGUAGE } == language }.toSet()
-        val updated = if (isEnabled) others + language else others
 
-        languages.set(updated)
-        _state.update { state -> state.copy(enabledLanguages = updated) }
+        if (lang.isNotBlank() && lang !in languages.get()) languages.set(languages.get() + lang)
     }
 
     private fun refresh() {
@@ -328,30 +318,15 @@ class ExtensionsViewModel(
         val kind: KindFilter = KindFilter.ALL,
     )
 
-    private data class Listed(
-        val sections: List<ExtensionSection> = emptyList(),
-        val isShowingKinds: Boolean = false,
-        val languages: List<String> = emptyList(),
-        val enabledLanguages: Set<String> = emptySet(),
-    )
-
     private companion object {
-        const val OTHER_LANGUAGE = "other"
-
         // J2K's `extension_installer` values for Shizuku and a private install.
         const val SHIZUKU_INSTALLER = 1
         const val PRIVATE_INSTALLER = 2
-
-        // J2K puts the languages on show first; "All" leads and "Other" closes the multi-language and unknown groups.
-        fun languageOrder(enabled: Set<String>): Comparator<String> =
-            compareBy<String> { lang -> lang !in enabled }.then(
-                compareBy<String> { lang ->
-                    when (lang) {
-                        "all" -> 0
-                        OTHER_LANGUAGE -> 2
-                        else -> 1
-                    }
-                }.thenBy { lang -> lang },
-            )
     }
+}
+
+private fun Preference<Set<String>>.toggle(value: String) {
+    val current = get()
+
+    set(if (value in current) current - value else current + value)
 }

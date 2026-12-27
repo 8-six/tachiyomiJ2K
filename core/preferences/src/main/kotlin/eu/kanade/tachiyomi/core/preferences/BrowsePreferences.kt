@@ -37,4 +37,7 @@ interface BrowsePreferences {
 
     /** Storage access tree URIs read by the local source, one per line, in the order they were added. */
     fun localSourceFolders(): Preference<String>
+
+    /** The groups of the Extensions tab that are not as they start: closed, or open for the ones that start so. */
+    fun toggledExtensionGroups(): Preference<Set<String>>
 }

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
+import eu.kanade.tachiyomi.core.domain.WorkKey
+
 @Suppress("LongParameterList") // One default per field, so each test sets only what it checks.
 internal fun extension(
     name: String,
@@ -20,6 +22,16 @@ internal fun extension(
         isNsfw = isNsfw,
         installedAt = installedAt,
         updatedAt = updatedAt,
+    )
+
+internal fun missing(
+    name: String,
+    works: Int = 1,
+): MissingSource =
+    MissingSource(
+        id = name.hashCode().toLong(),
+        name = name,
+        works = List(works) { index -> WorkKey(sourceId = name.hashCode().toLong(), path = "/work/$index") },
     )
 
 internal fun details(

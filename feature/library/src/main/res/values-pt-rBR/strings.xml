@@ -2,7 +2,7 @@
 <resources>
     <string name="library_title">Biblioteca</string>
     <string name="library_import_backup">Importar backup</string>
-    <string name="library_empty">Sua biblioteca está vazia. Adicione séries pela aba Navegar.</string>
+    <string name="library_empty">Sua biblioteca está vazia. Adicione séries pela aba Explorar.</string>
     <string name="library_dismiss">Dispensar</string>
     <!-- %1$s: número de entradas. %2$s: número de capítulos. %3$d: número de itens ignorados. -->
     <string name="library_import_done">Restaurado %1$s e %2$s. Itens ignorados: %3$d.</string>
@@ -62,7 +62,7 @@
     <string name="library_no_matches">Nenhum resultado corresponde aos seus filtros atuais</string>
     <string name="library_search_no_matches">Nenhuma série corresponde à sua busca</string>
     <string name="library_clear_filters">Limpar filtros</string>
-    <string name="library_browse">Navegar</string>
+    <string name="library_browse">Explorar</string>
     <string name="library_more_options">Mais opções</string>
     <string name="library_search">Pesquisar</string>
     <string name="library_search_hint">Pesquisar título, marcações, fonte</string>

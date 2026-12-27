@@ -6,50 +6,45 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
-import eu.kanade.tachiyomi.ui.main.BrowseExtensionsRequest
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.resolveRecents
 
-/** J2K's long press: the download queue over Recents, the extensions over Browse, and a library update. */
+/** J2K's long press: the download queue over Recents, the extensions from Browse, and a library update. */
 internal fun tabLongPressHandler(
     backStack: NavBackStack<NavKey>,
     currentDestination: MainDestination?,
     state: () -> MainUiState,
-    browseRequests: BrowseRequests,
     onLibraryUpdate: () -> Unit,
 ): (MainDestination) -> Unit =
     { pressed ->
         val tab = state().resolveRecents(destination = pressed, current = currentDestination)
+        val select = { destination: MainDestination ->
+            selectDestination(backStack = backStack, currentDestination = currentDestination, destination = destination)
+        }
 
-        if (tab.isRecents || tab == MainDestination.BROWSE) {
-            if (tab != currentDestination) {
-                selectDestination(backStack = backStack, currentDestination = currentDestination, destination = tab)
+        when {
+            tab.isRecents -> {
+                select(tab)
+                backStack.add(DownloadsRoute)
             }
 
-            if (tab.isRecents) backStack.add(DownloadsRoute) else browseRequests.ask(BrowseExtensionsRequest())
-        } else {
-            onLibraryUpdate()
+            tab == MainDestination.BROWSE -> {
+                select(MainDestination.EXTENSIONS)
+            }
+
+            else -> {
+                onLibraryUpdate()
+            }
         }
     }
 
-/**
- * J2K's tap on the Browse item already shown goes to its extensions or back to its sources, and on Recents opens the
- * queue.
- */
+/** J2K's tap on the Recents item already shown, which opens the queue. */
 internal fun MainDestination?.tabTapHandler(
     onSelect: (MainDestination) -> Unit,
     onOpenQueue: (MainDestination) -> Unit,
-    onBrowseToggle: () -> Unit,
 ): (MainDestination) -> Unit =
-    { tapped ->
-        when {
-            tapped != this -> onSelect(tapped)
-            tapped.isRecents -> onOpenQueue(tapped)
-            tapped == MainDestination.BROWSE -> onBrowseToggle()
-            else -> onSelect(tapped)
-        }
-    }
+    { tapped -> if (tapped == this && tapped.isRecents) onOpenQueue(tapped) else onSelect(tapped) }
 
 internal fun Context.updateLibrary(updates: LibraryUpdateStarter) {
     if (updates.start()) {

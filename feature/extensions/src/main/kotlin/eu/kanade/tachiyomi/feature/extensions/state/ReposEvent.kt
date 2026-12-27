@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
 sealed interface ReposEvent {
-    data class KindPicked(
-        val kind: RepoKind,
-    ) : ReposEvent
-
     /** Opens the add dialog, filled with [url] when a link asked for it; the user still has to save it. */
     data class AddClicked(
         val url: String = "",
@@ -12,6 +8,11 @@ sealed interface ReposEvent {
 
     data class EditClicked(
         val repo: RepoInfo,
+    ) : ReposEvent
+
+    /** What the new repository of the add dialog lists. */
+    data class KindPicked(
+        val kind: RepoKind,
     ) : ReposEvent
 
     data class TextChanged(
@@ -26,8 +27,10 @@ sealed interface ReposEvent {
         val repo: RepoInfo,
     ) : ReposEvent
 
-    /** The Delete button of the edit dialog; a confirmation follows, as in J2K. */
-    data object RemoveClicked : ReposEvent
+    /** Remove, in the menu of [repo]; a confirmation follows, as in J2K. */
+    data class RemoveClicked(
+        val repo: RepoInfo,
+    ) : ReposEvent
 
     data object RemoveConfirmed : ReposEvent
 

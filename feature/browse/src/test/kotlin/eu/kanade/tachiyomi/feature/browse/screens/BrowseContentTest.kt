@@ -1,22 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
-import androidx.activity.OnBackPressedDispatcher
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,11 +19,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -48,17 +36,13 @@ import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GROUPING_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
-import eu.kanade.tachiyomi.feature.browse.components.BrowsePage
-import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
-import eu.kanade.tachiyomi.feature.browse.components.browseTabTag
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -301,83 +285,6 @@ class BrowseContentTest {
     }
 
     @Test
-    fun `the tabs are part of the screen, and a page is composed only once opened`() {
-        val shown = mutableListOf<BrowsePage>()
-
-        show(loaded, otherPage = { page -> SideEffect { shown += page } })
-
-        for (page in BrowsePage.entries) {
-            composeRule.onNodeWithTag(browseTabTag(page)).assertIsDisplayed()
-        }
-
-        composeRule.onNodeWithText("MangaDex (EN)").assertIsDisplayed()
-        assertEquals(emptyList<BrowsePage>(), shown)
-
-        composeRule.onNodeWithTag(browseTabTag(BrowsePage.MIGRATION)).performClick()
-        composeRule.waitForIdle()
-
-        assertEquals(BrowsePage.MIGRATION, shown.last())
-        composeRule.onNodeWithTag(browseTabTag(BrowsePage.MIGRATION)).assertIsSelected()
-        composeRule.onNodeWithText("MangaDex (EN)").assertIsNotDisplayed()
-    }
-
-    @Test
-    fun `back on another tab returns to the sources`() {
-        var backs: OnBackPressedDispatcher? = null
-
-        show(loaded, otherPage = { backs = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher })
-        composeRule.onNodeWithTag(browseTabTag(BrowsePage.EXTENSIONS)).performClick()
-        composeRule.waitForIdle()
-        composeRule.runOnUiThread { checkNotNull(backs).onBackPressed() }
-
-        composeRule.onNodeWithTag(browseTabTag(BrowsePage.SOURCES)).assertIsSelected()
-    }
-
-    @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi", fontScale = 1.3f)
-    fun `a large font leaves the tab names whole`() {
-        show(loaded, otherPage = {})
-
-        val layouts = mutableListOf<TextLayoutResult>()
-
-        composeRule
-            .onNodeWithText("Repositórios", useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
-
-        assertFalse(layouts.single().isLineEllipsized(0))
-    }
-
-    @Test
-    fun `asked for, the extensions open once`() {
-        val shown = mutableListOf<BrowsePage>()
-        var handled = 0
-
-        composeRule.setContent {
-            var asked by remember { mutableStateOf<BrowsePageRequest?>(BrowsePageRequest.EXTENSIONS) }
-
-            TachiTheme(dynamicColor = false) {
-                BrowseContent(
-                    state = loaded,
-                    onEvent = {},
-                    onSourceClick = { _, _ -> },
-                    onFilterClick = {},
-                    otherPage = { page -> SideEffect { shown += page } },
-                    pageRequest = asked,
-                    onPageRequestHandle = {
-                        asked = null
-                        handled++
-                    },
-                )
-            }
-        }
-
-        composeRule.waitForIdle()
-
-        assertEquals(BrowsePage.EXTENSIONS, shown.first())
-        assertEquals(1, handled)
-    }
-
-    @Test
     fun `a long press offers the pin and the settings of a configurable source`() {
         val events = mutableListOf<BrowseEvent>()
         val configured = mutableListOf<Long>()
@@ -440,7 +347,6 @@ class BrowseContentTest {
         onFilterClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
-        otherPage: (@Composable (BrowsePage) -> Unit)? = null,
         overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     ) {
         composeRule.setContent {
@@ -452,7 +358,6 @@ class BrowseContentTest {
                     onFilterClick = onFilterClick,
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
-                    otherPage = otherPage,
                     overflowItems = overflowItems,
                 )
             }

@@ -31,7 +31,6 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.transition.TachiSharedTransitionLayout
 import eu.kanade.tachiyomi.di.AppGraph
-import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
@@ -104,27 +103,20 @@ fun TachiNavDisplay(
         destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
 
     val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
-    // Scrolling one tab of Browse hides the bar, and the next one may be too short to bring it back.
-    val browseRequests =
-        rememberBrowseRequests(
-            backStack = backStack,
-            requests = destinationRequests,
-            onPageChange = { latestOnEvent(MainEvent.BottomNavVisibilityChanged(isVisible = true)) },
-        ) { latestState }
+    val extensionRequests =
+        rememberExtensionRequests(backStack = backStack, requests = destinationRequests) { latestState }
 
     val handleTabLongPress =
         tabLongPressHandler(
             backStack = backStack,
             currentDestination = currentDestination,
             state = { latestState },
-            browseRequests = browseRequests,
         ) { context.updateLibrary(graph.libraryUpdateScheduler) }
 
     val handleTabTap =
         currentDestination.tabTapHandler(
             onSelect = handleDestinationSelect,
             onOpenQueue = handleTabLongPress,
-            onBrowseToggle = { browseRequests.asked = BrowsePageRequest.TOGGLE },
         )
 
     // At a root the shell takes back only while a tab is left to return to, as J2K's callback does;
@@ -140,7 +132,7 @@ fun TachiNavDisplay(
     // The pages are the same after each navigation: with new callbacks, a tab was composed again as a page covered it
     // and once more on the way back.
     val entries =
-        remember(graph, backStack, libraryReloadEvents, reselectEvents, browseRequests) {
+        remember(graph, backStack, libraryReloadEvents, reselectEvents, extensionRequests) {
             entryProvider {
                 tachiEntries(
                     graph = graph,
@@ -149,7 +141,7 @@ fun TachiNavDisplay(
                     onImportLegacy = { latestImport() },
                     libraryReloadEvents = libraryReloadEvents,
                     libraryReselectEvents = reselectEvents,
-                    browseRequests = browseRequests,
+                    extensionRequests = extensionRequests,
                     onBrowseClick = { latestSelect(MainDestination.BROWSE) },
                     onDestinationSelect = { destination -> latestSelect(destination) },
                     onRecentsViewJump = { destination ->
@@ -272,7 +264,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     onImportLegacy: () -> Unit,
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
-    browseRequests: BrowseRequests,
+    extensionRequests: ExtensionRequests,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     onRecentsViewJump: (MainDestination) -> Unit,
@@ -290,7 +282,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         onBack = onBack,
         onImportLegacy = onImportLegacy,
-        browseRequests = browseRequests,
+        extensionRequests = extensionRequests,
     )
     recentsEntries(
         graph = graph,
@@ -383,9 +375,10 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
-    browseRequests: BrowseRequests,
+    extensionRequests: ExtensionRequests,
 ) {
-    browseEntries(graph = graph, backStack = backStack, requests = browseRequests)
+    browseEntries(graph = graph, backStack = backStack)
+    extensionEntries(graph = graph, backStack = backStack, requests = extensionRequests)
     downloadsEntries(graph = graph, backStack = backStack)
 
     settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)

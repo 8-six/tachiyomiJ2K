@@ -68,4 +68,7 @@ internal class DefaultBrowsePreferences(
 
     override fun localSourceFolders(): Preference<String> =
         store.getString(key = "local_source_folders", defaultValue = "")
+
+    override fun toggledExtensionGroups(): Preference<Set<String>> =
+        store.getStringSet(key = "toggled_extension_groups", defaultValue = emptySet())
 }

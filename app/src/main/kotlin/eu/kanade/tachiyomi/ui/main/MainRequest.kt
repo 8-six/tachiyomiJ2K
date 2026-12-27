@@ -9,6 +9,6 @@ import androidx.navigation3.runtime.NavKey
 data class MainRequest(
     val destination: MainDestination,
     val routes: List<NavKey> = emptyList(),
-    /** Set when Browse shows its extensions too, under the [routes]. */
-    val extensions: BrowseExtensionsRequest? = null,
+    /** Set when the Extensions tab, once shown, also updates every extension. */
+    val isUpdateAllRequested: Boolean = false,
 )

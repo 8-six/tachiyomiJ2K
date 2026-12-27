@@ -32,7 +32,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
-import eu.kanade.tachiyomi.ui.main.components.BROWSE_BADGE_TAG
+import eu.kanade.tachiyomi.ui.main.components.EXTENSIONS_BADGE_TAG
 import eu.kanade.tachiyomi.ui.main.components.RECENTS_BADGE_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_RECENTS_HEADER_TAG
@@ -226,12 +226,12 @@ class MainSideRailTest {
 
         listOf(PreferenceValues.SideNavMode.ALWAYS, PreferenceValues.SideNavMode.NEVER).forEach { shown ->
             composeRule.runOnIdle { mode.value = shown }
-            composeRule.onNodeWithTag(testTag = BROWSE_BADGE_TAG, useUnmergedTree = true).assertExists()
+            composeRule.onNodeWithTag(testTag = EXTENSIONS_BADGE_TAG, useUnmergedTree = true).assertExists()
             composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertExists()
         }
 
         composeRule.runOnIdle { badges.value = MainBadges() }
-        composeRule.onNodeWithTag(testTag = BROWSE_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag(testTag = EXTENSIONS_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
     }
 

@@ -13,7 +13,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.main.MainBadges
 import eu.kanade.tachiyomi.ui.main.MainDestination
 
-const val BROWSE_BADGE_TAG = "nav_badge_browse"
+const val EXTENSIONS_BADGE_TAG = "nav_badge_extensions"
 const val RECENTS_BADGE_TAG = "nav_badge_recents"
 
 /** The mark of [destination]'s navigation item, or nothing. */
@@ -23,7 +23,7 @@ internal fun MainNavigationBadge(
     badges: MainBadges,
     modifier: Modifier = Modifier,
 ) {
-    if (destination == MainDestination.BROWSE && badges.extensionUpdates > 0) {
+    if (destination == MainDestination.EXTENSIONS && badges.extensionUpdates > 0) {
         val count = badges.extensionUpdates
         val description = pluralStringResource(R.plurals.extension_update_notification_summary, count, count)
 
@@ -31,7 +31,7 @@ internal fun MainNavigationBadge(
             modifier =
                 modifier.clearAndSetSemantics {
                     contentDescription = description
-                    testTag = BROWSE_BADGE_TAG
+                    testTag = EXTENSIONS_BADGE_TAG
                 },
         ) {
             Text(text = count.toString())

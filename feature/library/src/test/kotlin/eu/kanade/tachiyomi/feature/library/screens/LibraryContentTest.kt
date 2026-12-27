@@ -173,9 +173,9 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false))
 
         composeRule
-            .onNodeWithText("Sua biblioteca está vazia. Adicione séries pela aba Navegar.")
+            .onNodeWithText("Sua biblioteca está vazia. Adicione séries pela aba Explorar.")
             .assertExists()
-        composeRule.onNodeWithText("Navegar").assertExists()
+        composeRule.onNodeWithText("Explorar").assertExists()
     }
 
     @Test

@@ -1,31 +1,24 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
-import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -37,17 +30,14 @@ import java.util.Locale
 
 const val EXTENSION_ROW_TAG = "extension_row_"
 
-private val IconSize = 32.dp
-
-// What the row leaves over and under its icon, so the room is the same on every side.
-private val IconRoom = 8.dp
-private val TextRoom = 4.dp
+private val GearSize = 20.dp
 
 /**
- * One row of J2K's extension list: icon, name, then language, version and the 18+ mark, a warning line for an
- * obsolete or untrusted extension, and the action at the end.
+ * One extension: its name, then its version, or what is wrong with it. [onClick] opens the details of one on the
+ * device, and [onUninstall] asks to remove it, on a long press too. [isShowingLanguage] is for a row outside the group
+ * of its language.
  */
-@Suppress("LongParameterList", "LongMethod") // One row: its texts, its actions and its two presses.
+@Suppress("LongParameterList") // One row: its state and what can be done with it.
 @Composable
 internal fun ExtensionRow(
     extension: ExtensionInfo,
@@ -57,69 +47,30 @@ internal fun ExtensionRow(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     isInstallingPrivately: Boolean = false,
+    isShowingLanguage: Boolean = true,
     onClick: (() -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null,
     onUninstall: (() -> Unit)? = null,
     onWebsiteClick: (() -> Unit)? = null,
 ) {
-    val clickable =
-        when {
-            onClick != null && onLongClick != null -> {
-                Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            }
-
-            onClick != null -> {
-                Modifier.combinedClickable(onClick = onClick)
-            }
-
-            onLongClick != null -> {
-                Modifier.combinedClickable(onClick = {}, onLongClick = onLongClick)
-            }
-
-            else -> {
-                Modifier
-            }
+    val warning = warning(extension)
+    val press =
+        if (onClick == null) {
+            Modifier
+        } else {
+            Modifier.combinedClickable(
+                onClick = onClick,
+                onLongClick = onUninstall,
+                onLongClickLabel = stringResource(R.string.extensions_uninstall),
+            )
         }
 
-    val spacing = LocalTachiSpacing.current
-    val rowModifier =
-        modifier
-            .fillMaxWidth()
-            .then(clickable)
-            .heightIn(min = spacing.rowHeight)
-            .padding(start = spacing.scaled(IconRoom), end = spacing.trailingIconEdge)
-            .testTag(EXTENSION_ROW_TAG + extension.id)
-
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = rowModifier,
+    ExtensionListRow(
+        title = extension.name,
+        summary = warning?.let { stringResource(it) } ?: details(extension, isShowingLanguage),
+        icon = { TachiSourceIcon(name = extension.name, url = extension.iconUrl, size = ExtensionIconSize) },
+        modifier = modifier.then(press).testTag(EXTENSION_ROW_TAG + extension.id),
+        isProblem = warning != null,
     ) {
-        TachiSourceIcon(name = extension.name, url = extension.iconUrl, size = IconSize)
-
-        Column(modifier = Modifier.weight(1f).padding(vertical = spacing.scaled(TextRoom))) {
-            Text(
-                text = extension.name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = details(extension),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            warning(extension)?.let { warning ->
-                Text(
-                    text = stringResource(warning),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
-
         if (onWebsiteClick != null && step?.isWorking != true) {
             TachiIconButton(
                 icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
@@ -138,19 +89,36 @@ internal fun ExtensionRow(
             onCancel = onCancel,
             isInstallingPrivately = isInstallingPrivately,
         )
+
+        // Only says that the row leads to the settings; the row itself is what is pressed.
+        if (step == null && extension.isAtRest) {
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = scaled(14.dp)).size(GearSize),
+            )
+        }
     }
 }
 
+// On the device with nothing to ask for.
+private val ExtensionInfo.isAtRest: Boolean
+    get() = loadError == null && (state == ExtensionState.INSTALLED || state == ExtensionState.OBSOLETE)
+
 @Composable
-private fun details(extension: ExtensionInfo): String {
+private fun details(
+    extension: ExtensionInfo,
+    isShowingLanguage: Boolean,
+): String {
     val locale = LocalConfiguration.current.locales[0]
 
     return buildList {
-        add(languageLabel(extension.lang, locale))
+        if (isShowingLanguage) add(languageLabel(extension.lang, locale))
         add(extension.versionName)
 
-        if (extension.kind == ExtensionKind.NOVEL) add(stringResource(R.string.extensions_plugin))
         if (extension.isNsfw) add(stringResource(R.string.extensions_nsfw))
+        if (extension.kind == ExtensionKind.NOVEL) add(stringResource(R.string.extensions_novels))
     }.filter { it.isNotEmpty() }
         .joinToString(" • ")
 }

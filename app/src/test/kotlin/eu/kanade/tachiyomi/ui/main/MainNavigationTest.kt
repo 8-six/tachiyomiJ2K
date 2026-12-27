@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.navigation.BrowseRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
+import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
 import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
 import eu.kanade.tachiyomi.ui.navigation.LibraryRoute
 import eu.kanade.tachiyomi.ui.navigation.MangaReaderRoute
@@ -58,6 +59,7 @@ class MainNavigationTest {
                 MainDestination.UPDATES to UpdatesRoute,
                 MainDestination.UPCOMING to UpcomingRoute,
                 MainDestination.BROWSE to BrowseRoute,
+                MainDestination.EXTENSIONS to ExtensionsRoute,
                 MainDestination.SETTINGS to SettingsRoute(),
             )
 

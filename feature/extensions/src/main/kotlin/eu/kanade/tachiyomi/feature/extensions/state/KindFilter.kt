@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
-/** The type chips over the list: everything, manga extensions or novel plugins. */
+/** What the filter menu lists: everything, manga extensions or novel plugins. */
 enum class KindFilter {
     ALL,
     MANGA,

@@ -257,6 +257,7 @@ private fun MainDestination.isBottomBarDestination(): Boolean =
         MainDestination.UPDATES,
         MainDestination.UPCOMING,
         MainDestination.BROWSE,
+        MainDestination.EXTENSIONS,
         -> true
 
         MainDestination.SETTINGS -> false

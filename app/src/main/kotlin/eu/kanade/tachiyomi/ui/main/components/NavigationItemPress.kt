@@ -17,7 +17,7 @@ internal fun longPressLabel(destination: MainDestination): String? =
     when {
         destination.isRecents -> stringResource(R.string.open_download_queue)
         destination == MainDestination.BROWSE -> stringResource(R.string.open_extensions)
-        destination == MainDestination.SETTINGS -> null
+        destination == MainDestination.EXTENSIONS || destination == MainDestination.SETTINGS -> null
         else -> stringResource(R.string.update_library)
     }
 

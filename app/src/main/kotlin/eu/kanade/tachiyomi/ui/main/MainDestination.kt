@@ -9,6 +9,7 @@ enum class MainDestination {
     UPDATES,
     UPCOMING,
     BROWSE,
+    EXTENSIONS,
     SETTINGS,
     ;
 
@@ -16,7 +17,7 @@ enum class MainDestination {
         get() =
             when (this) {
                 RECENTS_GROUPED, RECENTS_ALL, HISTORY, UPDATES, UPCOMING -> true
-                LIBRARY, NOVELS, BROWSE, SETTINGS -> false
+                LIBRARY, NOVELS, BROWSE, EXTENSIONS, SETTINGS -> false
             }
 
     /** The value J2K stores in `recents_view_type`; null for a destination J2K does not have there. */
@@ -27,7 +28,7 @@ enum class MainDestination {
                 RECENTS_ALL -> 1
                 HISTORY -> 2
                 UPDATES -> 3
-                LIBRARY, NOVELS, UPCOMING, BROWSE, SETTINGS -> null
+                LIBRARY, NOVELS, UPCOMING, BROWSE, EXTENSIONS, SETTINGS -> null
             }
 
     companion object {

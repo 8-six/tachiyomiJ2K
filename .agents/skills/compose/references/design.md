@@ -22,10 +22,12 @@ and accessibility.
 | Text                                                 | Style         | Color              |
 | ---------------------------------------------------- | ------------- | ------------------ |
 | Title of a work in a row, or of a chapter in Recents | `titleMedium` | `onSurface`        |
-| Title of a source, an extension or a setting         | `bodyLarge`   | `onSurface`        |
+| Title of a setting                                   | `bodyLarge`   | `onSurface`        |
+| Title of a source, an extension, a store or language | `bodyMedium`  | `onSurface`        |
 | Second line of a row                                 | `bodySmall`   | `onSurfaceVariant` |
 | Section title that only names its group              | `titleSmall`  | `primary`          |
-| Section title with controls: fold, sort or filter    | `titleMedium` | `onSurface`        |
+| Section title that folds its rows: `TachiFoldTitle`  | `titleSmall`  | `primary`          |
+| Section title with controls: sort or filter          | `titleMedium` | `onSurface`        |
 
 Section titles aside, `primary` is for what is chosen or can be tapped. Information stays in `onSurfaceVariant`, and a
 problem is in `error`.

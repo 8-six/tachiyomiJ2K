@@ -248,6 +248,7 @@ class MainContentTest {
             R.string.novels,
             R.string.recents,
             R.string.browse,
+            R.string.extensions,
         ).forEach { label ->
             assertTextFits(string(label))
         }

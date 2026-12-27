@@ -1,12 +1,16 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
+import eu.kanade.tachiyomi.feature.extensions.state.TestRepos
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,9 +53,28 @@ class ReposScreenshotTest {
     }
 
     @Test
-    fun reposPluginsEmpty() {
-        show(PLUGINS_EMPTY_STATE)
+    fun reposEmpty() {
+        show(ReposUiState(isLoading = false))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun reposAddDialog() {
+        show(REPOS_ADD_STATE)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun reposMenu() {
+        show(REPOS_STATE)
+        composeRule
+            .onNodeWithContentDescription("Options of ${TestRepos.keiyoushi.title}")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
     }
 
     @Test

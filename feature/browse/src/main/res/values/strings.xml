@@ -6,8 +6,6 @@
     <string name="browse_filter">Filter</string>
     <string name="browse_more_options">More options</string>
     <string name="browse_group_by_repository">Group by repository</string>
-    <string name="browse_sources">Sources</string>
-    <string name="browse_extensions">Extensions</string>
     <string name="browse_local_folders">Local folders</string>
     <string name="browse_settings">Settings</string>
     <string name="browse_section_pinned">Pinned</string>
@@ -121,8 +119,6 @@
         <item quantity="one">%1$d of %2$d source searched</item>
         <item quantity="other">%1$d of %2$d sources searched</item>
     </plurals>
-    <string name="browse_migration">Migration</string>
-    <string name="browse_repositories">Repositories</string>
     <string name="source_local_help_guide">Local source guide</string>
     <string name="source_categories">Source categories</string>
     <string name="source_categories_summary">Group sources to limit Browse or the global search to a group.</string>

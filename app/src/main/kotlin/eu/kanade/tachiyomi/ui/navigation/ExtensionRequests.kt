@@ -5,12 +5,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.feature.browse.components.BrowsePageRequest
-import eu.kanade.tachiyomi.ui.main.BrowseExtensionsRequest
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainRequest
@@ -19,49 +16,36 @@ import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.resolveRecents
 import kotlinx.coroutines.flow.Flow
 
-/**
- * What a long press, a notification or a link asks of Browse: to open at its extensions, and perhaps to update
- * them all. Browse answers each once, whenever it comes on screen, and calls [onPageChange] as its tab changes.
- */
+/** What a notification asks of the Extensions tab, which answers once, whenever it comes on screen. */
 @Stable
-internal class BrowseRequests(
-    val onPageChange: () -> Unit = {},
-) {
-    var asked by mutableStateOf<BrowsePageRequest?>(null)
+internal class ExtensionRequests {
     var isUpdateAllAsked by mutableStateOf(false)
 
-    /** Opens what [request] asks for: the extensions, and the screens over Browse. */
+    /** Opens the tab and the screens [request] asks for, and keeps what the tab must do. */
     fun open(
         backStack: NavBackStack<NavKey>,
         request: MainRequest,
         currentDestination: MainDestination?,
     ) {
-        request.extensions?.let(::ask)
-        backStack.open(request, currentDestination)
-    }
-
-    fun ask(request: BrowseExtensionsRequest) {
-        asked = BrowsePageRequest.EXTENSIONS
         isUpdateAllAsked = isUpdateAllAsked || request.isUpdateAllRequested
+        backStack.open(request, currentDestination)
     }
 }
 
 /** The requests of this shell, fed by the screens intents ask for, which also open the rest of each request. */
 @Composable
-internal fun rememberBrowseRequests(
+internal fun rememberExtensionRequests(
     backStack: NavBackStack<NavKey>,
     requests: Flow<MainRequest>,
-    onPageChange: () -> Unit,
     state: () -> MainUiState,
-): BrowseRequests {
-    val latestOnPageChange by rememberUpdatedState(onPageChange)
-    val browse = remember { BrowseRequests(onPageChange = { latestOnPageChange() }) }
+): ExtensionRequests {
+    val extensions = remember { ExtensionRequests() }
 
     DestinationRequestsEffect(requests = requests) { request ->
         val current = destinationOf(backStack.lastOrNull())
 
-        browse.open(backStack, state().resolveRecents(request, current), current)
+        extensions.open(backStack, state().resolveRecents(request, current), current)
     }
 
-    return browse
+    return extensions
 }

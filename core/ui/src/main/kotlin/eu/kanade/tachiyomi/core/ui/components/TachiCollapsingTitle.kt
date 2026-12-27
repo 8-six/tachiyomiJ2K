@@ -4,6 +4,8 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -57,7 +59,7 @@ private const val SMALL_FADE_START = 0.05f
  *
  * With a [toolbarRowHeight], as on J2K's library, the top of that space is the toolbar row: while the
  * big title folds and fades, a small centered title fades in there and stays pinned, then the row
- * leaves last and the search card floats alone.
+ * leaves last and the search card floats alone. [actions] stand at the end of the big title.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +68,7 @@ fun TachiCollapsingTitle(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     toolbarRowHeight: Dp = 0.dp,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val state = scrollBehavior.state
     val rowPx = with(LocalDensity.current) { toolbarRowHeight.roundToPx() }
@@ -83,7 +86,7 @@ fun TachiCollapsingTitle(
 
     Layout(
         content = {
-            BigTitle(title = title, modifier = Modifier.layoutId(BIG_TITLE_ID))
+            BigTitle(title = title, actions = actions, modifier = Modifier.layoutId(BIG_TITLE_ID))
 
             if (isSmallTitleShown) {
                 SmallTitle(title = title, modifier = Modifier.layoutId(SMALL_TITLE_ID).height(toolbarRowHeight))
@@ -131,17 +134,15 @@ fun TachiCollapsingTitle(
 @Composable
 private fun BigTitle(
     title: String,
+    actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val windowHeight = LocalWindowInfo.current.containerSize.height
     // An unmeasured window (no height) keeps the tall title.
     val isShort = windowHeight > 0 && with(LocalDensity.current) { windowHeight.toDp() } < ShortWindow
 
-    Text(
-        text = title,
-        style = if (isShort) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier.padding(
                 start = TachiTokens.ListHorizontalMargin,
@@ -149,7 +150,16 @@ private fun BigTitle(
                 top = if (isShort) ShortTitleTopPadding else TitleTopPadding,
                 bottom = TitleBottomPadding,
             ),
-    )
+    ) {
+        Text(
+            text = title,
+            style = if (isShort) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        actions()
+    }
 }
 
 // J2K's centered toolbar title.

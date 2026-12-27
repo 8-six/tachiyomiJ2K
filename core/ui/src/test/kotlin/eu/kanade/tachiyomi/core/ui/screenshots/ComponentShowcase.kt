@@ -33,10 +33,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
-import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 
 private val CoverWidth = 96.dp
@@ -51,7 +49,6 @@ fun ComponentShowcase(modifier: Modifier = Modifier) {
     val spacing = LocalTachiSpacing.current
     val cover = remember { showcaseBitmap() }
     val query = remember { mutableStateOf("Blue Period") }
-    val tabs = remember { listOf(TachiTab("Manga"), TachiTab("Novel")) }
     val segments = remember { listOf("Grid", "List") }
 
     Surface(
@@ -71,8 +68,6 @@ fun ComponentShowcase(modifier: Modifier = Modifier) {
                 onQueryChange = { query.value = it },
                 placeholder = stringResource(R.string.ui_search),
             )
-
-            TachiPrimaryTabs(tabs = tabs, selectedIndex = 0, onSelect = {})
 
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
                 TachiFilterChip(label = "English", selected = true, onClick = {})

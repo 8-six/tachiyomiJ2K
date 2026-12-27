@@ -234,7 +234,7 @@ private fun RailItems(
             )
         }
 
-        listOf(MainDestination.BROWSE, MainDestination.SETTINGS).forEach { item ->
+        listOf(MainDestination.BROWSE, MainDestination.EXTENSIONS, MainDestination.SETTINGS).forEach { item ->
             RailDestinationItem(
                 destination = item,
                 selectedDestination = destination,
@@ -438,9 +438,11 @@ private val MainDestination.railLabelRes: Int
             MainDestination.UPDATES -> R.string.updates
             MainDestination.UPCOMING -> R.string.upcoming
             MainDestination.BROWSE -> R.string.browse
+            MainDestination.EXTENSIONS -> R.string.extensions
             MainDestination.SETTINGS -> R.string.settings
         }
 
+@Suppress("CyclomaticComplexMethod", "CognitiveComplexMethod") // The two icons of each tab.
 @DrawableRes
 private fun railDrawableRes(
     destination: MainDestination,
@@ -482,6 +484,10 @@ private fun railDrawableRes(
 
         MainDestination.BROWSE -> {
             if (isSelected) R.drawable.ic_browse_filled_24dp else R.drawable.ic_browse_outline_24dp
+        }
+
+        MainDestination.EXTENSIONS -> {
+            if (isSelected) R.drawable.ic_extensions_filled_24dp else R.drawable.ic_extensions_outline_24dp
         }
 
         MainDestination.SETTINGS -> {

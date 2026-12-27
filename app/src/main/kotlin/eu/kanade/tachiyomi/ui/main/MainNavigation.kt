@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.navigation.BrowseRoute
+import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
 import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
 import eu.kanade.tachiyomi.ui.navigation.LibraryRoute
 import eu.kanade.tachiyomi.ui.navigation.RecentsMode
@@ -48,6 +49,10 @@ fun destinationOf(route: NavKey?): MainDestination? =
             MainDestination.BROWSE
         }
 
+        ExtensionsRoute -> {
+            MainDestination.EXTENSIONS
+        }
+
         is SettingsRoute -> {
             MainDestination.SETTINGS
         }
@@ -67,6 +72,7 @@ fun routeFor(destination: MainDestination): NavKey =
         MainDestination.UPDATES -> UpdatesRoute
         MainDestination.UPCOMING -> UpcomingRoute
         MainDestination.BROWSE -> BrowseRoute
+        MainDestination.EXTENSIONS -> ExtensionsRoute
         MainDestination.SETTINGS -> SettingsRoute()
     }
 

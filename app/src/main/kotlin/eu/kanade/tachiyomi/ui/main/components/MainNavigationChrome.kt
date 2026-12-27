@@ -8,6 +8,7 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItemColors
@@ -35,12 +35,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
@@ -62,7 +66,6 @@ private val BottomBarIconSize = 24.dp
 
 // From the middle of the pill to the icon's upper corner.
 internal val NavigationBadgeOffset = 14.dp
-private val BottomBarLabelMinFontSize = 10.sp
 private val BottomBarLabelMaxFontSize = 12.sp
 
 fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${destination.name.lowercase()}"
@@ -105,28 +108,48 @@ internal fun MainBottomBar(
         tonalElevation = NavigationBarDefaults.Elevation,
         shadowElevation = if (style.isFloating) FloatingShadow else 0.dp,
     ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .then(inner)
-                    .heightIn(min = minHeight)
-                    .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items.forEach { item ->
-                // The Novels tab comes and goes, and an item without a key would keep the icon of its place.
-                key(item) {
-                    BottomBarItem(
-                        item = item,
-                        isSelected = item.isSelected(destination = destination),
-                        style = style,
-                        onDestinationSelect = onDestinationSelect,
-                        onLongPress = onLongPress,
-                    )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().then(inner)) {
+            val labelStyle = rememberLabelStyle(items = items, itemWidth = maxWidth / items.size)
+
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = minHeight).selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items.forEach { item ->
+                    // The Novels tab comes and goes, and an item without a key would keep the icon of its place.
+                    key(item) {
+                        BottomBarItem(
+                            item = item,
+                            isSelected = item.isSelected(destination = destination),
+                            style = style,
+                            labelStyle = labelStyle,
+                            onDestinationSelect = onDestinationSelect,
+                            onLongPress = onLongPress,
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+// The one size at which every name fits in its tab, so a large font cuts none and all match.
+@Suppress("UnstableCollections") // The tabs change only when the Novels one comes or goes.
+@Composable
+private fun rememberLabelStyle(
+    items: List<BottomDestination>,
+    itemWidth: Dp,
+): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelMedium.copy(fontSize = BottomBarLabelMaxFontSize)
+    val names = items.map { item -> stringResource(item.labelRes) }
+    val room = with(LocalDensity.current) { (itemWidth - LocalTachiSpacing.current.extraSmall * 2).toPx() }
+
+    return remember(measurer, style, names, room) {
+        val widest = names.maxOf { name -> measurer.measure(text = name, style = style, maxLines = 1).size.width }
+        val share = (room / widest).coerceAtMost(1f)
+
+        style.copy(fontSize = style.fontSize * share, letterSpacing = style.letterSpacing * share)
     }
 }
 
@@ -140,6 +163,7 @@ private fun bottomBarDestinations(isNovelTabVisible: Boolean): List<BottomDestin
 
         add(BottomDestination.RECENTS)
         add(BottomDestination.BROWSE)
+        add(BottomDestination.EXTENSIONS)
     }
 
 private fun BottomDestination.isSelected(destination: MainDestination): Boolean =
@@ -148,13 +172,16 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
         BottomDestination.NOVELS -> destination == MainDestination.NOVELS
         BottomDestination.RECENTS -> destination.isRecents
         BottomDestination.BROWSE -> destination == MainDestination.BROWSE
+        BottomDestination.EXTENSIONS -> destination == MainDestination.EXTENSIONS
     }
 
+@Suppress("LongParameterList") // The tab, how it and its name look, and its two presses.
 @Composable
 private fun RowScope.BottomBarItem(
     item: BottomDestination,
     isSelected: Boolean,
     style: BottomBarStyle,
+    labelStyle: TextStyle,
     onDestinationSelect: (MainDestination) -> Unit,
     onLongPress: (MainDestination) -> Unit,
 ) {
@@ -202,6 +229,7 @@ private fun RowScope.BottomBarItem(
                 item = item,
                 isSelected = isSelected,
                 colors = colors,
+                style = labelStyle,
             )
         }
     }
@@ -223,20 +251,18 @@ private fun BottomBarLabel(
     item: BottomDestination,
     isSelected: Boolean,
     colors: NavigationBarItemColors,
+    style: TextStyle,
 ) {
     val spacing = LocalTachiSpacing.current
 
     Text(
         text = stringResource(item.labelRes),
         color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
-        style = MaterialTheme.typography.labelMedium,
+        style = style,
         textAlign = TextAlign.Center,
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Clip,
-        autoSize =
-            TextAutoSize
-                .StepBased(minFontSize = BottomBarLabelMinFontSize, maxFontSize = BottomBarLabelMaxFontSize),
         modifier = Modifier.fillMaxWidth().padding(top = spacing.extraSmall),
     )
 }
@@ -315,6 +341,8 @@ private enum class BottomDestination(
             BottomBarIconSet(
                 outline = DesignSystemR.drawable.ic_novels_outline_24dp,
                 filled = DesignSystemR.drawable.ic_novels_filled_24dp,
+                toFilled = R.drawable.anim_novels_outline_to_filled,
+                toOutline = R.drawable.anim_novels_filled_to_outline,
             ),
     ),
     RECENTS(
@@ -337,6 +365,17 @@ private enum class BottomDestination(
                 filled = R.drawable.ic_browse_filled_24dp,
                 toFilled = R.drawable.anim_browse_outline_to_filled,
                 toOutline = R.drawable.anim_browse_filled_to_outline,
+            ),
+    ),
+    EXTENSIONS(
+        destination = MainDestination.EXTENSIONS,
+        labelRes = R.string.extensions,
+        icons =
+            BottomBarIconSet(
+                outline = R.drawable.ic_extensions_outline_24dp,
+                filled = R.drawable.ic_extensions_filled_24dp,
+                toFilled = R.drawable.anim_extensions_outline_to_filled,
+                toOutline = R.drawable.anim_extensions_filled_to_outline,
             ),
     ),
 }

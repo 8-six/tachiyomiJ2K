@@ -11,5 +11,8 @@ internal data class ConnectedAction(
     val description: String = label,
     /** Whether what it opens is on screen. */
     val isActive: Boolean = false,
+    val isEnabled: Boolean = true,
+    /** Shows a spinner in the icon's place. */
+    val isLoading: Boolean = false,
     val onClick: () -> Unit,
 )

@@ -7,22 +7,25 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.test.espresso.Espresso
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -45,7 +48,7 @@ import kotlin.random.Random
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
-class CoverFrameDialogTest {
+class CoverFramePageTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -60,17 +63,19 @@ class CoverFrameDialogTest {
     }
 
     @Test
-    fun `the buttons move and zoom without a gesture`() {
+    fun `a screen reader moves and zooms without a gesture`() {
         show()
-        composeRule.onNodeWithContentDescription("Show more of the top").assertIsNotEnabled()
-        composeRule.onNodeWithContentDescription("Zoom out").assertIsNotEnabled()
-        composeRule.onNodeWithContentDescription("Show more of the left").performClick()
+
+        assertEquals(listOf("Show more of the left", "Show more of the right", "Zoom in"), actions().map { it.label })
+
+        act("Show more of the left")
         composeRule.onNodeWithText("Crop").performClick()
 
         assertEquals(CoverCrop(left = 160, top = 0, right = 560, bottom = 600), crops.single())
 
-        composeRule.onNodeWithContentDescription("Zoom in").performClick()
-        composeRule.onNodeWithContentDescription("Show more of the top").assertIsEnabled()
+        act("Zoom in")
+
+        assertTrue("Show more of the top" in actions().map { it.label })
         composeRule.onNodeWithTag(COVER_FRAME_TAG).assert(
             SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zoom 125%"),
         )
@@ -90,7 +95,7 @@ class CoverFrameDialogTest {
         val restoration = StateRestorationTester(composeRule)
 
         restoration.setContent { Window(isDark = false) }
-        composeRule.onNodeWithContentDescription("Show more of the left").performClick()
+        act("Show more of the left")
         restoration.emulateSavedInstanceStateRestore()
         composeRule.onNodeWithText("Crop").performClick()
 
@@ -146,30 +151,98 @@ class CoverFrameDialogTest {
     }
 
     @Test
+    fun `back leaves the frame`() {
+        var backs = 0
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CoverFramePage(picture = PICTURE, onBack = { backs++ }, onUseWhole = {}, onCrop = { _, _ -> })
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Back to the details").performClick()
+        Espresso.pressBack()
+
+        assertEquals(2, backs)
+    }
+
+    @Test
+    fun `framing the shown cover again only counts when it is cropped`() {
+        val events = mutableListOf<EntryEditEvent>()
+        var closes = 0
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                ShownCoverFrame(
+                    model = halves(width = 300, height = 300),
+                    onEvent = events::add,
+                    onClose = { closes++ },
+                )
+            }
+        }
+
+        composeRule.waitUntil(timeoutMillis = WAIT_MILLIS) {
+            composeRule.onAllNodes(hasTestTag(COVER_FRAME_TAG)).fetchSemanticsNodes().any()
+        }
+
+        composeRule.onNodeWithText("Use as is").performClick()
+        assertEquals(emptyList<EntryEditEvent>(), events)
+        assertEquals(1, closes)
+
+        composeRule.onNodeWithText("Crop").performClick()
+        composeRule.waitUntil(timeoutMillis = WAIT_MILLIS) { closes == 2 }
+        assertTrue(events.single() is EntryEditEvent.CoverFramed)
+    }
+
+    @Test
+    fun `a shown cover that can't be read says so`() {
+        val events = mutableListOf<EntryEditEvent>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                ShownCoverFrame(model = byteArrayOf(1, 2, 3), onEvent = events::add, onClose = {})
+            }
+        }
+
+        composeRule.waitUntil(timeoutMillis = WAIT_MILLIS) { events.isNotEmpty() }
+        assertEquals(EntryEditEvent.CoverNotRead, events.first())
+    }
+
+    @Test
     fun coverFrame() {
         show()
-        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun coverFrameDark() {
         show(isDark = true)
-        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 1.3f)
     fun coverFramePtBrFontScale() {
         show()
-        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "w800dp-h360dp-land-450dpi")
     fun coverFrameLandscape() {
         show()
-        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun actions(): List<CustomAccessibilityAction> =
+        composeRule.onNodeWithTag(COVER_FRAME_TAG).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+
+    private fun act(label: String) {
+        val move = actions().single { action -> action.label == label }
+
+        composeRule.runOnIdle { move.action() }
+        composeRule.waitForIdle()
     }
 
     private fun show(isDark: Boolean = false) {
@@ -179,12 +252,14 @@ class CoverFrameDialogTest {
     @Composable
     private fun Window(isDark: Boolean) {
         TachiTheme(darkTheme = isDark, dynamicColor = false) {
-            CoverFrameWindow(
-                picture = PICTURE,
-                onCancel = {},
-                onUseWhole = {},
-                onCrop = { _, frame -> crops += frame.crop() },
-            )
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                CoverFramePage(
+                    picture = PICTURE,
+                    onBack = {},
+                    onUseWhole = {},
+                    onCrop = { _, frame -> crops += frame.crop() },
+                )
+            }
         }
     }
 
@@ -196,7 +271,7 @@ class CoverFrameDialogTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                CoverFrameDialog(file = CoverFile.Read(bytes), onEvent = events::add)
+                PickedCoverFrame(file = CoverFile.Read(bytes), onEvent = events::add)
             }
         }
 

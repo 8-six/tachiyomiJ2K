@@ -42,15 +42,13 @@ internal class EntryEditor(
 
             is EntryEditEvent.OpenedWithCover -> openWithCover(event.uri)
 
-            is EntryEditEvent.CoverFramed -> covers.useFramed(event.bytes)
-
-            EntryEditEvent.CoverUsedWhole -> covers.useWhole()
-
-            EntryEditEvent.CoverFrameCancelled -> updateEdit { it.copy(framing = null) }
+            is EntryEditEvent.Frame -> covers.onFrame(event)
 
             EntryEditEvent.CoverReset -> covers.reset()
 
             is EntryEditEvent.CoverChosen -> covers.choose(event.url)
+
+            EntryEditEvent.CoverKept -> covers.keepOwn()
 
             is EntryEditEvent.CoverSizeNeeded -> measure(event.url)
 

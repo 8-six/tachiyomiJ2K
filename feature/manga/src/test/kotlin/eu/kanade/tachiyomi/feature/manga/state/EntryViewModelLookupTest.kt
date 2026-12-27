@@ -304,6 +304,48 @@ class EntryViewModelLookupTest {
         }
 
     @Test
+    fun `going back to the own cover keeps a picked picture and drops the offered one`() =
+        runEditor {
+            files["content://mine"] = CoverFile.Read(PICTURE)
+            metadata.coverBytes = OTHER_PICTURE
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverPicked("content://mine"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverUsedWhole)
+            viewModel.onEditEvent(EntryEditEvent.CoverChosen("cover://1"))
+            settle()
+
+            assertEquals("cover://1", edit(viewModel).offeredCoverUrl)
+
+            viewModel.onEditEvent(EntryEditEvent.CoverKept)
+
+            assertNull(edit(viewModel).offeredCoverUrl)
+
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
+    fun `framing a cover still loading drops the whole one`() =
+        runEditor {
+            val slow = slowCover("cover://a")
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverChosen("cover://a"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.CoverFramed(OTHER_PICTURE))
+            slow.complete(CoverChange.Replace(PICTURE))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current))
+            settle()
+
+            assertArrayEquals(OTHER_PICTURE, editing.custom.cover(key))
+        }
+
+    @Test
     fun `a framed picture over the limit is refused`() =
         runEditor {
             files["content://mine"] = CoverFile.Read(PICTURE)

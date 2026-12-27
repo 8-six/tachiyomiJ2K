@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -37,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
@@ -55,6 +58,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
+import eu.kanade.tachiyomi.core.ui.components.TachiButtonPair
 import eu.kanade.tachiyomi.core.ui.components.TachiCard
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
@@ -87,6 +91,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedCard
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedToggleButton
+import eu.kanade.tachiyomi.core.ui.components.TachiPairButton
 import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
 import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
 import eu.kanade.tachiyomi.core.ui.components.TachiProgressRing
@@ -193,6 +198,8 @@ internal fun ButtonSection() {
             Fab(isExpanded = false)
         }
 
+        Specimen("TachiButtonPair") { ButtonPair() }
+
         Specimen("TachiSegmentedButtons") {
             TachiSegmentedButtons(options = listOf("Grid", "List", "Compact"), selectedIndex = 0, onSelect = {})
         }
@@ -208,6 +215,14 @@ internal fun ButtonSection() {
 
         Specimen("NewCategoryButton") { NewCategoryButton(taken = emptyList(), onCreate = {}) }
     }
+}
+
+@Composable
+private fun ButtonPair() {
+    TachiButtonPair(
+        other = TachiPairButton(label = "Copy", icon = rememberVectorPainter(Icons.Default.Add), onClick = {}),
+        main = TachiPairButton(label = "Move", icon = rememberVectorPainter(Icons.Default.Check), onClick = {}),
+    )
 }
 
 @Composable

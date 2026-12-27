@@ -7,20 +7,24 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import eu.kanade.tachiyomi.feature.manga.state.CoverSort
 
-/** How the trackers' covers are shown: their order, and whether the grid of all of them is open. */
+/** Where the user is in the edit sheet, and the order of the trackers' covers. */
 @Stable
-internal class CoverPickerState(
+internal class EditSheetState(
     sort: CoverSort = CoverSort.VOLUME,
-    isGalleryOpen: Boolean = false,
+    page: EditSheetPage = EditSheetPage.FIELDS,
 ) {
     var sort by mutableStateOf(sort)
-    var isGalleryOpen by mutableStateOf(isGalleryOpen)
+    var page by mutableStateOf(page)
+
+    fun close() {
+        page = EditSheetPage.FIELDS
+    }
 
     companion object {
         val Saver =
-            listSaver<CoverPickerState, Any>(
-                save = { state -> listOf(state.sort, state.isGalleryOpen) },
-                restore = { saved -> CoverPickerState(saved[0] as CoverSort, saved[1] as Boolean) },
+            listSaver<EditSheetState, Any>(
+                save = { state -> listOf(state.sort, state.page) },
+                restore = { saved -> EditSheetState(saved[0] as CoverSort, saved[1] as EditSheetPage) },
             )
     }
 }

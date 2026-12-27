@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -33,32 +32,30 @@ import eu.kanade.tachiyomi.feature.manga.state.sortedBy
 
 const val COVER_GALLERY_TAG = "cover_gallery"
 
-private val MinCellWidth = 92.dp
+private val MinCellWidth = 104.dp
 
 /** J2K's second page of the edit sheet: every tracker's covers in a grid, a section per tracker. */
 @Composable
 internal fun EditCoverGallery(
     state: WorkEditState,
-    picker: CoverPickerState,
+    sheet: EditSheetState,
     onEvent: (EntryEditEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val lookup = state.lookup
     val sections =
-        remember(lookup, picker.sort) {
+        remember(lookup, sheet.sort) {
             lookup
                 ?.covers
                 .orEmpty()
-                .sortedBy(picker.sort, lookup?.coverLanguages.orEmpty())
+                .sortedBy(sheet.sort, lookup?.coverLanguages.orEmpty())
                 .groupBy { cover -> cover.service }
         }
 
-    val close = { picker.isGalleryOpen = false }
-
-    BackHandler(onBack = close)
+    BackHandler(onBack = sheet::close)
 
     Column(modifier = modifier.testTag(COVER_GALLERY_TAG)) {
-        GalleryTopBar(picker = picker, onBack = close)
+        GalleryTopBar(sheet = sheet, onBack = sheet::close)
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(MinCellWidth),
@@ -74,14 +71,7 @@ internal fun EditCoverGallery(
         ) {
             sections.forEach { (service, covers) ->
                 item(key = "header:$service", span = { GridItemSpan(maxLineSpan) }) {
-                    val count =
-                        pluralStringResource(
-                            id = R.plurals.entry_edit_cover_count,
-                            count = covers.size,
-                            covers.size,
-                        )
-
-                    TachiHeadingText(text = "$service · $count")
+                    TachiHeadingText(text = service)
                 }
 
                 items(items = covers, key = { cover -> cover.url }) { cover ->
@@ -90,7 +80,7 @@ internal fun EditCoverGallery(
                         cover = cover,
                         onEvent = onEvent,
                         modifier = Modifier.fillMaxWidth(),
-                        onPick = close,
+                        onPick = sheet::close,
                     )
                 }
             }
@@ -100,7 +90,7 @@ internal fun EditCoverGallery(
 
 @Composable
 private fun GalleryTopBar(
-    picker: CoverPickerState,
+    sheet: EditSheetState,
     onBack: () -> Unit,
 ) {
     TachiSheetHeader(
@@ -114,6 +104,6 @@ private fun GalleryTopBar(
             )
         },
     ) {
-        SortButton(sort = picker.sort, onSort = { picker.sort = it })
+        SortButton(sort = sheet.sort, onSort = { sheet.sort = it })
     }
 }

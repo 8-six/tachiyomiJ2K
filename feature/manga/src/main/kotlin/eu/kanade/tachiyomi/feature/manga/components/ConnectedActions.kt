@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 
 private val FloatingPanelCorner = 28.dp
@@ -40,6 +42,7 @@ private val InnerCorner = 6.dp
 private val GroupGap = 2.dp
 private val ActionHeight = 52.dp
 private val ActionIcon = 20.dp
+private const val DISABLED_ALPHA = 0.38f
 
 /** Actions of equal weight as one connected button group, each named under its icon. */
 @Suppress("UnstableCollections") // The cells are built with the bar that holds them.
@@ -95,21 +98,26 @@ private fun ActionCell(
     TachiTooltip(label = action.description, modifier = modifier) {
         Surface(
             onClick = action.onClick,
+            enabled = action.isEnabled,
             shape = shape,
             color = color,
             modifier =
-                Modifier.heightIn(min = ActionHeight).fillMaxWidth().semantics {
-                    role = Role.Button
+                Modifier
+                    .heightIn(min = ActionHeight)
+                    .fillMaxWidth()
+                    .alpha(if (action.isEnabled || action.isLoading) 1f else DISABLED_ALPHA)
+                    .semantics {
+                        role = Role.Button
 
-                    if (isShortened) contentDescription = action.description
-                },
+                        if (isShortened) contentDescription = action.description
+                    },
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(space = 2.dp, alignment = Alignment.CenterVertically),
                 modifier = Modifier.padding(horizontal = 2.dp, vertical = scaled(6.dp)),
             ) {
-                Icon(painter = action.icon, contentDescription = null, modifier = Modifier.size(ActionIcon))
+                ActionSign(action)
                 Text(
                     text = action.label,
                     style = MaterialTheme.typography.labelSmall,
@@ -119,5 +127,14 @@ private fun ActionCell(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ActionSign(action: ConnectedAction) {
+    if (action.isLoading) {
+        TachiLoadingIndicator(modifier = Modifier.size(ActionIcon))
+    } else {
+        Icon(painter = action.icon, contentDescription = null, modifier = Modifier.size(ActionIcon))
     }
 }

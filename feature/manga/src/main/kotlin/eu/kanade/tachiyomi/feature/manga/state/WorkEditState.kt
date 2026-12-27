@@ -23,15 +23,17 @@ data class WorkEditState(
     val hasCustomCover: Boolean = false,
     val coverRevision: Long = 0L,
     val cover: CoverChange = CoverChange.Keep,
+    /** The cover without the services' ones: the stored one, a picked picture or none. A swipe goes back to it. */
+    val ownCover: CoverChange = CoverChange.Keep,
     val coverProblem: CoverProblem? = null,
     /** The picked picture while the user frames it; it is no cover yet. */
     val framing: CoverFile.Read? = null,
     /** Null until the trackers answered. */
     val lookup: EntryLookup? = null,
-    /** The offered cover that was picked, outlined in the row. */
+    /** The offered cover that was picked. */
     val pickedCoverUrl: String? = null,
     val isCoverLoading: Boolean = false,
-    /** The offered cover that is being loaded, marked in the row. */
+    /** The offered cover that is being loaded. */
     val loadingCoverUrl: String? = null,
 )
 
@@ -42,28 +44,38 @@ val WorkEditState.isCoverChanged: Boolean
 private val WorkEditState.sourceThumbnail: Any?
     get() = sourceCover(sourceId = key.sourceId, url = thumbnailUrl)
 
-/** What the dialog's cover shows: a picked file, the stored custom cover or the source thumbnail. */
+/** The cover to be saved, or the one on its way. */
 val WorkEditState.coverModel: Any?
-    get() =
-        when (val change = cover) {
-            is CoverChange.Replace -> {
-                change.bytes
-            }
+    get() = loadingCoverUrl ?: modelOf(cover)
 
-            CoverChange.Remove -> {
-                sourceThumbnail
-            }
+/** What the first cover shows: a picked file, the stored custom cover or the source thumbnail. */
+val WorkEditState.ownCoverModel: Any?
+    get() = modelOf(ownCover)
 
-            CoverChange.Keep -> {
-                if (hasCustomCover) CustomCover(key = key, revision = coverRevision) else sourceThumbnail
-            }
+/** The service's cover that is shown, picked or on its way; null while the work's own one is. */
+val WorkEditState.offeredCoverUrl: String?
+    get() = loadingCoverUrl ?: pickedCoverUrl
+
+private fun WorkEditState.modelOf(change: CoverChange): Any? =
+    when (change) {
+        is CoverChange.Replace -> {
+            change.bytes
         }
 
-/** Reset is offered while there is a picked file or a stored custom cover to drop. */
+        CoverChange.Remove -> {
+            sourceThumbnail
+        }
+
+        CoverChange.Keep -> {
+            if (hasCustomCover) CustomCover(key = key, revision = coverRevision) else sourceThumbnail
+        }
+    }
+
+/** Reset is offered while there is a picked cover, one on its way or a stored custom one to drop. */
 val WorkEditState.isCoverResettable: Boolean
     get() =
         when (cover) {
             is CoverChange.Replace -> true
-            CoverChange.Keep -> hasCustomCover
-            CoverChange.Remove -> false
+            CoverChange.Keep -> hasCustomCover || loadingCoverUrl != null
+            CoverChange.Remove -> loadingCoverUrl != null
         }

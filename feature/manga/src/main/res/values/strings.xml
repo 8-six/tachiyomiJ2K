@@ -15,7 +15,6 @@
     <string name="entry_edit_artist">Artist</string>
     <string name="entry_edit_description">Description</string>
     <string name="entry_edit_status">Status</string>
-    <string name="entry_edit_change_cover">Change cover</string>
     <string name="entry_edit_reset_cover">Reset cover</string>
     <string name="entry_edit_cover_too_large">This picture is over 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">This file isn\'t a picture that can be read.</string>
@@ -289,7 +288,16 @@
     <string name="entry_preferred_default">Order from settings</string>
     <string name="entry_menu_back">Back to the menu</string>
     <string name="entry_edit_sheet_title">Edit details</string>
-    <string name="entry_edit_auto_fill">Fill in</string>
+    <string name="entry_edit_cover_image">Image</string>
+    <string name="entry_edit_cover_frame">Frame</string>
+    <string name="entry_edit_cover_picked">Picked image</string>
+    <string name="entry_edit_cover_current">Current cover</string>
+    <string name="entry_edit_cover_position">%1$d of %2$d</string>
+    <string name="entry_edit_compare_count">Compare (%1$d)</string>
+    <string name="entry_edit_compare_all_current">All current</string>
+    <string name="entry_edit_empty">Empty</string>
+    <string name="entry_edit_back">Back to the details</string>
+    <string name="entry_edit_auto_fill">Fill in empty</string>
     <string name="entry_edit_original">Original: %1$s</string>
     <string name="entry_edit_reset_field">Reset %1$s</string>
     <string name="entry_edit_cover_from_gallery">Choose a picture</string>
@@ -306,11 +314,9 @@
     <string name="entry_edit_tags">Tags</string>
     <string name="entry_edit_use_tag">Add %1$s</string>
     <string name="entry_edit_compare">Compare</string>
-    <string name="entry_edit_compare_title">Compare details</string>
-    <string name="entry_edit_compare_current">Keep current</string>
+    <string name="entry_edit_compare_current">Current</string>
     <string name="entry_edit_compare_all">All from %1$s</string>
     <string name="entry_edit_compare_apply">Apply</string>
-    <string name="entry_edit_compare_none">The services have nothing different for this entry.</string>
     <string name="entry_edit_lookup_failed">Could not search the services</string>
     <string name="entry_edit_lookup_unreached">Could not reach %1$s</string>
     <string name="entry_edit_retry">Retry</string>
@@ -330,7 +336,6 @@
     <string name="entry_cover_replace">Replace</string>
     <string name="entry_merged_add">Add source</string>
     <string name="entry_cover_frame_title">Frame the cover</string>
-    <string name="entry_cover_frame_hint">Drag to move the picture and pinch to zoom, or use the buttons. The frame is what the cover shows.</string>
     <string name="entry_cover_frame_picture">Picture in the cover frame</string>
     <string name="entry_cover_frame_zoom">Zoom %1$d%%</string>
     <string name="entry_cover_frame_left">Show more of the left</string>
@@ -356,10 +361,6 @@
     <string name="entry_edit_cover_see_all">See all</string>
     <string name="entry_edit_cover_gallery">Tracker covers</string>
     <string name="entry_edit_cover_size_unknown">Unknown size</string>
-    <plurals name="entry_edit_cover_count">
-        <item quantity="one">%d cover</item>
-        <item quantity="other">%d covers</item>
-    </plurals>
     <string name="entry_edit_series_type">Series type</string>
     <string name="entry_edit_series_type_resets">Saving resets the reading mode</string>
     <string name="entry_edit_type_manga">Manga</string>

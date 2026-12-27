@@ -21,15 +21,18 @@ private val JPEG_QUALITIES = listOf(95, 85, 70, 50)
 /** A picked picture on its way through the frame. */
 @Suppress("InjectDispatcher") // One-off work of the framing dialog, outside the view model.
 internal object CoverPicture {
-    /** The picture turned the way its camera data says, at most [MAX_SIDE] on a side; null when it can't be read. */
+    /**
+     * The picture in [source], a file or a cover, turned the way its camera data says, at most [MAX_SIDE] on a side;
+     * null when it can't be read.
+     */
     suspend fun decode(
         context: Context,
-        bytes: ByteArray,
+        source: Any,
     ): Bitmap? {
         val request =
             ImageRequest
                 .Builder(context)
-                .data(bytes)
+                .data(source)
                 .size(MAX_SIDE)
                 // A smaller picture keeps its own size instead of growing to the limit.
                 .precision(Precision.INEXACT)

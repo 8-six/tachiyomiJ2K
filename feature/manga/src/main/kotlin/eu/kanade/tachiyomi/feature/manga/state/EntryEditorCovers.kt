@@ -71,17 +71,33 @@ internal class EntryEditorCovers(
         }
     }
 
-    fun useFramed(bytes: ByteArray) {
+    fun onFrame(event: EntryEditEvent.Frame) {
+        when (event) {
+            is EntryEditEvent.CoverFramed -> useFramed(event.bytes)
+            EntryEditEvent.CoverUsedWhole -> useWhole()
+            EntryEditEvent.CoverFrameCancelled -> updateEdit { it.copy(framing = null) }
+            EntryEditEvent.CoverNotRead -> updateEdit { it.copy(coverProblem = CoverProblem.NOT_LOADED) }
+        }
+    }
+
+    private fun useFramed(bytes: ByteArray) {
+        // The framed picture may be a service's that is still on its way.
+        cancel()
         updateEdit { edit -> edit.withPicked(bytes) }
     }
 
-    fun useWhole() {
+    private fun useWhole() {
         updateEdit { edit -> edit.framing?.let { file -> edit.withPicked(file.bytes) } ?: edit }
     }
 
     fun reset() {
         cancel()
-        updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
+        updateEdit { it.withOwn(CoverChange.Remove) }
+    }
+
+    fun keepOwn() {
+        cancel()
+        updateEdit { it.withOwn(it.ownCover) }
     }
 
     fun cancel() {
@@ -117,5 +133,8 @@ private fun WorkEditState.withPicked(bytes: ByteArray): WorkEditState =
     if (bytes.size > WorkCustomCover.MAX_BYTES) {
         copy(framing = null, coverProblem = CoverProblem.TOO_LARGE)
     } else {
-        copy(cover = CoverChange.Replace(bytes), framing = null, coverProblem = null, pickedCoverUrl = null)
+        copy(framing = null).withOwn(CoverChange.Replace(bytes))
     }
+
+private fun WorkEditState.withOwn(change: CoverChange): WorkEditState =
+    copy(cover = change, ownCover = change, coverProblem = null, pickedCoverUrl = null)

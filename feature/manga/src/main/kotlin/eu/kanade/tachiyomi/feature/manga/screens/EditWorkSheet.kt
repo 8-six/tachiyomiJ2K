@@ -1,25 +1,16 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -31,44 +22,39 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
-import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.overlays.CoverFrameDialog
+import eu.kanade.tachiyomi.feature.manga.overlays.PickedCoverFrame
+import eu.kanade.tachiyomi.feature.manga.overlays.ShownCoverFrame
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
-import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
-import eu.kanade.tachiyomi.feature.manga.state.EntryLookupFields
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
-import eu.kanade.tachiyomi.feature.manga.state.filledFrom
+import eu.kanade.tachiyomi.feature.manga.state.coverModel
 import eu.kanade.tachiyomi.feature.manga.state.isCoverChanged
 
 const val EDIT_WORK_SHEET_TAG = "edit_work_sheet"
 
+private const val TITLE_MAX_LINES = 3
+
 /**
- * What J2K's `EditMangaSheet` edits, laid out as the details page: the cover beside the title and the names, then the
- * services' offers, the rest of the fields and the tags. Close and Save stay on top while they scroll. Each field
- * starts at the shown value and can go back to the source one. The cover change waits for Save with the rest, and
- * leaving with something changed asks first.
+ * What J2K's `EditMangaSheet` edits: the covers to swipe through, what the services offer, the fields and the tags.
+ * Close and Save stay on top while they scroll. Each field starts at the shown value and can go back to the source one.
+ * The cover change waits for Save with the rest, and leaving with something changed asks first. All the covers, the
+ * frame and the comparison take the place of the fields, and back returns to them.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +66,9 @@ fun EditWorkSheet(
 ) {
     val form = rememberSaveable(state.key, saver = WorkEditForm.Saver) { WorkEditForm(state.current) }
     var isDiscardAsked by rememberSaveable { mutableStateOf(false) }
-    val picker = rememberSaveable(state.key, saver = CoverPickerState.Saver) { CoverPickerState() }
+    val sheet = rememberSaveable(state.key, saver = EditSheetState.Saver) { EditSheetState() }
+    // Kept here, so the fields are where they were after another page.
+    val scroll = rememberScrollState()
     val edited = form.fields.withTags(form.tag.text.toString())
     val isChanged by rememberUpdatedState(edited != state.current || state.isCoverChanged)
     val close = { if (isChanged) isDiscardAsked = true else onEvent(EntryEditEvent.Dismissed) }
@@ -101,17 +89,20 @@ fun EditWorkSheet(
             ),
         modifier = modifier,
     ) {
-        if (picker.isGalleryOpen) {
-            EditCoverGallery(state = state, picker = picker, onEvent = onEvent)
-        } else {
+        EditSheetPages(state = state, form = form, sheet = sheet, onEvent = onEvent) {
             Column(modifier = Modifier.testTag(EDIT_WORK_SHEET_TAG)) {
                 EditTopBar(onCancel = close, onSave = { onEvent(EntryEditEvent.Saved(edited)) })
-                EditFields(state = state, form = form, picker = picker, onPickCover = onPickCover, onEvent = onEvent)
+                EditFields(
+                    state = state,
+                    form = form,
+                    sheet = sheet,
+                    scroll = scroll,
+                    onPickCover = onPickCover,
+                    onEvent = onEvent,
+                )
             }
         }
     }
-
-    state.framing?.let { picked -> CoverFrameDialog(file = picked, onEvent = onEvent) }
 
     if (isDiscardAsked) {
         DiscardDialog(
@@ -122,41 +113,114 @@ fun EditWorkSheet(
 }
 
 @Composable
+private fun EditSheetPages(
+    state: WorkEditState,
+    form: WorkEditForm,
+    sheet: EditSheetState,
+    onEvent: (EntryEditEvent) -> Unit,
+    fields: @Composable () -> Unit,
+) {
+    val framing = state.framing
+    val lookup = state.lookup
+
+    when {
+        framing != null -> {
+            PickedCoverFrame(file = framing, onEvent = onEvent)
+        }
+
+        sheet.page == EditSheetPage.FRAME -> {
+            ShownCoverFrame(model = state.coverModel, onEvent = onEvent, onClose = sheet::close)
+        }
+
+        sheet.page == EditSheetPage.COVERS -> {
+            EditCoverGallery(state = state, sheet = sheet, onEvent = onEvent)
+        }
+
+        sheet.page == EditSheetPage.COMPARE && lookup != null -> {
+            EditWorkCompare(
+                lookup = lookup,
+                current = form.fields,
+                onApply = { chosen ->
+                    form.fill(chosen)
+                    sheet.close()
+                },
+                onBack = sheet::close,
+            )
+        }
+
+        else -> {
+            fields()
+        }
+    }
+}
+
+@Suppress("LongParameterList") // The edit, what was typed, where the user is and the two ways out.
+@Composable
 private fun EditFields(
     state: WorkEditState,
     form: WorkEditForm,
-    picker: CoverPickerState,
+    sheet: EditSheetState,
+    scroll: ScrollState,
     onPickCover: () -> Unit,
     onEvent: (EntryEditEvent) -> Unit,
 ) {
+    val lookup = state.lookup
+
     Column(
         modifier =
             Modifier
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .imePadding()
                 .navigationBarsPadding()
                 .padding(top = scaled(4.dp)),
         verticalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
-        EditWorkHeader(state = state, form = form, onPickCover = onPickCover, onEvent = onEvent)
+        CoverCarousel(state = state, sort = sheet.sort, onEvent = onEvent)
         state.coverProblem?.let { problem -> CoverProblemText(problem) }
-        ServiceActions(lookup = state.lookup, form = form)
-        AnimatedVisibility(
-            visible = !state.lookup?.covers.isNullOrEmpty(),
-            enter =
-                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        Column(
+            modifier = Modifier.padding(horizontal = TachiTokens.CardMargin),
+            verticalArrangement = Arrangement.spacedBy(scaled(8.dp)),
         ) {
-            OfferedCovers(state = state, picker = picker, onEvent = onEvent)
+            EditWorkCoverActions(
+                state = state,
+                onPickCover = onPickCover,
+                onPage = { page -> sheet.page = page },
+                onEvent = onEvent,
+            )
+            EditWorkServiceActions(
+                lookup = lookup,
+                form = form,
+                onCompare = { sheet.page = EditSheetPage.COMPARE },
+            )
         }
 
-        LookupProblem(lookup = state.lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
-        TachiCardGroups {
-            StatusAndTypeRow(state = state, form = form)
-            DescriptionRow(state = form.description, source = state.source.description)
-            TachiGroupBreak()
-            TagsRow(form = form, source = state.source)
-        }
+        LookupProblem(lookup = lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
+        TextFields(state = state, form = form)
+    }
+}
+
+@Composable
+private fun TextFields(
+    state: WorkEditState,
+    form: WorkEditForm,
+) {
+    val source = state.source
+
+    TachiCardGroups {
+        EditTextRow(
+            state = form.title,
+            source = source.title,
+            label = R.string.entry_edit_title,
+            maxLines = TITLE_MAX_LINES,
+        )
+        EditTextRow(state = form.author, source = source.author, label = R.string.entry_edit_author)
+        EditTextRow(state = form.artist, source = source.artist, label = R.string.entry_edit_artist)
+        StatusRow(state = state, form = form)
+
+        if (state.kind == MediaKind.MANGA) SeriesTypeRow(state = state, form = form)
+
+        DescriptionRow(state = form.description, source = source.description)
+        TagsRow(form = form, source = source)
     }
 }
 
@@ -193,101 +257,6 @@ private fun CoverProblemText(problem: CoverProblem) {
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier.padding(horizontal = scaled(16.dp)),
     )
-}
-
-// J2K's auto fill and compare; both wait for the services, which answer after the editor is up. When none has anything
-// to offer, as for a work with no tracker, a line in the same room says so and the form under it stays where it was.
-@Composable
-private fun ServiceActions(
-    lookup: EntryLookup?,
-    form: WorkEditForm,
-) {
-    var isComparing by rememberSaveable { mutableStateOf(false) }
-
-    Box(
-        modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(horizontal = scaled(16.dp)),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (lookup == EntryLookup()) {
-            Text(
-                text = stringResource(R.string.entry_sync_no_sources),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            ServiceButtons(lookup = lookup, form = form, onCompare = { isComparing = true })
-        }
-    }
-
-    if (isComparing && lookup != null) {
-        EditWorkCompareDialog(
-            lookup = lookup,
-            current = form.fields,
-            onApply = { chosen ->
-                isComparing = false
-                form.fill(chosen)
-            },
-            onDismiss = { isComparing = false },
-        )
-    }
-}
-
-@Composable
-private fun ServiceButtons(
-    lookup: EntryLookup?,
-    form: WorkEditForm,
-    onCompare: () -> Unit,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
-        ServiceButton(
-            text = R.string.entry_edit_auto_fill,
-            icon = R.drawable.ic_auto_fix_24dp,
-            isEnabled = lookup != null && lookup.fields != EntryLookupFields(),
-            isLoading = lookup == null,
-            onClick = { lookup?.let { found -> form.fill(form.fields.filledFrom(found.fields)) } },
-            modifier = Modifier.weight(1f),
-        )
-        ServiceButton(
-            text = R.string.entry_edit_compare,
-            icon = R.drawable.ic_compare_arrows_24dp,
-            isEnabled = lookup != null && lookup.offers.isNotEmpty(),
-            onClick = onCompare,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Suppress("LongParameterList") // A button with an icon, its two states and its action.
-@Composable
-private fun ServiceButton(
-    text: Int,
-    icon: Int,
-    isEnabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isLoading: Boolean = false,
-) {
-    val lookingUp = stringResource(R.string.entry_edit_looking_up)
-
-    TachiTonalButton(
-        onClick = onClick,
-        enabled = isEnabled,
-        contentPadding = PaddingValues(horizontal = scaled(12.dp), vertical = scaled(6.dp)),
-        modifier = modifier,
-    ) {
-        if (isLoading) {
-            TachiLoadingIndicator(modifier = Modifier.size(18.dp).semantics { contentDescription = lookingUp })
-        } else {
-            Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
-        }
-
-        Text(
-            text = stringResource(text),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = scaled(8.dp)),
-        )
-    }
 }
 
 @Composable

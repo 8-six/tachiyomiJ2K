@@ -22,7 +22,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,7 +78,12 @@ internal fun EditTextRow(
                 null
             },
     ) {
-        LabeledTextField(state = state, label = name, maxLines = maxLines)
+        LabeledTextField(
+            state = state,
+            label = name,
+            maxLines = maxLines,
+            placeholder = stringResource(R.string.entry_edit_empty),
+        )
     }
 }
 
@@ -94,7 +99,7 @@ internal fun DescriptionRow(
     maxLines = DESCRIPTION_MAX_LINES,
 )
 
-/** What a [ChoiceRow] offers: [source] is the source's choice, when it has one, and [note] a line under the row. */
+/** What a [ChoiceRow] offers: [source] is the source's choice, and [note] goes after what is picked. */
 @Immutable
 internal data class RowChoice(
     val labels: List<String>,
@@ -103,7 +108,7 @@ internal data class RowChoice(
     val note: String? = null,
 )
 
-/** A choice drawn as the fields beside it, its name over what is picked. */
+/** A choice as a row of the card: its name, what is picked and, when that is not the source's, the original. */
 @Composable
 internal fun ChoiceRow(
     name: String,
@@ -115,12 +120,12 @@ internal fun ChoiceRow(
     val original = choice.source?.takeIf { it != choice.selected }
 
     EditRow(
-        note = original?.let { stringResource(R.string.entry_edit_original, choice.labels[it]) } ?: choice.note,
+        note = original?.let { stringResource(R.string.entry_edit_original, choice.labels[it]) },
         modifier = modifier.clickable(role = Role.DropdownList) { isOpen = true },
         trailing = {
             if (original == null) {
                 Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
+                    imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = scaled(12.dp)),
@@ -131,8 +136,12 @@ internal fun ChoiceRow(
         },
     ) {
         Column {
-            FieldLabel(text = name, isActive = isOpen)
-            Text(text = choice.labels[choice.selected], style = MaterialTheme.typography.bodyLarge)
+            Text(text = name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = listOfNotNull(choice.labels[choice.selected], choice.note).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 
@@ -191,13 +200,18 @@ private fun EditRow(
     }
 }
 
-/** A field without a border, for a card. Empty and at rest, its name stands where the text goes. */
+/**
+ * A field without a border, for a card. Empty and at rest it says [placeholder] under its name, or only its name where
+ * the text goes when it has none.
+ */
+@Suppress("LongParameterList") // The text, its two labels, its size and what the keyboard does.
 @Composable
 internal fun LabeledTextField(
     state: TextFieldState,
     label: String,
     modifier: Modifier = Modifier,
     maxLines: Int = 1,
+    placeholder: String? = null,
     onDone: KeyboardActionHandler? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -228,11 +242,11 @@ internal fun LabeledTextField(
 
             // The field itself stays in place, or it would lose the focus it is about to get.
             Column {
-                if (!isResting) FieldLabel(text = label, isActive = isFocused)
+                if (!isResting || placeholder != null) FieldLabel(text = label, isActive = isFocused)
                 Box {
                     field()
 
-                    if (isResting) Text(text = label, style = style, color = colors.onSurfaceVariant)
+                    if (isResting) Text(text = placeholder ?: label, style = style, color = colors.onSurfaceVariant)
                 }
             }
         },

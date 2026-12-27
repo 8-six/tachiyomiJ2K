@@ -11,8 +11,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -23,12 +26,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
+import coil3.Image
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -51,13 +56,13 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayOutputStream
 
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -134,12 +139,9 @@ class EditWorkSheetTest {
         show(EntryUiState(isLoading = false, title = "Blue Period", edit = edit))
 
         composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
-        composeRule
-            .onNode(hasSetTextAction() and hasText("Add tag"))
-            .performScrollTo()
-            .performTextInput("Slice of life")
+        typeTag("Slice of life")
         composeRule.onNodeWithContentDescription("Add tag").performScrollTo().performClick()
-        composeRule.onNodeWithText("Art").performScrollTo().performClick()
+        openTag("Art")
         composeRule.onNodeWithText("Remove Art").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
@@ -149,42 +151,78 @@ class EditWorkSheetTest {
     }
 
     @Test
-    fun `reset cover is offered only when a custom cover is stored or picked`() {
+    fun `the original cover comes back when a custom one is stored or picked`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(hasCustomCover = true)))
 
-        openCoverMenu()
-        composeRule.onNodeWithText("Reset cover").performClick()
+        composeRule.onNodeWithContentDescription("Reset cover").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverReset), events)
     }
 
     @Test
-    fun `reset cover is off without a custom cover`() {
+    fun `the original cover is off while it is the one shown`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(cover = CoverChange.Remove, hasCustomCover = true)))
 
-        openCoverMenu()
-        composeRule.onNodeWithText("Reset cover").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Reset cover").assertIsNotEnabled()
     }
 
     @Test
-    fun `an offered cover is picked and auto fill takes the trackers' details`() {
-        val lookup =
-            EntryLookup(
-                fields = EntryLookupFields(author = "Found"),
-                covers =
-                    listOf(
-                        EntryCoverChoice(url = "cover://1", service = "MangaBaka", type = "volume", index = "1"),
-                    ),
-            )
+    fun `the cover the carousel stops at is the one to save, and the first one is the work's own`() {
+        var state by mutableStateOf(edit.copy(lookup = offered))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EditWorkSheet(
+                    state = state,
+                    onPickCover = {},
+                    onEvent = { event ->
+                        events += event
+
+                        if (event is EntryEditEvent.CoverChosen) state = state.copy(pickedCoverUrl = event.url)
+                        if (event == EntryEditEvent.CoverKept) state = state.copy(pickedCoverUrl = null)
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Volume 1, MangaBaka · JA · 1400×2100 · 2 of 5").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(COVER_CAROUSEL_TAG).performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(EntryEditEvent.CoverChosen("cover://1"), EntryEditEvent.CoverKept), events)
+    }
+
+    @Test
+    fun `a cover that fails to load gives its place back to the one there was`() {
+        var state by mutableStateOf(edit.copy(lookup = offered, loadingCoverUrl = "cover://1", isCoverLoading = true))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EditWorkSheet(state = state, onPickCover = {}, onEvent = events::add)
+            }
+        }
+
+        state = edit.copy(lookup = offered, coverProblem = CoverProblem.NOT_LOADED)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Original, 1 of 5").assertIsSelected()
+        assertEquals(emptyList<EntryEditEvent>(), events)
+    }
+
+    @Test
+    fun `filling in keeps what is written and takes the rest from the trackers`() {
+        val lookup = EntryLookup(fields = EntryLookupFields(author = "Found", artist = "Found too"))
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
-
-        composeRule.onNodeWithText("Vol. 1").performClick()
-        composeRule.onNodeWithText("Fill in").performClick()
+        composeRule.onNodeWithText("Fill in empty").performClick()
+        composeRule.onNodeWithText("Fill in empty").assertIsNotEnabled()
         composeRule.onNodeWithText("Save").performClick()
 
-        assertTrue(EntryEditEvent.CoverChosen("cover://1") in events)
-        assertEquals("Found", (events.last() as EntryEditEvent.Saved).fields.author)
+        val saved = (events.last() as EntryEditEvent.Saved).fields
+
+        assertEquals("Tsubasa Yamaguchi", saved.author)
+        assertEquals("Found too", saved.artist)
     }
 
     @Test
@@ -200,7 +238,7 @@ class EditWorkSheetTest {
         state = edit.copy(lookup = EntryLookup())
 
         composeRule.onNodeWithText("No tracker has details for this entry").assertExists()
-        composeRule.onNodeWithText("Fill in").assertDoesNotExist()
+        composeRule.onNodeWithText("Fill in empty").assertDoesNotExist()
         composeRule.onNodeWithText("Compare").assertDoesNotExist()
         assertEquals(before, composeRule.onNodeWithText("Description").fetchSemanticsNode().positionInRoot)
     }
@@ -215,8 +253,8 @@ class EditWorkSheetTest {
     fun `see all opens every cover by tracker, and picking one goes back`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
 
-        scrollToSeeAll().performClick()
-        composeRule.onNodeWithText("MangaBaka · 4 covers").assertExists()
+        composeRule.onNodeWithText("See all").performClick()
+        composeRule.onNodeWithText("MangaBaka").assertExists()
         composeRule.onNodeWithText("Volume 2").performClick()
 
         composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertDoesNotExist()
@@ -236,23 +274,59 @@ class EditWorkSheetTest {
 
     @Test
     fun editWorkCoverGallery() {
-        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered, pickedCoverUrl = "cover://2")))
 
-        scrollToSeeAll().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("See all").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertExists()
         captureScreenRoboImage()
     }
 
     @Test
-    fun `a cover without a size asks for it where sizes show`() {
+    fun `a cover without a size asks for it once it shows`() {
         val lookup = EntryLookup(covers = listOf(EntryCoverChoice(url = "cover://1", service = "AniList")))
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
 
         assertEquals(emptyList<EntryEditEvent>(), events)
-        scrollToSeeAll().performClick()
+        composeRule.onNodeWithText("See all").performClick()
         composeRule.waitForIdle()
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverSizeNeeded("cover://1")), events)
+    }
+
+    @Test
+    fun `the carousel asks for the size of the cover it shows`() {
+        val lookup = EntryLookup(covers = listOf(EntryCoverChoice(url = "cover://1", service = "AniList")))
+
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup, pickedCoverUrl = "cover://1")))
+        composeRule.waitForIdle()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverSizeNeeded("cover://1")), events)
+    }
+
+    @Test
+    fun `the shown cover opens in the frame and back returns to the fields`() {
+        val picture = ByteArrayOutputStream()
+
+        Bitmap.createBitmap(20, 30, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, picture)
+        show(
+            EntryUiState(isLoading = false, edit = edit.copy(cover = CoverChange.Replace(picture.toByteArray()))),
+        )
+
+        composeRule.onNodeWithContentDescription("Frame the cover").performClick()
+        composeRule.onNodeWithText("Crop").assertExists()
+        composeRule.onNodeWithContentDescription("Back to the details").performClick()
+        composeRule.onNodeWithTag(EDIT_WORK_SHEET_TAG).assertExists()
+    }
+
+    @Test
+    fun `the cross of a tag removes it`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithText("Art").performScrollTo()
+        composeRule.onNodeWithTag(REMOVE_TAG_TAG + "Art", useUnmergedTree = true).performTouchInput { click() }
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf("Drama"), (events.single() as EntryEditEvent.Saved).fields.genres)
     }
 
     @Test
@@ -262,7 +336,7 @@ class EditWorkSheetTest {
         composeRule.onNode(!hasSetTextAction() and hasText("Series type")).performScrollTo().performClick()
         composeRule.onNodeWithText("Manhwa").performClick()
         composeRule
-            .onNodeWithText("Saving resets the reading mode", useUnmergedTree = true)
+            .onNodeWithText("Manhwa · Saving resets the reading mode", useUnmergedTree = true)
             .assertExists()
         composeRule.onNodeWithText("Save").performClick()
 
@@ -281,7 +355,7 @@ class EditWorkSheetTest {
     fun `back in the cover grid returns to the fields`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = offered)))
 
-        scrollToSeeAll().performClick()
+        composeRule.onNodeWithText("See all").performClick()
         composeRule.onNodeWithTag(COVER_GALLERY_TAG).assertExists()
         Espresso.pressBack()
 
@@ -294,7 +368,7 @@ class EditWorkSheetTest {
     fun `a tag's menu moves it to the start`() {
         show(EntryUiState(isLoading = false, edit = edit))
 
-        composeRule.onNodeWithText("Art").performScrollTo().performClick()
+        openTag("Art")
         composeRule.onNodeWithText("Move to start").performClick()
         composeRule.onNodeWithText("Save").performClick()
 
@@ -316,10 +390,7 @@ class EditWorkSheetTest {
     @Test
     fun `a tag still being typed is saved`() {
         show(EntryUiState(isLoading = false, edit = edit))
-        composeRule
-            .onNode(hasSetTextAction() and hasText("Add tag"))
-            .performScrollTo()
-            .performTextInput("Seinen, art")
+        typeTag("Seinen, art")
         composeRule.onNodeWithText("Save").performClick()
 
         assertEquals(listOf("Drama", "Art", "Seinen"), (events.single() as EntryEditEvent.Saved).fields.genres)
@@ -380,7 +451,7 @@ class EditWorkSheetTest {
             )
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = EntryLookup(offers = listOf(offer)))))
-        composeRule.onNodeWithText("Compare").performClick()
+        composeRule.onNodeWithText("Compare (2)").performClick()
         composeRule.onNodeWithText("Yamaguchi T.").performClick()
         composeRule.onNodeWithText("Apply").performClick()
         composeRule.onNodeWithText("Save").performClick()
@@ -400,18 +471,25 @@ class EditWorkSheetTest {
             .getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(clip)
         show(EntryUiState(isLoading = false, edit = edit))
-        openCoverMenu()
+        composeRule.onNodeWithContentDescription("Choose a picture").performClick()
         composeRule.onNodeWithText("Paste cover").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverPicked("content://clip/cover")), events)
     }
 
     @Test
-    fun `paste is not offered without a picture in the clipboard`() {
-        show(EntryUiState(isLoading = false, edit = edit))
+    fun `without a picture in the clipboard the image button opens the picker`() {
+        var picks = 0
 
-        openCoverMenu()
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EditWorkSheet(state = edit, onPickCover = { picks++ }, onEvent = events::add)
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Choose a picture").performClick()
         composeRule.onNodeWithText("Paste cover").assertDoesNotExist()
+        assertEquals(1, picks)
     }
 
     @Test
@@ -425,10 +503,7 @@ class EditWorkSheetTest {
         }
 
         composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
-        composeRule
-            .onNode(hasSetTextAction() and hasText("Add tag"))
-            .performScrollTo()
-            .performTextInput("Seinen")
+        typeTag("Seinen")
         restoration.emulateSavedInstanceStateRestore()
         composeRule.onNodeWithText("Save").performClick()
 
@@ -447,13 +522,13 @@ class EditWorkSheetTest {
     @Test
     @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 1.3f)
     fun editWorkSheetPtBrFontScale() {
-        showDialog(darkTheme = false, lookup = offered)
+        showDialog(darkTheme = false, lookup = offered, pickedCoverUrl = "cover://2")
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test
     fun editWorkSheetCovers() {
-        showDialog(darkTheme = false, lookup = offered)
+        showDialog(darkTheme = false, lookup = offered, pickedCoverUrl = "cover://2")
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 
@@ -474,14 +549,12 @@ class EditWorkSheetTest {
         captureComparison(darkTheme = false)
     }
 
-    // Without the sheet: with two dialogs open, the capture takes the lower one.
     private fun captureComparison(darkTheme: Boolean) {
-        composeRule.setContent {
-            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                EditWorkCompareDialog(lookup = offered, current = edit.current, onApply = {}, onDismiss = {})
-            }
-        }
-
+        showDialog(darkTheme = darkTheme, lookup = offered)
+        composeRule
+            .onNode(hasClickAction() and hasText("(5)", substring = true))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithTag(COVER_CAROUSEL_TAG).assertDoesNotExist()
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 
@@ -511,17 +584,16 @@ class EditWorkSheetTest {
         darkTheme: Boolean,
         problem: CoverProblem? = null,
         lookup: EntryLookup? = null,
+        pickedCoverUrl: String? = null,
     ) {
-        val cover = Bitmap.createBitmap(10, 15, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
-
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalInspectionMode provides true,
-                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
+                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { request -> coverOf(request.data) },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                     EditWorkSheet(
-                        state = edit.copy(coverProblem = problem, lookup = lookup),
+                        state = edit.copy(coverProblem = problem, lookup = lookup, pickedCoverUrl = pickedCoverUrl),
                         onPickCover = {},
                         onEvent = {},
                     )
@@ -530,15 +602,22 @@ class EditWorkSheetTest {
         }
     }
 
-    private fun openCoverMenu() {
-        composeRule.onNodeWithContentDescription("Change cover").performClick()
+    // Each of the trackers' covers in its own color.
+    private fun coverOf(data: Any): Image {
+        val color = COVER_COLORS[data.toString().last().digitToIntOrNull() ?: 0]
+
+        return Bitmap.createBitmap(10, 15, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }.asImage()
     }
 
-    // The cell ends a lazy row, so it is not there until the row reaches it.
-    private fun scrollToSeeAll(): SemanticsNodeInteraction {
-        composeRule.onNodeWithTag(COVER_ROW_TAG).performScrollTo().performScrollToNode(hasText("See all"))
+    // By its label: the cross beside it removes the tag.
+    private fun openTag(tag: String) {
+        composeRule.onNodeWithText(tag).performScrollTo()
+        composeRule.onNodeWithText(tag, useUnmergedTree = true).performTouchInput { click() }
+    }
 
-        return composeRule.onNodeWithText("See all")
+    private fun typeTag(text: String) {
+        composeRule.onNodeWithText("Add tag").performScrollTo().performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("Add tag")).performScrollTo().performTextInput(text)
     }
 
     private fun show(state: EntryUiState) {
@@ -551,5 +630,7 @@ class EditWorkSheetTest {
 
     private companion object {
         const val COVER_COLOR = 0xFF3F6FB5.toInt()
+        private val COVER_COLORS =
+            listOf(0xFF3F6FB5, 0xFFB5803F, 0xFF6F6236, 0xFF2E6B4A, 0xFF8A3F6F).map(Long::toInt)
     }
 }

@@ -1,15 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.SeriesTypeClassifier
@@ -18,40 +10,31 @@ import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.changesType
 import eu.kanade.tachiyomi.feature.manga.state.withSeriesType
 
-/** The status beside J2K's series type. A novel has no series type: it decides the manga reader's reading mode. */
 @Composable
-internal fun StatusAndTypeRow(
+internal fun StatusRow(
     state: WorkEditState,
     form: WorkEditForm,
 ) {
-    Row(
-        modifier = Modifier.height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        ChoiceRow(
-            name = stringResource(R.string.entry_edit_status),
-            choice =
-                RowChoice(
-                    labels = PublicationStatus.entries.map { status -> stringResource(status.label) },
-                    selected = statusOf(form.status).ordinal,
-                    source = statusOf(state.source.status).ordinal,
-                ),
-            onSelect = { index -> form.status = index },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
-
-        if (state.kind == MediaKind.MANGA) {
-            SeriesTypeRow(state = state, form = form, modifier = Modifier.weight(1f).fillMaxHeight())
-        }
-    }
+    ChoiceRow(
+        name = stringResource(R.string.entry_edit_status),
+        choice =
+            RowChoice(
+                labels = PublicationStatus.entries.map { status -> stringResource(status.label) },
+                selected = statusOf(form.status).ordinal,
+                source = statusOf(state.source.status).ordinal,
+            ),
+        onSelect = { index -> form.status = index },
+    )
 }
 
-// Read from the tags: picking another one swaps the tag that says it.
+/**
+ * J2K's series type, read from the tags: picking another one swaps the tag that says it. A novel has none, as it
+ * decides the manga reader's reading mode.
+ */
 @Composable
-private fun SeriesTypeRow(
+internal fun SeriesTypeRow(
     state: WorkEditState,
     form: WorkEditForm,
-    modifier: Modifier = Modifier,
 ) {
     val type = SeriesTypeClassifier.classify(form.genres, state.sourceName)
     val isResetting = state.current.changesType(genres = form.genres, sourceName = state.sourceName)
@@ -69,7 +52,6 @@ private fun SeriesTypeRow(
 
             if (picked != type) form.genres = form.genres.withSeriesType(picked)
         },
-        modifier = modifier,
     )
 }
 

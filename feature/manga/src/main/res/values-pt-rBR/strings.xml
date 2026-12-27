@@ -15,7 +15,6 @@
     <string name="entry_edit_description">Descrição</string>
     <string name="entry_edit_status">Status</string>
     <string name="entry_edit_remove_genre">Remover %1$s</string>
-    <string name="entry_edit_change_cover">Trocar capa</string>
     <string name="entry_edit_reset_cover">Restaurar capa</string>
     <string name="entry_edit_cover_too_large">Esta imagem passa de 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">Este arquivo não é uma imagem que dá para ler.</string>
@@ -291,7 +290,16 @@
     <string name="entry_preferred_default">Ordem das configurações</string>
     <string name="entry_menu_back">Voltar ao menu</string>
     <string name="entry_edit_sheet_title">Editar detalhes</string>
-    <string name="entry_edit_auto_fill">Preencher</string>
+    <string name="entry_edit_cover_image">Imagem</string>
+    <string name="entry_edit_cover_frame">Enquadrar</string>
+    <string name="entry_edit_cover_picked">Imagem escolhida</string>
+    <string name="entry_edit_cover_current">Capa atual</string>
+    <string name="entry_edit_cover_position">%1$d de %2$d</string>
+    <string name="entry_edit_compare_count">Comparar (%1$d)</string>
+    <string name="entry_edit_compare_all_current">Tudo atual</string>
+    <string name="entry_edit_empty">Vazio</string>
+    <string name="entry_edit_back">Voltar aos detalhes</string>
+    <string name="entry_edit_auto_fill">Preencher vazios</string>
     <string name="entry_edit_original">Original: %1$s</string>
     <string name="entry_edit_reset_field">Restaurar %1$s</string>
     <string name="entry_edit_cover_from_gallery">Escolher imagem</string>
@@ -308,11 +316,9 @@
     <string name="entry_edit_tags">Tags</string>
     <string name="entry_edit_use_tag">Adicionar %1$s</string>
     <string name="entry_edit_compare">Comparar</string>
-    <string name="entry_edit_compare_title">Comparar detalhes</string>
-    <string name="entry_edit_compare_current">Manter o atual</string>
+    <string name="entry_edit_compare_current">Atual</string>
     <string name="entry_edit_compare_all">Tudo de %1$s</string>
     <string name="entry_edit_compare_apply">Aplicar</string>
-    <string name="entry_edit_compare_none">Os serviços não têm nada diferente para esta série.</string>
     <string name="entry_edit_lookup_failed">Não foi possível pesquisar os serviços</string>
     <string name="entry_edit_lookup_unreached">Não foi possível acessar %1$s</string>
     <string name="entry_edit_retry">Tentar novamente</string>
@@ -332,7 +338,6 @@
     <string name="entry_cover_replace">Substituir</string>
     <string name="entry_merged_add">Adicionar fonte</string>
     <string name="entry_cover_frame_title">Enquadrar a capa</string>
-    <string name="entry_cover_frame_hint">Arraste para mover a imagem e faça pinça para ampliar, ou use os botões. A moldura é o que a capa mostra.</string>
     <string name="entry_cover_frame_picture">Imagem na moldura da capa</string>
     <string name="entry_cover_frame_zoom">Zoom %1$d%%</string>
     <string name="entry_cover_frame_left">Mostrar mais da esquerda</string>
@@ -360,11 +365,6 @@
     <string name="entry_edit_cover_see_all">Ver todas</string>
     <string name="entry_edit_cover_gallery">Capas dos serviços</string>
     <string name="entry_edit_cover_size_unknown">Tamanho desconhecido</string>
-    <plurals name="entry_edit_cover_count">
-        <item quantity="one">%d capa</item>
-        <item quantity="many">%d de capas</item>
-        <item quantity="other">%d capas</item>
-    </plurals>
     <string name="entry_edit_series_type">Tipo de série</string>
     <string name="entry_edit_series_type_resets">Salvar redefine o modo de leitura</string>
     <string name="entry_edit_type_manga">Mangá</string>

@@ -53,7 +53,7 @@ fun TachiFoldTitle(
 
         action()
 
-        if (onExpandedChange != null) FoldArrow(isExpanded = isExpanded)
+        if (onExpandedChange != null) TachiFoldArrow(isExpanded = isExpanded)
     }
 }
 
@@ -89,7 +89,7 @@ fun TachiFoldCountRow(
             modifier = Modifier.padding(horizontal = scaled(8.dp)),
         )
 
-        if (onExpandedChange != null) FoldArrow(isExpanded = isExpanded)
+        if (onExpandedChange != null) TachiFoldArrow(isExpanded = isExpanded)
     }
 }
 

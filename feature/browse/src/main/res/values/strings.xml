@@ -1,21 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="browse_title">Browse</string>
-    <string name="browse_search">Search sources…</string>
+    <string name="browse_search">Search works in every source</string>
     <string name="browse_search_clear">Clear search</string>
     <string name="browse_filter">Filter</string>
     <string name="browse_more_options">More options</string>
     <string name="browse_group_by_repository">Group by repository</string>
     <string name="browse_local_folders">Local folders</string>
     <string name="browse_settings">Settings</string>
-    <string name="browse_section_pinned">Pinned</string>
-    <string name="browse_section_last_used">Last used</string>
+    <string name="browse_sources">Sources</string>
+    <string name="browse_other_sources">Other sources</string>
+    <string name="browse_languages">Languages</string>
+    <string name="browse_languages_and_sources">Languages and sources</string>
+    <string name="browse_sources_search">Search sources…</string>
+    <string name="browse_pin_hint">Pin a source to see its latest works here. Press and hold a source, then choose Pin.</string>
+    <string name="browse_this_device">On this device</string>
+    <string name="browse_note_last_used">last used</string>
+    <string name="browse_note_novels">novels</string>
+    <string name="browse_hide">Hide</string>
+    <plurals name="browse_sources_shown">
+        <item quantity="one">%1$d of %2$d source</item>
+        <item quantity="other">%1$d of %2$d sources</item>
+    </plurals>
+    <string name="browse_sources_none_shown">None of %1$d</string>
     <string name="browse_section_other">Other</string>
     <string name="browse_section_all">All</string>
     <string name="browse_section_unknown_repository">Unknown repository</string>
     <string name="browse_local_source">Local source</string>
     <string name="browse_local_unreadable_book">Cannot read %1$s. Check that the file is complete, then refresh.</string>
-    <string name="browse_source_with_language">%1$s (%2$s)</string>
     <string name="browse_latest">Latest</string>
     <string name="browse_pin">Pin</string>
     <string name="browse_unpin">Unpin</string>
@@ -25,11 +37,10 @@
     <string name="browse_kind_manga">Manga</string>
     <string name="browse_kind_novel">Novel</string>
     <string name="browse_no_sources">No sources</string>
-    <string name="browse_no_sources_message">Install extensions or LNReader plugins, or turn on more languages in Filter.</string>
+    <string name="browse_no_sources_message">Install extensions or LNReader plugins, or turn on more languages in Languages and sources.</string>
     <string name="browse_no_results">No sources match your search</string>
     <string name="browse_error">Sources could not be loaded</string>
     <string name="browse_back">Back</string>
-    <string name="browse_sort">Sort</string>
     <string name="browse_sort_alphabetically">Alphabetically</string>
     <string name="browse_sort_enabled">Enabled</string>
     <string name="browse_enable_all">Enable all</string>
@@ -114,7 +125,7 @@
     <string name="global_search_failed_message">Search failed: %1$s</string>
     <string name="global_search_empty_query_message">Type a title to look for it in every source at once.</string>
     <string name="global_search_no_sources">No sources to search</string>
-    <string name="global_search_no_sources_message">Turn off Pinned only, or turn on more languages in Browse\'s Filter.</string>
+    <string name="global_search_no_sources_message">Turn off Pinned only, or turn on more languages in Browse\'s Languages and sources.</string>
     <plurals name="global_search_progress">
         <item quantity="one">%1$d of %2$d source searched</item>
         <item quantity="other">%1$d of %2$d sources searched</item>

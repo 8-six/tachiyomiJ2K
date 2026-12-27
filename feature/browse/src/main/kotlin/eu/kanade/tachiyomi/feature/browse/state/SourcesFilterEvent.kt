@@ -3,6 +3,10 @@ package eu.kanade.tachiyomi.feature.browse.state
 import eu.kanade.tachiyomi.domain.browse.SourcesSort
 
 sealed interface SourcesFilterEvent {
+    data object SearchOpened : SourcesFilterEvent
+
+    data object SearchClosed : SourcesFilterEvent
+
     data class QueryChanged(
         val query: String,
     ) : SourcesFilterEvent
@@ -10,6 +14,12 @@ sealed interface SourcesFilterEvent {
     data class LanguageToggled(
         val language: String,
         val isEnabled: Boolean,
+    ) : SourcesFilterEvent
+
+    /** Opens or closes the sources of a language in the list; it does not turn the language on. */
+    data class LanguageFolded(
+        val language: String,
+        val isOpen: Boolean,
     ) : SourcesFilterEvent
 
     /** The "All sources" checkbox of a language. */

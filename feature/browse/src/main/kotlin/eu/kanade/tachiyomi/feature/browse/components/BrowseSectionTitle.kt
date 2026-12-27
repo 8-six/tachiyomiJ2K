@@ -12,18 +12,20 @@ private const val ALL_LANGUAGES = "all"
 private const val OTHER_LANGUAGE = "other"
 private const val URL_SCHEME_SEPARATOR = "://"
 
-/** The name a section header shows, with J2K's names for Other and All (`LocaleHelper.getSourceDisplayName`). */
+/** The title of a group of sources; [all] names the group of every source. */
 @Composable
 @ReadOnlyComposable
-internal fun browseSectionTitle(section: BrowseSection): String =
+internal fun browseSectionTitle(
+    section: BrowseSection,
+    all: String,
+): String =
     when (section) {
-        BrowseSection.Pinned -> stringResource(R.string.browse_section_pinned)
-        BrowseSection.LastUsed -> stringResource(R.string.browse_section_last_used)
+        BrowseSection.All -> all
         BrowseSection.Local -> stringResource(R.string.browse_local_source)
-        is BrowseSection.Language -> languageTitle(section.code)
         is BrowseSection.Repository -> repositoryTitle(section.url)
     }
 
+/** J2K's names for Other and All (`LocaleHelper.getSourceDisplayName`), and the language's own name for the rest. */
 @Composable
 @ReadOnlyComposable
 internal fun languageTitle(code: String): String =

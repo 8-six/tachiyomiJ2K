@@ -8,7 +8,7 @@ data class BrowseSourcesSettings(
     val isShowingNsfw: Boolean = true,
     val contentType: SourceContentType = SourceContentType.ALL,
     val lastUsedId: Long? = null,
-    val grouping: BrowseGrouping = BrowseGrouping.LANGUAGE,
+    val isGroupedByRepository: Boolean = false,
     val query: String = "",
     /** The sources of the active source category; null when the list is not limited to one. */
     val categoryIds: Set<Long>? = null,

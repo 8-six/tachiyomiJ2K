@@ -159,6 +159,7 @@ internal fun graphWithLibrary(
     settingsViewModel: () -> SettingsViewModel = {
         error("Unexpected SettingsGraph.getSettingsViewModel access")
     },
+    sources: List<BrowseSource> = emptyList(),
 ): AppGraph {
     database.insertFavorite(path = "/blue", title = BLUE_PERIOD, kind = MediaKind.MANGA)
     database.insertFavorite(path = "/mysteries", title = LORD_OF_MYSTERIES, kind = MediaKind.NOVEL)
@@ -219,6 +220,7 @@ internal fun graphWithLibrary(
         entrySuggestionsViewModelFactory = { suggestionsViewModelFactory },
         trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
         mergedSourcesViewModelFactory = { mergedSources(database, dispatcher) },
+        browseSources = sources,
     )
 }
 

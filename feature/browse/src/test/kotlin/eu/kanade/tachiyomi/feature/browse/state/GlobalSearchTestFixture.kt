@@ -56,6 +56,7 @@ internal class GlobalSearchTestFixture(
             initialQuery = query,
             services = services,
             coordinator = GlobalSearchCoordinator(dispatcher),
+            icons = FakeBrowseSourceIcons(emptyMap()),
             clock = BrowseClock { 1_000L },
             extensionFilter = extensionFilter,
         )

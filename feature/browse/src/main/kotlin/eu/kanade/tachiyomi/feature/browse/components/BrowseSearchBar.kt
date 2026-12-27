@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.foundation.layout.RowScope
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.runtime.Composable
@@ -17,15 +18,14 @@ const val BROWSE_SEARCH_TAG = "browse_search"
 const val BROWSE_GLOBAL_SEARCH_TAG = "browse_global_search"
 
 /**
- * J2K's floating search pill over the sources. Typing filters them; the keyboard's search key or the arrow runs the
- * global search with the text.
+ * J2K's floating search pill over the sources. Typing lists the sources that match; the keyboard's search key or the
+ * arrow looks for the text among the works of every source. Back leaves the search.
  */
 @Composable
 internal fun BrowseSearchBar(
     field: TextFieldState,
     modifier: Modifier = Modifier,
     onGlobalSearch: ((String) -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val endTyping = rememberTypingEnd()
     val search =
@@ -39,6 +39,7 @@ internal fun BrowseSearchBar(
             }
         }
 
+    BackHandler(enabled = field.text.isNotEmpty(), onBack = field::clearText)
     TachiSearchBar(
         field = field,
         hint = stringResource(R.string.browse_search),
@@ -56,6 +57,5 @@ internal fun BrowseSearchBar(
                 )
             }
         },
-        actions = actions,
     )
 }

@@ -32,7 +32,7 @@ class SourcesFilterViewModelTest {
             assertTrue(groups.first().isEnabled)
             assertEquals(listOf(BATO.id, MANGADEX.id, ROYAL_ROAD.id), groups.first().rows.map { it.source.id })
             assertFalse(groups.last().isEnabled)
-            assertTrue(groups.last().rows.isEmpty())
+            assertEquals(listOf(LECTOR.id to false), groups.last().rows.map { it.source.id to it.isChecked })
         }
 
     @Test
@@ -43,11 +43,10 @@ class SourcesFilterViewModelTest {
 
             assertEquals(setOf("en", "es"), preferences.enabledLanguages().get())
             assertEquals(
-                listOf(LECTOR.id),
+                1,
                 viewModel.state.value.groups
                     .last()
-                    .rows
-                    .map { it.source.id },
+                    .checkedCount,
             )
 
             viewModel.onEvent(SourcesFilterEvent.LanguageToggled(language = "en", isEnabled = false))
@@ -73,6 +72,28 @@ class SourcesFilterViewModelTest {
             advanceUntilIdle()
 
             assertEquals(emptySet<String>(), preferences.hiddenSources().get())
+        }
+
+    @Test
+    fun `a source checked in a language that is off turns it on with that source alone`() =
+        withViewModel { preferences, viewModel ->
+            preferences.enabledLanguages().set(setOf("es"))
+            advanceUntilIdle()
+
+            viewModel.onEvent(SourcesFilterEvent.SourceToggled(sourceId = BATO.id, isChecked = true))
+            advanceUntilIdle()
+
+            assertEquals(setOf("en", "es"), preferences.enabledLanguages().get())
+            assertEquals(setOf("1", "3"), preferences.hiddenSources().get())
+        }
+
+    @Test
+    fun `all sources checked in a language that is off turns it on`() =
+        withViewModel { preferences, viewModel ->
+            viewModel.onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = "es", isChecked = true))
+            advanceUntilIdle()
+
+            assertEquals(setOf("en", "es"), preferences.enabledLanguages().get())
         }
 
     @Test
@@ -116,11 +137,6 @@ class SourcesFilterViewModelTest {
                     .first()
                     .rows
                     .map { it.source.id },
-            )
-            assertFalse(
-                viewModel.state.value.groups
-                    .first()
-                    .isAllVisible,
             )
 
             viewModel.onEvent(SourcesFilterEvent.AllToggled(isEnabled = true))

@@ -29,23 +29,15 @@ class BrowseSourceListBuilderTest {
     fun `empty sources give an empty list without filter row`() {
         val list = BrowseSourceListBuilder.build(sources = emptyList(), settings = BrowseSourcesSettings())
 
-        assertEquals(BrowseSourceList(groups = emptyList(), isShowingContentTypeFilter = false), list)
+        assertEquals(BrowseSourceList(), list)
     }
 
     @Test
-    fun `languages are sorted with the empty language last and names sorted inside`() {
+    fun `sources are sorted by language, the empty one last, and by name inside`() {
         val list = build(BrowseSourcesSettings(enabledLanguages = enabled))
 
-        assertEquals(
-            listOf(
-                BrowseSection.Language("en"),
-                BrowseSection.Language("ja"),
-                BrowseSection.Language("other"),
-                BrowseSection.Language(""),
-            ),
-            list.groups.map { it.section },
-        )
-        assertEquals(listOf(mangaEn2, mangaEn, novelEn, nsfw), list.groups[0].rows.map { it.source })
+        assertEquals(listOf(BrowseSection.All), list.others.map { it.section })
+        assertEquals(listOf(mangaEn2, mangaEn, novelEn, nsfw, mangaJa, local, noLanguage), list.sources())
     }
 
     @Test
@@ -67,14 +59,14 @@ class BrowseSourceListBuilderTest {
     fun `local is always shown even when its language is off`() {
         val list = build(BrowseSourcesSettings(enabledLanguages = emptySet()))
 
-        assertEquals(listOf(BrowseSourceGroup(BrowseSection.Language("other"), listOf(row(local)))), list.groups)
+        assertEquals(listOf(local), list.sources())
     }
 
     @Test
     fun `local can be hidden like any source`() {
         val list = build(BrowseSourcesSettings(enabledLanguages = emptySet(), hiddenIds = setOf("0")))
 
-        assertTrue(list.groups.isEmpty())
+        assertTrue(list.others.isEmpty())
     }
 
     @Test
@@ -87,40 +79,17 @@ class BrowseSourceListBuilderTest {
     }
 
     @Test
-    fun `pinned sources appear on top and again in their language`() {
+    fun `pinned sources leave the others`() {
         val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en", "ja"), pinnedIds = setOf("3", "1")))
 
-        assertEquals(BrowseSection.Pinned, list.groups.first().section)
-        assertEquals(
-            listOf(mangaEn, mangaJa),
-            list.groups
-                .first()
-                .rows
-                .map { it.source },
-        )
+        assertEquals(listOf(mangaEn, mangaJa), list.pinned.map { it.source })
+        assertTrue(list.pinned.all { it.isPinned })
+        assertEquals(listOf(mangaEn2, novelEn, nsfw, local), list.sources())
         assertTrue(
-            list.groups
-                .first()
+            list.others
+                .single()
                 .rows
-                .all { it.isPinned },
-        )
-
-        val english = list.groups.single { it.section == BrowseSection.Language("en") }
-
-        assertEquals(listOf(false, true, false, false), english.rows.map { it.isPinned })
-    }
-
-    @Test
-    fun `a pinned source shows once in the pinned section however often it is listed in the setting`() {
-        val pinnedIds = BrowseSourcePreferences.togglePinned(pinnedIds = setOf("1"), sourceId = 3L) + "1"
-        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en", "ja"), pinnedIds = pinnedIds))
-
-        assertEquals(
-            listOf(mangaEn, mangaJa),
-            list.groups
-                .first()
-                .rows
-                .map { it.source },
+                .none { it.isPinned },
         )
     }
 
@@ -129,47 +98,41 @@ class BrowseSourceListBuilderTest {
         val list =
             build(BrowseSourcesSettings(enabledLanguages = setOf("en"), pinnedIds = setOf("1"), hiddenIds = setOf("1")))
 
-        assertFalse(list.groups.any { it.section == BrowseSection.Pinned })
+        assertTrue(list.pinned.isEmpty())
         assertFalse(mangaEn in list.sources())
     }
 
     @Test
-    fun `last used is shown after pinned when it is not pinned`() {
-        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), pinnedIds = setOf("1"), lastUsedId = 2L))
+    fun `the last used source leads the others`() {
+        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en", "ja"), lastUsedId = 3L))
 
-        assertEquals(listOf(BrowseSection.Pinned, BrowseSection.LastUsed), list.groups.take(2).map { it.section })
-        assertEquals(listOf(mangaEn2), list.groups[1].rows.map { it.source })
+        assertEquals(listOf(mangaJa, mangaEn2, mangaEn, novelEn, nsfw, local), list.sources())
+        assertEquals(
+            listOf(mangaJa),
+            list.others
+                .single()
+                .rows
+                .filter { it.isLastUsed }
+                .map { it.source },
+        )
     }
 
     @Test
-    fun `a pinned last used source has no last used section`() {
-        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), pinnedIds = setOf("2"), lastUsedId = 2L))
+    fun `a pinned last used source keeps its place among the pinned ones`() {
+        val list =
+            build(BrowseSourcesSettings(enabledLanguages = setOf("en"), pinnedIds = setOf("1", "2"), lastUsedId = 1L))
 
-        assertFalse(list.groups.any { it.section == BrowseSection.LastUsed })
+        assertEquals(listOf(mangaEn2, mangaEn), list.pinned.map { it.source })
     }
 
     @Test
-    fun `a hidden or disabled last used source is still shown as in J2K`() {
+    fun `a hidden or disabled last used source stays hidden`() {
         val hidden =
             build(BrowseSourcesSettings(enabledLanguages = setOf("en"), hiddenIds = setOf("2"), lastUsedId = 2L))
         val disabled = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), lastUsedId = 3L))
 
-        assertEquals(listOf(mangaEn2), hidden.lastUsedSources())
-        assertEquals(listOf(mangaJa), disabled.lastUsedSources())
-    }
-
-    @Test
-    fun `an nsfw last used source is dropped when nsfw is off`() {
-        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), isShowingNsfw = false, lastUsedId = 6L))
-
-        assertTrue(list.lastUsedSources().isEmpty())
-    }
-
-    @Test
-    fun `an unknown last used id has no section`() {
-        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), lastUsedId = 99L))
-
-        assertTrue(list.lastUsedSources().isEmpty())
+        assertFalse(mangaEn2 in hidden.sources())
+        assertFalse(mangaJa in disabled.sources())
     }
 
     @Test
@@ -208,56 +171,44 @@ class BrowseSourceListBuilderTest {
     }
 
     @Test
-    fun `the content type filters the list and the last used source`() {
+    fun `the content type filters the list`() {
         val novels =
-            build(
-                BrowseSourcesSettings(
-                    enabledLanguages = setOf("en"),
-                    contentType = SourceContentType.NOVEL,
-                    lastUsedId = 1L,
-                ),
-            )
+            build(BrowseSourcesSettings(enabledLanguages = setOf("en"), contentType = SourceContentType.NOVEL))
 
         assertEquals(listOf(novelEn), novels.sources())
-        assertTrue(novels.lastUsedSources().isEmpty())
     }
 
     @Test
     fun `the content type is ignored while the row is not shown`() {
-        val list =
-            build(
-                BrowseSourcesSettings(
-                    enabledLanguages = setOf("ja"),
-                    contentType = SourceContentType.NOVEL,
-                    lastUsedId = 3L,
-                ),
-            )
+        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("ja"), contentType = SourceContentType.NOVEL))
 
         assertEquals(listOf(mangaJa, local), list.sources())
-        assertEquals(listOf(mangaJa), list.lastUsedSources())
     }
 
     @Test
-    fun `the query filters every section by name ignoring case`() {
+    fun `a search lists the matches in one group, pinned ones included`() {
         val list =
             build(
                 BrowseSourcesSettings(
                     enabledLanguages = setOf("en"),
                     pinnedIds = setOf("1", "2"),
-                    lastUsedId = 5L,
+                    isGroupedByRepository = true,
                     query = " ALP ",
                 ),
             )
 
-        assertEquals(listOf(BrowseSection.Pinned, BrowseSection.Language("en")), list.groups.map { it.section })
-        assertEquals(listOf(mangaEn2), list.groups.flatMap { group -> group.rows.map { it.source } }.distinct())
+        assertTrue(list.pinned.isEmpty())
+        assertEquals(
+            listOf(BrowseSourceGroup(BrowseSection.All, listOf(BrowseSourceRow(mangaEn2, isPinned = true)))),
+            list.others,
+        )
     }
 
     @Test
     fun `a query that matches nothing gives no groups but keeps the filter row`() {
         val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), query = "zzz"))
 
-        assertTrue(list.groups.isEmpty())
+        assertTrue(list.others.isEmpty())
         assertTrue(list.isShowingContentTypeFilter)
     }
 
@@ -267,91 +218,29 @@ class BrowseSourceListBuilderTest {
             build(
                 BrowseSourcesSettings(
                     enabledLanguages = enabled,
-                    grouping = BrowseGrouping.REPOSITORY,
+                    isGroupedByRepository = true,
                     pinnedIds = setOf("3"),
                 ),
             )
 
         assertEquals(
             listOf(
-                BrowseSection.Pinned,
                 BrowseSection.Repository("https://a.example/index"),
                 BrowseSection.Repository("https://b.example/index"),
                 BrowseSection.Repository("https://plugins.example/index"),
                 BrowseSection.Repository(null),
                 BrowseSection.Local,
             ),
-            list.groups.map { it.section },
+            list.others.map { it.section },
         )
-        assertEquals(listOf(mangaEn2, mangaJa), list.groups[1].rows.map { it.source })
-        assertEquals(listOf(nsfw, noLanguage), list.groups[4].rows.map { it.source })
-    }
-
-    @Test
-    fun `rows in language sections never show the language`() {
-        val list = build(BrowseSourcesSettings(enabledLanguages = setOf("en"), lastUsedId = 3L))
-
-        assertTrue(
-            list.groups
-                .filter { it.section is BrowseSection.Language }
-                .flatMap { it.rows }
-                .none { it.isShowingLanguage },
-        )
-        assertEquals(
-            listOf(true),
-            list.groups
-                .single { it.section == BrowseSection.LastUsed }
-                .rows
-                .map { it.isShowingLanguage },
-        )
-    }
-
-    @Test
-    fun `pinned last used and repository rows apply the language rule`() {
-        val multilingual =
-            BrowseSource(
-                id = 7L,
-                name = "Multi",
-                language = "en",
-                extensionLanguage = "all",
-                isExtensionAllOnly = false,
-            )
-        val settings =
-            BrowseSourcesSettings(enabledLanguages = setOf("en", "ja"), pinnedIds = setOf("7"), lastUsedId = 1L)
-
-        val byLanguage = BrowseSourceListBuilder.build(sources = listOf(multilingual, mangaEn), settings = settings)
-        val byRepository =
-            BrowseSourceListBuilder.build(
-                sources = listOf(multilingual),
-                settings = settings.copy(grouping = BrowseGrouping.REPOSITORY, pinnedIds = emptySet()),
-            )
-
-        assertEquals(
-            listOf(
-                BrowseSourceGroup(
-                    BrowseSection.Pinned,
-                    listOf(BrowseSourceRow(multilingual, isPinned = true, isShowingLanguage = true)),
-                ),
-                BrowseSourceGroup(BrowseSection.LastUsed, listOf(row(mangaEn))),
-                BrowseSourceGroup(
-                    BrowseSection.Language("en"),
-                    listOf(row(mangaEn), BrowseSourceRow(multilingual, isPinned = true, isShowingLanguage = false)),
-                ),
-            ),
-            byLanguage.groups,
-        )
-        assertEquals(listOf(true), byRepository.groups.flatMap { group -> group.rows.map { it.isShowingLanguage } })
+        assertEquals(listOf(mangaJa), list.pinned.map { it.source })
+        assertEquals(listOf(mangaEn2), list.others[0].rows.map { it.source })
+        assertEquals(listOf(nsfw, noLanguage), list.others[3].rows.map { it.source })
     }
 
     private fun build(settings: BrowseSourcesSettings): BrowseSourceList =
         BrowseSourceListBuilder.build(sources = all, settings = settings)
 
-    private fun row(source: BrowseSource): BrowseSourceRow =
-        BrowseSourceRow(source = source, isPinned = false, isShowingLanguage = false)
-
     private fun BrowseSourceList.sources(): List<BrowseSource> =
-        groups.filter { it.section is BrowseSection.Language }.flatMap { group -> group.rows.map { it.source } }
-
-    private fun BrowseSourceList.lastUsedSources(): List<BrowseSource> =
-        groups.filter { it.section == BrowseSection.LastUsed }.flatMap { group -> group.rows.map { it.source } }
+        others.flatMap { group -> group.rows.map { it.source } }
 }

@@ -13,5 +13,7 @@ internal data class BrowseListActions(
     val onEvent: (BrowseEvent) -> Unit,
     val onOpen: (source: BrowseSource, isLatest: Boolean) -> Unit,
     val onHide: (BrowseSource) -> Unit,
+    /** Opens the site of a source that failed. */
+    val onWebView: (source: BrowseSource, url: String) -> Unit,
     val onSettings: ((BrowseSource) -> Unit)? = null,
 )

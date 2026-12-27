@@ -48,12 +48,13 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
 
 // J2K's uniform cover is 15 wide by 22 tall, and it dims the cover of a work already in the library.
-private const val COVER_ASPECT = 15f / 22f
+internal const val COVER_ASPECT = 15f / 22f
 private const val IN_LIBRARY_ALPHA = 0.34f
 private const val TITLE_LINES = 2
 private const val BEHIND_TITLE_LINES = 3
 
-private val ItemPadding = 4.dp
+/** The room around a cover and its title, inside the press. */
+internal val TilePadding = 4.dp
 private val OverlayPadding = 4.dp
 private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
@@ -68,13 +69,14 @@ internal fun SourceGridItem(
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
+    titleLines: Int = TITLE_LINES,
 ) {
     // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
         modifier =
             modifier
                 .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
-                .padding(scaled(ItemPadding)),
+                .padding(scaled(TilePadding)),
     ) {
         SourceCover(
             entry = entry,
@@ -111,9 +113,9 @@ internal fun SourceGridItem(
                 text = entry.item.title,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = TITLE_LINES,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = scaled(ItemPadding)),
+                modifier = Modifier.padding(top = scaled(TilePadding)),
             )
         }
     }

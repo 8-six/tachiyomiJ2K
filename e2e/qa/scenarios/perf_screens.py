@@ -10,7 +10,7 @@ from device import TRUE_SCREEN
 from fixtures import NOVEL, step
 from seed import seed
 
-LIBRARY, RECENTS, BROWSE = "^(Library|Biblioteca)$", "^(Recents|Recentes)$", "^(Browse|Navegar)$"
+LIBRARY, RECENTS, BROWSE = "^(Library|Biblioteca)$", "^(Recents|Recentes)$", "^(Browse|Explorar)$"
 MORE = "^(More options|Mais opções)$"
 READ = "^(Start reading|Continue.*|Começar a ler|Continuar.*)$"
 MIN_API = 33

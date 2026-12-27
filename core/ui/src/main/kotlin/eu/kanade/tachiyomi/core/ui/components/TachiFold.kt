@@ -50,7 +50,7 @@ fun Modifier.tachiFold(
 
 /** The arrow at the end of a [tachiFold], which turns as it opens. */
 @Composable
-internal fun FoldArrow(
+fun TachiFoldArrow(
     isExpanded: Boolean,
     modifier: Modifier = Modifier,
 ) {

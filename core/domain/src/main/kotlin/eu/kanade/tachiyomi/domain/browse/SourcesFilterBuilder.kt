@@ -12,24 +12,20 @@ object SourcesFilterBuilder {
             byLanguage.keys.filter { it in settings.enabledLanguages } +
                 byLanguage.keys.filterNot { it in settings.enabledLanguages }
 
-        return languages.map { language ->
-            val members = byLanguage.getValue(language)
+        return languages.mapNotNull { language ->
             val isEnabled = language in settings.enabledLanguages
+            val members =
+                sorted(sources = byLanguage.getValue(language), settings = settings).map { source ->
+                    SourcesFilterRow(source = source, isChecked = isEnabled && !source.isHidden(settings.hiddenIds))
+                }
 
             SourcesFilterGroup(
                 language = language,
                 isEnabled = isEnabled,
-                isAllChecked = members.none { it.isHidden(settings.hiddenIds) },
-                isAllVisible = query.isEmpty(),
-                rows =
-                    if (isEnabled) {
-                        sorted(sources = members, settings = settings)
-                            .filter { it.matches(query) }
-                            .map { SourcesFilterRow(source = it, isChecked = !it.isHidden(settings.hiddenIds)) }
-                    } else {
-                        emptyList()
-                    },
-            )
+                count = members.size,
+                checkedCount = members.count { row -> row.isChecked },
+                rows = members.filter { row -> row.source.matches(query) },
+            ).takeIf { group -> group.rows.isNotEmpty() }
         }
     }
 
@@ -50,6 +46,19 @@ object SourcesFilterBuilder {
 
         return if (isChecked) settings.hiddenIds - ids else settings.hiddenIds + ids
     }
+
+    /**
+     * The hidden sources once [sourceId], alone of its [language], is checked. A language that is off shows none of its
+     * sources checked, so the first one checked turns it on with no other.
+     */
+    fun showOnly(
+        sources: List<BrowseSource>,
+        settings: SourcesFilterSettings,
+        language: String,
+        sourceId: Long,
+    ): Set<String> =
+        toggleLanguageSources(sources = sources, settings = settings, language = language, isChecked = false) -
+            sourceId.toString()
 
     /** Enable or disable all: only sources of enabled languages that match the query. */
     fun toggleAll(

@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @Inject
 class GlobalSearchViewModelFactory(
     private val services: SourceServices,
+    private val icons: BrowseSourceIcons,
     private val clock: BrowseClock,
     @param:BrowseDefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
@@ -21,6 +22,7 @@ class GlobalSearchViewModelFactory(
             initialQuery = query,
             services = services,
             coordinator = GlobalSearchCoordinator(dispatcher),
+            icons = icons,
             clock = clock,
             extensionFilter = extensionFilter,
         )

@@ -2,7 +2,6 @@
 <resources>
     <string name="ui_retry">Retry</string>
     <string name="ui_loading">Loading…</string>
-    <string name="ui_search">Search</string>
     <string name="ui_clear_search">Clear search</string>
     <string name="settings_menu_expanded">Expanded</string>
     <string name="settings_menu_collapsed">Collapsed</string>

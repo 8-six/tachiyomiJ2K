@@ -17,10 +17,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
+import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 
 const val BROWSE_MORE_TAG = "browse_more_action"
 const val BROWSE_GROUPING_TAG = "browse_grouping_action"
@@ -28,17 +38,15 @@ const val BROWSE_CATEGORY_TAG = "browse_category_action"
 const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
 
 /**
- * The overflow at the end of the search pill: grouping, J2K's source category and local folders, then the app's
- * [overflowItems] (J2K's incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮ opens the same main
- * menu as Library and Recents.
+ * The ⋮ of Browse: J2K's All, Manga and Novel once both kinds are listed, grouping, its source category and local
+ * folders, then the app's [overflowItems] (J2K's incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮
+ * opens the same main menu as Library and Recents.
  */
-@Suppress("LongParameterList") // One callback per menu entry.
+@Suppress("LongMethod") // One flat entry after another.
 @Composable
 internal fun BrowseOverflowMenu(
-    isGroupedByRepository: Boolean,
-    isCategoryActive: Boolean,
-    onGroupingClick: () -> Unit,
-    onCategoryClick: () -> Unit,
+    state: BrowseUiState,
+    onEvent: (BrowseEvent) -> Unit,
     onLocalFoldersClick: (() -> Unit)?,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
@@ -53,35 +61,45 @@ internal fun BrowseOverflowMenu(
             modifier = Modifier.testTag(BROWSE_MORE_TAG),
         )
 
-        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = close) {
+            if (state.isShowingContentTypeFilter) {
+                ContentTypeItems(
+                    selected = state.contentType,
+                    onSelect = { type ->
+                        isExpanded = false
+                        onEvent(BrowseEvent.ContentTypeSelected(type))
+                    },
+                )
+                TachiDivider()
+            }
+
             TachiMenuItem(
                 text = { Text(stringResource(R.string.browse_group_by_repository)) },
                 leadingIcon = { MenuIcon(R.drawable.ic_view_list_24dp) },
                 trailingIcon =
-                    if (isGroupedByRepository) {
+                    if (state.isGroupedByRepository) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
                     } else {
                         null
                     },
                 onClick = {
                     isExpanded = false
-                    onGroupingClick()
+                    onEvent(BrowseEvent.GroupingToggled)
                 },
                 modifier = Modifier.testTag(BROWSE_GROUPING_TAG),
             )
-
             TachiMenuItem(
                 text = { Text(stringResource(R.string.source_categories)) },
                 leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
                 trailingIcon =
-                    if (isCategoryActive) {
+                    if (state.category.active.isNotEmpty()) {
                         { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
                     } else {
                         null
                     },
                 onClick = {
                     isExpanded = false
-                    onCategoryClick()
+                    onEvent(BrowseEvent.Category(SourceCategoryEvent.PickerOpened))
                 },
                 modifier = Modifier.testTag(BROWSE_CATEGORY_TAG),
             )
@@ -101,9 +119,30 @@ internal fun BrowseOverflowMenu(
     }
 }
 
+@Composable
+private fun ContentTypeItems(
+    selected: SourceContentType,
+    onSelect: (SourceContentType) -> Unit,
+) {
+    SourceContentType.entries.forEach { type ->
+        val isSelected = type == selected
+
+        TachiMenuItem(
+            text = { Text(text = stringResource(type.labelRes())) },
+            leadingIcon = { TachiRadioButton(selected = isSelected) },
+            onClick = { onSelect(type) },
+            modifier =
+                Modifier.semantics {
+                    role = Role.RadioButton
+                    this.selected = isSelected
+                },
+        )
+    }
+}
+
 // The main menu's entries below have icons, so these have them too and the texts line up.
 @Composable
-private fun MenuIcon(
+internal fun MenuIcon(
     @DrawableRes icon: Int,
 ) {
     Icon(painter = painterResource(icon), contentDescription = null)

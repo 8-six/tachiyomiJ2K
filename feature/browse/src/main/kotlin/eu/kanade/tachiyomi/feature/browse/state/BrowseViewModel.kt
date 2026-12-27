@@ -3,8 +3,7 @@ package eu.kanade.tachiyomi.feature.browse.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.core.preferences.Preferences
-import eu.kanade.tachiyomi.domain.browse.BrowseGrouping
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceList
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceListBuilder
@@ -25,28 +24,36 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.logging.Level
 import java.util.logging.Logger
 
-/** The Browse tab: J2K's source list, with its pins, hidden sources, last used source and type chips. */
+/**
+ * The Browse tab: the pinned sources with their covers, then J2K's source list, with its hidden sources, last used
+ * source and types.
+ */
 @Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseViewModel(
-    private val preferences: Preferences,
-    private val sources: BrowseSources,
+    private val services: SourceServices,
+    private val shelves: SourceShelves,
     private val icons: BrowseSourceIcons,
     private val clock: BrowseClock,
     @param:BrowseDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
+    private val preferences = services.preferences
     private val _state = MutableStateFlow(BrowseUiState())
     private val categories =
         SourceCategoryEditor(
             preferences = preferences,
             active = preferences.browseSourceCategory(),
-            sources = sources,
+            sources = services.sources,
         )
+    private val works = WorkEditor(library = services.library, scope = viewModelScope)
+    private val webViewRetry = WebViewReturnRetry()
+    private var webViewSourceId: Long? = null
     private val retries = MutableStateFlow(0)
     private val logger: Logger = Logger.getLogger(BrowseViewModel::class.java.name)
 
@@ -59,10 +66,10 @@ class BrowseViewModel(
                     state.copy(
                         isLoading = false,
                         hasError = false,
-                        groups = result.list.groups,
+                        pinned = result.list.pinned,
+                        others = result.list.others,
                         isShowingContentTypeFilter = result.list.isShowingContentTypeFilter,
                         contentType = result.settings.contentType,
-                        enabledLanguages = result.settings.enabledLanguages,
                         icons = result.icons,
                     )
                 }
@@ -74,6 +81,21 @@ class BrowseViewModel(
                 .catch { error -> logger.log(Level.WARNING, "Source categories failed to load", error) }
                 .collect { category -> _state.update { state -> state.copy(category = category) } }
         }
+
+        viewModelScope.launch {
+            combine(flow = shelves.shelves, flow2 = services.libraryMarks()) { known, marks ->
+                known.mapValues { (_, shelf) -> marks.shelf(shelf) }
+            }.catch { error -> logger.log(Level.WARNING, "The library failed to load", error) }
+                .collect { shown -> _state.update { state -> state.copy(shelves = shown) } }
+        }
+
+        viewModelScope.launch {
+            works.state.collect { current -> _state.update { state -> state.copy(works = current) } }
+        }
+    }
+
+    override fun onCleared() {
+        works.settle()
     }
 
     fun onEvent(event: BrowseEvent) {
@@ -103,11 +125,19 @@ class BrowseViewModel(
             }
 
             is BrowseEvent.SourceOpened -> {
-                preferences.recordSourceUse(source = event.source, sources = sources, nowMillis = clock.now())
+                preferences.recordSourceUse(source = event.source, sources = services.sources, nowMillis = clock.now())
             }
 
             is BrowseEvent.Category -> {
                 categories.onEvent(event.event)
+            }
+
+            is BrowseEvent.Works -> {
+                works.onEvent(event.event)
+            }
+
+            is BrowseEvent.Shelf -> {
+                onShelfEvent(event)
             }
 
             BrowseEvent.Retried -> {
@@ -120,21 +150,66 @@ class BrowseViewModel(
         }
     }
 
+    private fun onShelfEvent(event: BrowseEvent.Shelf) {
+        when (event) {
+            is BrowseEvent.ShelfShown -> {
+                viewModelScope.launch { shelves.load(event.sourceId) }
+            }
+
+            is BrowseEvent.ShelfRetried -> {
+                viewModelScope.launch { shelves.load(event.sourceId, isForced = true) }
+            }
+
+            is BrowseEvent.ShelfWebViewOpened -> {
+                webViewSourceId = event.sourceId
+                webViewRetry.onOpened()
+            }
+
+            BrowseEvent.ShelvesRefreshed -> {
+                refreshShelves()
+            }
+
+            BrowseEvent.Resumed -> {
+                val visited = webViewSourceId.takeIf { webViewRetry.onReturned() }
+
+                askedShelves().forEach { sourceId ->
+                    viewModelScope.launch { shelves.load(sourceId, isForced = sourceId == visited) }
+                }
+            }
+        }
+    }
+
+    private fun refreshShelves() {
+        if (_state.value.isRefreshing) return
+
+        _state.update { state -> state.copy(isRefreshing = true) }
+        viewModelScope.launch {
+            askedShelves().map { sourceId -> launch { shelves.load(sourceId, isForced = true) } }.joinAll()
+            _state.update { state -> state.copy(isRefreshing = false) }
+        }
+    }
+
+    // The pinned sources further down the page load as they are reached.
+    private fun askedShelves(): List<Long> =
+        _state.value.pinned
+            .map { row -> row.source.id }
+            .filter { sourceId -> sourceId in shelves.shelves.value }
+
     private fun built(): Flow<Built> {
-        val input = _state.map { state -> ScreenInput(query = state.query, grouping = state.grouping) }
+        val input = _state.map { state -> state.query to state.isGroupedByRepository }
 
         return combine(
-            flow = sources.sources,
+            flow = services.sources.sources,
             flow2 =
                 combine(flow = preferences.browseSettings(), flow2 = categories.activeIds) { settings, ids ->
                     settings.copy(categoryIds = ids)
                 },
             flow3 = input.distinctUntilChanged(),
             flow4 = icons.icons,
-        ) { list, settings, screen, iconUrls ->
+        ) { list, settings, (query, isGroupedByRepository), iconUrls ->
             Inputs(
                 sources = list,
-                settings = settings.copy(query = screen.query, grouping = screen.grouping),
+                settings = settings.copy(query = query, isGroupedByRepository = isGroupedByRepository),
                 icons = iconUrls,
             )
         }.mapLatest { inputs ->
@@ -149,11 +224,6 @@ class BrowseViewModel(
             _state.update { state -> state.copy(isLoading = false, hasError = true) }
         }
     }
-
-    private data class ScreenInput(
-        val query: String,
-        val grouping: BrowseGrouping,
-    )
 
     private data class Inputs(
         val sources: List<BrowseSource>,

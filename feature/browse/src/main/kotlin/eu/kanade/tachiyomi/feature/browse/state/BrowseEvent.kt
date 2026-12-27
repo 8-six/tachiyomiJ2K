@@ -37,4 +37,30 @@ sealed interface BrowseEvent {
     ) : BrowseEvent
 
     data object Retried : BrowseEvent
+
+    data class Works(
+        val event: WorkEvent,
+    ) : BrowseEvent
+
+    /** What happens to the covers of the pinned sources. */
+    sealed interface Shelf : BrowseEvent
+
+    /** The row of a pinned source is on the screen; its covers load once they are missing or old. */
+    data class ShelfShown(
+        val sourceId: Long,
+    ) : Shelf
+
+    data class ShelfRetried(
+        val sourceId: Long,
+    ) : Shelf
+
+    /** A failed row opened its source's site in the WebView. */
+    data class ShelfWebViewOpened(
+        val sourceId: Long,
+    ) : Shelf
+
+    data object ShelvesRefreshed : Shelf
+
+    /** The screen shows again: old covers load again, and so do those of a source whose site was opened. */
+    data object Resumed : Shelf
 }

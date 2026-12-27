@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,10 +13,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -23,70 +28,74 @@ import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.browse.SourcesSort
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
+import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterUiState
 
-const val SOURCES_FILTER_SORT_TAG = "sources_filter_sort_action"
+const val SOURCES_FILTER_SEARCH_TAG = "sources_filter_search"
 const val SOURCES_FILTER_MORE_TAG = "sources_filter_more_action"
 
-/** J2K's sources filter toolbar: back, the sort choice and enable or disable all. */
+/**
+ * The bar of the languages and sources: back, the search, which opens in place of the title, and the ⋮ with J2K's sort
+ * and its enable or disable all. Back closes an open search first.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SourcesFilterTopBar(
-    sort: SourcesSort,
-    onSortSelect: (SourcesSort) -> Unit,
-    onAllToggle: (Boolean) -> Unit,
+    state: SourcesFilterUiState,
+    onEvent: (SourcesFilterEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TachiTopBar(
-        title = stringResource(R.string.browse_filter),
+        title = {
+            if (state.isSearchOpen) {
+                BarSearchField(
+                    initialText = state.query,
+                    hint = stringResource(R.string.browse_sources_search),
+                    onTextChange = { text -> onEvent(SourcesFilterEvent.QueryChanged(text)) },
+                    onSearch = {},
+                    tag = SOURCES_FILTER_SEARCH_TAG,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.browse_languages_and_sources),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.browse_back),
-                onClick = onBack,
+                onClick = { if (state.isSearchOpen) onEvent(SourcesFilterEvent.SearchClosed) else onBack() },
             )
         },
         actions = {
-            SortMenu(sort = sort, onSortSelect = onSortSelect)
-            AllMenu(onAllToggle = onAllToggle)
+            if (!state.isSearchOpen) {
+                TachiIconButton(
+                    icon = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.source_search_open),
+                    onClick = { onEvent(SourcesFilterEvent.SearchOpened) },
+                )
+            }
+
+            FilterMenu(sort = state.sort, onEvent = onEvent)
         },
         modifier = modifier,
     )
 }
 
 @Composable
-private fun SortMenu(
+private fun FilterMenu(
     sort: SourcesSort,
-    onSortSelect: (SourcesSort) -> Unit,
+    onEvent: (SourcesFilterEvent) -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-
-    Box {
-        TachiIconButton(
-            icon = ImageVector.vectorResource(R.drawable.ic_sort_24dp),
-            contentDescription = stringResource(R.string.browse_sort),
-            onClick = { isExpanded = true },
-            modifier = Modifier.testTag(SOURCES_FILTER_SORT_TAG),
-        )
-
-        TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            SourcesSort.entries.forEach { option ->
-                TachiMenuItem(
-                    text = { Text(stringResource(option.labelRes())) },
-                    leadingIcon = { TachiRadioButton(selected = option == sort) },
-                    onClick = {
-                        isExpanded = false
-                        onSortSelect(option)
-                    },
-                )
-            }
-        }
+    val pick = { event: SourcesFilterEvent ->
+        isExpanded = false
+        onEvent(event)
     }
-}
-
-@Composable
-private fun AllMenu(onAllToggle: (Boolean) -> Unit) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Box {
         TachiIconButton(
@@ -97,19 +106,31 @@ private fun AllMenu(onAllToggle: (Boolean) -> Unit) {
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            SourcesSort.entries.forEach { option ->
+                val isSelected = option == sort
+
+                TachiMenuItem(
+                    text = { Text(text = stringResource(option.labelRes())) },
+                    leadingIcon = { TachiRadioButton(selected = isSelected) },
+                    onClick = { pick(SourcesFilterEvent.SortSelected(option)) },
+                    modifier =
+                        Modifier.semantics {
+                            role = Role.RadioButton
+                            selected = isSelected
+                        },
+                )
+            }
+
+            TachiDivider()
             TachiMenuItem(
-                text = { Text(stringResource(R.string.browse_enable_all)) },
-                onClick = {
-                    isExpanded = false
-                    onAllToggle(true)
-                },
+                text = { Text(text = stringResource(R.string.browse_enable_all)) },
+                leadingIcon = { MenuIcon(R.drawable.ic_check_box_24dp) },
+                onClick = { pick(SourcesFilterEvent.AllToggled(isEnabled = true)) },
             )
             TachiMenuItem(
-                text = { Text(stringResource(R.string.browse_disable_all)) },
-                onClick = {
-                    isExpanded = false
-                    onAllToggle(false)
-                },
+                text = { Text(text = stringResource(R.string.browse_disable_all)) },
+                leadingIcon = { MenuIcon(R.drawable.ic_check_box_blank_24dp) },
+                onClick = { pick(SourcesFilterEvent.AllToggled(isEnabled = false)) },
             )
         }
     }

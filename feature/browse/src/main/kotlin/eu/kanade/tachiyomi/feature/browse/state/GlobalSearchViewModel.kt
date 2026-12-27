@@ -35,6 +35,7 @@ class GlobalSearchViewModel(
     initialQuery: String,
     private val services: SourceServices,
     private val coordinator: GlobalSearchCoordinator,
+    private val icons: BrowseSourceIcons,
     private val clock: BrowseClock,
     extensionFilter: String? = null,
 ) : ViewModel() {
@@ -461,6 +462,12 @@ class GlobalSearchViewModel(
             services.preferences.onlySearchWithResults().changes().collect { isOnly ->
                 _state.update { it.copy(isOnlyWithResults = isOnly) }
             }
+        }
+
+        viewModelScope.launch {
+            icons.icons
+                .catch { error -> logger.log(Level.WARNING, "Source icons failed to load", error) }
+                .collect { urls -> _state.update { it.copy(icons = urls) } }
         }
 
         viewModelScope.launch {

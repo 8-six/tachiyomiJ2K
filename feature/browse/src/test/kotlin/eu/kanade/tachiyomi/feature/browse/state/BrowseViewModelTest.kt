@@ -1,12 +1,9 @@
 package eu.kanade.tachiyomi.feature.browse.state
 
-import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
-import eu.kanade.tachiyomi.domain.browse.BrowseGrouping
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
-import eu.kanade.tachiyomi.feature.browse.BrowseClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -14,6 +11,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -27,51 +25,153 @@ class BrowseViewModelTest {
     private val mangaOnly = FakeBrowseSources(listOf(MANGADEX, BATO))
 
     @Test
-    fun `the sources load into language sections`() =
+    fun `the sources load into one list`() =
         withViewModel(sources = FakeBrowseSources(listOf(MANGADEX, LECTOR, LOCAL))) { _, viewModel ->
             val state = viewModel.state.value
 
             assertFalse(state.isLoading)
             assertFalse(state.hasError)
-            assertEquals(
-                listOf(BrowseSection.Language("en"), BrowseSection.Language("other")),
-                state.groups.map { it.section },
-            )
-            assertEquals(
-                listOf(MANGADEX),
-                state.groups
-                    .first()
-                    .rows
-                    .map { it.source },
-            )
-            assertEquals(mapOf(MANGADEX.id to ICON), state.icons)
+            assertEquals(listOf(BrowseSection.All), state.others.map { it.section })
+            assertEquals(setOf(MANGADEX.id, LOCAL.id), state.sourceIds().toSet())
+            assertEquals(mapOf(MANGADEX.id to BrowseTestFixture.ICON), state.icons)
         }
 
     @Test
-    fun `pinning writes the J2K key and adds the pinned section`() =
+    fun `pinning writes the J2K key and moves the source to the top`() =
         withViewModel { preferences, viewModel ->
             viewModel.onEvent(BrowseEvent.PinToggled(MANGADEX.id))
             advanceUntilIdle()
 
             assertEquals(setOf("1"), preferences.pinnedCatalogues().get())
             assertEquals(
-                BrowseSection.Pinned,
-                viewModel.state.value.groups
-                    .first()
-                    .section,
+                listOf(MANGADEX.id),
+                viewModel.state.value.pinned
+                    .map { it.source.id },
             )
-            assertTrue(
-                viewModel.state.value.groups
-                    .first()
-                    .rows
-                    .single()
-                    .isPinned,
-            )
+            assertEquals(listOf(BATO.id), viewModel.state.value.sourceIds())
 
             viewModel.onEvent(BrowseEvent.PinToggled(MANGADEX.id))
             advanceUntilIdle()
 
             assertEquals(emptySet<String>(), preferences.pinnedCatalogues().get())
+            assertTrue(
+                viewModel.state.value.pinned
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `a pinned source is asked for its covers once its row shows`() =
+        withPinned { fixture, viewModel ->
+            assertTrue(fixture.mangaDex.calls.isEmpty())
+
+            viewModel.onEvent(BrowseEvent.ShelfShown(MANGADEX.id))
+            advanceUntilIdle()
+
+            assertEquals(3, viewModel.shelf().entries.size)
+
+            viewModel.onEvent(BrowseEvent.ShelfShown(MANGADEX.id))
+            viewModel.onEvent(BrowseEvent.Resumed)
+            advanceUntilIdle()
+
+            assertEquals(1, fixture.mangaDex.calls.size)
+        }
+
+    @Test
+    fun `pulling the list asks the sources that were shown again`() =
+        withPinned { fixture, viewModel ->
+            viewModel.onEvent(BrowseEvent.ShelfShown(MANGADEX.id))
+            advanceUntilIdle()
+            viewModel.onEvent(BrowseEvent.ShelvesRefreshed)
+            assertTrue(viewModel.state.value.isRefreshing)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.isRefreshing)
+            assertEquals(2, fixture.mangaDex.calls.size)
+            assertTrue(
+                fixture.catalogs
+                    .getValue(BATO.id)
+                    .calls
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `a failed source is asked again by its retry and after a visit to its site`() =
+        withPinned { fixture, viewModel ->
+            fixture.mangaDex.failures = 2
+            viewModel.onEvent(BrowseEvent.ShelfShown(MANGADEX.id))
+            advanceUntilIdle()
+            assertEquals("HTTP 503", viewModel.shelf().failure?.message)
+
+            viewModel.onEvent(BrowseEvent.ShelfRetried(MANGADEX.id))
+            advanceUntilIdle()
+            assertEquals("HTTP 503", viewModel.shelf().failure?.message)
+
+            viewModel.onEvent(BrowseEvent.ShelfWebViewOpened(MANGADEX.id))
+            viewModel.onEvent(BrowseEvent.Resumed)
+            advanceUntilIdle()
+            assertNull(viewModel.shelf().failure)
+            assertEquals(3, viewModel.shelf().entries.size)
+        }
+
+    @Test
+    fun `a press opens a work and a long press moves it in and out of the library`() =
+        withPinned { _, viewModel ->
+            val send = { event: WorkEvent -> viewModel.onEvent(BrowseEvent.Works(event)) }
+
+            viewModel.onEvent(BrowseEvent.ShelfShown(MANGADEX.id))
+            advanceUntilIdle()
+
+            val item =
+                viewModel
+                    .shelf()
+                    .entries
+                    .first()
+                    .item
+
+            send(WorkEvent.Clicked(item))
+            advanceUntilIdle()
+            assertEquals(item.key, viewModel.state.value.works.opened)
+            send(WorkEvent.Opened)
+
+            send(WorkEvent.LongClicked(item))
+            advanceUntilIdle()
+            assertEquals(SourceNotice.ADDED, viewModel.state.value.works.notice)
+            assertTrue(viewModel.isFirstInLibrary())
+            send(WorkEvent.NoticeShown)
+
+            send(WorkEvent.LongClicked(item))
+            advanceUntilIdle()
+            assertEquals(item, viewModel.state.value.works.removal)
+            send(WorkEvent.RemovalConfirmed)
+            advanceUntilIdle()
+            assertFalse(viewModel.isFirstInLibrary())
+
+            send(WorkEvent.RemovalUndone)
+            advanceUntilIdle()
+            assertTrue(viewModel.isFirstInLibrary())
+        }
+
+    @Test
+    fun `works in the library leave the covers when J2K hides them`() =
+        withPinned { fixture, viewModel ->
+            viewModel.onEvent(BrowseEvent.ShelfShown(MANGADEX.id))
+            advanceUntilIdle()
+
+            val item =
+                viewModel
+                    .shelf()
+                    .entries
+                    .first()
+                    .item
+
+            viewModel.onEvent(BrowseEvent.Works(WorkEvent.LongClicked(item)))
+            advanceUntilIdle()
+            fixture.preferences.hideInLibraryItems().set(true)
+            advanceUntilIdle()
+
+            assertEquals(2, viewModel.shelf().entries.size)
         }
 
     @Test
@@ -105,12 +205,13 @@ class BrowseViewModelTest {
             advanceUntilIdle()
 
             assertEquals(MANGADEX.id, preferences.lastUsedCatalogueSource().get())
-            assertEquals(setOf("1:$NOW"), preferences.lastUsedSources().get())
-            assertEquals(
-                BrowseSection.LastUsed,
-                viewModel.state.value.groups
+            assertEquals(setOf("1:${BrowseTestFixture.NOW}"), preferences.lastUsedSources().get())
+            assertTrue(
+                viewModel.state.value.others
+                    .single()
+                    .rows
                     .first()
-                    .section,
+                    .isLastUsed,
             )
         }
 
@@ -155,7 +256,7 @@ class BrowseViewModelTest {
         }
 
     @Test
-    fun `the content type chips show only with manga and novel sources`() =
+    fun `the content types show only with manga and novel sources`() =
         withViewModel(sources = mangaOnly) { preferences, viewModel ->
             assertFalse(viewModel.state.value.isShowingContentTypeFilter)
 
@@ -188,13 +289,13 @@ class BrowseViewModelTest {
             viewModel.onEvent(BrowseEvent.GroupingToggled)
             advanceUntilIdle()
 
-            assertEquals(BrowseGrouping.REPOSITORY, viewModel.state.value.grouping)
+            assertTrue(viewModel.state.value.isGroupedByRepository)
             assertEquals(
                 listOf(
                     BrowseSection.Repository("https://other.example/index.min.json"),
                     BrowseSection.Repository("https://repo.example/index.min.json"),
                 ),
-                viewModel.state.value.groups
+                viewModel.state.value.others
                     .map { it.section },
             )
         }
@@ -269,33 +370,45 @@ class BrowseViewModelTest {
             assertEquals(SourceCategoryPage.Naming, viewModel.state.value.category.page)
         }
 
-    private fun BrowseUiState.sourceIds(): List<Long> = groups.flatMap { group -> group.rows.map { it.source.id } }
+    private fun BrowseUiState.sourceIds(): List<Long> = others.flatMap { group -> group.rows.map { it.source.id } }
+
+    private fun BrowseViewModel.shelf(): BrowseShelf =
+        state.value.shelves
+            .getValue(MANGADEX.id)
+
+    private fun BrowseViewModel.isFirstInLibrary(): Boolean = shelf().entries.first().isInLibrary
+
+    private fun withPinned(block: suspend TestScope.(BrowseTestFixture, BrowseViewModel) -> Unit) =
+        withFixture(FakeBrowseSources(listOf(MANGADEX, BATO))) { fixture ->
+            fixture.preferences.pinnedCatalogues().set(setOf(MANGADEX.id.toString()))
+
+            val viewModel = fixture.viewModel()
+
+            advanceUntilIdle()
+            block(fixture, viewModel)
+        }
 
     private fun withViewModel(
         sources: FakeBrowseSources = FakeBrowseSources(listOf(MANGADEX, BATO)),
         block: suspend TestScope.(Preferences, BrowseViewModel) -> Unit,
-    ) = runTest(main.testDispatcher) {
-        val preferences =
-            Preferences(store = FakePreferenceStore(), defaults = PreferenceDefaults(isDynamicColorAvailable = false))
-
-        preferences.enabledLanguages().set(setOf("en"))
-
-        val viewModel =
-            BrowseViewModel(
-                preferences = preferences,
-                sources = sources,
-                icons = FakeBrowseSourceIcons(mapOf(MANGADEX.id to ICON)),
-                clock = BrowseClock { NOW },
-                defaultDispatcher = StandardTestDispatcher(testScheduler),
-            )
+    ) = withFixture(sources) { fixture ->
+        val viewModel = fixture.viewModel()
 
         advanceUntilIdle()
-        block(preferences, viewModel)
+        block(fixture.preferences, viewModel)
+    }
+
+    private fun withFixture(
+        sources: FakeBrowseSources,
+        block: suspend TestScope.(BrowseTestFixture) -> Unit,
+    ) = runTest(main.testDispatcher) {
+        BrowseTestFixture(sources = sources, dispatcher = StandardTestDispatcher(testScheduler)).use { fixture ->
+            fixture.preferences.enabledLanguages().set(setOf("en"))
+            block(fixture)
+        }
     }
 
     private companion object {
-        const val NOW = 1_000L
-        const val ICON = "https://repo.example/icon/mangadex.png"
         const val PACKAGE = "eu.kanade.tachiyomi.extension.en.mangadex"
     }
 }

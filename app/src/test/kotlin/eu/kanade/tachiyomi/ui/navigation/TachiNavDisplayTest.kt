@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchOpenTag
@@ -623,6 +624,40 @@ class TachiNavDisplayTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(GLOBAL_SEARCH_SCREEN_TAG).assertExists()
+    }
+
+    @Test
+    fun `a cover of a pinned source opens its work`() {
+        withDatabase { database ->
+            val graph = graphWithLibrary(database, sources = listOf(TEST_BROWSE_SOURCE))
+
+            composeRule.setContent {
+                var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+                TachiTheme(dynamicColor = false) {
+                    TachiNavDisplay(
+                        graph = graph,
+                        state = state,
+                        onEvent = { event -> state = state.reduce(event) },
+                    )
+                }
+            }
+
+            composeRule.waitUntilAtLeastOneExists(hasText(TEST_BROWSE_SOURCE.name), timeoutMillis = 5_000)
+            composeRule.onNodeWithText(TEST_BROWSE_SOURCE.name).performTouchInput { longClick() }
+            composeRule.onNodeWithTag(SOURCE_MENU_PIN_TAG).performClick()
+            composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+            composeRule.onNodeWithTag(sourceEntryTag("/work")).performClick()
+            composeRule.waitUntilDoesNotExist(hasTestTag(BOTTOM_NAV_TAG), timeoutMillis = 5_000)
+
+            composeRule.onNodeWithTag(SOURCE_SCREEN_TAG).assertDoesNotExist()
+
+            composeRule.runOnIdle {
+                composeRule.activity.onBackPressedDispatcher.onBackPressed()
+            }
+
+            composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+        }
     }
 
     @Test

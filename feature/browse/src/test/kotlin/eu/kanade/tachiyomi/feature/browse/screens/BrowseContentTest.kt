@@ -11,10 +11,9 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,23 +24,34 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
+import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
+import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_CATEGORY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GROUPING_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_HIDE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_LATEST_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.shelfRetryTag
+import eu.kanade.tachiyomi.feature.browse.components.shelfWebViewTag
+import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
+import eu.kanade.tachiyomi.feature.browse.state.BrowseShelf
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
+import eu.kanade.tachiyomi.feature.browse.state.WorkEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -65,29 +75,31 @@ class BrowseContentTest {
     private val royalRoad = BrowseSource(id = 3L, name = "Royal Road", language = "en", kind = MediaKind.NOVEL)
     private val local = BrowseSource(id = 0L, name = "Local source", language = "other", isLocal = true)
 
+    private val work =
+        CatalogItem(
+            key = WorkKey(sourceId = mangaDex.id, path = "/frieren"),
+            title = "Frieren",
+            kind = MediaKind.MANGA,
+        )
+
     private val loaded =
         BrowseUiState(
             isLoading = false,
-            groups =
+            pinned = listOf(BrowseSourceRow(source = mangaDex, isPinned = true)),
+            others =
                 listOf(
                     BrowseSourceGroup(
-                        section = BrowseSection.Pinned,
-                        rows = listOf(BrowseSourceRow(source = mangaDex, isPinned = true, isShowingLanguage = true)),
-                    ),
-                    BrowseSourceGroup(
-                        section = BrowseSection.Language("en"),
+                        section = BrowseSection.All,
                         rows =
                             listOf(
-                                BrowseSourceRow(source = bato, isPinned = false, isShowingLanguage = false),
-                                BrowseSourceRow(source = mangaDex, isPinned = true, isShowingLanguage = false),
+                                BrowseSourceRow(source = bato, isLastUsed = true),
+                                BrowseSourceRow(source = royalRoad),
+                                BrowseSourceRow(source = local),
                             ),
                     ),
-                    BrowseSourceGroup(
-                        section = BrowseSection.Language("other"),
-                        rows = listOf(BrowseSourceRow(source = local, isPinned = false, isShowingLanguage = false)),
-                    ),
                 ),
-            enabledLanguages = setOf("en"),
+            shelves =
+                mapOf(mangaDex.id to BrowseShelf(entries = listOf(CatalogEntry(item = work, isInLibrary = true)))),
         )
 
     @Test
@@ -104,32 +116,30 @@ class BrowseContentTest {
     }
 
     @Test
-    fun `sources are listed under their section headers`() {
+    fun `pinned sources show their covers and the others a line each`() {
         show(loaded)
 
-        composeRule.onNodeWithText("Pinned").assertIsDisplayed()
-        composeRule.onNodeWithText("English").assertIsDisplayed()
-        composeRule.onNodeWithText("MangaDex (EN)").assertIsDisplayed()
-        composeRule.onNodeWithText("Bato").assertIsDisplayed()
-        composeRule.onNodeWithText("Other").assertExists()
-        composeRule.onNodeWithText("Local source").assertExists()
+        composeRule.onNodeWithText("MangaDex").assertIsDisplayed()
+        composeRule.onNodeWithText("Latest").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Frieren, in library").assertIsDisplayed()
+        composeRule.onNodeWithText("Other sources").assertIsDisplayed()
+        composeRule.onNodeWithText("English • last used").assertIsDisplayed()
+        composeRule.onNodeWithText("English • novels").assertIsDisplayed()
+        composeRule.onNodeWithText("On this device").assertIsDisplayed()
     }
 
     @Test
-    fun `the pin button toggles the pin of its source`() {
-        val events = mutableListOf<BrowseEvent>()
+    fun `without a pinned source the page says how to get covers`() {
+        show(loaded.copy(pinned = emptyList()))
 
-        show(loaded, onEvent = { events += it })
-
-        composeRule.onAllNodesWithContentDescription("Pin").onFirst().performClick()
-
-        assertEquals(listOf(BrowseEvent.PinToggled(bato.id)), events)
+        composeRule.onNodeWithText("Pin a source to see", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Sources").assertIsDisplayed()
     }
 
     @Test
-    fun `a source opens its catalogue and latest opens its latest updates`() {
-        val events = mutableListOf<BrowseEvent>()
+    fun `the title over the covers opens the works shown and a row the popular ones`() {
         val opened = mutableListOf<Pair<Long, Boolean>>()
+        val events = mutableListOf<BrowseEvent>()
 
         show(
             state = loaded,
@@ -138,44 +148,100 @@ class BrowseContentTest {
         )
 
         composeRule.onNodeWithText("Bato").performClick()
-        composeRule.onAllNodesWithText("Latest").onFirst().performClick()
+        composeRule.onNodeWithText("MangaDex").performClick()
 
         assertEquals(listOf(bato.id to false, mangaDex.id to true), opened)
-        assertEquals(listOf(BrowseEvent.SourceOpened(bato), BrowseEvent.SourceOpened(mangaDex)), events)
+        assertEquals(
+            listOf(
+                BrowseEvent.ShelfShown(mangaDex.id),
+                BrowseEvent.SourceOpened(bato),
+                BrowseEvent.SourceOpened(mangaDex),
+            ),
+            events,
+        )
     }
 
     @Test
-    fun `the content type chips show only when the list mixes manga and novels`() {
-        show(loaded)
-
-        composeRule.onNodeWithText("Novel").assertDoesNotExist()
-    }
-
-    @Test
-    fun `a content type chip selects its type`() {
+    fun `a cover opens on a press and asks for the library on a long one`() {
         val events = mutableListOf<BrowseEvent>()
-        val mixed =
-            loaded.copy(
-                isShowingContentTypeFilter = true,
-                groups =
-                    listOf(
-                        BrowseSourceGroup(
-                            section = BrowseSection.Language("en"),
-                            rows =
-                                listOf(
-                                    BrowseSourceRow(source = mangaDex, isPinned = false, isShowingLanguage = false),
-                                    BrowseSourceRow(source = royalRoad, isPinned = false, isShowingLanguage = false),
-                                ),
-                        ),
-                    ),
+
+        show(loaded, onEvent = { events += it })
+
+        composeRule.onNodeWithTag(sourceEntryTag(work.key.path)).performClick()
+        composeRule.onNodeWithTag(sourceEntryTag(work.key.path)).performTouchInput { longClick() }
+
+        assertEquals(
+            listOf<BrowseEvent>(
+                BrowseEvent.Works(WorkEvent.Clicked(work)),
+                BrowseEvent.Works(WorkEvent.LongClicked(work)),
+            ),
+            events.drop(1),
+        )
+    }
+
+    @Test
+    fun `a source that failed can be asked again or opened in the WebView`() {
+        val events = mutableListOf<BrowseEvent>()
+        val sites = mutableListOf<String>()
+        val failed =
+            BrowseShelf(
+                failure = CatalogLoad.Failed(page = 1, message = "HTTP 503"),
+                webUrl = "https://mangadex.example",
             )
 
-        show(mixed, onEvent = { events += it })
+        show(
+            loaded.copy(shelves = mapOf(mangaDex.id to failed)),
+            onEvent = { events += it },
+            onWebViewClick = { _, url -> sites += url },
+        )
 
+        composeRule.onNodeWithText("HTTP 503").assertIsDisplayed()
+        composeRule.onNodeWithTag(shelfRetryTag(mangaDex.id)).performClick()
+        composeRule.onNodeWithTag(shelfWebViewTag(mangaDex.id)).performClick()
+
+        assertEquals(
+            listOf<BrowseEvent>(BrowseEvent.ShelfRetried(mangaDex.id), BrowseEvent.ShelfWebViewOpened(mangaDex.id)),
+            events.drop(1),
+        )
+        assertEquals(listOf("https://mangadex.example"), sites)
+    }
+
+    @Test
+    fun `the menu has the content types only when the list mixes manga and novels`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(loaded.copy(isShowingContentTypeFilter = true), onEvent = { events += it })
+
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
         composeRule.onNodeWithText("Manga").assertIsDisplayed()
         composeRule.onNodeWithText("Novel").performClick()
 
-        assertEquals(listOf(BrowseEvent.ContentTypeSelected(SourceContentType.NOVEL)), events)
+        assertEquals(BrowseEvent.ContentTypeSelected(SourceContentType.NOVEL), events.last())
+    }
+
+    @Test
+    fun `a type and a category in use show as chips that lift them`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(
+            loaded.copy(
+                isShowingContentTypeFilter = true,
+                contentType = SourceContentType.NOVEL,
+                category = SourceCategoryState(names = listOf("Fast"), active = "Fast"),
+            ),
+            onEvent = { events += it },
+        )
+
+        composeRule.onNodeWithText("Novel").performClick()
+        composeRule.onNodeWithText("Fast").performClick()
+
+        assertEquals(
+            listOf(
+                BrowseEvent.ContentTypeSelected(SourceContentType.ALL),
+                BrowseEvent.Category(SourceCategoryEvent.Picked(name = "")),
+            ),
+            events.drop(1),
+        )
     }
 
     @Test
@@ -190,7 +256,7 @@ class BrowseContentTest {
         composeRule.onNodeWithText("Undo").performClick()
         composeRule.waitForIdle()
 
-        assertEquals(listOf(BrowseEvent.SourceHidden(bato.id), BrowseEvent.SourceUnhidden(bato.id)), events)
+        assertEquals(listOf(BrowseEvent.SourceHidden(bato.id), BrowseEvent.SourceUnhidden(bato.id)), events.drop(1))
     }
 
     @Test
@@ -297,15 +363,17 @@ class BrowseContentTest {
         composeRule.onNodeWithTag(SOURCE_MENU_PIN_TAG).performClick()
 
         assertEquals(listOf(bato.id), configured)
-        assertEquals(listOf(BrowseEvent.PinToggled(bato.id)), events)
+        assertEquals(listOf(BrowseEvent.PinToggled(bato.id)), events.drop(1))
     }
 
     @Test
-    fun `a source without settings offers only the pin on a long press`() {
+    fun `a pinned source offers its latest works and hiding on a long press`() {
         show(loaded, onSourceSettingsClick = {})
 
-        composeRule.onNodeWithText("MangaDex (EN)").performTouchInput { longClick() }
+        composeRule.onNodeWithText("MangaDex").performTouchInput { longClick() }
 
+        composeRule.onNodeWithTag(SOURCE_MENU_LATEST_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(SOURCE_MENU_HIDE_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag(SOURCE_MENU_PIN_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag(SOURCE_MENU_SETTINGS_TAG).assertDoesNotExist()
     }
@@ -318,25 +386,31 @@ class BrowseContentTest {
         composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
         composeRule.onNodeWithTag(BROWSE_CATEGORY_TAG).performClick()
 
-        assertEquals(listOf<BrowseEvent>(BrowseEvent.Category(SourceCategoryEvent.PickerOpened)), events)
+        assertEquals(listOf<BrowseEvent>(BrowseEvent.Category(SourceCategoryEvent.PickerOpened)), events.drop(1))
     }
 
     @Test
     fun `an empty category says so`() {
-        show(loaded.copy(groups = emptyList(), category = SourceCategoryState(names = listOf("Fast"), active = "Fast")))
+        show(
+            BrowseUiState(
+                isLoading = false,
+                category = SourceCategoryState(names = listOf("Fast"), active = "Fast"),
+            ),
+        )
 
         composeRule.onNodeWithText("No enabled source is in the category Fast.").assertIsDisplayed()
     }
 
     @Test
-    fun `the filter action opens the sources filter`() {
-        var isFilterOpened = false
+    fun `the filter action and the languages button open the languages and sources`() {
+        var opened = 0
 
-        show(loaded, onFilterClick = { isFilterOpened = true })
+        show(loaded, onFilterClick = { opened++ })
 
         composeRule.onNodeWithTag(BROWSE_FILTER_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_LANGUAGES_TAG).performClick()
 
-        assertTrue(isFilterOpened)
+        assertEquals(2, opened)
     }
 
     @Suppress("LongParameterList") // One default per way out of the screen, so each test sets only its own.
@@ -347,6 +421,7 @@ class BrowseContentTest {
         onFilterClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
+        onWebViewClick: (BrowseSource, String) -> Unit = { _, _ -> },
         overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     ) {
         composeRule.setContent {
@@ -358,6 +433,7 @@ class BrowseContentTest {
                     onFilterClick = onFilterClick,
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
+                    onWebViewClick = onWebViewClick,
                     overflowItems = overflowItems,
                 )
             }

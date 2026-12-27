@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
-import androidx.compose.foundation.layout.Column
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,12 +23,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
-import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -38,7 +36,6 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.SourcesFilterCheckItem
 import eu.kanade.tachiyomi.feature.browse.components.SourcesFilterLanguageItem
 import eu.kanade.tachiyomi.feature.browse.components.SourcesFilterTopBar
-import eu.kanade.tachiyomi.feature.browse.components.languageTitle
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
@@ -48,7 +45,6 @@ import kotlinx.coroutines.flow.filterNotNull
 const val SOURCES_FILTER_SCREEN_TAG = "sources_filter_screen"
 const val SOURCES_FILTER_LIST_TAG = "sources_filter_list"
 
-private val SearchPadding = 8.dp
 private val ListBottomPadding = 16.dp
 private val GroupGap = 8.dp
 
@@ -92,79 +88,112 @@ fun SourcesFilterContent(
             }
     }
 
+    BackHandler(enabled = state.isSearchOpen) { onEvent(SourcesFilterEvent.SearchClosed) }
+
     TachiScaffold(
         modifier = modifier.testTag(SOURCES_FILTER_SCREEN_TAG),
         topBar = {
-            SourcesFilterTopBar(
-                sort = state.sort,
-                onSortSelect = { sort -> onEvent(SourcesFilterEvent.SortSelected(sort)) },
-                onAllToggle = { isEnabled -> onEvent(SourcesFilterEvent.AllToggled(isEnabled)) },
-                onBack = onBack,
-            )
+            SourcesFilterTopBar(state = state, onEvent = onEvent, onBack = onBack)
         },
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            TachiSearchField(
-                query = state.query,
-                onQueryChange = { query -> onEvent(SourcesFilterEvent.QueryChanged(query)) },
-                placeholder = stringResource(R.string.browse_search),
-                modifier =
-                    Modifier
-                        .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = scaled(SearchPadding)),
-            )
+        val place = Modifier.padding(padding)
 
-            when {
-                state.isLoading -> {
-                    DelayedLoadingState(modifier = Modifier.weight(1f))
-                }
+        when {
+            state.isLoading -> {
+                DelayedLoadingState(modifier = place)
+            }
 
-                state.groups.isEmpty() -> {
-                    EmptyState(title = stringResource(R.string.browse_no_sources), modifier = Modifier.weight(1f))
-                }
+            state.groups.isEmpty() -> {
+                EmptyState(title = stringResource(R.string.browse_no_sources), modifier = place)
+            }
 
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f).testTag(SOURCES_FILTER_LIST_TAG),
-                        contentPadding = PaddingValues(bottom = scaled(ListBottomPadding)),
-                    ) {
-                        state.groups.forEach { group -> languageGroup(group = group, onEvent = onEvent) }
-                    }
-                }
+            else -> {
+                LanguageList(state = state, onEvent = onEvent, modifier = place)
             }
         }
     }
 }
 
+@Composable
+private fun LanguageList(
+    state: SourcesFilterUiState,
+    onEvent: (SourcesFilterEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isOpen = { group: SourcesFilterGroup -> state.isSearching || group.language in state.openLanguages }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().testTag(SOURCES_FILTER_LIST_TAG),
+        contentPadding = PaddingValues(top = scaled(GroupGap), bottom = scaled(ListBottomPadding)),
+    ) {
+        state.groups.forEachIndexed { index, group ->
+            val isSelfOpen = isOpen(group)
+
+            languageGroup(
+                group = group,
+                card =
+                    LanguageCard(
+                        isOpen = isSelfOpen,
+                        isFirst = index == 0 || isSelfOpen || isOpen(state.groups[index - 1]),
+                        isLast = index == state.groups.lastIndex || isSelfOpen || isOpen(state.groups[index + 1]),
+                        hasGapAbove = index > 0,
+                    ),
+                isSearching = state.isSearching,
+                onEvent = onEvent,
+            )
+        }
+    }
+}
+
+/** Closed languages share a card; an open one has its own, with its sources. */
+private data class LanguageCard(
+    val isOpen: Boolean,
+    val isFirst: Boolean,
+    val isLast: Boolean,
+    val hasGapAbove: Boolean,
+)
+
 private fun LazyListScope.languageGroup(
     group: SourcesFilterGroup,
+    card: LanguageCard,
+    isSearching: Boolean,
     onEvent: (SourcesFilterEvent) -> Unit,
 ) {
-    val isAllShown = group.isEnabled && group.isAllVisible
+    val language = group.language
 
-    item(key = "language:${group.language}", contentType = "language") {
+    item(key = "language:$language", contentType = "language") {
         SourcesFilterLanguageItem(
-            title = languageTitle(group.language),
-            isEnabled = group.isEnabled,
+            group = group,
+            isOpen = card.isOpen,
+            onOpenChange =
+                if (isSearching) {
+                    null
+                } else {
+                    { isOpen -> onEvent(SourcesFilterEvent.LanguageFolded(language = language, isOpen = isOpen)) }
+                },
             onToggle = { isEnabled ->
-                onEvent(SourcesFilterEvent.LanguageToggled(language = group.language, isEnabled = isEnabled))
+                onEvent(SourcesFilterEvent.LanguageToggled(language = language, isEnabled = isEnabled))
             },
             modifier =
                 Modifier
-                    .padding(top = scaled(GroupGap))
-                    .tachiCardRow(isFirst = true, isLast = !isAllShown && group.rows.isEmpty()),
+                    .animateItem()
+                    .padding(top = if (card.isFirst && card.hasGapAbove) scaled(GroupGap) else 0.dp)
+                    .tachiCardRow(isFirst = card.isFirst, isLast = !card.isOpen && card.isLast),
         )
     }
 
-    if (isAllShown) {
-        item(key = "all:${group.language}", contentType = "source") {
+    if (!card.isOpen) return
+
+    if (!isSearching && group.count > 1) {
+        item(key = "all:$language", contentType = "source") {
             SourcesFilterCheckItem(
                 title = stringResource(R.string.browse_all_sources),
                 isChecked = group.isAllChecked,
                 onToggle = { isChecked ->
-                    onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = group.language, isChecked = isChecked))
+                    onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = language, isChecked = isChecked))
                 },
-                modifier = Modifier.tachiCardRow(isFirst = false, isLast = group.rows.isEmpty()),
+                modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = false),
             )
         }
     }
@@ -180,7 +209,7 @@ private fun LazyListScope.languageGroup(
             onToggle = { isChecked ->
                 onEvent(SourcesFilterEvent.SourceToggled(sourceId = row.source.id, isChecked = isChecked))
             },
-            modifier = Modifier.tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
+            modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
         )
     }
 }
@@ -198,8 +227,8 @@ private fun SourcesFilterContentPreview() {
                             SourcesFilterGroup(
                                 language = "en",
                                 isEnabled = true,
-                                isAllChecked = false,
-                                isAllVisible = true,
+                                count = 2,
+                                checkedCount = 1,
                                 rows =
                                     listOf(
                                         SourcesFilterRow(
@@ -215,11 +244,12 @@ private fun SourcesFilterContentPreview() {
                             SourcesFilterGroup(
                                 language = "ja",
                                 isEnabled = false,
-                                isAllChecked = true,
-                                isAllVisible = true,
+                                count = 3,
+                                checkedCount = 0,
                                 rows = emptyList(),
                             ),
                         ),
+                    openLanguages = setOf("en"),
                 ),
             onEvent = {},
             onBack = {},

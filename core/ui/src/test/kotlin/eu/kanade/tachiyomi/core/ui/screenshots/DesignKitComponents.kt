@@ -67,6 +67,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiColorSwatch
+import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverBadge
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverBadgeDefaults
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverBadgeText
@@ -76,6 +77,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldArrow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRows
@@ -101,7 +103,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
-import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
@@ -113,6 +114,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
@@ -456,13 +458,20 @@ internal fun SettingsSection() {
 
 @Composable
 private fun FoldSpecimen() {
-    Specimen("TachiFoldTitle, TachiFoldCountRow") {
+    Specimen("TachiFoldTitle, TachiFoldCountRow, TachiCompactRow, TachiFoldArrow") {
         TachiFoldTitle(title = "Installed", count = 12, isExpanded = true, onExpandedChange = {}) {
             RefreshButton()
         }
 
         TachiCardGroups(margin = 0.dp) {
             TachiFoldCountRow(label = "English", count = 48, isExpanded = false, onExpandedChange = {})
+            TachiCompactRow(
+                title = "MangaDex",
+                summary = "English",
+                icon = { TachiSourceIcon(name = "MangaDex", url = null, size = TachiSourceIconSize) },
+            ) {
+                TachiFoldArrow(isExpanded = false)
+            }
         }
     }
 }
@@ -540,11 +549,6 @@ internal fun BarSection() {
 @Composable
 internal fun FieldSection() {
     KitSection("Fields") {
-        Specimen("TachiSearchField") {
-            TachiSearchField(query = "Blue Period", onQueryChange = {}, placeholder = "Search")
-            TachiSearchField(query = "", onQueryChange = {}, placeholder = "Search")
-        }
-
         Specimen("TachiTextField, TachiPasswordField") {
             TachiTextField(value = "Reading", onValueChange = {}, label = { Text("Category") })
             TachiTextField(

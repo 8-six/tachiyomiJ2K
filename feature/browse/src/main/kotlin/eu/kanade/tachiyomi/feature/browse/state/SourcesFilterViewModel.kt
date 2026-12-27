@@ -75,15 +75,7 @@ class SourcesFilterViewModel(
 
         when (event) {
             is SourcesFilterEvent.LanguageToggled -> {
-                val languages = preferences.enabledLanguages()
-
-                languages.set(
-                    SourcesFilterBuilder.toggleLanguage(
-                        enabledLanguages = languages.get(),
-                        language = event.language,
-                        isEnabled = event.isEnabled,
-                    ),
-                )
+                toggleLanguage(language = event.language, isEnabled = event.isEnabled)
             }
 
             is SourcesFilterEvent.LanguageSourcesToggled -> {
@@ -95,6 +87,8 @@ class SourcesFilterViewModel(
                         isChecked = event.isChecked,
                     ),
                 )
+
+                if (event.isChecked) toggleLanguage(language = event.language, isEnabled = true)
             }
 
             is SourcesFilterEvent.SourceToggled -> {
@@ -110,9 +104,27 @@ class SourcesFilterViewModel(
             }
 
             is SourcesFilterEvent.QueryChanged,
+            is SourcesFilterEvent.LanguageFolded,
+            SourcesFilterEvent.SearchOpened,
+            SourcesFilterEvent.SearchClosed,
             SourcesFilterEvent.NoticeShown,
             -> {}
         }
+    }
+
+    private fun toggleLanguage(
+        language: String,
+        isEnabled: Boolean,
+    ) {
+        val languages = preferences.enabledLanguages()
+
+        languages.set(
+            SourcesFilterBuilder.toggleLanguage(
+                enabledLanguages = languages.get(),
+                language = language,
+                isEnabled = isEnabled,
+            ),
+        )
     }
 
     private fun toggleSource(
@@ -120,15 +132,30 @@ class SourcesFilterViewModel(
         isChecked: Boolean,
     ) {
         val hidden = preferences.hiddenSources()
-        val ids = hidden.get()
+        val settings = currentSettings()
+        val language = latestSources.firstOrNull { source -> source.id == sourceId }?.language
 
-        hidden.set(
-            if (isChecked) {
-                BrowseSourcePreferences.unhide(hiddenIds = ids, sourceId = sourceId)
-            } else {
-                BrowseSourcePreferences.hide(hiddenIds = ids, sourceId = sourceId)
-            },
-        )
+        when {
+            !isChecked -> {
+                hidden.set(BrowseSourcePreferences.hide(hiddenIds = settings.hiddenIds, sourceId = sourceId))
+            }
+
+            language == null || language in settings.enabledLanguages -> {
+                hidden.set(BrowseSourcePreferences.unhide(hiddenIds = settings.hiddenIds, sourceId = sourceId))
+            }
+
+            else -> {
+                hidden.set(
+                    SourcesFilterBuilder.showOnly(
+                        sources = latestSources,
+                        settings = settings,
+                        language = language,
+                        sourceId = sourceId,
+                    ),
+                )
+                toggleLanguage(language = language, isEnabled = true)
+            }
+        }
     }
 
     private fun toggleAll(isEnabled: Boolean) {

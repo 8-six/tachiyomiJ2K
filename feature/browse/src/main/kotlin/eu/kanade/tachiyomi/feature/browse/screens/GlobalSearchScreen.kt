@@ -274,6 +274,7 @@ private fun GlobalSearchBody(
                 items(items = state.shownRows, key = { row -> row.source.id }) { row ->
                     GlobalSearchSourceRow(
                         row = row,
+                        iconUrl = state.icons[row.source.id],
                         actions = actions,
                         isDuplicate = { entry -> entry.item.key in duplicateKeys },
                         pick = pick,

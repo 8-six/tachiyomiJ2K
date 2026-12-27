@@ -31,8 +31,8 @@ import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_HAS_RESULTS_T
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_PINNED_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchOpenTag
-import eu.kanade.tachiyomi.feature.browse.components.globalSearchRetryTag
-import eu.kanade.tachiyomi.feature.browse.components.globalSearchWebViewTag
+import eu.kanade.tachiyomi.feature.browse.components.shelfRetryTag
+import eu.kanade.tachiyomi.feature.browse.components.shelfWebViewTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceHistoryTag
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
@@ -111,7 +111,7 @@ class GlobalSearchContentTest {
 
         show(ERROR, onEvent = { events += it })
         composeRule.onNodeWithText("Search failed: HTTP 503").assertIsDisplayed()
-        composeRule.onNodeWithTag(globalSearchRetryTag(COMICK.id)).performClick()
+        composeRule.onNodeWithTag(shelfRetryTag(COMICK.id)).performClick()
 
         assertEquals(listOf(GlobalSearchEvent.RetryRequested(COMICK.id)), events)
     }
@@ -120,7 +120,7 @@ class GlobalSearchContentTest {
     fun `a failed source without a site offers no webview`() {
         show(ERROR)
 
-        composeRule.onNodeWithTag(globalSearchWebViewTag(COMICK.id)).assertDoesNotExist()
+        composeRule.onNodeWithTag(shelfWebViewTag(COMICK.id)).assertDoesNotExist()
     }
 
     @Test
@@ -132,10 +132,10 @@ class GlobalSearchContentTest {
             .onNodeWithText("The site asks for a Cloudflare check. Open it in WebView to pass it.")
             .assertIsDisplayed()
         composeRule
-            .onNodeWithTag(globalSearchWebViewTag(COMICK.id))
+            .onNodeWithTag(shelfWebViewTag(COMICK.id))
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        composeRule.onNodeWithTag(globalSearchRetryTag(COMICK.id)).performClick()
+        composeRule.onNodeWithTag(shelfRetryTag(COMICK.id)).performClick()
 
         assertEquals(
             listOf(GlobalSearchEvent.WebViewOpened(COMICK.id), GlobalSearchEvent.RetryRequested(COMICK.id)),
@@ -148,7 +148,7 @@ class GlobalSearchContentTest {
         show(WEB_ERROR.copy(rows = ERROR.rows.map { row -> row.copy(webUrl = SITE) }))
 
         composeRule.onNodeWithText("Search failed: HTTP 503").assertIsDisplayed()
-        composeRule.onNodeWithTag(globalSearchWebViewTag(COMICK.id)).assertIsDisplayed()
+        composeRule.onNodeWithTag(shelfWebViewTag(COMICK.id)).assertIsDisplayed()
     }
 
     @Test

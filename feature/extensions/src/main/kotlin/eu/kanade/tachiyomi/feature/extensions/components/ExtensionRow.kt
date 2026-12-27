@@ -17,8 +17,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -64,10 +66,10 @@ internal fun ExtensionRow(
             )
         }
 
-    ExtensionListRow(
+    TachiCompactRow(
         title = extension.name,
         summary = warning?.let { stringResource(it) } ?: details(extension, isShowingLanguage),
-        icon = { TachiSourceIcon(name = extension.name, url = extension.iconUrl, size = ExtensionIconSize) },
+        icon = { TachiSourceIcon(name = extension.name, url = extension.iconUrl, size = TachiSourceIconSize) },
         modifier = modifier.then(press).testTag(EXTENSION_ROW_TAG + extension.id),
         isProblem = warning != null,
     ) {

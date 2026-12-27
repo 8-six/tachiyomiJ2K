@@ -14,11 +14,13 @@ import eu.kanade.tachiyomi.domain.browse.SourcesFilterGroup
 import eu.kanade.tachiyomi.domain.browse.SourcesFilterRow
 import eu.kanade.tachiyomi.domain.browse.SourcesSort
 import eu.kanade.tachiyomi.feature.browse.components.SOURCES_FILTER_MORE_TAG
-import eu.kanade.tachiyomi.feature.browse.components.SOURCES_FILTER_SORT_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCES_FILTER_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.sourcesFilterSwitchTag
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourcesToggleNotice
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -45,8 +47,8 @@ class SourcesFilterContentTest {
                     SourcesFilterGroup(
                         language = "en",
                         isEnabled = true,
-                        isAllChecked = false,
-                        isAllVisible = true,
+                        count = 2,
+                        checkedCount = 1,
                         rows =
                             listOf(
                                 SourcesFilterRow(source = bato, isChecked = false),
@@ -56,19 +58,22 @@ class SourcesFilterContentTest {
                     SourcesFilterGroup(
                         language = "es",
                         isEnabled = false,
-                        isAllChecked = true,
-                        isAllVisible = true,
+                        count = 3,
+                        checkedCount = 0,
                         rows = emptyList(),
                     ),
                 ),
+            openLanguages = setOf("en"),
         )
 
     @Test
-    fun `languages show their switch and enabled languages their sources`() {
+    fun `languages show their switch and open languages their sources`() {
         show(loaded)
 
-        composeRule.onNodeWithText("English").assertIsOn()
-        composeRule.onNodeWithText("Spanish").assertIsOff()
+        composeRule.onNodeWithTag(sourcesFilterSwitchTag("en")).assertIsOn()
+        composeRule.onNodeWithTag(sourcesFilterSwitchTag("es")).assertIsOff()
+        composeRule.onNodeWithText("1 of 2 sources").assertIsDisplayed()
+        composeRule.onNodeWithText("None of 3").assertIsDisplayed()
         composeRule.onNodeWithText("All sources").assertIsOff()
         composeRule.onNodeWithText("Bato").assertIsOff()
         composeRule.onNodeWithText("MangaDex").assertIsOn()
@@ -80,6 +85,7 @@ class SourcesFilterContentTest {
 
         show(loaded, onEvent = { events += it })
 
+        composeRule.onNodeWithTag(sourcesFilterSwitchTag("es")).performClick()
         composeRule.onNodeWithText("Spanish").performClick()
         composeRule.onNodeWithText("All sources").performClick()
         composeRule.onNodeWithText("MangaDex").performClick()
@@ -87,6 +93,7 @@ class SourcesFilterContentTest {
         assertEquals(
             listOf(
                 SourcesFilterEvent.LanguageToggled(language = "es", isEnabled = true),
+                SourcesFilterEvent.LanguageFolded(language = "es", isOpen = true),
                 SourcesFilterEvent.LanguageSourcesToggled(language = "en", isChecked = true),
                 SourcesFilterEvent.SourceToggled(sourceId = mangaDex.id, isChecked = false),
             ),
@@ -95,12 +102,12 @@ class SourcesFilterContentTest {
     }
 
     @Test
-    fun `the menus sort and disable all`() {
+    fun `the menu sorts and disables all`() {
         val events = mutableListOf<SourcesFilterEvent>()
 
         show(loaded, onEvent = { events += it })
 
-        composeRule.onNodeWithTag(SOURCES_FILTER_SORT_TAG).performClick()
+        composeRule.onNodeWithTag(SOURCES_FILTER_MORE_TAG).performClick()
         composeRule.onNodeWithText("Enabled").performClick()
         composeRule.onNodeWithTag(SOURCES_FILTER_MORE_TAG).performClick()
         composeRule.onNodeWithText("Disable all").performClick()
@@ -135,6 +142,26 @@ class SourcesFilterContentTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertTrue(isBack)
+    }
+
+    @Test
+    fun `a search shows the matches of closed languages and back closes it`() {
+        val events = mutableListOf<SourcesFilterEvent>()
+        var isBack = false
+
+        show(
+            loaded.copy(isSearchOpen = true, query = "dex", openLanguages = emptySet()),
+            onEvent = { events += it },
+            onBack = { isBack = true },
+        )
+
+        composeRule.onNodeWithText("MangaDex").assertIsDisplayed()
+        composeRule.onNodeWithText("All sources").assertDoesNotExist()
+        composeRule.onNodeWithTag(SOURCES_FILTER_SEARCH_TAG).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(listOf<SourcesFilterEvent>(SourcesFilterEvent.SearchClosed), events)
+        assertFalse(isBack)
     }
 
     @Test

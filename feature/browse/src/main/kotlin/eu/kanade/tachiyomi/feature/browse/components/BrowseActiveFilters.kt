@@ -14,28 +14,46 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
+import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
+import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 
 private val ChipSpacing = 8.dp
+private val TopGap = 4.dp
 
-/** J2K's All | Manga | Novel row, shown once both kinds of sources are listed. */
+/** What the ⋮ limits the sources to, since the list alone does not say so. A press on a chip lifts its limit. */
 @Composable
-internal fun BrowseContentTypeChips(
-    selected: SourceContentType,
-    onSelect: (SourceContentType) -> Unit,
+internal fun BrowseActiveFilters(
+    state: BrowseUiState,
+    onEvent: (BrowseEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isTypeActive = state.isShowingContentTypeFilter && state.contentType != SourceContentType.ALL
+    val category = state.category.active
+
+    if (!isTypeActive && category.isEmpty()) return
+
     Row(
         modifier =
             modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = TachiTokens.ListHorizontalMargin),
+                .padding(horizontal = TachiTokens.CardMargin)
+                .padding(top = scaled(TopGap)),
         horizontalArrangement = Arrangement.spacedBy(scaled(ChipSpacing)),
     ) {
-        SourceContentType.entries.forEach { type ->
+        if (isTypeActive) {
             TachiFilterChip(
-                label = stringResource(type.labelRes()),
-                selected = type == selected,
-                onClick = { onSelect(type) },
+                label = stringResource(state.contentType.labelRes()),
+                selected = true,
+                onClick = { onEvent(BrowseEvent.ContentTypeSelected(SourceContentType.ALL)) },
+            )
+        }
+
+        if (category.isNotEmpty()) {
+            TachiFilterChip(
+                label = category,
+                selected = true,
+                onClick = { onEvent(BrowseEvent.Category(SourceCategoryEvent.Picked(name = ""))) },
             )
         }
     }

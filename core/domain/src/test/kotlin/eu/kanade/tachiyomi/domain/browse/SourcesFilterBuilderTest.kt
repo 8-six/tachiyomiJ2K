@@ -21,13 +21,14 @@ class SourcesFilterBuilderTest {
     }
 
     @Test
-    fun `enabled languages come first and only they list their sources`() {
+    fun `enabled languages come first and the others list their sources unchecked`() {
         val groups = build(SourcesFilterSettings(enabledLanguages = setOf("ja", "fr")))
 
         assertEquals(listOf("fr", "ja", "en"), groups.map { it.language })
         assertEquals(listOf(true, true, false), groups.map { it.isEnabled })
         assertEquals(listOf(nsfw, french), groups[0].rows.map { it.source })
-        assertTrue(groups[2].rows.isEmpty())
+        assertEquals(listOf(alpha to false, beta to false, novel to false), groups[2].checks())
+        assertEquals(listOf(0 to 3, 2 to 2), listOf(groups[2], groups[0]).map { it.checkedCount to it.count })
     }
 
     @Test
@@ -41,7 +42,8 @@ class SourcesFilterBuilderTest {
     fun `checked state follows the hidden set`() {
         val group = build(SourcesFilterSettings(enabledLanguages = setOf("en"), hiddenIds = setOf("1"))).first()
 
-        assertEquals(listOf(alpha to true, beta to false, novel to true), group.rows.map { it.source to it.isChecked })
+        assertEquals(listOf(alpha to true, beta to false, novel to true), group.checks())
+        assertEquals(2 to 3, group.checkedCount to group.count)
         assertEquals(false, group.isAllChecked)
     }
 
@@ -54,14 +56,23 @@ class SourcesFilterBuilderTest {
     }
 
     @Test
-    fun `the query keeps matching rows and hides the all checkbox`() {
+    fun `the query keeps the languages with a match and still counts all their sources`() {
         val groups =
-            build(SourcesFilterSettings(enabledLanguages = setOf("en", "ja"), hiddenIds = setOf("1"), query = "a"))
+            build(SourcesFilterSettings(enabledLanguages = setOf("en", "ja"), hiddenIds = setOf("1"), query = "alp"))
 
-        assertEquals(listOf(alpha, beta), groups[0].rows.map { it.source })
-        assertEquals(listOf(japanese), groups[1].rows.map { it.source })
-        assertTrue(groups.none { it.isAllVisible })
-        assertEquals(false, groups[0].isAllChecked)
+        assertEquals(listOf("en"), groups.map { it.language })
+        assertEquals(listOf(alpha to true), groups.single().checks())
+        assertEquals(2 to 3, groups.single().checkedCount to groups.single().count)
+    }
+
+    @Test
+    fun `the first source of a language that is off is shown alone`() {
+        val settings = SourcesFilterSettings(enabledLanguages = setOf("ja"), hiddenIds = setOf("1", "4"))
+
+        assertEquals(
+            setOf("2", "3", "4"),
+            SourcesFilterBuilder.showOnly(sources = all, settings = settings, language = "en", sourceId = 1L),
+        )
     }
 
     @Test
@@ -126,4 +137,7 @@ class SourcesFilterBuilderTest {
 
     private fun build(settings: SourcesFilterSettings): List<SourcesFilterGroup> =
         SourcesFilterBuilder.build(sources = all, settings = settings)
+
+    private fun SourcesFilterGroup.checks(): List<Pair<BrowseSource, Boolean>> =
+        rows.map { row -> row.source to row.isChecked }
 }

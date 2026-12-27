@@ -8,8 +8,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -17,37 +19,38 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
-import eu.kanade.tachiyomi.domain.browse.BrowseGrouping
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
-import eu.kanade.tachiyomi.feature.browse.components.BrowseContentTypeChips
+import eu.kanade.tachiyomi.feature.browse.components.BrowseActiveFilters
 import eu.kanade.tachiyomi.feature.browse.components.BrowseOverflowMenu
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSearchBar
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
+import eu.kanade.tachiyomi.feature.browse.components.WorkOverlays
 import eu.kanade.tachiyomi.feature.browse.components.rememberBrowseSearchField
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
-import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
+import eu.kanade.tachiyomi.feature.browse.state.WorkEvent
+import kotlinx.coroutines.flow.mapNotNull
 
 const val BROWSE_SCREEN_TAG = "browse_screen"
 const val BROWSE_FILTER_TAG = "browse_filter_action"
 
 /**
- * What leaving Browse can lead to: a source, its latest titles, the filter screen, local folders, a source's own
- * settings, a global search or the app's main overflow (Settings among it).
+ * What leaving Browse can lead to: a work, a source, its latest titles, the site of one that failed, the languages and
+ * sources, local folders, a source's own settings, a global search or the app's main overflow (Settings among it).
  */
 @Suppress("LongParameterList") // The ViewModel and the ways out of the screen.
 @Composable
@@ -55,6 +58,8 @@ fun BrowseScreen(
     viewModel: BrowseViewModel,
     onSourceClick: (source: BrowseSource, isLatest: Boolean) -> Unit,
     onFilterClick: () -> Unit,
+    onWorkClick: (WorkKey) -> Unit,
+    onWebViewClick: (source: BrowseSource, url: String) -> Unit,
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
@@ -62,6 +67,22 @@ fun BrowseScreen(
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val latestOnWorkClick by rememberUpdatedState(onWorkClick)
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(BrowseEvent.Resumed)
+        onPauseOrDispose {}
+    }
+
+    // The work is stored before it opens, so its details find it; the screen opens it once.
+    LaunchedEffect(viewModel) {
+        viewModel.state
+            .mapNotNull { current -> current.works.opened }
+            .collect { key ->
+                viewModel.onEvent(BrowseEvent.Works(WorkEvent.Opened))
+                latestOnWorkClick(key)
+            }
+    }
 
     BrowseContent(
         state = state,
@@ -69,6 +90,7 @@ fun BrowseScreen(
         onSourceClick = onSourceClick,
         onFilterClick = onFilterClick,
         modifier = modifier,
+        onWebViewClick = onWebViewClick,
         onLocalFoldersClick = onLocalFoldersClick,
         onSourceSettingsClick = onSourceSettingsClick,
         onGlobalSearch = onGlobalSearch,
@@ -85,6 +107,7 @@ fun BrowseContent(
     onSourceClick: (source: BrowseSource, isLatest: Boolean) -> Unit,
     onFilterClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onWebViewClick: (source: BrowseSource, url: String) -> Unit = { _, _ -> },
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
@@ -97,6 +120,7 @@ fun BrowseContent(
             onEvent = onEvent,
             onSourceClick = onSourceClick,
             onHide = rememberBrowseSourceHiding(host = snackbar, onEvent = onEvent),
+            onWebView = onWebViewClick,
             onSettings = onSourceSettingsClick,
         )
 
@@ -106,35 +130,47 @@ fun BrowseContent(
     TachiScaffold(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection).testTag(BROWSE_SCREEN_TAG),
         topBar = {
-            TachiTabHeader(title = stringResource(R.string.browse_title), scrollBehavior = topBarScroll) { place ->
-                BrowseSearchBar(field = searchField, modifier = place, onGlobalSearch = onGlobalSearch) {
-                    BrowseTopBarActions(
+            TachiTabHeader(
+                title = stringResource(R.string.browse_title),
+                scrollBehavior = topBarScroll,
+                actions = {
+                    TachiIconButton(
+                        icon = ImageVector.vectorResource(R.drawable.ic_filter_list_24dp),
+                        contentDescription = stringResource(R.string.browse_languages_and_sources),
+                        onClick = onFilterClick,
+                        modifier = Modifier.testTag(BROWSE_FILTER_TAG),
+                    )
+                    BrowseOverflowMenu(
                         state = state,
                         onEvent = onEvent,
-                        onFilterClick = onFilterClick,
                         onLocalFoldersClick = onLocalFoldersClick,
                         overflowItems = overflowItems,
                     )
-                }
+                },
+            ) { place ->
+                BrowseSearchBar(field = searchField, modifier = place, onGlobalSearch = onGlobalSearch)
             }
         },
         snackbarHost = { TachiSnackbarHost(hostState = snackbar, modifier = Modifier.bottomBarPadding()) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            if (state.isShowingContentTypeFilter) {
-                BrowseContentTypeChips(
-                    selected = state.contentType,
-                    onSelect = { type -> onEvent(BrowseEvent.ContentTypeSelected(type)) },
-                    modifier = Modifier.padding(vertical = scaled(4.dp)),
-                )
-            }
-
-            BrowseBody(state = state, actions = actions, modifier = Modifier.weight(1f))
+            BrowseActiveFilters(state = state, onEvent = onEvent)
+            BrowseBody(
+                state = state,
+                actions = actions,
+                onLanguagesClick = onFilterClick,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 
     SourceCategoryDialogs(state = state.category, onEvent = { event -> onEvent(BrowseEvent.Category(event)) })
+    WorkOverlays(
+        state = state.works,
+        snackbar = snackbar,
+        onEvent = { event -> onEvent(BrowseEvent.Works(event)) },
+    )
 }
 
 // What a source row does, with the source recorded as opened on the way.
@@ -143,9 +179,10 @@ private fun rememberBrowseActions(
     onEvent: (BrowseEvent) -> Unit,
     onSourceClick: (source: BrowseSource, isLatest: Boolean) -> Unit,
     onHide: (BrowseSource) -> Unit,
+    onWebView: (source: BrowseSource, url: String) -> Unit,
     onSettings: ((BrowseSource) -> Unit)?,
 ): BrowseListActions =
-    remember(onEvent, onSourceClick, onHide, onSettings) {
+    remember(onEvent, onSourceClick, onHide, onWebView, onSettings) {
         BrowseListActions(
             onEvent = onEvent,
             onOpen = { source, isLatest ->
@@ -153,33 +190,13 @@ private fun rememberBrowseActions(
                 onSourceClick(source, isLatest)
             },
             onHide = onHide,
+            onWebView = { source, url ->
+                onEvent(BrowseEvent.ShelfWebViewOpened(source.id))
+                onWebView(source, url)
+            },
             onSettings = onSettings,
         )
     }
-
-@Composable
-private fun BrowseTopBarActions(
-    state: BrowseUiState,
-    onEvent: (BrowseEvent) -> Unit,
-    onFilterClick: () -> Unit,
-    onLocalFoldersClick: (() -> Unit)?,
-    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)?,
-) {
-    TachiIconButton(
-        icon = ImageVector.vectorResource(R.drawable.ic_rule_24dp),
-        contentDescription = stringResource(R.string.browse_filter),
-        onClick = onFilterClick,
-        modifier = Modifier.testTag(BROWSE_FILTER_TAG),
-    )
-    BrowseOverflowMenu(
-        isGroupedByRepository = state.grouping == BrowseGrouping.REPOSITORY,
-        isCategoryActive = state.category.active.isNotEmpty(),
-        onGroupingClick = { onEvent(BrowseEvent.GroupingToggled) },
-        onCategoryClick = { onEvent(BrowseEvent.Category(SourceCategoryEvent.PickerOpened)) },
-        onLocalFoldersClick = onLocalFoldersClick,
-        overflowItems = overflowItems,
-    )
-}
 
 @Preview
 @Composable
@@ -192,25 +209,14 @@ private fun BrowseContentPreview() {
             state =
                 BrowseUiState(
                     isLoading = false,
-                    groups =
+                    pinned = listOf(BrowseSourceRow(source = mangaDex, isPinned = true)),
+                    others =
                         listOf(
                             BrowseSourceGroup(
-                                section = BrowseSection.Pinned,
-                                rows =
-                                    listOf(
-                                        BrowseSourceRow(source = mangaDex, isPinned = true, isShowingLanguage = true),
-                                    ),
-                            ),
-                            BrowseSourceGroup(
-                                section = BrowseSection.Language("en"),
-                                rows =
-                                    listOf(
-                                        BrowseSourceRow(source = mangaDex, isPinned = true, isShowingLanguage = false),
-                                        BrowseSourceRow(source = novelBin, isPinned = false, isShowingLanguage = false),
-                                    ),
+                                section = BrowseSection.All,
+                                rows = listOf(BrowseSourceRow(source = novelBin)),
                             ),
                         ),
-                    isShowingContentTypeFilter = true,
                 ),
             onEvent = {},
             onSourceClick = { _, _ -> },

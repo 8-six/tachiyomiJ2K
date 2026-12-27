@@ -21,12 +21,23 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
     backStack: NavBackStack<NavKey>,
 ) {
     entry<BrowseRoute>(metadata = TabPageMetadata) {
+        val browseViewModel = viewModel { (graph as BrowseGraph).browseViewModel }
+
         BrowseScreen(
-            viewModel = viewModel { (graph as BrowseGraph).browseViewModel },
+            viewModel = browseViewModel,
             onSourceClick = { source, isLatest ->
                 backStack.push(SourceRoute(sourceId = source.id, name = source.name, isLatest = isLatest))
             },
             onFilterClick = { backStack.push(SourcesFilterRoute) },
+            onWorkClick = { key ->
+                val shelf = browseViewModel.state.value.shelves[key.sourceId]
+                val found = shelf?.run { entries.firstOrNull { entry -> entry.item.key == key } }
+
+                backStack.push(entryRoute(key = key, found = found))
+            },
+            onWebViewClick = { source, url ->
+                backStack.push(WebViewRoute(url = url, sourceId = source.id, title = source.name))
+            },
             modifier = Modifier.fillMaxSize(),
             onLocalFoldersClick = { backStack.push(LocalFoldersRoute) },
             onSourceSettingsClick = { source ->

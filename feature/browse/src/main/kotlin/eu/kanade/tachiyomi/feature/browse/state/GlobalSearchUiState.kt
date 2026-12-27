@@ -16,6 +16,8 @@ data class GlobalSearchUiState(
     /** The sources are still being read; no row is known yet. */
     val isLoadingSources: Boolean = true,
     val rows: List<GlobalSearchRow> = emptyList(),
+    /** Icon URLs by source. */
+    val icons: Map<Long, String> = emptyMap(),
     /** J2K's `only_search_pinned`. */
     val isPinnedOnly: Boolean = false,
     /** J2K's `only_search_with_results`. */

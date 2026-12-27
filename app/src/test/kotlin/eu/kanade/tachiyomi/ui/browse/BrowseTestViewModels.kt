@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategorySettingsViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsRepository
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsViewModelFactory
+import eu.kanade.tachiyomi.feature.browse.state.SourceShelves
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -36,13 +37,20 @@ internal fun testBrowseViewModel(
     preferences: Preferences,
     sources: List<BrowseSource> = emptyList(),
 ): BrowseViewModel =
-    BrowseViewModel(
-        preferences = preferences,
-        sources = fixedBrowseSources(sources),
-        icons = noBrowseSourceIcons(),
-        clock = BrowseClock { 0L },
-        defaultDispatcher = UnconfinedTestDispatcher(),
-    )
+    testSourceServices(preferences, sources).let { services ->
+        BrowseViewModel(
+            services = services,
+            shelves =
+                SourceShelves(
+                    catalogs = services.catalogs,
+                    clock = BrowseClock { 0L },
+                    dispatcher = UnconfinedTestDispatcher(),
+                ),
+            icons = noBrowseSourceIcons(),
+            clock = BrowseClock { 0L },
+            defaultDispatcher = UnconfinedTestDispatcher(),
+        )
+    }
 
 /** The settings' source category dialogs over [sources]. */
 internal fun testSourceCategorySettingsViewModel(
@@ -102,7 +110,7 @@ internal fun fixedBrowseSources(list: List<BrowseSource>): BrowseSources =
         override fun packageOf(sourceId: Long): String? = null
     }
 
-private fun noBrowseSourceIcons(): BrowseSourceIcons =
+internal fun noBrowseSourceIcons(): BrowseSourceIcons =
     object : BrowseSourceIcons {
         override val icons: Flow<Map<Long, String>> = flowOf(emptyMap())
     }

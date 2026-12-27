@@ -11,7 +11,6 @@ import eu.kanade.tachiyomi.extension.novel.InstalledNovelPlugin
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.local.LocalSource
 
-private const val ALL_LANGUAGES = "all"
 private const val LOCAL_LANGUAGE = "other"
 
 /** Every source Browse lists: extension sources, LNReader plugin sources, then Local. */
@@ -55,10 +54,8 @@ internal fun browseSourceIconsOf(
 private fun extensionSources(
     extension: LoadedExtension,
     repository: String?,
-): List<BrowseSource> {
-    val isAllOnly = extension.sources.all { source -> source.lang == ALL_LANGUAGES }
-
-    return extension.sources.map { source ->
+): List<BrowseSource> =
+    extension.sources.map { source ->
         BrowseSource(
             id = source.id,
             name = source.name,
@@ -66,13 +63,10 @@ private fun extensionSources(
             kind = MediaKind.MANGA,
             isNsfw = extension.isNsfw,
             isLatestSupported = source.supportsLatest,
-            extensionLanguage = extension.lang,
-            isExtensionAllOnly = isAllOnly,
             repository = repository,
             isConfigurable = source is ConfigurableSource,
         )
     }
-}
 
 private fun pluginSource(plugin: InstalledNovelPlugin): BrowseSource =
     BrowseSource(

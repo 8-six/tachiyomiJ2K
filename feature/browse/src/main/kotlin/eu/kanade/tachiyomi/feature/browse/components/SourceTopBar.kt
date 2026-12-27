@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -11,34 +8,22 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
-import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
-import kotlinx.coroutines.flow.drop
 
 const val SOURCE_SEARCH_TAG = "source_search"
 const val SOURCE_WEBVIEW_TAG = "source_webview"
@@ -50,7 +35,7 @@ private const val LOCAL_SOURCE_HELP_URL = "https://mihon.app/docs/guides/local-s
  * J2K's browse source toolbar: the source name, a search that runs on the keyboard's search key, the grid or list
  * toggle and the source's settings.
  */
-@Suppress("CognitiveComplexMethod") // One flat branch per J2K toolbar action.
+@Suppress("CognitiveComplexMethod", "LongMethod") // One flat branch per J2K toolbar action.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SourceTopBar(
@@ -64,7 +49,15 @@ internal fun SourceTopBar(
         title = {
             if (state.isSearchOpen) {
                 // A history entry or a submit replaces the query, so the field starts again from it.
-                key(state.query) { SourceSearchInput(initialText = state.searchText, onEvent = onEvent) }
+                key(state.query) {
+                    BarSearchField(
+                        initialText = state.searchText,
+                        hint = stringResource(R.string.source_search_hint),
+                        onTextChange = { text -> onEvent(SourceEvent.SearchTextChanged(text)) },
+                        onSearch = { onEvent(SourceEvent.SearchSubmitted) },
+                        tag = SOURCE_SEARCH_TAG,
+                    )
+                }
             } else {
                 Text(text = state.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -160,53 +153,6 @@ private fun DisplayToggle(
                 contentDescription =
                     stringResource(if (isList) R.string.source_display_grid else R.string.source_display_list),
                 modifier = Modifier.size(TachiTokens.Icon),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SourceSearchInput(
-    initialText: String,
-    onEvent: (SourceEvent) -> Unit,
-) {
-    val field = rememberTextFieldState(initialText)
-    val endTyping = rememberTypingEnd()
-    val focus = remember { FocusRequester() }
-    val latestOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(field) {
-        // A search that opens with its words shows results, which the keyboard would cover.
-        if (initialText.isEmpty()) focus.requestFocus()
-
-        snapshotFlow { field.text.toString() }
-            .drop(1)
-            .collect { text -> latestOnEvent(SourceEvent.SearchTextChanged(text)) }
-    }
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TachiBarSearchInput(
-            state = field,
-            onSearch = {
-                endTyping()
-                onEvent(SourceEvent.SearchSubmitted)
-            },
-            modifier = Modifier.weight(1f).focusRequester(focus).testTag(SOURCE_SEARCH_TAG),
-            hint = {
-                Text(
-                    text = stringResource(R.string.source_search_hint),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            },
-        )
-
-        if (field.text.isNotEmpty()) {
-            TachiIconButton(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.browse_search_clear),
-                onClick = { field.clearText() },
             )
         }
     }

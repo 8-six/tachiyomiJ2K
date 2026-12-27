@@ -14,7 +14,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.core.ui.components.tachiFold
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -43,7 +45,7 @@ internal fun UpdatesRow(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ExtensionListRow(
+    TachiCompactRow(
         title = pluralStringResource(id = R.plurals.extensions_updates_count, count = updates.size, updates.size),
         summary = updates.map { update -> update.name }.joined(LocalConfiguration.current.locales[0]),
         icon = { StackedIcons(front = updates.first(), back = updates.getOrNull(1)) },
@@ -67,10 +69,10 @@ internal fun MissingSourceRow(
     onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ExtensionListRow(
+    TachiCompactRow(
         title = source.name,
         summary = pluralStringResource(id = R.plurals.extensions_missing, count = source.works.size, source.works.size),
-        icon = { TachiSourceIcon(name = source.name, url = source.iconUrl, size = ExtensionIconSize) },
+        icon = { TachiSourceIcon(name = source.name, url = source.iconUrl, size = TachiSourceIconSize) },
         modifier = modifier.testTag(EXTENSION_MISSING_TAG + source.id),
         isProblem = true,
     ) {
@@ -84,9 +86,9 @@ private fun StackedIcons(
     back: ExtensionInfo?,
 ) {
     if (back == null) {
-        TachiSourceIcon(name = front.name, url = front.iconUrl, size = ExtensionIconSize)
+        TachiSourceIcon(name = front.name, url = front.iconUrl, size = TachiSourceIconSize)
     } else {
-        Box(modifier = Modifier.size(ExtensionIconSize)) {
+        Box(modifier = Modifier.size(TachiSourceIconSize)) {
             TachiSourceIcon(name = back.name, url = back.iconUrl, size = BackIcon)
             // The color of the card around the one in front cuts it out of the one behind.
             Box(

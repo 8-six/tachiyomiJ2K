@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.feature.browse.components
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,7 +17,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
 import eu.kanade.tachiyomi.feature.browse.R
 
-private val TilePadding = 4.dp
 private val MarkPadding = 4.dp
 private val PickedOutline = 3.dp
 
@@ -33,8 +34,10 @@ internal fun BoxScope.PickMark(
         Box(
             modifier =
                 Modifier
-                    .matchParentSize()
+                    .align(Alignment.TopCenter)
                     .padding(TilePadding)
+                    .fillMaxWidth()
+                    .aspectRatio(COVER_ASPECT)
                     .border(width = PickedOutline, color = colors.primary, shape = MaterialTheme.shapes.medium),
         )
         TachiSelectionMark(modifier = Modifier.align(Alignment.TopEnd).padding(TilePadding + MarkPadding))

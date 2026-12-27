@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +32,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 
@@ -48,7 +46,6 @@ private const val BITMAP_DIVIDER = 136
 fun ComponentShowcase(modifier: Modifier = Modifier) {
     val spacing = LocalTachiSpacing.current
     val cover = remember { showcaseBitmap() }
-    val query = remember { mutableStateOf("Blue Period") }
     val segments = remember { listOf("Grid", "List") }
 
     Surface(
@@ -63,12 +60,6 @@ fun ComponentShowcase(modifier: Modifier = Modifier) {
                     .padding(spacing.medium),
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
-            TachiSearchField(
-                query = query.value,
-                onQueryChange = { query.value = it },
-                placeholder = stringResource(R.string.ui_search),
-            )
-
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
                 TachiFilterChip(label = "English", selected = true, onClick = {})
                 TachiFilterChip(label = "Completed", selected = false, onClick = {})

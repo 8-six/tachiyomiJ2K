@@ -41,13 +41,14 @@ internal fun testGlobalSearchViewModelFactory(
 ): GlobalSearchViewModelFactory =
     GlobalSearchViewModelFactory(
         services = testSourceServices(preferences, sources),
+        icons = noBrowseSourceIcons(),
         clock = BrowseClock { 0L },
         dispatcher = UnconfinedTestDispatcher(),
     )
 
 @Suppress("MissingUseCall") // The in-memory database outlives each ViewModel; the test process drops it.
 @OptIn(ExperimentalCoroutinesApi::class)
-private fun testSourceServices(
+internal fun testSourceServices(
     preferences: Preferences,
     sources: List<BrowseSource>,
 ): SourceServices {

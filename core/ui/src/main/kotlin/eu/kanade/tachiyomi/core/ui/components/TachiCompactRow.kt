@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.extensions.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,25 +17,29 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 
-internal val ExtensionIconSize = 32.dp
+/** The icon of a [TachiCompactRow]: of a source, an extension or a store. */
+val TachiSourceIconSize = 32.dp
 
-// The height of a chapter's row, which the lists of the Extensions tab share.
+// The height of a chapter's row.
 private val RowMinHeight = 56.dp
 private val IconEdge = 10.dp
 private val TextGap = 12.dp
 private val TextRoom = 4.dp
 private const val OFF_ALPHA = 0.5f
 
-/** A row of the Extensions tab, as compact as a chapter's: an icon, two lines and what can be done at the end. */
+/**
+ * A source, an extension, a store or a language in a list, as compact as a chapter: an icon, two lines and what can be
+ * done at the end. A row without an [icon] starts at its text.
+ */
 @Suppress("LongParameterList") // The row's two texts and its slots.
 @Composable
-internal fun ExtensionListRow(
+fun TachiCompactRow(
     title: String,
     summary: String,
-    icon: @Composable () -> Unit,
+    icon: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     isProblem: Boolean = false,
     isOff: Boolean = false,
@@ -43,6 +47,7 @@ internal fun ExtensionListRow(
 ) {
     val spacing = LocalTachiSpacing.current
     val dim = Modifier.alpha(if (isOff) OFF_ALPHA else 1f)
+    val start = if (icon == null) TachiTokens.ListHorizontalMargin - scaled(TextGap) else scaled(IconEdge)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -50,9 +55,10 @@ internal fun ExtensionListRow(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = spacing.scaled(RowMinHeight))
-                .padding(start = spacing.scaled(IconEdge), end = spacing.trailingIconEdge),
+                .padding(start = start, end = spacing.trailingIconEdge),
     ) {
-        Box(modifier = dim, contentAlignment = Alignment.Center) { icon() }
+        if (icon != null) Box(modifier = dim, contentAlignment = Alignment.Center) { icon() }
+
         Column(
             verticalArrangement = Arrangement.Center,
             modifier =

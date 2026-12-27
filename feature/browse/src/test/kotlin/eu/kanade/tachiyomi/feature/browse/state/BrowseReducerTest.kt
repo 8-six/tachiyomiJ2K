@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.state
 
-import eu.kanade.tachiyomi.domain.browse.BrowseGrouping
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -17,8 +16,8 @@ class BrowseReducerTest {
                 .reduce(BrowseEvent.GroupingToggled)
 
         assertEquals("dex", state.query)
-        assertEquals(BrowseGrouping.REPOSITORY, state.grouping)
-        assertEquals(BrowseGrouping.LANGUAGE, state.reduce(BrowseEvent.GroupingToggled).grouping)
+        assertTrue(state.isGroupedByRepository)
+        assertFalse(state.reduce(BrowseEvent.GroupingToggled).isGroupedByRepository)
     }
 
     @Test
@@ -46,5 +45,27 @@ class BrowseReducerTest {
 
         assertEquals("dex", state.query)
         assertNull(state.notice)
+    }
+
+    @Test
+    fun `a language opens and closes in the list`() {
+        val open = SourcesFilterUiState().reduce(SourcesFilterEvent.LanguageFolded(language = "en", isOpen = true))
+
+        assertEquals(setOf("en"), open.openLanguages)
+        assertEquals(
+            emptySet<String>(),
+            open.reduce(SourcesFilterEvent.LanguageFolded(language = "en", isOpen = false)).openLanguages,
+        )
+    }
+
+    @Test
+    fun `closing the search of the filter clears it`() {
+        val searching =
+            SourcesFilterUiState()
+                .reduce(SourcesFilterEvent.SearchOpened)
+                .reduce(SourcesFilterEvent.QueryChanged("dex"))
+
+        assertTrue(searching.isSearchOpen)
+        assertEquals(SourcesFilterUiState(), searching.reduce(SourcesFilterEvent.SearchClosed))
     }
 }

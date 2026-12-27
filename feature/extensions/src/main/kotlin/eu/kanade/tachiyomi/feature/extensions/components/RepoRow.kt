@@ -22,9 +22,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoCheck
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
@@ -41,11 +43,11 @@ internal fun RepoRow(
 ) {
     val editLabel = stringResource(R.string.repos_edit)
 
-    ExtensionListRow(
+    TachiCompactRow(
         title = repo.title,
         summary = status(repo),
         icon = {
-            Box(modifier = Modifier.size(ExtensionIconSize), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(TachiSourceIconSize), contentAlignment = Alignment.Center) {
                 Icon(
                     painter = painterResource(R.drawable.ic_store_24dp),
                     contentDescription = null,

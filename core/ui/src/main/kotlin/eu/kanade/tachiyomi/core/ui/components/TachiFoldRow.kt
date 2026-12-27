@@ -27,7 +27,7 @@ fun TachiFoldRow(
     TachiListItem(
         modifier = modifier.tachiFold(isExpanded = isExpanded, onExpandedChange = onExpandedChange),
         supportingContent = { Text(text = summary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        trailingContent = { FoldArrow(isExpanded = isExpanded) },
+        trailingContent = { TachiFoldArrow(isExpanded = isExpanded) },
         colors = tachiItemColors(),
         textVerticalPadding = LocalTachiSpacing.current.itemVertical,
     ) {

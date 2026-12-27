@@ -189,13 +189,9 @@
     <string name="entry_merged_remove_message">Its chapters and their downloads leave the merged entry.</string>
     <string name="entry_merged_unmerge_message">The source its details come from goes back to your library. The merged chapters, their history and their downloads are deleted.</string>
     <string name="entry_merged_unmerge_all">Put the other sources in the library too</string>
-    <string name="entry_merged_order_hint">Each chapter comes from the first source that has it. Drag to change the order.</string>
     <string name="entry_merged_refreshing">Updating the merged chapters</string>
     <string name="entry_merged_options">Options of %1$s</string>
     <string name="entry_merged_open">Open in %1$s</string>
-    <string name="entry_merged_is_info">Gives the details</string>
-    <string name="entry_merged_no_updates">No new chapters</string>
-    <string name="entry_merged_stop_updates">Stop new chapters</string>
     <plurals name="entry_chapters_of_total">
         <item quantity="one">%1$d of %2$d chapter</item>
         <item quantity="other">%1$d of %2$d chapters</item>
@@ -209,6 +205,12 @@
     </plurals>
     <string name="entry_merge_with">Merge with…</string>
     <string name="entry_merged_sources">Merged sources</string>
+    <string name="entry_merged_chapters_title">Where each chapter comes from</string>
+    <string name="entry_merged_range">%1$s–%2$s</string>
+    <string name="entry_merged_range_short">%1$s+</string>
+    <string name="entry_merged_unused">No chapters used</string>
+    <string name="entry_merged_add_hint">Searches the installed sources by title</string>
+    <string name="entry_merged_unmerge_short">Unmerge</string>
     <string name="entry_merged_info">Use details from here</string>
     <string name="entry_merged_updates">Get new chapters</string>
     <string name="entry_merged_move_up">Move up</string>

@@ -186,13 +186,9 @@
     <string name="entry_merged_remove_message">Os capítulos dela e os downloads deles saem da série mesclada.</string>
     <string name="entry_merged_unmerge_message">A fonte que fornece os detalhes volta à sua biblioteca. Os capítulos mesclados, o histórico e os downloads deles são apagados.</string>
     <string name="entry_merged_unmerge_all">Colocar também as outras fontes na biblioteca</string>
-    <string name="entry_merged_order_hint">Cada capítulo vem da primeira fonte que o tem. Arraste para mudar a ordem.</string>
     <string name="entry_merged_refreshing">Atualizando os capítulos mesclados</string>
     <string name="entry_merged_options">Opções de %1$s</string>
     <string name="entry_merged_open">Abrir em %1$s</string>
-    <string name="entry_merged_is_info">Fornece os detalhes</string>
-    <string name="entry_merged_no_updates">Sem novos capítulos</string>
-    <string name="entry_merged_stop_updates">Não receber novos capítulos</string>
     <plurals name="entry_chapters_of_total">
         <item quantity="one">%1$d de %2$d capítulo</item>
         <item quantity="many">%1$d de %2$d capítulos</item>
@@ -208,6 +204,12 @@
     </plurals>
     <string name="entry_merge_with">Mesclar com…</string>
     <string name="entry_merged_sources">Fontes mescladas</string>
+    <string name="entry_merged_chapters_title">De onde vem cada capítulo</string>
+    <string name="entry_merged_range">%1$s a %2$s</string>
+    <string name="entry_merged_range_short">%1$s+</string>
+    <string name="entry_merged_unused">Nenhum capítulo usado</string>
+    <string name="entry_merged_add_hint">Pesquisa pelo título nas fontes instaladas</string>
+    <string name="entry_merged_unmerge_short">Desfazer</string>
     <string name="entry_merged_info">Usar detalhes daqui</string>
     <string name="entry_merged_updates">Receber novos capítulos</string>
     <string name="entry_merged_move_up">Mover para cima</string>

@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.AddMergedSourceRow
+import eu.kanade.tachiyomi.feature.manga.components.MergedChapterStrip
 import eu.kanade.tachiyomi.feature.manga.components.MergedSourceItem
 import eu.kanade.tachiyomi.feature.manga.components.MergedSourcePlace
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
@@ -48,10 +49,11 @@ import kotlinx.coroutines.flow.mapNotNull
 
 const val MERGED_SOURCES_TAG = "merged_sources"
 
-private const val HINT_KEY = "hint"
+private const val CHAPTERS_KEY = "chapters"
 private const val ADD_KEY = "add"
 
 private val HintEdge = 24.dp
+private val GroupGap = 12.dp
 private val ListEnd = 16.dp
 private val ProgressHeight = 4.dp
 
@@ -101,7 +103,7 @@ fun MergedSourcesContent(
     Column(modifier = modifier.fillMaxWidth().testTag(MERGED_SOURCES_TAG)) {
         TachiSheetHeader(title = stringResource(R.string.entry_merged_sources)) {
             TachiTextButton(onClick = { onEvent(MergedSourcesEvent.UnmergeAsked) }) {
-                Text(stringResource(R.string.entry_merged_unmerge))
+                Text(stringResource(R.string.entry_merged_unmerge_short))
             }
         }
 
@@ -109,7 +111,7 @@ fun MergedSourcesContent(
 
         LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = scaled(ListEnd))) {
             // The first item of the list, so a source dragged to the top does not take the scroll along.
-            item(key = HINT_KEY) { OrderHint(state = state) }
+            item(key = CHAPTERS_KEY) { ChaptersCard(state = state) }
 
             itemsIndexed(state.rows, key = { _, row -> row.key.toString() }) { index, row ->
                 val isDragged = drag.key == row.key
@@ -134,7 +136,8 @@ fun MergedSourcesContent(
                         modifier =
                             Modifier
                                 .placedIn(scope = this, isDragged = false)
-                                .tachiCardRow(isFirst = state.rows.isEmpty(), isLast = true),
+                                .padding(top = scaled(GroupGap))
+                                .tachiCardRow(isFirst = true, isLast = true),
                     )
                 }
             }
@@ -157,20 +160,21 @@ private fun RefreshProgress(isShown: Boolean) {
 }
 
 @Composable
-private fun OrderHint(state: MergedSourcesUiState) {
-    val hint =
-        when {
-            state.isLoading -> null
-            state.isRemovable -> R.string.entry_merged_order_hint
-            else -> R.string.entry_merged_last_member
-        }
+private fun ChaptersCard(state: MergedSourcesUiState) {
+    if (state.isLoading) return
 
-    Text(
-        text = hint?.let { text -> stringResource(text) }.orEmpty(),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = scaled(HintEdge), end = scaled(HintEdge), bottom = scaled(8.dp)),
-    )
+    Column(modifier = Modifier.padding(bottom = scaled(GroupGap))) {
+        MergedChapterStrip(state = state, modifier = Modifier.tachiCardRow(isFirst = true, isLast = true))
+
+        if (!state.isRemovable) {
+            Text(
+                text = stringResource(R.string.entry_merged_last_member),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = scaled(HintEdge), top = scaled(8.dp), end = scaled(HintEdge)),
+            )
+        }
+    }
 }
 
 // The others slide out of the way of the dragged row, which its own finger moves.
@@ -200,7 +204,6 @@ private fun previewState(): MergedSourcesUiState =
                     sourceName = "MangaDex",
                     isInfo = true,
                     hasChapterUpdates = true,
-                    chapterCount = 70,
                     usedCount = 70,
                 ),
                 MergedSourceRow(
@@ -209,7 +212,6 @@ private fun previewState(): MergedSourcesUiState =
                     sourceName = "Comick",
                     isInfo = false,
                     hasChapterUpdates = false,
-                    chapterCount = 82,
                     usedCount = 12,
                 ),
             ),

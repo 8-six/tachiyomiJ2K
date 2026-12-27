@@ -20,6 +20,9 @@ data class MergedSourcesUiState(
     // A merge keeps at least one member; unmerging is the way to end it.
     val isRemovable: Boolean get() = rows.size > 1
 
+    /** What each member brings, by chapter number. */
+    val runs: List<MergedChapterRun> get() = rows.flatMap { row -> row.runs }.sortedBy { run -> run.first }
+
     /** The sources' names in priority order, each once. */
     val sourceNames: String get() = rows.map { row -> row.sourceName }.distinct().joinToString()
 }

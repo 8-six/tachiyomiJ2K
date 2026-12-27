@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
-import eu.kanade.tachiyomi.core.data.MergedChapterCount
 import eu.kanade.tachiyomi.core.data.MergedMemberRecord
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import java.util.Locale
 
 internal fun MergedMemberRecord.toRow(
     sourceName: String?,
-    chapters: MergedChapterCount,
+    usedCount: Int,
+    runs: List<MergedChapterRun>,
 ): MergedSourceRow =
     MergedSourceRow(
         key = memberKey,
@@ -15,14 +15,20 @@ internal fun MergedMemberRecord.toRow(
         sourceName = sourceName ?: memberKey.sourceId.toString(),
         isInfo = isInfo,
         hasChapterUpdates = getChapterUpdates,
-        coverUrl = thumbnailUrl,
-        chapterCount = chapters.stored,
-        usedCount = chapters.used,
+        usedCount = usedCount,
+        runs = runs.filter { run -> run.key == memberKey },
         isInstalled = sourceName != null,
     )
 
 /** As J2K names a source, "MangaDex (EN)", for the names that show more than once. */
 internal fun List<MergedSourceRow>.toldApart(language: (sourceId: Long) -> String?): List<MergedSourceRow> {
+    val named = namedByLanguage(language)
+    val counts = named.groupingBy { row -> row.sourceName }.eachCount()
+
+    return named.map { row -> row.copy(isNameShared = counts.getValue(row.sourceName) > 1) }
+}
+
+private fun List<MergedSourceRow>.namedByLanguage(language: (sourceId: Long) -> String?): List<MergedSourceRow> {
     val counts = groupingBy { row -> row.sourceName }.eachCount()
 
     return map { row ->
@@ -34,6 +40,14 @@ internal fun List<MergedSourceRow>.toldApart(language: (sourceId: Long) -> Strin
             row.copy(sourceName = "${row.sourceName} (${code.uppercase(Locale.ROOT)})")
         }
     }
+}
+
+/** Each row keeps the color it has among [shown]; a new one takes the first color nobody has. */
+internal fun List<MergedSourceRow>.coloredAs(shown: List<MergedSourceRow>): List<MergedSourceRow> {
+    val colors = shown.associate { row -> row.key to row.colorIndex }.filterKeys { key -> any { it.key == key } }
+    val free = indices.filterNot { index -> index in colors.values }.iterator()
+
+    return map { row -> row.copy(colorIndex = colors[row.key] ?: free.next()) }
 }
 
 internal fun MergedSourceRow.updatedBy(member: MergedMemberRecord): MergedSourceRow =

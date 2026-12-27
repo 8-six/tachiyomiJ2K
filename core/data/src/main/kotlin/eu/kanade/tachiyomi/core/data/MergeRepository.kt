@@ -75,15 +75,16 @@ class MergeRepository(
                     queries
                         .chapters(merge.id)
                         .executeAsList()
-                        .mapNotNull { chapter -> MergedChapterPath.decode(chapter.path)?.memberKey }
-                        .groupingBy { key -> key }
-                        .eachCount()
+                        .groupBy { chapter -> MergedChapterPath.decode(chapter.path)?.memberKey }
 
                 undo.members(merge).associate { member ->
                     val key = WorkKey(sourceId = member.source_id, path = member.path)
                     val stored = queries.chapters(member.id).executeAsList().size
 
-                    key to MergedChapterCount(stored = stored, used = used[key] ?: 0)
+                    val shown = used[key].orEmpty()
+                    val numbers = shown.mapNotNull { chapter -> chapter.chapter_number?.takeIf { it >= 0 } }
+
+                    key to MergedChapterCount(stored = stored, used = shown.size, usedNumbers = numbers.toSet())
                 }
             }
         }

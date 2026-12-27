@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.manga.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.MergeRepository
-import eu.kanade.tachiyomi.core.data.MergedChapterCount
 import eu.kanade.tachiyomi.core.data.MergedMemberRecord
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.Job
@@ -166,11 +165,14 @@ class MergedSourcesViewModel(
         val stored = repository.getMembers(mergeKey)
         val counts = repository.chapterCounts(mergeKey)
 
+        val runs = mergedChapterRuns(counts.mapValues { (_, chapters) -> chapters.usedNumbers })
+
         val rows =
             stored.map { member ->
                 member.toRow(
                     sourceName = sourceName(member.memberKey.sourceId),
-                    chapters = counts[member.memberKey] ?: MergedChapterCount(),
+                    usedCount = counts[member.memberKey]?.used ?: 0,
+                    runs = runs,
                 )
             }
 
@@ -178,7 +180,7 @@ class MergedSourcesViewModel(
         _state.update { current ->
             current.copy(
                 isLoading = false,
-                rows = rows.toldApart(sourceLanguage),
+                rows = rows.toldApart(sourceLanguage).coloredAs(current.rows),
             )
         }
     }

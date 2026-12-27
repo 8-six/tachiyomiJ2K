@@ -23,17 +23,15 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.components.MenuCheckItem
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterFilter
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
@@ -125,7 +123,7 @@ internal fun ColumnScope.FilterItems(
     EntryChapterFilter.entries.forEach { filter ->
         val state = settings.stateOf(filter)
 
-        CheckItem(
+        MenuCheckItem(
             label = stringResource(filter.label(state)),
             isChecked = state != ChapterTriState.ANY,
             onChange = { onEvent(EntryListEvent.FilterChanged(filter = filter, state = state.next)) },
@@ -139,19 +137,19 @@ internal fun ColumnScope.ListItems(
     suggestions: EntrySuggestions,
     actions: EntryActions,
 ) {
-    CheckItem(
+    MenuCheckItem(
         label = stringResource(R.string.entry_hide_titles),
         isChecked = settings.shown.isTitleHidden,
         onChange = { isHidden -> actions.onListEvent(EntryListEvent.TitlesHidden(isHidden)) },
     )
-    CheckItem(
+    MenuCheckItem(
         label = stringResource(R.string.entry_show_hidden_chapters),
         isChecked = settings.isHiddenShown,
         onChange = { isShown -> actions.onListEvent(EntryListEvent.HiddenShown(isShown)) },
     )
 
     if (suggestions.isRowToggleable) {
-        CheckItem(
+        MenuCheckItem(
             label = stringResource(R.string.entry_suggestions_switch),
             isChecked = suggestions.isRowEnabled,
             onChange = { isEnabled -> actions.onSuggestionsEvent(EntrySuggestionsEvent.RowToggled(isEnabled)) },
@@ -173,7 +171,7 @@ internal fun ColumnScope.ScanlatorItems(
     TachiDivider()
 
     scanlators.order.forEach { name ->
-        CheckItem(
+        MenuCheckItem(
             label = name,
             isChecked = name !in scanlators.hidden,
             onChange = { isShown ->
@@ -240,24 +238,6 @@ private fun MenuHeading(text: Int) {
             Modifier
                 .padding(start = spacing.medium, top = spacing.small, end = spacing.medium)
                 .semantics { heading() },
-    )
-}
-
-@Composable
-private fun CheckItem(
-    label: String,
-    isChecked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(label) },
-        trailingIcon = { TachiCheckbox(checked = isChecked) },
-        onClick = { onChange(!isChecked) },
-        modifier =
-            Modifier.semantics {
-                role = Role.Checkbox
-                toggleableState = ToggleableState(isChecked)
-            },
     )
 }
 

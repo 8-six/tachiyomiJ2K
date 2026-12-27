@@ -133,11 +133,53 @@ class MergedSourcesViewModelTest {
 
             val rows = viewModel.state.value.rows
 
-            assertEquals(listOf(0, 2, 0), rows.map { row -> row.chapterCount })
             assertEquals(listOf(0, 1, 0), rows.map { row -> row.usedCount })
             assertEquals(listOf(true, true, false), rows.map { row -> row.isInstalled })
             assertEquals("Source 1, Source 2, 3", viewModel.state.value.sourceNames)
         }
+
+    @Test
+    fun `each member shows the chapters it brings, and keeps its color when it moves`() =
+        runTest(main.testDispatcher) {
+            val mergeKey = merged()
+
+            listOf(1.0, 2.0, 5.0).forEach { number -> storeChapter(mergeKey, first, number) }
+            listOf(3.0, 4.5).forEach { number -> storeChapter(mergeKey, second, number) }
+            storeChapter(mergeKey, third, number = null)
+
+            val viewModel = viewModel(mergeKey)
+
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(
+                    MergedChapterRun(key = first, first = 1.0, last = 2.0, count = 2),
+                    MergedChapterRun(key = second, first = 3.0, last = 4.5, count = 2),
+                    MergedChapterRun(key = first, first = 5.0, last = 5.0, count = 1),
+                ),
+                viewModel.state.value.runs,
+            )
+
+            viewModel.onEvent(MergedSourcesEvent.Moved(key = third, by = -2))
+            viewModel.onEvent(MergedSourcesEvent.OrderSettled)
+            advanceUntilIdle()
+
+            val rows = viewModel.state.value.rows
+
+            assertEquals(listOf(third, first, second), rows.map { row -> row.key })
+            assertEquals(listOf(2, 0, 1), rows.map { row -> row.colorIndex })
+            assertEquals(listOf(1, 3, 2), rows.map { row -> row.usedCount })
+            assertEquals(listOf(0, 2, 1), rows.map { row -> row.runs.size })
+        }
+
+    @Test
+    fun `a new member takes the color of one that left`() {
+        val row = MergedSourceRow(key = first, title = "", sourceName = "", isInfo = false, hasChapterUpdates = true)
+        val shown = listOf(row, row.copy(key = second, colorIndex = 1))
+        val rows = listOf(row.copy(key = third), row.copy(key = second)).coloredAs(shown)
+
+        assertEquals(listOf(0, 1), rows.map { it.colorIndex })
+    }
 
     @Test
     fun `removing asks first and never removes the last member`() =
@@ -325,12 +367,13 @@ class MergedSourcesViewModelTest {
     private fun storeChapter(
         mergeKey: WorkKey,
         memberKey: WorkKey,
+        number: Double? = 1.0,
     ): String {
         val queries = database.libraryQueries
         val mergeId = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOne().id
-        val path = MergedChapterPath.encode(memberKey, "/1")
+        val path = MergedChapterPath.encode(memberKey, "/${number ?: "extra"}")
 
-        queries.insertChapter(
+        queries.insertChapterRecord(
             work_id = mergeId,
             path = path,
             title = "Chapter 1",
@@ -338,6 +381,14 @@ class MergedSourcesViewModelTest {
             position = 0L,
             read = false,
             bookmarked = false,
+            scanlator = null,
+            bookmark_color = 0L,
+            blacklisted = false,
+            date_fetch = 0L,
+            date_upload = 0L,
+            pages_left = 0L,
+            chapter_number = number,
+            memo = "{}",
         )
 
         return path

@@ -1,28 +1,20 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -38,8 +30,6 @@ import eu.kanade.tachiyomi.core.ui.components.reorderActions
 import eu.kanade.tachiyomi.core.ui.components.reorderHandle
 import eu.kanade.tachiyomi.core.ui.components.reorderedRow
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
-import eu.kanade.tachiyomi.core.ui.cover.CoverImage
-import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
@@ -47,11 +37,12 @@ import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
 const val MERGED_SOURCE_HANDLE_TAG = "merged_source_handle_"
 
 private val TextGap = 12.dp
-private val RowRoom = 6.dp
+private val RowRoom = 10.dp
+private val LoneEdge = 16.dp
 
 /**
- * A source of a merged work, as a row of the sheet's card: its handle to change the order, its cover, what it adds to
- * the merge and its menu. A tap opens the work in that source.
+ * A source of a merged work, as a row of the sheet's card: its handle to change the order, its color in the strip
+ * over the card, the chapters it brings and its menu. A tap opens the work in that source.
  */
 @Suppress("LongParameterList") // The row, where it is, and what drags, changes and opens it.
 @Composable
@@ -77,14 +68,14 @@ internal fun MergedSourceItem(
             modifier
                 .reorderedRow(key = row.key, drag = drag, elevation = 0.dp)
                 // Lifted out of the card, the dragged row has all its corners.
-                .tachiCardRow(isFirst = place.index == 0 || isDragged, isLast = isDragged)
+                .tachiCardRow(isFirst = place.isFirst || isDragged, isLast = place.isLast || isDragged)
                 .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)
                 .reorderActions(labels = labels, index = place.index, lastIndex = place.count - 1, onMove = onMoveTo)
                 .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (place.isAlone) {
-            Box(modifier = Modifier.width(scaled(TextGap)))
+            Box(modifier = Modifier.width(scaled(LoneEdge)))
         } else {
             val onMove = { by: Int -> onEvent(MergedSourcesEvent.Moved(key = row.key, by = by)) }
 
@@ -96,15 +87,7 @@ internal fun MergedSourceItem(
             )
         }
 
-        CoverImage(
-            model = sourceCover(sourceId = row.key.sourceId, url = row.coverUrl),
-            contentDescription = null,
-            modifier =
-                Modifier
-                    .padding(vertical = LocalTachiSpacing.current.scaled(RowRoom))
-                    .size(TachiTokens.SmallCover),
-            shape = MaterialTheme.shapes.small,
-        )
+        SourceDot(colorIndex = row.colorIndex)
         MemberText(
             row = row,
             modifier =
@@ -112,29 +95,7 @@ internal fun MergedSourceItem(
                     .weight(1f)
                     .padding(horizontal = scaled(TextGap), vertical = LocalTachiSpacing.current.scaled(RowRoom)),
         )
-        MergedSourceMenu(row = row, isRemovable = !place.isAlone, onEvent = onEvent)
-    }
-}
-
-/** The last row of the card: opens the search whose picks join the merge. */
-@Composable
-internal fun AddMergedSourceRow(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = TachiTokens.TouchTarget),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {
-            Icon(imageVector = Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        }
-
-        Text(text = stringResource(R.string.entry_merged_add), style = MaterialTheme.typography.bodyLarge)
+        MergedSourceMenu(row = row, place = place, onEvent = onEvent, onOpen = onOpen)
     }
 }
 
@@ -156,6 +117,8 @@ private fun MemberText(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val missing = stringResource(R.string.entry_source_missing).takeUnless { row.isInstalled }
+    val title = row.title.takeIf { row.isNameShared }
 
     Column(modifier = modifier) {
         Text(
@@ -165,57 +128,30 @@ private fun MemberText(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = listOf(chapterText(row), row.title).joinToString(separator = " • "),
+            text = listOfNotNull(missing, title, chapterText(row)).joinToString(separator = " · "),
             style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
+            color = if (row.isInstalled) colors.onSurfaceVariant else colors.error,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-
-        if (row.isInfo || !row.hasChapterUpdates || !row.isInstalled) {
-            FlowRow(
-                modifier = Modifier.padding(top = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(scaled(4.dp)),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                if (!row.isInstalled) MemberNote(text = R.string.entry_source_missing, color = colors.errorContainer)
-
-                if (row.isInfo) MemberNote(text = R.string.entry_merged_is_info, color = colors.secondaryContainer)
-
-                if (!row.hasChapterUpdates) {
-                    MemberNote(text = R.string.entry_merged_no_updates, color = colors.surfaceContainerHighest)
-                }
-            }
-        }
     }
 }
 
+// Which chapters it brings; how many, when they have no number.
 @Composable
 @ReadOnlyComposable
 private fun chapterText(row: MergedSourceRow): String =
-    if (row.usedCount < row.chapterCount) {
-        pluralStringResource(
-            id = R.plurals.entry_chapters_of_total,
-            count = row.chapterCount,
-            row.usedCount,
-            row.chapterCount,
-        )
-    } else {
-        pluralStringResource(id = R.plurals.entry_chapter_count, count = row.chapterCount, row.chapterCount)
-    }
+    when {
+        row.runs.isNotEmpty() -> {
+            // Not joinToString: its lambda is not composable.
+            row.runs.map { run -> rangeText(run) }.joinToString()
+        }
 
-@Composable
-private fun MemberNote(
-    @StringRes text: Int,
-    color: Color,
-) {
-    Surface(shape = MaterialTheme.shapes.extraSmall, color = color) {
-        Text(
-            text = stringResource(text),
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = scaled(6.dp), vertical = 1.dp),
-        )
+        row.usedCount > 0 -> {
+            pluralStringResource(id = R.plurals.entry_chapter_count, count = row.usedCount, row.usedCount)
+        }
+
+        else -> {
+            stringResource(R.string.entry_merged_unused)
+        }
     }
-}

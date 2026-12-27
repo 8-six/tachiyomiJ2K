@@ -5,17 +5,13 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.cover.underCover
@@ -60,11 +57,6 @@ private val ItemPadding = 4.dp
 private val OverlayPadding = 4.dp
 private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
-private val ListCoverSize = 44.dp
-private val ListMinHeight = 56.dp
-private val ListHorizontalPadding = 16.dp
-private val ListVerticalPadding = 6.dp
-private val ListTextSpacing = 16.dp
 private val BadgePadding = 4.dp
 private val BadgeStroke = 0.75.dp
 
@@ -142,50 +134,44 @@ internal fun SourceListItem(
 ) {
     val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
 
-    Row(
-        modifier =
-            modifier
-                .heightIn(min = ListMinHeight)
-                .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = scaled(ListHorizontalPadding), vertical = scaled(ListVerticalPadding)),
-        horizontalArrangement = Arrangement.spacedBy(scaled(ListTextSpacing)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SourceCover(
-            entry = entry,
-            isDuplicate = isDuplicate,
-            shape = MaterialTheme.shapes.small,
-            isOutlined = display.isOutlined,
-            isBadgeShown = false,
-            isTitleBehind = false,
-            modifier = Modifier.size(ListCoverSize),
-        )
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = entry.item.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = TITLE_LINES,
-                overflow = TextOverflow.Ellipsis,
+    TachiWorkRow(
+        title = entry.item.title,
+        cover = {
+            SourceCover(
+                entry = entry,
+                isDuplicate = isDuplicate,
+                shape = MaterialTheme.shapes.small,
+                isOutlined = display.isOutlined,
+                isBadgeShown = false,
+                isTitleBehind = false,
             )
+        },
+        modifier =
+            modifier.entryClicks(
+                entry = entry,
+                isDuplicate = isDuplicate,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
+        supportingContent =
+            author.takeIf { it.isNotBlank() }?.let { name ->
+                { Text(text = name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            },
+        trailingContent =
+            when {
+                entry.isInLibrary -> {
+                    { CoverBadge(text = stringResource(R.string.source_in_library)) }
+                }
 
-            if (author.isNotBlank()) {
-                Text(
-                    text = author,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+                isDuplicate -> {
+                    { CoverBadge(text = stringResource(R.string.source_duplicate), isDuplicate = true) }
+                }
 
-        when {
-            entry.isInLibrary -> CoverBadge(text = stringResource(R.string.source_in_library))
-            isDuplicate -> CoverBadge(text = stringResource(R.string.source_duplicate), isDuplicate = true)
-        }
-    }
+                else -> {
+                    null
+                }
+            },
+    )
 }
 
 // The long press adds or removes, as in J2K; TalkBack offers it as a named action.
@@ -243,7 +229,7 @@ private fun SourceCover(
         modifier =
             modifier
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .coverOutline(isShown = isOutlined, shape = shape),
     ) {
         CoverPicture(

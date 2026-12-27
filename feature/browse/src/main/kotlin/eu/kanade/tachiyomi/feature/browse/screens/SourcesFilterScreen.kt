@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchField
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.SourcesFilterGroup
 import eu.kanade.tachiyomi.domain.browse.SourcesFilterRow
@@ -48,6 +50,7 @@ const val SOURCES_FILTER_LIST_TAG = "sources_filter_list"
 
 private val SearchPadding = 8.dp
 private val ListBottomPadding = 16.dp
+private val GroupGap = 8.dp
 
 @Composable
 fun SourcesFilterScreen(
@@ -137,6 +140,8 @@ private fun LazyListScope.languageGroup(
     group: SourcesFilterGroup,
     onEvent: (SourcesFilterEvent) -> Unit,
 ) {
+    val isAllShown = group.isEnabled && group.isAllVisible
+
     item(key = "language:${group.language}", contentType = "language") {
         SourcesFilterLanguageItem(
             title = languageTitle(group.language),
@@ -144,10 +149,14 @@ private fun LazyListScope.languageGroup(
             onToggle = { isEnabled ->
                 onEvent(SourcesFilterEvent.LanguageToggled(language = group.language, isEnabled = isEnabled))
             },
+            modifier =
+                Modifier
+                    .padding(top = scaled(GroupGap))
+                    .tachiCardRow(isFirst = true, isLast = !isAllShown && group.rows.isEmpty()),
         )
     }
 
-    if (group.isEnabled && group.isAllVisible) {
+    if (isAllShown) {
         item(key = "all:${group.language}", contentType = "source") {
             SourcesFilterCheckItem(
                 title = stringResource(R.string.browse_all_sources),
@@ -155,17 +164,23 @@ private fun LazyListScope.languageGroup(
                 onToggle = { isChecked ->
                     onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = group.language, isChecked = isChecked))
                 },
+                modifier = Modifier.tachiCardRow(isFirst = false, isLast = group.rows.isEmpty()),
             )
         }
     }
 
-    items(items = group.rows, key = { row -> "source:${row.source.id}" }, contentType = { "source" }) { row ->
+    itemsIndexed(
+        items = group.rows,
+        key = { _, row -> "source:${row.source.id}" },
+        contentType = { _, _ -> "source" },
+    ) { index, row ->
         SourcesFilterCheckItem(
             title = row.source.name,
             isChecked = row.isChecked,
             onToggle = { isChecked ->
                 onEvent(SourcesFilterEvent.SourceToggled(sourceId = row.source.id, isChecked = isChecked))
             },
+            modifier = Modifier.tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
         )
     }
 }

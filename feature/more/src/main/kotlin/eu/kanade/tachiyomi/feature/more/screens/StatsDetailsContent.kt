@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
@@ -248,6 +249,7 @@ private fun LazyListScope.rowItems(
                     isByDuration = isByDuration,
                 ),
             onClick = row.workKey?.let { key -> { onOpenWork(key) } } ?: open,
+            modifier = Modifier.tachiCardRow(isFirst = index == 0, isLast = index == rows.lastIndex),
         )
     }
 }

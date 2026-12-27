@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
+import eu.kanade.tachiyomi.core.ui.components.tachiCardShape
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.WorkerInfo
 import eu.kanade.tachiyomi.feature.settings.state.WorkerState
@@ -42,8 +44,8 @@ internal fun WorkerInfoCard(
     val spacing = LocalTachiSpacing.current
 
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = tachiCardShape(isFirst = true, isLast = true),
+        color = tachiCardColor(),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(spacing.medium)) {

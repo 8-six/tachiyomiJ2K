@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +22,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
 import eu.kanade.tachiyomi.feature.browse.R
@@ -105,11 +107,15 @@ fun SourceSettingsContent(
 
             else -> {
                 LazyColumn(modifier = Modifier.padding(padding).fillMaxSize()) {
-                    items(items = state.items, key = { item -> item.key }) { item ->
+                    itemsIndexed(items = state.items, key = { _, item -> item.key }) { index, item ->
                         SourceSettingRow(
                             item = item,
                             onEvent = onEvent,
-                            modifier = Modifier.animateItem().testTag(sourceSettingTag(item.key)),
+                            modifier =
+                                Modifier
+                                    .animateItem()
+                                    .tachiCardRow(isFirst = index == 0, isLast = index == state.items.lastIndex)
+                                    .testTag(sourceSettingTag(item.key)),
                         )
                     }
                 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
@@ -32,6 +33,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.browse.local.LocalFolderStatus
 import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.feature.browse.R
@@ -139,11 +141,15 @@ fun LocalFoldersContent(
                     modifier = Modifier.padding(padding).fillMaxSize(),
                     contentPadding = PaddingValues(bottom = ListBottomPadding),
                 ) {
-                    items(items = state.folders, key = { row -> row.uri }) { row ->
+                    itemsIndexed(items = state.folders, key = { _, row -> row.uri }) { index, row ->
                         LocalFolderItem(
                             row = row,
                             onRemove = { onEvent(LocalFoldersEvent.FolderRemoved(row.uri)) },
-                            modifier = Modifier.animateItem().testTag(localFolderTag(row.uri)),
+                            modifier =
+                                Modifier
+                                    .animateItem()
+                                    .tachiCardRow(isFirst = index == 0, isLast = index == state.folders.lastIndex)
+                                    .testTag(localFolderTag(row.uri)),
                         )
                     }
                 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -33,12 +34,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackSearchResult
@@ -48,9 +51,6 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACK_SEARCH_FIELD_TAG = "track_search_field"
 const val TRACK_SEARCH_RESULT_TAG = "track_search_result_"
-
-private val CoverWidth = 56.dp
-private val CoverHeight = 80.dp
 
 /** J2K's tracker search: the query, then the results to pick the entry to link from. */
 @Composable
@@ -119,13 +119,19 @@ private fun SearchBody(
         }
 
         else -> {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(vertical = TachiTokens.CardMargin),
+            ) {
                 itemsIndexed(search.results, key = { index, result -> "$index:${result.url}" }) { index, result ->
                     SearchResultRow(
                         result = result,
                         isLinked = result.url == search.linkedUrl,
                         onClick = { onEvent(TrackingSheetEvent.ResultPicked(index = index, isPrivate = false)) },
-                        modifier = Modifier.testTag(TRACK_SEARCH_RESULT_TAG + index),
+                        modifier =
+                            Modifier
+                                .tachiCardRow(isFirst = index == 0, isLast = index == search.results.lastIndex)
+                                .testTag(TRACK_SEARCH_RESULT_TAG + index),
                     )
                 }
             }
@@ -148,7 +154,7 @@ private fun SearchResultRow(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(horizontal = scaled(16.dp), vertical = scaled(8.dp)),
+                .padding(horizontal = scaled(12.dp), vertical = scaled(8.dp)),
         horizontalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
         ResultCover(url = result.coverUrl)
@@ -156,7 +162,7 @@ private fun SearchResultRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = result.title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -198,14 +204,15 @@ private fun SearchResultRow(
 // A result without a cover shows a book, not the error mark of a cover that failed to load.
 @Composable
 private fun ResultCover(url: String) {
-    val coverSize = Modifier.size(width = CoverWidth, height = CoverHeight)
+    val shape = MaterialTheme.shapes.small
+    val coverSize = Modifier.size(TachiTokens.LargeCover)
 
     if (url.isBlank()) {
         Box(
             modifier =
                 coverSize
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -215,6 +222,6 @@ private fun ResultCover(url: String) {
             )
         }
     } else {
-        CoverImage(model = url, contentDescription = null, modifier = coverSize)
+        CoverImage(model = url, contentDescription = null, shape = shape, modifier = coverSize)
     }
 }

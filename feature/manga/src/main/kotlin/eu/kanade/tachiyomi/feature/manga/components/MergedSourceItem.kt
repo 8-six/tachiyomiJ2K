@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -47,9 +46,6 @@ import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
 
 const val MERGED_SOURCE_HANDLE_TAG = "merged_source_handle_"
 
-private const val COVER_RATIO = 2f / 3f
-
-private val CoverWidth = 36.dp
 private val TextGap = 12.dp
 private val RowRoom = 6.dp
 
@@ -106,9 +102,8 @@ internal fun MergedSourceItem(
             modifier =
                 Modifier
                     .padding(vertical = LocalTachiSpacing.current.scaled(RowRoom))
-                    .width(CoverWidth)
-                    .aspectRatio(COVER_RATIO),
-            shape = MaterialTheme.shapes.extraSmall,
+                    .size(TachiTokens.SmallCover),
+            shape = MaterialTheme.shapes.small,
         )
         MemberText(
             row = row,

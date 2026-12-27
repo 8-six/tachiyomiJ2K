@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.domain.browse.local.LocalFolderStatus
 import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.feature.browse.R
@@ -31,6 +32,7 @@ internal fun LocalFolderItem(
 
     TachiListItem(
         modifier = modifier,
+        colors = tachiItemColors(),
         supportingContent = {
             Text(
                 text = if (isLost) stringResource(R.string.local_folders_access_lost) else volumeName(row.label),

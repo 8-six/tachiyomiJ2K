@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.more.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,7 +39,6 @@ import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.StatsChartColors
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiCard
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsRow
 import eu.kanade.tachiyomi.feature.more.state.StatsLabel
@@ -67,19 +64,14 @@ internal fun StatsDetailsRowItem(
     val duration =
         if (row.readDuration > 0L) durationText(row.readDuration) else stringResource(R.string.stats_none)
     val description = rowDescription(row = row, rank = rank, stat = stat, duration = duration, count = countPercentage)
-    val cardShape = MaterialTheme.shapes.medium
 
-    TachiCard(
+    Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = scaled(16.dp), vertical = scaled(4.dp))
                 .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
                 .defaultMinSize(minHeight = TachiTokens.TouchTarget)
                 .clearAndSetSemantics { contentDescription = description },
-        shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
     ) {
         if (style.isByDuration) {
             DurationRowContent(

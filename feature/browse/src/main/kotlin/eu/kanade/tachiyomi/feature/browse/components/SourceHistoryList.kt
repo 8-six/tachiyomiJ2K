@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -32,6 +33,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
@@ -59,7 +61,6 @@ internal fun SourceHistoryList(
             item(key = "saved_title") {
                 TachiSectionTitle(
                     title = stringResource(R.string.source_history_saved),
-                    isOverCards = false,
                     isFirst = true,
                 )
             }
@@ -71,7 +72,6 @@ internal fun SourceHistoryList(
             item(key = "recent_title") {
                 TachiSectionTitle(
                     title = stringResource(R.string.source_history_recent),
-                    isOverCards = false,
                     action = {
                         TachiIconButton(
                             icon = Icons.Default.Delete,
@@ -93,8 +93,16 @@ private fun LazyListScope.entries(
     icon: Int,
     actions: SourceHistoryActions,
 ) {
-    items(items = entries, key = { entry -> sourceHistoryTag(entry) }) { entry ->
-        HistoryRow(entry = entry, icon = icon, actions = actions, modifier = Modifier.testTag(sourceHistoryTag(entry)))
+    itemsIndexed(items = entries, key = { _, entry -> sourceHistoryTag(entry) }) { index, entry ->
+        HistoryRow(
+            entry = entry,
+            icon = icon,
+            actions = actions,
+            modifier =
+                Modifier
+                    .tachiCardRow(isFirst = index == 0, isLast = index == entries.lastIndex)
+                    .testTag(sourceHistoryTag(entry)),
+        )
     }
 }
 

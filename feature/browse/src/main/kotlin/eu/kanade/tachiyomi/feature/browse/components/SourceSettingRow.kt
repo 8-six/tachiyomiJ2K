@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
@@ -20,7 +21,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsEvent
 // Material's opacity for disabled content.
 private const val DISABLED_ALPHA = 0.38f
 
-/** One source setting: switches and checkboxes change in place, lists and text open a dialog. */
+/** One source setting: switches and checkboxes change in place, lists open a sheet and text a dialog. */
 @Composable
 internal fun SourceSettingRow(
     item: SourceSettingItem,
@@ -35,6 +36,7 @@ internal fun SourceSettingRow(
 
     TachiListItem(
         modifier = rowModifier,
+        colors = tachiItemColors(),
         supportingContent = supporting?.let { text -> { Text(text = text) } },
         trailingContent = { SettingControl(item) },
     ) {

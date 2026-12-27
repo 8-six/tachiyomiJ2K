@@ -23,11 +23,14 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseEvent
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSort
@@ -55,7 +58,8 @@ internal fun ClearDatabaseSourceRow(
     val supporting =
         if (source.isInstalled) count else "$count · ${stringResource(R.string.clear_database_uninstalled)}"
 
-    SettingsListItem(
+    TachiListItem(
+        colors = tachiItemColors(),
         supportingContent = { Text(text = supporting) },
         trailingContent = { TachiCheckbox(checked = isSelected) },
         modifier =
@@ -132,7 +136,7 @@ internal fun ClearDatabaseConfirmDialog(
             }
         },
         confirmButton = {
-            TachiTextButton(
+            TachiDestructiveButton(
                 onClick = { onEvent(ClearDatabaseEvent.ClearConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(CLEAR_DATABASE_CONFIRM_TAG),
             ) {

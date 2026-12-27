@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -43,6 +44,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseConfirmDialog
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseMenu
@@ -200,12 +202,15 @@ private fun ClearDatabaseBody(
                         bottom = padding.calculateBottomPadding() + FAB_CLEARANCE,
                     ),
             ) {
-                items(items = state.sources, key = ClearDatabaseSource::id) { source ->
+                itemsIndexed(items = state.sources, key = { _, source -> source.id }) { index, source ->
                     ClearDatabaseSourceRow(
                         source = source,
                         isSelected = source.id in state.selected,
                         onToggle = { onEvent(ClearDatabaseEvent.Toggle(source.id)) },
-                        modifier = Modifier.animateItem(),
+                        modifier =
+                            Modifier
+                                .animateItem()
+                                .tachiCardRow(isFirst = index == 0, isLast = index == state.sources.lastIndex),
                     )
                 }
             }

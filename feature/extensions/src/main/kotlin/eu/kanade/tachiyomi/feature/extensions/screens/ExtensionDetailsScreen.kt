@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -29,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionDetailsHeader
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionIncognitoRow
@@ -254,25 +255,29 @@ private fun DetailsList(
 
         // J2K puts the switch between the header and the sources, which it pauses as a whole.
         item(key = "incognito", contentType = "incognito") {
-            TachiDivider()
             ExtensionIncognitoRow(
                 isIncognito = state.isIncognito,
                 onToggle = { isEnabled -> onEvent(ExtensionDetailsEvent.IncognitoToggled(isEnabled)) },
+                modifier = Modifier.tachiCardRow(isFirst = true, isLast = true),
             )
         }
 
         if (details.sources.isNotEmpty()) {
             item(key = "sources", contentType = "title") {
-                TachiDivider()
-                TachiSectionTitle(title = stringResource(R.string.extensions_sources), isOverCards = false)
+                TachiSectionTitle(title = stringResource(R.string.extensions_sources))
             }
         }
 
-        items(items = details.sources, key = { source -> source.id }, contentType = { "source" }) { source ->
+        itemsIndexed(
+            items = details.sources,
+            key = { _, source -> source.id },
+            contentType = { _, _ -> "source" },
+        ) { index, source ->
             ExtensionSourceRow(
                 source = source,
                 onToggle = { isEnabled -> onEvent(ExtensionDetailsEvent.SourceToggled(source.id, isEnabled)) },
                 onSettings = { onSourceSettingsClick(source.id, source.name) },
+                modifier = Modifier.tachiCardRow(isFirst = index == 0, isLast = index == details.sources.lastIndex),
             )
         }
     }

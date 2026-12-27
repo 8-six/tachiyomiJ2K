@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiGridCells
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.feature.browse.R
@@ -96,7 +98,7 @@ internal fun SourceResults(
                     .padding(horizontal = if (display.isList) 0.dp else scaled(GridPadding))
                     .testTag(SOURCE_RESULTS_TAG),
         ) {
-            items(items = state.entries, key = { entry -> entry.item.key.path }) { entry ->
+            itemsIndexed(items = state.entries, key = { _, entry -> entry.item.key.path }) { index, entry ->
                 val itemModifier = Modifier.testTag(sourceEntryTag(entry.item.key.path))
 
                 if (display.isList) {
@@ -105,7 +107,10 @@ internal fun SourceResults(
                         display = display,
                         onClick = onClick,
                         onLongClick = onLongClick,
-                        modifier = itemModifier,
+                        modifier =
+                            Modifier
+                                .tachiCardRow(isFirst = index == 0, isLast = index == state.entries.lastIndex)
+                                .then(itemModifier),
                         isDuplicate = entry.item.key in duplicateKeys,
                     )
                 } else {

@@ -18,6 +18,31 @@ class DownloadUsageScanner(
     /** What the storage page lists as the total: the sum of the work folders, so loose files do not count. */
     fun totalBytes(): Long = scan().sumOf { folder -> folder.bytes }
 
+    /** Sizes the downloaded ones of [chapters]. */
+    fun chapters(
+        work: DownloadWork,
+        chapters: List<DownloadChapter>,
+    ): DownloadChaptersUsage {
+        val directory = layout.workDir(work)
+        val artifacts =
+            chapters.mapNotNull { chapter ->
+                layout.findChapterArtifact(work = work, chapter = chapter, storage = storage)?.path
+            }
+
+        val bytes =
+            storage.list(directory).sumOf { entry ->
+                val path = directory.child(entry.name)
+
+                when {
+                    path !in artifacts -> 0L
+                    entry.isDirectory -> sizeOf(path)
+                    else -> entry.size
+                }
+            }
+
+        return DownloadChaptersUsage(count = artifacts.size, bytes = bytes)
+    }
+
     private fun sourceUsage(sourceName: String): List<DownloadFolderUsage> {
         val sourcePath = layout.root.child(sourceName)
         val works = storage.list(sourcePath).filter { entry -> entry.isDirectory }

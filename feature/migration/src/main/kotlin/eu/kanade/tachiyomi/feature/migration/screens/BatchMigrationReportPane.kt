@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.pluralCount
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationOutcomeKind
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationReportRow
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationReportSummary

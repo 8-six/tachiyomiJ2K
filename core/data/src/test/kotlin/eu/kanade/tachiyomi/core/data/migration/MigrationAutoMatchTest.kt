@@ -198,6 +198,8 @@ class MigrationAutoMatchTest {
                 assertEquals(MediaKind.MANGA, summary.kind)
                 assertEquals(2, summary.chapterCount)
                 assertEquals("MangaDex", summary.sourceName)
+                assertEquals("en", summary.sourceLanguage)
+                assertEquals(1, summary.readCount)
                 assertEquals(options, repository.sources(MediaKind.MANGA))
                 assertNull(repository.describe(WorkKey(9L, "/none")))
             }

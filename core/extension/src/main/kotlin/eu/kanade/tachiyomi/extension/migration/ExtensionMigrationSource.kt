@@ -190,6 +190,7 @@ class ExtensionMigrationSource(
             title = title,
             author = manga.author.trimmedOrNull(),
             kind = kind,
+            coverUrl = manga.thumbnail_url.trimmedOrNull(),
         )
     }
 
@@ -206,6 +207,7 @@ class ExtensionMigrationSource(
         return manga.genres.ifEmpty { parsed }.distinct()
     }
 
+    @Suppress("DEPRECATION") // Older extensions fill scanlator instead of scanlators.
     private fun chaptersOf(chapters: List<SChapter>): List<MigrationOnlineChapter> =
         chapters.mapIndexedNotNull { index, chapter ->
             val path = chapter.url.trim()
@@ -217,6 +219,10 @@ class ExtensionMigrationSource(
                     path = path,
                     title = chapter.name.trim().ifEmpty { path },
                     sourceOrder = index.toLong(),
+                    dateUpload = chapter.date_upload,
+                    chapterNumber = chapter.sourceNumber(),
+                    scanlator =
+                        chapter.scanlator.trimmedOrNull() ?: chapter.scanlators.joinToString(", ").ifEmpty { null },
                 )
             }
         }
@@ -238,6 +244,17 @@ class ExtensionMigrationSource(
         private const val NO_SOURCE = Long.MIN_VALUE
     }
 }
+
+private const val NO_NUMBER = -2f
+
+// Older extensions fill chapter_number, with -1 for no number and -2 for a chapter that has none, whatever its name
+// says. It goes through its decimal text so 1.1f stays 1.1.
+@Suppress("DEPRECATION")
+private fun SChapter.sourceNumber(): Double? =
+    number.trimmedOrNull()?.toDoubleOrNull()
+        ?: chapter_number
+            .takeIf { legacy -> legacy >= 0f || legacy == NO_NUMBER }
+            ?.run { toString().toDouble() }
 
 private fun String?.trimmedOrNull(): String? {
     val trimmed = this?.trim() ?: return null

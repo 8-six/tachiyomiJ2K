@@ -7,4 +7,7 @@ interface MigrationDownloadRelocator {
     suspend fun downloadedChapterPaths(work: WorkKey): Set<String>
 
     suspend fun relocate(plan: MigrationPlan): MigrationDownloadRelocation
+
+    /** What [work] still has downloaded. */
+    suspend fun remaining(work: WorkKey): MigrationRemainingDownloads = MigrationRemainingDownloads()
 }

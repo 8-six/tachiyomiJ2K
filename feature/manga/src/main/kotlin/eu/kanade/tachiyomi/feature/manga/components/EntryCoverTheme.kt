@@ -11,7 +11,7 @@ private const val DARK_LUMINANCE = 0.5f
 
 /** J2K's `theme_manga_details`: the screen takes its colors from the cover's [accent] while one is known. */
 @Composable
-internal fun EntryCoverTheme(
+fun EntryCoverTheme(
     accent: Int?,
     content: @Composable () -> Unit,
 ) {

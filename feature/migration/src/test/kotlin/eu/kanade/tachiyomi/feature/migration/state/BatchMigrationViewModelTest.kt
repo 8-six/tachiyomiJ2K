@@ -222,6 +222,64 @@ class BatchMigrationViewModelTest {
             )
         }
 
+    @Test
+    fun `a work left out while it waits is not searched`() =
+        runTest(main.testDispatcher) {
+            val store = store()
+            val viewModel = viewModel(store)
+
+            advanceUntilIdle()
+            viewModel.onEvent(BatchMigrationEvent.StartClicked)
+            viewModel.onEvent(BatchMigrationEvent.SkipClicked(dandadan))
+            advanceUntilIdle()
+
+            assertFalse(dandadan in store.matchRequests)
+            assertEquals(
+                BatchMigrationStatus.SKIPPED,
+                viewModel.state.value
+                    .statuses()
+                    .last(),
+            )
+        }
+
+    @Test
+    fun `opening the options again and starting searches every work but the ones left out`() =
+        runTest(main.testDispatcher) {
+            val store = store()
+            val viewModel = viewModel(store)
+
+            advanceUntilIdle()
+            viewModel.onEvent(BatchMigrationEvent.StartClicked)
+            advanceUntilIdle()
+            viewModel.onEvent(BatchMigrationEvent.SkipClicked(dandadan))
+            viewModel.onEvent(BatchMigrationEvent.OptionsRequested)
+
+            assertEquals(BatchMigrationPhase.OPTIONS, viewModel.state.value.phase)
+
+            viewModel.onEvent(BatchMigrationEvent.StartClicked)
+            advanceUntilIdle()
+
+            assertEquals(2, store.matchRequests.count { key -> key == frieren })
+            assertEquals(1, store.matchRequests.count { key -> key == dandadan })
+        }
+
+    @Test
+    fun `closing the options returns to the list as it was`() =
+        runTest(main.testDispatcher) {
+            val viewModel = viewModel(store())
+
+            advanceUntilIdle()
+            viewModel.onEvent(BatchMigrationEvent.StartClicked)
+            advanceUntilIdle()
+
+            val before = viewModel.state.value
+
+            viewModel.onEvent(BatchMigrationEvent.OptionsRequested)
+            viewModel.onEvent(BatchMigrationEvent.OptionsClosed)
+
+            assertEquals(before, viewModel.state.value)
+        }
+
     private fun viewModel(
         store: FakeMigrationStore,
         settings: MigrationSettings = InMemoryMigrationSettings(),

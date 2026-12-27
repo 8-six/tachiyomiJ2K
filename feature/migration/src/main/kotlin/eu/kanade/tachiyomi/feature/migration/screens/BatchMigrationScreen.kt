@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.overlays.BatchMigrationMenu
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationPhase
@@ -67,8 +68,13 @@ fun BatchMigrationContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isStopAsked = state.phase == BatchMigrationPhase.REVIEW
-    val back = { if (isStopAsked) onEvent(BatchMigrationEvent.StopRequested) else onBack() }
+    val back = {
+        when {
+            state.phase == BatchMigrationPhase.REVIEW -> onEvent(BatchMigrationEvent.StopRequested)
+            state.isListBehind -> onEvent(BatchMigrationEvent.OptionsClosed)
+            else -> onBack()
+        }
+    }
 
     BackHandler(enabled = state.phase != BatchMigrationPhase.APPLYING) { back() }
 
@@ -89,15 +95,7 @@ fun BatchMigrationContent(
                         }
                     }
                 },
-                actions = {
-                    if (state.phase == BatchMigrationPhase.OPTIONS && state.options.sources.isNotEmpty()) {
-                        MigrationSourceMatchMenu(
-                            onSelect = { match ->
-                                onEvent(BatchMigrationEvent.Options(MigrationOptionsEvent.SourcesMatched(match)))
-                            },
-                        )
-                    }
-                },
+                actions = { BatchMigrationActions(state = state, onEvent = onEvent) },
             )
         },
     ) { padding ->
@@ -105,6 +103,24 @@ fun BatchMigrationContent(
     }
 
     BatchMigrationDialogs(state = state, onEvent = onEvent, onStop = onBack)
+}
+
+@Composable
+private fun BatchMigrationActions(
+    state: BatchMigrationUiState,
+    onEvent: (BatchMigrationEvent) -> Unit,
+) {
+    if (state.phase == BatchMigrationPhase.OPTIONS && state.options.sources.isNotEmpty()) {
+        MigrationSourceMatchMenu(
+            onSelect = { match ->
+                onEvent(BatchMigrationEvent.Options(MigrationOptionsEvent.SourcesMatched(match)))
+            },
+        )
+    }
+
+    if (state.phase == BatchMigrationPhase.REVIEW) {
+        BatchMigrationMenu(onOptionsOpen = { onEvent(BatchMigrationEvent.OptionsRequested) })
+    }
 }
 
 @Composable

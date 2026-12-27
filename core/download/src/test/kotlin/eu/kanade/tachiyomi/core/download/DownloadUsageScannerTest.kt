@@ -40,6 +40,22 @@ class DownloadUsageScannerTest {
     }
 
     @Test
+    fun `sizes only the downloaded chapters asked for`() {
+        val work = DownloadWork(source = DownloadSource(id = 1, name = "MangaDex"), path = "/one", title = "One Piece")
+        val chapters =
+            (1..3).map { number -> DownloadChapter(path = "/$number", title = "Chapter $number") }
+
+        write("MangaDex/One Piece/Chapter 1/001.jpg", size = 10)
+        write("MangaDex/One Piece/Chapter 2.cbz", size = 20)
+        write("MangaDex/One Piece/Chapter 9/001.jpg", size = 99)
+
+        assertEquals(
+            DownloadChaptersUsage(count = 2, bytes = 30),
+            DownloadUsageScanner(storage = storage, layout = layout).chapters(work = work, chapters = chapters),
+        )
+    }
+
+    @Test
     fun `an empty root has no usage`() {
         assertTrue(DownloadUsageScanner(storage = storage, layout = layout).scan().isEmpty())
         assertEquals(0L, DownloadUsageScanner(storage = storage, layout = layout).totalBytes())

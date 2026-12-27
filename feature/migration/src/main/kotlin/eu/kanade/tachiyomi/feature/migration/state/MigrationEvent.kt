@@ -1,40 +1,40 @@
 package eu.kanade.tachiyomi.feature.migration.state
 
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 
 sealed interface MigrationEvent {
     sealed interface Online : MigrationEvent
 
+    /** The destination and the plan to it. */
+    sealed interface Plan : MigrationEvent
+
     /** The confirmation and the write of a ready plan. */
     sealed interface Apply : MigrationEvent
 
     data class Loaded(
-        val sourceTitle: String,
-        val sourceKind: MediaKind,
-        val candidates: List<MigrationCandidateRow>,
+        val work: MigrationSide,
+        val libraryRows: List<MigrationCandidateRow>,
     ) : MigrationEvent
 
     data object Missing : MigrationEvent
 
     data class OnlineLoaded(
-        val candidates: List<MigrationCandidateRow>,
+        val rows: List<MigrationCandidateRow>,
         val failedSources: Int = 0,
     ) : Online
 
     data object OnlineFailed : Online
 
-    data object OnlineSearchRequested : Online
-
     /** "Search manually": the typed text replaces the title in the online search. */
     data object QuerySubmitted : Online
 
-    /** The end of J2K's pre-migration step: searches the picked sources and picks the best match. */
+    /** Searches the picked sources and picks the best match. */
     data object StartClicked : Online
 
-    /** Opens the pre-migration step again, the only way to it once it is skipped. */
-    data object OptionsRequested : MigrationEvent
+    data class PageOpened(
+        val page: MigrationPage,
+    ) : MigrationEvent
 
     data class QueryChanged(
         val query: String,
@@ -48,30 +48,32 @@ sealed interface MigrationEvent {
         val event: MigrationOptionsEvent,
     ) : MigrationEvent
 
-    data object ConfirmRequested : Apply
-
-    data object ConfirmDismissed : Apply
-
     data class DestinationSelected(
         val destination: WorkKey,
-    ) : MigrationEvent
-
-    data class ModeSelected(
-        val mode: MigrationMode,
-    ) : MigrationEvent
+    ) : Plan
 
     data class PlanBuilt(
         val plan: MigrationPlanSummary,
-    ) : MigrationEvent
+        /** The destination as its source described it. */
+        val destination: MigrationSide?,
+    ) : Plan
 
     data class PlanRejected(
         val error: MigrationError,
-    ) : MigrationEvent
+    ) : Plan
+
+    data object PlanRetried : Plan
+
+    data class ConfirmRequested(
+        val mode: MigrationMode,
+    ) : Apply
+
+    data object ConfirmDismissed : Apply
 
     data object ApplyRequested : Apply
 
     data class Applied(
-        val summary: MigrationApplySummary,
+        val receipt: MigrationReceipt,
     ) : Apply
 
     data class ApplyFailed(

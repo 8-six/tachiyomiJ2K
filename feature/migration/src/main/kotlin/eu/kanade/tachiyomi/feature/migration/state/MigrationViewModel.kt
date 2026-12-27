@@ -7,31 +7,34 @@ import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcom
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
-import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MigrationViewModel(
     private val source: WorkKey,
     private val store: MigrationStore,
     private val clock: () -> Long = System::currentTimeMillis,
     private val settings: MigrationSettings = InMemoryMigrationSettings(),
+    private val trackers: MigrationTrackers = MigrationTrackers.None,
+    private val receipts: MigrationReceipts = MigrationReceipts(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(MigrationUiState())
 
     val state: StateFlow<MigrationUiState> = _state.asStateFlow()
 
-    private var plan: MigrationPlan? = null
     private var planJob: Job? = null
     private var onlineJob: Job? = null
     private var onlineByKey: Map<WorkKey, MigrationOnlineCandidate> = emptyMap()
 
-    // Destinations already read from their source: a new mode or box only builds the plan again.
+    // Destinations already read from their source: a new box only builds the plan again.
     private val preparedKeys = mutableSetOf<WorkKey>()
 
     init {
@@ -39,102 +42,91 @@ class MigrationViewModel(
     }
 
     fun onEvent(event: MigrationEvent) {
+        val before = _state.value
+
         _state.update { state -> state.reduce(event) }
 
         when (event) {
-            is MigrationEvent.DestinationSelected -> {
-                schedulePlan()
-            }
-
-            is MigrationEvent.ModeSelected -> {
-                if (_state.value.selectedDestination != null) schedulePlan()
+            is MigrationEvent.DestinationSelected,
+            MigrationEvent.PlanRetried,
+            -> {
+                if (_state.value.isPlanning) schedulePlan()
             }
 
             MigrationEvent.StartClicked -> {
-                if (_state.value.isSearchingOnline) runAutomaticSearch()
+                if (_state.value.isSearching) runAutomaticSearch()
             }
 
-            MigrationEvent.OnlineSearchRequested,
-            MigrationEvent.QuerySubmitted,
-            -> {
+            MigrationEvent.QuerySubmitted -> {
                 runOnlineSearch()
             }
 
             MigrationEvent.ApplyRequested -> {
-                applyPlan()
+                val mode = before.confirming
+
+                if (mode != null && _state.value.isApplying && !before.isApplying) apply(mode)
             }
 
             is MigrationEvent.Options -> {
-                onOptionsChanged(event.event)
+                settings.write(_state.value.options.values)
+
+                if (event.event is MigrationOptionsEvent.FlagToggled && _state.value.isPlanning) schedulePlan()
             }
 
             is MigrationEvent.Loaded,
             MigrationEvent.Missing,
             is MigrationEvent.OnlineLoaded,
             MigrationEvent.OnlineFailed,
+            is MigrationEvent.PageOpened,
             is MigrationEvent.PlanBuilt,
             is MigrationEvent.PlanRejected,
             is MigrationEvent.Applied,
             is MigrationEvent.ApplyFailed,
             is MigrationEvent.QueryChanged,
             is MigrationEvent.OptionsLoaded,
-            MigrationEvent.ConfirmRequested,
+            is MigrationEvent.ConfirmRequested,
             MigrationEvent.ConfirmDismissed,
-            MigrationEvent.OptionsRequested,
             -> {}
         }
     }
 
-    private fun onOptionsChanged(event: MigrationOptionsEvent) {
-        settings.write(_state.value.options.values)
-
-        when (event) {
-            is MigrationOptionsEvent.FlagToggled -> {
-                if (_state.value.selectedDestination != null) schedulePlan()
-            }
-
-            is MigrationOptionsEvent.SourceToggled,
-            is MigrationOptionsEvent.SourcesMatched,
-            is MigrationOptionsEvent.ExtraSearchChanged,
-            is MigrationOptionsEvent.MostChaptersSelected,
-            is MigrationOptionsEvent.SkipPreMigrationToggled,
-            -> {}
-        }
-    }
-
+    // The search starts at once: J2K's options step is a page of the sheet, for whoever wants other sources.
     private fun load() {
         viewModelScope.launch {
+            val work = store.describe(source)
             val candidates = store.candidates(source)
 
-            if (candidates == null) {
+            if (work == null || candidates == null) {
                 onEvent(MigrationEvent.Missing)
             } else {
-                onEvent(
-                    MigrationEvent.Loaded(
-                        sourceTitle = candidates.sourceTitle,
-                        sourceKind = candidates.sourceKind,
-                        candidates =
-                            candidates.candidates.map { scored ->
-                                MigrationCandidateRow(
-                                    key = scored.candidate.key,
-                                    title = scored.candidate.title,
-                                    author = scored.candidate.author,
-                                    chapterCount = scored.candidate.chapterCount,
-                                )
-                            },
-                    ),
-                )
-                val sources =
-                    store.sources(candidates.sourceKind).map { option ->
-                        MigrationSourceRow(id = option.id, name = option.name, language = option.language)
+                val options = store.sources(work.kind)
+                val names = options.associate { option -> option.id to option.name }
+                val rows =
+                    candidates.candidates.map { scored ->
+                        MigrationCandidateRow(
+                            key = scored.candidate.key,
+                            title = scored.candidate.title,
+                            author = scored.candidate.author,
+                            chapterCount = scored.candidate.chapterCount,
+                            sourceName = names[scored.candidate.key.sourceId],
+                            coverUrl = scored.candidate.coverUrl,
+                        )
                     }
 
-                val options =
-                    migrationOptions(values = settings.read(), sources = sources, browse = settings.browseChoices())
-
-                onEvent(MigrationEvent.OptionsLoaded(options))
-
-                if (options.values.isPreMigrationSkipped) onEvent(MigrationEvent.StartClicked)
+                onEvent(MigrationEvent.Loaded(work = work.toSide(), libraryRows = rows))
+                onEvent(
+                    MigrationEvent.OptionsLoaded(
+                        migrationOptions(
+                            values = settings.read(),
+                            sources =
+                                options.map { option ->
+                                    MigrationSourceRow(id = option.id, name = option.name, language = option.language)
+                                },
+                            browse = settings.browseChoices(),
+                        ),
+                    ),
+                )
+                onEvent(MigrationEvent.StartClicked)
             }
         }
     }
@@ -142,7 +134,6 @@ class MigrationViewModel(
     private fun runAutomaticSearch() {
         onlineJob?.cancel()
         planJob?.cancel()
-        plan = null
         onlineJob =
             viewModelScope.launch {
                 when (val match = store.autoMatch(source, _state.value.options.search())) {
@@ -152,7 +143,7 @@ class MigrationViewModel(
                         preparedKeys += match.destination.key
                         showOnline(candidates = listOf(match.destination) + others, failedSources = match.failedSources)
 
-                        if (_state.value.selectedDestination == null) {
+                        if (_state.value.destination == null) {
                             onEvent(MigrationEvent.DestinationSelected(match.destination.key))
                         }
                     }
@@ -175,15 +166,7 @@ class MigrationViewModel(
         onlineByKey = candidates.associateBy { candidate -> candidate.key }
         onEvent(
             MigrationEvent.OnlineLoaded(
-                candidates =
-                    candidates.map { candidate ->
-                        MigrationCandidateRow(
-                            key = candidate.key,
-                            title = candidate.title,
-                            author = candidate.author,
-                            sourceName = candidate.sourceName,
-                        )
-                    },
+                rows = candidates.map { candidate -> candidate.toRow() },
                 failedSources = failedSources,
             ),
         )
@@ -213,46 +196,52 @@ class MigrationViewModel(
     }
 
     private fun schedulePlan() {
-        val destination = _state.value.selectedDestination ?: return
-        val mode = _state.value.mode
-        val flags = _state.value.options.values.flags
+        val destination = _state.value.destination?.key ?: return
         val online = onlineByKey[destination]
 
-        plan = null
         planJob?.cancel()
         planJob =
             viewModelScope.launch {
                 val isReady = online == null || destination in preparedKeys || prepare(online)
 
-                if (!isReady) {
-                    onEvent(MigrationEvent.PlanRejected(MigrationError.DESTINATION_FETCH_FAILED))
+                if (isReady) {
+                    onEvent(plannedEvent(destination))
                 } else {
-                    val outcome =
-                        store.plan(
-                            source = source,
-                            destination = destination,
-                            mode = mode,
-                            now = clock(),
-                            flags = flags,
-                        )
-
-                    when (outcome) {
-                        is MigrationPlanOutcome.Planned -> {
-                            plan = outcome.plan
-                            onEvent(MigrationEvent.PlanBuilt(outcome.plan.toSummary()))
-                        }
-
-                        is MigrationPlanOutcome.Rejected -> {
-                            onEvent(MigrationEvent.PlanRejected(outcome.reason.toError()))
-                        }
-
-                        MigrationPlanOutcome.Missing -> {
-                            onEvent(MigrationEvent.PlanRejected(MigrationError.ENTRY_MISSING))
-                        }
-                    }
+                    onEvent(MigrationEvent.PlanRejected(MigrationError.DESTINATION_FETCH_FAILED))
                 }
             }
     }
+
+    // The plan shown is the one of a move; a copy only keeps what the move would leave.
+    private suspend fun plannedEvent(destination: WorkKey): MigrationEvent =
+        when (val outcome = plan(destination = destination, mode = MigrationMode.MOVE)) {
+            is MigrationPlanOutcome.Planned -> {
+                MigrationEvent.PlanBuilt(
+                    plan = outcome.toSummary(),
+                    destination = store.describe(destination)?.run { toSide().withReadsOf(outcome.plan) },
+                )
+            }
+
+            is MigrationPlanOutcome.Rejected -> {
+                MigrationEvent.PlanRejected(outcome.reason.toError())
+            }
+
+            MigrationPlanOutcome.Missing -> {
+                MigrationEvent.PlanRejected(MigrationError.ENTRY_MISSING)
+            }
+        }
+
+    private suspend fun plan(
+        destination: WorkKey,
+        mode: MigrationMode,
+    ): MigrationPlanOutcome =
+        store.plan(
+            source = source,
+            destination = destination,
+            mode = mode,
+            now = clock(),
+            flags = _state.value.options.values.flags,
+        )
 
     private suspend fun prepare(candidate: MigrationOnlineCandidate): Boolean {
         val isReady = store.prepareOnlineDestination(candidate) == MigrationDestinationPrepareOutcome.Ready
@@ -262,19 +251,32 @@ class MigrationViewModel(
         return isReady
     }
 
-    private fun applyPlan() {
-        val current = plan ?: return
+    // Closing the sheet clears this ViewModel, which must not stop the work halfway between its two places.
+    private fun apply(mode: MigrationMode) {
+        val work = _state.value.work ?: return
+        val destination = _state.value.destination ?: return
 
         viewModelScope.launch {
-            store.apply(current).fold(
-                onSuccess = { report ->
-                    plan = null
-                    onEvent(MigrationEvent.Applied(report.toSummary(destinationTitle = current.destination.title)))
-                },
-                onFailure = { _ ->
+            withContext(NonCancellable) {
+                val planned = plan(destination = destination.key, mode = mode) as? MigrationPlanOutcome.Planned
+                val report = planned?.let { ready -> store.apply(ready.plan).getOrNull() }
+
+                if (report == null) {
                     onEvent(MigrationEvent.ApplyFailed(MigrationError.APPLY_FAILED))
-                },
-            )
+                } else {
+                    val receipt =
+                        migrationReceipt(
+                            source = work,
+                            destination = destination,
+                            plan = planned.plan,
+                            report = report,
+                            trackers = trackers,
+                        )
+
+                    receipts.record(receipt)
+                    onEvent(MigrationEvent.Applied(receipt))
+                }
+            }
         }
     }
 }

@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.MigrationFlagChips
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceRow
@@ -41,20 +42,24 @@ import eu.kanade.tachiyomi.feature.migration.state.isSelected
 const val MIGRATION_OPTIONS_TAG = "migration_options"
 
 /** J2K's pre-migration step: which sources to search in which order, what moves and how to pick a destination. */
+@Suppress("LongParameterList") // The options, their two callbacks and where the pane is shown.
 @Composable
 internal fun MigrationOptionsPane(
     options: MigrationOptions,
     onEvent: (MigrationOptionsEvent) -> Unit,
     onStart: () -> Unit,
     contentPadding: PaddingValues,
+    /** One work asks what moves on its own page, and has no step to skip. */
+    isForBatch: Boolean = true,
 ) {
     Column(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f).testTag(MIGRATION_OPTIONS_TAG),
             contentPadding = PaddingValues(vertical = LocalTachiSpacing.current.small),
         ) {
-            flagItems(options = options, onEvent = onEvent)
-            criteriaItems(options = options, onEvent = onEvent)
+            if (isForBatch) flagItems(options = options, onEvent = onEvent)
+
+            criteriaItems(options = options, onEvent = onEvent, isForBatch = isForBatch)
             sourceItems(options = options, onEvent = onEvent)
         }
 
@@ -67,7 +72,7 @@ internal fun MigrationOptionsPane(
                     .fillMaxWidth()
                     .heightIn(min = TachiTokens.TouchTarget),
         ) {
-            Text(stringResource(R.string.migration_batch_start))
+            Text(stringResource(if (isForBatch) R.string.migration_batch_start else R.string.migration_search_action))
         }
     }
 }
@@ -101,8 +106,12 @@ private fun LazyListScope.flagItems(
 private fun LazyListScope.criteriaItems(
     options: MigrationOptions,
     onEvent: (MigrationOptionsEvent) -> Unit,
+    isForBatch: Boolean,
 ) {
-    item(key = "options_heading") { TachiSectionTitle(stringResource(R.string.migration_options_heading)) }
+    item(key = "options_heading") {
+        TachiSectionTitle(title = stringResource(R.string.migration_options_heading), isFirst = !isForBatch)
+    }
+
     item(key = "first_source") {
         PickItem(
             label = stringResource(R.string.migration_use_first_source),
@@ -121,12 +130,14 @@ private fun LazyListScope.criteriaItems(
         )
     }
 
-    item(key = "skip") {
-        SkipItem(
-            checked = options.values.isPreMigrationSkipped,
-            onChange = { checked -> onEvent(MigrationOptionsEvent.SkipPreMigrationToggled(checked)) },
-            modifier = Modifier.tachiCardRow(isFirst = false, isLast = false),
-        )
+    if (isForBatch) {
+        item(key = "skip") {
+            SkipItem(
+                checked = options.values.isPreMigrationSkipped,
+                onChange = { checked -> onEvent(MigrationOptionsEvent.SkipPreMigrationToggled(checked)) },
+                modifier = Modifier.tachiCardRow(isFirst = false, isLast = false),
+            )
+        }
     }
 
     item(key = "extra_search") {

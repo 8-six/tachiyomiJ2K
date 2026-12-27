@@ -62,14 +62,22 @@ internal fun tachiEntryDecorators(
     val motionDecorator =
         remember(motion, tabs) {
             NavEntryDecorator<NavKey>(onPop = tabs::drop) { entry ->
-                if (TAB_PAGE in entry.metadata) {
-                    KeptTabPlace(tabs = tabs, entry = entry)
-                } else {
-                    val scope = LocalNavAnimatedContentScope.current
-                    val opacity = remember(scope) { PageOpacity() }
+                when {
+                    entry.isSheet -> {
+                        entry.Content()
+                    }
 
-                    PageMotionLayer(motion = motion, transition = scope.transition, opacity = opacity) {
-                        EntryPage(entry = entry, opacity = opacity, visibilityScope = scope)
+                    TAB_PAGE in entry.metadata -> {
+                        KeptTabPlace(tabs = tabs, entry = entry)
+                    }
+
+                    else -> {
+                        val scope = LocalNavAnimatedContentScope.current
+                        val opacity = remember(scope) { PageOpacity() }
+
+                        PageMotionLayer(motion = motion, transition = scope.transition, opacity = opacity) {
+                            EntryPage(entry = entry, opacity = opacity, visibilityScope = scope)
+                        }
                     }
                 }
             }

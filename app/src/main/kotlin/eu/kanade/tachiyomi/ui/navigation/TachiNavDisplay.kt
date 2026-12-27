@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -36,11 +37,12 @@ import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
+import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.screens.SuggestionsScreen
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionsRequest
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
 import eu.kanade.tachiyomi.feature.migration.screens.BatchMigrationScreen
-import eu.kanade.tachiyomi.feature.migration.screens.MigrationScreen
+import eu.kanade.tachiyomi.feature.migration.screens.MigrationSheet
 import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
@@ -81,7 +83,7 @@ fun TachiNavDisplay(
     val startRoute = remember { routeFor(state.startDestination) }
 
     val backStack = rememberNavBackStack(startRoute)
-    val currentDestination = destinationOf(backStack.lastOrNull())
+    val currentDestination = destinationOf(backStack.shownPage())
     val latestState by rememberUpdatedState(state)
     val latestOnEvent by rememberUpdatedState(onEvent)
 
@@ -158,6 +160,7 @@ fun TachiNavDisplay(
             }
         }
 
+    val sceneStrategies = remember { listOf(SheetSceneStrategy(), SinglePaneSceneStrategy()) }
     val sharedTransitionDirection = remember(motion) { { motion.sharedTransitionDirection() } }
 
     MainContent(
@@ -182,6 +185,7 @@ fun TachiNavDisplay(
                     popTransitionSpec = { motion.onPop() },
                     predictivePopTransitionSpec = { motion.onPredictivePop() },
                     entryDecorators = tachiEntryDecorators(motion = motion, tabs = tabs),
+                    sceneStrategies = sceneStrategies,
                     entryProvider = entries,
                 )
                 KeptTabPages(tabs = tabs, motion = motion)
@@ -533,22 +537,19 @@ private fun EntryProviderScope<NavKey>.migrationEntry(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
 ) {
-    entry<MigrationRoute> { route ->
-        MigrationScreen(
-            viewModel =
-                viewModel {
-                    (graph as MigrationGraph).migrationViewModelFactory.create(
-                        WorkKey(sourceId = route.sourceId, path = route.path),
-                    )
-                },
-            onDone = {
-                while (backStack.size > 1 && !isMigrationOrigin(backStack.last())) {
-                    backStack.removeLastOrNull()
-                }
-            },
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.fillMaxSize(),
-        )
+    entry<MigrationRoute>(metadata = SheetMetadata) { route ->
+        EntryCoverTheme(accent = route.accent) {
+            MigrationSheet(
+                viewModel =
+                    viewModel {
+                        (graph as MigrationGraph).migrationViewModelFactory.create(
+                            WorkKey(sourceId = route.sourceId, path = route.path),
+                        )
+                    },
+                onMigrate = backStack::openMigrated,
+                onDismiss = { if (backStack.lastOrNull() == route) backStack.removeLastOrNull() },
+            )
+        }
     }
 
     entry<MigrationSourcesRoute> {

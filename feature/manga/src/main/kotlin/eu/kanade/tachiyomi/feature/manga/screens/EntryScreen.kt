@@ -114,6 +114,7 @@ fun EntryScreen(
     onSuggestionsOpen: () -> Unit = {},
     onOpenWebView: ((url: String) -> Unit)? = null,
     onLibrarySearch: ((query: String) -> Unit)? = null,
+    notice: EntryNotice? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val suggestions by suggestionsViewModel.state.collectAsStateWithLifecycle()
@@ -182,6 +183,7 @@ fun EntryScreen(
         suggestions = suggestions,
         scrollToChapterPath = scrollToChapterPath,
         onScrollToChapterReady = onScrollToChapterReady,
+        notice = notice,
     )
 }
 
@@ -195,6 +197,7 @@ fun EntryContent(
     suggestions: EntrySuggestions = EntrySuggestions(),
     scrollToChapterPath: String? = null,
     onScrollToChapterReady: () -> Unit = {},
+    notice: EntryNotice? = null,
 ) {
     EntryCoverTheme(accent = state.themeAccent) {
         EntryScaffold(
@@ -204,6 +207,7 @@ fun EntryContent(
             modifier = modifier,
             scrollToChapterPath = scrollToChapterPath,
             onScrollToChapterReady = onScrollToChapterReady,
+            notice = notice,
         )
     }
 }
@@ -219,6 +223,7 @@ private fun EntryScaffold(
     modifier: Modifier = Modifier,
     scrollToChapterPath: String? = null,
     onScrollToChapterReady: () -> Unit = {},
+    notice: EntryNotice? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -245,6 +250,7 @@ private fun EntryScaffold(
     val hasRoomForLabel = !isCompactHeight || isHeaderGone || isListEndShown
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
+    EntryNoticeEffect(notice = notice, host = snackbar)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
     EntryEpubExportEffect(request = state.epubRequest, onWorkEvent = actions.onWorkEvent)
 

@@ -91,6 +91,8 @@ class BatchMigrationViewModel(
             is BatchMigrationEvent.SkipClicked,
             is BatchMigrationEvent.ApplyAllClicked,
             BatchMigrationEvent.ConfirmDismissed,
+            BatchMigrationEvent.OptionsRequested,
+            BatchMigrationEvent.OptionsClosed,
             BatchMigrationEvent.StopRequested,
             BatchMigrationEvent.StopDismissed,
             is BatchMigrationEvent.ManualQueryChanged,
@@ -132,10 +134,17 @@ class BatchMigrationViewModel(
                 val waiting = _state.value.items.filter { item -> item.status == BatchMigrationStatus.WAITING }
 
                 for (item in waiting) {
-                    if (_state.value.items.none { current -> current.key == item.key }) continue
+                    // Left out while it waited.
+                    if (_state.value.statusOf(item.key) != BatchMigrationStatus.WAITING) continue
 
                     onEvent(BatchMigrationEvent.ItemSearching(item.key))
-                    onEvent(matched(key = item.key, match = store.autoMatch(item.key, _state.value.options.search())))
+
+                    val match = store.autoMatch(item.key, _state.value.options.search())
+
+                    // Left out while it was searched, or matched by hand.
+                    if (_state.value.statusOf(item.key) == BatchMigrationStatus.SEARCHING) {
+                        onEvent(matched(key = item.key, match = match))
+                    }
                 }
 
                 if (_state.value.items.isEmpty()) finish()
@@ -200,6 +209,7 @@ class BatchMigrationViewModel(
     }
 
     private fun applyAll(mode: MigrationMode) {
+        searchJob?.cancel()
         applyInTurn {
             val items = _state.value.items
             val selections =
@@ -245,7 +255,7 @@ class BatchMigrationViewModel(
                 manualCandidates = candidates.associateBy { candidate -> candidate.key }
                 onEvent(
                     BatchMigrationEvent.ManualResults(
-                        results = candidates.map { candidate -> candidate.toRow(chapterCount = 0) },
+                        results = candidates.map { candidate -> candidate.toRow() },
                         hasFailed = found == null,
                     ),
                 )
@@ -293,7 +303,6 @@ class BatchMigrationViewModel(
                     failed = rows.count { row -> row.outcome == BatchMigrationOutcomeKind.FAILED },
                     totals =
                         MigrationApplySummary(
-                            destinationTitle = "",
                             writtenChapters = report.writtenChapters,
                             writtenHistoryEntries = report.writtenHistoryEntries,
                             linkedCategories = report.linkedCategories,
@@ -354,19 +363,16 @@ class BatchMigrationViewModel(
 
     private companion object {
         fun MigrationWorkSummary.toItem(): BatchMigrationItem =
-            BatchMigrationItem(key = key, title = title, sourceName = sourceName, chapterCount = chapterCount)
+            BatchMigrationItem(
+                key = key,
+                title = title,
+                sourceName = sourceName,
+                chapterCount = chapterCount,
+                coverUrl = coverUrl,
+            )
 
         fun missingItem(key: WorkKey): BatchMigrationItem =
             BatchMigrationItem(key = key, title = key.path, status = BatchMigrationStatus.MISSING)
-
-        fun MigrationOnlineCandidate.toRow(chapterCount: Int): MigrationCandidateRow =
-            MigrationCandidateRow(
-                key = key,
-                title = title,
-                author = author,
-                chapterCount = chapterCount,
-                sourceName = sourceName,
-            )
     }
 }
 

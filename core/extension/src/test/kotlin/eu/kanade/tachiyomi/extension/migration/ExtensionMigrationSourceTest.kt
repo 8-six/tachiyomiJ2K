@@ -168,6 +168,9 @@ class ExtensionMigrationSourceTest {
                             SChapter.create().also { chapter ->
                                 chapter.url = "/ch/1"
                                 chapter.name = "Chapter 1"
+                                chapter.date_upload = 700L
+                                chapter.chapter_number = 1.1f
+                                chapter.scanlator = "Group"
                             },
                             SChapter.create().also { chapter ->
                                 chapter.url = "/ch/2"
@@ -199,6 +202,9 @@ class ExtensionMigrationSourceTest {
             assertEquals(listOf("/ch/1", "/ch/2"), destination.chapters.map { chapter -> chapter.path })
             assertEquals(listOf(0L, 1L), destination.chapters.map { chapter -> chapter.sourceOrder })
             assertEquals(listOf("Chapter 1", "Chapter 2"), destination.chapters.map { chapter -> chapter.title })
+            assertEquals(listOf(1.1, null), destination.chapters.map { chapter -> chapter.chapterNumber })
+            assertEquals(700L, destination.chapters.first().dateUpload)
+            assertEquals("Group", destination.chapters.first().scanlator)
             assertNull(source.fetch(candidate.copy(key = WorkKey(sourceId = 9L, path = "/missing"))))
             assertNull(source.fetch(candidate.copy(kind = MediaKind.NOVEL)))
             assertFalse(destination.chapters.any { chapter -> chapter.path == "/missing" })

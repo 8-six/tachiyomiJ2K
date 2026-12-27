@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.pluralCount
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationUiState
 

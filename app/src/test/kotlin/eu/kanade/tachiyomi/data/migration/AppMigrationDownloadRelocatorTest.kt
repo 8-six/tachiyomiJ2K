@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.data.WorkMetadata
 import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
+import eu.kanade.tachiyomi.core.data.migration.MigrationRemainingDownloads
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.Chapter
@@ -67,11 +68,16 @@ class AppMigrationDownloadRelocatorTest {
                 stack.writePage(sourceWork, chapter = DownloadChapter(path = "/s1", title = "Chapter 1"))
 
                 assertEquals(setOf("/s1"), stack.relocator.downloadedChapterPaths(sourceKey))
+                assertEquals(
+                    MigrationRemainingDownloads(count = 1, bytes = 4),
+                    stack.relocator.remaining(sourceKey),
+                )
 
                 val plan = stack.plan(mode = MigrationMode.MOVE)
                 val report = stack.repository.apply(plan).getOrThrow()
 
                 assertEquals(1, report.downloadRelocation.reassociated)
+                assertEquals(MigrationRemainingDownloads(), report.remainingDownloads)
                 assertFalse(stack.storage.exists(stack.layout.chapterDir(sourceWork, stack.sourceChapter())))
                 val destinationWork = stack.work(id = 2L, name = destinationName, title = "Outra")
                 val destinationDirectory =

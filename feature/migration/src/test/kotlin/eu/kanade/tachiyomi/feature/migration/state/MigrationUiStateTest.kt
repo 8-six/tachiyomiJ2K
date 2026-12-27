@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.migration.state
 
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,137 +9,97 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class MigrationUiStateTest {
-    private val destination = WorkKey(sourceId = 2L, path = "/dest")
-    private val candidate =
-        MigrationCandidateRow(
-            key = destination,
-            title = "Obra",
-            author = "Ana",
-            chapterCount = 3,
-        )
-    private val plan =
-        MigrationPlanSummary(
-            destinationTitle = "Obra",
-            chapters = 2,
-            history = 1,
-            categories = listOf("Lidos"),
-            tracking = 1,
-            downloads = 0,
-            unmatchedChapters = 0,
-            conflicts = listOf(MigrationConflictRow(kind = MigrationConflictKind.EXISTING_HISTORY, target = "/d1")),
-        )
-    private val result =
-        MigrationApplySummary(
-            destinationTitle = "Obra",
-            writtenChapters = 2,
-            writtenHistoryEntries = 1,
-            linkedCategories = 1,
-            writtenTracking = 1,
-            downloadsReassociated = 0,
-            downloadsFailed = 0,
-        )
+    private val work = MigrationSide(key = WorkKey(sourceId = 1L, path = "/source"), title = "Obra")
+    private val row = MigrationCandidateRow(key = WorkKey(sourceId = 2L, path = "/dest"), title = "Obra")
+    private val other = MigrationCandidateRow(key = WorkKey(sourceId = 3L, path = "/other"), title = "Obra 2")
+    private val loaded = MigrationUiState().reduce(MigrationEvent.Loaded(work = work, libraryRows = listOf(row)))
+    private val planned =
+        loaded
+            .reduce(MigrationEvent.DestinationSelected(row.key))
+            .reduce(MigrationEvent.PlanBuilt(plan = MigrationPlanSummary(), destination = null))
 
     @Test
-    fun `loading finishes with source and ranked candidates`() {
-        val state =
-            MigrationUiState()
-                .reduce(
-                    MigrationEvent.Loaded(
-                        sourceTitle = "Obra",
-                        sourceKind = MediaKind.MANGA,
-                        candidates = listOf(candidate),
-                    ),
-                )
-
-        assertFalse(state.isLoading)
-        assertEquals("Obra", state.sourceTitle)
-        assertEquals(listOf(candidate), state.candidates)
-    }
-
-    @Test
-    fun `missing source replaces the screen state`() {
+    fun `a missing work says so`() {
         val state = MigrationUiState().reduce(MigrationEvent.Missing)
 
-        assertFalse(state.isLoading)
         assertTrue(state.isMissing)
+        assertFalse(state.isLoading)
     }
 
     @Test
-    fun `selecting a destination or mode requests a new plan`() {
-        val loaded = MigrationUiState(isLoading = false)
-        val selected = loaded.reduce(MigrationEvent.DestinationSelected(destination))
-        val copied = selected.reduce(MigrationEvent.ModeSelected(MigrationMode.COPY))
-        val noDestination = loaded.reduce(MigrationEvent.ModeSelected(MigrationMode.COPY))
+    fun `picking a destination goes back to the two works and drops the old plan`() {
+        val state =
+            planned
+                .reduce(MigrationEvent.OnlineLoaded(rows = listOf(other)))
+                .reduce(MigrationEvent.PageOpened(MigrationPage.DESTINATIONS))
+                .reduce(MigrationEvent.DestinationSelected(other.key))
 
-        assertEquals(destination, selected.selectedDestination)
-        assertTrue(selected.isPlanning)
-        assertEquals(MigrationMode.COPY, copied.mode)
-        assertTrue(copied.isPlanning)
-        assertFalse(noDestination.isPlanning)
+        assertEquals(MigrationPage.WORKS, state.page)
+        assertEquals(other.key, state.destination?.key)
+        assertTrue(state.isPlanning)
+        assertNull(state.plan)
+        assertFalse(state.isReady)
     }
 
     @Test
-    fun `a built plan shows the summary and a rejection clears it`() {
-        val planning = MigrationUiState(isLoading = false, isPlanning = true)
-        val built = planning.reduce(MigrationEvent.PlanBuilt(plan))
-        val rejected = built.reduce(MigrationEvent.PlanRejected(MigrationError.SAME_WORK))
-
-        assertEquals(plan, built.plan)
-        assertFalse(built.isPlanning)
-        assertNull(rejected.plan)
-        assertEquals(MigrationError.SAME_WORK, rejected.error)
+    fun `an unknown destination is ignored`() {
+        assertEquals(loaded, loaded.reduce(MigrationEvent.DestinationSelected(other.key)))
     }
 
     @Test
-    fun `applying shows busy state and returns the result or keeps the plan on failure`() {
-        val ready = MigrationUiState(isLoading = false, plan = plan)
-        val applying = ready.reduce(MigrationEvent.ApplyRequested)
-        val applied = applying.reduce(MigrationEvent.Applied(result))
-        val failed = applying.reduce(MigrationEvent.ApplyFailed(MigrationError.APPLY_FAILED))
+    fun `the plan brings what the source said of the destination`() {
+        val described = MigrationSide(key = row.key, title = "Obra", chapterCount = 52)
+        val state = planned.reduce(MigrationEvent.PlanBuilt(plan = MigrationPlanSummary(), destination = described))
 
-        assertTrue(applying.isApplying)
-        assertNull(applying.error)
-        assertFalse(applied.isApplying)
-        assertNull(applied.plan)
-        assertEquals(result, applied.result)
-        assertFalse(failed.isApplying)
-        assertEquals(plan, failed.plan)
-        assertEquals(MigrationError.APPLY_FAILED, failed.error)
+        assertEquals(described, state.destination)
+        assertTrue(state.isReady)
     }
 
     @Test
-    fun `online search state records loading results failures and retries`() {
-        val loaded = MigrationUiState(isLoading = false)
-        val searching = loaded.reduce(MigrationEvent.OnlineSearchRequested)
-        val online = candidate.copy(sourceName = "MangaDex")
-        val found = searching.reduce(MigrationEvent.OnlineLoaded(candidates = listOf(online), failedSources = 1))
-        val failed = found.reduce(MigrationEvent.OnlineFailed)
-        val retried = failed.reduce(MigrationEvent.OnlineSearchRequested)
+    fun `the others leave out the picked work and count one work once`() {
+        val state = planned.reduce(MigrationEvent.OnlineLoaded(rows = listOf(row, other)))
 
-        assertTrue(searching.isSearchingOnline)
-        assertFalse(found.isSearchingOnline)
-        assertEquals(listOf(online), found.onlineCandidates)
-        assertEquals(1, found.onlineFailedSources)
-        assertTrue(failed.hasOnlineSearchFailed)
-        assertTrue(failed.onlineCandidates.isEmpty())
-        assertFalse(retried.hasOnlineSearchFailed)
-        assertTrue(retried.isSearchingOnline)
+        assertEquals(1, state.otherCount)
     }
 
     @Test
-    fun `apply request without a plan is ignored`() {
-        val state = MigrationUiState(isLoading = false)
-
-        assertEquals(state, state.reduce(MigrationEvent.ApplyRequested))
+    fun `nothing is asked before the plan is ready`() {
+        assertNull(loaded.reduce(MigrationEvent.ConfirmRequested(MigrationMode.MOVE)).confirming)
+        assertEquals(
+            MigrationMode.COPY,
+            planned.reduce(MigrationEvent.ConfirmRequested(MigrationMode.COPY)).confirming,
+        )
     }
 
     @Test
-    fun `start leaves the options step and clears an earlier pick`() {
-        val picked = MigrationUiState(isLoading = false, isChoosingOptions = true, selectedDestination = destination)
-        val started = picked.reduce(MigrationEvent.StartClicked)
+    fun `only a confirmed migration is applied`() {
+        assertFalse(planned.reduce(MigrationEvent.ApplyRequested).isApplying)
 
-        assertFalse(started.isChoosingOptions)
-        assertTrue(started.isSearchingOnline)
-        assertNull(started.selectedDestination)
+        val state =
+            planned
+                .reduce(MigrationEvent.ConfirmRequested(MigrationMode.MOVE))
+                .reduce(MigrationEvent.ApplyRequested)
+
+        assertTrue(state.isApplying)
+        assertNull(state.confirming)
+        assertFalse(state.isReady)
+        assertEquals(state, state.reduce(MigrationEvent.PageOpened(MigrationPage.DESTINATIONS)))
+    }
+
+    @Test
+    fun `a failure keeps the plan to try again`() {
+        val state = planned.reduce(MigrationEvent.ApplyFailed(MigrationError.APPLY_FAILED))
+
+        assertEquals(MigrationError.APPLY_FAILED, state.error)
+        assertTrue(state.isReady)
+    }
+
+    @Test
+    fun `a new box asks for the plan again`() {
+        val state = planned.reduce(MigrationEvent.Options(MigrationOptionsEvent.FlagToggled(MigrationFlag.HISTORY)))
+
+        assertTrue(state.isPlanning)
+        assertFalse(state.isReady)
+        assertFalse(state.options.values.flags.hasHistory)
     }
 }

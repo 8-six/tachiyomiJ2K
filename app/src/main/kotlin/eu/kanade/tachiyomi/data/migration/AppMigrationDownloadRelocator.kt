@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocation
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
+import eu.kanade.tachiyomi.core.data.migration.MigrationRemainingDownloads
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadChapterMove
 import eu.kanade.tachiyomi.core.download.DownloadIndex
@@ -13,6 +14,7 @@ import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadRelocator
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadStorage
+import eu.kanade.tachiyomi.core.download.DownloadUsageScanner
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.data.library.update.toDownloadChapter
@@ -74,6 +76,24 @@ class AppMigrationDownloadRelocator(
                     sourceName = sourceName,
                     destinationName = destinationName,
                 )
+            }
+        }
+
+    override suspend fun remaining(work: WorkKey): MigrationRemainingDownloads =
+        withContext(ioDispatcher) {
+            val record = library.fullSnapshot().works.firstOrNull { entry -> entry.work.key == work }
+            val target = record?.toDownloadWorkOrNull()
+
+            if (record == null || target == null) {
+                MigrationRemainingDownloads()
+            } else {
+                val usage =
+                    DownloadUsageScanner(storage = storage, layout = layout).chapters(
+                        work = target,
+                        chapters = record.chapters.map { chapter -> chapter.toDownloadChapter() },
+                    )
+
+                MigrationRemainingDownloads(count = usage.count, bytes = usage.bytes)
             }
         }
 

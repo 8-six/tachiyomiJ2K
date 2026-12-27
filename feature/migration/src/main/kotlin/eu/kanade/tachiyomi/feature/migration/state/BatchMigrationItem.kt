@@ -9,6 +9,7 @@ data class BatchMigrationItem(
     val title: String,
     val sourceName: String? = null,
     val chapterCount: Int = 0,
+    val coverUrl: String? = null,
     val status: BatchMigrationStatus = BatchMigrationStatus.WAITING,
     val destination: MigrationCandidateRow? = null,
 ) {

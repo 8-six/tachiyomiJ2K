@@ -65,6 +65,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.SuggestedWork
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionTracker
+import eu.kanade.tachiyomi.feature.migration.state.MigrationReceipts
 import eu.kanade.tachiyomi.feature.more.MoreGraph
 import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
@@ -512,6 +513,8 @@ private fun fakeGraph(
         }
     } as AppGraph
 
+private val noMigrationReceipts = MigrationReceipts()
+
 private fun otherMember(
     name: String,
     sources: List<BrowseSource>,
@@ -521,6 +524,7 @@ private fun otherMember(
         "getMoreViewModel" -> MoreViewModel(morePreferences())
         "getTrackersViewModel" -> noTrackersViewModel()
         "getCoverChoicePrefetch" -> noCoverChoicePrefetch()
+        "getMigrationReceipts" -> noMigrationReceipts
         else -> browseMember(name = name, sources = sources)
     }
 

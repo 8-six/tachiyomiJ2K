@@ -11,9 +11,17 @@ class MigrationViewModelFactory(
     private val store: MigrationStore,
     private val preferences: Preferences,
     private val sourceIcons: MigrationSourceIcons,
+    private val trackers: MigrationTrackers,
+    private val receipts: MigrationReceipts,
 ) {
     fun create(source: WorkKey): MigrationViewModel =
-        MigrationViewModel(source = source, store = store, settings = PreferenceMigrationSettings(preferences))
+        MigrationViewModel(
+            source = source,
+            store = store,
+            settings = PreferenceMigrationSettings(preferences),
+            trackers = trackers,
+            receipts = receipts,
+        )
 
     fun createBatch(sources: List<WorkKey>): BatchMigrationViewModel =
         BatchMigrationViewModel(sources = sources, store = store, settings = PreferenceMigrationSettings(preferences))

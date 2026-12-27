@@ -24,6 +24,8 @@ import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
+import eu.kanade.tachiyomi.feature.manga.state.themeAccent
+import eu.kanade.tachiyomi.feature.migration.MigrationGraph
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackingSheet
@@ -57,6 +59,9 @@ internal fun EntryDestination(
     val trackingState by trackingViewModel.state.collectAsStateWithLifecycle()
     var isTrackingOpen by rememberSaveable { mutableStateOf(false) }
     var isMergedSourcesOpen by rememberSaveable { mutableStateOf(false) }
+    var isReceiptOpen by rememberSaveable { mutableStateOf(false) }
+    val receipts = (graph as MigrationGraph).migrationReceipts
+    val notice = rememberMigrationNotice(receipts = receipts, route = route, onReceiptOpen = { isReceiptOpen = true })
     val merge =
         rememberEntryMerge(
             graph = graph,
@@ -127,7 +132,15 @@ internal fun EntryDestination(
         chapterTransitionKey = chapterTransitionKey,
         scrollToChapterPath = returnTarget?.chapterPath,
         onScrollToChapterReady = { returnTarget?.let { target -> readerReturns.targetShown(target) } },
-        onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
+        onMigrate = {
+            backStack.add(
+                MigrationRoute(
+                    sourceId = route.sourceId,
+                    path = route.path,
+                    accent = entryViewModel.state.value.themeAccent,
+                ),
+            )
+        },
         modifier = modifier,
         onBack = { backStack.removeLastOrNull() },
         onSearch = { query, sourceName ->
@@ -149,6 +162,7 @@ internal fun EntryDestination(
             )
         },
         onLibrarySearch = librarySearch,
+        notice = notice,
         onOpenWebView = { url ->
             backStack
                 .add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
@@ -165,6 +179,20 @@ internal fun EntryDestination(
                 backStack = backStack,
                 title = { entryViewModel.state.value.title },
                 onDismiss = { isMergedSourcesOpen = false },
+            )
+        }
+    }
+
+    if (isReceiptOpen) {
+        EntryCoverThemed(viewModel = entryViewModel) {
+            MigrationReceiptHost(
+                receipts = receipts,
+                route = route,
+                onLibraryOpen = {
+                    isReceiptOpen = false
+                    backStack.openLibrary(kind = entryViewModel.state.value.kind)
+                },
+                onDismiss = { isReceiptOpen = false },
             )
         }
     }

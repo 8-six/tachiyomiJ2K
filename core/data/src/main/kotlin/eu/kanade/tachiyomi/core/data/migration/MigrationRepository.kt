@@ -56,6 +56,7 @@ class MigrationRepository(
                                 author = other.metadata.author,
                                 kind = other.work.kind,
                                 chapterCount = other.chapters.size,
+                                coverUrl = other.metadata.thumbnailUrl,
                             )
                         }
 
@@ -81,13 +82,19 @@ class MigrationRepository(
         val record = withContext(ioDispatcher) { snapshotReader.read() }.works.firstOrNull { it.work.key == work }
 
         return record?.let { found ->
+            val option = sources(found.work.kind).firstOrNull { source -> source.id == work.sourceId }
+
             MigrationWorkSummary(
                 key = found.work.key,
                 title = found.work.title,
                 author = found.metadata.author,
                 kind = found.work.kind,
                 chapterCount = found.chapters.size,
-                sourceName = sources(found.work.kind).firstOrNull { option -> option.id == work.sourceId }?.name,
+                sourceName = option?.name ?: sources.names.name(work.sourceId),
+                sourceLanguage = option?.language.orEmpty(),
+                coverUrl = found.metadata.thumbnailUrl,
+                lastChapterDate = found.chapters.maxOfOrNull { chapter -> chapter.dateUpload } ?: 0,
+                readCount = found.chapters.count { chapter -> chapter.isRead },
             )
         }
     }
@@ -238,8 +245,7 @@ class MigrationRepository(
             if (sourceRecord == null || destinationRecord == null) {
                 MigrationPlanOutcome.Missing
             } else {
-                val downloadedChapterPaths =
-                    if (flags.hasDownloads) downloadRelocator?.downloadedChapterPaths(source).orEmpty() else emptySet()
+                val downloadedChapterPaths = downloadRelocator?.downloadedChapterPaths(source).orEmpty()
 
                 when (
                     val result =
@@ -252,7 +258,13 @@ class MigrationRepository(
                         )
                 ) {
                     is MigrationPlanningResult.Planned -> {
-                        MigrationPlanOutcome.Planned(result.plan.restrictedTo(flags))
+                        val plan = result.plan.restrictedTo(flags)
+                        val left = downloadedChapterPaths.size - plan.downloads.size
+
+                        MigrationPlanOutcome.Planned(
+                            plan = plan,
+                            downloadsLeft = if (mode == MigrationMode.MOVE) left else 0,
+                        )
                     }
 
                     is MigrationPlanningResult.Rejected -> {
@@ -273,7 +285,15 @@ class MigrationRepository(
                         downloadRelocator?.relocate(plan) ?: MigrationDownloadRelocation()
                     }
 
-                Result.success(report.copy(downloadRelocation = relocation))
+                val remaining =
+                    if (plan.mode == MigrationMode.MOVE) downloadRelocator?.remaining(plan.source.key) else null
+
+                Result.success(
+                    report.copy(
+                        downloadRelocation = relocation,
+                        remainingDownloads = remaining ?: MigrationRemainingDownloads(),
+                    ),
+                )
             } catch (error: SQLException) {
                 Result.failure(error)
             } catch (error: MigrationPlanRejectedException) {

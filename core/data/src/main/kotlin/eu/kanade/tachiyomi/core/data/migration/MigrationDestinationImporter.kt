@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data.migration
 
 import eu.kanade.tachiyomi.core.database.LibraryQueries
+import eu.kanade.tachiyomi.domain.chapter.ChapterNumberRecognition
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineChapter
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineDestination
@@ -20,7 +21,11 @@ internal class MigrationDestinationImporter(
         val workId = writeWork(candidate = candidate, destination = destination, existing = existing)
 
         writeGenres(workId = workId, genres = destination.genres)
-        writeChapters(workId = workId, chapters = destination.chapters)
+        writeChapters(
+            workId = workId,
+            workTitle = destination.title.ifBlank { candidate.title },
+            chapters = destination.chapters,
+        )
 
         return true
     }
@@ -97,8 +102,10 @@ internal class MigrationDestinationImporter(
         }
     }
 
+    // As the refresh of a work writes them, so the destination has its dates and numbers before its first one.
     private fun writeChapters(
         workId: Long,
+        workTitle: String,
         chapters: List<MigrationOnlineChapter>,
     ) {
         for (chapter in chapters) {
@@ -107,7 +114,7 @@ internal class MigrationDestinationImporter(
             val stored = queries.chapterByKey(workId, chapter.path).executeAsOneOrNull()
 
             if (stored == null) {
-                queries.insertChapter(
+                queries.insertChapterRecord(
                     work_id = workId,
                     path = chapter.path,
                     title = chapter.title.ifBlank { chapter.path },
@@ -115,6 +122,16 @@ internal class MigrationDestinationImporter(
                     position = 0L,
                     read = false,
                     bookmarked = false,
+                    scanlator = chapter.scanlator,
+                    bookmark_color = 0L,
+                    blacklisted = false,
+                    date_fetch = 0L,
+                    date_upload = chapter.dateUpload,
+                    pages_left = 0L,
+                    chapter_number =
+                        chapter.chapterNumber
+                            ?: ChapterNumberRecognition.recognize(chapterName = chapter.title, workTitle = workTitle),
+                    memo = "{}",
                 )
             }
         }

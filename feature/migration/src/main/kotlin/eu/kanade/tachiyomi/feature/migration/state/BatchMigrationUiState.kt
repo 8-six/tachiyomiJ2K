@@ -8,6 +8,8 @@ import eu.kanade.tachiyomi.domain.migration.MigrationMode
 data class BatchMigrationUiState(
     val phase: BatchMigrationPhase = BatchMigrationPhase.LOADING,
     val options: MigrationOptions = MigrationOptions(),
+    /** Whether the options were opened from the list, which back returns to. */
+    val isListBehind: Boolean = false,
     val items: List<BatchMigrationItem> = emptyList(),
     val manualSearch: BatchManualSearch? = null,
     val confirmingMode: MigrationMode? = null,
@@ -26,9 +28,13 @@ data class BatchMigrationUiState(
     val foundCount: Int
         get() = items.count { item -> item.status == BatchMigrationStatus.FOUND }
 
+    /** The works found so far can go while the others are still searched. */
     val isApplyAvailable: Boolean
-        get() = phase == BatchMigrationPhase.REVIEW && isSearchFinished && foundCount > 0
+        get() = phase == BatchMigrationPhase.REVIEW && foundCount > 0
 }
+
+internal fun BatchMigrationUiState.statusOf(key: WorkKey): BatchMigrationStatus? =
+    items.firstOrNull { item -> item.key == key }?.status
 
 fun BatchMigrationUiState.reduce(event: BatchMigrationEvent): BatchMigrationUiState =
     when (event) {
@@ -36,6 +42,8 @@ fun BatchMigrationUiState.reduce(event: BatchMigrationEvent): BatchMigrationUiSt
         is BatchMigrationEvent.Manual -> reduceManual(event)
         is BatchMigrationEvent.Options -> copy(options = options.reduce(event.event))
         BatchMigrationEvent.StartClicked -> startSearch()
+        BatchMigrationEvent.OptionsRequested -> openOptions()
+        BatchMigrationEvent.OptionsClosed -> closeOptions()
         is BatchMigrationEvent.SkipClicked -> withItem(event.key) { item -> skip(item) }
         is BatchMigrationEvent.MigrateNowClicked -> this
         is BatchMigrationEvent.ApplyAllClicked -> copy(confirmingMode = event.mode.takeIf { isApplyAvailable })
@@ -47,10 +55,30 @@ fun BatchMigrationUiState.reduce(event: BatchMigrationEvent): BatchMigrationUiSt
 
 private fun BatchMigrationUiState.startSearch(): BatchMigrationUiState =
     if (phase == BatchMigrationPhase.OPTIONS && options.isStartAvailable) {
-        copy(phase = BatchMigrationPhase.REVIEW)
+        copy(phase = BatchMigrationPhase.REVIEW, isListBehind = false, items = items.map(::searchedAgain))
     } else {
         this
     }
+
+// The works the user left out stay out.
+private fun searchedAgain(item: BatchMigrationItem): BatchMigrationItem =
+    when (item.status) {
+        BatchMigrationStatus.SKIPPED,
+        BatchMigrationStatus.MISSING,
+        -> item
+
+        BatchMigrationStatus.WAITING,
+        BatchMigrationStatus.SEARCHING,
+        BatchMigrationStatus.FOUND,
+        BatchMigrationStatus.NOT_FOUND,
+        -> item.copy(status = BatchMigrationStatus.WAITING, destination = null)
+    }
+
+private fun BatchMigrationUiState.openOptions(): BatchMigrationUiState =
+    if (phase == BatchMigrationPhase.REVIEW) copy(phase = BatchMigrationPhase.OPTIONS, isListBehind = true) else this
+
+private fun BatchMigrationUiState.closeOptions(): BatchMigrationUiState =
+    if (isListBehind) copy(phase = BatchMigrationPhase.REVIEW, isListBehind = false) else this
 
 private fun BatchMigrationUiState.applyConfirmed(): BatchMigrationUiState =
     if (confirmingMode == null || !isApplyAvailable) {
@@ -61,7 +89,7 @@ private fun BatchMigrationUiState.applyConfirmed(): BatchMigrationUiState =
 
 // A skipped row stays skipped; J2K's "Don't migrate" removes it from the apply, not from the report.
 private fun skip(item: BatchMigrationItem): BatchMigrationItem =
-    if (item.status.isPending) item else item.copy(status = BatchMigrationStatus.SKIPPED, destination = null)
+    item.copy(status = BatchMigrationStatus.SKIPPED, destination = null)
 
 private fun BatchMigrationUiState.withItem(
     key: WorkKey,

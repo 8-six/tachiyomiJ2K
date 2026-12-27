@@ -16,6 +16,11 @@ sealed interface BatchMigrationEvent {
 
     data object StartClicked : BatchMigrationEvent
 
+    /** Opens the options again over the list, the only way to them once they are skipped. */
+    data object OptionsRequested : BatchMigrationEvent
+
+    data object OptionsClosed : BatchMigrationEvent
+
     data class SkipClicked(
         val key: WorkKey,
     ) : BatchMigrationEvent

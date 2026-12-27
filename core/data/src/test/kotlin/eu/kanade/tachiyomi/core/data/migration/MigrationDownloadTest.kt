@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationDownload
+import eu.kanade.tachiyomi.domain.migration.MigrationFlags
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,8 +58,45 @@ class MigrationDownloadTest {
                     listOf(MigrationDownload(sourceChapterPath = "/s1", targetChapterPath = "/d1")),
                     plan.downloads,
                 )
+                assertEquals(0, outcome.downloadsLeft)
                 assertEquals(listOf(sourceKey), relocator.downloadedFor)
                 assertNull(relocator.relocated)
+            }
+        }
+
+    @Test
+    fun `a move counts the downloads it leaves and a copy leaves none`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val remaining = MigrationRemainingDownloads(count = 1, bytes = 480L)
+                val repository =
+                    MigrationRepository(
+                        database = database,
+                        ioDispatcher = dispatcher,
+                        downloadRelocator =
+                            FakeDownloadRelocator(downloaded = setOf("/s1"), remaining = remaining),
+                    )
+
+                LibraryRepository(database, dispatcher).restore(seedState())
+                val outcomes =
+                    listOf(MigrationMode.COPY, MigrationMode.MOVE).map { mode ->
+                        repository.plan(
+                            source = sourceKey,
+                            destination = destinationKey,
+                            mode = mode,
+                            now = 900L,
+                            flags = MigrationFlags(hasDownloads = false),
+                        ) as MigrationPlanOutcome.Planned
+                    }
+
+                assertEquals(listOf(0, 1), outcomes.map { outcome -> outcome.downloadsLeft })
+                assertEquals(
+                    listOf(MigrationRemainingDownloads(), remaining),
+                    outcomes.map { outcome -> repository.apply(outcome.plan).getOrThrow().remainingDownloads },
+                )
             }
         }
 
@@ -168,6 +206,7 @@ class MigrationDownloadTest {
     private class FakeDownloadRelocator(
         private val downloaded: Set<String>,
         private val relocation: MigrationDownloadRelocation = MigrationDownloadRelocation(),
+        private val remaining: MigrationRemainingDownloads = MigrationRemainingDownloads(),
     ) : MigrationDownloadRelocator {
         val downloadedFor = mutableListOf<WorkKey>()
         var relocated: MigrationPlan? = null
@@ -183,5 +222,7 @@ class MigrationDownloadTest {
 
             return relocation
         }
+
+        override suspend fun remaining(work: WorkKey): MigrationRemainingDownloads = remaining
     }
 }

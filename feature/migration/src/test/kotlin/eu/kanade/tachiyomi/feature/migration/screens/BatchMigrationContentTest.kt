@@ -43,6 +43,7 @@ class BatchMigrationContentTest {
 
     private val frieren = WorkKey(sourceId = 1L, path = "/frieren")
     private val dandadan = WorkKey(sourceId = 1L, path = "/dandadan")
+    private val yotsuba = WorkKey(sourceId = 1L, path = "/yotsuba")
     private val blue = WorkKey(sourceId = 1L, path = "/blue")
 
     private val options =
@@ -70,8 +71,18 @@ class BatchMigrationContentTest {
                             MigrationCandidateRow(
                                 key = WorkKey(sourceId = 2L, path = "/frieren"),
                                 title = "Frieren",
-                                chapterCount = 120,
+                                chapterCount = 96,
                                 sourceName = "MangaDex",
+                            ),
+                    ),
+                    item(yotsuba, "Yotsuba&!").copy(
+                        status = BatchMigrationStatus.FOUND,
+                        destination =
+                            MigrationCandidateRow(
+                                key = WorkKey(sourceId = 3L, path = "/yotsuba"),
+                                title = "Yotsuba to!",
+                                chapterCount = 124,
+                                sourceName = "MangaPlus",
                             ),
                     ),
                     item(dandadan, "Dandadan").copy(status = BatchMigrationStatus.NOT_FOUND),
@@ -92,7 +103,6 @@ class BatchMigrationContentTest {
                     failed = 1,
                     totals =
                         MigrationApplySummary(
-                            destinationTitle = "",
                             writtenChapters = 120,
                             writtenHistoryEntries = 40,
                             linkedCategories = 1,
@@ -127,17 +137,17 @@ class BatchMigrationContentTest {
     fun reviewShowsProgressAndEachStatus() {
         show(review)
 
-        composeRule.onNodeWithText("Migration (2/3)").assertIsDisplayed()
-        composeRule.onNodeWithText("No alternatives found").assertIsDisplayed()
-        composeRule.onNodeWithText("Searching…").assertIsDisplayed()
+        composeRule.onNodeWithText("Migrate (3/4)").assertIsDisplayed()
+        composeRule.onNodeWithText("Old source 120, no alternative").assertIsDisplayed()
+        composeRule.onNodeWithText("Old source 120, searching…").assertIsDisplayed()
     }
 
     @Test
-    fun migrateAllWaitsForTheSearchToFinish() {
+    fun whatWasFoundCanGoBeforeTheSearchEnds() {
         val events = mutableListOf<BatchMigrationEvent>()
 
-        show(finished, onEvent = { event -> events += event })
-        composeRule.onNodeWithText("Migrate all").performClick()
+        show(review, onEvent = { event -> events += event })
+        composeRule.onNodeWithText("Move 2 series").performClick()
 
         assertEquals(listOf<BatchMigrationEvent>(BatchMigrationEvent.ApplyAllClicked(MigrationMode.MOVE)), events)
     }
@@ -186,18 +196,33 @@ class BatchMigrationContentTest {
     }
 
     @Test
-    fun reviewSeparatesTheDestinationFromItsDetails() {
+    fun aRowSaysWhereTheWorkGoesAndWhatItLoses() {
         show(review)
 
-        composeRule.onNodeWithText("Migrating to Frieren").assertIsDisplayed()
-        composeRule.onNodeWithText("MangaDex · 120 chapters").assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription("Old source 120, to MangaDex 96, 24 fewer", useUnmergedTree = true)
+            .assertIsDisplayed()
     }
 
     @Test
-    fun searchingRowHasALabeledIndicator() {
-        show(review)
+    fun theOptionsOpenAgainFromTheList() {
+        val events = mutableListOf<BatchMigrationEvent>()
 
-        composeRule.onNodeWithContentDescription("Searching…").assertIsDisplayed()
+        show(review, onEvent = { event -> events += event })
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Search options").performClick()
+
+        assertEquals(listOf<BatchMigrationEvent>(BatchMigrationEvent.OptionsRequested), events)
+    }
+
+    @Test
+    fun backFromTheOptionsReturnsToTheList() {
+        val events = mutableListOf<BatchMigrationEvent>()
+
+        show(options.copy(isListBehind = true), onEvent = { event -> events += event })
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(listOf<BatchMigrationEvent>(BatchMigrationEvent.OptionsClosed), events)
     }
 
     @Test

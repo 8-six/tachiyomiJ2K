@@ -9,4 +9,5 @@ data class MigrationOnlineCandidate(
     val title: String,
     val author: String?,
     val kind: MediaKind,
+    val coverUrl: String? = null,
 )

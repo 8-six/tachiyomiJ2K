@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,15 +17,14 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.MigrationCandidateItem
+import eu.kanade.tachiyomi.feature.migration.components.MigrationSearchField
 import eu.kanade.tachiyomi.feature.migration.state.BatchManualSearch
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
-import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,11 +57,10 @@ internal fun BatchManualSearchContent(
             title = stringResource(R.string.migration_manual_title, title),
             edge = TachiTokens.CardTextMargin,
         )
-        MigrationQueryField(
+        MigrationSearchField(
             query = search.query,
             onQueryChange = { query -> onEvent(BatchMigrationEvent.ManualQueryChanged(query)) },
             onSearch = { onEvent(BatchMigrationEvent.ManualQuerySubmitted) },
-            modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin),
         )
         ManualStatus(
             search = search,
@@ -74,8 +70,9 @@ internal fun BatchManualSearchContent(
         if (search.results.isNotEmpty()) {
             Column {
                 search.results.forEachIndexed { index, row ->
-                    ManualResult(
+                    MigrationCandidateItem(
                         row = row,
+                        isPicked = false,
                         isEnabled = !search.isPreparing,
                         onClick = { onEvent(BatchMigrationEvent.ManualCandidatePicked(row.key)) },
                         modifier =
@@ -129,23 +126,5 @@ private fun ManualStatus(
         }
 
         else -> {}
-    }
-}
-
-@Composable
-private fun ManualResult(
-    row: MigrationCandidateRow,
-    isEnabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val supporting = listOfNotNull(row.author, row.sourceName).joinToString(separator = " · ")
-
-    TachiListItem(
-        colors = tachiItemColors(),
-        modifier = modifier.clickable(enabled = isEnabled, onClick = onClick),
-        supportingContent = supporting.takeIf { text -> text.isNotEmpty() }?.let { text -> { Text(text) } },
-    ) {
-        Text(row.title)
     }
 }

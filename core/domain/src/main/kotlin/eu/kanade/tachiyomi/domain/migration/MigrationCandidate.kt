@@ -9,4 +9,5 @@ data class MigrationCandidate(
     val author: String?,
     val kind: MediaKind,
     val chapterCount: Int,
+    val coverUrl: String? = null,
 )

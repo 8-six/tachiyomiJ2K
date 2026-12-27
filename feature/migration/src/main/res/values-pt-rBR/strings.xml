@@ -3,38 +3,20 @@
     <string name="migration_title">Migrar</string>
     <string name="migration_loading">Carregando migração…</string>
     <string name="migration_missing">Esta série não está mais na biblioteca.</string>
-    <string name="migration_source_heading">Origem</string>
-    <string name="migration_destination_heading">Destino</string>
-    <string name="migration_no_candidates">Nenhuma série parecida na biblioteca.</string>
-    <string name="migration_online_heading">Online</string>
     <string name="migration_online_searching">Pesquisando nas fontes instaladas…</string>
     <string name="migration_online_failed">Não foi possível pesquisar nas fontes instaladas.</string>
     <string name="migration_online_retry">Tentar novamente</string>
     <string name="migration_online_no_candidates">Nenhuma série correspondente nas fontes instaladas.</string>
-    <string name="migration_select_destination">Escolha um destino para ver o plano de mesclagem.</string>
-    <string name="migration_mode_heading">Modo</string>
     <string name="migration_mode_move">Mover</string>
-    <string name="migration_mode_move_supporting">Remove a origem da biblioteca.</string>
     <string name="migration_mode_copy">Copiar</string>
-    <string name="migration_mode_copy_supporting">Mantém a origem na biblioteca.</string>
-    <string name="migration_plan_heading">Plano</string>
-    <string name="migration_planning">Montando o plano…</string>
-    <string name="migration_conflicts_heading">Conflitos</string>
-    <string name="migration_no_conflicts">Nenhum conflito. A mesclagem mantém o progresso e o estado mais recentes.</string>
     <string name="migration_applying">Aplicando a migração…</string>
-    <string name="migration_confirm_move">Mover para o destino</string>
-    <string name="migration_confirm_copy">Copiar para o destino</string>
     <string name="migration_error_format_mismatch">Origem e destino têm formatos diferentes.</string>
     <string name="migration_error_same_work">Origem e destino são a mesma série.</string>
     <string name="migration_error_entry_missing">A origem ou o destino não está mais na biblioteca.</string>
     <string name="migration_error_destination_fetch_failed">Não foi possível carregar o destino da fonte online. Verifique a conexão e tente novamente.</string>
     <string name="migration_error_apply_failed">Não foi possível aplicar a migração. A biblioteca não foi alterada. Tente novamente.</string>
-    <string name="migration_conflict_existing_chapter">O capítulo %1$s tem outro estado no destino. A mesclagem mantém lido, favorito e a posição maior.</string>
-    <string name="migration_conflict_existing_history">O histórico de %1$s é diferente. A mesclagem mantém a última leitura e a duração maiores.</string>
     <string name="migration_result_title">Migração concluída</string>
-    <string name="migration_result_destination">Destino: %1$s</string>
     <string name="migration_back_to_library">Voltar à biblioteca</string>
-    <string name="migration_candidate_supporting">%1$s · %2$s</string>
     <string name="migration_back">Voltar</string>
     <string name="migration_cancel">Cancelar</string>
     <string name="migration_flags_heading">Dados a incluir na migração</string>
@@ -46,34 +28,25 @@
     <string name="migration_flag_downloads">Downloads</string>
     <string name="migration_sources_heading">Fontes</string>
     <string name="migration_sources_hint">Pesquisa nas fontes marcadas na ordem mostrada. Desmarque e marque novamente para mover uma fonte para o fim.</string>
-    <string name="migration_search_label">Pesquisar manualmente</string>
     <string name="migration_search_action">Pesquisar</string>
-    <string name="migration_unmatched_heading">Capítulos sem correspondência</string>
     <string name="migration_confirm_dialog_move">Mover para %1$s?</string>
     <string name="migration_confirm_dialog_copy">Copiar para %1$s?</string>
-    <string name="migration_confirm_dialog_move_text">A origem sai da biblioteca. O progresso de leitura, as categorias e o rastreamento vão para o destino.</string>
-    <string name="migration_confirm_dialog_copy_text">A origem continua na biblioteca. O progresso de leitura, as categorias e o rastreamento são copiados para o destino.</string>
-    <string name="migration_batch_title">Migração</string>
+    <string name="migration_batch_title">Migrar</string>
     <string name="migration_batch_loading">Carregando séries da biblioteca…</string>
-    <string name="migration_batch_title_progress">Migração (%1$d/%2$d)</string>
+    <string name="migration_batch_title_progress">Migrar (%1$d/%2$d)</string>
     <string name="migration_options_heading">Opções</string>
     <string name="migration_use_first_source">Usar primeira fonte com alternativa</string>
     <string name="migration_use_most_chapters">Usar fonte com mais capítulos (lento)</string>
     <string name="migration_skip_next_time">Pular esta etapa na próxima vez</string>
     <string name="migration_skip_next_time_supporting">A busca começa direto com estas opções.</string>
     <string name="migration_batch_start">Iniciar</string>
-    <string name="migration_status_waiting">Aguardando</string>
     <string name="migration_status_searching">Pesquisando…</string>
     <string name="migration_status_not_found">Nenhuma alternativa encontrada</string>
-    <string name="migration_status_skipped">Não será migrada</string>
     <string name="migration_status_missing">Não está mais na biblioteca</string>
-    <string name="migration_migrating_to">Migrando para %1$s</string>
     <string name="migration_dont_migrate">Não migrar</string>
     <string name="migration_migrate_now">Migrar agora</string>
     <string name="migration_copy_now">Copiar agora</string>
     <string name="migration_more_actions">Mais ações para %1$s</string>
-    <string name="migration_migrate_all">Migrar todas</string>
-    <string name="migration_copy_all">Copiar todas</string>
     <string name="migration_stop_title">Parar de migrar?</string>
     <string name="migration_stop_text">As séries já migradas continuam migradas.</string>
     <string name="migration_stop">Parar</string>
@@ -87,21 +60,6 @@
     <string name="migration_manual_title">Pesquisar %1$s</string>
     <string name="migration_manual_preparing">Carregando capítulos…</string>
     <string name="migration_manual_no_chapters">Nenhum capítulo encontrado, esta série não pode ser usada para migração</string>
-    <plurals name="migration_conflict_destination_number">
-        <item quantity="one">O capítulo número %1$s está repetido no destino (%2$d capítulo correspondente).</item>
-        <item quantity="many">O capítulo número %1$s está repetido no destino (%2$d capítulos correspondentes).</item>
-        <item quantity="other">O capítulo número %1$s está repetido no destino (%2$d capítulos correspondentes).</item>
-    </plurals>
-    <plurals name="migration_conflict_destination_title">
-        <item quantity="one">O título de capítulo "%1$s" está repetido no destino (%2$d capítulo correspondente).</item>
-        <item quantity="many">O título de capítulo "%1$s" está repetido no destino (%2$d capítulos correspondentes).</item>
-        <item quantity="other">O título de capítulo "%1$s" está repetido no destino (%2$d capítulos correspondentes).</item>
-    </plurals>
-    <plurals name="migration_conflict_source_number">
-        <item quantity="one">O capítulo número %1$s aparece mais de uma vez na origem (%2$d capítulo correspondente).</item>
-        <item quantity="many">O capítulo número %1$s aparece mais de uma vez na origem (%2$d capítulos correspondentes).</item>
-        <item quantity="other">O capítulo número %1$s aparece mais de uma vez na origem (%2$d capítulos correspondentes).</item>
-    </plurals>
     <plurals name="migration_online_failed_sources">
         <item quantity="one">%1$d fonte não respondeu.</item>
         <item quantity="many">%1$d fontes não responderam.</item>
@@ -111,36 +69,6 @@
         <item quantity="one">%1$d capítulo</item>
         <item quantity="many">%1$d capítulos</item>
         <item quantity="other">%1$d capítulos</item>
-    </plurals>
-    <plurals name="migration_plan_chapters">
-        <item quantity="one">%1$d capítulo a mesclar</item>
-        <item quantity="many">%1$d capítulos a mesclar</item>
-        <item quantity="other">%1$d capítulos a mesclar</item>
-    </plurals>
-    <plurals name="migration_plan_history">
-        <item quantity="one">%1$d entrada de histórico a mesclar</item>
-        <item quantity="many">%1$d entradas de histórico a mesclar</item>
-        <item quantity="other">%1$d entradas de histórico a mesclar</item>
-    </plurals>
-    <plurals name="migration_plan_categories">
-        <item quantity="one">%1$d categoria a vincular</item>
-        <item quantity="many">%1$d categorias a vincular</item>
-        <item quantity="other">%1$d categorias a vincular</item>
-    </plurals>
-    <plurals name="migration_plan_tracking">
-        <item quantity="one">%1$d rastreamento a mesclar</item>
-        <item quantity="many">%1$d rastreamentos a mesclar</item>
-        <item quantity="other">%1$d rastreamentos a mesclar</item>
-    </plurals>
-    <plurals name="migration_plan_downloads">
-        <item quantity="one">%1$d capítulo baixado a reassociar</item>
-        <item quantity="many">%1$d capítulos baixados a reassociar</item>
-        <item quantity="other">%1$d capítulos baixados a reassociar</item>
-    </plurals>
-    <plurals name="migration_plan_unmatched">
-        <item quantity="one">%1$d capítulo da origem não tem correspondência</item>
-        <item quantity="many">%1$d capítulos da origem não têm correspondência</item>
-        <item quantity="other">%1$d capítulos da origem não têm correspondência</item>
     </plurals>
     <plurals name="migration_result_chapters">
         <item quantity="one">%1$d capítulo gravado</item>
@@ -171,11 +99,6 @@
         <item quantity="one">%1$d capítulo baixado não pôde ser reassociado</item>
         <item quantity="many">%1$d capítulos baixados não puderam ser reassociados</item>
         <item quantity="other">%1$d capítulos baixados não puderam ser reassociados</item>
-    </plurals>
-    <plurals name="migration_unmatched_more">
-        <item quantity="one">e mais %1$d</item>
-        <item quantity="many">e mais %1$d</item>
-        <item quantity="other">e mais %1$d</item>
     </plurals>
     <plurals name="migration_batch_confirm_move">
         <item quantity="one">Migrar %1$d série?</item>
@@ -229,4 +152,149 @@
     <string name="migration_extra_search">Parâmetro de busca extra</string>
     <string name="migration_extra_search_example">ex.: language:english</string>
     <string name="migration_guide">Guia de migração de fontes</string>
+    <string name="migration_to_choose">A escolher</string>
+    <string name="migration_compare_chapters">Capítulos</string>
+    <string name="migration_compare_latest">Último</string>
+    <string name="migration_compare_language">Idioma</string>
+    <string name="migration_compare_read">Seus lidos</string>
+    <string name="migration_compare_description">%1$s. %2$s: %3$s. %4$s: %5$s.</string>
+    <string name="migration_compare_now">Hoje</string>
+    <string name="migration_unknown">Desconhecido</string>
+    <string name="migration_unknown_source">Fonte desconhecida</string>
+    <string name="migration_change_destination">Trocar destino</string>
+    <string name="migration_choose_destination">Escolher destino</string>
+    <string name="migration_others_none">Nenhuma outra encontrada</string>
+    <plurals name="migration_others_found">
+        <item quantity="one">Mais %1$d encontrada</item>
+        <item quantity="many">Mais %1$d encontradas</item>
+        <item quantity="other">Mais %1$d encontradas</item>
+    </plurals>
+    <plurals name="migration_sources_silent">
+        <item quantity="one">%1$d fonte sem resposta</item>
+        <item quantity="many">%1$d fontes sem resposta</item>
+        <item quantity="other">%1$d fontes sem resposta</item>
+    </plurals>
+    <string name="migration_joined">%1$s, %2$s</string>
+    <string name="migration_carry">O que levar</string>
+    <string name="migration_carry_all">Tudo</string>
+    <string name="migration_carry_none">Só a série</string>
+    <string name="migration_carry_except">Tudo, menos %1$s</string>
+    <string name="migration_carry_only">Só %1$s</string>
+    <string name="migration_move_note">Mover tira a série do %1$s da sua biblioteca.</string>
+    <string name="migration_move_note_unknown">Mover tira a série atual da sua biblioteca.</string>
+    <string name="migration_not_found_note">Nenhuma série igual encontrada. Escolha o destino.</string>
+    <string name="migration_library_heading">Na biblioteca</string>
+    <string name="migration_found_heading">Nas fontes</string>
+    <string name="migration_search_hint">Título da série</string>
+    <string name="migration_search_clear">Limpar pesquisa</string>
+    <string name="migration_goes_along">Vai junto %1$s.</string>
+    <string name="migration_go_along">Vão junto %1$s.</string>
+    <string name="migration_nothing_along">Só a série vai, sem nenhum dado.</string>
+    <string name="migration_confirm_stays">A série continua também no %1$s.</string>
+    <plurals name="migration_confirm_unmatched">
+        <item quantity="one">%1$d capítulo não tem par no destino: %2$s.</item>
+        <item quantity="many">%1$d capítulos não têm par no destino: %2$s.</item>
+        <item quantity="other">%1$d capítulos não têm par no destino: %2$s.</item>
+    </plurals>
+    <plurals name="migration_confirm_left">
+        <item quantity="one">%1$d download fica para trás.</item>
+        <item quantity="many">%1$d downloads ficam para trás.</item>
+        <item quantity="other">%1$d downloads ficam para trás.</item>
+    </plurals>
+    <plurals name="migration_more">
+        <item quantity="one">mais %1$d</item>
+        <item quantity="many">mais %1$d</item>
+        <item quantity="other">mais %1$d</item>
+    </plurals>
+    <plurals name="migration_count_read">
+        <item quantity="one">%1$d lido</item>
+        <item quantity="many">%1$d lidos</item>
+        <item quantity="other">%1$d lidos</item>
+    </plurals>
+    <plurals name="migration_count_history">
+        <item quantity="one">%1$d registro de histórico</item>
+        <item quantity="many">%1$d registros de histórico</item>
+        <item quantity="other">%1$d registros de histórico</item>
+    </plurals>
+    <plurals name="migration_count_categories">
+        <item quantity="one">%1$d categoria</item>
+        <item quantity="many">%1$d categorias</item>
+        <item quantity="other">%1$d categorias</item>
+    </plurals>
+    <plurals name="migration_count_trackers">
+        <item quantity="one">%1$d rastreador</item>
+        <item quantity="many">%1$d rastreadores</item>
+        <item quantity="other">%1$d rastreadores</item>
+    </plurals>
+    <plurals name="migration_count_downloads">
+        <item quantity="one">%1$d download</item>
+        <item quantity="many">%1$d downloads</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
+    <plurals name="migration_count_bookmarks">
+        <item quantity="one">%1$d marcador</item>
+        <item quantity="many">%1$d marcadores</item>
+        <item quantity="other">%1$d marcadores</item>
+    </plurals>
+    <plurals name="migration_count_read_chapters">
+        <item quantity="one">%1$d capítulo lido</item>
+        <item quantity="many">%1$d capítulos lidos</item>
+        <item quantity="other">%1$d capítulos lidos</item>
+    </plurals>
+    <string name="migration_notice_moved">Migrada para %1$s</string>
+    <string name="migration_notice_copied">Copiada para %1$s</string>
+    <string name="migration_notice_moved_unknown">Migrada</string>
+    <string name="migration_notice_copied_unknown">Copiada</string>
+    <string name="migration_came_along_one">%1$s veio junto</string>
+    <string name="migration_came_along">%1$s vieram junto</string>
+    <string name="migration_see_all">Ver tudo</string>
+    <string name="migration_receipt_copied">Cópia concluída</string>
+    <string name="migration_receipt_left">Saiu do %1$s</string>
+    <string name="migration_receipt_kept">Continua no %1$s</string>
+    <string name="migration_edited_details">Detalhes editados</string>
+    <string name="migration_field_title">Título</string>
+    <string name="migration_field_author">Autor</string>
+    <string name="migration_field_artist">Artista</string>
+    <string name="migration_field_description">Descrição</string>
+    <string name="migration_field_genres">Tags</string>
+    <string name="migration_field_status">Status</string>
+    <string name="migration_field_cover">Capa</string>
+    <string name="migration_attention">Atenção</string>
+    <plurals name="migration_unmatched">
+        <item quantity="one">%1$d capítulo sem par no destino</item>
+        <item quantity="many">%1$d capítulos sem par no destino</item>
+        <item quantity="other">%1$d capítulos sem par no destino</item>
+    </plurals>
+    <plurals name="migration_left_behind">
+        <item quantity="one">%1$d download ficou para trás</item>
+        <item quantity="many">%1$d downloads ficaram para trás</item>
+        <item quantity="other">%1$d downloads ficaram para trás</item>
+    </plurals>
+    <string name="migration_still_take">Ainda ocupam %1$s</string>
+    <string name="migration_open_work">Abrir a série</string>
+    <string name="migration_batch_options">Opções da pesquisa</string>
+    <plurals name="migration_batch_move">
+        <item quantity="one">Mover %1$d série</item>
+        <item quantity="many">Mover %1$d séries</item>
+        <item quantity="other">Mover %1$d séries</item>
+    </plurals>
+    <plurals name="migration_batch_copy">
+        <item quantity="one">Copiar %1$d série</item>
+        <item quantity="many">Copiar %1$d séries</item>
+        <item quantity="other">Copiar %1$d séries</item>
+    </plurals>
+    <string name="migration_batch_place">%1$s %2$d</string>
+    <string name="migration_batch_found">%1$s → %2$s</string>
+    <string name="migration_batch_found_description">%1$s, para %2$s</string>
+    <plurals name="migration_batch_fewer">
+        <item quantity="one">%1$d a menos</item>
+        <item quantity="many">%1$d a menos</item>
+        <item quantity="other">%1$d a menos</item>
+    </plurals>
+    <string name="migration_batch_not_found">nenhuma alternativa</string>
+    <string name="migration_batch_searching">pesquisando…</string>
+    <string name="migration_batch_waiting">aguardando</string>
+    <string name="migration_batch_skipped">não será migrada</string>
+    <string name="migration_compare_new">Novo</string>
+    <string name="migration_more_options">Mais opções</string>
 </resources>

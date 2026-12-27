@@ -1,25 +1,51 @@
 package eu.kanade.tachiyomi.feature.migration.state
 
 import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
+import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
+import eu.kanade.tachiyomi.core.data.migration.MigrationWorkSummary
 import eu.kanade.tachiyomi.domain.migration.MigrationChapterNumber
 import eu.kanade.tachiyomi.domain.migration.MigrationChapterNumberParser
-import eu.kanade.tachiyomi.domain.migration.MigrationConflict
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
 
 private const val FRACTION_DIGITS = 3
 
-internal fun MigrationPlan.toSummary(): MigrationPlanSummary =
+internal fun MigrationWorkSummary.toSide(): MigrationSide =
+    MigrationSide(
+        key = key,
+        title = title,
+        sourceName = sourceName,
+        coverUrl = coverUrl,
+        chapterCount = chapterCount,
+        lastChapterDate = lastChapterDate,
+        sourceLanguage = sourceLanguage,
+        readCount = readCount,
+    )
+
+/** What a list already shows of the work, until its own source answers. */
+internal fun MigrationCandidateRow.toSide(): MigrationSide =
+    MigrationSide(key = key, title = title, sourceName = sourceName, coverUrl = coverUrl)
+
+internal fun MigrationOnlineCandidate.toRow(chapterCount: Int = 0): MigrationCandidateRow =
+    MigrationCandidateRow(
+        key = key,
+        title = title,
+        author = author,
+        chapterCount = chapterCount,
+        sourceName = sourceName,
+        coverUrl = coverUrl,
+    )
+
+internal fun MigrationPlanOutcome.Planned.toSummary(): MigrationPlanSummary =
     MigrationPlanSummary(
-        destinationTitle = destination.title,
-        chapters = chapters.size,
-        history = history.size,
-        categories = categories,
-        tracking = tracking.size,
-        downloads = downloads.size,
-        unmatchedChapters = unmatched.sourceChapters.size,
-        conflicts = conflicts.map { conflict -> conflictRow(conflict) },
-        unmatchedTitles = unmatched.sourceChapterTitles,
+        readCount = plan.readCount,
+        history = plan.history.size,
+        categories = plan.categories.size,
+        tracking = plan.tracking.size,
+        downloads = plan.downloads.size,
+        unmatched = plan.unmatchedNames(),
+        downloadsLeft = downloadsLeft,
     )
 
 internal fun MigrationPlanningResult.Rejection.toError(): MigrationError =
@@ -28,73 +54,54 @@ internal fun MigrationPlanningResult.Rejection.toError(): MigrationError =
         is MigrationPlanningResult.Rejection.SameWork -> MigrationError.SAME_WORK
     }
 
-internal fun MigrationApplyReport.toSummary(destinationTitle: String): MigrationApplySummary =
-    MigrationApplySummary(
-        destinationTitle = destinationTitle,
-        writtenChapters = writtenChapters,
-        writtenHistoryEntries = writtenHistoryEntries,
-        linkedCategories = linkedCategories,
-        writtenTracking = writtenTracking,
-        downloadsReassociated = downloadRelocation.reassociatedOrExisting,
-        downloadsFailed = downloadRelocation.failed,
+internal fun migrationReceipt(
+    source: MigrationSide,
+    destination: MigrationSide,
+    plan: MigrationPlan,
+    report: MigrationApplyReport,
+    trackers: MigrationTrackers,
+): MigrationReceipt =
+    MigrationReceipt(
+        source = source,
+        destination = destination,
+        mode = plan.mode,
+        readCount = plan.readCount,
+        bookmarkCount = plan.chapters.count { chapter -> chapter.isBookmarked },
+        history = report.writtenHistoryEntries,
+        categories = plan.categories,
+        tracking = plan.tracking.size,
+        trackerNames = plan.tracking.mapNotNull { track -> trackers.name(track.syncId) },
+        editedFields = plan.editedFields(),
+        downloads = report.downloadRelocation.reassociatedOrExisting,
+        downloadsFailed = report.downloadRelocation.failed,
+        unmatched = plan.unmatchedNames(),
+        downloadsLeft = report.remainingDownloads.count,
+        downloadsLeftBytes = report.remainingDownloads.bytes,
     )
 
-private fun MigrationPlan.conflictRow(conflict: MigrationConflict): MigrationConflictRow =
-    when (conflict) {
-        is MigrationConflict.DuplicateChapterNumber -> {
-            MigrationConflictRow(
-                kind = MigrationConflictKind.DUPLICATE_DESTINATION_NUMBER,
-                number = chapterNumber(conflict.number),
-                count = conflict.destinationPaths.size,
-            )
-        }
+/** A destination already in the library may have reads of its own, which stay. */
+internal fun MigrationSide.withReadsOf(plan: MigrationPlan): MigrationSide =
+    copy(readCount = maxOf(a = readCount ?: 0, b = plan.readCount))
 
-        is MigrationConflict.DuplicateChapterTitle -> {
-            MigrationConflictRow(
-                kind = MigrationConflictKind.DUPLICATE_DESTINATION_TITLE,
-                target = conflict.normalizedTitle,
-                count = conflict.destinationPaths.size,
-            )
-        }
+/** The read chapters the plan writes. */
+internal val MigrationPlan.readCount: Int
+    get() = chapters.count { chapter -> chapter.isRead }
 
-        is MigrationConflict.DuplicateSourceChapterNumber -> {
-            MigrationConflictRow(
-                kind = MigrationConflictKind.DUPLICATE_SOURCE_NUMBER,
-                number = chapterNumber(conflict.number),
-                count = conflict.sourcePaths.size,
-            )
-        }
+private fun MigrationPlan.editedFields(): List<MigrationEditedField> =
+    listOfNotNull(
+        MigrationEditedField.TITLE.takeIf { customInfo?.title != null },
+        MigrationEditedField.AUTHOR.takeIf { customInfo?.author != null },
+        MigrationEditedField.ARTIST.takeIf { customInfo?.artist != null },
+        MigrationEditedField.DESCRIPTION.takeIf { customInfo?.description != null },
+        MigrationEditedField.GENRES.takeIf { customInfo?.genres != null },
+        MigrationEditedField.STATUS.takeIf { customInfo?.status != null },
+        MigrationEditedField.COVER.takeIf { hasCustomCover },
+    )
 
-        is MigrationConflict.ExistingChapterState -> {
-            MigrationConflictRow(
-                kind = MigrationConflictKind.EXISTING_CHAPTER_STATE,
-                target = chapterNumberOrTitle(conflict.destinationPath),
-            )
-        }
-
-        is MigrationConflict.ExistingHistory -> {
-            MigrationConflictRow(
-                kind = MigrationConflictKind.EXISTING_HISTORY,
-                target = chapterTitleOrNumber(conflict.destinationPath),
-            )
-        }
+private fun MigrationPlan.unmatchedNames(): List<String> =
+    unmatched.sourceChapterTitles.map { title ->
+        MigrationChapterNumberParser.parse(title)?.let(::chapterNumber) ?: title
     }
-
-// The conflict messages already say "Chapter %s", so the destination chapter is named by its number when it has one.
-private fun MigrationPlan.chapterNumberOrTitle(path: String): String {
-    val chapter = chapters.firstOrNull { it.path == path } ?: return path
-
-    return MigrationChapterNumberParser.parse(chapter.title)?.let(::chapterNumber)
-        ?: chapter.title.takeIf { it.isNotBlank() }
-        ?: path
-}
-
-// History reads naturally with the chapter's own title; a blank title falls back to its path.
-private fun MigrationPlan.chapterTitleOrNumber(path: String): String {
-    val chapter = chapters.firstOrNull { it.path == path } ?: return path
-
-    return chapter.title.takeIf { it.isNotBlank() } ?: path
-}
 
 private fun chapterNumber(number: MigrationChapterNumber): String =
     if (number.fraction == 0) {

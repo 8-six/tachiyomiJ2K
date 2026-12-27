@@ -11,4 +11,6 @@ data class MigrationApplyReport(
     val writtenTracking: Int,
     val downloads: List<MigrationDownload>,
     val downloadRelocation: MigrationDownloadRelocation = MigrationDownloadRelocation(),
+    /** What a moved work left behind. A copied one keeps its downloads, so this stays empty. */
+    val remainingDownloads: MigrationRemainingDownloads = MigrationRemainingDownloads(),
 )

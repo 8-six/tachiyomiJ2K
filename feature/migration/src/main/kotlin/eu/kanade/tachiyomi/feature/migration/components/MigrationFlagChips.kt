@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.migration.screens
+package eu.kanade.tachiyomi.feature.migration.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -35,7 +35,7 @@ internal fun MigrationFlagChips(
     }
 }
 
-private fun MigrationFlag.labelRes(): Int =
+internal fun MigrationFlag.labelRes(): Int =
     when (this) {
         MigrationFlag.CHAPTERS -> R.string.migration_flag_chapters
         MigrationFlag.HISTORY -> R.string.migration_flag_history

@@ -1,55 +1,54 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiButtonPair
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.components.TachiPairButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.BatchMigrationRow
+import eu.kanade.tachiyomi.feature.migration.components.counted
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationItem
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationStatus
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationUiState
-import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
 
 const val BATCH_MIGRATION_LIST_TAG = "batch_migration_list"
+
+private val ProgressRoom = 4.dp
 
 /** J2K's migration list: one row per work with its search status and a menu to fix it by hand. */
 @Composable
@@ -59,6 +58,16 @@ internal fun BatchMigrationReviewPane(
     contentPadding: PaddingValues,
 ) {
     Column(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
+        // Its room stays when it ends, so the list under it does not jump.
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = ProgressRoom)) {
+            if (!state.isSearchFinished) {
+                TachiLinearProgress(
+                    progress = { state.doneCount.toFloat() / state.items.size },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
         LazyColumn(
             modifier = Modifier.weight(1f).testTag(BATCH_MIGRATION_LIST_TAG),
             contentPadding = PaddingValues(vertical = LocalTachiSpacing.current.scaled(8.dp)),
@@ -69,7 +78,7 @@ internal fun BatchMigrationReviewPane(
             ) { index, item ->
                 BatchMigrationRow(
                     item = item,
-                    onEvent = onEvent,
+                    menu = { RowMenu(item = item, onEvent = onEvent) },
                     modifier =
                         Modifier.tachiCardRow(
                             isFirst = index == 0,
@@ -79,26 +88,7 @@ internal fun BatchMigrationReviewPane(
             }
         }
 
-        Row(
-            modifier = Modifier.padding(LocalTachiSpacing.current.scaled(16.dp)),
-            horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(8.dp)),
-        ) {
-            TachiOutlinedButton(
-                onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.COPY)) },
-                enabled = state.isApplyAvailable,
-                modifier = Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget),
-            ) {
-                Text(stringResource(R.string.migration_copy_all))
-            }
-
-            TachiFilledButton(
-                onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.MOVE)) },
-                enabled = state.isApplyAvailable,
-                modifier = Modifier.weight(1f).heightIn(min = TachiTokens.TouchTarget),
-            ) {
-                Text(stringResource(R.string.migration_migrate_all))
-            }
-        }
+        BatchButtons(state = state, onEvent = onEvent)
     }
 
     state.manualSearch?.let { search ->
@@ -113,82 +103,33 @@ internal fun BatchMigrationReviewPane(
 }
 
 @Composable
-private fun BatchMigrationRow(
-    item: BatchMigrationItem,
+private fun BatchButtons(
+    state: BatchMigrationUiState,
     onEvent: (BatchMigrationEvent) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    TachiListItem(
-        colors = tachiItemColors(),
-        modifier = modifier,
-        supportingContent = { BatchRowSupporting(item = item) },
-        overlineContent = item.sourceName?.let { name -> { Text(name) } },
-        trailingContent = { RowTrailing(item = item, onEvent = onEvent) },
-    ) {
-        Text(item.title)
-    }
-}
+    val count = state.foundCount
 
-@Composable
-private fun BatchRowSupporting(item: BatchMigrationItem) {
-    when (item.status) {
-        BatchMigrationStatus.WAITING -> StatusLine(stringResource(R.string.migration_status_waiting))
-        BatchMigrationStatus.SEARCHING -> StatusLine(stringResource(R.string.migration_status_searching))
-        BatchMigrationStatus.FOUND -> item.destination?.let { destination -> FoundSupporting(destination) }
-        BatchMigrationStatus.NOT_FOUND -> StatusLine(stringResource(R.string.migration_status_not_found))
-        BatchMigrationStatus.SKIPPED -> StatusLine(stringResource(R.string.migration_status_skipped))
-        BatchMigrationStatus.MISSING -> StatusLine(stringResource(R.string.migration_status_missing))
-    }
-}
-
-@Composable
-private fun StatusLine(text: String) {
-    Text(
-        text = text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    TachiButtonPair(
+        other =
+            TachiPairButton(
+                label =
+                    counted(id = R.plurals.migration_batch_copy, count = count)
+                        ?: stringResource(R.string.migration_mode_copy),
+                icon = rememberVectorPainter(Icons.Filled.Add),
+                isEnabled = state.isApplyAvailable,
+                onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.COPY)) },
+            ),
+        main =
+            TachiPairButton(
+                label =
+                    counted(id = R.plurals.migration_batch_move, count = count)
+                        ?: stringResource(R.string.migration_mode_move),
+                icon = painterResource(R.drawable.ic_swap_horiz_24dp),
+                isEnabled = state.isApplyAvailable,
+                onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.MOVE)) },
+            ),
+        modifier = Modifier.padding(horizontal = TachiTokens.CardMargin, vertical = scaled(8.dp)),
     )
-}
-
-@Composable
-private fun FoundSupporting(destination: MigrationCandidateRow) {
-    val target = stringResource(R.string.migration_migrating_to, destination.title)
-    val chapters = pluralCount(id = R.plurals.migration_candidate_chapters, count = destination.chapterCount)
-    val detail =
-        destination.sourceName?.let { name -> stringResource(R.string.migration_candidate_supporting, name, chapters) }
-            ?: chapters
-
-    Column(verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.scaled(2.dp))) {
-        Text(
-            text = target,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun RowTrailing(
-    item: BatchMigrationItem,
-    onEvent: (BatchMigrationEvent) -> Unit,
-) {
-    if (item.status.isPending) {
-        Box(modifier = Modifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {
-            if (item.status == BatchMigrationStatus.SEARCHING) {
-                val label = stringResource(R.string.migration_status_searching)
-
-                TachiLoadingIndicator(
-                    modifier = Modifier.size(TachiTokens.Icon).semantics { contentDescription = label },
-                )
-            }
-        }
-    } else {
-        RowMenu(item = item, onEvent = onEvent)
-    }
 }
 
 @Composable
@@ -216,7 +157,7 @@ private fun RowMenu(
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             TachiMenuItem(
-                text = { Text(stringResource(R.string.migration_search_label)) },
+                text = { Text(stringResource(R.string.migration_choose_destination)) },
                 enabled = item.status != BatchMigrationStatus.MISSING,
                 onClick = { pick(BatchMigrationEvent.ManualSearchOpened(item.key)) },
             )

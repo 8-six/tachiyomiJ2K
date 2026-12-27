@@ -249,7 +249,13 @@ class MigrationOnlineTest {
             genres = listOf("Action", "Drama"),
             chapters =
                 listOf(
-                    MigrationOnlineChapter(path = "/ch2", title = "Chapter 2", sourceOrder = 0L),
+                    MigrationOnlineChapter(
+                        path = "/ch2",
+                        title = "Chapter 2",
+                        sourceOrder = 0L,
+                        dateUpload = 700L,
+                        scanlator = "Group",
+                    ),
                     MigrationOnlineChapter(path = "/ch1", title = "Chapter 1", sourceOrder = 1L),
                 ),
         )
@@ -268,6 +274,9 @@ class MigrationOnlineTest {
         assertEquals("https://example.org/cover.jpg", prepared.metadata.thumbnailUrl)
         assertEquals(listOf("Action", "Drama"), prepared.metadata.genres)
         assertEquals(listOf("/ch2", "/ch1"), prepared.chapters.map { chapter -> chapter.path })
+        assertEquals(listOf(2.0, 1.0), prepared.chapters.map { chapter -> chapter.chapterNumber })
+        assertEquals(listOf(700L, 0L), prepared.chapters.map { chapter -> chapter.dateUpload })
+        assertEquals("Group", prepared.chapters.first().scanlator)
     }
 
     private suspend fun assertAppliedDestination(

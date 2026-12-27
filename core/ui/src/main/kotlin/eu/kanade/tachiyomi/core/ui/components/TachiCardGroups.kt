@@ -30,7 +30,7 @@ const val TACHI_GROUP_BREAK = "tachi_group_break"
 /** Marks the title of a group, which stands clear of the card before it. */
 internal const val TACHI_GROUP_TITLE = "tachi_group_title"
 
-private val CardGap = 2.dp
+internal val CardGap = 2.dp
 private val TitleTop = 20.dp
 
 // J2K's container corners, scaled by the theme's corner style.
@@ -146,13 +146,11 @@ internal fun cardShape(
 fun Modifier.tachiCardRow(
     isFirst: Boolean,
     isLast: Boolean,
-): Modifier {
-    val side = TachiTokens.CardMargin
-
-    return padding(start = side, end = side, top = if (isFirst) 0.dp else CardGap)
+    margin: Dp = TachiTokens.CardMargin,
+): Modifier =
+    padding(start = margin, end = margin, top = if (isFirst) 0.dp else CardGap)
         .clip(tachiCardShape(isFirst = isFirst, isLast = isLast))
         .background(tachiCardColor())
-}
 
 /** The shape of [tachiCardRow], for a row that places itself. */
 @Composable

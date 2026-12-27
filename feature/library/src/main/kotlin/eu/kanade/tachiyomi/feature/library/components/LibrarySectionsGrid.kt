@@ -11,7 +11,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -30,7 +32,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -42,6 +43,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiCardShape
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -195,7 +199,13 @@ private class LibraryGridItems(
                     LazyColumn(
                         modifier = modifier,
                         state = scroller.list,
-                        contentPadding = contentPadding,
+                        contentPadding =
+                            PaddingValues(
+                                start = TachiTokens.CardMargin,
+                                top = contentPadding.calculateTopPadding(),
+                                end = TachiTokens.CardMargin,
+                                bottom = contentPadding.calculateBottomPadding(),
+                            ),
                         cacheWindow = CoverWindow,
                     ) {
                         listContent(this)
@@ -243,11 +253,13 @@ private class LibraryGridItems(
             }
 
             if (!section.isCollapsed) {
-                scope.items(
-                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
-                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
-                    contentType = { LibraryLayout.LIST },
-                ) { entry ->
+                val entries = reorder.entriesOf(sectionId = sectionId, entries = section.entries)
+
+                scope.itemsIndexed(
+                    items = entries,
+                    key = { _, entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
+                    contentType = { _, _ -> LibraryLayout.LIST },
+                ) { index, entry ->
                     val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
 
                     val placed =
@@ -258,7 +270,13 @@ private class LibraryGridItems(
                             placementSpec = placement(itemKey),
                         )
 
-                    ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
+                    ListEntry(
+                        entry = entry,
+                        itemKey = itemKey,
+                        isFirst = index == 0,
+                        isLast = index == entries.lastIndex,
+                        modifier = placed,
+                    )
                 }
             }
         }
@@ -279,12 +297,14 @@ private class LibraryGridItems(
             if (!section.isCollapsed) {
                 val layout = display.layoutFor(sectionId)
 
-                scope.items(
-                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
-                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
-                    span = { GridItemSpan(if (layout == LibraryLayout.LIST) maxLineSpan else 1) },
-                    contentType = { layout },
-                ) { entry ->
+                val entries = reorder.entriesOf(sectionId = sectionId, entries = section.entries)
+
+                scope.itemsIndexed(
+                    items = entries,
+                    key = { _, entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
+                    span = { _, _ -> GridItemSpan(if (layout == LibraryLayout.LIST) maxLineSpan else 1) },
+                    contentType = { _, _ -> layout },
+                ) { index, entry ->
                     val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
                     val placed =
                         Modifier.animateItem(
@@ -295,7 +315,13 @@ private class LibraryGridItems(
                         )
 
                     if (layout == LibraryLayout.LIST) {
-                        ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
+                        ListEntry(
+                            entry = entry,
+                            itemKey = itemKey,
+                            isFirst = index == 0,
+                            isLast = index == entries.lastIndex,
+                            modifier = placed,
+                        )
                     } else {
                         GridEntry(entry = entry, itemKey = itemKey, layout = layout, modifier = placed)
                     }
@@ -422,6 +448,8 @@ private class LibraryGridItems(
     private fun ListEntry(
         entry: LibraryEntryItem,
         itemKey: String,
+        isFirst: Boolean,
+        isLast: Boolean,
         modifier: Modifier = Modifier,
     ) {
         val haptics = LocalHapticFeedback.current
@@ -439,12 +467,15 @@ private class LibraryGridItems(
             isSourceBadgeShown = display.isSourceBadgeShown,
             isSelected = entry.key in model.selectedKeys,
             modifier =
-                modifier.libraryDraggedItem(
-                    state = reorder,
-                    itemKey = itemKey,
-                    shape = RectangleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
+                modifier
+                    .libraryDraggedItem(
+                        state = reorder,
+                        itemKey = itemKey,
+                        shape = tachiCardShape(isFirst = isFirst, isLast = isLast),
+                        color = tachiCardColor(),
+                    )
+                    // The lazy layout already keeps the room at the sides, for the headers too.
+                    .tachiCardRow(isFirst = isFirst, isLast = isLast, margin = 0.dp),
         )
     }
 

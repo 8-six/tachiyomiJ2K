@@ -86,8 +86,8 @@ sealed interface TachiSettingsItem {
 }
 
 /**
- * Settings that belong together as one group of M3 Expressive segmented list items: rounded cards
- * with a small gap, the outer corners rounder than the inner ones.
+ * Settings that belong together on one card, as [TachiCardGroups] draws it, with Material's own rows for the press
+ * and the focus.
  */
 @Suppress("UnstableCollections") // The tabs build the items once per change.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -97,11 +97,12 @@ fun TachiSettingsGroup(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.ListHorizontalMargin),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.CardMargin),
+        verticalArrangement = Arrangement.spacedBy(CardGap),
     ) {
         items.forEachIndexed { index, item ->
-            val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
+            val shape = tachiCardShape(isFirst = index == 0, isLast = index == items.lastIndex)
+            val shapes = ListItemDefaults.shapes(shape = shape, selectedShape = shape)
 
             when (item) {
                 is TachiSettingsItem.Switch -> SwitchItem(item = item, shapes = shapes)
@@ -345,8 +346,9 @@ private fun rowPadding(): PaddingValues =
 // A switch row keeps the same container whether it is on or off, as in J2K: the state reads from the switch.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun rowColors(): ListItemColors {
-    val colors = ListItemDefaults.segmentedColors()
-
-    return colors.copy(selectedContainerColor = colors.containerColor)
-}
+private fun rowColors(): ListItemColors =
+    ListItemDefaults.segmentedColors(
+        containerColor = tachiCardColor(),
+        disabledContainerColor = tachiCardColor(),
+        selectedContainerColor = tachiCardColor(),
+    )

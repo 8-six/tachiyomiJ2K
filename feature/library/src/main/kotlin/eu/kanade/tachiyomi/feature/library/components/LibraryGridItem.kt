@@ -252,7 +252,7 @@ internal fun LibraryCover(
     isSelected: Boolean = false,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    val ground = MaterialTheme.colorScheme.surfaceContainerHigh
+    val ground = MaterialTheme.colorScheme.surfaceContainerHighest
     val outline =
         if (isOutlined) {
             val color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant

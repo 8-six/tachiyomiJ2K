@@ -5,13 +5,15 @@ dprint = "0.67.1"
 shellcheck = "0.11.0"
 shfmt = "3.15.0"
 bats = "1.14.0"
-
-[env]
-ANDROID_HOME = "{{env.HOME}}/.local/share/mise/installs/android-sdk/24.0"
-_.path = ["{{env.ANDROID_HOME}}/platform-tools"]
+gitleaks = "8.30.1"
 
 [tasks.setup]
 description = "Install the Android SDK packages the build needs"
 run = '''
 sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "build-tools;36.0.0"
 '''
+
+[tasks.check]
+description = "Check formatting, then test and lint the modules given, such as :core:ui"
+usage = 'arg "<module>" var=#true'
+run = ["dprint check", "tools/check.sh {{usage.module | join(sep=' ')}}"]

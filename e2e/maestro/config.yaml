@@ -1,5 +1,0 @@
-flows:
-  - "*.yaml"
-
-excludeTags:
-  - wip

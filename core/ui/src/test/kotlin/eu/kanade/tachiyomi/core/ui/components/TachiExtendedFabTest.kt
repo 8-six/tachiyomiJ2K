@@ -38,7 +38,7 @@ class TachiExtendedFabTest {
     fun `the label is gone before the button narrows and the name stays`() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                container = MaterialTheme.colorScheme.primaryContainer.toArgb()
+                container = MaterialTheme.colorScheme.primary.toArgb()
                 TachiExtendedFab(
                     expanded = isExpanded,
                     onClick = {},

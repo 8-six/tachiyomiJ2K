@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.downloads.R
 
@@ -31,7 +32,7 @@ internal fun StorageDeleteDialog(
             )
         },
         confirmButton = {
-            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.storage_delete)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.storage_delete)) }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.storage_cancel)) }

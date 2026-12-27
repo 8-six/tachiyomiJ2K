@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.statusText
@@ -212,7 +213,7 @@ private fun RemoveDialog(
                 null
             },
         confirmButton = {
-            TachiTextButton(
+            TachiDestructiveButton(
                 onClick = { onEvent(TrackingSheetEvent.RemoveConfirmed(isAlsoFromService)) },
                 modifier = Modifier.testTag(TRACKING_DIALOG_CONFIRM_TAG),
             ) {

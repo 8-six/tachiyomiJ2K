@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -162,7 +163,7 @@ private fun BulkActions(
                 Text(pluralStringResource(R.plurals.entry_delete_downloads_question, count, count))
             },
             confirmButton = {
-                TachiTextButton(
+                TachiDestructiveButton(
                     onClick = {
                         isConfirmingDelete = false
                         onAction(EntryBulkAction.DELETE_DOWNLOAD)

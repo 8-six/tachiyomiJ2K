@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
@@ -125,7 +126,7 @@ private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
         title = { Text(text = stringResource(R.string.clear_webview_data)) },
         text = { Text(text = stringResource(R.string.clear_webview_data_confirm)) },
         confirmButton = {
-            TachiTextButton(
+            TachiDestructiveButton(
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG),
             ) {

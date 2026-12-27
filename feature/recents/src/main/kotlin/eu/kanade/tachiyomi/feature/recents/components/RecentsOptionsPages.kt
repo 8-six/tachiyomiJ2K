@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptions
@@ -149,7 +150,7 @@ private fun RecentsClearHistoryDialog(
         title = { Text(text = stringResource(R.string.recents_clear_history)) },
         text = { Text(text = stringResource(R.string.recents_clear_history_message)) },
         confirmButton = {
-            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.recents_clear)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.recents_clear)) }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.recents_cancel)) }

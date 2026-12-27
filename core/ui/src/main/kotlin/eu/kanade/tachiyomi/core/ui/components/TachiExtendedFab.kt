@@ -53,6 +53,8 @@ fun TachiExtendedFab(
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier.fadesWithPage(isFirstToGo = true).semantics { contentDescription = description },
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
         Row(
             modifier =

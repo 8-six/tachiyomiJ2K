@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -203,7 +204,7 @@ private fun DeleteFontDialog(
         title = { Text(text = stringResource(R.string.novel_font_delete_title_, font.label)) },
         text = { Text(text = stringResource(R.string.novel_font_delete_message)) },
         confirmButton = {
-            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_font_delete)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_font_delete)) }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) { Text(text = stringResource(android.R.string.cancel)) }

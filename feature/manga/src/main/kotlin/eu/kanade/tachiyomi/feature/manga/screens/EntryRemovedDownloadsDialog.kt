@@ -11,6 +11,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -51,7 +52,9 @@ internal fun EntryRemovedDownloadsDialog(
                 }
             }
         },
-        confirmButton = { TachiTextButton(onClick = { answer(true) }) { Text(stringResource(R.string.entry_delete)) } },
+        confirmButton = {
+            TachiDestructiveButton(onClick = { answer(true) }) { Text(stringResource(R.string.entry_delete)) }
+        },
         dismissButton = {
             TachiTextButton(onClick = { answer(false) }) { Text(stringResource(R.string.entry_removed_keep)) }
         },

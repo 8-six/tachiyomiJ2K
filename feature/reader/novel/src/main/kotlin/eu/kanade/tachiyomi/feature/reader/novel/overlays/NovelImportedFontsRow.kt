@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -162,7 +163,7 @@ private fun RemoveFontDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TachiTextButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_reader_remove)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_reader_remove)) }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }

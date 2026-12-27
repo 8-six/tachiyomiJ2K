@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
@@ -93,7 +94,7 @@ private fun CleanDownloadsDialog(
             }
         },
         confirmButton = {
-            TachiTextButton(
+            TachiDestructiveButton(
                 onClick = { onConfirm(1 in picked, 2 in picked) },
                 modifier =
                     Modifier

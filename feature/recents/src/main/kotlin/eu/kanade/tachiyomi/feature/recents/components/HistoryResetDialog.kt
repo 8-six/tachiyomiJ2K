@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 
@@ -42,7 +43,7 @@ internal fun HistoryResetDialog(
             }
         },
         confirmButton = {
-            TachiTextButton(onClick = { onConfirm(isWholeSeries) }) {
+            TachiDestructiveButton(onClick = { onConfirm(isWholeSeries) }) {
                 Text(text = stringResource(R.string.recents_reset))
             }
         },

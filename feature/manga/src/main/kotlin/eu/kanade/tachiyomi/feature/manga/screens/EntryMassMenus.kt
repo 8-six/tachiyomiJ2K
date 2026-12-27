@@ -12,6 +12,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -133,7 +134,13 @@ internal fun EntryMassConfirmDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(question)) },
-        confirmButton = { TachiTextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
+        confirmButton = {
+            if (confirm == R.string.entry_delete) {
+                TachiDestructiveButton(onClick = onConfirm) { Text(stringResource(confirm)) }
+            } else {
+                TachiTextButton(onClick = onConfirm) { Text(stringResource(confirm)) }
+            }
+        },
         dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
     )
 }

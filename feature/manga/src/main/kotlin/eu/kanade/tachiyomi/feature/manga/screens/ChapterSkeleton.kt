@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.feature.manga.components.SkeletonBar
@@ -64,7 +65,7 @@ private fun SkeletonRow(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .heightIn(min = LocalTachiSpacing.current.scaled(ChapterRowHeight))
                 .padding(
-                    horizontal = scaled(ChapterSideMargin + 16.dp),
+                    horizontal = TachiTokens.CardTextMargin,
                     vertical = LocalTachiSpacing.current.scaled(ChapterTextGap),
                 ),
         verticalArrangement = Arrangement.spacedBy(space = scaled(6.dp), alignment = Alignment.CenterVertically),

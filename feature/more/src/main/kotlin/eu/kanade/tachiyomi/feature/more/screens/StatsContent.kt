@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -155,7 +156,7 @@ private fun Totals(state: StatsUiState) {
 private fun TotalsGrid(tiles: @Composable () -> Unit) {
     val gap = scaled(TileGap)
 
-    Layout(content = tiles, modifier = Modifier.padding(horizontal = scaled(16.dp), vertical = scaled(4.dp))) {
+    Layout(content = tiles, modifier = Modifier.padding(horizontal = TachiTokens.CardMargin, vertical = scaled(4.dp))) {
         found,
         constraints,
         ->

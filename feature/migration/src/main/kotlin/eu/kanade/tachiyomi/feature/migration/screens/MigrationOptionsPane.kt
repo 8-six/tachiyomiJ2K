@@ -169,8 +169,8 @@ private fun LazyListScope.sourceItems(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
                     Modifier.padding(
-                        start = TachiTokens.ListHorizontalMargin * 2,
-                        end = TachiTokens.ListHorizontalMargin * 2,
+                        start = TachiTokens.CardTextMargin,
+                        end = TachiTokens.CardTextMargin,
                         bottom = LocalTachiSpacing.current.scaled(8.dp),
                     ),
             )

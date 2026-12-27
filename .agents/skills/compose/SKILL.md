@@ -21,6 +21,7 @@ easy to miss:
 | Page with a big title           | `TachiLargeScaffold`                                                      |
 | Title of a group                | `TachiSectionTitle` in a list, `TachiGroupTitle` inside `TachiCardGroups` |
 | Title elsewhere                 | `TachiHeadingText`                                                        |
+| Work in a list                  | `TachiWorkRow`                                                            |
 | Top of a sheet                  | `TachiSheetHeader` or a tab row                                           |
 | Row that is checked or switched | `TachiCheckRow`, `TachiRadioRow`, `TachiSwitchRow`, `TachiTriStateRow`    |
 | One choice of many              | `TachiChoiceDialog`                                                       |
@@ -32,7 +33,9 @@ A component that a second feature needs moves to `:core:ui`.
 
 ## Theme values
 
-- **Sides of a screen**: `TachiTokens.ListHorizontalMargin`. Any other gap goes through `scaled`.
+- **Sides of a screen**: `TachiTokens.ListHorizontalMargin`, or `CardMargin` for a card of a list. Any other gap goes
+  through `scaled`.
+- **Cover in a row**: `TachiTokens.SmallCover` or `LargeCover`.
 - **Height of a row**: `heightIn(min = LocalTachiSpacing.current.rowHeight)`, so it grows with the font.
 - **Text**: a `MaterialTheme.typography` style as it is, without its own `fontSize` or `fontWeight`.
 - **Color**: `MaterialTheme.colorScheme`. Text over a cover uses `TachiCoverOverlay`. A new literal color goes in

@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
@@ -57,7 +58,6 @@ import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 
 const val REPOS_LIST_TAG = "repos_list"
 
-private val NoteEdge = 32.dp
 private val NoteTop = 12.dp
 private val NoteBottom = 8.dp
 
@@ -230,7 +230,7 @@ private fun ReposNote(kind: RepoKind) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
             Modifier
-                .padding(horizontal = scaled(NoteEdge))
+                .padding(horizontal = TachiTokens.CardTextMargin)
                 .padding(top = spacing.scaled(NoteTop), bottom = spacing.scaled(NoteBottom)),
     )
 }

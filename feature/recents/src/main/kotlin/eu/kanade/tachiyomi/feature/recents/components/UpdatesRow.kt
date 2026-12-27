@@ -15,6 +15,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.recents.R
@@ -151,7 +152,7 @@ private fun UpdatesExtraChapters(
     onAction: (UpdatesRowAction) -> Unit,
 ) {
     val (shown, hidden) = foldedChapters(item.extraChapters)
-    val cover = if (isSmall) RecentsSmallCover else RecentsCoverWidth
+    val cover = if (isSmall) TachiTokens.SmallCover.width else TachiTokens.LargeCover.width
     val startPadding =
         LocalTachiSpacing.current.scaled(RecentsRowHorizontal) + cover +
             LocalTachiSpacing.current.scaled(RecentsCoverGap)

@@ -4,11 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,7 +22,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -31,20 +29,16 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
-import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.library.R
-
-private val COVER_WIDTH = 40.dp
-private val COVER_HEIGHT = 56.dp
 
 /** Reads the library each time it shows, so a migration or a removal made meanwhile is reflected. */
 @Composable
@@ -133,8 +127,6 @@ private fun DuplicateGroups(
         state.groups.forEachIndexed { index, group ->
             val entries = group.entries
 
-            if (index > 0) item(key = "divider-$index") { TachiDivider() }
-
             item(key = "header-${entries.first().key}") {
                 TachiSectionTitle(
                     title =
@@ -143,13 +135,16 @@ private fun DuplicateGroups(
                             count = entries.size,
                             entries.size,
                         ),
-                    isOverCards = false,
                     isFirst = index == 0,
                 )
             }
 
-            items(items = entries, key = { entry -> "entry-${entry.key}" }) { entry ->
-                DuplicateRow(entry = entry, onClick = { onEntryClick(entry.key) })
+            itemsIndexed(items = entries, key = { _, entry -> "entry-${entry.key}" }) { row, entry ->
+                DuplicateRow(
+                    entry = entry,
+                    onClick = { onEntryClick(entry.key) },
+                    modifier = Modifier.tachiCardRow(isFirst = row == 0, isLast = row == entries.lastIndex),
+                )
             }
 
             item(key = "migrate-${entries.first().key}") {
@@ -168,8 +163,11 @@ private fun DuplicateGroups(
 private fun DuplicateRow(
     entry: DuplicateEntry,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    TachiListItem(
+    TachiWorkRow(
+        title = entry.title,
+        cover = sourceCover(sourceId = entry.key.sourceId, url = entry.coverUrl),
         supportingContent = {
             Column {
                 if (entry.sourceName.isNotEmpty()) {
@@ -191,26 +189,12 @@ private fun DuplicateRow(
                 }
             }
         },
-        leadingContent = {
-            CoverImage(
-                model = sourceCover(sourceId = entry.key.sourceId, url = entry.coverUrl),
-                contentDescription = null,
-                // Taller than the row, so it brings its own room.
-                modifier =
-                    Modifier
-                        .padding(vertical = LocalTachiSpacing.current.extraSmall)
-                        .size(width = COVER_WIDTH, height = COVER_HEIGHT),
-                shape = MaterialTheme.shapes.small,
-            )
-        },
         trailingContent =
             entry.unreadCount.takeIf { count -> count > 0 }?.let { count ->
                 { Text(text = count.toString(), style = MaterialTheme.typography.labelLarge) }
             },
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-    ) {
-        Text(text = entry.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
+        modifier = modifier.clickable(onClick = onClick),
+    )
 }
 
 @Preview

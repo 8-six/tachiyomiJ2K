@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,10 +12,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.tachiCardShape
 import eu.kanade.tachiyomi.core.ui.transition.tachiSharedBounds
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
@@ -81,7 +81,7 @@ internal fun LazyListScope.chapterRows(
         }
 
         item(key = chapter.path, contentType = "chapter") {
-            val side = scaled(ChapterSideMargin)
+            val side = TachiTokens.CardMargin
             val gap = LocalTachiSpacing.current.scaled(CardGap)
             val transitionKey = actions.chapterTransitionKey(chapter.path)
 
@@ -96,7 +96,7 @@ internal fun LazyListScope.chapterRows(
                         .animateItem(placementSpec = null)
                         .padding(start = side, end = side, bottom = gap)
                         .tachiSharedBounds(transitionKey)
-                        .clip(chapterShape(isFirst = isFirst, isLast = isLast)),
+                        .clip(tachiCardShape(isFirst = isFirst, isLast = isLast)),
             ) {
                 ChapterItem(
                     chapter = chapter,
@@ -152,18 +152,6 @@ private fun EntryChapterRow.itemCount(): Int {
 }
 
 private val CardGap = 2.dp
-private val OuterCorner = 16.dp
-private val InnerCorner = 3.dp
-
-private fun chapterShape(
-    isFirst: Boolean,
-    isLast: Boolean,
-): Shape {
-    val top = if (isFirst) OuterCorner else InnerCorner
-    val bottom = if (isLast) OuterCorner else InnerCorner
-
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
-}
 
 private fun missingKey(
     chapter: EntryChapterRow,

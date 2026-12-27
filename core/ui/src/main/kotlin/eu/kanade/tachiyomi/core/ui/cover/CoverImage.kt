@@ -104,7 +104,7 @@ private fun CoverLoadingPlaceholder() {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -123,7 +123,7 @@ private fun CoverErrorPlaceholder() {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .testTag(COVER_ERROR_TAG),
         contentAlignment = Alignment.Center,
     ) {

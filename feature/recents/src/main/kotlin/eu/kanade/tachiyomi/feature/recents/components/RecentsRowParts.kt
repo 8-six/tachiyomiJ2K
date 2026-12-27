@@ -20,9 +20,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
 
-internal val RecentsCoverWidth = 60.dp
-internal val RecentsCoverHeight = 80.dp
-internal val RecentsSmallCover = 40.dp
 internal val RecentsCoverGap = 12.dp
 internal val RecentsRowHorizontal = 16.dp
 private val RecentsCoverOutlineWidth = 1.dp
@@ -61,9 +58,9 @@ internal fun RecentsRowCover(
     val shape = MaterialTheme.shapes.small
     val sizeModifier =
         when {
-            isSmall -> Modifier.size(RecentsSmallCover)
-            isUniform -> Modifier.size(width = RecentsCoverWidth, height = RecentsCoverHeight)
-            else -> Modifier.height(RecentsCoverHeight).widthIn(min = TachiTokens.TouchTarget)
+            isSmall -> Modifier.size(TachiTokens.SmallCover)
+            isUniform -> Modifier.size(TachiTokens.LargeCover)
+            else -> Modifier.height(TachiTokens.LargeCover.height).widthIn(min = TachiTokens.TouchTarget)
         }
 
     val outlineModifier =

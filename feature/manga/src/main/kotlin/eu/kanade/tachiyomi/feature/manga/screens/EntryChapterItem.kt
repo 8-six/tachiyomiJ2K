@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.domain.chapter.namesNumber
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
@@ -48,9 +49,6 @@ private const val SELECTED_READ_ALPHA = 0.6f
 /** A chapter row, with [ChapterTextGap] over and under its two lines. */
 internal val ChapterRowHeight = 56.dp
 internal val ChapterTextGap = 10.dp
-
-/** The room between a chapter card and the screen's side. */
-internal val ChapterSideMargin = 10.dp
 
 /**
  * One chapter row, J2K's card: the title over the date and scanlator, and a round download button. While
@@ -85,7 +83,7 @@ internal fun ChapterItem(
 
     val details = listOfNotNull(hiddenLabel, uploaded, progress(chapter, kind), chapter.scanlator?.ifBlank { null })
     val container by animateColorAsState(
-        targetValue = if (isSelected) scheme.secondaryContainer else scheme.surfaceContainer,
+        targetValue = if (isSelected) scheme.secondaryContainer else tachiCardColor(),
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "row",
     )

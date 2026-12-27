@@ -238,7 +238,7 @@ private fun LazyListScope.workerGroup(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = TachiTokens.ListHorizontalMargin * 2)
+                        .padding(horizontal = TachiTokens.CardTextMargin)
                         .animateItem(),
             )
         }
@@ -250,7 +250,7 @@ private fun LazyListScope.workerGroup(
             formatTime = formatTime,
             onRun = { onEvent(WorkerInfoEvent.RunRequested(worker)) },
             onCancel = { onEvent(WorkerInfoEvent.CancelRequested(worker)) },
-            modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin).animateItem(),
+            modifier = Modifier.padding(horizontal = TachiTokens.CardMargin).animateItem(),
         )
     }
 }

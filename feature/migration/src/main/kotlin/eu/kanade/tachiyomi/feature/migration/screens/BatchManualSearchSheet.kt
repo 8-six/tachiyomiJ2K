@@ -58,7 +58,7 @@ internal fun BatchManualSearchContent(
     ) {
         TachiSheetHeader(
             title = stringResource(R.string.migration_manual_title, title),
-            edge = TachiTokens.ListHorizontalMargin * 2,
+            edge = TachiTokens.CardTextMargin,
         )
         MigrationQueryField(
             query = search.query,

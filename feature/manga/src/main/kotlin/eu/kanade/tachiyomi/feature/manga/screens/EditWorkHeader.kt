@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
@@ -58,7 +59,7 @@ internal fun EditWorkHeader(
     val source = state.source
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = scaled(16.dp)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = TachiTokens.CardMargin),
         horizontalArrangement = Arrangement.spacedBy(scaled(12.dp)),
     ) {
         EditableCover(state = state, onPickCover = onPickCover, onEvent = onEvent)

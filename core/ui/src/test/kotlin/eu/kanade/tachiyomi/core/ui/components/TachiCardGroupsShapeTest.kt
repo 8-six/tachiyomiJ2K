@@ -10,11 +10,11 @@ class TachiCardGroupsShapeTest {
     @Test
     fun `outer group corners follow the theme corner style`() {
         assertEquals(
-            RoundedCornerShape(24.dp),
+            RoundedCornerShape(12.dp),
             cardShape(isFirst = true, isLast = true, corners = ThemeCorners.ROUNDED),
         )
         assertEquals(
-            RoundedCornerShape(36.dp),
+            RoundedCornerShape(18.dp),
             cardShape(isFirst = true, isLast = true, corners = ThemeCorners.MORE_ROUNDED),
         )
         assertEquals(
@@ -33,11 +33,11 @@ class TachiCardGroupsShapeTest {
             )
 
         assertEquals(
-            RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 4.dp, bottomStart = 4.dp),
+            RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 3.dp, bottomStart = 3.dp),
             first,
         )
         assertEquals(
-            RoundedCornerShape(4.dp),
+            RoundedCornerShape(3.dp),
             cardShape(isFirst = false, isLast = false, corners = ThemeCorners.ROUNDED),
         )
     }

@@ -48,7 +48,6 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.RecentsCoverGap
-import eu.kanade.tachiyomi.feature.recents.components.RecentsCoverWidth
 import eu.kanade.tachiyomi.feature.recents.components.RecentsGroupHeader
 import eu.kanade.tachiyomi.feature.recents.components.RecentsRowHorizontal
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
@@ -277,7 +276,9 @@ private fun ViewAllLink(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val textStart = spacing.scaled(RecentsRowHorizontal) + RecentsCoverWidth + spacing.scaled(RecentsCoverGap)
+    val textStart =
+        spacing.scaled(RecentsRowHorizontal) + TachiTokens.LargeCover.width +
+            spacing.scaled(RecentsCoverGap)
 
     Row(
         modifier =

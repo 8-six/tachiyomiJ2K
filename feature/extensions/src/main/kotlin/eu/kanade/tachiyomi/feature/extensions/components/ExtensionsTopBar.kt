@@ -54,7 +54,7 @@ internal fun ExtensionsHeader(
             modifier =
                 Modifier.padding(
                     start = TachiTokens.ListHorizontalMargin,
-                    end = TachiTokens.ListHorizontalMargin + spacing.trailingIconEdge,
+                    end = TachiTokens.CardMargin + spacing.trailingIconEdge,
                     top = spacing.scaled(TabPageTop),
                 ),
         ) {

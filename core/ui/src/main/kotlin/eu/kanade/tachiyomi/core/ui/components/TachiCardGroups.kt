@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
@@ -32,20 +33,20 @@ internal const val TACHI_GROUP_TITLE = "tachi_group_title"
 private val CardGap = 2.dp
 private val TitleTop = 20.dp
 
-// Grouped rows keep their deliberate large outer corners and small inner ones, scaled by the theme's corner style.
-private val OuterCorner = 24.dp
-private val InnerCorner = 4.dp
+// J2K's container corners, scaled by the theme's corner style.
+private val OuterCorner = 12.dp
+private val InnerCorner = 3.dp
 
 /**
- * M3 Expressive grouped rows: every run of rows between two group breaks reads as one card, with large
- * outer corners, small inner ones and a thin gap between rows. Rows draw [tachiCardColor] themselves and
+ * M3 Expressive grouped rows: every run of rows between two group breaks reads as one card, with
+ * larger outer corners, small inner ones and a thin gap between rows. Rows draw [tachiCardColor] themselves and
  * this layout only clips them, so a row that hides does not have to tell its neighbours. [margin] is the
  * space at the sides and below; a group placed beside something else has none.
  */
 @Composable
 fun TachiCardGroups(
     modifier: Modifier = Modifier,
-    margin: Dp = TachiTokens.ListHorizontalMargin,
+    margin: Dp = TachiTokens.CardMargin,
     content: @Composable () -> Unit,
 ) {
     val titleTop = scaled(TitleTop)
@@ -146,13 +147,20 @@ fun Modifier.tachiCardRow(
     isFirst: Boolean,
     isLast: Boolean,
 ): Modifier {
-    val shape = cardShape(isFirst = isFirst, isLast = isLast, corners = LocalTachiAppearance.current.corners)
-    val side = TachiTokens.ListHorizontalMargin
+    val side = TachiTokens.CardMargin
 
     return padding(start = side, end = side, top = if (isFirst) 0.dp else CardGap)
-        .clip(shape)
+        .clip(tachiCardShape(isFirst = isFirst, isLast = isLast))
         .background(tachiCardColor())
 }
+
+/** The shape of [tachiCardRow], for a row that places itself. */
+@Composable
+@ReadOnlyComposable
+fun tachiCardShape(
+    isFirst: Boolean,
+    isLast: Boolean,
+): Shape = cardShape(isFirst = isFirst, isLast = isLast, corners = LocalTachiAppearance.current.corners)
 
 /** The space between two groups that have no title. */
 @Composable

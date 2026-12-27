@@ -98,8 +98,8 @@ private fun OnlineDestinations(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
                     Modifier.padding(
-                        start = TachiTokens.ListHorizontalMargin * 2,
-                        end = TachiTokens.ListHorizontalMargin * 2,
+                        start = TachiTokens.CardTextMargin,
+                        end = TachiTokens.CardTextMargin,
                         top = LocalTachiSpacing.current.scaled(8.dp),
                     ),
             )

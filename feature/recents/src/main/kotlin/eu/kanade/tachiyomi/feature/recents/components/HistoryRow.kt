@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -182,7 +183,7 @@ private fun HistoryExtraChapters(
     val (shown, hidden) = foldedChapters(chapters.extraChapters)
 
     val startPadding =
-        LocalTachiSpacing.current.scaled(RecentsRowHorizontal) + RecentsCoverWidth +
+        LocalTachiSpacing.current.scaled(RecentsRowHorizontal) + TachiTokens.LargeCover.width +
             LocalTachiSpacing.current.scaled(RecentsCoverGap)
 
     shown.forEach { chapter ->

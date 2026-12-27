@@ -31,9 +31,9 @@ fun TachiSectionTitle(
 ) {
     val spacing = LocalTachiSpacing.current
     // The icon of the action stands over the last icon of the rows.
-    val actionEdge = spacing.trailingIconEdge + if (isOverCards) TachiTokens.ListHorizontalMargin else 0.dp
+    val actionEdge = spacing.trailingIconEdge + if (isOverCards) TachiTokens.CardMargin else 0.dp
     // Over cards the title starts where their text does.
-    val edge = if (isOverCards) TachiTokens.ListHorizontalMargin * 2 else TachiTokens.ListHorizontalMargin
+    val edge = if (isOverCards) TachiTokens.CardTextMargin else TachiTokens.ListHorizontalMargin
     val top = if (isFirst) FirstTitleTop else TitleTop
     val room =
         if (action == null) {

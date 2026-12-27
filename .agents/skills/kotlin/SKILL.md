@@ -60,6 +60,7 @@ val label = if (count > 1) "many $name" else "one $name"
 
 - A failure the caller should expect, such as no network or a missing file, is a value: a sealed `Result` or `Outcome`
   type, like `ChapterLoadResult`. An exception means a bug.
+- Code that calls an extension or a plugin expects any exception from it, and turns it into a value there.
 - The message of `require` and `check` carries the value received: `require(size > 0) { "size was $size" }`.
 - A `@Suppress` has its reason in a comment beside it.
 

@@ -3,8 +3,8 @@
 An Android manga and novel reader: TachiyomiJ2K rebuilt with Compose, Material 3 and Metro. The original, on `master`,
 is the reference for behavior and layout. Port what it does, not how it is built: `git show origin/master:<path>`.
 
-Skills live in `.agents/skills`. Load `kotlin` before touching Kotlin, Gradle scripts included, and `anti-slop` before
-writing anything, this file included. Ask before adding a dependency.
+Skills live in `.agents/skills`. Load `kotlin` before touching Kotlin, Gradle scripts included, `compose` as well before
+touching a screen, and `anti-slop` before writing anything, this file included. Ask before adding a dependency.
 
 ## Build and check
 

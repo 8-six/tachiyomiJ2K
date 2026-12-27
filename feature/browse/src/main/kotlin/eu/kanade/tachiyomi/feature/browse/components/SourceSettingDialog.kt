@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,25 +13,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
-import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsEvent
 import android.R as AndroidR
 
 const val SOURCE_SETTING_CONFIRM_TAG = "source_setting_confirm"
 const val SOURCE_SETTING_TEXT_FIELD_TAG = "source_setting_text_field"
 
-/** The tag of one option in a list setting's dialog. */
+/** The tag of one option in the dialog of a setting that takes several. */
 fun sourceSettingOptionTag(value: String): String = "source_setting_option_$value"
 
-/** The dialog of a list or text setting; switches, checkboxes and plain text have none. */
+/** The sheet or dialog of a list or text setting; switches, checkboxes and plain text have none. */
 @Composable
 internal fun SourceSettingDialog(
     item: SourceSettingItem,
@@ -43,7 +40,15 @@ internal fun SourceSettingDialog(
 
     when (item) {
         is SourceSettingItem.Select -> {
-            SelectDialog(item = item, onChange = onChange, onDismiss = onDismiss)
+            TachiChoiceSheet(
+                title = item.title,
+                options = item.options.map { option -> option.label },
+                selected = item.options.indexOfFirst { option -> option.value == item.value },
+                onSelect = { index ->
+                    onChange(SourceSettingChange.Selected(key = item.key, value = item.options[index].value))
+                },
+                onDismiss = onDismiss,
+            )
         }
 
         is SourceSettingItem.MultiSelect -> {
@@ -61,34 +66,6 @@ internal fun SourceSettingDialog(
             // These change in place or are read only.
         }
     }
-}
-
-// As Android's list preference: picking an option stores it and closes the dialog.
-@Composable
-private fun SelectDialog(
-    item: SourceSettingItem.Select,
-    onChange: (SourceSettingChange) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    TachiAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = item.title) },
-        confirmButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
-        },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                item.options.forEach { option ->
-                    OptionRow(
-                        option = option,
-                        isSelected = option.value == item.value,
-                        role = Role.RadioButton,
-                        onClick = { onChange(SourceSettingChange.Selected(key = item.key, value = option.value)) },
-                    )
-                }
-            }
-        },
-    )
 }
 
 @Composable
@@ -116,14 +93,15 @@ private fun MultiSelectDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 item.options.forEach { option ->
-                    OptionRow(
-                        option = option,
-                        isSelected = option.value in values,
-                        role = Role.Checkbox,
-                        onClick = {
-                            values = if (option.value in values) values - option.value else values + option.value
+                    TachiCheckRow(
+                        isChecked = option.value in values,
+                        onCheckedChange = { isChecked ->
+                            values = if (isChecked) values + option.value else values - option.value
                         },
-                    )
+                        modifier = Modifier.testTag(sourceSettingOptionTag(option.value)),
+                    ) {
+                        Text(text = option.label)
+                    }
                 }
             }
         },
@@ -160,21 +138,4 @@ private fun EditTextDialog(
             )
         },
     )
-}
-
-@Composable
-private fun OptionRow(
-    option: SourceSettingOption,
-    isSelected: Boolean,
-    role: Role,
-    onClick: () -> Unit,
-) {
-    val tagged = Modifier.testTag(sourceSettingOptionTag(option.value))
-    val label: @Composable RowScope.() -> Unit = { Text(text = option.label) }
-
-    if (role == Role.RadioButton) {
-        TachiRadioRow(isSelected = isSelected, onClick = onClick, modifier = tagged, content = label)
-    } else {
-        TachiCheckRow(isChecked = isSelected, onCheckedChange = { onClick() }, modifier = tagged, content = label)
-    }
 }

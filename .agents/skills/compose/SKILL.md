@@ -24,7 +24,8 @@ easy to miss:
 | Work in a list                  | `TachiWorkRow`                                                            |
 | Top of a sheet                  | `TachiSheetHeader` or a tab row                                           |
 | Row that is checked or switched | `TachiCheckRow`, `TachiRadioRow`, `TachiSwitchRow`, `TachiTriStateRow`    |
-| One choice of many              | `TachiChoiceDialog`                                                       |
+| One choice of many              | `TachiChoiceSheet`, or `TachiChoiceDialog` inside a sheet or a dialog     |
+| Confirm what cannot be undone   | `TachiDestructiveButton`                                                  |
 | Group of settings               | `TachiSettingsGroup`                                                      |
 | Nothing to show                 | `EmptyState`                                                              |
 | Waiting                         | `TachiLoadingIndicator`, or `TachiProgressRing` around a small control    |

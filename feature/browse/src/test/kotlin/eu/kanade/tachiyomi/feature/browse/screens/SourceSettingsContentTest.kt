@@ -62,7 +62,7 @@ class SourceSettingsContentTest {
     }
 
     @Test
-    fun `list and text rows open their dialog and a disabled row does nothing`() {
+    fun `list and text rows open their picker and a disabled row does nothing`() {
         val events = mutableListOf<SourceSettingsEvent>()
 
         show(LOADED, onEvent = { events += it })
@@ -77,7 +77,8 @@ class SourceSettingsContentTest {
         val events = mutableListOf<SourceSettingsEvent>()
 
         show(LOADED.copy(openDialog = QUALITY.key), onEvent = { events += it })
-        composeRule.onNodeWithTag(sourceSettingOptionTag("low")).performClick()
+        composeRule.onNodeWithText("Data saver").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(
             listOf(SourceSettingsEvent.Changed(SourceSettingChange.Selected(key = QUALITY.key, value = "low"))),

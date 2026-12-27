@@ -23,7 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
-import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
@@ -46,7 +46,7 @@ internal fun SettingsChoiceRow(
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
 ) {
-    // A few short options sit on the card as a connected button group; longer lists open a dialog.
+    // A few short options sit on the card as a connected button group; longer lists open a sheet.
     val isInline = choice.options.size in INLINE_OPTIONS && choice.options.all { it.length <= INLINE_OPTION_LENGTH }
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
@@ -57,38 +57,38 @@ internal fun SettingsChoiceRow(
                 TachiChoiceButtons(options = choice.options, selected = choice.selectedIndex, onSelect = onSelect)
             }
         } else {
-            SettingsDialogChoiceRow(item = item, choice = choice, onSelect = onSelect, marks = marks)
+            SettingsSheetChoiceRow(item = item, choice = choice, onSelect = onSelect, marks = marks)
         }
     }
 }
 
 @Composable
-private fun SettingsDialogChoiceRow(
+private fun SettingsSheetChoiceRow(
     item: SettingsItem,
     choice: SettingsChoice,
     onSelect: (Int) -> Unit,
     marks: SettingsMarks,
 ) {
-    var isDialogOpen by remember { mutableStateOf(false) }
+    var isSheetOpen by remember { mutableStateOf(false) }
 
     SettingsChoiceHeader(
         item = item,
         choice = choice,
         marks = marks,
         isValueShown = true,
-        modifier = Modifier.clickable(role = Role.Button, onClick = { isDialogOpen = true }),
+        modifier = Modifier.clickable(role = Role.Button, onClick = { isSheetOpen = true }),
     )
 
-    if (isDialogOpen) {
-        TachiChoiceDialog(
+    if (isSheetOpen) {
+        TachiChoiceSheet(
             title = stringResource(item.titleRes),
             options = choice.options,
             selected = choice.selectedIndex,
             onSelect = { index ->
-                isDialogOpen = false
+                isSheetOpen = false
                 onSelect(index)
             },
-            onDismiss = { isDialogOpen = false },
+            onDismiss = { isSheetOpen = false },
         )
     }
 }
@@ -138,7 +138,7 @@ private fun SettingsChoiceHeader(
                 null
             },
         modifier = modifier.fillMaxWidth(),
-        // Only the row that opens a dialog is a button; the options below the other one are.
+        // Only the row that opens a sheet is a button; the options below the other one are.
         minHeight = if (isValueShown) LocalTachiSpacing.current.rowHeight else 0.dp,
     ) {
         SettingsTitle(item = item, isModified = isModified)

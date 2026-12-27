@@ -353,12 +353,13 @@ class EntryContentTest {
     }
 
     @Test
-    fun thePreferredServiceIsPickedFromItsDialog() {
+    fun thePreferredServiceIsPickedFromItsSheet() {
         val work = mutableListOf<EntryWorkEvent>()
         val pick = EntryServicePick(services = listOf(EntryDetailsService(id = 2, name = "AniList")), selected = 0)
 
         show(loaded.copy(servicePick = pick), actions = EntryActions(onWorkEvent = { work += it }))
         composeRule.onNodeWithText("AniList").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf<EntryWorkEvent>(EntryTrackingEvent.PreferredServicePicked(2)), work)
     }

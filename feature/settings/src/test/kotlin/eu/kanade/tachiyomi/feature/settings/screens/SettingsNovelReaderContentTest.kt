@@ -80,6 +80,7 @@ class SettingsNovelReaderContentTest {
 
         composeRule.onNodeWithText("Text size").performScrollTo().performClick()
         composeRule.onNodeWithText("20 sp").performScrollTo().performClick()
+        composeRule.waitForIdle()
 
         assertEquals(SettingsEvent.NovelChoiceChanged(SettingsNovelChoice.TEXT_SIZE, value = 20), events.last())
     }
@@ -128,6 +129,8 @@ class SettingsNovelReaderContentTest {
         composeRule.onNodeWithText("Custom").performScrollTo().performClick()
 
         // NovelReaderTheme.CUSTOM of the novel reader.
+        composeRule.waitForIdle()
+
         assertEquals(SettingsEvent.NovelChoiceChanged(SettingsNovelChoice.THEME, value = 5), events.last())
     }
 
@@ -177,6 +180,7 @@ class SettingsNovelReaderContentTest {
 
         composeRule.onNodeWithText("App font").performScrollTo().performClick()
         composeRule.onAllNodesWithText("Book Face").onLast().performClick()
+        composeRule.waitForIdle()
 
         assertEquals(SettingsEvent.NovelFontChanged("file:Book_Face.ttf"), events.last())
     }

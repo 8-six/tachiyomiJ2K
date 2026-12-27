@@ -16,7 +16,7 @@ import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
@@ -98,7 +98,7 @@ private fun MangaBakaDialog(
 
     when (dialog) {
         TrackerDetailsDialog.MANGABAKA_COVER_MODE -> {
-            TachiChoiceDialog(
+            TachiChoiceSheet(
                 title = stringResource(R.string.mangabaka_cover),
                 options = MangaBakaCoverModes.map { (_, label) -> stringResource(label) },
                 selected = MangaBakaCoverModes.indexOfFirst { it.first == mangaBaka.coverMode },
@@ -110,7 +110,7 @@ private fun MangaBakaDialog(
         }
 
         TrackerDetailsDialog.MANGABAKA_COVER_TYPE -> {
-            TachiChoiceDialog(
+            TachiChoiceSheet(
                 title = stringResource(R.string.mangabaka_cover_type),
                 options = MangaBakaCoverTypes.map { (_, label) -> stringResource(label) },
                 selected = MangaBakaCoverTypes.indexOfFirst { it.first == mangaBaka.coverType },
@@ -161,7 +161,7 @@ private fun ChoicesDialog(
 
     when (dialog) {
         TrackerDetailsDialog.COVER_SELECTION -> {
-            TachiChoiceDialog(
+            TachiChoiceSheet(
                 title = stringResource(R.string.tracker_details_cover),
                 options = CoverSelections.map { (_, label) -> stringResource(label) },
                 selected = CoverSelections.indexOfFirst { it.first == settings.coverSelection },
@@ -171,7 +171,7 @@ private fun ChoicesDialog(
         }
 
         TrackerDetailsDialog.TAGS_MODE -> {
-            TachiChoiceDialog(
+            TachiChoiceSheet(
                 title = stringResource(R.string.tracker_details_tags_mode),
                 options = TagsModes.map { (_, label) -> stringResource(label) },
                 selected = TagsModes.indexOfFirst { it.first == settings.tagsMode },
@@ -184,7 +184,7 @@ private fun ChoicesDialog(
             val ranks =
                 (0..TrackerDetailsPreferences.MAX_TAG_RANK step TrackerDetailsPreferences.TAG_RANK_STEP).toList()
 
-            TachiChoiceDialog(
+            TachiChoiceSheet(
                 title = stringResource(R.string.anilist_min_tag_rank),
                 options = ranks.map { rank -> stringResource(R.string.tracker_details_percent, rank) },
                 selected = ranks.indexOf(settings.minTagRank),

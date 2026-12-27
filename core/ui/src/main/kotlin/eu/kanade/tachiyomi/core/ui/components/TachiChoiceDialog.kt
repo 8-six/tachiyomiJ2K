@@ -14,8 +14,8 @@ import android.R as AndroidR
 const val TACHI_CHOICE_TAG = "tachi_choice_"
 
 /**
- * The pick of one of many [options], as J2K's single choice dialogs: a tap picks and [onSelect] closes it. Every row
- * that shows one picked option opens this. It starts at the [selected] one.
+ * The pick of one of many [options] inside a sheet or a dialog, as J2K's single choice dialogs: a tap picks and
+ * [onSelect] closes it. It starts at the [selected] one. Over a screen the choice opens [TachiChoiceSheet].
  */
 @Suppress("UnstableCollections", "LongParameterList") // Its labels are built once per change of the row that opens it.
 @Composable

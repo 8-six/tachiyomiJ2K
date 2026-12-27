@@ -37,6 +37,7 @@ class SettingsReaderContentTest {
 
         composeRule.onNodeWithText("Default orientation").performScrollTo().performClick()
         composeRule.onNodeWithText("Portrait").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(SettingsEvent.ReaderChoiceChanged(SettingsReaderChoice.ORIENTATION, value = 16), events.last())
     }

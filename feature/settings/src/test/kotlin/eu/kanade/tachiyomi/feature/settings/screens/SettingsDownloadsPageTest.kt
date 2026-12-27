@@ -53,6 +53,7 @@ class SettingsDownloadsPageTest {
                 .getQuantityString(R.plurals.next_unread_chapters, 3, 3)
 
         composeRule.onNodeWithText(nextThree).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(
             listOf(

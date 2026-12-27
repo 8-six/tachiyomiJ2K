@@ -102,6 +102,7 @@ class SettingsBrowsePageTest {
 
         composeRule.onNodeWithText(string(R.string.auto_update_extensions)).performClick()
         composeRule.onNodeWithText(string(R.string.over_any_network)).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf(SettingsEvent.AutoUpdateExtensionsChanged(0)), events)
     }

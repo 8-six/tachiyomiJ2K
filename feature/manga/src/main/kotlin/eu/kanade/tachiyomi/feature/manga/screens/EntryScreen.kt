@@ -537,7 +537,7 @@ private fun EntryDialogs(
 ) {
     state.edit?.let { edit -> EntryEditor(edit = edit, onEditEvent = actions.onEditEvent) }
 
-    state.servicePick?.let { pick -> EntryServiceDialog(pick = pick, onWorkEvent = actions.onWorkEvent) }
+    state.servicePick?.let { pick -> EntryServiceSheet(pick = pick, onWorkEvent = actions.onWorkEvent) }
 
     state.removedDownloads?.let { removed ->
         EntryRemovedDownloadsDialog(removed = removed, onWorkEvent = actions.onWorkEvent)

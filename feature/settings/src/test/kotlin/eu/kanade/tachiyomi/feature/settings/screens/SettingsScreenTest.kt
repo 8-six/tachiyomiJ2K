@@ -248,6 +248,7 @@ class SettingsScreenTest {
 
         clickRow(R.string.date_format)
         composeRule.onNode(hasText("yyyy-MM-dd", substring = true) and hasAnyAncestor(isDialog())).performClick()
+        composeRule.waitForIdle()
         assertEquals("yyyy-MM-dd", preferences.dateFormatPreference().get())
     }
 
@@ -508,7 +509,7 @@ class SettingsScreenTest {
         @StringRes titleRes: Int,
         @StringRes optionRes: Int,
     ) {
-        // A few short options sit on the row's card; longer lists open a dialog.
+        // A few short options sit on the row's card; longer lists open a sheet.
         val onCard = hasTestTag(SETTINGS_CHOICE_TAG) and hasAnyDescendant(rowTitle(titleRes))
         val inline = hasText(string(optionRes)) and hasAnyAncestor(onCard)
 
@@ -520,6 +521,7 @@ class SettingsScreenTest {
                 .onNode(hasText(string(optionRes)) and hasAnyAncestor(isDialog()))
                 .performScrollTo()
                 .performClick()
+            composeRule.waitForIdle()
         }
     }
 

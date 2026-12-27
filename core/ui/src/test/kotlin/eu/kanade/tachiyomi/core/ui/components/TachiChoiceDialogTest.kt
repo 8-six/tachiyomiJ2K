@@ -56,6 +56,32 @@ class TachiChoiceDialogTest {
         assertEquals(listOf(81), picked)
     }
 
+    @Test
+    fun `the sheet hands over one tap, however many it took`() {
+        val picked = mutableListOf<Int>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                TachiChoiceSheet(
+                    title = "Date",
+                    options = listOf("Short", "Medium", "Long", "Full"),
+                    selected = 1,
+                    onSelect = { index -> picked += index },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(TACHI_CHOICE_TAG + 1).assertIsSelected()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithText("Long").performClick()
+        composeRule.onNodeWithText("Full").performClick()
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(2), picked)
+    }
+
     // At three pixels to the dp, or the scaled gaps are rounded.
     @Test
     @Config(qualifiers = "xxhdpi")

@@ -109,6 +109,7 @@ class TrackerDetailsContentTest {
         show(TrackerDetailsUiState(dialog = TrackerDetailsDialog.MIN_TAG_RANK))
         composeRule.onNodeWithText("90%").assertExists()
         composeRule.onNodeWithTag(TACHI_CHOICE_TAG + 3).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf(TrackerDetailsEvent.MinTagRankPicked(30)), events)
     }

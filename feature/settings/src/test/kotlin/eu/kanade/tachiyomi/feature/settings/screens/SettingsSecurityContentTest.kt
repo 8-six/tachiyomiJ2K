@@ -48,6 +48,7 @@ class SettingsSecurityContentTest {
         composeRule.onNodeWithText(plural(id = R.plurals.after_minutes, count = 5)).performClick()
         composeRule.onNodeWithText(string(R.string.lock_when_idle)).performClick()
         composeRule.onNodeWithText(string(R.string.never)).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf(SettingsEvent.LockAfterChanged(5), SettingsEvent.LockAfterChanged(-1)), events)
     }
@@ -67,6 +68,7 @@ class SettingsSecurityContentTest {
 
         composeRule.onNodeWithText(string(R.string.secure_screen)).performClick()
         composeRule.onNodeWithText(string(R.string.always)).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf(SettingsEvent.SecureScreenChanged(PreferenceValues.SecureScreenMode.ALWAYS)), events)
     }

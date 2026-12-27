@@ -132,6 +132,7 @@ class SettingsAdvancedContentTest {
 
         composeRule.onNodeWithText(string(R.string.doh)).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.quad9)).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf(SettingsAdvancedEvent.DohProviderChanged(4)), events)
     }

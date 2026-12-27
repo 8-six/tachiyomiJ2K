@@ -185,6 +185,7 @@ class SettingsLibraryContentTest {
 
         composeRule.onNodeWithText(string(R.string.precache_cover_choices)).performScrollTo().performClick()
         composeRule.onNode(hasText(string(R.string.never)) and hasAnyAncestor(isDialog())).performClick()
+        composeRule.waitForIdle()
 
         assertEquals(
             listOf(SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.PRECACHE_COVER_CHOICES, 0)),

@@ -1,0 +1,43 @@
+# Design decisions
+
+What the owner decided after comparing Tachi with J2K screen by screen. Where a screen disagrees with this file, the
+screen is wrong, unless it is under [Exceptions](#exceptions).
+
+For anything not here, J2K decides layout, order, sizes and words. Material 3 decides touch targets, contrast, states
+and accessibility.
+
+## Lists
+
+- **Every list of a screen sits on cards**, works included: library list, recents, upcoming, duplicates and source
+  results. Only grids and carousels of covers lie on the background.
+- **Card**: outer corner 12, inner corner 3, 2 between rows, 10 to the side of the screen. The corners follow the
+  corners setting. The color is `surfaceContainerHigh`, for chapters as well.
+- **Cover in a row**: 40×40 in a row of one or two lines, 60×80 in a taller one. The corner is `shapes.small`.
+- **Icon of a source or an extension**: 32.
+
+## Text
+
+| Text                                                 | Style         | Color              |
+| ---------------------------------------------------- | ------------- | ------------------ |
+| Title of a work in a row, or of a chapter in Recents | `titleMedium` | `onSurface`        |
+| Title of a source, an extension or a setting         | `bodyLarge`   | `onSurface`        |
+| Second line of a row                                 | `bodySmall`   | `onSurfaceVariant` |
+| Section title that only names its group              | `titleSmall`  | `primary`          |
+| Section title with controls: fold, sort or filter    | `titleMedium` | `onSurface`        |
+
+## Actions
+
+- **One choice of many**: two or three short options are connected buttons in the row. More open a bottom sheet with the
+  radio at the end, and a tap picks and closes. Inside a sheet the choice opens a dialog, so sheets never stack.
+- **Confirm what cannot be undone**: the confirm button is in `error`, as for deleting downloads or clearing data.
+  Marking as read, or a removal that offers Undo, keeps `primary`.
+- **Floating button**: `primary` with `onPrimary`.
+- **Chapter download button**: the drawing of `ChapterDownloadIcon` everywhere. A tap downloads or retries. In the other
+  states it opens a menu: download now, cancel or delete, whichever the state allows.
+
+## Exceptions
+
+- The title of a chapter in the list of its work is `bodyMedium`, as in J2K, because that list is long.
+- A row of Recents has three lines, and the one in the middle is `bodyMedium` in `onSurface`, as in J2K.
+- The date of the last update in Recents is italic `bodySmall` in `primary`, as in J2K.
+- The covers of the work's header, the grids, the suggestions and the global search keep their own sizes.

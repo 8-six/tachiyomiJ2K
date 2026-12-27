@@ -4,7 +4,8 @@ description: Tachi's own Compose components, theme values and screenshot tests. 
 ---
 
 Tachi looks like J2K: **compact**, regular weight, one accent color, quick quiet motion. Find the screen on
-`origin/master` first, and keep its layout and labels.
+`origin/master` first, and keep its layout and labels. The sizes, text styles and patterns already chosen are in
+[`design.md`](references/design.md): read it before drawing or reviewing a list, a title, a dialog or a button.
 
 Readers change the theme, density, corners, font and animation speed in Settings > Appearance. A value written by hand
 ignores all of them. ktlint catches two of these, Material's own components and fixed gaps, and names the replacement.

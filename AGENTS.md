@@ -1,41 +1,67 @@
 # Tachi
 
-An Android manga and novel reader: TachiyomiJ2K rebuilt with Compose, Material 3 and Metro. The
-original, on `master`, is the reference for behavior and layout. Port what it does, not how it is
-built: `git show origin/master:<path>`.
+An Android manga and novel reader: TachiyomiJ2K rebuilt with Compose, Material 3 and Metro. The original, on `master`,
+is the reference for behavior and layout. Port what it does, not how it is built: `git show origin/master:<path>`.
 
-Load the `anti-slop` skill, in `.agents/skills`, before writing anything, this file included. Ask
-before adding a dependency.
+Skills live in `.agents/skills`. Load `kotlin` before touching Kotlin, Gradle scripts included, and `anti-slop` before
+writing anything, this file included. Ask before adding a dependency.
 
-## Check
+## Build and check
 
-Name every module you changed. The script tests and lints them, compiles `:app`, and prints only the
+Needs JDK 21 and `ANDROID_HOME`. `./gradlew :app:assembleDebug` builds the app.
+
+Run one test while you work. The task depends on the module: `test` in those with the `tachi.kotlin.jvm` plugin,
+`testDebugUnitTest` in the Android ones.
+
+```sh
+./gradlew :core:database:test --tests '*LibraryMigrationTest'
+./gradlew :feature:webview:testDebugUnitTest --tests '*WebViewHostTest'
+```
+
+Before a commit, name every module you changed. The script tests and lints them, compiles `:app`, and prints only the
 failures:
 
 ```sh
 tools/check.sh :feature:library :core:ui && dprint check
 ```
 
-`dprint fmt` and `./gradlew ktlintFormat` fix formatting. CI adds Android Lint, Compose stability,
-the release build and the APK size.
+`dprint fmt` and `./gradlew ktlintFormat` fix formatting. CI adds Android Lint, Compose stability, the release build and
+the APK size.
 
-After an intended change to a screen, run `tools/screenshots/record.sh :feature:library` and look at
-the new images: the tests compare against them.
+The tests compare each screen with the images in `src/test/screenshots`. After an intended change, run
+`tools/screenshots/record.sh :feature:library` and look at the new ones. A change in `:core:ui` or `:core:designsystem`
+shows in every feature: run it without a module to record them all.
 
-## Modules
+## Architecture
 
-A feature imports `:core:*`, never `:app` or another feature. The exception is
-`:feature:reader:shared`, for the two readers.
+**Modules.** `:app` holds the shell, the navigation, the Android services and the wiring. Each `:feature:*` holds
+screens, and `:core:*` the data and logic, mostly without Android. A feature imports `:core:*`, never `:app` or another
+feature. The exception is `:feature:reader:shared`, for the two readers.
+
+**Ports.** What a feature needs from extensions, downloads or `:app` it declares as an interface, and `:app` implements
+it: `BrowseSources` in `:feature:browse` is `ExtensionBrowseSources` in `app/.../data/browse`. To give a feature
+something new, add to its interface first.
+
+**Injection.** Metro builds one `AppGraph`. An implementation joins it with `@ContributesBinding(AppScope::class)`, or
+with a provider in `app/.../di`. Each feature contributes a `XGraph` interface that exposes its ViewModels. Injekt
+exists only to serve extensions, which `ExtensionStartup` fills before loading them.
+
+**Screens.** `XScreen` reads an `XViewModel` and hands `XContent` its `XUiState`. The user's actions go back as `XEvent`
+through `onEvent`, and a pure `reduce` changes the state. New screens follow this; about half of the ViewModels have no
+`reduce` yet. A screen reports navigation through callbacks: the routes and what each callback opens are in
+`app/.../ui/navigation`.
+
+**Sources.** Manga comes from Tachiyomi extensions, APKs that link to `:source-api`. Novels come from LNReader plugins,
+JavaScript that `:source-novel-plugins` runs in QuickJS. `:core:extension` loads both, and `:source-local` reads
+folders. A work is known everywhere by its `WorkKey`: source id and path.
 
 ## Compatibility
 
 J2K users bring their library, backups and extensions, so these keep their names and values:
 
 - The application id `eu.kanade.tachiyomi`, and `eu.kanade.tachiyomi.ui.main.MainActivity`.
-- Every public name in `:source-api`. Extensions are compiled against it, and reach some private
-  members by reflection.
-- Preference keys, their types and defaults, and the `@ProtoNumber` of each backup field. A new
-  setting gets a new key.
+- Every public name in `:source-api`. Extensions are compiled against it, and reach some private members by reflection.
+- Preference keys, their types and defaults, and the `@ProtoNumber` of each backup field. A new setting gets a new key.
 
 A change to the database schema comes with a `.sqm` migration and a test of it.
 
@@ -45,5 +71,5 @@ Every new string goes in `values` and `values-pt-rBR` together.
 
 ## Commits
 
-Commit to `next` once the check passes. Conventional commit with only a subject, unsigned, without
-trailers. A push that touches more than Markdown publishes the `tachi-nightly` prerelease.
+Commit to `next` once the check passes. Conventional commit with only a subject, unsigned, without trailers. A push that
+touches more than Markdown publishes the `tachi-nightly` prerelease.

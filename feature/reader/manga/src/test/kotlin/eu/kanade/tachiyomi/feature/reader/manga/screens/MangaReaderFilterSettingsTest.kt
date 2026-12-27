@@ -4,13 +4,15 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,10 +25,8 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_CONTRAST_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_LUT_FILE_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_LUT_PROBLEM_TAG
-import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_SHARPEN_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorFilterMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorPreset
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorSettingChange
@@ -34,7 +34,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
-import eu.kanade.tachiyomi.feature.reader.shared.components.READER_BRIGHTNESS_SLIDER_TAG
+import eu.kanade.tachiyomi.feature.reader.shared.components.READER_BRIGHTNESS_SWITCH_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -107,8 +107,9 @@ class MangaReaderFilterSettingsTest {
         val events = mutableListOf<MangaReaderEvent>()
 
         show(sheet, onEvent = { events += it })
-        composeRule.onNodeWithText("Use custom brightness").performScrollTo().performClick()
-        composeRule.onNodeWithText("Screen").performScrollTo().performClick()
+        composeRule.onNodeWithTag(READER_BRIGHTNESS_SWITCH_TAG).performScrollTo().performClick()
+        composeRule.onNodeWithText("Blend mode").performScrollTo().performClick()
+        composeRule.onNode(hasText("Screen") and isSelectable()).performClick()
         composeRule.onNodeWithText("Grayscale").performScrollTo().performClick()
         composeRule.onNodeWithText("Inverted colors").performScrollTo().performClick()
 
@@ -125,7 +126,8 @@ class MangaReaderFilterSettingsTest {
         val events = mutableListOf<MangaReaderEvent>()
 
         show(lutSheet, onEvent = { events += it })
-        composeRule.onNodeWithText("Dark pages, same colors").performScrollTo().performClick()
+        composeRule.onNodeWithText("Color preset").performScrollTo().performClick()
+        composeRule.onNodeWithText("Dark pages, same colors").performClick()
         composeRule.onNodeWithText("Color LUT: film.cube").performScrollTo().performClick()
 
         val changes = events.filterIsInstance<MangaReaderEvent.ColorSettingChanged>().map { event -> event.change }
@@ -135,14 +137,37 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    fun contrastAndSharpenSlidersShowTheirValues() {
-        show(lutSheet)
+    fun contrastAndSharpeningSayTheirValuesAndMove() {
+        val events = mutableListOf<MangaReaderEvent>()
 
-        composeRule.onNodeWithTag(MANGA_READER_CONTRAST_SLIDER_TAG).performScrollTo()
-        composeRule.onNodeWithContentDescription("Contrast").assertIsEnabled()
-        composeRule.onNodeWithTag(MANGA_READER_SHARPEN_SLIDER_TAG).performScrollTo()
-        composeRule.onNodeWithContentDescription("Sharpen (GPU)").assertIsEnabled()
-        composeRule.onNodeWithText("40").assertIsDisplayed()
+        show(lutSheet, onEvent = { events += it })
+        composeRule.onNodeWithText("Contrast").performScrollTo().assert(hasStateDescription("20"))
+        composeRule.onNodeWithContentDescription("Decrease: Contrast").performClick()
+        composeRule.onNodeWithText("Sharpen (GPU)").performScrollTo().assert(hasStateDescription("40"))
+        composeRule.onNodeWithContentDescription("Increase: Sharpen (GPU)").performClick()
+
+        assertEquals(
+            listOf(ColorSettingChange.Contrast(19), ColorSettingChange.Sharpen(45)),
+            events.filterIsInstance<MangaReaderEvent.ColorSettingChanged>().map { event -> event.change },
+        )
+    }
+
+    @Test
+    fun theFoldSaysWhatChangesTheColors() {
+        show(lutSheet, isFoldOpen = false)
+
+        composeRule
+            .onNodeWithText("Sepia · Contrast 20 · Sharpen (GPU) 40 · film.cube")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun theChannelsShowWhileTheReadersOwnFilterIsOn() {
+        show(sheet.copy(settings = MangaReaderSettings()))
+
+        composeRule.onNodeWithText("Custom filter").performScrollTo()
+        composeRule.onNodeWithContentDescription("Red").assertDoesNotExist()
     }
 
     @Test
@@ -209,7 +234,7 @@ class MangaReaderFilterSettingsTest {
     @Test
     fun mangaReaderPresetSettingsLight() {
         show(lutSheet)
-        composeRule.onNodeWithTag(MANGA_READER_CONTRAST_SLIDER_TAG).performScrollTo()
+        composeRule.onNodeWithText("Contrast").performScrollTo()
         captureScreenRoboImage()
     }
 
@@ -217,9 +242,9 @@ class MangaReaderFilterSettingsTest {
     fun brightnessSliderWaitsForCustomBrightness() {
         show(sheet)
 
-        composeRule.onNodeWithTag(READER_BRIGHTNESS_SLIDER_TAG).performScrollTo()
         composeRule.onNodeWithContentDescription("Brightness").assertIsNotEnabled()
-        composeRule.onNodeWithContentDescription("Red").assertIsEnabled()
+        composeRule.onNodeWithTag(READER_BRIGHTNESS_SWITCH_TAG).assertIsOff()
+        composeRule.onNodeWithContentDescription("Red").performScrollTo().assertIsEnabled()
     }
 
     @Test
@@ -278,7 +303,7 @@ class MangaReaderFilterSettingsTest {
         state: MangaReaderUiState,
         darkTheme: Boolean = false,
         onEvent: (MangaReaderEvent) -> Unit = {},
-        tab: Int = FILTER_TAB,
+        isFoldOpen: Boolean = true,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
@@ -286,14 +311,14 @@ class MangaReaderFilterSettingsTest {
             }
         }
 
-        if (state.isSettingsSheetVisible) openTab(tab)
+        if (state.isSettingsSheetVisible && isFoldOpen) openFold()
     }
 
-    // The sheet opens on its General tab. A touch would leave a fading ripple in the screenshot.
-    private fun openTab(tab: Int) {
+    // A touch would leave a fading ripple in the screenshot.
+    private fun openFold() {
         composeRule
-            .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))[tab]
-            .performSemanticsAction(SemanticsActions.OnClick)
+            .onNode(hasText("Color and filters") or hasText("Cor e filtros"))
+            .performSemanticsAction(SemanticsActions.Expand)
     }
 
     private fun page(): ImageBitmap {
@@ -310,7 +335,6 @@ class MangaReaderFilterSettingsTest {
     }
 
     private companion object {
-        const val FILTER_TAB = 2
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180
         const val PAGE_COLOR = 0xFF3366CC.toInt()

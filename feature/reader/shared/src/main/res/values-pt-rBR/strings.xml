@@ -41,9 +41,7 @@
     <string name="reader_chapters">Capítulos</string>
     <string name="reader_settings">Configurações do leitor</string>
     <string name="reader_reading_mode">Modo de leitura</string>
-    <string name="reader_for_this_series">Para esta série</string>
     <string name="reader_default">Padrão</string>
-    <string name="reader_general">Geral</string>
     <string name="reader_transition_previous">Anterior:</string>
     <string name="reader_transition_current">Atual:</string>
     <string name="reader_transition_finished">Concluído:</string>
@@ -73,19 +71,23 @@
     <string name="reader_auto_scroll_stop">Parar rolagem automática</string>
     <string name="reader_custom_brightness">Usar brilho personalizado</string>
     <string name="reader_brightness">Brilho</string>
-    <string name="reader_show_page_number">Mostrar número da página</string>
+    <string name="reader_show_page_number">Número da página</string>
     <string name="reader_fullscreen">Tela cheia</string>
     <string name="reader_keep_screen_on">Manter a tela ligada</string>
-    <string name="reader_always_show_transition">Sempre mostrar transição do capítulo</string>
-    <string name="reader_page_transitions">Animar as transições de página</string>
+    <string name="reader_always_show_transition">Transição do capítulo</string>
+    <string name="reader_page_transitions">Animar páginas</string>
     <string name="reader_more">Mais</string>
     <string name="reader_chapter_start">Início do capítulo</string>
     <string name="reader_reload_chapter">Recarregar capítulo</string>
-    <string name="reader_more_settings">Mais configurações do leitor</string>
+    <string name="reader_more_settings">Mais ajustes</string>
     <string name="reader_display">Tela</string>
     <string name="reader_highlights">Destaques e notas</string>
     <string name="reader_chapter_numbered">Capítulo %1$d</string>
     <string name="reader_position">%1$s / %2$s</string>
     <!-- What the screen reader says of the place, with the same two parts. -->
     <string name="reader_position_spoken">%1$s de %2$s</string>
+    <string name="reader_all_settings">Todas as configurações</string>
+    <string name="reader_brightness_value">%1$d%%</string>
+    <string name="reader_speed">Velocidade</string>
+    <string name="reader_speed_summary">Velocidade %1$d</string>
 </resources>

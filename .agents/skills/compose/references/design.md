@@ -31,6 +31,10 @@ and accessibility.
 
 - **One choice of many**: two or three short options are connected buttons in the row. More open a bottom sheet with the
   radio at the end, and a tap picks and closes. Inside a sheet the choice opens a dialog, so sheets never stack.
+- **Number**: a `−`, the value and a `+`, for a reader who wants one step more or less. A slider is for what is judged
+  by eye while it moves, such as brightness, a color channel or the page.
+- **Settings in a sheet**: one list of cards without tabs, the most used first. What few people change waits in a fold
+  whose second line says what is set.
 - **Confirm what cannot be undone**: the confirm button is in `error`, as for deleting downloads or clearing data.
   Marking as read, or a removal that offers Undo, keeps `primary`.
 - **Floating button**: `primary` with `onPrimary`.

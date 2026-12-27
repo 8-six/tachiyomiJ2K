@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.shared.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 
 /** The chapter buttons around the chapter's [slider], with the place read at its left and the total at its right. */
@@ -23,11 +25,9 @@ fun ReaderProgressRow(
     modifier: Modifier = Modifier,
     slider: @Composable (Modifier) -> Unit,
 ) {
-    val spacing = LocalTachiSpacing.current
-
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(ReaderSegmentGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ReaderChapterButton(
@@ -36,9 +36,9 @@ fun ReaderProgressRow(
             onClick = { onOpenChapter(TransitionSide.PREVIOUS) },
         )
         Surface(
-            modifier = Modifier.weight(1f),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.weight(1f).height(ReaderSegmentSize),
+            shape = readerSegmentShape(isFirst = false, isLast = false),
+            color = tachiCardColor(),
         ) {
             ProgressTrack(state = state, slider = slider)
         }

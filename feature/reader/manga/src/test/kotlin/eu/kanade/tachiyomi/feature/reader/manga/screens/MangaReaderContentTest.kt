@@ -12,15 +12,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -330,8 +326,8 @@ class MangaReaderContentTest {
         val events = mutableListOf<MangaReaderEvent>()
 
         show(loaded.copy(isSettingsSheetVisible = true), onEvent = { events += it })
-        // The vertical bar's chip further down has the same name.
-        composeRule.onNode(hasText("Long strip") and hasRole(Role.RadioButton)).performClick()
+        composeRule.onNodeWithText("Mode for this series").performClick()
+        composeRule.onNodeWithText("Long strip").performClick()
 
         assertTrue(MangaReaderEvent.ReadingModeSelected(ReadingMode.WEBTOON) in events)
     }
@@ -852,5 +848,3 @@ class MangaReaderContentTest {
         const val DOUBLE_TAP_WAIT_MILLIS = 1_000L
     }
 }
-
-private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)

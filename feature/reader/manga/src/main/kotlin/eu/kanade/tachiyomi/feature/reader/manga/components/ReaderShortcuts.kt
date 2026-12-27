@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,10 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -30,6 +25,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceItem
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsShortcut
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutBar
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutButton
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutToggle
 import eu.kanade.tachiyomi.feature.reader.shared.labelRes
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
@@ -141,29 +137,22 @@ private fun CropShortcut(
     val mode = state.readingMode
     val isCropped = if (mode.isPaged) state.settings.isBorderCropped else state.isStripBorderCropped
 
-    Box(modifier = modifier) {
-        TachiTooltip(label = stringResource(R.string.manga_reader_crop_borders)) {
-            TachiIconToggleButton(
-                checked = isCropped,
-                onCheckedChange = { isChecked ->
-                    val change =
-                        if (mode.isPaged || mode == ReadingMode.CONTINUOUS_VERTICAL) {
-                            ImageSettingChange.BordersCropped(isChecked)
-                        } else {
-                            ImageSettingChange.WebtoonBordersCropped(isChecked)
-                        }
+    ReaderShortcutToggle(
+        painter = painterResource(if (isCropped) R.drawable.ic_crop_24dp else R.drawable.ic_crop_free_24dp),
+        label = stringResource(R.string.manga_reader_crop_borders),
+        isChecked = isCropped,
+        onCheckedChange = { isChecked ->
+            val change =
+                if (mode.isPaged || mode == ReadingMode.CONTINUOUS_VERTICAL) {
+                    ImageSettingChange.BordersCropped(isChecked)
+                } else {
+                    ImageSettingChange.WebtoonBordersCropped(isChecked)
+                }
 
-                    onEvent(MangaReaderEvent.ImageSettingChanged(change))
-                },
-                modifier = Modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-            ) {
-                Icon(
-                    painter = painterResource(if (isCropped) R.drawable.ic_crop_24dp else R.drawable.ic_crop_free_24dp),
-                    contentDescription = stringResource(R.string.manga_reader_crop_borders),
-                )
-            }
-        }
-    }
+            onEvent(MangaReaderEvent.ImageSettingChanged(change))
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable

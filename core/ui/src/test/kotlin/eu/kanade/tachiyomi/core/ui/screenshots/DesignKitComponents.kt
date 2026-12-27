@@ -60,6 +60,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiColorSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverBadge
@@ -71,6 +72,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldRows
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
@@ -104,6 +107,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
@@ -121,6 +125,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTriStateCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiTriStateRow
+import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
@@ -397,6 +402,27 @@ internal fun SettingsSection() {
                         ),
                     ),
             )
+        }
+
+        Specimen("TachiStepperRow, TachiChoiceRow, TachiValueRow, TachiFoldRow with TachiFoldRows") {
+            TachiCardGroups(margin = 0.dp) {
+                TachiStepperRow(
+                    label = "Text size",
+                    value = 18,
+                    range = 12..36,
+                    valueText = "18 sp",
+                    onValueChange = {},
+                )
+                TachiChoiceRow(label = "Font", options = listOf("Serif"), selected = 0, onSelect = {})
+                TachiGroupBreak()
+                TachiFoldRow(label = "Auto-scroll", summary = "Speed 1", isExpanded = true, onExpandedChange = {})
+                TachiFoldRows(isExpanded = true) {
+                    TachiStepperRow(label = "Speed", value = 1, range = 1..9, valueText = "1", onValueChange = {})
+                }
+
+                TachiGroupBreak()
+                TachiValueRow(label = "All settings", value = null, onClick = {})
+            }
         }
 
         Specimen("TachiChoiceButtons") {

@@ -7,7 +7,7 @@
     <string name="novel_reader_mode_continuous">Continuous</string>
     <string name="novel_reader_mode_chapter">One chapter</string>
     <string name="novel_reader_mode_paged">Paged</string>
-    <string name="novel_reader_theme">Theme</string>
+    <string name="novel_reader_theme">Theme: %1$s</string>
     <string name="novel_reader_theme_light">Light</string>
     <string name="novel_reader_theme_sepia">Sepia</string>
     <string name="novel_reader_theme_dark">Dark</string>
@@ -45,7 +45,8 @@
     <string name="novel_reader_saved_theme">Saved theme %1$s</string>
     <string name="novel_reader_delete_saved_theme">Delete saved theme</string>
     <string name="novel_reader_import_font">Import font</string>
-    <string name="novel_reader_remove_font">Remove font</string>
+    <!-- %1$s: the font's name. -->
+    <string name="novel_reader_remove_font">Remove %1$s</string>
     <string name="novel_reader_remove_font_title">Remove %1$s?</string>
     <string name="novel_reader_remove_font_message">The font file is deleted from this device. Text that uses it goes back to the default font.</string>
     <string name="novel_reader_remove">Remove</string>
@@ -98,11 +99,17 @@
     <string name="novel_reader_image_failed">Could not read the picture</string>
     <string name="novel_reader_hyphenation">Hyphenation</string>
     <string name="novel_reader_bionic">Bionic reading</string>
-    <string name="novel_reader_auto_scroll_speed">Scroll speed</string>
     <string name="novel_reader_search_list">All matches</string>
     <plurals name="novel_reader_search_results">
         <item quantity="one">%d match</item>
         <item quantity="other">%d matches</item>
     </plurals>
     <string name="novel_reader_text">Text</string>
+    <string name="novel_reader_custom_theme">Custom theme</string>
+    <string name="novel_reader_no_saved_themes">No saved themes</string>
+    <!-- %1$d: how many themes are saved. -->
+    <plurals name="novel_reader_saved_theme_count">
+        <item quantity="one">%1$d saved theme</item>
+        <item quantity="other">%1$d saved themes</item>
+    </plurals>
 </resources>

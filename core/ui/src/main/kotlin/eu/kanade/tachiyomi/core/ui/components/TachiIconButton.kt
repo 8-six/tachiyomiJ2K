@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalIconButton
@@ -64,6 +65,7 @@ fun TachiIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
     IconButton(
@@ -71,6 +73,7 @@ fun TachiIconButton(
         modifier = modifier.size(LocalTachiSpacing.current.control),
         enabled = enabled,
         colors = colors,
+        interactionSource = interactionSource,
         content = content,
     )
 }

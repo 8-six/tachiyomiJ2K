@@ -42,9 +42,7 @@
     <string name="reader_chapters">Chapters</string>
     <string name="reader_settings">Reader settings</string>
     <string name="reader_reading_mode">Reading mode</string>
-    <string name="reader_for_this_series">For this series</string>
     <string name="reader_default">Default</string>
-    <string name="reader_general">General</string>
     <string name="reader_transition_previous">Previous:</string>
     <string name="reader_transition_current">Current:</string>
     <string name="reader_transition_finished">Finished:</string>
@@ -74,16 +72,16 @@
     <string name="reader_auto_scroll_stop">Stop auto-scroll</string>
     <string name="reader_custom_brightness">Use custom brightness</string>
     <string name="reader_brightness">Brightness</string>
-    <string name="reader_show_page_number">Show page number</string>
+    <string name="reader_show_page_number">Page number</string>
     <string name="reader_fullscreen">Fullscreen</string>
     <string name="reader_keep_screen_on">Keep screen on</string>
-    <string name="reader_always_show_transition">Always show chapter transition</string>
-    <string name="reader_page_transitions">Animate page transitions</string>
+    <string name="reader_always_show_transition">Chapter transition</string>
+    <string name="reader_page_transitions">Animate pages</string>
     <string name="reader_more">More</string>
     <string name="reader_chapter_start">Chapter start</string>
     <string name="reader_reload_chapter">Reload chapter</string>
-    <string name="reader_more_settings">More reader settings</string>
-    <string name="reader_display">Display</string>
+    <string name="reader_more_settings">More settings</string>
+    <string name="reader_display">Screen</string>
     <string name="reader_highlights">Highlights and notes</string>
     <!-- %1$d: position of the chapter in the contents, for a chapter that has no name. -->
     <string name="reader_chapter_numbered">Chapter %1$d</string>
@@ -91,4 +89,10 @@
     <string name="reader_position">%1$s / %2$s</string>
     <!-- What the screen reader says of the place, with the same two parts. -->
     <string name="reader_position_spoken">%1$s of %2$s</string>
+    <string name="reader_all_settings">All settings</string>
+    <!-- %1$d: percent of the brightness, below 0 for a darker screen than the phone allows. -->
+    <string name="reader_brightness_value">%1$d%%</string>
+    <string name="reader_speed">Speed</string>
+    <!-- %1$d: the speed of the auto-scroll. -->
+    <string name="reader_speed_summary">Speed %1$d</string>
 </resources>

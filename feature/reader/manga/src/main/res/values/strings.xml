@@ -8,7 +8,6 @@
     <string name="manga_reader_mode_vertical">Paged (vertical)</string>
     <string name="manga_reader_mode_webtoon">Long strip</string>
     <string name="manga_reader_mode_continuous_vertical">Long strip with gaps</string>
-    <string name="manga_reader_paged">Paged</string>
     <string name="manga_reader_page_layout">Page layout</string>
     <string name="manga_reader_layout_single">Single page</string>
     <string name="manga_reader_layout_double">Double pages</string>
@@ -17,15 +16,14 @@
     <string name="manga_reader_invert_double_pages">Invert double pages</string>
     <string name="manga_reader_split_wide_pages">Split wide pages</string>
     <string name="manga_reader_crop_borders">Crop borders</string>
-    <string name="manga_reader_enable_zoom_out">Enable zoom out</string>
+    <string name="manga_reader_enable_zoom_out">Zoom out</string>
     <string name="manga_reader_disable_pinch_zoom">Disable pinch to zoom</string>
     <string name="manga_reader_side_padding">Side padding</string>
     <string name="manga_reader_page_gap">Page gap</string>
-    <string name="manga_reader_none">None</string>
-    <!-- %d: percent of the screen width. -->
-    <string name="manga_reader_percent">%d%%</string>
-    <!-- %d: density independent pixels. -->
-    <string name="manga_reader_dp">%d dp</string>
+    <!-- %1$d: percent of the screen width. -->
+    <string name="manga_reader_percent">%1$d%%</string>
+    <!-- %1$d: density independent pixels. -->
+    <string name="manga_reader_dp">%1$d dp</string>
     <string name="manga_reader_scale_type">Scale type</string>
     <string name="manga_reader_scale_fit_screen">Fit screen</string>
     <string name="manga_reader_scale_stretch">Stretch</string>
@@ -33,18 +31,17 @@
     <string name="manga_reader_scale_fit_height">Fit height</string>
     <string name="manga_reader_scale_original">Original size</string>
     <string name="manga_reader_scale_smart_fit">Smart fit</string>
-    <string name="manga_reader_zoom_start">Zoom start position</string>
+    <string name="manga_reader_zoom_start">Zoom start</string>
     <string name="manga_reader_zoom_automatic">Automatic</string>
     <string name="manga_reader_zoom_left">Left</string>
     <string name="manga_reader_zoom_right">Right</string>
     <string name="manga_reader_zoom_center">Center</string>
-    <string name="manga_reader_filter">Filter</string>
-    <string name="manga_reader_custom_color_filter">Use custom color filter</string>
+    <string name="manga_reader_custom_color_filter">Custom filter</string>
     <string name="manga_reader_red">Red</string>
     <string name="manga_reader_green">Green</string>
     <string name="manga_reader_blue">Blue</string>
     <string name="manga_reader_alpha">Opacity</string>
-    <string name="manga_reader_color_filter_blend_mode">Color filter blend mode</string>
+    <string name="manga_reader_color_filter_blend_mode">Blend mode</string>
     <string name="manga_reader_blend_multiply">Multiply</string>
     <string name="manga_reader_blend_screen">Screen</string>
     <string name="manga_reader_blend_overlay">Overlay</string>
@@ -66,12 +63,11 @@
     <string name="manga_reader_color_lut_none">No file chosen</string>
     <string name="manga_reader_hdr_pages">HDR pages</string>
     <string name="manga_reader_automation_finished">Auto-scroll stopped</string>
-    <string name="manga_reader_automation_scroll_speed">Scroll speed (long strip)</string>
-    <string name="manga_reader_automation_flip_interval">Seconds per page (paged)</string>
-    <string name="manga_reader_automation_duration">Stop after (minutes, 0 = never)</string>
+    <string name="manga_reader_automation_flip_interval">Time per page</string>
+    <string name="manga_reader_automation_duration">Stop after</string>
     <string name="manga_reader_flash_on_page_change">Flash on page change</string>
-    <string name="manga_reader_flash_duration">Flash duration (ms)</string>
-    <string name="manga_reader_flash_interval">Flash every (pages)</string>
+    <string name="manga_reader_flash_duration">Duration</string>
+    <string name="manga_reader_flash_interval">Every</string>
     <string name="manga_reader_flash_with">Flash with</string>
     <string name="manga_reader_flash_black">Black</string>
     <string name="manga_reader_flash_white">White</string>
@@ -117,14 +113,47 @@
     <string name="manga_reader_background_black">Black</string>
     <string name="manga_reader_background_smart_page">Smart (based on page)</string>
     <string name="manga_reader_background_smart_theme">Smart (based on page and theme)</string>
-    <string name="manga_reader_vertical_seekbar">Use vertical progress bar for</string>
-    <string name="manga_reader_vertical_seekbar_height">Vertical bar height</string>
-    <string name="manga_reader_vertical_seekbar_left">Vertical bar on the left</string>
+    <string name="manga_reader_vertical_seekbar">Use in</string>
+    <string name="manga_reader_vertical_seekbar_height">Height</string>
+    <string name="manga_reader_vertical_seekbar_left">On the left</string>
     <string name="manga_reader_navigate_pan">Navigate to pan</string>
     <string name="manga_reader_landscape_zoom">Zoom double page spreads</string>
-    <string name="manga_reader_cutout">Cutout area behavior</string>
-    <string name="manga_reader_cutout_landscape">Cutout area behavior (landscape)</string>
+    <string name="manga_reader_cutout">Cutout area</string>
+    <string name="manga_reader_cutout_landscape">Cutout area (landscape)</string>
     <string name="manga_reader_cutout_pad">Pad cutout areas</string>
     <string name="manga_reader_cutout_start_past">Start past cutout</string>
     <string name="manga_reader_cutout_ignore">Ignore cutout areas</string>
+    <string name="manga_reader_series_mode">Mode for this series</string>
+    <string name="manga_reader_pages">Pages</string>
+    <string name="manga_reader_automation">Automation and flash</string>
+    <!-- %1$d: seconds each page stays. -->
+    <string name="manga_reader_seconds">%1$d s</string>
+    <!-- %1$d: minutes before the automation stops. -->
+    <string name="manga_reader_minutes">%1$d min</string>
+    <!-- %1$d: milliseconds a flash lasts. -->
+    <string name="manga_reader_millis">%1$d ms</string>
+    <string name="manga_reader_never">Never</string>
+    <!-- %1$d: seconds each page stays. -->
+    <string name="manga_reader_seconds_per_page">%1$d s per page</string>
+    <string name="manga_reader_never_stops">never stops</string>
+    <!-- %1$d: minutes before the automation stops. -->
+    <string name="manga_reader_stops_after">stops after %1$d min</string>
+    <!-- %1$d: pages between two flashes. -->
+    <plurals name="manga_reader_page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="manga_reader_vertical_bar">Vertical bar</string>
+    <string name="manga_reader_no_modes">No mode</string>
+    <!-- %1$d: reading modes with the vertical bar. -->
+    <plurals name="manga_reader_mode_count">
+        <item quantity="one">%1$d mode</item>
+        <item quantity="other">%1$d modes</item>
+    </plurals>
+    <!-- %1$d: percent of the page's height. -->
+    <string name="manga_reader_height_summary">height %1$d%%</string>
+    <string name="manga_reader_color">Color and filters</string>
+    <string name="manga_reader_no_filter">No filter</string>
+    <!-- %1$s: a color setting, such as Contrast. %2$d: how much of it is on. -->
+    <string name="manga_reader_setting_amount">%1$s %2$d</string>
 </resources>

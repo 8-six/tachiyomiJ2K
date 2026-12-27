@@ -1,31 +1,44 @@
 package eu.kanade.tachiyomi.feature.reader.shared.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiPrimaryTabs
-import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
-import eu.kanade.tachiyomi.core.ui.components.TachiTab
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldRows
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
+import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.feature.reader.shared.R
 
 const val READER_SETTINGS_TAG = "reader_settings"
+
+/** Settings a few readers change, closed under [label] and a [summary] of what is on. */
+@Immutable
+data class ReaderFold(
+    val label: String,
+    val summary: String,
+    val rows: @Composable () -> Unit,
+)
 
 /** The settings sheet of both readers, over a [ReaderSettingsPanel]. */
 @NonRestartableComposable
@@ -38,39 +51,67 @@ fun ReaderSettingsSheet(
     ReaderSheet(onDismiss = onDismiss, modifier = modifier, content = content)
 }
 
-/** The title with the way to every reader setting, then [tabs]; each keeps its own place. */
+/**
+ * One list of cards, the most used settings first: the [rows] of [TachiCardGroups], then the [folds] and the way to
+ * every reader setting.
+ */
 @Suppress("UnstableCollections") // Lists are allowlisted as stable in config/compose-stability.conf.
 @Composable
 fun ReaderSettingsPanel(
-    tabs: List<String>,
+    folds: List<ReaderFold>,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.(tab: Int) -> Unit,
+    rows: @Composable () -> Unit,
 ) {
-    val spacing = LocalTachiSpacing.current
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val scrolls = List(tabs.size) { rememberScrollState() }
+    val title = stringResource(R.string.reader_settings)
 
-    Column(modifier = modifier.testTag(READER_SETTINGS_TAG)) {
-        TachiSheetHeader(title = stringResource(R.string.reader_settings), edge = spacing.large) {
-            TachiIconButton(
-                icon = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.reader_more_settings),
+    Column(
+        modifier =
+            modifier
+                .testTag(READER_SETTINGS_TAG)
+                // The sheet shows no title, so a screen reader hears it as the sheet opens.
+                .semantics { paneTitle = title }
+                .verticalScroll(rememberScrollState()),
+    ) {
+        TachiCardGroups {
+            rows()
+            TachiGroupTitle(title = stringResource(R.string.reader_more_settings))
+            FoldGroups(folds = folds)
+            TachiValueRow(
+                label = stringResource(R.string.reader_all_settings),
+                value = null,
                 onClick = onOpenSettings,
+                role = Role.Button,
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             )
         }
-
-        // The sheet's own colour shows through; the row's default paints a band over it.
-        TachiPrimaryTabs(
-            tabs = tabs.map { title -> TachiTab(title = title) },
-            selectedIndex = selected,
-            onSelect = { selected = it },
-            containerColor = Color.Transparent,
-        )
-        key(selected) {
-            Column(modifier = Modifier.verticalScroll(scrolls[selected]).padding(bottom = spacing.large)) {
-                content(selected)
-            }
-        }
     }
+}
+
+// Closed groups share a card, and an open one takes a card of its own.
+@Suppress("UnstableCollections") // Lists are allowlisted as stable in config/compose-stability.conf.
+@Composable
+private fun FoldGroups(folds: List<ReaderFold>) {
+    var expanded by rememberSaveable { mutableStateOf(emptySet<Int>()) }
+
+    for ((index, fold) in folds.withIndex()) {
+        val isExpanded = index in expanded
+
+        if (index > 0) FoldBreak(isShown = isExpanded || index - 1 in expanded)
+
+        TachiFoldRow(
+            label = fold.label,
+            summary = fold.summary,
+            isExpanded = isExpanded,
+            onExpandedChange = { isOpen -> expanded = if (isOpen) expanded + index else expanded - index },
+        )
+        TachiFoldRows(isExpanded = isExpanded, content = fold.rows)
+    }
+
+    FoldBreak(isShown = folds.lastIndex in expanded)
+}
+
+@Composable
+private fun FoldBreak(isShown: Boolean) {
+    AnimatedVisibility(visible = isShown, modifier = Modifier.layoutId(TACHI_GROUP_BREAK)) { TachiGroupBreak() }
 }

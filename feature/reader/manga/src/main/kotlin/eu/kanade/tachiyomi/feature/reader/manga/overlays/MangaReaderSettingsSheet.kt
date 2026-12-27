@@ -1,29 +1,29 @@
 package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
+import eu.kanade.tachiyomi.feature.reader.manga.state.ColorSettingChange
+import eu.kanade.tachiyomi.feature.reader.manga.state.DisplaySettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
-import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
-import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
-import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
+import eu.kanade.tachiyomi.feature.reader.manga.state.brightness
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
-import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceChips
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessRow
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceRow
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsPanel
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsSheet
-import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSheetHeading
-import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSwitchRow
 import eu.kanade.tachiyomi.feature.reader.shared.labelRes
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
-/** J2K's three tabs: the general choices, the settings of the viewer in use and the filter. */
+/** What a reader changes most, the settings of the viewer in use and of the screen, then the rest in folds. */
 @Composable
 internal fun MangaReaderSettingsSheet(
     viewerFlags: Int,
@@ -32,159 +32,128 @@ internal fun MangaReaderSettingsSheet(
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isPaged = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode).isPaged
-    val viewerTitle = if (isPaged) R.string.manga_reader_paged else R.string.manga_reader_mode_webtoon
+    val mode = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode)
+    val onDisplayChange = { change: DisplaySettingChange -> onEvent(MangaReaderEvent.DisplaySettingChanged(change)) }
 
     ReaderSettingsSheet(
         onDismiss = { onEvent(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)) },
         modifier = modifier,
     ) {
         ReaderSettingsPanel(
-            tabs =
+            folds =
                 listOf(
-                    stringResource(SharedR.string.reader_general),
-                    stringResource(viewerTitle),
-                    stringResource(R.string.manga_reader_filter),
+                    automationFold(
+                        settings = settings,
+                        isPaged = mode.isPaged,
+                        onChange = { change -> onEvent(MangaReaderEvent.AutomationSettingChanged(change)) },
+                    ),
+                    seekbarFold(settings = settings, onChange = onDisplayChange),
+                    colorFold(
+                        settings = settings,
+                        lutProblem = lutProblem,
+                        onChange = { change -> onEvent(MangaReaderEvent.ColorSettingChanged(change)) },
+                        onLutFilePick = { uri -> onEvent(MangaReaderEvent.LutFileChosen(uri)) },
+                    ),
                 ),
             onOpenSettings = {
                 onEvent(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = false))
                 onEvent(MangaReaderEvent.ReaderSettingsClicked)
             },
-        ) { tab ->
-            when (tab) {
-                0 -> {
-                    GeneralTab(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
-                }
-
-                1 -> {
-                    ImageSettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
-                    ViewerDisplaySettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
-                }
-
-                else -> {
-                    ReaderFilterSettings(
-                        settings = settings,
-                        lutProblem = lutProblem,
-                        onChange = { change -> onEvent(MangaReaderEvent.ColorSettingChanged(change)) },
-                        onLutFilePick = { uri -> onEvent(MangaReaderEvent.LutFileChosen(uri)) },
-                    )
-                }
-            }
+        ) {
+            SeriesModeRow(viewerFlags = viewerFlags, onEvent = onEvent)
+            BrightnessRow(settings = settings, onEvent = onEvent)
+            TachiGroupBreak()
+            ViewerRows(
+                mode = mode,
+                orientation = ReaderOrientation.fromFlag(viewerFlags),
+                settings = settings,
+                onEvent = onEvent,
+            )
+            TachiGroupTitle(title = stringResource(SharedR.string.reader_display))
+            ScreenRows(settings = settings, isPaged = mode.isPaged, onChange = onDisplayChange)
         }
     }
 }
 
-// The work's own reading mode and rotation, then what holds for every work.
 @Composable
-private fun GeneralTab(
+private fun SeriesModeRow(
     viewerFlags: Int,
-    settings: MangaReaderSettings,
     onEvent: (MangaReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        SeriesChoices(viewerFlags = viewerFlags, onEvent = onEvent)
-        GeneralSettings(settings = settings, onEvent = onEvent)
-        ReaderAutomationSettings(settings = settings, onChange = { change ->
-            onEvent(MangaReaderEvent.AutomationSettingChanged(change))
-        })
-    }
+    val default = stringResource(SharedR.string.reader_default)
+
+    ReaderChoiceRow(
+        label = stringResource(R.string.manga_reader_series_mode),
+        options = listOf(null) + ReadingMode.entries,
+        selected = ReadingMode.fromFlag(viewerFlags),
+        optionLabel = { option -> option?.let { stringResource(it.labelRes()) } ?: default },
+        onSelect = { option -> onEvent(MangaReaderEvent.ReadingModeSelected(option)) },
+    )
 }
 
 @Composable
-private fun SeriesChoices(
-    viewerFlags: Int,
-    onEvent: (MangaReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val mode = ReadingMode.fromFlag(viewerFlags)
-    val orientation = ReaderOrientation.fromFlag(viewerFlags)
-    val defaultLabel = stringResource(SharedR.string.reader_default)
-
-    Column(modifier = modifier) {
-        ReaderSheetHeading(text = stringResource(SharedR.string.reader_for_this_series), isTitle = true)
-        ReaderSheetHeading(text = stringResource(SharedR.string.reader_reading_mode))
-        ReaderChoiceChips(
-            options = listOf(null) + ReadingMode.entries,
-            selected = mode,
-            label = { option -> option?.let { stringResource(it.labelRes()) } ?: defaultLabel },
-            onSelect = { option -> onEvent(MangaReaderEvent.ReadingModeSelected(option)) },
-        )
-        ReaderSheetHeading(text = stringResource(SharedR.string.reader_rotation))
-        ReaderChoiceChips(
-            options = listOf(null) + ReaderOrientation.entries,
-            selected = orientation,
-            label = { option -> option?.let { stringResource(it.labelRes()) } ?: defaultLabel },
-            onSelect = { option -> onEvent(MangaReaderEvent.OrientationSelected(option)) },
-        )
-    }
-}
-
-// As in J2K, the sheet shows the image settings of the viewer in use.
-@Composable
-private fun ImageSettings(
-    viewerFlags: Int,
+private fun BrightnessRow(
     settings: MangaReaderSettings,
     onEvent: (MangaReaderEvent) -> Unit,
 ) {
-    val shownMode = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode)
+    ReaderBrightnessRow(
+        brightness = settings.brightness,
+        onChange = { changed ->
+            val change =
+                if (changed.isCustom == settings.isCustomBrightness) {
+                    ColorSettingChange.Brightness(changed.value)
+                } else {
+                    ColorSettingChange.CustomBrightnessEnabled(changed.isCustom)
+                }
+
+            onEvent(MangaReaderEvent.ColorSettingChanged(change))
+        },
+    )
+}
+
+// As in J2K, the sheet shows the settings of the viewer in use.
+@Composable
+private fun ViewerRows(
+    mode: ReadingMode,
+    orientation: ReaderOrientation?,
+    settings: MangaReaderSettings,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
     val onImageChange = { change: ImageSettingChange -> onEvent(MangaReaderEvent.ImageSettingChanged(change)) }
+    val onDisplayChange = { change: DisplaySettingChange -> onEvent(MangaReaderEvent.DisplaySettingChanged(change)) }
+    val rotation = @Composable { RotationRow(orientation = orientation, onEvent = onEvent) }
 
-    if (shownMode.isPaged) {
-        PagedImageSettings(settings = settings, onChange = onImageChange)
+    if (mode.isPaged) {
+        PagedImageRows(settings = settings, onChange = onImageChange)
+        rotation()
+        TachiGroupTitle(title = stringResource(R.string.manga_reader_pages))
+        PagedMoreRows(settings = settings, onImageChange = onImageChange, onDisplayChange = onDisplayChange)
     } else {
-        WebtoonImageSettings(
+        WebtoonImageRows(
             settings = settings,
-            hasGaps = shownMode == ReadingMode.CONTINUOUS_VERTICAL,
+            hasGaps = mode == ReadingMode.CONTINUOUS_VERTICAL,
             onChange = onImageChange,
         )
+        rotation()
+        TachiGroupTitle(title = stringResource(R.string.manga_reader_mode_webtoon))
+        WebtoonMoreRows(settings = settings, onChange = onImageChange)
     }
+
+    PageTransitionRow(settings = settings, onChange = onDisplayChange)
 }
 
 @Composable
-private fun PagedImageSettings(
-    settings: MangaReaderSettings,
-    onChange: (ImageSettingChange) -> Unit,
-    modifier: Modifier = Modifier,
+private fun RotationRow(
+    orientation: ReaderOrientation?,
+    onEvent: (MangaReaderEvent) -> Unit,
 ) {
-    Column(modifier = modifier) {
-        ReaderSheetHeading(text = stringResource(R.string.manga_reader_page_layout))
-        ReaderChoiceChips(
-            options = PageLayout.entries,
-            selected = settings.pageLayout,
-            label = { option -> stringResource(option.labelRes()) },
-            onSelect = { option -> onChange(ImageSettingChange.Layout(option)) },
-        )
+    val default = stringResource(SharedR.string.reader_default)
 
-        ReaderSwitchRow(
-            label = stringResource(R.string.manga_reader_invert_double_pages),
-            isChecked = settings.isDoublePageInverted,
-            onCheckedChange = { isChecked -> onChange(ImageSettingChange.DoublePagesInverted(isChecked)) },
-        )
-        ReaderSwitchRow(
-            label = stringResource(R.string.manga_reader_split_wide_pages),
-            isChecked = settings.isWidePageSplit,
-            onCheckedChange = { isChecked -> onChange(ImageSettingChange.WidePagesSplit(isChecked)) },
-        )
-        ReaderSwitchRow(
-            label = stringResource(R.string.manga_reader_crop_borders),
-            isChecked = settings.isBorderCropped,
-            onCheckedChange = { isChecked -> onChange(ImageSettingChange.BordersCropped(isChecked)) },
-        )
-        ReaderSheetHeading(text = stringResource(R.string.manga_reader_scale_type))
-        ReaderChoiceChips(
-            options = PageScale.entries,
-            selected = settings.pageScale,
-            label = { option -> stringResource(option.labelRes()) },
-            onSelect = { option -> onChange(ImageSettingChange.Scale(option)) },
-        )
-
-        ReaderSheetHeading(text = stringResource(R.string.manga_reader_zoom_start))
-        ReaderChoiceChips(
-            options = ZoomStart.entries,
-            selected = settings.zoomStart,
-            label = { option -> stringResource(option.labelRes()) },
-            onSelect = { option -> onChange(ImageSettingChange.Start(option)) },
-        )
-    }
+    ReaderChoiceRow(
+        label = stringResource(SharedR.string.reader_rotation),
+        options = listOf(null) + ReaderOrientation.entries,
+        selected = orientation,
+        optionLabel = { option -> option?.let { stringResource(it.labelRes()) } ?: default },
+        onSelect = { option -> onEvent(MangaReaderEvent.OrientationSelected(option)) },
+    )
 }

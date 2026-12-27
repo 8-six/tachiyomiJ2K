@@ -6,7 +6,7 @@
     <string name="novel_reader_mode_continuous">Contínuo</string>
     <string name="novel_reader_mode_chapter">Um capítulo</string>
     <string name="novel_reader_mode_paged">Paginado</string>
-    <string name="novel_reader_theme">Tema</string>
+    <string name="novel_reader_theme">Tema: %1$s</string>
     <string name="novel_reader_theme_light">Claro</string>
     <string name="novel_reader_theme_sepia">Sépia</string>
     <string name="novel_reader_theme_dark">Escuro</string>
@@ -27,18 +27,18 @@
     <string name="novel_reader_text_size_value">%1$d sp</string>
     <string name="novel_reader_line_height">Entrelinha</string>
     <string name="novel_reader_line_height_value">%1$.1f×</string>
-    <string name="novel_reader_letter_spacing">Espaçamento entre letras</string>
+    <string name="novel_reader_letter_spacing">Entre letras</string>
     <string name="novel_reader_letter_spacing_value">%1$.2f em</string>
-    <string name="novel_reader_indent">Recuo do parágrafo</string>
+    <string name="novel_reader_indent">Recuo</string>
     <string name="novel_reader_indent_value">%1$.1f em</string>
-    <string name="novel_reader_paragraph_spacing">Espaçamento entre parágrafos</string>
+    <string name="novel_reader_paragraph_spacing">Entre parágrafos</string>
     <string name="novel_reader_paragraph_spacing_value">%1$.1f em</string>
     <string name="novel_reader_saved_themes">Temas salvos</string>
     <string name="novel_reader_save_theme">Salvar tema</string>
     <string name="novel_reader_saved_theme">Tema salvo %1$s</string>
-    <string name="novel_reader_delete_saved_theme">Excluir tema salvo</string>
+    <string name="novel_reader_delete_saved_theme">Excluir</string>
     <string name="novel_reader_import_font">Importar fonte</string>
-    <string name="novel_reader_remove_font">Remover fonte</string>
+    <string name="novel_reader_remove_font">Remover %1$s</string>
     <string name="novel_reader_remove_font_title">Remover %1$s?</string>
     <string name="novel_reader_remove_font_message">O arquivo da fonte é apagado deste aparelho. O texto que usa essa fonte volta para a fonte padrão.</string>
     <string name="novel_reader_remove">Remover</string>
@@ -48,7 +48,7 @@
     <string name="novel_reader_font_problem_too_large">o arquivo passa de 64 MB</string>
     <string name="novel_reader_font_problem_unreadable">não foi possível ler o arquivo</string>
     <string name="novel_reader_horizontal_margin">Margens laterais</string>
-    <string name="novel_reader_vertical_margin">Margens superior e inferior</string>
+    <string name="novel_reader_vertical_margin">Margens verticais</string>
     <string name="novel_reader_margin_value">%1$d dp</string>
     <string name="novel_reader_alignment">Alinhamento</string>
     <string name="novel_reader_align_left">Esquerda</string>
@@ -89,7 +89,6 @@
     <string name="novel_reader_image_failed">Não foi possível ler a imagem</string>
     <string name="novel_reader_hyphenation">Hifenização</string>
     <string name="novel_reader_bionic">Leitura biônica</string>
-    <string name="novel_reader_auto_scroll_speed">Velocidade de rolagem</string>
     <string name="novel_reader_search_list">Todos os resultados</string>
     <plurals name="novel_reader_search_results">
         <item quantity="one">%d resultado</item>
@@ -97,4 +96,11 @@
         <item quantity="other">%d resultados</item>
     </plurals>
     <string name="novel_reader_text">Texto</string>
+    <string name="novel_reader_custom_theme">Tema personalizado</string>
+    <string name="novel_reader_no_saved_themes">Nenhum tema salvo</string>
+    <plurals name="novel_reader_saved_theme_count">
+        <item quantity="one">%1$d tema salvo</item>
+        <item quantity="many">%1$d temas salvos</item>
+        <item quantity="other">%1$d temas salvos</item>
+    </plurals>
 </resources>

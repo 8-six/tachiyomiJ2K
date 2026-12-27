@@ -26,4 +26,6 @@
     <string name="ui_download_start_now">Iniciar download agora</string>
     <string name="ui_download_cancel">Cancelar download</string>
     <string name="ui_download_delete">Apagar download</string>
+    <string name="ui_decrease">Diminuir: %1$s</string>
+    <string name="ui_increase">Aumentar: %1$s</string>
 </resources>

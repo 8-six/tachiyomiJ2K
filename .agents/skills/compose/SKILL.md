@@ -26,6 +26,9 @@ easy to miss:
 | Top of a sheet                  | `TachiSheetHeader` or a tab row                                           |
 | Row that is checked or switched | `TachiCheckRow`, `TachiRadioRow`, `TachiSwitchRow`, `TachiTriStateRow`    |
 | One choice of many              | `TachiChoiceSheet`, or `TachiChoiceDialog` inside a sheet or a dialog     |
+| Choice or value as a card row   | `TachiChoiceRow`, `TachiValueRow`                                         |
+| Number with `−` and `+`         | `TachiStepperRow`                                                         |
+| Settings few people change      | `TachiFoldRow` with `TachiFoldRows`                                       |
 | Confirm what cannot be undone   | `TachiDestructiveButton`                                                  |
 | Group of settings               | `TachiSettingsGroup`                                                      |
 | Nothing to show                 | `EmptyState`                                                              |

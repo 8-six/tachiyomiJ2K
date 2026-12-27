@@ -26,4 +26,8 @@
     <string name="ui_download_start_now">Start downloading now</string>
     <string name="ui_download_cancel">Cancel download</string>
     <string name="ui_download_delete">Delete download</string>
+    <!-- %1$s: the name of the setting, such as Text size. -->
+    <string name="ui_decrease">Decrease: %1$s</string>
+    <!-- %1$s: the name of the setting, such as Text size. -->
+    <string name="ui_increase">Increase: %1$s</string>
 </resources>

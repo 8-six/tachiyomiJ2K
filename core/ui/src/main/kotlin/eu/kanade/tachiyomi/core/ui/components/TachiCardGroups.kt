@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ListItemColors
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -49,6 +46,26 @@ fun TachiCardGroups(
     margin: Dp = TachiTokens.CardMargin,
     content: @Composable () -> Unit,
 ) {
+    CardStack(margin = margin, isInner = false, modifier = modifier, content = content)
+}
+
+/** Rows that go on the card of the row before them, for a child of [TachiCardGroups] that holds many. */
+@Composable
+internal fun TachiCardRows(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    CardStack(margin = 0.dp, isInner = true, modifier = modifier, content = content)
+}
+
+// The ends of an [isInner] stack keep the small corners, for the card around it to cut.
+@Composable
+private fun CardStack(
+    margin: Dp,
+    isInner: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val titleTop = scaled(TitleTop)
     val corners = LocalTachiAppearance.current.corners
 
@@ -74,8 +91,8 @@ fun TachiCardGroups(
         layout(width = width, height = constraints.constrainHeight(bottom + edge)) {
             children.forEachIndexed { index, child ->
                 if (child.isCard) {
-                    val isFirst = children.getOrNull(index - 1)?.isCard != true
-                    val isLast = children.getOrNull(index + 1)?.isCard != true
+                    val isFirst = !isInner && children.getOrNull(index - 1)?.isCard != true
+                    val isLast = !isInner && children.getOrNull(index + 1)?.isCard != true
 
                     placeCard(
                         placeable = child.placeable,
@@ -165,15 +182,3 @@ fun tachiCardShape(
 fun TachiGroupBreak(modifier: Modifier = Modifier) {
     Spacer(modifier = modifier.layoutId(TACHI_GROUP_BREAK).height(TachiTokens.ListHorizontalMargin))
 }
-
-@Composable
-@ReadOnlyComposable
-fun tachiCardColor() = MaterialTheme.colorScheme.surfaceContainerHigh
-
-@Composable
-fun tachiItemColors(): ListItemColors = ListItemDefaults.colors(containerColor = tachiCardColor())
-
-/** For rows that are not a list item. */
-@Composable
-@ReadOnlyComposable
-fun Modifier.tachiCard(): Modifier = background(tachiCardColor())

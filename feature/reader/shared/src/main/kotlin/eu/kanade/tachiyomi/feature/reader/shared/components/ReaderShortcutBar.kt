@@ -1,17 +1,16 @@
 package eu.kanade.tachiyomi.feature.reader.shared.components
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 
@@ -24,18 +23,18 @@ fun ReaderShortcutBar(
 ) {
     val scroll = rememberScrollState()
 
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val width = (maxWidth / count).coerceAtLeast(TachiTokens.TouchTarget)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val isFitting = TachiTokens.TouchTarget * count + ReaderSegmentGap * (count - 1) <= maxWidth
 
-            Row(modifier = Modifier.fadesAtEdges(scroll).horizontalScroll(scroll)) {
-                repeat(count) { index ->
-                    Box(modifier = Modifier.width(width), contentAlignment = Alignment.Center) { shortcut(index) }
-                }
+        Row(
+            modifier = if (isFitting) Modifier else Modifier.fadesAtEdges(scroll).horizontalScroll(scroll),
+            horizontalArrangement = Arrangement.spacedBy(ReaderSegmentGap),
+        ) {
+            repeat(count) { index ->
+                val shape = readerSegmentShape(isFirst = index == 0, isLast = index == count - 1)
+                val width = if (isFitting) Modifier.weight(1f) else Modifier.width(TachiTokens.TouchTarget)
+
+                Box(modifier = width.clip(shape)) { shortcut(index) }
             }
         }
     }

@@ -1,10 +1,10 @@
 package eu.kanade.tachiyomi.feature.reader.shared.components
 
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
@@ -12,12 +12,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.shared.R
 
-/** One icon of the shortcut row, named by a tooltip on a long press. */
+/** One icon of the shortcut row, over the whole of its part. */
+@NonRestartableComposable
 @Composable
 fun ReaderShortcutButton(
     painter: Painter,
@@ -26,15 +24,32 @@ fun ReaderShortcutButton(
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
 ) {
-    TachiTooltip(label = label) {
-        TachiIconButton(
-            onClick = onClick,
-            modifier = modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
-            enabled = isEnabled,
-        ) {
-            Icon(painter = painter, contentDescription = label)
-        }
-    }
+    ReaderSegmentButton(
+        painter = painter,
+        label = label,
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(ReaderSegmentSize),
+        isEnabled = isEnabled,
+    )
+}
+
+/** A shortcut that turns something on and shows that it is. */
+@NonRestartableComposable
+@Composable
+fun ReaderShortcutToggle(
+    painter: Painter,
+    label: String,
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ReaderSegmentToggle(
+        painter = painter,
+        label = label,
+        isChecked = isChecked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier.fillMaxWidth().height(ReaderSegmentSize),
+    )
 }
 
 /** Opens the chapter list; the first shortcut of both readers. */

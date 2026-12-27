@@ -1,4 +1,4 @@
-"""Frame, memory and CPU figures of one action, read from the system.
+"""Frame figures of one action, read from the system.
 
 The emulator draws in software, so the figures compare builds and screens with each other. They are not a phone's.
 """
@@ -33,23 +33,8 @@ def fps_of(stats: str) -> str:
     return f"{count * 1e9 / active:.1f}" if active else ""
 
 
-def cpu_seconds(package: str) -> float:
-    pid = shell(f"pidof {package}").split()
-    if not pid:
-        return 0.0
-    # utime and stime follow the command name, which may hold spaces.
-    fields = shell(f"cat /proc/{pid[0]}/stat").rsplit(")", 1)[1].split()
-    return (int(fields[11]) + int(fields[12])) / 100
-
-
-def memory_mb(package: str) -> str:
-    total = summary_number(shell(f"dumpsys meminfo {package}"), r"TOTAL PSS:\s+(\d+)")
-    return f"{int(total) / 1024:.0f}" if total else ""
-
-
 def measure(package: str, action) -> dict[str, str]:
     shell(f"dumpsys gfxinfo {package} reset")
-    before = cpu_seconds(package)
     action()
     time.sleep(0.5)
     stats = shell(f"dumpsys gfxinfo {package} framestats")
@@ -62,8 +47,4 @@ def measure(package: str, action) -> dict[str, str]:
         "p90_ms": summary_number(stats, r"90th percentile: (\d+)ms"),
         "p95_ms": summary_number(stats, r"95th percentile: (\d+)ms"),
         "p99_ms": summary_number(stats, r"99th percentile: (\d+)ms"),
-        "slow_ui_thread": summary_number(stats, r"Number Slow UI thread: (\d+)"),
-        "slow_draw": summary_number(stats, r"Number Slow issue draw commands: (\d+)"),
-        "memory_mb": memory_mb(package),
-        "cpu_s": f"{cpu_seconds(package) - before:.1f}",
     }

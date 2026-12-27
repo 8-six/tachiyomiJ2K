@@ -9,10 +9,7 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/**
- * Estimates when a work releases next from the days its last chapters came out. The rule and its limits are
- * in the project's OpenChamber knowledge.
- */
+/** Estimates when a work releases next from the days its last chapters came out. */
 object ReleasePredictor {
     /** How far back the chapter dates matter, enough for the slowest work that still gets a date. */
     const val HISTORY_DAYS = 400L

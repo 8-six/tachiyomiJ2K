@@ -47,6 +47,8 @@ traces or draw covers need `pip install pillow numpy perfetto`, and films need `
 | Main pages, with an accessibility audit | `tour/tour.sh <serial> e2e/qa/tour/main.steps <folder>`                             |
 | New baseline profiles                   | `benchmark/generate-profile.sh`, which writes them into `app/src/main/generated`    |
 
+The other scripts of `phone/` and `frames/` say at the top what they measure and what they need.
+
 `run.py` tests the installed builds. To test a change, build it and pass the folder: `--apk` for debug, `--nightly` for
 the nightly. **`perf_*` scenarios run on the nightly, the others on debug.**
 

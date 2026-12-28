@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
@@ -68,13 +69,15 @@ private fun LazyListScope.pending(
         val rows = state.groups.pendingRows(state.isShowingUpdates)
 
         itemsIndexed(items = rows, key = { _, row -> row.key }, contentType = { _, row -> row::class }) { index, row ->
-            PendingRowContent(
-                row = row,
-                state = state,
-                actions = actions,
-                modifier =
-                    Modifier.animateItem().tachiCardRow(isFirst = index == 0, isLast = index == rows.lastIndex),
-            )
+            TachiCardDepth(isOpened = row.isOpened) {
+                PendingRowContent(
+                    row = row,
+                    state = state,
+                    actions = actions,
+                    modifier =
+                        Modifier.animateItem().tachiCardRow(isFirst = index == 0, isLast = index == rows.lastIndex),
+                )
+            }
         }
     }
 }
@@ -190,13 +193,17 @@ private fun LazyListScope.available(
                 key = { _, extension -> "${language.group}/${extension.id}" },
                 contentType = { _, _ -> EXTENSION_TYPE },
             ) { row, extension ->
-                ListedExtension(
-                    extension = extension,
-                    state = state,
-                    actions = actions,
-                    modifier =
-                        Modifier.animateItem().tachiCardRow(isFirst = false, isLast = row == language.items.lastIndex),
-                )
+                TachiCardDepth {
+                    ListedExtension(
+                        extension = extension,
+                        state = state,
+                        actions = actions,
+                        modifier =
+                            Modifier
+                                .animateItem()
+                                .tachiCardRow(isFirst = false, isLast = row == language.items.lastIndex),
+                    )
+                }
             }
         }
     }

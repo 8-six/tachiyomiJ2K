@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiIndent
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.customPaper
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
@@ -210,6 +211,7 @@ private fun SavedThemeActions(
             Modifier
                 .fillMaxWidth()
                 .tachiCard()
+                .tachiIndent()
                 .padding(horizontal = TachiTokens.ListHorizontalMargin - inset),
     ) {
         if (settings.isThemeSavable) {
@@ -243,7 +245,12 @@ private fun SwatchCard(
     val scroll = rememberScrollState()
 
     Column(
-        modifier = Modifier.fillMaxWidth().tachiCard().padding(vertical = spacing.small),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .tachiCard()
+                .tachiIndent()
+                .padding(vertical = spacing.small),
         verticalArrangement = Arrangement.spacedBy(spacing.small),
     ) {
         Text(

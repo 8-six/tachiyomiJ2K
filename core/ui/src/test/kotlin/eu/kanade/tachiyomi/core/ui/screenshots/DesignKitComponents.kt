@@ -60,6 +60,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiButtonPair
 import eu.kanade.tachiyomi.core.ui.components.TachiCard
+import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
@@ -136,6 +137,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
@@ -458,19 +460,28 @@ internal fun SettingsSection() {
 
 @Composable
 private fun FoldSpecimen() {
-    Specimen("TachiFoldTitle, TachiFoldCountRow, TachiCompactRow, TachiFoldArrow") {
+    Specimen("TachiFoldTitle, TachiFoldCountRow, TachiCompactRow in TachiCardDepth, TachiFoldArrow") {
         TachiFoldTitle(title = "Installed", count = 12, isExpanded = true, onExpandedChange = {}) {
             RefreshButton()
         }
 
         TachiCardGroups(margin = 0.dp) {
-            TachiFoldCountRow(label = "English", count = 48, isExpanded = false, onExpandedChange = {})
-            TachiCompactRow(
-                title = "MangaDex",
-                summary = "English",
-                icon = { TachiSourceIcon(name = "MangaDex", url = null, size = TachiSourceIconSize) },
-            ) {
-                TachiFoldArrow(isExpanded = false)
+            TachiFoldCountRow(
+                label = "English",
+                count = 48,
+                isExpanded = true,
+                onExpandedChange = {},
+                modifier = Modifier.tachiCard(),
+            )
+            TachiCardDepth {
+                TachiCompactRow(
+                    title = "MangaDex",
+                    summary = "English",
+                    icon = { TachiSourceIcon(name = "MangaDex", url = null, size = TachiSourceIconSize) },
+                    modifier = Modifier.tachiCard(),
+                ) {
+                    TachiFoldArrow(isExpanded = false)
+                }
             }
         }
     }

@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
@@ -187,14 +188,16 @@ private fun LazyListScope.languageGroup(
 
     if (!isSearching && group.count > 1) {
         item(key = "all:$language", contentType = "source") {
-            SourcesFilterCheckItem(
-                title = stringResource(R.string.browse_all_sources),
-                isChecked = group.isAllChecked,
-                onToggle = { isChecked ->
-                    onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = language, isChecked = isChecked))
-                },
-                modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = false),
-            )
+            TachiCardDepth {
+                SourcesFilterCheckItem(
+                    title = stringResource(R.string.browse_all_sources),
+                    isChecked = group.isAllChecked,
+                    onToggle = { isChecked ->
+                        onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = language, isChecked = isChecked))
+                    },
+                    modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = false),
+                )
+            }
         }
     }
 
@@ -203,14 +206,16 @@ private fun LazyListScope.languageGroup(
         key = { _, row -> "source:${row.source.id}" },
         contentType = { _, _ -> "source" },
     ) { index, row ->
-        SourcesFilterCheckItem(
-            title = row.source.name,
-            isChecked = row.isChecked,
-            onToggle = { isChecked ->
-                onEvent(SourcesFilterEvent.SourceToggled(sourceId = row.source.id, isChecked = isChecked))
-            },
-            modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
-        )
+        TachiCardDepth {
+            SourcesFilterCheckItem(
+                title = row.source.name,
+                isChecked = row.isChecked,
+                onToggle = { isChecked ->
+                    onEvent(SourcesFilterEvent.SourceToggled(sourceId = row.source.id, isChecked = isChecked))
+                },
+                modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
+            )
+        }
     }
 }
 

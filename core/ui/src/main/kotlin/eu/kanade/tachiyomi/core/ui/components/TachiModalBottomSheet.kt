@@ -46,7 +46,7 @@ fun TachiModalBottomSheet(
             sheetState = sheetState,
         ) {
             MaterialTheme(motionScheme = motion) {
-                Column(modifier = Modifier.endsAboveNavigationBar(), content = content)
+                TopCardDepth { Column(modifier = Modifier.endsAboveNavigationBar(), content = content) }
             }
         }
     }

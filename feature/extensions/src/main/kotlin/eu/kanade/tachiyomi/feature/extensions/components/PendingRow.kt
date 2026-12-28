@@ -8,6 +8,9 @@ import eu.kanade.tachiyomi.feature.extensions.state.MissingSource
 internal sealed interface PendingRow {
     val key: String
 
+    /** The row of the updates opened it. */
+    val isOpened: Boolean get() = false
+
     /** The row two or more updates share. */
     data object Updates : PendingRow {
         override val key = "updates"
@@ -15,6 +18,7 @@ internal sealed interface PendingRow {
 
     data class Extension(
         val extension: ExtensionInfo,
+        override val isOpened: Boolean = false,
     ) : PendingRow {
         override val key = "pending/${extension.id}"
     }
@@ -29,9 +33,14 @@ internal sealed interface PendingRow {
 // One update needs no row that opens to show it.
 internal fun ExtensionGroups.pendingRows(isShowingUpdates: Boolean): List<PendingRow> =
     buildList {
-        if (updates.size > 1) add(PendingRow.Updates)
-        if (updates.size == 1 || isShowingUpdates) addAll(updates.map(PendingRow::Extension))
+        val isStacked = updates.size > 1
 
-        addAll(untrusted.map(PendingRow::Extension))
+        if (isStacked) add(PendingRow.Updates)
+
+        if (!isStacked || isShowingUpdates) {
+            addAll(updates.map { update -> PendingRow.Extension(extension = update, isOpened = isStacked) })
+        }
+
+        addAll(untrusted.map { extension -> PendingRow.Extension(extension) })
         addAll(missing.map(PendingRow::Missing))
     }

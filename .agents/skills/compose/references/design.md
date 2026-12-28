@@ -12,6 +12,9 @@ and accessibility.
   results. Only grids and carousels of covers lie on the background.
 - **Card**: outer corner 12, inner corner 3, 2 between rows, 10 to the side of the screen. The corners follow the
   corners setting. The color is `surfaceContainerHigh`, for chapters as well.
+- **Rows that a row opened**: on the same card, and each level goes 39% closer to the background and starts 16 further
+  in: `TachiCardDepth`, which `TachiFoldRows` already is. Rows under a title that folds are not inside of a card, so
+  they keep the card's color.
 - **Cover in a row**: 40×40 in a row of one or two lines, 60×80 in a taller one. The corner is `shapes.small`.
 - **Icon of a source or an extension**: 32.
 - **Source, extension, store or language in a list**: `TachiCompactRow`, as high as a chapter. The title over a source's

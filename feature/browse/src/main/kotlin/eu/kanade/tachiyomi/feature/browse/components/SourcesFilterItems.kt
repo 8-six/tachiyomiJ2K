@@ -27,11 +27,11 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldArrow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.tachiFold
+import eu.kanade.tachiyomi.core.ui.components.tachiIndent
 import eu.kanade.tachiyomi.domain.browse.SourcesFilterGroup
 import eu.kanade.tachiyomi.feature.browse.R
 
 private val RowSpacing = 16.dp
-private val NestedIndent = 32.dp
 private val SwitchGap = 12.dp
 
 /** The tag of a language's switch, whose row opens its sources instead. */
@@ -103,7 +103,8 @@ internal fun SourcesFilterCheckItem(
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
                 .toggleable(value = isChecked, role = Role.Checkbox, onValueChange = onToggle)
-                .padding(start = scaled(NestedIndent), end = TachiTokens.ListHorizontalMargin),
+                .tachiIndent()
+                .padding(horizontal = TachiTokens.ListHorizontalMargin),
         horizontalArrangement = Arrangement.spacedBy(scaled(RowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {

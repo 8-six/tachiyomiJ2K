@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 
 private const val HALF_TURN = 180f
 
@@ -87,6 +88,6 @@ internal fun SettingsExpandableRow(
         enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.defaultEffectsSpec()),
     ) {
-        content()
+        TachiCardDepth(content = content)
     }
 }

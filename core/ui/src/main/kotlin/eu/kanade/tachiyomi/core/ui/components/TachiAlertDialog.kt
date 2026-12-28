@@ -28,7 +28,7 @@ fun TachiAlertDialog(
         modifier = modifier,
         dismissButton = dismissButton,
         title = title,
-        text = text,
+        text = text?.let { slot -> { TopCardDepth(content = slot) } },
         shape = MaterialTheme.shapes.extraLarge,
         properties = properties,
     )

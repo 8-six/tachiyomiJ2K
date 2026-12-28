@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiIndent
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.isHdrSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
@@ -238,6 +239,7 @@ private fun LutProblem(problem: CubeLutProblem) {
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag(MANGA_READER_LUT_PROBLEM_TAG)
                 .tachiCard()
+                .tachiIndent()
                 .padding(
                     horizontal = TachiTokens.ListHorizontalMargin,
                     vertical = LocalTachiSpacing.current.small,

@@ -35,7 +35,7 @@ fun TachiFoldRow(
     }
 }
 
-/** The rows a [TachiFoldRow] opens, on the same card of [TachiCardGroups]. */
+/** The rows a [TachiFoldRow] opens, on the same card of [TachiCardGroups] and one [TachiCardDepth] below. */
 @Composable
 fun TachiFoldRows(
     isExpanded: Boolean,
@@ -61,6 +61,6 @@ fun TachiFoldRows(
                 shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
             },
     ) {
-        TachiCardRows(content = content)
+        TachiCardDepth { TachiCardRows(content = content) }
     }
 }

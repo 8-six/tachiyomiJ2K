@@ -233,6 +233,7 @@ fun TachiChoiceButtons(
         modifier =
             modifier
                 .fillMaxWidth()
+                .tachiIndent()
                 .padding(horizontal = margin, vertical = scaled(SheetBlockGap)),
         verticalArrangement = Arrangement.spacedBy(scaled(ChoiceGap)),
     ) {

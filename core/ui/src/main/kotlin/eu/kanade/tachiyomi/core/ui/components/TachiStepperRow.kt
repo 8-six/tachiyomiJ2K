@@ -78,6 +78,7 @@ fun TachiStepperRow(
                 .tachiCard()
                 .heightIn(min = maxOf(a = spacing.rowHeight, b = TachiTokens.TouchTarget))
                 .readAsNumber(value = value, range = range, step = step, valueText = valueText, onSet = change)
+                .tachiIndent()
                 // The icon of the last button ends where the switches of the other rows do.
                 .padding(
                     start = TachiTokens.ListHorizontalMargin,

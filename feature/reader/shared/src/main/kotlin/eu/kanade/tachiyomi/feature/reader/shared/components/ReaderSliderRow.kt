@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiIndent
 import kotlin.math.roundToInt
 
 // Holds the longest value, so the slider keeps its length while it moves.
@@ -61,6 +62,7 @@ fun ReaderSliderRow(
                 .fillMaxWidth()
                 .tachiCard()
                 .heightIn(min = spacing.rowHeight)
+                .tachiIndent()
                 .padding(horizontal = TachiTokens.ListHorizontalMargin),
         horizontalArrangement = Arrangement.spacedBy(spacing.small),
         verticalAlignment = Alignment.CenterVertically,

@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.migration.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +16,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRows
-import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiIndent
 import eu.kanade.tachiyomi.domain.migration.MigrationFlags
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationFlag
@@ -41,7 +41,8 @@ internal fun MigrationCarryFold(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .background(tachiCardColor())
+                    .tachiCard()
+                    .tachiIndent()
                     .padding(LocalTachiSpacing.current.scaled(16.dp)),
         ) {
             MigrationFlagChips(flags = flags, onToggle = onToggle)

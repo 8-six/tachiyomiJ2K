@@ -123,6 +123,7 @@ private fun ChoiceRowLayout(
                 .fillMaxWidth()
                 .heightIn(min = spacing.rowHeight)
                 .then(clickModifier)
+                .tachiIndent()
                 .padding(horizontal = edge, vertical = spacing.scaled(RowVertical)),
         horizontalArrangement = Arrangement.spacedBy(spacing.scaled(LabelGap)),
         verticalAlignment = Alignment.CenterVertically,

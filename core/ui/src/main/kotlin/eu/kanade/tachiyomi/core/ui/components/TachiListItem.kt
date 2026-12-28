@@ -69,6 +69,7 @@ fun TachiListItem(
                 .fillMaxWidth()
                 .background(colors.containerColor)
                 .heightIn(min = minHeight)
+                .tachiIndent()
                 .padding(start = startEdge, end = endEdge),
         verticalAlignment = Alignment.CenterVertically,
     ) {

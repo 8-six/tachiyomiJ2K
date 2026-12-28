@@ -55,6 +55,7 @@ fun TachiCompactRow(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = spacing.scaled(RowMinHeight))
+                .tachiIndent()
                 .padding(start = start, end = spacing.trailingIconEdge),
     ) {
         if (icon != null) Box(modifier = dim, contentAlignment = Alignment.Center) { icon() }

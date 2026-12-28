@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // Material's disabled strength, as J2K's hint color: a read chapter is told apart at a glance.
 private const val READ_ALPHA = 0.38f
@@ -171,10 +172,10 @@ internal fun BookmarkIcon(color: Int) {
 
 internal fun ChapterDownloadAction.label(): Int =
     when (this) {
-        ChapterDownloadAction.DOWNLOAD -> R.string.entry_download
+        ChapterDownloadAction.DOWNLOAD -> UiR.string.ui_download
         ChapterDownloadAction.START_NOW -> R.string.entry_download_start_now
-        ChapterDownloadAction.CANCEL -> R.string.entry_download_cancel
-        ChapterDownloadAction.DELETE -> R.string.entry_download_delete
+        ChapterDownloadAction.CANCEL -> UiR.string.ui_download_cancel
+        ChapterDownloadAction.DELETE -> UiR.string.ui_download_delete
         ChapterDownloadAction.RETRY -> R.string.entry_download_retry
     }
 

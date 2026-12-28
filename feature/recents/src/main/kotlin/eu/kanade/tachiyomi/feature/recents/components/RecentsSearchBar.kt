@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
-import eu.kanade.tachiyomi.feature.recents.R
 import kotlinx.coroutines.flow.drop
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The search of a page. The field owns the text, so typing never waits for the state. */
 @Composable
@@ -33,7 +33,7 @@ internal fun RecentsSearchBar(
     TachiSearchBar(
         field = field,
         hint = hint,
-        clearLabel = stringResource(R.string.recents_search_clear),
+        clearLabel = stringResource(UiR.string.ui_clear_search),
         onSearch = rememberTypingEnd(),
         modifier = modifier,
         actions = actions,

@@ -16,11 +16,9 @@
     <string name="reader_error_content_source_error">A fonte não conseguiu carregar este capítulo. Tente novamente mais tarde ou atualize a extensão.</string>
     <string name="reader_error_content_rate_limited">O site está limitando as requisições. Aguarde um pouco e tente novamente.</string>
     <string name="reader_error_content_timeout">O site demorou demais para responder. Tente novamente.</string>
-    <string name="reader_retry">Tentar novamente</string>
     <string name="reader_loading_chapter">Carregando capítulo…</string>
     <string name="reader_error_content_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela.</string>
     <string name="reader_error_content_login_required">O site pede que você entre na conta. Abra no WebView para entrar.</string>
-    <string name="reader_open_in_webview">Abrir no WebView</string>
     <string name="reader_color_lut_invalid">Não é uma LUT .cube válida: %1$s</string>
     <string name="reader_color_lut_problem_not_3d">não é uma LUT 3D. Escolha um arquivo .cube com LUT_3D_SIZE</string>
     <string name="reader_color_lut_problem_size">o LUT_3D_SIZE deve ser de 2 a 64</string>
@@ -36,7 +34,6 @@
     <string name="reader_rotation_landscape">Paisagem</string>
     <string name="reader_rotation_locked_portrait">Retrato travado</string>
     <string name="reader_rotation_locked_landscape">Paisagem travada</string>
-    <string name="reader_back">Voltar</string>
     <string name="reader_open_entry">Abrir detalhes</string>
     <string name="reader_chapters">Capítulos</string>
     <string name="reader_settings">Configurações do leitor</string>

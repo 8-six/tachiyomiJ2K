@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.webview.R
 import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val WEBVIEW_MENU_TAG = "webview_menu"
 const val WEBVIEW_TOP_BAR_TAG = "webview_top_bar"
@@ -93,20 +94,20 @@ internal fun WebViewTopBar(
             }
         },
         navigationIcon = {
-            TachiTooltip(label = stringResource(R.string.webview_close)) {
+            TachiTooltip(label = stringResource(UiR.string.ui_close)) {
                 TachiIconButton(onClick = actions.onClose) {
-                    Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.webview_close))
+                    Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(UiR.string.ui_close))
                 }
             }
         },
         actions = {
             // J2K hides both arrows until the page has history, and dims the one that cannot move.
             if (state.hasBackHistory || state.hasForwardHistory) {
-                TachiTooltip(label = stringResource(R.string.webview_back)) {
+                TachiTooltip(label = stringResource(UiR.string.ui_back)) {
                     TachiIconButton(onClick = actions.onGoBack, enabled = state.hasBackHistory) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.webview_back),
+                            contentDescription = stringResource(UiR.string.ui_back),
                         )
                     }
                 }
@@ -134,14 +135,17 @@ private fun WebViewOverflow(
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
     Box {
-        TachiTooltip(label = stringResource(R.string.webview_more)) {
+        TachiTooltip(label = stringResource(UiR.string.ui_more_options)) {
             TachiIconButton(onClick = { isOpen = true }, modifier = Modifier.testTag(WEBVIEW_MENU_TAG)) {
-                Icon(imageVector = Icons.Filled.MoreVert, contentDescription = stringResource(R.string.webview_more))
+                Icon(
+                    imageVector = Icons.Filled.MoreVert,
+                    contentDescription = stringResource(UiR.string.ui_more_options),
+                )
             }
         }
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            MenuItem(R.string.webview_refresh) {
+            MenuItem(UiR.string.ui_refresh) {
                 isOpen = false
                 onEvent(WebViewEvent.Refreshed)
             }

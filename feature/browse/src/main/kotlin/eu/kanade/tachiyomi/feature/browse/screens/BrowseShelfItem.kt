@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.feature.browse.components.sourceName
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseShelf
 import eu.kanade.tachiyomi.feature.browse.state.WorkEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val ShelfGap = 8.dp
 
@@ -63,7 +64,7 @@ internal fun BrowseShelfItem(
                     Modifier
                         .testTag(browseSourceTag(source.id))
                         .combinedClickable(
-                            onLongClickLabel = stringResource(R.string.browse_more_options),
+                            onLongClickLabel = stringResource(UiR.string.ui_more_options),
                             onLongClick = onLongClick,
                             onClick = { actions.onOpen(source, source.isLatestSupported) },
                         ),

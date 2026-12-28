@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Reads the library each time it shows, so a migration or a removal made meanwhile is reflected. */
 @Composable
@@ -80,11 +81,11 @@ fun DuplicatesContent(
             TachiTopBar(
                 title = stringResource(R.string.library_find_duplicates),
                 navigationIcon = {
-                    TachiTooltip(label = stringResource(R.string.library_back)) {
+                    TachiTooltip(label = stringResource(UiR.string.ui_back)) {
                         TachiIconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.library_back),
+                                contentDescription = stringResource(UiR.string.ui_back),
                             )
                         }
                     }

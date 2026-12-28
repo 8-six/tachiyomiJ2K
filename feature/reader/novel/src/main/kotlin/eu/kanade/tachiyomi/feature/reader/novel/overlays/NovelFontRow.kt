@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImportedFont
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val NOVEL_READER_IMPORT_FONT_TAG = "novel_reader_import_font"
 const val NOVEL_READER_FONT_PROBLEM_TAG = "novel_reader_font_problem"
@@ -113,7 +114,7 @@ private fun FontDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_cancel)) }
         },
         dismissButton = { ImportFontButton(onImport = onImport) },
         title = { Text(text = stringResource(R.string.novel_reader_font)) },
@@ -200,10 +201,10 @@ private fun RemoveFontDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_reader_remove)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(UiR.string.ui_remove)) }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_cancel)) }
         },
         title = { Text(text = stringResource(R.string.novel_reader_remove_font_title, font.displayName)) },
         text = { Text(text = stringResource(R.string.novel_reader_remove_font_message)) },

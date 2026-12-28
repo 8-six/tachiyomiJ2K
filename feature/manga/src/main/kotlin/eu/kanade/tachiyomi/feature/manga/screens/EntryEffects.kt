@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryMessage
 import eu.kanade.tachiyomi.feature.manga.state.EntrySyncResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import kotlinx.coroutines.withTimeoutOrNull
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val WEB_VIEW_OFFER_MILLIS = 6_000L
 
@@ -92,7 +93,7 @@ private fun actionEvent(message: EntryMessage): EntryWorkEvent? =
 @ReadOnlyComposable
 private fun actionLabel(event: EntryWorkEvent): String =
     if (event == EntryWorkEvent.RemovalUndone || event == EntryWorkEvent.ReadUndone) {
-        stringResource(R.string.entry_undo)
+        stringResource(UiR.string.ui_undo)
     } else {
         stringResource(R.string.entry_browser)
     }

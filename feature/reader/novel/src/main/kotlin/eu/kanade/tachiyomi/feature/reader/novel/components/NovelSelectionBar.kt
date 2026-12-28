@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val SWATCH_SIZE = 24.dp
 
@@ -48,11 +49,11 @@ internal fun NovelSelectionBar(
             modifier = Modifier.padding(horizontal = spacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TachiTooltip(label = stringResource(R.string.novel_reader_copy)) {
+            TachiTooltip(label = stringResource(UiR.string.ui_copy)) {
                 TachiIconButton(onClick = onCopy) {
                     Icon(
                         painter = painterResource(R.drawable.ic_novel_copy_24dp),
-                        contentDescription = stringResource(R.string.novel_reader_copy),
+                        contentDescription = stringResource(UiR.string.ui_copy),
                     )
                 }
             }
@@ -68,7 +69,7 @@ internal fun NovelSelectionBar(
             )
             TachiIconButton(
                 icon = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.novel_reader_cancel),
+                contentDescription = stringResource(UiR.string.ui_cancel),
                 onClick = onDismiss,
             )
         }

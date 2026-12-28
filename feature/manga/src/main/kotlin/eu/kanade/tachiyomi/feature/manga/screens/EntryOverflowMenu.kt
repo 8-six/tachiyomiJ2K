@@ -41,7 +41,7 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 private enum class MenuPage(
     val title: Int,
 ) {
-    ROOT(R.string.entry_more),
+    ROOT(UiR.string.ui_more_options),
     TRACKING(R.string.entry_tracking),
     REMOVE_DOWNLOADS(R.string.entry_remove_downloads),
 }
@@ -67,7 +67,7 @@ internal fun EntryOverflowMenu(
     Box {
         TachiIconButton(
             icon = Icons.Filled.MoreVert,
-            contentDescription = stringResource(R.string.entry_more),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = {
                 page = MenuPage.ROOT
                 isOpen = true
@@ -146,12 +146,12 @@ private fun ColumnScope.RootEntries(
             }
         }
 
-        Entry(R.string.entry_edit, rememberVectorPainter(Icons.Filled.Edit)) {
+        Entry(UiR.string.ui_edit, rememberVectorPainter(Icons.Filled.Edit)) {
             onPick { actions.onEditEvent(EntryEditEvent.Opened) }
         }
 
         TachiDivider()
-        Entry(R.string.entry_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
+        Entry(UiR.string.ui_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
             onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) }
         }
 

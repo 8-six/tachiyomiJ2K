@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
 import eu.kanade.tachiyomi.feature.browse.R
@@ -112,8 +113,7 @@ fun SourceSettingsContent(
                             item = item,
                             onEvent = onEvent,
                             modifier =
-                                Modifier
-                                    .animateItem()
+                                tachiRowMotion()
                                     .tachiCardRow(isFirst = index == 0, isLast = index == state.items.lastIndex)
                                     .testTag(sourceSettingTag(item.key)),
                         )

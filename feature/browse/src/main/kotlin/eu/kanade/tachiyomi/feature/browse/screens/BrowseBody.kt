@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,9 +26,11 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiGlobalSearchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.feature.browse.R
@@ -44,8 +47,32 @@ private val HintRoom = 8.dp
 /** The tag of a source's row, or of the title over its covers. */
 fun browseSourceTag(sourceId: Long): String = "browse_source_$sourceId"
 
+/** The sources; while something is typed, the search for it in all of them comes first, as in the library. */
 @Composable
 internal fun BrowseBody(
+    state: BrowseUiState,
+    actions: BrowseListActions,
+    onLanguagesClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val query = state.query.trim()
+
+    Column(modifier = modifier.fillMaxSize()) {
+        if (query.isNotEmpty() && actions.onGlobalSearch != null) {
+            TachiGlobalSearchRow(query = query, onClick = { actions.onGlobalSearch(query) })
+        }
+
+        BrowseSources(
+            state = state,
+            actions = actions,
+            onLanguagesClick = onLanguagesClick,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun BrowseSources(
     state: BrowseUiState,
     actions: BrowseListActions,
     onLanguagesClick: () -> Unit,
@@ -133,7 +160,7 @@ private fun BrowseSourceList(
         contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current + scaled(ListBottomPadding)),
     ) {
         if (state.pinned.isEmpty() && !state.isSearching) {
-            item(key = "pin_hint", contentType = "hint") { PinHint(modifier = Modifier.animateItem()) }
+            item(key = "pin_hint", contentType = "hint") { PinHint(modifier = tachiRowMotion()) }
         }
 
         items(
@@ -146,7 +173,7 @@ private fun BrowseSourceList(
                 shelf = state.shelves[row.source.id],
                 iconUrl = state.icons[row.source.id],
                 actions = actions,
-                modifier = Modifier.animateItem(),
+                modifier = tachiRowMotion(),
             )
         }
 
@@ -174,7 +201,7 @@ private fun LazyListScope.sourceGroup(
 
         TachiSectionTitle(
             title = browseSectionTitle(section = group.section, all = stringResource(all)),
-            modifier = Modifier.animateItem(),
+            modifier = tachiRowMotion(),
             action = onLanguagesClick?.let { open -> { LanguagesButton(onClick = open) } },
         )
     }
@@ -189,8 +216,7 @@ private fun LazyListScope.sourceGroup(
             iconUrl = state.icons[row.source.id],
             actions = actions,
             modifier =
-                Modifier
-                    .animateItem()
+                tachiRowMotion()
                     .tachiCardRow(isFirst = index == 0, isLast = index == group.rows.lastIndex)
                     .testTag(browseSourceTag(row.source.id)),
         )

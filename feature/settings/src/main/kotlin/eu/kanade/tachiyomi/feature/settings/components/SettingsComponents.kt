@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val HIGHLIGHT_ALPHA = 0.24f
 private const val HIGHLIGHT_FLASHES = 2
@@ -60,14 +61,14 @@ internal fun SettingsBackButton(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TachiTooltip(label = stringResource(R.string.back), modifier = modifier) {
+    TachiTooltip(label = stringResource(UiR.string.ui_back), modifier = modifier) {
         TachiIconButton(
             onClick = onBack,
             modifier = Modifier.size(TachiTokens.TouchTarget),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.back),
+                contentDescription = stringResource(UiR.string.ui_back),
             )
         }
     }

@@ -3,10 +3,6 @@ package eu.kanade.tachiyomi.core.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -57,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.R
 
 private val SheetBlockGap = 8.dp
@@ -132,7 +130,7 @@ private fun SwitchItem(
                     Text(
                         text = text,
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.animateContentSize(),
+                        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
                     )
                 }
             },
@@ -151,10 +149,9 @@ private fun MenuItem(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val expandedLabel = stringResource(R.string.settings_menu_expanded)
     val collapsedLabel = stringResource(R.string.settings_menu_collapsed)
-    val motion = MaterialTheme.motionScheme
     val arrow by animateFloatAsState(
         targetValue = if (isExpanded) ARROW_EXPANDED_DEGREES else 0f,
-        animationSpec = motion.fastSpatialSpec(),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "menu arrow",
     )
 
@@ -180,8 +177,8 @@ private fun MenuItem(
 
         AnimatedVisibility(
             visible = isExpanded,
-            enter = expandVertically(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+            enter = tachiUnfoldEnter(),
+            exit = tachiFoldExit(),
         ) {
             val choiceHeight = (LocalTachiSpacing.current.rowHeight - 8.dp).coerceAtLeast(TachiTokens.TouchTarget)
 

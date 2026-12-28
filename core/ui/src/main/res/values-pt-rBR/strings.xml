@@ -1,8 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_cancel">Cancelar</string>
+    <string name="ui_back">Voltar</string>
+    <string name="ui_save">Salvar</string>
+    <string name="ui_more_options">Mais opções</string>
+    <string name="ui_share">Compartilhar</string>
+    <string name="ui_undo">Desfazer</string>
+    <string name="ui_close_search">Fechar pesquisa</string>
+    <string name="ui_remove">Remover</string>
+    <string name="ui_open_in_webview">Abrir no WebView</string>
+    <string name="ui_close">Fechar</string>
+    <string name="ui_edit">Editar</string>
+    <string name="ui_delete">Excluir</string>
+    <string name="ui_move_up">Mover para cima</string>
+    <string name="ui_move_down">Mover para baixo</string>
+    <string name="ui_drag_to_reorder">Arraste para reordenar</string>
+    <string name="ui_select_all">Selecionar tudo</string>
+    <string name="ui_copy">Copiar</string>
+    <string name="ui_ok">OK</string>
+    <string name="ui_reset">Redefinir</string>
+    <string name="ui_apply">Aplicar</string>
+    <string name="ui_clear">Limpar</string>
+    <string name="ui_search">Pesquisar</string>
+    <string name="ui_refresh">Atualizar</string>
+    <string name="ui_filter">Filtrar</string>
     <string name="ui_retry">Tentar novamente</string>
     <string name="ui_loading">Carregando…</string>
-    <string name="ui_clear_search">Limpar busca</string>
+    <string name="ui_clear_search">Limpar pesquisa</string>
+    <string name="ui_search_global">Pesquisar em todas as fontes por “%1$s”</string>
+    <string name="ui_dismiss">Dispensar</string>
     <string name="settings_menu_expanded">Expandido</string>
     <string name="settings_menu_collapsed">Recolhido</string>
     <string name="ui_color_automatic">Automática</string>
@@ -24,7 +50,7 @@
     <string name="ui_download_failed">Falha no download, toque para tentar novamente</string>
     <string name="ui_download_start_now">Iniciar download agora</string>
     <string name="ui_download_cancel">Cancelar download</string>
-    <string name="ui_download_delete">Apagar download</string>
+    <string name="ui_download_delete">Excluir download</string>
     <string name="ui_decrease">Diminuir: %1$s</string>
     <string name="ui_increase">Aumentar: %1$s</string>
 </resources>

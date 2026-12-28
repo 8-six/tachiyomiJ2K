@@ -66,6 +66,7 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageViewModel
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val STORAGE_DELETE_TAG = "storage_delete_selected"
 const val STORAGE_LIST_TAG = "storage_list"
@@ -132,14 +133,14 @@ fun DownloadStorageContent(
                 navigationIcon = {
                     TachiIconButton(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.downloads_back),
+                        contentDescription = stringResource(UiR.string.ui_back),
                         onClick = onBack,
                     )
                 },
                 actions = {
                     TachiIconButton(
                         icon = Icons.Default.Refresh,
-                        contentDescription = stringResource(R.string.storage_refresh),
+                        contentDescription = stringResource(UiR.string.ui_refresh),
                         onClick = { onEvent(DownloadStorageEvent.Refreshed) },
                         enabled = !state.isLoading && !state.isDeleting,
                     )

@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
 import kotlinx.coroutines.flow.drop
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val GLOBAL_SEARCH_FIELD_TAG = "global_search_field"
 
@@ -51,7 +52,7 @@ internal fun GlobalSearchTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.browse_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },
@@ -107,7 +108,7 @@ private fun GlobalSearchInput(
         if (field.text.isNotEmpty()) {
             TachiIconButton(
                 icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.browse_search_clear),
+                contentDescription = stringResource(UiR.string.ui_clear_search),
                 onClick = { field.clearText() },
             )
         }

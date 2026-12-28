@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_POPULAR_TAG = "source_popular"
 const val SOURCE_LATEST_TAG = "source_latest"
@@ -71,7 +72,7 @@ internal fun SourceModeToolbar(
 
             if (state.hasFilters) {
                 ModeButton(
-                    label = stringResource(R.string.browse_filter),
+                    label = stringResource(UiR.string.ui_filter),
                     icon = R.drawable.ic_filter_list_24dp,
                     isChecked = isFilterChanged,
                     onClick = { onEvent(SourceEvent.FilterSheetOpened) },

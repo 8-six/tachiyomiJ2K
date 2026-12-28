@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import kotlinx.coroutines.launch
 import android.R as AndroidR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG = "settings_clear_webview_confirm"
 
@@ -130,7 +131,7 @@ private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.clear))
+                Text(text = stringResource(UiR.string.ui_clear))
             }
         },
         dismissButton = {

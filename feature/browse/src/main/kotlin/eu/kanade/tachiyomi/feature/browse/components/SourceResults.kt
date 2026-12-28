@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.filter
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_RESULTS_TAG = "source_results"
 const val SOURCE_PAGE_RETRY_TAG = "source_page_retry"
@@ -185,7 +186,7 @@ private fun SourcePageFooter(
                     onClick = { onEvent(SourceEvent.RetryRequested) },
                     modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_PAGE_RETRY_TAG),
                 ) {
-                    Text(text = stringResource(R.string.source_retry))
+                    Text(text = stringResource(UiR.string.ui_retry))
                 }
             }
         }

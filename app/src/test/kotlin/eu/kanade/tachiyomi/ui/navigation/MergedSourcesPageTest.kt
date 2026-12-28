@@ -20,6 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import eu.kanade.tachiyomi.core.ui.R as UiR
 import eu.kanade.tachiyomi.feature.manga.R as EntryR
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -56,7 +57,7 @@ class MergedSourcesPageTest {
             }
 
             composeRule.waitUntilAtLeastOneExists(hasText("First author", substring = true), timeoutMillis = 5_000)
-            composeRule.onNodeWithContentDescription(string(EntryR.string.entry_more)).performClick()
+            composeRule.onNodeWithContentDescription(string(UiR.string.ui_more_options)).performClick()
             composeRule.onNodeWithText(string(EntryR.string.entry_merged_sources)).performClick()
             composeRule.onNodeWithContentDescription("Options of ${second.sourceId}").performClick()
             composeRule.onNodeWithText(string(EntryR.string.entry_merged_info)).performClick()

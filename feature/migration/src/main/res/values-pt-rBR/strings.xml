@@ -5,7 +5,6 @@
     <string name="migration_missing">Esta série não está mais na biblioteca.</string>
     <string name="migration_online_searching">Pesquisando nas fontes instaladas…</string>
     <string name="migration_online_failed">Não foi possível pesquisar nas fontes instaladas.</string>
-    <string name="migration_online_retry">Tentar novamente</string>
     <string name="migration_online_no_candidates">Nenhuma série correspondente nas fontes instaladas.</string>
     <string name="migration_mode_move">Mover</string>
     <string name="migration_mode_copy">Copiar</string>
@@ -17,8 +16,6 @@
     <string name="migration_error_apply_failed">Não foi possível aplicar a migração. A biblioteca não foi alterada. Tente novamente.</string>
     <string name="migration_result_title">Migração concluída</string>
     <string name="migration_back_to_library">Voltar à biblioteca</string>
-    <string name="migration_back">Voltar</string>
-    <string name="migration_cancel">Cancelar</string>
     <string name="migration_flags_heading">Dados a incluir na migração</string>
     <string name="migration_flag_chapters">Capítulos</string>
     <string name="migration_flag_history">Histórico</string>
@@ -28,7 +25,6 @@
     <string name="migration_flag_downloads">Downloads</string>
     <string name="migration_sources_heading">Fontes</string>
     <string name="migration_sources_hint">Pesquisa nas fontes marcadas na ordem mostrada. Desmarque e marque novamente para mover uma fonte para o fim.</string>
-    <string name="migration_search_action">Pesquisar</string>
     <string name="migration_confirm_dialog_move">Mover para %1$s?</string>
     <string name="migration_confirm_dialog_copy">Copiar para %1$s?</string>
     <string name="migration_batch_title">Migrar</string>
@@ -38,7 +34,7 @@
     <string name="migration_use_first_source">Usar primeira fonte com alternativa</string>
     <string name="migration_use_most_chapters">Usar fonte com mais capítulos (lento)</string>
     <string name="migration_skip_next_time">Pular esta etapa na próxima vez</string>
-    <string name="migration_skip_next_time_supporting">A busca começa direto com estas opções.</string>
+    <string name="migration_skip_next_time_supporting">A pesquisa começa direto com estas opções.</string>
     <string name="migration_batch_start">Iniciar</string>
     <string name="migration_status_searching">Pesquisando…</string>
     <string name="migration_status_not_found">Nenhuma alternativa encontrada</string>
@@ -130,12 +126,12 @@
         <item quantity="many">%1$d séries falharam</item>
         <item quantity="other">%1$d séries falharam</item>
     </plurals>
-    <string name="migration_sources_title">Migrar obras</string>
+    <string name="migration_sources_title">Migrar séries</string>
     <string name="migration_sources_loading">Carregando séries da biblioteca…</string>
     <plurals name="migration_source_works">
-        <item quantity="one">%1$d obra</item>
-        <item quantity="many">%1$d obras</item>
-        <item quantity="other">%1$d obras</item>
+        <item quantity="one">%1$d série</item>
+        <item quantity="many">%1$d séries</item>
+        <item quantity="other">%1$d séries</item>
     </plurals>
     <string name="migration_group_stale">Precisam de outra fonte</string>
     <string name="migration_group_others">Outras fontes</string>
@@ -154,7 +150,7 @@
     <string name="migration_match_enabled">Usar as fontes ativadas</string>
     <string name="migration_match_pinned">Usar as fontes fixadas</string>
     <string name="migration_sources_none">Nenhuma fonte instalada para este tipo de série.</string>
-    <string name="migration_extra_search">Parâmetro de busca extra</string>
+    <string name="migration_extra_search">Parâmetro de pesquisa extra</string>
     <string name="migration_extra_search_example">ex.: language:english</string>
     <string name="migration_guide">Guia de migração de fontes</string>
     <string name="migration_to_choose">A escolher</string>
@@ -191,7 +187,6 @@
     <string name="migration_library_heading">Na biblioteca</string>
     <string name="migration_found_heading">Nas fontes</string>
     <string name="migration_search_hint">Título da série</string>
-    <string name="migration_search_clear">Limpar pesquisa</string>
     <string name="migration_goes_along">Vai junto %1$s.</string>
     <string name="migration_go_along">Vão junto %1$s.</string>
     <string name="migration_nothing_along">Só a série vai, sem nenhum dado.</string>
@@ -301,5 +296,4 @@
     <string name="migration_batch_waiting">aguardando</string>
     <string name="migration_batch_skipped">não será migrada</string>
     <string name="migration_compare_new">Novo</string>
-    <string name="migration_more_options">Mais opções</string>
 </resources>

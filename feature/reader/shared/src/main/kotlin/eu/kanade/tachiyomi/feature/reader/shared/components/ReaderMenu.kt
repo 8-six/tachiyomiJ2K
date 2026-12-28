@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.reader.shared.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's toolbar menu with the [actions] a reader has. Those that need a chapter wait until it [isReady]. */
 @Suppress("UnstableCollections") // Lists are allowlisted as stable in config/compose-stability.conf.
@@ -59,5 +60,5 @@ private fun ReaderMenuAction.labelRes(isBookmarked: Boolean): Int =
         ReaderMenuAction.HIGHLIGHTS -> R.string.reader_highlights
         ReaderMenuAction.CHAPTER_START -> R.string.reader_chapter_start
         ReaderMenuAction.RELOAD -> R.string.reader_reload_chapter
-        ReaderMenuAction.WEBVIEW -> R.string.reader_open_in_webview
+        ReaderMenuAction.WEBVIEW -> UiR.string.ui_open_in_webview
     }

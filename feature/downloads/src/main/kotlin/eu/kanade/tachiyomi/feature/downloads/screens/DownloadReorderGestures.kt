@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.downloads.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val AUTO_SCROLL_FRAMES_PER_EDGE = 4f
 private val AutoScrollEdge = 64.dp
@@ -68,7 +69,7 @@ internal fun DownloadDragHandle(
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_drag_handle_24dp),
-            contentDescription = stringResource(R.string.downloads_drag_handle),
+            contentDescription = stringResource(UiR.string.ui_drag_to_reorder),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

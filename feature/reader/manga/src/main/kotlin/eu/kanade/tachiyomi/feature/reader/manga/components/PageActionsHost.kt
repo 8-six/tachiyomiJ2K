@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.PageShare
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The page long-press sheet, the cover question, the result of an action and the share sheet it may open. */
 @Composable
@@ -92,7 +93,7 @@ private fun PageShareEffect(
             currentOnEvent(MangaReaderEvent.PageShareHandled)
 
             try {
-                context.startActivity(Intent.createChooser(send, resources.getString(R.string.manga_reader_share)))
+                context.startActivity(Intent.createChooser(send, resources.getString(UiR.string.ui_share)))
             } catch (_: ActivityNotFoundException) {
                 // With no app that takes an image the chooser cannot open; the page stays in the app's cache.
             }

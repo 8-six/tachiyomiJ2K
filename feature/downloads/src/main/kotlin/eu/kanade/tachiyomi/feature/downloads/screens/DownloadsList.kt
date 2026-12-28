@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadChapterRow
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadSectionHeader
@@ -34,6 +35,7 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadSectionKind
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadSourceGroup
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val DOWNLOADS_LIST_TAG = "downloads_list"
 
@@ -209,13 +211,13 @@ private fun LazyItemScope.QueuedSourceHeader(
     }
 
     if (sources.size == 1) {
-        DownloadSourceHeader(source = source, modifier = Modifier.animateItem().then(card))
+        DownloadSourceHeader(source = source, modifier = tachiRowMotion().then(card))
     } else {
         DownloadSourceHeader(
             source = source,
             modifier =
                 Modifier
-                    .downloadPlacement(rowKey = row.key, reorder = reorder, settled = Modifier.animateItem())
+                    .downloadPlacement(rowKey = row.key, reorder = reorder, settled = tachiRowMotion())
                     .then(card)
                     .downloadMoveActions(row = row, labels = labels, onReorder = onReorder),
             handle = {
@@ -252,7 +254,7 @@ private fun LazyItemScope.QueuedChapterRow(
         onEvent = onEvent,
         modifier =
             Modifier
-                .downloadPlacement(rowKey = row.key, reorder = reorder, settled = Modifier.animateItem())
+                .downloadPlacement(rowKey = row.key, reorder = reorder, settled = tachiRowMotion())
                 .tachiCardRow(isFirst = false, isLast = isLast)
                 .downloadMoveActions(row = row, labels = labels, onReorder = onReorder),
         handle = {
@@ -265,8 +267,8 @@ private fun LazyItemScope.QueuedChapterRow(
 @ReadOnlyComposable
 private fun downloadMoveLabels(): DownloadMoveLabels =
     DownloadMoveLabels(
-        up = stringResource(R.string.downloads_move_up),
-        down = stringResource(R.string.downloads_move_down),
+        up = stringResource(UiR.string.ui_move_up),
+        down = stringResource(UiR.string.ui_move_down),
     )
 
 private fun DownloadItem.rowKey(): String = "item-${key.sourceId}-${key.workPath}-${key.chapterPath}"

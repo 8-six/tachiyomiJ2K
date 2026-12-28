@@ -5,7 +5,6 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -93,6 +92,7 @@ import eu.kanade.tachiyomi.feature.library.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlin.math.max
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val LIBRARY_FILTER_DRAWER_TAG = "library_filter_drawer"
 
@@ -338,7 +338,7 @@ private fun DrawerContent(
             } else {
                 rememberDrawerMaxHeight()
             },
-        animationSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultSpatialSpec(),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "drawer height",
     )
 
@@ -346,7 +346,7 @@ private fun DrawerContent(
     // A drawer whose content fits leaves the drag to the drawer, so it moves the drawer and never reaches the library
     // behind it; the full drawer and one that overflows scroll.
     val isScrollable = stage == LibraryDrawerStage.OPTIONS || scroll.maxValue > 0
-    val sizeSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+    val sizeSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
     val scrolling = Modifier.heightIn(max = maxHeight).verticalScroll(state = scroll, enabled = isScrollable)
 
     Column(modifier = scrolling.animateContentSize(sizeSpec)) {
@@ -457,7 +457,7 @@ private fun FilterToggle(
     onFilterChange: (LibraryFilter) -> Unit,
     onToggle: () -> Unit,
 ) {
-    val label = stringResource(R.string.library_filter)
+    val label = stringResource(UiR.string.ui_filter)
     val clearLabel = stringResource(R.string.library_clear_filters)
     val isActive = state.filter.isActive
     val clearFilter = { onFilterChange(LibraryFilter()) }

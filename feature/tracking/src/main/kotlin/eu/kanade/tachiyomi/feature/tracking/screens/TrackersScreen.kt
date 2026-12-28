@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersViewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKERS_SCORING_TAG = "trackers_scoring"
 const val TRACKERS_DETAILS_TAG = "trackers_details"
@@ -124,7 +125,7 @@ fun TrackersContent(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.tracking_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },

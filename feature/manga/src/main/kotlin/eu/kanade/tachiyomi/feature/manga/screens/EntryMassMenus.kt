@@ -59,11 +59,11 @@ internal fun EntryDownloadMenuButton(
     }
 
     Box {
-        TachiTooltip(label = stringResource(R.string.entry_download)) {
+        TachiTooltip(label = stringResource(UiR.string.ui_download)) {
             TachiIconButton(onClick = { isOpen = true }, enabled = isEnabled) {
                 Icon(
                     painter = painterResource(UiR.drawable.ic_file_download_24dp),
-                    contentDescription = stringResource(R.string.entry_download),
+                    contentDescription = stringResource(UiR.string.ui_download),
                 )
             }
         }
@@ -114,11 +114,11 @@ internal fun EntryMassConfirmDialog(
 
             EntryMassAction.REMOVE_NON_BOOKMARKED -> {
                 R.string.entry_remove_non_bookmarked_question to
-                    R.string.entry_delete
+                    UiR.string.ui_delete
             }
 
             EntryMassAction.REMOVE_READ -> {
-                R.string.entry_remove_read_question to R.string.entry_delete
+                R.string.entry_remove_read_question to UiR.string.ui_delete
             }
 
             EntryMassAction.REMOVE_ALL,
@@ -127,7 +127,7 @@ internal fun EntryMassConfirmDialog(
             EntryMassAction.DOWNLOAD_UNREAD,
             EntryMassAction.DOWNLOAD_ALL,
             -> {
-                R.string.entry_remove_all_question to R.string.entry_delete
+                R.string.entry_remove_all_question to UiR.string.ui_delete
             }
         }
 
@@ -135,13 +135,13 @@ internal fun EntryMassConfirmDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(question)) },
         confirmButton = {
-            if (confirm == R.string.entry_delete) {
+            if (confirm == UiR.string.ui_delete) {
                 TachiDestructiveButton(onClick = onConfirm) { Text(stringResource(confirm)) }
             } else {
                 TachiTextButton(onClick = onConfirm) { Text(stringResource(confirm)) }
             }
         },
-        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_cancel)) } },
     )
 }
 

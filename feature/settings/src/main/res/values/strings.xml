@@ -9,7 +9,6 @@
     <string name="settings_advanced_summary">Debugging, network, data, legacy import</string>
     <string name="settings_import_legacy">Import from TachiyomiJ2K</string>
     <string name="settings_import_legacy_summary">Import works, chapters and categories from tachiyomi.db</string>
-    <string name="back">Back</string>
     <string name="starting_screen">Starting screen</string>
     <string name="last_used_library_recents">Last used (Library or Recents)</string>
     <string name="library">Library</string>
@@ -49,10 +48,8 @@
     <string name="ext_installer_private" translatable="false">Private</string>
     <string name="ext_installer_summary">Allows extensions to be installed without user prompts and enables automatic updates for devices under Android 12</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
-    <string name="ext_installer_shizuku_download">Download</string>
     <string name="help">Help</string>
     <string name="search_settings">Search settings</string>
-    <string name="clear">Clear</string>
     <string name="no_results_found">No results found</string>
     <string name="search_breadcrumb" translatable="false">%1$s &gt; %2$s</string>
     <string name="pref_manage_notifications">Manage notifications</string>
@@ -285,8 +282,6 @@
     <string name="novel_font_delete_">Delete %1$s</string>
     <string name="novel_font_delete_title_">Delete %1$s?</string>
     <string name="novel_font_delete_message">The font file is deleted from this device. Text that uses it goes back to the default font.</string>
-    <string name="novel_font_delete">Delete</string>
-    <string name="novel_fonts_close">Close</string>
     <string name="novel_text_size">Text size</string>
     <string name="novel_line_height">Line height</string>
     <string name="novel_letter_spacing">Letter spacing</string>
@@ -415,7 +410,6 @@
     </plurals>
     <string name="private_settings">Include sensitive settings (e.g. tracker login tokens)</string>
     <string name="private_settings_warning">Anyone with this file can sign in to your trackers. Keep it private.</string>
-    <string name="create">Create</string>
     <string name="restore">Restore</string>
     <string name="restore_content_full">Data from the backup file will be restored.\n\nYou will need to install any missing extensions and log in to tracking services afterwards to use them.</string>
     <string name="restore_missing_sources">Missing sources:</string>
@@ -483,12 +477,10 @@
     <string name="clear_db_exclude_read">Keep entries with read chapters</string>
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Database clean</string>
-    <string name="clear_database_select_all">Select all</string>
     <string name="clear_database_select_inverse">Select inverse</string>
     <string name="select_uninstalled_sources">Select uninstalled sources</string>
     <string name="clear_database_sort_alphabetically">Alphabetically</string>
     <string name="clear_database_sort_most_entries">Most entries</string>
-    <string name="clear_database_more_options">More options</string>
     <string name="clear_database_uninstalled">Not installed</string>
     <string name="data_management">Data management</string>
     <string name="network">Network</string>
@@ -513,7 +505,6 @@
     <string name="saves_error_logs">Saves error logs to a file for sharing with the developers</string>
     <string name="dumping_crash_logs">Saving logs…</string>
     <string name="failed_to_get_logs">Failed to get logs</string>
-    <string name="share">Share</string>
     <string name="pref_debug_info">Debug info</string>
     <string name="debug_app_info">App info</string>
     <string name="debug_device_info">Device info</string>
@@ -567,7 +558,6 @@
     <string name="certain_buttons_can_be_found">Certain buttons can be found in other places if disabled here</string>
     <string name="reading_mode">Reading mode</string>
     <string name="rotation">Rotation</string>
-    <string name="open_in_webview">Open in WebView</string>
     <string name="crop_borders_paged">Crop borders (Paged)</string>
     <string name="crop_borders_webtoon">Crop borders (Long strip)</string>
     <string name="reader_hdr_pages">HDR pages</string>
@@ -597,7 +587,6 @@
     <string name="use_last_saved_migration_preferences">Use last saved pre-migration preferences and sources to mass migrate</string>
     <string name="migration_sources_changed">Migration sources changed</string>
     <string name="you_can_migrate_in_library">You can also migrate by selecting entries in your library</string>
-    <string name="undo">Undo</string>
     <string name="suggestions">Suggestions</string>
     <string name="show_manga_suggestions">Show suggestions on the manga page</string>
     <string name="manga_suggestions_info">Suggestions either search the manga\'s own source for words of its title, which sends a few extra requests to that source (some sources rate-limit), or show what AniList, MangaUpdates, MyAnimeList, ComicK and MangaBaka recommend, without needing an account; tapping one of those searches every source for it. They are kept for 3 days.</string>

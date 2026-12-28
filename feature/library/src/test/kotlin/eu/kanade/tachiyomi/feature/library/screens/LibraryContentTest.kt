@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -416,7 +417,7 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `the filter tip appears once the drawer closes and hide retires it`() {
+    fun `the filter tip appears once the drawer closes and the cross retires it`() {
         val events = mutableListOf<LibraryEvent>()
         val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 3)
 
@@ -426,8 +427,11 @@ class LibraryContentTest {
             composeRule.waitForIdle()
         }
 
-        composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).assertExists()
-        composeRule.onNodeWithText("Hide").performClick()
+        val tip = composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).getUnclippedBoundsInRoot()
+        val hopper = composeRule.onNodeWithContentDescription("Next category").getUnclippedBoundsInRoot()
+
+        assertTrue("The selector ends at ${hopper.bottom}, over the tip at ${tip.top}", hopper.bottom <= tip.top)
+        composeRule.onNodeWithContentDescription("Dismiss").performClick()
         composeRule.waitForIdle()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.FilterTutorialDismissed), events)

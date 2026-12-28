@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val RECENTS_MORE_TAG = "recents_more_action"
 
@@ -42,7 +43,7 @@ internal fun RecentsOverflowMenu(
     Box {
         TachiIconButton(
             icon = Icons.Default.MoreVert,
-            contentDescription = stringResource(R.string.recents_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
             modifier = Modifier.testTag(RECENTS_MORE_TAG),
         )

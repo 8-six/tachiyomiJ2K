@@ -10,14 +10,19 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.IntOffset
 
 private const val FADE_OUT_MILLIS = 90
@@ -61,6 +66,24 @@ fun tachiCountRoll(
     val exit = slideOutVertically(move) { height -> -direction * height } + fadeOut(fade)
 
     return enter togetherWith exit
+}
+
+/** Rows that open under what was tapped, taking their room as they come. */
+@Composable
+@ReadOnlyComposable
+fun tachiUnfoldEnter(): EnterTransition {
+    val motion = MaterialTheme.motionScheme
+
+    return expandVertically(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec())
+}
+
+/** The way back of [tachiUnfoldEnter]. */
+@Composable
+@ReadOnlyComposable
+fun tachiFoldExit(): ExitTransition {
+    val motion = MaterialTheme.motionScheme
+
+    return shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
 }
 
 /** The slide of a sheet that stays composed: in on emphasized decelerate and out on accelerate, as J2K's tokens. */

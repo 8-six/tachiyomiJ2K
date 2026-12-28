@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="recents_title">Recentes</string>
-    <string name="recents_back">Voltar</string>
     <string name="recents_search">Pesquisar em Recentes</string>
     <string name="recents_search_history">Pesquisar no histórico</string>
-    <string name="recents_search_clear">Limpar pesquisa</string>
-    <string name="recents_more_options">Mais opções</string>
     <string name="recents_history">Histórico</string>
     <string name="recents_upcoming">Próximos</string>
     <string name="recents_download_queue">Fila de downloads</string>
     <string name="recents_update_library">Atualizar biblioteca</string>
     <string name="recents_updating_library">Atualizando a biblioteca</string>
     <string name="recents_library_update_running">A biblioteca já está sendo atualizada</string>
-    <string name="recents_filter">Filtrar</string>
     <string name="recents_show">Mostrar</string>
     <string name="recents_show_all">Tudo</string>
     <string name="recents_show_some">%1$d de %2$d</string>
@@ -56,7 +52,6 @@
     <string name="recents_marked_read">Marcado como lido</string>
     <string name="recents_marked_unread">Marcado como não lido</string>
     <string name="recents_swipe_tip">Deslize para a direita para baixar e para a esquerda para marcar como lido.</string>
-    <string name="recents_swipe_tip_dismiss">Dispensar</string>
     <string name="recents_downloading">Baixando %1$s, %2$s</string>
     <string name="recents_downloads_paused">Downloads pausados</string>
     <string name="recents_downloads_waiting_wifi">Downloads aguardando Wi-Fi</string>
@@ -67,7 +62,6 @@
     <string name="recents_no_history">Nenhuma série lida recentemente</string>
     <string name="recents_history_error">Não foi possível carregar o histórico</string>
     <string name="recents_history_removed">Histórico removido</string>
-    <string name="recents_undo">Desfazer</string>
     <string name="recents_chapter_read">lido</string>
     <string name="recents_chapters_read">lidos</string>
     <string name="recents_page">página %1$d</string>
@@ -76,8 +70,6 @@
     <string name="recents_reset_chapter_question">Redefinir capítulo?</string>
     <string name="recents_reset_chapter_message">Isto remove a data de leitura de \"%1$s\". Tem certeza?</string>
     <string name="recents_reset_all_for_series">Redefinir todos os capítulos desta série</string>
-    <string name="recents_reset">Redefinir</string>
-    <string name="recents_cancel">Cancelar</string>
     <string name="recents_upcoming_note">As datas são previstas pelo ritmo dos últimos capítulos de cada série.</string>
     <string name="recents_upcoming_error">Não foi possível carregar os próximos lançamentos</string>
     <string name="recents_no_upcoming">Nenhum lançamento previsto</string>

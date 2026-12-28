@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsRecentsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import android.R as AndroidR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 internal const val SETTINGS_CLEAR_HISTORY_CONFIRM_TAG = "settings_clear_history_confirm"
 
@@ -169,7 +170,7 @@ private fun ClearHistoryDialog(
                         .heightIn(min = TachiTokens.TouchTarget)
                         .testTag(SETTINGS_CLEAR_HISTORY_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.clear))
+                Text(text = stringResource(UiR.string.ui_clear))
             }
         },
         dismissButton = {

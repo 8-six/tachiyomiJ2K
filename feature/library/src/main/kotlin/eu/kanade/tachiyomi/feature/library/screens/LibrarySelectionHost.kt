@@ -8,11 +8,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryBulkEditDialog
 import eu.kanade.tachiyomi.feature.library.components.selectedCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // What the selection's "Edit" and "Share" open over the library.
 @Composable
@@ -34,7 +34,7 @@ private fun LibraryShareEffect(
     onDone: () -> Unit,
 ) {
     val context = LocalContext.current
-    val title = stringResource(R.string.library_share)
+    val title = stringResource(UiR.string.ui_share)
     val done by rememberUpdatedState(onDone)
 
     DisposableEffect(text) {

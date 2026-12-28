@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSort
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSource
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseUiState
 import android.R as AndroidR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val CLEAR_DATABASE_CONFIRM_TAG = "clear_database_confirm"
 const val CLEAR_DATABASE_KEEP_READ_TAG = "clear_database_keep_read"
@@ -140,7 +141,7 @@ internal fun ClearDatabaseConfirmDialog(
                 onClick = { onEvent(ClearDatabaseEvent.ClearConfirmed) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(CLEAR_DATABASE_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.clear))
+                Text(text = stringResource(UiR.string.ui_clear))
             }
         },
         dismissButton = {

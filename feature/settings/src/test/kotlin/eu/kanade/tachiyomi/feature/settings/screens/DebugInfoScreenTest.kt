@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -41,7 +42,7 @@ class DebugInfoScreenTest {
             .onNodeWithText(string(R.string.worker_info))
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
 
         assertEquals(1, workerInfo)
         assertEquals(1, backs)

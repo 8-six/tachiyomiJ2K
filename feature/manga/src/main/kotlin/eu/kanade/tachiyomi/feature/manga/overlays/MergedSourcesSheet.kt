@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -36,6 +35,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.AddMergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.components.MergedChapterStrip
@@ -183,7 +183,7 @@ private fun ChaptersCard(state: MergedSourcesUiState) {
 private fun Modifier.placedIn(
     scope: LazyItemScope,
     isDragged: Boolean,
-): Modifier = if (isDragged || LocalReduceMotion.current) this else with(scope) { animateItem() }
+): Modifier = if (isDragged) this else then(with(scope) { tachiRowMotion() })
 
 @Preview
 @Composable

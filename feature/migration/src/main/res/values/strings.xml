@@ -5,7 +5,6 @@
     <string name="migration_missing">This entry is no longer in the library.</string>
     <string name="migration_online_searching">Searching installed sources…</string>
     <string name="migration_online_failed">Could not search the installed sources.</string>
-    <string name="migration_online_retry">Retry</string>
     <string name="migration_online_no_candidates">No matching work in the installed sources.</string>
     <string name="migration_mode_move">Move</string>
     <string name="migration_mode_copy">Copy</string>
@@ -50,8 +49,6 @@
         <item quantity="one">%1$d downloaded chapter could not be reassociated</item>
         <item quantity="other">%1$d downloaded chapters could not be reassociated</item>
     </plurals>
-    <string name="migration_back">Back</string>
-    <string name="migration_cancel">Cancel</string>
     <string name="migration_flags_heading">Data to include in migration</string>
     <string name="migration_flag_chapters">Chapters</string>
     <string name="migration_flag_history">History</string>
@@ -61,7 +58,6 @@
     <string name="migration_flag_downloads">Downloads</string>
     <string name="migration_sources_heading">Sources</string>
     <string name="migration_sources_hint">Searches the picked sources in the order shown. Unpick and pick again to move a source to the end.</string>
-    <string name="migration_search_action">Search</string>
     <!-- %1$s: destination title. -->
     <string name="migration_confirm_dialog_move">Move to %1$s?</string>
     <!-- %1$s: destination title. -->
@@ -184,7 +180,6 @@
     <string name="migration_library_heading">In the library</string>
     <string name="migration_found_heading">In the sources</string>
     <string name="migration_search_hint">Series title</string>
-    <string name="migration_search_clear">Clear search</string>
     <string name="migration_goes_along">%1$s goes along.</string>
     <string name="migration_go_along">%1$s go along.</string>
     <string name="migration_nothing_along">Nothing but the series goes along.</string>
@@ -279,5 +274,4 @@
     <string name="migration_batch_waiting">waiting</string>
     <string name="migration_batch_skipped">won\'t migrate</string>
     <string name="migration_compare_new">New</string>
-    <string name="migration_more_options">More options</string>
 </resources>

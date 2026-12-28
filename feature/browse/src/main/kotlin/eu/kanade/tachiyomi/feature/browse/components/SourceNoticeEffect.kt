@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalResources
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceNotice
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * Shows [notice] in [snackbar]; a removal offers J2K's Undo. [onShow] comes once it is gone: the caller then drops the
@@ -36,7 +37,7 @@ internal fun SourceNoticeEffect(
                 SourceNotice.NO_FILTERS_APPLIED -> R.string.source_no_filters
             }
 
-        val action = resources.getString(R.string.browse_undo).takeIf { notice == SourceNotice.REMOVED }
+        val action = resources.getString(UiR.string.ui_undo).takeIf { notice == SourceNotice.REMOVED }
         val result =
             snackbar.showSnackbar(
                 message = resources.getString(message),

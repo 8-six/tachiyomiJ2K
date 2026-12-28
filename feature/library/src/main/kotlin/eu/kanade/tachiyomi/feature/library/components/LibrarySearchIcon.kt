@@ -29,7 +29,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // The search icon and the back arrow swap with a short fade and a small scale, not a cut.
 @Composable
@@ -49,7 +49,7 @@ internal fun SearchLeadingIcon(
         if (isSearching) {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.library_search_close),
+                contentDescription = stringResource(UiR.string.ui_close_search),
                 onClick = onClose,
             )
         } else {
@@ -63,7 +63,7 @@ private fun SearchIconButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
-    val label = stringResource(R.string.library_search)
+    val label = stringResource(UiR.string.ui_search)
 
     TachiTooltip(label = label, isEnabled = onLongClick == null) {
         Box(

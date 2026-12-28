@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKER_DATE_TAG = "tracker_date_"
 
@@ -63,7 +64,7 @@ internal fun DateCell(
 
         TachiDropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
             TrackingMenuItem(
-                label = R.string.tracking_edit,
+                label = UiR.string.ui_edit,
                 icon = rememberVectorPainter(Icons.Filled.Edit),
                 onClick = {
                     isMenuOpen = false

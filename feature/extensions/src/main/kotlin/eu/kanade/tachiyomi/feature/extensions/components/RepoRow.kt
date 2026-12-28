@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.RepoCheck
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** A store: its name, or its URL until it was read, how that went, and a ⋮ with all it can do. A press edits it. */
 @Composable
@@ -41,7 +42,7 @@ internal fun RepoRow(
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val editLabel = stringResource(R.string.repos_edit)
+    val editLabel = stringResource(UiR.string.ui_edit)
 
     TachiCompactRow(
         title = repo.title,
@@ -113,7 +114,7 @@ private fun RepoMenu(
             }
 
             RepoMenuItem(
-                label = R.string.repos_edit,
+                label = UiR.string.ui_edit,
                 icon = R.drawable.ic_edit_24dp,
                 onClick = { pick { onEvent(ReposEvent.EditClicked(repo)) } },
             )
@@ -132,7 +133,7 @@ private fun RepoMenu(
             }
 
             RepoMenuItem(
-                label = R.string.repos_delete,
+                label = UiR.string.ui_remove,
                 icon = R.drawable.ic_delete_24dp,
                 onClick = { pick { onEvent(ReposEvent.RemoveClicked(repo)) } },
             )

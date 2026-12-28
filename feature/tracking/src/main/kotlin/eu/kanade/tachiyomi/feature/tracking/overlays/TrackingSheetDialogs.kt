@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
 import eu.kanade.tachiyomi.feature.tracking.state.item
 import java.time.ZoneId
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKING_REMOVE_ALSO_TAG = "tracking_remove_also"
 const val TRACKING_REPLACE_REMOVE_TAG = "tracking_replace_remove"
@@ -160,12 +161,12 @@ private fun ReadingDateDialog(
                 enabled = pickerState.selectedDateMillis != null,
                 modifier = Modifier.testTag(TRACKING_DIALOG_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.tracking_ok))
+                Text(text = stringResource(UiR.string.ui_ok))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
-                Text(text = stringResource(R.string.tracking_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     ) {
@@ -222,7 +223,7 @@ private fun RemoveDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
-                Text(text = stringResource(R.string.tracking_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )
@@ -265,7 +266,7 @@ private fun ReplaceDialog(
         },
         confirmButton = {
             TachiTextButton(onClick = { onEvent(TrackingSheetEvent.DialogDismissed) }) {
-                Text(text = stringResource(R.string.tracking_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

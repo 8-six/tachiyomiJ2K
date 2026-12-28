@@ -8,8 +8,6 @@
     <!-- %1$d: the page number where reading stopped. -->
     <string name="entry_chapter_page">Page %1$d</string>
     <string name="entry_chapter_started">In progress</string>
-    <string name="entry_back">Back</string>
-    <string name="entry_edit">Edit</string>
     <string name="entry_edit_title">Title</string>
     <string name="entry_edit_author">Author</string>
     <string name="entry_edit_artist">Artist</string>
@@ -18,8 +16,6 @@
     <string name="entry_edit_reset_cover">Reset cover</string>
     <string name="entry_edit_cover_too_large">This picture is over 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">This file isn\'t a picture that can be read.</string>
-    <string name="entry_edit_save">Save</string>
-    <string name="entry_edit_cancel">Cancel</string>
     <string name="entry_status_unknown">Unknown</string>
     <string name="entry_status_ongoing">Ongoing</string>
     <string name="entry_status_completed">Completed</string>
@@ -32,13 +28,8 @@
     <string name="entry_add_to_library">Add to library</string>
     <string name="entry_remove_from_library">Remove from library</string>
     <string name="entry_removed_from_library">Removed from library</string>
-    <string name="entry_undo">Undo</string>
     <string name="entry_marked_read">Marked as read</string>
     <string name="entry_marked_unread">Marked as unread</string>
-    <string name="entry_more">More options</string>
-    <string name="entry_refresh">Refresh</string>
-    <string name="entry_share">Share</string>
-    <string name="entry_open_in_browser">Open in WebView</string>
     <string name="entry_scanlators">Scanlators</string>
     <string name="entry_filter_and_sort">Filter and sort</string>
     <string name="entry_start_reading">Start reading</string>
@@ -58,10 +49,7 @@
     <string name="entry_remove_bookmark">Remove bookmark</string>
     <string name="entry_bookmark_color">Bookmark color</string>
     <string name="entry_bookmarked">Bookmarked</string>
-    <string name="entry_download">Download</string>
     <string name="entry_download_start_now">Start downloading now</string>
-    <string name="entry_download_cancel">Cancel download</string>
-    <string name="entry_download_delete">Delete download</string>
     <string name="entry_download_retry">Retry download</string>
     <!-- %1$d: how much of the chapter has downloaded, from 0 to 100. -->
     <string name="entry_sort">Sort by</string>
@@ -91,7 +79,6 @@
     <string name="entry_scanlator_priority_reset">Reset priority</string>
     <string name="entry_scanlators_order">Priority and merging</string>
     <string name="entry_categories">Add to categories</string>
-    <string name="entry_ok">OK</string>
     <string name="entry_source_unavailable">The source of this entry isn\'t installed.</string>
     <string name="entry_link_unavailable">This source has no web page for it.</string>
     <string name="entry_refresh_failed">Could not refresh this entry.</string>
@@ -113,7 +100,6 @@
     <!-- %1$s: the title of the entry the cover belongs to. -->
     <string name="entry_cover_of">Cover of %1$s</string>
     <string name="entry_cover_open">Open cover</string>
-    <string name="entry_close">Close</string>
     <string name="entry_no_description">No description</string>
     <string name="entry_description_more">More</string>
     <string name="entry_description_less">Less</string>
@@ -158,17 +144,14 @@
     <string name="entry_action_more">More</string>
     <string name="entry_selection_close">Close selection</string>
     <string name="entry_select">Select</string>
-    <string name="entry_select_all">Select all</string>
     <string name="entry_select_inverse">Invert selection</string>
     <string name="entry_delete_downloads">Delete downloads</string>
     <plurals name="entry_delete_downloads_question">
         <item quantity="one">Delete the download of %1$d chapter?</item>
         <item quantity="other">Delete the downloads of %1$d chapters?</item>
     </plurals>
-    <string name="entry_delete">Delete</string>
     <string name="entry_suggestions">Suggestions</string>
     <string name="entry_suggestions_failed">Could not load suggestions. Check your connection and try again.</string>
-    <string name="entry_suggestions_retry">Retry</string>
     <string name="entry_suggestions_show_all">Show all suggestions</string>
     <string name="entry_suggestions_switch">Show suggestions</string>
     <string name="entry_related">Related</string>
@@ -185,7 +168,6 @@
     <string name="suggestions_none">No related works found</string>
     <string name="suggestions_row_empty">Nothing found</string>
     <string name="suggestions_show_row">Show all of %1$s</string>
-    <string name="suggestions_back">Back</string>
     <string name="entry_merged_remove_message">Its chapters and their downloads leave the merged entry.</string>
     <string name="entry_merged_unmerge_message">The source its details come from goes back to your library. The merged chapters, their history and their downloads are deleted.</string>
     <string name="entry_merged_unmerge_all">Put the other sources in the library too</string>
@@ -213,9 +195,6 @@
     <string name="entry_merged_unmerge_short">Unmerge</string>
     <string name="entry_merged_info">Use details from here</string>
     <string name="entry_merged_updates">Get new chapters</string>
-    <string name="entry_merged_move_up">Move up</string>
-    <string name="entry_merged_move_down">Move down</string>
-    <string name="entry_merged_remove">Remove</string>
     <string name="entry_merged_remove_question">Remove %1$s?</string>
     <string name="entry_merged_last_member">A merge keeps at least one source. Unmerge to end it.</string>
     <string name="entry_merged_unmerge">Unmerge</string>
@@ -263,14 +242,11 @@
     <string name="entry_range_end">Select ending chapter</string>
     <string name="entry_text_actions">Search or copy</string>
     <string name="entry_text_global_search">Global search</string>
-    <string name="entry_text_copy">Copy</string>
     <!-- %1$s: what was copied, such as "Title". -->
     <string name="entry_text_copied">%1$s copied to clipboard</string>
     <string name="entry_text_title">Title</string>
     <string name="entry_text_author">Author</string>
     <string name="entry_cover_original">Original</string>
-    <string name="entry_cover_save">Save</string>
-    <string name="entry_cover_share">Share</string>
     <string name="entry_cover_saved">Cover saved</string>
     <string name="entry_cover_save_failed">Could not save the cover</string>
     <string name="entry_hide_chapter">Hide chapter</string>
@@ -318,10 +294,8 @@
     <string name="entry_edit_compare">Compare</string>
     <string name="entry_edit_compare_current">Current</string>
     <string name="entry_edit_compare_all">All from %1$s</string>
-    <string name="entry_edit_compare_apply">Apply</string>
     <string name="entry_edit_lookup_failed">Could not search the services</string>
     <string name="entry_edit_lookup_unreached">Could not reach %1$s</string>
-    <string name="entry_edit_retry">Retry</string>
     <string name="entry_edit_cover_not_loaded">This cover couldn\'t be loaded. Try again or pick another.</string>
     <string name="entry_edit_discard_title">Discard changes?</string>
     <string name="entry_edit_discard_message">What you changed is not saved yet.</string>

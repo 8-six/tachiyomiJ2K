@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterItem
 import eu.kanade.tachiyomi.feature.library.state.moved
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's reorder-filters dialog: every filter group in its current order, dragged into place. */
 @Suppress("UnstableCollections") // The order comes from the library state and changes with it.
@@ -69,7 +70,7 @@ internal fun LibraryFilterOrderDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.library_edit_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )
@@ -115,8 +116,8 @@ private fun FilterOrderRow(
 ) {
     val step by rememberUpdatedState(onStep)
     val index = items.indexOf(item)
-    val moveUp = stringResource(R.string.library_move_up)
-    val moveDown = stringResource(R.string.library_move_down)
+    val moveUp = stringResource(UiR.string.ui_move_up)
+    val moveDown = stringResource(UiR.string.ui_move_down)
 
     Row(
         modifier =
@@ -150,7 +151,7 @@ private fun FilterOrderRow(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_drag_handle_24dp),
-                contentDescription = stringResource(R.string.library_drag_handle),
+                contentDescription = stringResource(UiR.string.ui_drag_to_reorder),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

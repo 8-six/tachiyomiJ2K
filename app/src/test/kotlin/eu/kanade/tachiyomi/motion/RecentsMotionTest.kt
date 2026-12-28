@@ -9,9 +9,9 @@ import eu.kanade.tachiyomi.feature.recents.components.RECENTS_FILTER_KIND_TAG
 import eu.kanade.tachiyomi.feature.recents.components.RECENTS_FILTER_SHOW_TAG
 import eu.kanade.tachiyomi.feature.recents.components.RECENTS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.recents.components.RECENTS_MORE_TAG
-import eu.kanade.tachiyomi.feature.recents.components.RECENTS_SWIPE_TIP_TAG
 import eu.kanade.tachiyomi.feature.recents.screens.HISTORY_LIST_TAG
 import eu.kanade.tachiyomi.feature.recents.screens.RECENTS_LIST_TAG
+import eu.kanade.tachiyomi.feature.recents.screens.RECENTS_SWIPE_TIP_TAG
 import org.junit.Test
 
 internal class RecentsMotionTest : MotionTest() {

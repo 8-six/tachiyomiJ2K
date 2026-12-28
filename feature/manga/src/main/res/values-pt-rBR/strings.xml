@@ -7,8 +7,6 @@
     <string name="entry_chapter_read">Lido</string>
     <string name="entry_chapter_page">Página %1$d</string>
     <string name="entry_chapter_started">Em andamento</string>
-    <string name="entry_back">Voltar</string>
-    <string name="entry_edit">Editar</string>
     <string name="entry_edit_title">Título</string>
     <string name="entry_edit_author">Autor</string>
     <string name="entry_edit_artist">Artista</string>
@@ -18,8 +16,6 @@
     <string name="entry_edit_reset_cover">Restaurar capa</string>
     <string name="entry_edit_cover_too_large">Esta imagem passa de 32 MiB.</string>
     <string name="entry_edit_cover_unreadable">Este arquivo não é uma imagem que dá para ler.</string>
-    <string name="entry_edit_save">Salvar</string>
-    <string name="entry_edit_cancel">Cancelar</string>
     <string name="entry_status_unknown">Desconhecido</string>
     <string name="entry_status_ongoing">Em andamento</string>
     <string name="entry_status_completed">Completo</string>
@@ -30,13 +26,8 @@
     <string name="entry_add_to_library">Adicionar à biblioteca</string>
     <string name="entry_remove_from_library">Remover da biblioteca</string>
     <string name="entry_removed_from_library">Removida da biblioteca</string>
-    <string name="entry_undo">Desfazer</string>
     <string name="entry_marked_read">Marcado como lido</string>
     <string name="entry_marked_unread">Marcado como não lido</string>
-    <string name="entry_more">Mais opções</string>
-    <string name="entry_refresh">Atualizar</string>
-    <string name="entry_share">Compartilhar</string>
-    <string name="entry_open_in_browser">Abrir no WebView</string>
     <string name="entry_scanlators">Scanlators</string>
     <string name="entry_filter_and_sort">Filtrar e ordenar</string>
     <string name="entry_start_reading">Começar a ler</string>
@@ -53,10 +44,7 @@
     <string name="entry_remove_bookmark">Remover marcador</string>
     <string name="entry_bookmark_color">Cor do marcador</string>
     <string name="entry_bookmarked">Com marcador</string>
-    <string name="entry_download">Baixar</string>
     <string name="entry_download_start_now">Baixar agora</string>
-    <string name="entry_download_cancel">Cancelar download</string>
-    <string name="entry_download_delete">Apagar download</string>
     <string name="entry_download_retry">Tentar baixar novamente</string>
     <string name="entry_sort">Ordenar por</string>
     <string name="entry_sort_source">Ordem da fonte</string>
@@ -84,7 +72,6 @@
     <string name="entry_scanlator_priority_reset">Redefinir prioridade</string>
     <string name="entry_scanlators_order">Prioridade e mescla</string>
     <string name="entry_categories">Adicionar às categorias</string>
-    <string name="entry_ok">OK</string>
     <string name="entry_source_unavailable">A fonte desta série não está instalada.</string>
     <string name="entry_link_unavailable">Esta fonte não tem uma página web para isso.</string>
     <string name="entry_refresh_failed">Não foi possível atualizar esta série.</string>
@@ -104,7 +91,6 @@
     <string name="entry_browser">WebView</string>
     <string name="entry_cover_of">Capa de %1$s</string>
     <string name="entry_cover_open">Abrir capa</string>
-    <string name="entry_close">Fechar</string>
     <string name="entry_no_description">Sem descrição</string>
     <string name="entry_description_more">Mais</string>
     <string name="entry_description_less">Menos</string>
@@ -154,18 +140,15 @@
     <string name="entry_action_more">Mais</string>
     <string name="entry_selection_close">Fechar seleção</string>
     <string name="entry_select">Selecionar</string>
-    <string name="entry_select_all">Selecionar tudo</string>
     <string name="entry_select_inverse">Inverter seleção</string>
-    <string name="entry_delete_downloads">Apagar downloads</string>
+    <string name="entry_delete_downloads">Excluir downloads</string>
     <plurals name="entry_delete_downloads_question">
-        <item quantity="one">Apagar o download de %1$d capítulo?</item>
-        <item quantity="other">Apagar os downloads de %1$d capítulos?</item>
-        <item quantity="many">Apagar os downloads de %1$d capítulos?</item>
+        <item quantity="one">Excluir o download de %1$d capítulo?</item>
+        <item quantity="other">Excluir os downloads de %1$d capítulos?</item>
+        <item quantity="many">Excluir os downloads de %1$d capítulos?</item>
     </plurals>
-    <string name="entry_delete">Apagar</string>
     <string name="entry_suggestions">Sugestões</string>
     <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente novamente.</string>
-    <string name="entry_suggestions_retry">Tentar novamente</string>
     <string name="entry_suggestions_show_all">Mostrar todas as sugestões</string>
     <string name="entry_suggestions_switch">Mostrar sugestões</string>
     <string name="entry_related">Relacionados</string>
@@ -177,12 +160,11 @@
     <string name="entry_relation_alternative">Alternativa</string>
     <string name="entry_relation_adaptation">Adaptação</string>
     <string name="entry_relation_other">Relacionado</string>
-    <string name="suggestions_from_source">Busca pelo título</string>
+    <string name="suggestions_from_source">Pesquisa pelo título</string>
     <string name="suggestions_from_tracker">Recomendações</string>
     <string name="suggestions_none">Nenhuma série relacionada encontrada</string>
     <string name="suggestions_row_empty">Nada encontrado</string>
     <string name="suggestions_show_row">Mostrar tudo de %1$s</string>
-    <string name="suggestions_back">Voltar</string>
     <string name="entry_merged_remove_message">Os capítulos dela e os downloads deles saem da série mesclada.</string>
     <string name="entry_merged_unmerge_message">A fonte que fornece os detalhes volta à sua biblioteca. Os capítulos mesclados, o histórico e os downloads deles são apagados.</string>
     <string name="entry_merged_unmerge_all">Colocar também as outras fontes na biblioteca</string>
@@ -212,9 +194,6 @@
     <string name="entry_merged_unmerge_short">Desfazer</string>
     <string name="entry_merged_info">Usar detalhes daqui</string>
     <string name="entry_merged_updates">Receber novos capítulos</string>
-    <string name="entry_merged_move_up">Mover para cima</string>
-    <string name="entry_merged_move_down">Mover para baixo</string>
-    <string name="entry_merged_remove">Remover</string>
     <string name="entry_merged_remove_question">Remover %1$s?</string>
     <string name="entry_merged_last_member">Uma mesclagem mantém pelo menos uma fonte. Desfaça a mesclagem para encerrá-la.</string>
     <string name="entry_merged_unmerge">Desfazer mesclagem</string>
@@ -265,14 +244,11 @@
     <string name="entry_range_end">Selecione o final</string>
     <string name="entry_text_actions">Pesquisar ou copiar</string>
     <string name="entry_text_global_search">Pesquisa global</string>
-    <string name="entry_text_copy">Copiar</string>
     <!-- %1$s: o que foi copiado, como "Título". -->
     <string name="entry_text_copied">%1$s copiado para a área de transferência</string>
     <string name="entry_text_title">Título</string>
     <string name="entry_text_author">Autor</string>
     <string name="entry_cover_original">Original</string>
-    <string name="entry_cover_save">Salvar</string>
-    <string name="entry_cover_share">Compartilhar</string>
     <string name="entry_cover_saved">Capa salva</string>
     <string name="entry_cover_save_failed">Não foi possível salvar a capa</string>
     <string name="entry_hide_chapter">Ocultar capítulo</string>
@@ -311,7 +287,7 @@
     <string name="entry_edit_cover_sort_source">Fonte</string>
     <string name="entry_edit_cover_volume">Volume %1$s</string>
     <string name="entry_edit_cover_volume_short">Vol. %1$s</string>
-    <string name="entry_edit_looking_up">Buscando detalhes e capas</string>
+    <string name="entry_edit_looking_up">Procurando detalhes e capas</string>
     <string name="entry_edit_cover_season">Temporada %1$s</string>
     <string name="entry_edit_cover_other">Capa</string>
     <string name="entry_edit_add_tag">Adicionar tag</string>
@@ -320,10 +296,8 @@
     <string name="entry_edit_compare">Comparar</string>
     <string name="entry_edit_compare_current">Atual</string>
     <string name="entry_edit_compare_all">Tudo de %1$s</string>
-    <string name="entry_edit_compare_apply">Aplicar</string>
     <string name="entry_edit_lookup_failed">Não foi possível pesquisar os serviços</string>
     <string name="entry_edit_lookup_unreached">Não foi possível acessar %1$s</string>
-    <string name="entry_edit_retry">Tentar novamente</string>
     <string name="entry_edit_cover_not_loaded">Não foi possível carregar esta capa. Tente novamente ou escolha outra.</string>
     <string name="entry_edit_discard_title">Descartar alterações?</string>
     <string name="entry_edit_discard_message">O que você mudou ainda não foi salvo.</string>

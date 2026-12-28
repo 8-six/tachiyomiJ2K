@@ -38,6 +38,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The read duration week: week and day arrows, the range with its total, day chips and the date range picker. */
 @Composable
@@ -187,12 +188,12 @@ private fun RangePickerDialog(
                 },
                 enabled = pickerState.selectedStartDateMillis != null,
             ) {
-                Text(text = stringResource(R.string.stats_period_confirm))
+                Text(text = stringResource(UiR.string.ui_apply))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.stats_period_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     ) {

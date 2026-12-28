@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.stateDescription
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val RECENTS_FILTER_TAG = "recents_filter"
 
@@ -23,7 +24,7 @@ internal fun RecentsFilterButton(
     active: String?,
     onClick: () -> Unit,
 ) {
-    val label = stringResource(R.string.recents_filter)
+    val label = stringResource(UiR.string.ui_filter)
 
     TachiTooltip(label = label) {
         TachiIconButton(

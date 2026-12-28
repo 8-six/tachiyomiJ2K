@@ -24,7 +24,7 @@ internal class MigrationMotionTest : MotionTest() {
             tap(hasTestTag(EXTENSIONS_MIGRATION_TAG), then = 900)
             tap(hasText("Cais Mangá"), inside = MIGRATION_SOURCES_LIST_TAG, then = 900)
 
-            step("Uma obra")
+            step("Uma série")
             tap(hasTitle(ExampleWorks.wind), inside = MIGRATION_WORKS_LIST_TAG, then = 2_000)
             tap(hasText("O que levar"))
             tap(hasText("O que levar"))

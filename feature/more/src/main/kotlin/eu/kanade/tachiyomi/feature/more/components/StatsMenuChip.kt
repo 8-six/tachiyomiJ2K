@@ -27,7 +27,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.feature.more.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's outlined chip that opens a menu under it; [menu] gets a way to close it. */
 @Suppress("LongParameterList", "LongMethod") // One chip: icon, clear button and the menu it opens.
@@ -90,11 +90,11 @@ internal fun StatsMenuChip(
             )
 
             if (onClear != null) {
-                TachiTooltip(label = stringResource(R.string.stats_filter_clear)) {
+                TachiTooltip(label = stringResource(UiR.string.ui_clear)) {
                     TachiIconButton(onClick = onClear) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.stats_filter_clear),
+                            contentDescription = stringResource(UiR.string.ui_clear),
                             modifier = Modifier.size(FilterChipDefaults.IconSize),
                         )
                     }

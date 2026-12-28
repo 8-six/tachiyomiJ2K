@@ -54,8 +54,10 @@ To see them all, with the colors, text styles and icons, run `tools/screenshots/
 ## Motion
 
 - A value that moves uses `MaterialTheme.motionScheme`: a `Spatial` spec for size and position, an `Effects` spec for
-  color and alpha. It already follows the animation speed.
-- With `LocalReduceMotion.current` on, it uses `snap()`.
+  color and alpha. It already follows the animation speed, and snaps under reduced motion. A `tween`, a `spring` or an
+  animation left with its default spec does neither, and then has to ask `LocalReduceMotion`.
+- The rows of a list take `tachiRowMotion()`, not `animateItem()`. What opens under a row takes `tachiUnfoldEnter()` and
+  `tachiFoldExit()`.
 - Content that replaces other content uses `tachiFadeThrough`. Sheets, bars and counters have their own in
   `TachiTransitions.kt`.
 
@@ -64,7 +66,7 @@ To see them all, with the colors, text styles and icons, run `tools/screenshots/
 animationSpec = tween(durationMillis = 300)
 
 // Instead
-animationSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec()
+animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
 ```
 
 ## Text and access

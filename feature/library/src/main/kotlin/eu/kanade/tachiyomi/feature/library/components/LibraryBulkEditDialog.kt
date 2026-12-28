@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.library.state.toEdit
 import eu.kanade.tachiyomi.feature.library.state.withTagsAdded
 import eu.kanade.tachiyomi.feature.library.state.withTagsReset
 import eu.kanade.tachiyomi.feature.library.state.withoutTag
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val FieldSpacing = 8.dp
 private val SectionSpacing = 12.dp
@@ -97,12 +98,12 @@ internal fun LibraryBulkEditDialog(
             TachiTextButton(
                 onClick = { onEvent(LibraryEvent.SelectionEdited(form.withTagsAdded(typedTag).toEdit())) },
             ) {
-                Text(stringResource(R.string.library_edit_save))
+                Text(stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(LibraryEvent.BulkEditDismissed) }) {
-                Text(stringResource(R.string.library_edit_cancel))
+                Text(stringResource(UiR.string.ui_cancel))
             }
         },
     )

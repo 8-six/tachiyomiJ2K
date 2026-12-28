@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.recents.screens
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,11 +18,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiTipCard
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeading
 import eu.kanade.tachiyomi.feature.recents.components.RecentsItemRow
 import eu.kanade.tachiyomi.feature.recents.components.RecentsRowActions
-import eu.kanade.tachiyomi.feature.recents.components.RecentsSwipeTip
 import eu.kanade.tachiyomi.feature.recents.components.TomorrowCovers
 import eu.kanade.tachiyomi.feature.recents.components.TomorrowRow
 import eu.kanade.tachiyomi.feature.recents.components.dayTitle
@@ -34,6 +36,7 @@ import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.rows
 import java.time.LocalDate
 
+const val RECENTS_SWIPE_TIP_TAG = "recents_swipe_tip"
 const val RECENTS_LIST_TAG = "recents_list"
 
 private const val TIP_KEY = "tip"
@@ -68,9 +71,10 @@ internal fun RecentsList(
     ) {
         if (state.isSwipeTipShown) {
             item(key = TIP_KEY, contentType = TIP_KEY) {
-                RecentsSwipeTip(
+                TachiTipCard(
+                    text = stringResource(R.string.recents_swipe_tip),
                     onDismiss = { actions.onEvent(RecentsEvent.SwipeTipDismissed) },
-                    modifier = rowMotion(),
+                    modifier = tachiRowMotion().padding(top = scaled(8.dp)).testTag(RECENTS_SWIPE_TIP_TAG),
                 )
             }
         }
@@ -105,7 +109,7 @@ private fun LazyListScope.tomorrow(
     val isOpen = TOMORROW_KEY in state.openKeys && state.tomorrow.size > 1
 
     item(key = "$TOMORROW_KEY|title", contentType = "heading") {
-        RecentsHeading(title = stringResource(R.string.recents_tomorrow), modifier = rowMotion())
+        RecentsHeading(title = stringResource(R.string.recents_tomorrow), modifier = tachiRowMotion())
     }
 
     item(key = TOMORROW_KEY, contentType = TOMORROW_KEY) {
@@ -115,13 +119,13 @@ private fun LazyListScope.tomorrow(
             isOutlined = state.isOutlineOnCovers,
             onToggle = { actions.onEvent(RecentsEvent.ItemToggled(TOMORROW_KEY)) },
             onWorkClick = actions.links.onWork,
-            modifier = rowMotion(),
+            modifier = tachiRowMotion(),
         )
     }
 
     if (isOpen) {
         item(key = "$TOMORROW_KEY|covers", contentType = "covers") {
-            TomorrowCovers(releases = state.tomorrow, onWorkClick = actions.links.onWork, modifier = rowMotion())
+            TomorrowCovers(releases = state.tomorrow, onWorkClick = actions.links.onWork, modifier = tachiRowMotion())
         }
     }
 }
@@ -130,7 +134,7 @@ private fun LazyListScope.heading(
     date: LocalDate,
     title: @Composable () -> String,
 ) {
-    item(key = "day|$date", contentType = "heading") { RecentsHeading(title = title(), modifier = rowMotion()) }
+    item(key = "day|$date", contentType = "heading") { RecentsHeading(title = title(), modifier = tachiRowMotion()) }
 }
 
 private fun LazyListScope.dayRows(
@@ -150,7 +154,7 @@ private fun LazyListScope.dayRows(
             isFirst = index == 0,
             isLast = index == rows.lastIndex,
             actions = actions,
-            modifier = rowMotion(),
+            modifier = tachiRowMotion(),
         )
     }
 }

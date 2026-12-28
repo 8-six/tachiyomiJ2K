@@ -15,12 +15,12 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.domain.library.LibrarySearchComparator
-import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibrarySearchInsert
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's day pickers for "Date added", from the first work added ([earliest]) to today. */
 @Composable
@@ -100,11 +100,11 @@ private fun SearchPickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TachiTextButton(onClick = { onApply?.invoke() }, enabled = onApply != null) {
-                Text(text = stringResource(R.string.library_search_apply))
+                Text(text = stringResource(UiR.string.ui_apply))
             }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.library_search_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_cancel)) }
         },
     ) {
         // The range picker takes all the height it gets, so it leaves room for the buttons.

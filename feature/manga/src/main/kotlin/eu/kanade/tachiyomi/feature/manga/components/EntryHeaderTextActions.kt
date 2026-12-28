@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.manga.R
 import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's title and author: a tap offers a global search for the text or a copy, a long press copies it at once.
@@ -44,7 +45,7 @@ internal fun EntryTextActions(
         content(
             Modifier.combinedClickable(
                 onClickLabel = stringResource(R.string.entry_text_actions),
-                onLongClickLabel = stringResource(R.string.entry_text_copy),
+                onLongClickLabel = stringResource(UiR.string.ui_copy),
                 onLongClick = { copy(text) },
                 onClick = { isOpen = true },
             ),
@@ -69,7 +70,7 @@ internal fun EntryTextActions(
             }
 
             TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_text_copy)) },
+                text = { Text(stringResource(UiR.string.ui_copy)) },
                 onClick = {
                     isOpen = false
                     copy(text)

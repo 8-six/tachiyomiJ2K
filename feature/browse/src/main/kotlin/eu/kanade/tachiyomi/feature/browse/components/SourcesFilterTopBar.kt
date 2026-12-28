@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.domain.browse.SourcesSort
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCES_FILTER_SEARCH_TAG = "sources_filter_search"
 const val SOURCES_FILTER_MORE_TAG = "sources_filter_more_action"
@@ -67,7 +68,7 @@ internal fun SourcesFilterTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.browse_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = { if (state.isSearchOpen) onEvent(SourcesFilterEvent.SearchClosed) else onBack() },
             )
         },
@@ -75,7 +76,7 @@ internal fun SourcesFilterTopBar(
             if (!state.isSearchOpen) {
                 TachiIconButton(
                     icon = Icons.Default.Search,
-                    contentDescription = stringResource(R.string.source_search_open),
+                    contentDescription = stringResource(UiR.string.ui_search),
                     onClick = { onEvent(SourcesFilterEvent.SearchOpened) },
                 )
             }
@@ -100,7 +101,7 @@ private fun FilterMenu(
     Box {
         TachiIconButton(
             icon = Icons.Default.MoreVert,
-            contentDescription = stringResource(R.string.browse_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
             modifier = Modifier.testTag(SOURCES_FILTER_MORE_TAG),
         )

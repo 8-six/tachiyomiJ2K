@@ -11,7 +11,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -78,7 +78,7 @@ class StatsDetailsScreenshotTest {
         }
 
         if (openSearch) {
-            val search = RuntimeEnvironment.getApplication().getString(R.string.stats_search)
+            val search = RuntimeEnvironment.getApplication().getString(UiR.string.ui_search)
 
             composeRule.onNodeWithContentDescription(search).performClick()
             composeRule.onNode(hasSetTextAction()).performTextInput("webtoon")

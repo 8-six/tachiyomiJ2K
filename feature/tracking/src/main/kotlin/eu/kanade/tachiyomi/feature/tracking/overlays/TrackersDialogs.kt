@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.account
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKERS_USERNAME_TAG = "trackers_username"
 const val TRACKERS_PASSWORD_TAG = "trackers_password"
@@ -70,7 +71,7 @@ internal fun TrackersDialogs(
                 },
                 dismissButton = {
                     TachiTextButton(onClick = { onEvent(TrackersEvent.DialogDismissed) }) {
-                        Text(text = stringResource(R.string.tracking_cancel))
+                        Text(text = stringResource(UiR.string.ui_cancel))
                     }
                 },
             )
@@ -135,7 +136,7 @@ internal fun CredentialsDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.tracking_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

@@ -65,6 +65,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // J2K's search card: the 56 dp action bar less its 4 dp margins, a touch target tall.
 private val SearchCardHeight = TachiTokens.TouchTarget
@@ -284,7 +285,7 @@ private fun LibrarySearchCard(
                 if (searchState.field.text.isNotEmpty()) {
                     TachiIconButton(
                         icon = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.library_search_clear),
+                        contentDescription = stringResource(UiR.string.ui_clear),
                         onClick = { searchState.field.clearText() },
                     )
                 }

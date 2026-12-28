@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
-import eu.kanade.tachiyomi.feature.more.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +31,7 @@ internal fun MoreBackButton(
 ) {
     TachiIconButton(
         icon = Icons.AutoMirrored.Filled.ArrowBack,
-        contentDescription = stringResource(R.string.more_back),
+        contentDescription = stringResource(UiR.string.ui_back),
         onClick = onBack,
         modifier = modifier,
     )

@@ -339,10 +339,12 @@ private fun EntryScaffold(
             snackbarHost = { TachiSnackbarHost(snackbar) },
             floatingActionButtonPosition = state.readButtonSide.position,
             floatingActionButton = {
+                val motion = MaterialTheme.motionScheme
+
                 AnimatedVisibility(
                     visible = isReadButtonShown && !state.selection.isActive,
-                    enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
-                    exit = scaleOut() + fadeOut(),
+                    enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+                    exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
                 ) {
                     state.readingTarget?.let { target ->
                         ReadButton(

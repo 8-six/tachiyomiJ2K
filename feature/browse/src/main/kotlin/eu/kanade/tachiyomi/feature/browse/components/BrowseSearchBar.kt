@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val BROWSE_SEARCH_TAG = "browse_search"
 const val BROWSE_GLOBAL_SEARCH_TAG = "browse_global_search"
@@ -40,7 +41,7 @@ internal fun BrowseSearchBar(
     TachiSearchBar(
         field = field,
         hint = stringResource(R.string.browse_search),
-        clearLabel = stringResource(R.string.browse_search_clear),
+        clearLabel = stringResource(UiR.string.ui_clear_search),
         onSearch = search ?: endTyping,
         modifier = modifier,
         fieldModifier = Modifier.testTag(BROWSE_SEARCH_TAG),

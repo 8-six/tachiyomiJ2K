@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryPage
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_CATEGORY_NAME_TAG = "source_category_name"
 
@@ -82,7 +83,7 @@ internal fun SourceCategoryDialogs(
 private fun pageTitle(page: SourceCategoryPage): String =
     when (page) {
         SourceCategoryPage.Picker, SourceCategoryPage.Manager -> stringResource(R.string.source_categories)
-        SourceCategoryPage.Naming -> stringResource(R.string.source_category_new)
+        SourceCategoryPage.Naming -> stringResource(UiR.string.ui_new_category)
         is SourceCategoryPage.Editing -> page.name
         is SourceCategoryPage.Deleting -> stringResource(R.string.source_category_delete_title)
     }
@@ -188,10 +189,10 @@ private fun ConfirmButton(
     val (label, event) =
         when (page) {
             SourceCategoryPage.Picker -> R.string.source_category_edit to SourceCategoryEvent.ManagerOpened
-            SourceCategoryPage.Manager -> R.string.source_category_new to SourceCategoryEvent.NewClicked
-            SourceCategoryPage.Naming -> R.string.source_category_create to SourceCategoryEvent.Named(name)
-            is SourceCategoryPage.Editing -> R.string.source_save to SourceCategoryEvent.Saved
-            is SourceCategoryPage.Deleting -> R.string.source_category_delete to SourceCategoryEvent.DeleteConfirmed
+            SourceCategoryPage.Manager -> UiR.string.ui_new_category to SourceCategoryEvent.NewClicked
+            SourceCategoryPage.Naming -> UiR.string.ui_create to SourceCategoryEvent.Named(name)
+            is SourceCategoryPage.Editing -> UiR.string.ui_save to SourceCategoryEvent.Saved
+            is SourceCategoryPage.Deleting -> UiR.string.ui_delete to SourceCategoryEvent.DeleteConfirmed
         }
 
     TachiTextButton(onClick = { onEvent(event) }, enabled = isEnabled) {
@@ -207,7 +208,7 @@ private fun DismissButton(
 ) {
     if (page is SourceCategoryPage.Editing && !page.isNew) {
         TachiTextButton(onClick = { onEvent(SourceCategoryEvent.DeleteClicked) }) {
-            Text(text = stringResource(R.string.source_category_delete))
+            Text(text = stringResource(UiR.string.ui_delete))
         }
     } else {
         CancelButton(onEvent = onEvent)
@@ -217,7 +218,7 @@ private fun DismissButton(
 @Composable
 private fun CancelButton(onEvent: (SourceCategoryEvent) -> Unit) {
     TachiTextButton(onClick = { onEvent(SourceCategoryEvent.Dismissed) }) {
-        Text(text = stringResource(R.string.source_cancel))
+        Text(text = stringResource(UiR.string.ui_cancel))
     }
 }
 

@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val DragElevation = 6.dp
 private const val CREATE_KEY = "create"
@@ -77,9 +79,9 @@ private fun LazyItemScope.ReorderableCategoryItem(
     val currentOnAction by rememberUpdatedState(onAction)
     val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnAction(CategoryAction.Reorder(ids)) }
     val isDragged = reorder.draggedId == row.id
-    val placement = if (isDragged) Modifier.dragged(reorder) else Modifier.animateItem()
+    val placement = if (isDragged) Modifier.dragged(reorder) else tachiRowMotion()
     val card = Modifier.tachiCardRow(isFirst = false, isLast = index == order.rows.lastIndex)
-    val moveLabels = stringResource(R.string.library_move_up) to stringResource(R.string.library_move_down)
+    val moveLabels = stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
 
     Box(
         modifier =

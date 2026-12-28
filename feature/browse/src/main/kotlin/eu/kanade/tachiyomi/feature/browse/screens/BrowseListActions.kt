@@ -16,4 +16,6 @@ internal data class BrowseListActions(
     /** Opens the site of a source that failed. */
     val onWebView: (source: BrowseSource, url: String) -> Unit,
     val onSettings: ((BrowseSource) -> Unit)? = null,
+    /** Takes what is typed to the search across all sources. */
+    val onGlobalSearch: ((String) -> Unit)? = null,
 )

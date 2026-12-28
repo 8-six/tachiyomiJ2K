@@ -12,12 +12,10 @@
     <string name="tracking_started_reading_date">Data de início da leitura</string>
     <string name="tracking_finished_reading_date">Data de término da leitura</string>
     <string name="tracking_choose_date">Escolher</string>
-    <string name="tracking_clear_search">Limpar pesquisa</string>
     <string name="tracking_refresh">Atualizar rastreamento</string>
     <string name="tracking_offline">Sem conexão com a internet</string>
     <string name="tracking_chapters_of">%1$d / %2$d</string>
     <string name="tracking_none">Nenhum serviço pode rastrear esta série</string>
-    <string name="tracking_back">Voltar</string>
     <string name="tracking_add">Adicionar rastreamento</string>
     <string name="tracking_options">Opções de rastreamento</string>
     <string name="tracking_track_privately">Rastrear em privado</string>
@@ -38,9 +36,7 @@
     <string name="tracking_unknown_status">Estado desconhecido</string>
     <string name="tracking_use_suggested_date">Usar data sugerida</string>
     <string name="tracking_suggested_date">Sugerida: %1$s</string>
-    <string name="tracking_edit">Editar</string>
     <string name="tracking_search_hint">Pesquisar %1$s</string>
-    <string name="tracking_close_search">Fechar pesquisa</string>
     <string name="tracking_no_results">Nenhum resultado encontrado</string>
     <string name="tracking_search_failed">A pesquisa falhou</string>
     <string name="tracking_searching">Pesquisando…</string>
@@ -59,8 +55,6 @@
     <string name="tracking_username">Nome de usuário</string>
     <string name="tracking_email">Endereço de email</string>
     <string name="tracking_password">Senha</string>
-    <string name="tracking_cancel">Cancelar</string>
-    <string name="tracking_ok">OK</string>
     <string name="tracking_progress">Progresso</string>
     <string name="tracking_update_after_reading">Atualizar rastreamento após a leitura</string>
     <string name="tracking_update_marked_read">Atualizar rastreamento após marcar como lido</string>
@@ -141,7 +135,6 @@
     <string name="anilist_min_tag_rank">Relevância das marcações do AniList</string>
     <string name="anilist_min_tag_rank_summary">Mantém só as marcações com que pelo menos esta porcentagem de usuários do AniList concorda</string>
     <string name="tracker_details_percent">%1$d%%</string>
-    <string name="tracker_details_save">Salvar</string>
     <string name="tracker_details_per_tracker">Serviços usados</string>
     <string name="tracker_details_trackers_info">Os detalhes são obtidos dos serviços nesta ordem. O serviço preferido de uma série, definido na página dela, continua vindo primeiro.</string>
     <string name="tracker_details_per_tracker_info">Serviços desativados são ignorados nas sincronizações automáticas.</string>
@@ -151,10 +144,6 @@
     <string name="tracker_title_style_romaji">Romanizado</string>
     <string name="tracker_title_style_native">Original</string>
     <string name="ordered_selection_info">Arraste a alça, ou use as ações Mover para cima e Mover para baixo, para reordenar. A primeira opção ativada que tiver resposta é usada; as seguintes são alternativas.</string>
-    <string name="ordered_selection_reset">Redefinir</string>
-    <string name="ordered_selection_drag_handle">Arraste para reordenar</string>
-    <string name="ordered_selection_move_up">Mover para cima</string>
-    <string name="ordered_selection_move_down">Mover para baixo</string>
     <string name="mangabaka_details">Detalhes do MangaBaka</string>
     <string name="mangabaka_title_language">Idioma do título</string>
     <string name="mangabaka_title_native">Título original</string>

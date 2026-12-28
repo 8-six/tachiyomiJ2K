@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val LIBRARY_MORE_TAG = "library_more_action"
 
@@ -41,7 +42,7 @@ internal fun LibraryOverflowMenu(
     Box {
         TachiIconButton(
             icon = Icons.Default.MoreVert,
-            contentDescription = stringResource(R.string.library_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
             modifier = Modifier.testTag(LIBRARY_MORE_TAG),
         )

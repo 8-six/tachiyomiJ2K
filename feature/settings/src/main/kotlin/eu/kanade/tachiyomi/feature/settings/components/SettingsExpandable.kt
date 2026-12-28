@@ -3,10 +3,6 @@ package eu.kanade.tachiyomi.feature.settings.components
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -24,6 +20,8 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 
 private const val HALF_TURN = 180f
@@ -80,13 +78,11 @@ internal fun SettingsExpandableRow(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val motion = MaterialTheme.motionScheme
-
     AnimatedVisibility(
         visible = isExpanded,
         modifier = modifier,
-        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-        exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.defaultEffectsSpec()),
+        enter = tachiUnfoldEnter(),
+        exit = tachiFoldExit(),
     ) {
         TachiCardDepth(content = content)
     }

@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderFold
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSwitchRow
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // J2K's slider of the vertical bar's height.
 private val HEIGHT_RANGE = 60..100
@@ -111,7 +112,7 @@ private fun SeekbarModesRow(
                 }
             },
             confirmButton = {
-                TachiTextButton(onClick = { isOpen = false }) { Text(text = stringResource(R.string.manga_reader_ok)) }
+                TachiTextButton(onClick = { isOpen = false }) { Text(text = stringResource(UiR.string.ui_ok)) }
             },
         )
     }

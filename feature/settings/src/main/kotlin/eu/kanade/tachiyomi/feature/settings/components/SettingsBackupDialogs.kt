@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsRestoreCheck
 import eu.kanade.tachiyomi.feature.settings.state.SettingsRestoreOption
 import android.R as AndroidR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's "What do you want to backup?": library entries stay ticked; sensitive settings carry their warning. */
 @Composable
@@ -60,7 +61,7 @@ internal fun SettingsBackupCreateDialog(
             }
         },
         confirmButton = {
-            TachiTextButton(onClick = onCreate) { Text(text = stringResource(R.string.create)) }
+            TachiTextButton(onClick = onCreate) { Text(text = stringResource(UiR.string.ui_create)) }
         },
         dismissButton = {
             TachiTextButton(onClick = { onAction(SettingsBackupAction.DialogDismissed) }) {

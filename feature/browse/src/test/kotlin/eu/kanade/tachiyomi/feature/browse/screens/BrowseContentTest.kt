@@ -301,6 +301,17 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `a search with no match among the sources is offered in all of them`() {
+        val searches = mutableListOf<String>()
+
+        show(BrowseUiState(isLoading = false, query = "zzz "), onGlobalSearch = { query -> searches += query })
+
+        composeRule.onNodeWithText("Search all sources for “zzz”").performClick()
+
+        assertEquals(listOf("zzz"), searches)
+    }
+
+    @Test
     fun `pulling down brings the title back before it loads the covers again`() {
         val events = mutableListOf<BrowseEvent>()
 
@@ -358,7 +369,7 @@ class BrowseContentTest {
         assertTrue(appItemTop > groupingTop)
 
         // Every entry has an icon, as the app's own entries under them do, so their texts share one edge.
-        val grouping = composeRule.onNodeWithText("Group by repository", useUnmergedTree = true)
+        val grouping = composeRule.onNodeWithText("Group by store", useUnmergedTree = true)
         val categories = composeRule.onNodeWithText("Source categories", useUnmergedTree = true)
 
         assertEquals(grouping.getUnclippedBoundsInRoot().left, categories.getUnclippedBoundsInRoot().left)

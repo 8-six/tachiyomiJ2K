@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -18,7 +17,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.ui.R
 
 private const val ARROW_EXPANDED_DEGREES = 180f
@@ -56,7 +54,7 @@ fun TachiFoldArrow(
 ) {
     val turn by animateFloatAsState(
         targetValue = if (isExpanded) ARROW_EXPANDED_DEGREES else 0f,
-        animationSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "fold arrow",
     )
 

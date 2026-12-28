@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @Composable
 fun LegacyImportDialog(
@@ -189,7 +190,7 @@ private fun LegacyImportConfirmButton(
         LegacyImportUiState.NotFound,
         -> {
             TachiTextButton(onClick = { onEvent(LegacyImportEvent.CloseClicked) }) {
-                Text(stringResource(R.string.legacy_import_action_close))
+                Text(stringResource(UiR.string.ui_close))
             }
         }
 

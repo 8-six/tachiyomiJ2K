@@ -109,7 +109,6 @@ fun DownloadsContent(
                     ErrorState(
                         title = stringResource(R.string.downloads_load_failed),
                         message = stringResource(R.string.downloads_load_failed_message),
-                        retryLabel = stringResource(R.string.downloads_try_again),
                         onRetry = { onEvent(DownloadsEvent.Reloaded) },
                     )
                 }

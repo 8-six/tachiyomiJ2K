@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** A swipe hides the source at once and offers to show it again, as J2K's `hideCatalogue` does. */
 @Composable
@@ -30,7 +31,7 @@ internal fun rememberBrowseSourceHiding(
                 val result =
                     host.showSnackbar(
                         message = resources.getString(R.string.browse_source_hidden),
-                        actionLabel = resources.getString(R.string.browse_undo),
+                        actionLabel = resources.getString(UiR.string.ui_undo),
                         duration = SnackbarDuration.Long,
                     )
 

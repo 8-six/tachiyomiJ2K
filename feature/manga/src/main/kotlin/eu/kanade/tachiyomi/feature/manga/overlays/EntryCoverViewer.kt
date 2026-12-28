@@ -65,6 +65,7 @@ import eu.kanade.tachiyomi.feature.manga.components.CoverViewerLink
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.LocalCoverViewerLink
 import kotlin.math.roundToInt
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
 const val ENTRY_COVER_PICTURE_TAG = "entry_cover_picture"
@@ -206,7 +207,7 @@ private fun BoxScope.CloseButton(
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
         TachiIconButton(
             icon = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.entry_close),
+            contentDescription = stringResource(UiR.string.ui_close),
             onClick = onDismiss,
             modifier =
                 Modifier

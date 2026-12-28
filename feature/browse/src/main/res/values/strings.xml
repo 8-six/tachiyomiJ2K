@@ -2,10 +2,7 @@
 <resources>
     <string name="browse_title">Browse</string>
     <string name="browse_search">Search works in every source</string>
-    <string name="browse_search_clear">Clear search</string>
-    <string name="browse_filter">Filter</string>
-    <string name="browse_more_options">More options</string>
-    <string name="browse_group_by_repository">Group by repository</string>
+    <string name="browse_group_by_repository">Group by store</string>
     <string name="browse_local_folders">Local folders</string>
     <string name="browse_settings">Settings</string>
     <string name="browse_sources">Sources</string>
@@ -25,14 +22,13 @@
     <string name="browse_sources_none_shown">None of %1$d</string>
     <string name="browse_section_other">Other</string>
     <string name="browse_section_all">All</string>
-    <string name="browse_section_unknown_repository">Unknown repository</string>
+    <string name="browse_section_unknown_repository">Unknown store</string>
     <string name="browse_local_source">Local source</string>
     <string name="browse_local_unreadable_book">Cannot read %1$s. Check that the file is complete, then refresh.</string>
     <string name="browse_latest">Latest</string>
     <string name="browse_pin">Pin</string>
     <string name="browse_unpin">Unpin</string>
     <string name="browse_source_hidden">Source hidden</string>
-    <string name="browse_undo">Undo</string>
     <string name="browse_kind_all">All</string>
     <string name="browse_kind_manga">Manga</string>
     <string name="browse_kind_novel">Novel</string>
@@ -40,7 +36,6 @@
     <string name="browse_no_sources_message">Install extensions or LNReader plugins, or turn on more languages in Languages and sources.</string>
     <string name="browse_no_results">No sources match your search</string>
     <string name="browse_error">Sources could not be loaded</string>
-    <string name="browse_back">Back</string>
     <string name="browse_sort_alphabetically">Alphabetically</string>
     <string name="browse_sort_enabled">Enabled</string>
     <string name="browse_enable_all">Enable all</string>
@@ -68,15 +63,11 @@
     <string name="source_settings_save_failed">The setting could not be saved</string>
     <string name="source_popular">Popular</string>
     <string name="source_search_hint">Search…</string>
-    <string name="source_search_open">Search</string>
-    <string name="source_search_close">Close search</string>
     <string name="source_display_list">Show as list</string>
     <string name="source_display_grid">Show as grid</string>
     <string name="source_unavailable">This source is not installed</string>
     <string name="source_load_failed">This source could not be loaded</string>
     <string name="source_page_failed">The next page could not be loaded</string>
-    <string name="source_retry">Retry</string>
-    <string name="source_open_in_webview">Open in WebView</string>
     <string name="source_error_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it.</string>
     <string name="source_error_login">The site asks you to log in. Open it in WebView to log in.</string>
     <string name="source_error_network">Could not connect to the site. Check the internet connection and try again.</string>
@@ -89,12 +80,8 @@
     <string name="source_added">Added to library</string>
     <string name="source_removed">Removed from library</string>
     <string name="source_remove_title">Remove from library?</string>
-    <string name="source_remove">Remove</string>
-    <string name="source_cancel">Cancel</string>
     <string name="source_some_filters">Some filters could not be applied</string>
     <string name="source_no_filters">None of the saved filters exist in this source</string>
-    <string name="source_filter_title">Filter</string>
-    <string name="source_filter_reset">Reset</string>
     <string name="source_filter_save">Save search</string>
     <string name="source_sort_ascending">%1$s, ascending</string>
     <string name="source_sort_descending">%1$s, descending</string>
@@ -107,7 +94,6 @@
     <string name="source_history_filters_only">Filters only</string>
     <string name="source_save_name">Name</string>
     <string name="source_save_all_sources">Show on all sources</string>
-    <string name="source_save">Save</string>
     <string name="source_categories_title">Add to categories</string>
     <string name="source_categories_add">Add</string>
     <string name="source_add_to_library">Add to library</string>
@@ -135,10 +121,7 @@
     <string name="source_categories_summary">Group sources to limit Browse or the global search to a group.</string>
     <string name="source_category_none">None</string>
     <string name="source_category_edit">Edit categories</string>
-    <string name="source_category_new">New category</string>
-    <string name="source_category_create">Create</string>
     <string name="source_category_taken">A category with this name already exists</string>
-    <string name="source_category_delete">Delete</string>
     <string name="source_category_delete_title">Delete category?</string>
     <string name="source_category_empty">No enabled source is in the category %1$s.</string>
     <string name="global_search_only_extension">Only %1$s</string>

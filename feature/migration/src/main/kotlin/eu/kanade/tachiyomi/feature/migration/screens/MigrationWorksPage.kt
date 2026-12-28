@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationPage
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSide
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_WORKS_TAG = "migration_works"
 
@@ -196,7 +197,7 @@ private fun FooterNote(
         )
 
         if (error == MigrationError.DESTINATION_FETCH_FAILED) {
-            TachiTextButton(onClick = onRetry) { Text(stringResource(R.string.migration_online_retry)) }
+            TachiTextButton(onClick = onRetry) { Text(stringResource(UiR.string.ui_retry)) }
         }
     }
 }

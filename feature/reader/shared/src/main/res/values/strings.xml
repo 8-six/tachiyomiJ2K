@@ -16,11 +16,9 @@
     <string name="reader_error_content_source_error">The source could not load this chapter. Try again later, or update the extension.</string>
     <string name="reader_error_content_rate_limited">The site is limiting requests. Wait a moment and try again.</string>
     <string name="reader_error_content_timeout">The site took too long to answer. Try again.</string>
-    <string name="reader_retry">Retry</string>
     <string name="reader_loading_chapter">Loading chapter…</string>
     <string name="reader_error_content_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it.</string>
     <string name="reader_error_content_login_required">The site asks you to log in. Open it in WebView to log in.</string>
-    <string name="reader_open_in_webview">Open in WebView</string>
     <!-- %1$s: one of the reader_color_lut_problem_* reasons. -->
     <string name="reader_color_lut_invalid">Not a usable .cube LUT: %1$s</string>
     <string name="reader_color_lut_problem_not_3d">it is not a 3D LUT. Choose a .cube file with LUT_3D_SIZE</string>
@@ -37,7 +35,6 @@
     <string name="reader_rotation_landscape">Landscape</string>
     <string name="reader_rotation_locked_portrait">Locked portrait</string>
     <string name="reader_rotation_locked_landscape">Locked landscape</string>
-    <string name="reader_back">Back</string>
     <string name="reader_open_entry">Open details</string>
     <string name="reader_chapters">Chapters</string>
     <string name="reader_settings">Reader settings</string>

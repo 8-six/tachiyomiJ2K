@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.reader.shared.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's reader toolbar: back, the work's title over the open chapter, and the reader's own [actions]. */
 @Suppress("LongParameterList") // The two lines, their actions and the slot both readers fill.
@@ -44,7 +45,7 @@ fun ReaderTopBar(
             navigationIcon = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.reader_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                     onClick = onBack,
                 )
             },

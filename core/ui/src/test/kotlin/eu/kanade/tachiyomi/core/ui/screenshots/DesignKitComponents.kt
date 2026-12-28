@@ -83,6 +83,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRows
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldTitle
+import eu.kanade.tachiyomi.core.ui.components.TachiGlobalSearchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
@@ -128,6 +129,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.TachiTipCard
 import eu.kanade.tachiyomi.core.ui.components.TachiToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
@@ -375,6 +377,11 @@ internal fun RowSection() {
             TachiSwipeRow(onSwipe = {}, background = { _, _ -> }) {
                 TachiListItem(headlineContent = { Text("Swipe me") }, colors = tachiItemColors())
             }
+        }
+
+        Specimen("TachiGlobalSearchRow, TachiTipCard") {
+            TachiGlobalSearchRow(query = "Frieren", onClick = {})
+            TachiTipCard(text = "What the page does not show", onDismiss = {})
         }
 
         Specimen("TachiCheckRow, TachiRadioRow, TachiSwitchRow, TachiTriStateRow") {

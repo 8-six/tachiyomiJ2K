@@ -45,8 +45,8 @@ internal fun ReaderTapZones(
 ) {
     AnimatedVisibility(
         visible = state.isTapZonesShown && state.error == null && !state.isLoading,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
     ) {
         val mode = state.readingMode
         val settings = state.settings

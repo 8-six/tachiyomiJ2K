@@ -91,9 +91,8 @@ internal fun LazyListScope.chapterRows(
                 onEvent = actions.onChapterEvent,
                 modifier =
                     Modifier
-                        // Rows only fade: a placement animation of their own would lag the header as its
-                        // description unfolds, and they would cross the count row above them.
-                        .animateItem(placementSpec = null)
+                        // No animateItem: under the shared transition it puts the rows where the header will end,
+                        // over what is still folding away.
                         .padding(start = side, end = side, bottom = gap)
                         .tachiSharedBounds(transitionKey)
                         .clip(tachiCardShape(isFirst = isFirst, isLast = isLast)),

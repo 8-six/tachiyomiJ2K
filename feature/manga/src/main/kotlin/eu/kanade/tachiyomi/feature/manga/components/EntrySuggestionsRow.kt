@@ -2,9 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -39,6 +36,7 @@ import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_SUGGESTIONS_TAG = "entry_suggestions"
 const val ENTRY_SUGGESTIONS_RETRY_TAG = "entry_suggestions_retry"
@@ -72,12 +70,7 @@ fun EntrySuggestionsRow(
     AnimatedVisibility(
         visible = suggestions.isShown,
         enter = EnterTransition.None,
-        exit =
-            if (LocalReduceMotion.current) {
-                ExitTransition.None
-            } else {
-                shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut()
-            },
+        exit = tachiFoldExit(),
     ) {
         Column(modifier = modifier.fillMaxWidth().testTag(ENTRY_SUGGESTIONS_TAG)) {
             val isLoaded = shown.status == EntrySuggestions.Status.LOADED
@@ -166,7 +159,7 @@ private fun FailedSuggestions(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TachiTextButton(onClick = onRetry, modifier = Modifier.testTag(ENTRY_SUGGESTIONS_RETRY_TAG)) {
-            Text(stringResource(R.string.entry_suggestions_retry))
+            Text(stringResource(UiR.string.ui_retry))
         }
     }
 }

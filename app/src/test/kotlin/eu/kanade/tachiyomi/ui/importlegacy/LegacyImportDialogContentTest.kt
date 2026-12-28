@@ -24,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -166,7 +167,7 @@ class LegacyImportDialogContentTest {
         val expected = localized(R.string.legacy_import_done, works(3), chapters(7), ignored(2))
 
         composeRule.onNodeWithText(expected).assertIsDisplayed()
-        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_close)).performClick()
 
         assertEquals(listOf<LegacyImportEvent>(LegacyImportEvent.CloseClicked), events)
     }
@@ -239,7 +240,7 @@ class LegacyImportDialogContentTest {
             composeRule.onNodeWithText("secret", substring = true).assertDoesNotExist()
         }
 
-        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_close)).performClick()
 
         assertEquals(listOf<LegacyImportEvent>(LegacyImportEvent.CloseClicked), events)
     }
@@ -257,7 +258,7 @@ class LegacyImportDialogContentTest {
         val expected = localized(R.string.legacy_import_failed, reason)
 
         composeRule.onNodeWithText(expected).assertIsDisplayed()
-        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_close)).performClick()
 
         assertEquals(listOf<LegacyImportEvent>(LegacyImportEvent.CloseClicked), events)
     }
@@ -270,7 +271,7 @@ class LegacyImportDialogContentTest {
         composeRule.onNodeWithText(localized(R.string.legacy_import_not_found)).assertIsDisplayed()
         composeRule.onNodeWithText(localized(R.string.legacy_import_action_import)).assertDoesNotExist()
         composeRule.onNodeWithText(localized(R.string.legacy_import_action_not_now)).assertDoesNotExist()
-        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_close)).performClick()
 
         assertEquals(listOf<LegacyImportEvent>(LegacyImportEvent.CloseClicked), events)
     }
@@ -281,7 +282,7 @@ class LegacyImportDialogContentTest {
         show(state = LegacyImportUiState.NotFound)
 
         composeRule.onNodeWithText(localized(R.string.legacy_import_not_found)).assertIsDisplayed()
-        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).assertIsDisplayed()
+        composeRule.onNodeWithText(localized(UiR.string.ui_close)).assertIsDisplayed()
     }
 
     @Test
@@ -295,7 +296,7 @@ class LegacyImportDialogContentTest {
     private fun assertNoActions() {
         composeRule.onNodeWithText(localized(R.string.legacy_import_action_import)).assertDoesNotExist()
         composeRule.onNodeWithText(localized(R.string.legacy_import_action_not_now)).assertDoesNotExist()
-        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).assertDoesNotExist()
+        composeRule.onNodeWithText(localized(UiR.string.ui_close)).assertDoesNotExist()
     }
 
     private fun show(

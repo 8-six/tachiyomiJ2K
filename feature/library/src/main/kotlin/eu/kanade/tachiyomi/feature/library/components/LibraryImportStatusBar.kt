@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Progress of a backup import, then its result with a Dismiss button. */
 @Composable
@@ -67,7 +68,7 @@ private fun StatusMessage(
     TachiListItem(
         modifier = modifier,
         trailingContent = {
-            TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.library_dismiss)) }
+            TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_dismiss)) }
         },
     ) {
         Text(text)

@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -13,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import kotlin.math.roundToInt
 
 // A spring ends within a hundredth of its range, which a long text would show as a last jump of several pixels; over
@@ -45,7 +43,7 @@ internal fun rememberUnfolding(isExpanded: Boolean): Unfolding {
     val progress =
         animateFloatAsState(
             targetValue = if (isExpanded) FULL else 0f,
-            animationSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.slowSpatialSpec(),
+            animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
             label = "unfolding",
         )
 

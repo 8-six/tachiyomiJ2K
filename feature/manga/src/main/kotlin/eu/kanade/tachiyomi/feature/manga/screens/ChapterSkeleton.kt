@@ -26,7 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
 import eu.kanade.tachiyomi.feature.manga.components.SkeletonBar
 import eu.kanade.tachiyomi.feature.manga.components.skeletonPulse
 import kotlinx.coroutines.delay
-import eu.kanade.tachiyomi.core.ui.R as CoreUiR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val ROWS = 6
 private const val TITLE_WIDTH = 0.45f
@@ -49,7 +49,7 @@ internal fun ChapterSkeleton(modifier: Modifier = Modifier) {
 
     if (!isDue) return
 
-    val label = stringResource(CoreUiR.string.ui_loading)
+    val label = stringResource(UiR.string.ui_loading)
     val alpha = skeletonPulse()
 
     Column(modifier = modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }) {

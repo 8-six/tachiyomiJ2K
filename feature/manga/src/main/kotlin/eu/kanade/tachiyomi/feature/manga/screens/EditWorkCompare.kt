@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 import eu.kanade.tachiyomi.feature.manga.state.comparedTo
 import eu.kanade.tachiyomi.feature.manga.state.filledFrom
 import eu.kanade.tachiyomi.feature.manga.state.taking
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val VALUE_LINES = 3
 
@@ -106,7 +107,7 @@ private fun CompareTopBar(
     ) {
         // The button has no room of its own around it, as an icon has.
         TachiButton(
-            text = stringResource(R.string.entry_edit_compare_apply),
+            text = stringResource(UiR.string.ui_apply),
             onClick = onApply,
             enabled = isApplicable,
             modifier = Modifier.padding(end = scaled(12.dp)),

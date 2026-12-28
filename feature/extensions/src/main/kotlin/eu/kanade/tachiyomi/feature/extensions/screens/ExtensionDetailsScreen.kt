@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsViewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSION_DETAILS_LIST_TAG = "extension_details_list"
 const val EXTENSION_UNINSTALL_CONFIRM_TAG = "extension_uninstall_confirm"
@@ -153,7 +154,7 @@ private fun ExtensionDetailsTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.extensions_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },
@@ -175,7 +176,7 @@ private fun DetailsMenu(
     Box {
         TachiIconButton(
             icon = Icons.Default.MoreVert,
-            contentDescription = stringResource(R.string.extensions_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
             modifier = Modifier.testTag(EXTENSION_DETAILS_MORE_TAG),
         )
@@ -288,7 +289,7 @@ private fun UninstallDialog(
     details: ExtensionDetails,
     onEvent: (ExtensionDetailsEvent) -> Unit,
 ) {
-    val confirm = if (details.isShared) R.string.extensions_uninstall else R.string.extensions_remove
+    val confirm = if (details.isShared) R.string.extensions_uninstall else UiR.string.ui_remove
 
     TachiAlertDialog(
         onDismissRequest = { onEvent(ExtensionDetailsEvent.UninstallDismissed) },
@@ -304,7 +305,7 @@ private fun UninstallDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(ExtensionDetailsEvent.UninstallDismissed) }) {
-                Text(text = stringResource(R.string.extensions_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

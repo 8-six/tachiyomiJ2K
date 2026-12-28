@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.main.EXTRA_SHOW_APP_UPDATE
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.updater.AppUpdateResult
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val UPDATES_CHANNEL_ID = "app_updates"
 private const val PROGRESS_CHANNEL_ID = "app_update_progress"
@@ -47,7 +48,7 @@ class AppUpdateNotifier(
                 .setAutoCancel(true)
 
         // J2K's two buttons: download without opening the app, and the release's page.
-        builder.addAction(0, context.getString(R.string.app_update_download), downloadIntent(update))
+        builder.addAction(0, context.getString(UiR.string.ui_download), downloadIntent(update))
 
         if (update.release.releaseLink.isNotBlank()) {
             builder.addAction(
@@ -65,7 +66,7 @@ class AppUpdateNotifier(
         percent: Int?,
         cancel: PendingIntent,
     ): ForegroundInfo {
-        val cancelText = context.getString(R.string.app_update_cancel)
+        val cancelText = context.getString(UiR.string.ui_cancel)
         val notification =
             builder(PROGRESS_CHANNEL_ID)
                 .setContentTitle(context.getString(R.string.app_update_downloading))

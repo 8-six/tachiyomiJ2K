@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's action mode in the toolbar's place: close, how many chapters are picked, select all and invert. A custom range
@@ -49,7 +50,7 @@ internal fun EntrySelectionTopBar(
         },
         actions = {
             BarButton(
-                label = R.string.entry_select_all,
+                label = UiR.string.ui_select_all,
                 icon = R.drawable.ic_select_all_24dp,
                 onClick = { onEvent(EntrySelectionEvent.AllSelected) },
             )

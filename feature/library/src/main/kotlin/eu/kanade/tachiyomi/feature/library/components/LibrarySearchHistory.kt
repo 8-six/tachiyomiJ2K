@@ -23,6 +23,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -41,7 +43,12 @@ internal fun LibrarySearchHistory(
     onSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(visible = isVisible && searchState.history.isNotEmpty(), modifier = modifier) {
+    AnimatedVisibility(
+        visible = isVisible && searchState.history.isNotEmpty(),
+        modifier = modifier,
+        enter = tachiUnfoldEnter(),
+        exit = tachiFoldExit(),
+    ) {
         SearchHistory(searchState = searchState, onSearch = onSearch)
     }
 }

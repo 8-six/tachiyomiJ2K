@@ -24,9 +24,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
-import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's 56 dp toolbar; the list reserves the same height under the status bar. */
 internal val EntryBarHeight = 56.dp
@@ -107,7 +107,7 @@ private fun DetailsBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.entry_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = actions.onBack,
             )
         },

@@ -9,7 +9,6 @@
     <string name="settings_advanced_summary">Depuração, rede, dados, importação legada</string>
     <string name="settings_import_legacy">Importar do TachiyomiJ2K</string>
     <string name="settings_import_legacy_summary">Importar séries, capítulos e categorias do tachiyomi.db</string>
-    <string name="back">Voltar</string>
     <string name="starting_screen">Tela inicial</string>
     <string name="last_used_library_recents">Último usado (Biblioteca ou Recentes)</string>
     <string name="library">Biblioteca</string>
@@ -47,10 +46,8 @@
     <string name="ext_installer_default">Padrão</string>
     <string name="ext_installer_summary">Permite instalar extensões sem a necessidade de confirmação do usuário e ativa atualizações automáticas para dispositivos anteriores ao Android 12</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instale e inicie o Shizuku para utilizá-lo como o instalador de extensões.</string>
-    <string name="ext_installer_shizuku_download">Baixar</string>
     <string name="help">Ajuda</string>
     <string name="search_settings">Pesquisar configurações</string>
-    <string name="clear">Limpar</string>
     <string name="no_results_found">Nenhum resultado encontrado</string>
     <string name="pref_manage_notifications">Gerenciar notificações</string>
     <string name="app_shortcuts">Atalhos do app</string>
@@ -124,7 +121,7 @@
     <string name="charging">Carregando</string>
     <string name="battery_not_low">Bateria não fraca</string>
     <string name="none">Nenhuma</string>
-    <string name="pref_library_update_manga_restriction">Pular a atualização de títulos</string>
+    <string name="pref_library_update_manga_restriction">Pular a atualização de séries</string>
     <string name="pref_update_only_completely_read">Com capítulos não lidos</string>
     <string name="pref_update_only_started">Que não tiveram a leitura iniciada</string>
     <string name="pref_update_only_non_completed">Com o estado \"Completo\"</string>
@@ -282,11 +279,9 @@
     <string name="novel_font_not_a_font">Não foi possível importar a fonte: o arquivo não é uma fonte utilizável</string>
     <string name="novel_font_too_large">Não foi possível importar a fonte: o arquivo passa de 64 MB</string>
     <string name="novel_font_unreadable">Não foi possível importar a fonte: não foi possível ler o arquivo</string>
-    <string name="novel_font_delete_">Apagar %1$s</string>
-    <string name="novel_font_delete_title_">Apagar %1$s?</string>
+    <string name="novel_font_delete_">Excluir %1$s</string>
+    <string name="novel_font_delete_title_">Excluir %1$s?</string>
     <string name="novel_font_delete_message">O arquivo da fonte é apagado deste aparelho. O texto que usa essa fonte volta para a fonte padrão.</string>
-    <string name="novel_font_delete">Apagar</string>
-    <string name="novel_fonts_close">Fechar</string>
     <string name="novel_text_size">Tamanho do texto</string>
     <string name="novel_line_height">Altura da linha</string>
     <string name="novel_letter_spacing">Espaçamento entre letras</string>
@@ -353,7 +348,7 @@
         <item quantity="many">Próximos %d capítulos não lidos</item>
         <item quantity="other">Próximos %d capítulos não lidos</item>
     </plurals>
-    <string name="hide_in_library_items">Ocultar títulos que já estão na biblioteca</string>
+    <string name="hide_in_library_items">Ocultar séries que já estão na biblioteca</string>
     <string name="show_duplicate_in_library_items">Mostrar selo \"Duplicado\"</string>
     <string name="show_duplicate_in_library_items_summary">Mostra um selo \"Duplicado\" em séries já presentes na biblioteca por outra extensão. Observação: algumas duplicatas podem não ser detectadas por diferenças em nomes ou URLs.</string>
     <string name="check_for_extension_updates">Verificar atualizações de extensões</string>
@@ -420,7 +415,6 @@
     </plurals>
     <string name="private_settings">Incluir configurações sensíveis (ex.: tokens de login dos serviços de rastreamento)</string>
     <string name="private_settings_warning">Quem tiver este arquivo pode entrar nos seus serviços de rastreamento. Mantenha-o em sigilo.</string>
-    <string name="create">Criar</string>
     <string name="restore">Restaurar</string>
     <string name="restore_content_full">Os dados do arquivo de backup serão restaurados.\n\nDepois, você precisará instalar as extensões que faltarem e entrar nos serviços de rastreamento para usá-los.</string>
     <string name="restore_missing_sources">Fontes faltando:</string>
@@ -491,12 +485,10 @@
     <string name="clear_db_exclude_read">Manter as séries com capítulos lidos</string>
     <string name="clear_database_completed">Séries excluídas</string>
     <string name="database_clean">Banco de dados limpo</string>
-    <string name="clear_database_select_all">Selecionar tudo</string>
     <string name="clear_database_select_inverse">Inverter a seleção</string>
     <string name="select_uninstalled_sources">Selecionar fontes desinstaladas</string>
     <string name="clear_database_sort_alphabetically">Alfabeticamente</string>
     <string name="clear_database_sort_most_entries">Mais séries</string>
-    <string name="clear_database_more_options">Mais opções</string>
     <string name="clear_database_uninstalled">Não instalada</string>
     <string name="data_management">Gerenciamento de dados</string>
     <string name="network">Rede</string>
@@ -512,7 +504,6 @@
     <string name="saves_error_logs">Salva os registros de erro em um arquivo para o compartilhamento com os desenvolvedores</string>
     <string name="dumping_crash_logs">Salvando os registros…</string>
     <string name="failed_to_get_logs">Falha ao obter os registros</string>
-    <string name="share">Compartilhar</string>
     <string name="pref_debug_info">Informações de depuração</string>
     <string name="debug_app_info">Informações do app</string>
     <string name="debug_device_info">Informações do dispositivo</string>
@@ -566,7 +557,6 @@
     <string name="certain_buttons_can_be_found">Certos botões podem estar em outros lugares se desativados aqui</string>
     <string name="reading_mode">Modo de leitura</string>
     <string name="rotation">Orientação</string>
-    <string name="open_in_webview">Abrir no WebView</string>
     <string name="crop_borders_paged">Aparar bordas (Paginado)</string>
     <string name="crop_borders_webtoon">Aparar bordas (Faixa longa)</string>
     <string name="reader_hdr_pages">Páginas HDR</string>
@@ -596,7 +586,6 @@
     <string name="use_last_saved_migration_preferences">Usar as últimas preferências de pré-migração salvas e fontes para migrar em massa</string>
     <string name="migration_sources_changed">Fontes de migração alteradas</string>
     <string name="you_can_migrate_in_library">Você também pode migrar selecionando as séries em sua biblioteca</string>
-    <string name="undo">Desfazer</string>
     <string name="suggestions">Sugestões</string>
     <string name="show_manga_suggestions">Mostrar sugestões na página da série</string>
     <string name="manga_suggestions_info">As sugestões pesquisam palavras do título na própria fonte da série, o que envia algumas requisições extras a essa fonte (algumas limitam a taxa), ou mostram o que AniList, MangaUpdates, MyAnimeList, ComicK e MangaBaka recomendam, sem precisar de conta; tocar numa delas pesquisa em todas as fontes. Elas ficam guardadas por 3 dias.</string>
@@ -699,7 +688,7 @@
     <string name="settings_recents_summary">Capítulos do dia, downloads, histórico</string>
     <string name="recents_list">Lista</string>
     <string name="collapse_day_chapters">Juntar capítulos do dia</string>
-    <string name="collapse_day_chapters_summary">Mostra em uma linha os capítulos de uma obra que saíram no mesmo dia</string>
+    <string name="collapse_day_chapters_summary">Mostra em uma linha os capítulos de uma série que saíram no mesmo dia</string>
     <string name="show_download_button">Mostrar botão de download</string>
     <string name="only_unread">Apenas não lido</string>
     <string name="only_downloaded">Apenas baixado</string>

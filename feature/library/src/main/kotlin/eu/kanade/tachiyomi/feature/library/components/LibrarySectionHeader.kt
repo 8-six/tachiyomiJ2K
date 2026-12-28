@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -205,7 +206,7 @@ private fun SectionUpdateButton(
     isUpdating: Boolean,
 ) {
     // The icon turns while this section's update runs, and the button waits until it is done.
-    val angle = if (isUpdating) rememberSpinAngle() else null
+    val angle = if (isUpdating && !LocalReduceMotion.current) rememberSpinAngle() else null
 
     TachiTooltip(label = stringResource(R.string.library_update_section, title)) {
         TachiIconButton(onClick = onClick, enabled = !isUpdating, modifier = Modifier.size(TachiTokens.TouchTarget)) {

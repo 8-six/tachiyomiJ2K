@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.components.reorderActions
 import eu.kanade.tachiyomi.core.ui.components.reorderHandle
 import eu.kanade.tachiyomi.core.ui.components.reorderedRow
 import eu.kanade.tachiyomi.feature.tracking.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ORDERED_SELECTION_ROW_TAG = "ordered_selection_row_"
 const val ORDERED_SELECTION_HANDLE_TAG = "ordered_selection_handle_"
@@ -57,7 +58,7 @@ internal fun ReorderableToggleList(
     val drag = remember { ReorderDrag() }
     val enabledCount = items.count { it.isEnabled }
     val moveLabels =
-        stringResource(R.string.ordered_selection_move_up) to stringResource(R.string.ordered_selection_move_down)
+        stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
 
     Column(modifier = modifier) {
         items.forEachIndexed { index, item ->
@@ -125,7 +126,7 @@ private fun ToggleListRow(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_drag_handle_24dp),
-                contentDescription = stringResource(R.string.ordered_selection_drag_handle),
+                contentDescription = stringResource(UiR.string.ui_drag_to_reorder),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

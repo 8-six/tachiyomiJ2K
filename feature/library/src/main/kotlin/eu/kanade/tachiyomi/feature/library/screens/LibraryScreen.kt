@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiGlobalSearchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
@@ -62,7 +63,6 @@ import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerBackState
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
-import eu.kanade.tachiyomi.feature.library.components.LibraryGlobalSearchRow
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
@@ -248,7 +248,10 @@ fun LibraryContent(
     var drawerHeight by remember { mutableIntStateOf(0) }
     // The grid keeps the room of the chips while the drawer grows over it, so it is not laid out on every frame.
     var gridRoom by remember { mutableIntStateOf(0) }
-    val gridRoomDp = with(LocalDensity.current) { gridRoom.toDp() }
+    var tipHeight by remember { mutableIntStateOf(0) }
+    // The tip stands where the drawer comes from, and only while the drawer is away.
+    val tipRoom = if (isFilterTipOpen && !state.isFilterTutorialShown) tipHeight else 0
+    val gridRoomDp = with(LocalDensity.current) { (gridRoom + tipRoom).toDp() }
 
     // The display options are a bottom sheet like Sort by and Group by, so the drawer's last stage opens it instead.
     val openDrawer: (LibraryDrawerStage) -> Unit = { stage ->
@@ -306,7 +309,7 @@ fun LibraryContent(
         snackbarHost = {
             TachiSnackbarHost(
                 moves.host,
-                modifier = Modifier.offset { IntOffset(x = 0, y = -drawerHeight) }.bottomBarPadding(),
+                modifier = Modifier.offset { IntOffset(x = 0, y = -drawerHeight - tipRoom) }.bottomBarPadding(),
             )
         },
         floatingActionButtonPosition =
@@ -329,7 +332,7 @@ fun LibraryContent(
                     ),
                 modifier =
                     Modifier
-                        .offset { IntOffset(x = 0, y = -drawerHeight) }
+                        .offset { IntOffset(x = 0, y = -drawerHeight - tipRoom) }
                         .bottomBarPadding()
                         .horizontalSwipe(state.display.moveSelectorAction(shownAt = hopperSide, onEvent = onEvent))
                         .hopperWiggle(state.display.isHopperTipPending),
@@ -368,6 +371,7 @@ fun LibraryContent(
                     isFilterTipOpen = false
                     onEvent(LibraryEvent.FilterTutorialDismissed)
                 },
+                onFilterTipHeightChange = { height -> tipHeight = height },
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -610,7 +614,7 @@ private fun LibraryResults(
         grid(modifier.fillMaxSize())
     } else {
         Column(modifier = modifier.fillMaxSize()) {
-            LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
+            TachiGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
             grid(Modifier.weight(1f).fillMaxWidth())
         }
     }
@@ -639,7 +643,7 @@ private fun LibraryEmptyBody(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (globalQuery != null) {
-                LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
+                TachiGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
             }
 
             // Only filters that are on are named.

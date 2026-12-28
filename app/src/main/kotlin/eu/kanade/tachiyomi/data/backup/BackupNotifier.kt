@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import java.time.Duration
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // J2K's channel ids, so users who move from J2K find the same channels in the system settings.
 private const val PROGRESS_CHANNEL_ID = "backup_restore_progress_channel"
@@ -80,7 +81,7 @@ class BackupNotifier(
         val share =
             NotificationCompat.Action(
                 R.drawable.ic_share_24dp,
-                application.getString(R.string.backup_share),
+                application.getString(UiR.string.ui_share),
                 openFile(intent = send, uri = uri, request = SHARE_REQUEST),
             )
 

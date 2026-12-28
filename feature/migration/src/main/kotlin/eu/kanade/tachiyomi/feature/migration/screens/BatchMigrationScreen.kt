@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationPhase
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationUiState
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationViewModel
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @Composable
 fun BatchMigrationScreen(
@@ -85,11 +86,11 @@ fun BatchMigrationContent(
                 title = batchTitle(state),
                 navigationIcon = {
                     if (state.phase != BatchMigrationPhase.APPLYING) {
-                        TachiTooltip(label = stringResource(R.string.migration_back)) {
+                        TachiTooltip(label = stringResource(UiR.string.ui_back)) {
                             TachiIconButton(onClick = back) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.migration_back),
+                                    contentDescription = stringResource(UiR.string.ui_back),
                                 )
                             }
                         }

@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
@@ -114,7 +113,7 @@ private fun MainRailScaffold(
     val width by animateDpAsState(
         targetValue =
             if (state.isSideNavExpanded && isRailExpandable) SideRailExpandedWidth else SideRailCollapsedWidth,
-        animationSpec = if (isReduced) snap() else MaterialTheme.motionScheme.defaultSpatialSpec(),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "side rail width",
     )
     val space = NavigationSpace(start = width)

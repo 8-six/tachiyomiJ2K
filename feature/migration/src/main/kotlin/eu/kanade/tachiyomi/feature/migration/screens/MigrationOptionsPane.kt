@@ -32,12 +32,14 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.MigrationFlagChips
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptions
 import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceRow
 import eu.kanade.tachiyomi.feature.migration.state.isSelected
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_OPTIONS_TAG = "migration_options"
 
@@ -72,7 +74,7 @@ internal fun MigrationOptionsPane(
                     .fillMaxWidth()
                     .heightIn(min = TachiTokens.TouchTarget),
         ) {
-            Text(stringResource(if (isForBatch) R.string.migration_batch_start else R.string.migration_search_action))
+            Text(stringResource(if (isForBatch) R.string.migration_batch_start else UiR.string.ui_search))
         }
     }
 }
@@ -194,8 +196,7 @@ private fun LazyListScope.sourceItems(
             checked = options.isSelected(source.id),
             onToggle = { onEvent(MigrationOptionsEvent.SourceToggled(source.id)) },
             modifier =
-                Modifier
-                    .animateItem()
+                tachiRowMotion()
                     .tachiCardRow(
                         isFirst = index == 0,
                         isLast = index == options.orderedSources.lastIndex,

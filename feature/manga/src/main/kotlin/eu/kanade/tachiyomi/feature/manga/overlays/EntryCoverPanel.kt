@@ -2,9 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.overlays
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,8 +27,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.ConnectedAction
@@ -46,6 +43,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryCoverOffers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_COVER_STRIP_TAG = "entry_cover_strip"
 
@@ -57,7 +55,6 @@ internal fun EntryCoverPanel(
     replacing: EntryCoverReplacing?,
     modifier: Modifier = Modifier,
 ) {
-    val isReduced = LocalReduceMotion.current
     val offers = replacing?.offers ?: EntryCoverOffers()
 
     // The trackers are asked only once someone looks at the cover.
@@ -90,7 +87,7 @@ internal fun EntryCoverPanel(
 
             AnimatedVisibility(
                 visible = offers.covers.isNotEmpty(),
-                enter = if (isReduced) EnterTransition.None else expandVertically() + fadeIn(),
+                enter = tachiUnfoldEnter(),
             ) {
                 if (replacing != null) CoverStrip(replacing)
             }
@@ -153,7 +150,7 @@ private fun coverActions(
     val save =
         ConnectedAction(
             icon = painterResource(R.drawable.ic_file_download_24dp),
-            label = stringResource(R.string.entry_cover_save),
+            label = stringResource(UiR.string.ui_save),
             onClick = {
                 scope.launch {
                     // Closing the viewer must not stop a save the user asked for.
@@ -169,7 +166,7 @@ private fun coverActions(
     val share =
         ConnectedAction(
             icon = rememberVectorPainter(Icons.Filled.Share),
-            label = stringResource(R.string.entry_cover_share),
+            label = stringResource(UiR.string.ui_share),
             onClick = {
                 scope.launch {
                     if (!EntryCoverExport.share(context = context, model = model, title = title)) {

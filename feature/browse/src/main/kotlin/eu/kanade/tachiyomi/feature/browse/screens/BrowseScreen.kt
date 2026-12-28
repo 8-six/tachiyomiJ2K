@@ -130,6 +130,7 @@ fun BrowseContent(
             onHide = rememberBrowseSourceHiding(host = snackbar, onEvent = onEvent),
             onWebView = onWebViewClick,
             onSettings = onSourceSettingsClick,
+            onGlobalSearch = onGlobalSearch,
         )
 
     val searchField =
@@ -227,6 +228,7 @@ private fun BrowseTopBar(
 }
 
 // What a source row does, with the source recorded as opened on the way.
+@Suppress("LongParameterList") // One for each action a source offers.
 @Composable
 private fun rememberBrowseActions(
     onEvent: (BrowseEvent) -> Unit,
@@ -234,8 +236,9 @@ private fun rememberBrowseActions(
     onHide: (BrowseSource) -> Unit,
     onWebView: (source: BrowseSource, url: String) -> Unit,
     onSettings: ((BrowseSource) -> Unit)?,
+    onGlobalSearch: ((String) -> Unit)?,
 ): BrowseListActions =
-    remember(onEvent, onSourceClick, onHide, onWebView, onSettings) {
+    remember(onEvent, onSourceClick, onHide, onWebView, onSettings, onGlobalSearch) {
         BrowseListActions(
             onEvent = onEvent,
             onOpen = { source, isLatest ->
@@ -248,6 +251,7 @@ private fun rememberBrowseActions(
                 onWebView(source, url)
             },
             onSettings = onSettings,
+            onGlobalSearch = onGlobalSearch,
         )
     }
 

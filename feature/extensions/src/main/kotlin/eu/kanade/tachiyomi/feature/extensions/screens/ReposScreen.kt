@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.RepoRow
 import eu.kanade.tachiyomi.feature.extensions.overlays.RepoDeleteDialog
@@ -58,6 +59,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ReposMessage
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val REPOS_LIST_TAG = "repos_list"
 const val REPO_ADD_TAG = "repo_add"
@@ -122,7 +124,6 @@ internal fun ReposBody(
         state.isFailed -> {
             ErrorState(
                 title = stringResource(R.string.repos_failed),
-                retryLabel = stringResource(R.string.extensions_retry),
                 onRetry = { onEvent(ReposEvent.Retried) },
                 modifier = modifier.fillMaxSize().padding(contentPadding),
             )
@@ -157,7 +158,7 @@ private fun ReposTopBar(
             navigationIcon = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.extensions_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                     onClick = onBack,
                 )
             },
@@ -220,7 +221,7 @@ private fun ReposList(
 
         state.groups.forEach { (kind, repos) ->
             item(key = kind.name, contentType = "title") {
-                TachiSectionTitle(title = stringResource(kind.label()), modifier = Modifier.animateItem())
+                TachiSectionTitle(title = stringResource(kind.label()), modifier = tachiRowMotion())
             }
 
             itemsIndexed(items = repos, key = { _, repo -> "${repo.kind}/${repo.url}" }) { index, repo ->
@@ -229,7 +230,7 @@ private fun ReposList(
                     onEvent = onEvent,
                     onOpen = open,
                     modifier =
-                        Modifier.animateItem().tachiCardRow(isFirst = index == 0, isLast = index == repos.lastIndex),
+                        tachiRowMotion().tachiCardRow(isFirst = index == 0, isLast = index == repos.lastIndex),
                 )
             }
         }
@@ -257,7 +258,7 @@ internal fun ReposMessageEffect(
                 val result =
                     host.showSnackbar(
                         message = resources.getString(R.string.repos_deleted),
-                        actionLabel = resources.getString(R.string.repos_undo),
+                        actionLabel = resources.getString(UiR.string.ui_undo),
                         duration = SnackbarDuration.Long,
                     )
 

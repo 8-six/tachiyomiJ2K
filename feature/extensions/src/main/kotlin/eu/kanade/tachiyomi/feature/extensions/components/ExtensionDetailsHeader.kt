@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSION_UNINSTALL_TAG = "extension_uninstall"
 const val EXTENSION_APP_INFO_TAG = "extension_app_info"
@@ -83,7 +84,7 @@ internal fun ExtensionDetailsHeader(
                 Text(
                     text =
                         stringResource(
-                            if (details.isShared) R.string.extensions_uninstall else R.string.extensions_remove,
+                            if (details.isShared) R.string.extensions_uninstall else UiR.string.ui_remove,
                         ),
                 )
             }

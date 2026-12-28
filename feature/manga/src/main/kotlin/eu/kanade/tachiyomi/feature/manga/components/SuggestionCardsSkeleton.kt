@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.R as CoreUiR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SUGGESTIONS_SKELETON_TAG = "suggestions_skeleton"
 
@@ -31,7 +31,7 @@ private val LineGap = 6.dp
 /** Where the suggested works will be: cards shaped like theirs, pulsing until they arrive. */
 @Composable
 internal fun SuggestionCardsSkeleton(modifier: Modifier = Modifier) {
-    val label = stringResource(CoreUiR.string.ui_loading)
+    val label = stringResource(UiR.string.ui_loading)
     val pulse = skeletonPulse()
 
     LazyRow(

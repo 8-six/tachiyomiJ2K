@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.markup.MarkupParser
 import eu.kanade.tachiyomi.core.ui.markup.linkedMarkup
 import eu.kanade.tachiyomi.data.updater.AppDownloadState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val PERCENT = 100f
 
@@ -126,12 +127,12 @@ private fun AppUpdateConfirmButton(
     val (label, event) =
         when (download) {
             AppDownloadState.Idle, AppDownloadState.Failed -> {
-                R.string.app_update_download to
+                UiR.string.ui_download to
                     AppUpdateEvent.DownloadClicked
             }
 
             is AppDownloadState.Running -> {
-                R.string.app_update_cancel to AppUpdateEvent.CancelClicked
+                UiR.string.ui_cancel to AppUpdateEvent.CancelClicked
             }
 
             is AppDownloadState.Ready -> {

@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageZoomState
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -32,7 +33,7 @@ internal fun Modifier.pageZoom(
     onLongPress: () -> Unit,
 ): Modifier {
     val scope = rememberCoroutineScope()
-    val currentMillis by rememberUpdatedState(doubleTapMillis)
+    val currentMillis by rememberUpdatedState(if (LocalReduceMotion.current) 0 else doubleTapMillis)
 
     return pointerInput(zoom) {
         detectTapGestures(

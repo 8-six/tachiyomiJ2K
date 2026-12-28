@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +22,7 @@ fun <Page> TachiMenuPages(
     content: @Composable ColumnScope.(Page) -> Unit,
 ) {
     val isReduced = LocalReduceMotion.current
-    val resize = if (isReduced) snap() else MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+    val resize = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
 
     AnimatedContent(
         targetState = page,

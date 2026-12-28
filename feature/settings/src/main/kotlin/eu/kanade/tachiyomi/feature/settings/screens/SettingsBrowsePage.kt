@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 import eu.kanade.tachiyomi.feature.settings.state.isSkipPreMigrationVisible
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SETTINGS_SHIZUKU_DIALOG_TAG = "settings_shizuku_dialog"
 const val SETTINGS_REVOKE_TRUST_DIALOG_TAG = "settings_revoke_trust_dialog"
@@ -223,7 +224,7 @@ internal fun MigrationSourcesUndoEffect(
             val result =
                 snackbars.showSnackbar(
                     message = resources.getString(R.string.migration_sources_changed),
-                    actionLabel = resources.getString(R.string.undo),
+                    actionLabel = resources.getString(UiR.string.ui_undo),
                     duration = SnackbarDuration.Long,
                 )
 
@@ -280,7 +281,7 @@ private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
                     uriHandler.openUri(SHIZUKU_DOWNLOAD_URL)
                 },
             ) {
-                Text(text = stringResource(R.string.ext_installer_shizuku_download))
+                Text(text = stringResource(UiR.string.ui_download))
             }
         },
         dismissButton = {

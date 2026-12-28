@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
-import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The top bar of the screens Browse opens: a title and back. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,7 +23,7 @@ internal fun BrowseBackTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.browse_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },

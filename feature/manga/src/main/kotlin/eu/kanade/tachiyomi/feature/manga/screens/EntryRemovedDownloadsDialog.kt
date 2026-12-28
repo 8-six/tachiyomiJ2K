@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.RemovedDownloads
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val NAMED = 5
 
@@ -53,7 +54,7 @@ internal fun EntryRemovedDownloadsDialog(
             }
         },
         confirmButton = {
-            TachiDestructiveButton(onClick = { answer(true) }) { Text(stringResource(R.string.entry_delete)) }
+            TachiDestructiveButton(onClick = { answer(true) }) { Text(stringResource(UiR.string.ui_delete)) }
         },
         dismissButton = {
             TachiTextButton(onClick = { answer(false) }) { Text(stringResource(R.string.entry_removed_keep)) }

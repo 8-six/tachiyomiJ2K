@@ -56,6 +56,7 @@ import eu.kanade.tachiyomi.feature.manga.state.SuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionsUiState
 import eu.kanade.tachiyomi.feature.manga.state.SuggestionsViewModel
 import kotlinx.coroutines.flow.mapNotNull
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SUGGESTIONS_ROWS_TAG = "suggestions_rows"
 const val SUGGESTIONS_GRID_TAG = "suggestions_grid"
@@ -121,7 +122,7 @@ fun SuggestionsContent(
                 navigationIcon = {
                     TachiIconButton(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.suggestions_back),
+                        contentDescription = stringResource(UiR.string.ui_back),
                         onClick = if (openedRow != null) close else onBack,
                     )
                 },
@@ -252,7 +253,7 @@ private fun RowBody(
                     onClick = { onEvent(SuggestionsEvent.RowRetried(row.id)) },
                     modifier = Modifier.testTag(SUGGESTIONS_ROW_RETRY_TAG),
                 ) {
-                    Text(stringResource(R.string.entry_suggestions_retry))
+                    Text(stringResource(UiR.string.ui_retry))
                 }
             }
         }

@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val DOWNLOADS_STORAGE_TAG = "downloads_storage_action"
 const val DOWNLOADS_MORE_TAG = "downloads_more_action"
@@ -35,7 +36,7 @@ internal fun DownloadsTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.downloads_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },
@@ -51,7 +52,7 @@ internal fun DownloadsTopBar(
                 DownloadOverflowMenu(
                     count = menu.size,
                     label = { index -> menu[index].label },
-                    contentDescription = stringResource(R.string.downloads_more),
+                    contentDescription = stringResource(UiR.string.ui_more_options),
                     onSelect = { index -> menu[index].event?.let(onEvent) },
                     modifier = Modifier.testTag(DOWNLOADS_MORE_TAG),
                     isHeading = { index -> menu[index].event == null },

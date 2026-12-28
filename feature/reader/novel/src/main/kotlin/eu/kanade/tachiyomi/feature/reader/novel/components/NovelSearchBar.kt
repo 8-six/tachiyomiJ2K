@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSearchState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val NOVEL_SEARCH_FIELD_TAG = "novel_search_field"
 
@@ -86,7 +87,7 @@ internal fun NovelSearchBar(
         ) {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.novel_reader_search_close),
+                contentDescription = stringResource(UiR.string.ui_close_search),
                 onClick = close,
             )
             TachiBarField(

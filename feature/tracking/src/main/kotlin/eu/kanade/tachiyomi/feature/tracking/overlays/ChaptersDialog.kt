@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.tracking.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKING_CHAPTERS_FIELD_TAG = "tracking_chapters_field"
 const val TRACKING_DIALOG_CONFIRM_TAG = "tracking_dialog_confirm"
@@ -74,12 +75,12 @@ internal fun ChaptersDialog(
                 enabled = isValid,
                 modifier = Modifier.testTag(TRACKING_DIALOG_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.tracking_ok))
+                Text(text = stringResource(UiR.string.ui_ok))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.tracking_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

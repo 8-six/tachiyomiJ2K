@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.SourcesFilterGroup
 import eu.kanade.tachiyomi.domain.browse.SourcesFilterRow
@@ -177,8 +178,7 @@ private fun LazyListScope.languageGroup(
                 onEvent(SourcesFilterEvent.LanguageToggled(language = language, isEnabled = isEnabled))
             },
             modifier =
-                Modifier
-                    .animateItem()
+                tachiRowMotion()
                     .padding(top = if (card.isFirst && card.hasGapAbove) scaled(GroupGap) else 0.dp)
                     .tachiCardRow(isFirst = card.isFirst, isLast = !card.isOpen && card.isLast),
         )
@@ -195,7 +195,7 @@ private fun LazyListScope.languageGroup(
                     onToggle = { isChecked ->
                         onEvent(SourcesFilterEvent.LanguageSourcesToggled(language = language, isChecked = isChecked))
                     },
-                    modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = false),
+                    modifier = tachiRowMotion().tachiCardRow(isFirst = false, isLast = false),
                 )
             }
         }
@@ -213,7 +213,7 @@ private fun LazyListScope.languageGroup(
                 onToggle = { isChecked ->
                     onEvent(SourcesFilterEvent.SourceToggled(sourceId = row.source.id, isChecked = isChecked))
                 },
-                modifier = Modifier.animateItem().tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
+                modifier = tachiRowMotion().tachiCardRow(isFirst = false, isLast = index == group.rows.lastIndex),
             )
         }
     }

@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.items
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ORDERED_SELECTION_RESET_TAG = "ordered_selection_reset"
 
@@ -65,7 +66,7 @@ internal fun OrderedSelectionDialog(
                 onClick = { onEvent(TrackerDetailsEvent.OrderSaved(order, picked)) },
                 modifier = Modifier.testTag(TRACKER_DETAILS_SAVE_TAG),
             ) {
-                Text(text = stringResource(R.string.tracker_details_save))
+                Text(text = stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {
@@ -74,11 +75,11 @@ internal fun OrderedSelectionDialog(
                     onClick = { picked = state.settings.orderDefaults[order] ?: picked },
                     modifier = Modifier.testTag(ORDERED_SELECTION_RESET_TAG),
                 ) {
-                    Text(text = stringResource(R.string.ordered_selection_reset))
+                    Text(text = stringResource(UiR.string.ui_reset))
                 }
 
                 TachiTextButton(onClick = { onEvent(TrackerDetailsEvent.DialogDismissed) }) {
-                    Text(text = stringResource(R.string.tracking_cancel))
+                    Text(text = stringResource(UiR.string.ui_cancel))
                 }
             }
         },

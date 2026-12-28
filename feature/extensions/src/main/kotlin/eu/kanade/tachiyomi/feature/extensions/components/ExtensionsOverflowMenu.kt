@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.extensions.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSIONS_MORE_TAG = "extensions_more"
 const val EXTENSIONS_REFRESH_TAG = "extensions_refresh"
@@ -49,7 +50,7 @@ internal fun ExtensionsOverflowMenu(
     Box(modifier = modifier) {
         TachiIconButton(
             icon = Icons.Default.MoreVert,
-            contentDescription = stringResource(R.string.extensions_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
             modifier = Modifier.testTag(EXTENSIONS_MORE_TAG),
         )

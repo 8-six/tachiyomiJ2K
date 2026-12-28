@@ -55,6 +55,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.darkThemeFor
@@ -134,7 +135,7 @@ internal fun SettingsThemePicker(
                     isAmoled = state.isAmoled,
                     isSelected = true,
                     onClick = {},
-                    modifier = Modifier.width(cardWidth).animateItem(),
+                    modifier = tachiRowMotion().width(cardWidth),
                 )
             }
         }
@@ -147,7 +148,7 @@ internal fun SettingsThemePicker(
                 isAmoled = state.isAmoled,
                 isSelected = theme == picked,
                 onClick = { onSelect(theme) },
-                modifier = Modifier.width(cardWidth).animateItem(),
+                modifier = tachiRowMotion().width(cardWidth),
             )
         }
     }

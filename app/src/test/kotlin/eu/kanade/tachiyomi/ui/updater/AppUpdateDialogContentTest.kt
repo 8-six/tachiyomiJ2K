@@ -18,6 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -35,7 +36,7 @@ class AppUpdateDialogContentTest {
         composeRule.onNodeWithText(localized(R.string.app_update_available)).assertIsDisplayed()
         composeRule.onNodeWithText(localized(R.string.app_update_version, "v1.3.0")).assertIsDisplayed()
         composeRule.onNodeWithText("\u2022 Faster library").assertIsDisplayed()
-        composeRule.onNodeWithText(localized(R.string.app_update_download)).assertHasClickAction().performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_download)).assertHasClickAction().performClick()
         composeRule.onNodeWithText(localized(R.string.app_update_skip)).assertHasClickAction().performClick()
 
         assertEquals(listOf(AppUpdateEvent.DownloadClicked, AppUpdateEvent.SkipClicked), events)
@@ -56,7 +57,7 @@ class AppUpdateDialogContentTest {
 
         composeRule.onNodeWithText(localized(R.string.app_update_downloading_percent, 40)).assertIsDisplayed()
         composeRule.onNodeWithText(localized(R.string.app_update_skip)).assertDoesNotExist()
-        composeRule.onNodeWithText(localized(R.string.app_update_cancel)).performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_cancel)).performClick()
 
         assertEquals(listOf(AppUpdateEvent.CancelClicked), events)
     }
@@ -77,9 +78,9 @@ class AppUpdateDialogContentTest {
 
         composeRule.onNodeWithText(localized(R.string.app_update_available_nightly)).assertIsDisplayed()
         composeRule.onNodeWithText(localized(R.string.app_update_download_error)).assertIsDisplayed()
-        composeRule.onNodeWithText(localized(R.string.app_update_download)).performClick()
+        composeRule.onNodeWithText(localized(UiR.string.ui_download)).performClick()
 
-        assertEquals("Baixar", localized(R.string.app_update_download))
+        assertEquals("Baixar", localized(UiR.string.ui_download))
         assertEquals(listOf(AppUpdateEvent.DownloadClicked), events)
     }
 

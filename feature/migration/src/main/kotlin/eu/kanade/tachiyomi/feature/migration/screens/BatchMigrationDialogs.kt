@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.pluralCount
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @Composable
 internal fun BatchMigrationDialogs(
@@ -37,7 +38,7 @@ internal fun BatchMigrationDialogs(
             confirmButton = { TachiTextButton(onClick = onStop) { Text(stringResource(R.string.migration_stop)) } },
             dismissButton = {
                 TachiTextButton(onClick = { onEvent(BatchMigrationEvent.StopDismissed) }) {
-                    Text(stringResource(R.string.migration_cancel))
+                    Text(stringResource(UiR.string.ui_cancel))
                 }
             },
         )
@@ -74,6 +75,6 @@ private fun ApplyAllDialog(
                 null
             },
         confirmButton = { TachiTextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.migration_cancel)) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_cancel)) } },
     )
 }

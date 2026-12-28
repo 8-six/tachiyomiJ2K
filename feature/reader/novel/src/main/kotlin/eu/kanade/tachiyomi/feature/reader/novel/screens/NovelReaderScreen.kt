@@ -2,10 +2,6 @@ package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -80,7 +76,10 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBarEdge
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarEnter
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarExit
 import eu.kanade.tachiyomi.feature.reader.shared.readerDim
 import android.view.KeyEvent as AndroidKeyEvent
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
@@ -215,8 +214,8 @@ private fun BoxScope.NovelReaderChrome(
     bars.AnimatedVisibility(
         visible = { isShown -> isShown },
         modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
-        enter = slideInVertically { height -> -height } + fadeIn(),
-        exit = slideOutVertically { height -> -height } + fadeOut(),
+        enter = readerBarEnter(ReaderBarEdge.TOP),
+        exit = readerBarExit(ReaderBarEdge.TOP),
     ) {
         NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
     }
@@ -224,8 +223,8 @@ private fun BoxScope.NovelReaderChrome(
     bars.AnimatedVisibility(
         visible = { isShown -> isShown },
         modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-        enter = slideInVertically { height -> height } + fadeIn(),
-        exit = slideOutVertically { height -> height } + fadeOut(),
+        enter = readerBarEnter(ReaderBarEdge.BOTTOM),
+        exit = readerBarExit(ReaderBarEdge.BOTTOM),
     ) {
         NovelReaderBottomBar(state = state, onEvent = onEvent)
     }

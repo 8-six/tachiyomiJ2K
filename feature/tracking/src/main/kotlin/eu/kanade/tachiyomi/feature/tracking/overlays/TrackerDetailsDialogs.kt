@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsPreferences
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKER_DETAILS_FIELD_TAG = "tracker_details_field_"
 const val TRACKER_DETAILS_SAVE_TAG = "tracker_details_save"
@@ -244,12 +245,12 @@ internal fun MultiChoiceDialog(
                 onClick = { onSave(picked.toSet()) },
                 modifier = Modifier.testTag(TRACKER_DETAILS_SAVE_TAG),
             ) {
-                Text(text = stringResource(R.string.tracker_details_save))
+                Text(text = stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.tracking_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

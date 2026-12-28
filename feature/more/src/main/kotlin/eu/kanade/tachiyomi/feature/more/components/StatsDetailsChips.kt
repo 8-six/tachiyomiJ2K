@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
 import eu.kanade.tachiyomi.feature.more.state.StatsFilterGroup
 import eu.kanade.tachiyomi.feature.more.state.StatsFilterKind
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's chip row above the chart: the stat shown and the filters of the other stats. */
 @Composable
@@ -118,7 +119,7 @@ private fun FilterChip(
         if (group.isActive) {
             TachiDivider()
             TachiMenuItem(
-                text = { Text(text = stringResource(R.string.stats_filter_clear)) },
+                text = { Text(text = stringResource(UiR.string.ui_clear)) },
                 onClick = {
                     close()
                     onEvent(StatsDetailsEvent.FilterCleared(group.kind))

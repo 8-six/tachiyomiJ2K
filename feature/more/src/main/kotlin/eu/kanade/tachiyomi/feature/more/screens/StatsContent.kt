@@ -61,7 +61,6 @@ fun StatsContent(
             state.isLoadFailed -> {
                 ErrorState(
                     title = stringResource(R.string.stats_load_failed),
-                    retryLabel = stringResource(R.string.stats_retry),
                     onRetry = onRetry,
                     modifier = bodyModifier,
                 )

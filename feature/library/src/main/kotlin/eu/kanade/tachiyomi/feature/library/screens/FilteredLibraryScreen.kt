@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's filtered library: the works of [scope] and [query] under [title], with its own [viewModel]. */
 @Suppress("LongParameterList") // The view model, what it shows and the screens it opens.
@@ -206,7 +207,7 @@ private fun FilteredLibraryTopBar(
             navigationIcon = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.library_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                     onClick = onBack,
                 )
             },

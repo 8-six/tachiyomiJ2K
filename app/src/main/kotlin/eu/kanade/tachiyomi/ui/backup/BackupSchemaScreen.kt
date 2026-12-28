@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val BACKUP_SCHEMA_COPY_TAG = "backup_schema_copy"
 
@@ -60,7 +61,7 @@ fun BackupSchemaScreen(
                 navigationIcon = {
                     TachiIconButton(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.navigate_up),
+                        contentDescription = stringResource(UiR.string.ui_back),
                         onClick = onBack,
                     )
                 },

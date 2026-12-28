@@ -3,7 +3,6 @@
     <string name="library_title">Library</string>
     <string name="library_import_backup">Import backup</string>
     <string name="library_empty">Your library is empty. Add series from Browse.</string>
-    <string name="library_dismiss">Dismiss</string>
     <!-- %1$s: number of entries. %2$s: number of chapters. %3$d: number of skipped items. -->
     <string name="library_import_done">Restored %1$s and %2$s. Skipped items: %3$d.</string>
     <!-- %1$s: the reason the import failed. -->
@@ -28,7 +27,6 @@
         <item quantity="other">%1$d selected</item>
     </plurals>
     <string name="library_selection_close">Close selection</string>
-    <string name="library_select_all">Select all</string>
     <string name="library_select_inverse">Invert selection</string>
     <string name="library_selection_more">More selection actions</string>
     <string name="library_mark_as_read">Mark as read</string>
@@ -59,18 +57,12 @@
     <string name="library_search_no_matches">No series match your search</string>
     <string name="library_clear_filters">Clear filters</string>
     <string name="library_browse">Browse</string>
-    <string name="library_more_options">More options</string>
-    <string name="library_search">Search</string>
     <string name="library_search_hint">Search title, tags, source</string>
     <string name="library_moved_to">Moved to %1$s</string>
-    <string name="library_undo">Undo</string>
-    <string name="library_search_close">Close search</string>
-    <string name="library_search_clear">Clear</string>
     <string name="library_previous_category">Previous category</string>
     <string name="library_next_category">Next category</string>
     <string name="library_categories">Categories</string>
     <string name="library_title_novels">Novels</string>
-    <string name="library_filter">Filter</string>
     <string name="library_filter_handle">Resize filters</string>
     <string name="library_filter_not_started">Not started</string>
     <string name="library_filter_in_progress">In progress</string>
@@ -91,7 +83,7 @@
     <string name="library_reorder_filters">Reorder filters</string>
     <string name="library_reorder">Reorder</string>
     <string name="library_filter_tip">Tap the Library icon to show filters</string>
-    <string name="library_filter_tip_hide">Hide</string>
+    <string name="library_filter_tip_novels">Tap the Novels icon to show filters</string>
     <string name="library_expand_all">Expand all categories</string>
     <string name="library_collapse_all">Collapse all categories</string>
     <string name="library_group_by">Group library by…</string>
@@ -115,7 +107,6 @@
         <item quantity="one">%1$d per row</item>
         <item quantity="other">%1$d per row</item>
     </plurals>
-    <string name="library_display_reset">Reset</string>
     <string name="library_display_uniform_covers">Uniform grid covers</string>
     <string name="library_display_staggered_grid">Use staggered grid</string>
     <string name="library_display_staggered_needs_non_uniform">Needs uniform covers off</string>
@@ -171,7 +162,6 @@
     <string name="library_sort_ascending">Ascending</string>
     <string name="library_sort_descending">Descending</string>
     <string name="library_search_suggestion_hint">Search “%1$s”</string>
-    <string name="library_search_global">Search all sources for “%1$s”</string>
     <string name="library_search_recent">Recent searches</string>
     <string name="library_search_history_clear">Clear history</string>
     <string name="library_move_to_categories">Move to categories</string>
@@ -194,7 +184,6 @@
     <string name="library_edit_categories">Edit categories</string>
     <string name="library_add_edit_categories">Add/Edit categories</string>
     <string name="library_create_new_category">Create new category</string>
-    <string name="library_new_category">New category</string>
     <string name="library_manage_category">Manage category</string>
     <string name="library_category_name">Category</string>
     <string name="library_category_blank">Category name cannot be blank</string>
@@ -202,12 +191,6 @@
     <string name="library_delete_category">Delete category?</string>
     <string name="library_delete_category_message">Entries in this category will move to the default category.</string>
     <string name="library_category_deleted">Category deleted</string>
-    <string name="library_delete">Delete</string>
-    <string name="library_save">Save</string>
-    <string name="library_back">Back</string>
-    <string name="library_drag_handle">Drag to reorder</string>
-    <string name="library_move_up">Move up</string>
-    <string name="library_move_down">Move down</string>
     <string name="library_no_categories_yet">No categories yet. Create one above to sort your library into groups.</string>
     <string name="library_download_new_chapters">Download new chapters</string>
     <string name="library_include_in_global_update">Include in global update</string>
@@ -218,10 +201,7 @@
     <string name="library_updating_named">Updating %1$s</string>
     <string name="library_update_already_queued">The library update is already in queue</string>
     <string name="library_update_named_already_queued">%1$s is already in queue</string>
-    <string name="library_update_cancel">Cancel</string>
     <string name="library_update_section">Update %1$s</string>
-    <string name="library_edit">Edit</string>
-    <string name="library_share">Share</string>
     <plurals name="library_edit_series">
         <item quantity="one">Edit %1$d series</item>
         <item quantity="other">Edit %1$d series</item>
@@ -236,8 +216,6 @@
     <!-- %1$s: the tag's name. -->
     <string name="library_edit_remove_tag">Remove %1$s</string>
     <string name="library_edit_reset_tags">Reset tags</string>
-    <string name="library_edit_save">Save</string>
-    <string name="library_edit_cancel">Cancel</string>
     <string name="library_works_edited">Series edited</string>
     <string name="library_series_manga">Manga</string>
     <string name="library_series_manhwa">Manhwa</string>
@@ -259,7 +237,6 @@
     <string name="library_categories_hide_while_scrolling">While scrolling</string>
     <string name="library_categories_hide_always">Always</string>
     <string name="library_categories_long_press">Long press on the category selector</string>
-    <string name="library_categories_long_press_search">Search</string>
     <string name="library_categories_long_press_expand">Expand or collapse all categories</string>
     <string name="library_categories_long_press_random">Open random series</string>
     <string name="library_badge_unread_title">Unread badge</string>
@@ -302,8 +279,6 @@
     <string name="library_search_unread">Unread chapters</string>
     <string name="library_search_read">Chapters read</string>
     <string name="library_search_score">Score</string>
-    <string name="library_search_apply">Apply</string>
-    <string name="library_search_cancel">Cancel</string>
     <string name="library_search_color_red">Red</string>
     <string name="library_search_color_orange">Orange</string>
     <string name="library_search_color_yellow">Yellow</string>

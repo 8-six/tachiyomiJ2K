@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryChapterRow
@@ -55,6 +56,7 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 import java.time.LocalDate
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val HISTORY_LIST_TAG = "history_list"
 
@@ -129,7 +131,7 @@ private fun HistoryTopBar(
             navigationIcon = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.recents_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                     onClick = onBack,
                 )
             },
@@ -240,7 +242,7 @@ private fun LazyListScope.historyDay(
     actions: HistoryRowActions,
 ) {
     item(key = "day|$date", contentType = "heading") {
-        RecentsHeading(title = dates.dayTitle(date = date, today = state.today), modifier = rowMotion())
+        RecentsHeading(title = dates.dayTitle(date = date, today = state.today), modifier = tachiRowMotion())
     }
 
     items.forEachIndexed { index, item ->
@@ -256,7 +258,7 @@ private fun LazyListScope.historyDay(
                 isLast = isLastItem && !isOpen,
                 dates = dates,
                 actions = actions,
-                modifier = rowMotion(),
+                modifier = tachiRowMotion(),
             )
         }
 
@@ -272,7 +274,7 @@ private fun LazyListScope.historyDay(
                     isLast = isLastItem && chapter == item.readChapters.last(),
                     dates = dates,
                     actions = actions,
-                    modifier = rowMotion(),
+                    modifier = tachiRowMotion(),
                 )
             }
         }

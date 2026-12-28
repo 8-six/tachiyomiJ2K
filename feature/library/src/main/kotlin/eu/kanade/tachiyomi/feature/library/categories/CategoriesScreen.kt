@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val NEW_CATEGORY = -1L
 
@@ -181,11 +182,11 @@ private fun CategoriesTopBar(
             Text(text = stringResource(title))
         },
         navigationIcon = {
-            TachiTooltip(label = stringResource(R.string.library_back)) {
+            TachiTooltip(label = stringResource(UiR.string.ui_back)) {
                 TachiIconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.library_back),
+                        contentDescription = stringResource(UiR.string.ui_back),
                     )
                 }
             }
@@ -218,7 +219,7 @@ private fun CategoriesNoticeEffect(
                 is CategoriesNotice.Deleted -> {
                     host.showSnackbar(
                         message = resources.getString(R.string.library_category_deleted),
-                        actionLabel = resources.getString(R.string.library_undo),
+                        actionLabel = resources.getString(UiR.string.ui_undo),
                         duration = SnackbarDuration.Long,
                     )
                 }

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSkip
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val NEW_CHAPTERS_SUMMARY_ID = 4202
 private const val NEW_CHAPTERS_GROUP = "eu.kanade.tachiyomi.NEW_CHAPTERS"
@@ -153,7 +154,7 @@ class AndroidLibraryUpdateNotifier(
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-            .addAction(0, context.getString(R.string.library_update_cancel), context.libraryUpdateCancelIntent())
+            .addAction(0, context.getString(UiR.string.ui_cancel), context.libraryUpdateCancelIntent())
 
     private fun newChaptersSummary(
         updates: List<LibraryUpdateNewChapters>,

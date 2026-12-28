@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryPick
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_REMOVE_CONFIRM_TAG = "source_remove_confirm"
 const val SOURCE_SAVE_NAME_TAG = "source_save_name"
@@ -43,12 +44,12 @@ internal fun SourceRemoveDialog(
                 onClick = onConfirm,
                 modifier = Modifier.testTag(SOURCE_REMOVE_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.source_remove))
+                Text(text = stringResource(UiR.string.ui_remove))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.source_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )
@@ -85,12 +86,12 @@ internal fun SourceSaveSearchDialog(onEvent: (SourceEvent) -> Unit) {
                 enabled = name.isNotBlank(),
                 modifier = Modifier.testTag(SOURCE_SAVE_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.source_save))
+                Text(text = stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(SourceEvent.SaveSearchDismissed) }) {
-                Text(text = stringResource(R.string.source_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )
@@ -129,7 +130,7 @@ internal fun SourceCategoryDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.source_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryCategoryPick
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_CATEGORY_DIALOG_TAG = "entry_category_dialog"
 
@@ -46,10 +47,10 @@ internal fun EntryCategoryDialog(
             Text(stringResource(if (pick.isEdit) R.string.entry_edit_categories else R.string.entry_categories))
         },
         confirmButton = {
-            TachiTextButton(onClick = { onPick(selected) }) { Text(stringResource(R.string.entry_ok)) }
+            TachiTextButton(onClick = { onPick(selected) }) { Text(stringResource(UiR.string.ui_ok)) }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.entry_edit_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_cancel)) }
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {

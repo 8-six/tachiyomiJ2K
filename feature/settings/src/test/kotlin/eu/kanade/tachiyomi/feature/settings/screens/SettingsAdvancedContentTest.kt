@@ -33,6 +33,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -53,7 +54,7 @@ class SettingsAdvancedContentTest {
         composeRule.onNodeWithText(string(R.string.settings_import_legacy_summary)).assertIsDisplayed()
 
         composeRule.onNodeWithText(string(R.string.settings_import_legacy)).performClick()
-        composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
 
         assertEquals(1, imports)
         assertEquals(1, backs)

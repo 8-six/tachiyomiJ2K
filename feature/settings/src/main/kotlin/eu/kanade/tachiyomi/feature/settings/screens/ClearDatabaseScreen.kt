@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseConfirmDialog
 import eu.kanade.tachiyomi.feature.settings.components.ClearDatabaseMenu
@@ -55,6 +56,7 @@ import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSource
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseUiState
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val CLEAR_DATABASE_FAB_TAG = "clear_database_fab"
 const val CLEAR_DATABASE_EMPTY_TAG = "clear_database_empty"
@@ -119,14 +121,14 @@ private fun ClearDatabaseActions(
     if (state.sources.isEmpty()) return
 
     Row {
-        TachiTooltip(label = stringResource(R.string.clear_database_select_all)) {
+        TachiTooltip(label = stringResource(UiR.string.ui_select_all)) {
             TachiIconButton(
                 onClick = { onEvent(ClearDatabaseEvent.SelectAll) },
                 modifier = Modifier.size(TachiTokens.TouchTarget),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_select_all_24dp),
-                    contentDescription = stringResource(R.string.clear_database_select_all),
+                    contentDescription = stringResource(UiR.string.ui_select_all),
                 )
             }
         }
@@ -144,11 +146,11 @@ private fun ClearDatabaseActions(
         }
 
         ClearDatabaseMenu(state = state, onEvent = onEvent) { onOpen ->
-            TachiTooltip(label = stringResource(R.string.clear_database_more_options)) {
+            TachiTooltip(label = stringResource(UiR.string.ui_more_options)) {
                 TachiIconButton(onClick = onOpen, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.clear_database_more_options),
+                        contentDescription = stringResource(UiR.string.ui_more_options),
                     )
                 }
             }
@@ -163,7 +165,7 @@ private fun ClearDatabaseFab(
 ) {
     if (state.selected.isEmpty()) return
 
-    val label = stringResource(R.string.clear)
+    val label = stringResource(UiR.string.ui_clear)
 
     TachiExtendedFab(
         expanded = true,
@@ -208,8 +210,7 @@ private fun ClearDatabaseBody(
                         isSelected = source.id in state.selected,
                         onToggle = { onEvent(ClearDatabaseEvent.Toggle(source.id)) },
                         modifier =
-                            Modifier
-                                .animateItem()
+                            tachiRowMotion()
                                 .tachiCardRow(isFirst = index == 0, isLast = index == state.sources.lastIndex),
                     )
                 }

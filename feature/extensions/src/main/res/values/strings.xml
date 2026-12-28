@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="extensions_title">Extensions</string>
-    <string name="extensions_back">Back</string>
     <string name="extensions_search">Search extensions</string>
-    <string name="extensions_search_clear">Clear search</string>
     <string name="extensions_refresh">Refresh</string>
     <string name="extensions_kind_all">All</string>
     <string name="extensions_kind_manga">Manga</string>
@@ -21,7 +19,6 @@
     <string name="extensions_add">Add</string>
     <string name="extensions_update">Update</string>
     <string name="extensions_trust">Trust</string>
-    <string name="extensions_retry">Retry</string>
     <string name="extensions_pending">Pending</string>
     <string name="extensions_downloading">Downloading</string>
     <string name="extensions_installing">Installing</string>
@@ -31,8 +28,8 @@
     <string name="extensions_plugin">LNReader plugin</string>
     <string name="extensions_empty">No extensions found</string>
     <plurals name="extensions_repositories_failed">
-        <item quantity="one">%d repository could not be read</item>
-        <item quantity="other">%d repositories could not be read</item>
+        <item quantity="one">%d store could not be read</item>
+        <item quantity="other">%d stores could not be read</item>
     </plurals>
     <string name="extensions_install_failed">Could not install %1$s</string>
     <string name="extensions_trust_failed">Could not trust %1$s</string>
@@ -40,23 +37,18 @@
     <string name="extensions_version">Version: %1$s</string>
     <string name="extensions_language">Language: %1$s</string>
     <string name="extensions_uninstall">Uninstall</string>
-    <string name="extensions_remove">Remove</string>
     <string name="extensions_app_info">App info</string>
     <string name="extensions_sources">Sources</string>
     <string name="extensions_incognito">Incognito mode</string>
     <string name="extensions_incognito_summary">Pause reading history for extension</string>
     <string name="extensions_source_settings">Settings of %1$s</string>
-    <string name="extensions_obsolete_warning">No repository offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
+    <string name="extensions_obsolete_warning">No store offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
     <string name="extensions_untrusted_warning">This extension is signed with a certificate you have not trusted, so it is not loaded. A malicious extension could read the logins saved in the app or run any code. Trust it only if you accept that risk.</string>
     <string name="extensions_uninstall_title">Uninstall %1$s?</string>
     <string name="extensions_uninstall_message">Its sources leave Browse. Entries from them stay in your library.</string>
-    <string name="extensions_cancel">Cancel</string>
     <string name="repos_title">Extension stores</string>
     <string name="repos_add">Add store</string>
-    <string name="repos_edit">Edit</string>
     <string name="repos_url">URL</string>
-    <string name="repos_save">Save</string>
-    <string name="repos_delete">Remove</string>
     <string name="repos_checking">Checking…</string>
     <string name="repos_error_blank">The URL cannot be blank</string>
     <string name="repos_error_invalid">Invalid store URL. It must start with https://</string>
@@ -65,7 +57,6 @@
     <string name="repos_delete_title">Remove store</string>
     <string name="repos_delete_message">Do you wish to remove the store \"%1$s\"?</string>
     <string name="repos_deleted">Store removed</string>
-    <string name="repos_undo">Undo</string>
     <string name="repos_change_failed">Could not change the stores</string>
     <string name="repos_enable">Enable</string>
     <string name="repos_disable">Disable</string>
@@ -84,8 +75,7 @@
     </plurals>
     <string name="repos_check_failed">Did not answer the last time</string>
     <string name="extensions_settings">Extension settings</string>
-    <string name="extensions_more_options">More options</string>
-    <string name="extensions_open_repo">Open source repo</string>
+    <string name="extensions_open_repo">Open store website</string>
     <string name="extensions_enable_all">Enable all</string>
     <string name="extensions_disable_all">Disable all</string>
     <string name="extensions_clear_cookies">Clear cookies</string>
@@ -96,7 +86,6 @@
     <string name="extensions_cookies_clear_failed">Could not clear the cookies</string>
     <string name="extensions_trust_warning">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
     <string name="extensions_update_all_notice">Some extensions may still prompt to be installed first.</string>
-    <string name="extensions_open_webview">Open in WebView</string>
     <string name="extensions_trust_title">Trust this extension?</string>
     <string name="extensions_failed_load">Could not load</string>
     <string name="extensions_failed_version">Unsupported version</string>
@@ -114,10 +103,9 @@
     <string name="extensions_migrate">Migrate</string>
     <string name="extensions_migrate_works">Migrate entries</string>
     <string name="extensions_novels">novels</string>
-    <string name="extensions_filter">Filter</string>
     <string name="extensions_show_nsfw">Show 18+</string>
     <string name="repos_help">About the stores</string>
-    <string name="repos_info">Add more stores to Tachi. This should be the URL to the store\'s index file: a repository of Tachiyomi extensions for manga, or of LNReader plugins for novels.</string>
+    <string name="repos_info">Add more stores to Tachi. This should be the URL to the store\'s index file, with Tachiyomi extensions for manga or LNReader plugins for novels.</string>
     <string name="repos_options">Options of %1$s</string>
     <string name="repos_unread">Not read yet</string>
 </resources>

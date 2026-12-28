@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.undone
 import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The library's snackbar, and the grid's events with the J2K "Moved to" note after a move. */
 @Stable
@@ -59,7 +60,7 @@ internal fun rememberLibraryMoveEvents(
                     val result =
                         host.showSnackbar(
                             message = resources.getString(R.string.library_moved_to, name),
-                            actionLabel = resources.getString(R.string.library_undo),
+                            actionLabel = resources.getString(UiR.string.ui_undo),
                             duration = SnackbarDuration.Long,
                         )
 
@@ -84,8 +85,8 @@ private fun LibraryNoticeEffect(
         val message = noticeMessage(resources = resources, notice = notice)
         val actionLabel =
             when {
-                notice.isUndoable -> resources.getString(R.string.library_undo)
-                notice.isCancellable -> resources.getString(R.string.library_update_cancel)
+                notice.isUndoable -> resources.getString(UiR.string.ui_undo)
+                notice.isCancellable -> resources.getString(UiR.string.ui_cancel)
                 else -> null
             }
 

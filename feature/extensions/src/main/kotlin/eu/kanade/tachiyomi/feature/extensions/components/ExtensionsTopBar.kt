@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 import kotlinx.coroutines.flow.drop
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSIONS_STORES_TAG = "extensions_stores"
 const val EXTENSIONS_FILTER_TAG = "extensions_filter"
@@ -106,7 +107,7 @@ private fun ExtensionsSearch(
     TachiSearchBar(
         field = field,
         hint = stringResource(R.string.extensions_search),
-        clearLabel = stringResource(R.string.extensions_search_clear),
+        clearLabel = stringResource(UiR.string.ui_clear_search),
         onSearch = rememberTypingEnd(),
         modifier = modifier,
         actions = { FilterMenu(state = state, onEvent = onEvent) },
@@ -166,7 +167,7 @@ private fun FilterButton(
 ) {
     val isActive = kind != KindFilter.ALL
     val summary = stringResource(kind.label())
-    val label = stringResource(R.string.extensions_filter)
+    val label = stringResource(UiR.string.ui_filter)
 
     TachiTooltip(label = label) {
         TachiIconButton(

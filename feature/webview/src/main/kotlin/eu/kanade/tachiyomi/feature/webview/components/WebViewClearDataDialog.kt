@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.webview.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Clearing signs the user out of the site, so it asks first, naming the site. */
 @Composable
@@ -23,10 +24,10 @@ internal fun WebViewClearDataDialog(
         title = { Text(stringResource(R.string.webview_clear_data_title)) },
         text = { Text(stringResource(R.string.webview_clear_data_message, host)) },
         confirmButton = {
-            TachiDestructiveButton(onClick = onConfirm) { Text(stringResource(R.string.webview_clear_data_confirm)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(stringResource(UiR.string.ui_clear)) }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.webview_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_cancel)) }
         },
     )
 }

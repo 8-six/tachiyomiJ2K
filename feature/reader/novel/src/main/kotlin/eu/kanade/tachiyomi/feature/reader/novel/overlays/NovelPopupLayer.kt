@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The footnote, the external link to confirm, or the illustration shown full screen. */
 @Composable
@@ -26,7 +27,7 @@ internal fun NovelPopupLayer(
                 title = { Text(stringResource(R.string.novel_reader_note)) },
                 text = { Text(text = popup.text, modifier = Modifier.verticalScroll(rememberScrollState())) },
                 confirmButton = {
-                    TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_close)) }
+                    TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_close)) }
                 },
             )
         }
@@ -68,6 +69,6 @@ private fun ExternalLinkDialog(
                 Text(stringResource(R.string.novel_reader_open))
             }
         },
-        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_cancel)) } },
+        dismissButton = { TachiTextButton(onClick = onDismiss) { Text(stringResource(UiR.string.ui_cancel)) } },
     )
 }

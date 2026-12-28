@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionGroups
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
@@ -61,7 +62,7 @@ private fun LazyListScope.pending(
             count = state.groups.pendingCount,
             isExpanded = state.isPendingOpen,
             onExpandedChange = state.fold(ExtensionGroups.PENDING, actions),
-            modifier = Modifier.animateItem().testTag(EXTENSION_GROUP_TAG + ExtensionGroups.PENDING),
+            modifier = tachiRowMotion().testTag(EXTENSION_GROUP_TAG + ExtensionGroups.PENDING),
         )
     }
 
@@ -75,7 +76,7 @@ private fun LazyListScope.pending(
                     state = state,
                     actions = actions,
                     modifier =
-                        Modifier.animateItem().tachiCardRow(isFirst = index == 0, isLast = index == rows.lastIndex),
+                        tachiRowMotion().tachiCardRow(isFirst = index == 0, isLast = index == rows.lastIndex),
                 )
             }
         }
@@ -126,7 +127,7 @@ private fun LazyListScope.installed(
             count = state.groups.installed.size,
             isExpanded = state.isInstalledOpen,
             onExpandedChange = state.fold(ExtensionGroups.INSTALLED, actions),
-            modifier = Modifier.animateItem().testTag(EXTENSION_GROUP_TAG + ExtensionGroups.INSTALLED),
+            modifier = tachiRowMotion().testTag(EXTENSION_GROUP_TAG + ExtensionGroups.INSTALLED),
         ) {
             if (state.isInstalledOpen) {
                 InstalledSortMenu(
@@ -150,7 +151,7 @@ private fun LazyListScope.installed(
                 state = state,
                 actions = actions,
                 modifier =
-                    Modifier.animateItem().tachiCardRow(isFirst = index == 0, isLast = index == items.lastIndex),
+                    tachiRowMotion().tachiCardRow(isFirst = index == 0, isLast = index == items.lastIndex),
             )
         }
     }
@@ -164,7 +165,7 @@ private fun LazyListScope.available(
     val languages = state.groups.available
 
     item(key = "available", contentType = TITLE_TYPE) {
-        TachiSectionTitle(title = stringResource(R.string.extensions_available), modifier = Modifier.animateItem())
+        TachiSectionTitle(title = stringResource(R.string.extensions_available), modifier = tachiRowMotion())
     }
 
     languages.forEachIndexed { index, language ->
@@ -179,8 +180,7 @@ private fun LazyListScope.available(
                 isExpanded = isOpen,
                 onExpandedChange = state.fold(language.group, actions),
                 modifier =
-                    Modifier
-                        .animateItem()
+                    tachiRowMotion()
                         .padding(top = if (isFirst && index > 0) scaled(LanguageGap) else 0.dp)
                         .tachiCardRow(isFirst = isFirst, isLast = isLast)
                         .testTag(EXTENSION_GROUP_TAG + language.group),
@@ -199,8 +199,7 @@ private fun LazyListScope.available(
                         state = state,
                         actions = actions,
                         modifier =
-                            Modifier
-                                .animateItem()
+                            tachiRowMotion()
                                 .tachiCardRow(isFirst = false, isLast = row == language.items.lastIndex),
                     )
                 }

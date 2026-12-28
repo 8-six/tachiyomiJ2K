@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val REPO_DELETE_CONFIRM_TAG = "repo_delete_confirm"
 
@@ -30,12 +31,12 @@ internal fun RepoDeleteDialog(
                 onClick = { onEvent(ReposEvent.RemoveConfirmed) },
                 modifier = Modifier.testTag(REPO_DELETE_CONFIRM_TAG),
             ) {
-                Text(text = stringResource(R.string.repos_delete))
+                Text(text = stringResource(UiR.string.ui_remove))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(ReposEvent.RemoveDismissed) }) {
-                Text(text = stringResource(R.string.extensions_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

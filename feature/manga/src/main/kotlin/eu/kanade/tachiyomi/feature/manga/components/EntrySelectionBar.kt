@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.bulkActions
 import eu.kanade.tachiyomi.feature.manga.state.downloadedPickCount
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_SELECTION_TOOLBAR_TAG = "entry_selection_toolbar"
 
@@ -87,7 +88,7 @@ private fun moreAction(
     ConnectedAction(
         icon = rememberVectorPainter(Icons.Filled.MoreVert),
         label = stringResource(R.string.entry_action_more),
-        description = stringResource(R.string.entry_more),
+        description = stringResource(UiR.string.ui_more_options),
         isActive = isOpen,
         onClick = onClick,
     )
@@ -132,12 +133,12 @@ private fun BulkActions(
                         onAction(EntryBulkAction.DELETE_DOWNLOAD)
                     },
                 ) {
-                    Text(stringResource(R.string.entry_delete))
+                    Text(stringResource(UiR.string.ui_delete))
                 }
             },
             dismissButton = {
                 TachiTextButton(onClick = { isConfirmingDelete = false }) {
-                    Text(stringResource(R.string.entry_edit_cancel))
+                    Text(stringResource(UiR.string.ui_cancel))
                 }
             },
         )
@@ -152,8 +153,8 @@ private val EntryBulkAction.shortLabel: Int
             EntryBulkAction.MARK_UNREAD -> R.string.entry_action_unread
             EntryBulkAction.BOOKMARK -> R.string.entry_action_bookmark
             EntryBulkAction.REMOVE_BOOKMARK -> R.string.entry_action_remove_bookmark
-            EntryBulkAction.DOWNLOAD -> R.string.entry_download
-            EntryBulkAction.DELETE_DOWNLOAD -> R.string.entry_delete
+            EntryBulkAction.DOWNLOAD -> UiR.string.ui_download
+            EntryBulkAction.DELETE_DOWNLOAD -> UiR.string.ui_delete
         }
 
 internal val EntryBulkAction.label: Int
@@ -163,7 +164,7 @@ internal val EntryBulkAction.label: Int
             EntryBulkAction.MARK_UNREAD -> R.string.entry_mark_unread
             EntryBulkAction.BOOKMARK -> R.string.entry_bookmark
             EntryBulkAction.REMOVE_BOOKMARK -> R.string.entry_remove_bookmark
-            EntryBulkAction.DOWNLOAD -> R.string.entry_download
+            EntryBulkAction.DOWNLOAD -> UiR.string.ui_download
             EntryBulkAction.DELETE_DOWNLOAD -> R.string.entry_delete_downloads
         }
 

@@ -22,8 +22,8 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
-import eu.kanade.tachiyomi.feature.browse.R
 import kotlinx.coroutines.flow.drop
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The search that takes the place of a top bar's title once its icon is pressed. */
 @Composable
@@ -69,7 +69,7 @@ internal fun BarSearchField(
         if (field.text.isNotEmpty()) {
             TachiIconButton(
                 icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.browse_search_clear),
+                contentDescription = stringResource(UiR.string.ui_clear_search),
                 onClick = { field.clearText() },
             )
         }

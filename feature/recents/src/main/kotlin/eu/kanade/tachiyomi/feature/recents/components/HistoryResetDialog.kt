@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's "Reset chapter?" dialog, from a long press on a chapter of the History. The box widens it to every chapter of
@@ -44,11 +45,11 @@ internal fun HistoryResetDialog(
         },
         confirmButton = {
             TachiDestructiveButton(onClick = { onConfirm(isWholeSeries) }) {
-                Text(text = stringResource(R.string.recents_reset))
+                Text(text = stringResource(UiR.string.ui_reset))
             }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.recents_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_cancel)) }
         },
     )
 }

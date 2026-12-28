@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.domain.browse.local.LocalFolderStatus
 import eu.kanade.tachiyomi.domain.browse.local.SafTreeLabel
 import eu.kanade.tachiyomi.feature.browse.R
@@ -146,8 +147,7 @@ fun LocalFoldersContent(
                             row = row,
                             onRemove = { onEvent(LocalFoldersEvent.FolderRemoved(row.uri)) },
                             modifier =
-                                Modifier
-                                    .animateItem()
+                                tachiRowMotion()
                                     .tachiCardRow(isFirst = index == 0, isLast = index == state.folders.lastIndex)
                                     .testTag(localFolderTag(row.uri)),
                         )

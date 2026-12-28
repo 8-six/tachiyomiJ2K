@@ -69,6 +69,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.lang.reflect.Proxy
+import eu.kanade.tachiyomi.core.ui.R as UiR
 import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -224,10 +225,10 @@ class MainScreenTest {
 
         composeRule.runOnIdle { gate.complete(Unit) }
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(R.string.legacy_import_action_close)),
+            hasText(string(UiR.string.ui_close)),
             timeoutMillis = 5_000,
         )
-        composeRule.onNodeWithText(string(R.string.legacy_import_action_close)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(UiR.string.ui_close)).assertIsDisplayed()
         assertEquals(1, legacyImport.importCalls)
     }
 
@@ -291,7 +292,7 @@ class MainScreenTest {
         )
         composeRule.onNodeWithText(string(R.string.legacy_import_not_found)).assertIsDisplayed()
 
-        composeRule.onNodeWithText(string(R.string.legacy_import_action_close)).performClick()
+        composeRule.onNodeWithText(string(UiR.string.ui_close)).performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodes(hasText(string(R.string.legacy_import_not_found))).fetchSemanticsNodes().isEmpty()
@@ -313,10 +314,10 @@ class MainScreenTest {
 
         composeRule.onNodeWithText(string(R.string.legacy_import_action_import)).performClick()
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(R.string.legacy_import_action_close)),
+            hasText(string(UiR.string.ui_close)),
             timeoutMillis = 5_000,
         )
-        composeRule.onNodeWithText(string(R.string.legacy_import_action_close)).performClick()
+        composeRule.onNodeWithText(string(UiR.string.ui_close)).performClick()
 
         composeRule.waitUntilAtLeastOneExists(
             hasContentDescription("Imported Work", substring = true),

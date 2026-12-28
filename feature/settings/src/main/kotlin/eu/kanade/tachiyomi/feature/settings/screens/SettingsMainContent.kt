@@ -71,6 +71,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntry
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.search
 import eu.kanade.tachiyomi.feature.settings.state.settingsSearchIndex
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's main settings page: the sections in groups, and a search over every section and row. A hit opens its
@@ -163,9 +164,12 @@ private fun SettingsSearchBar(
         navigationIcon = { SettingsBackButton(onBack = { onEvent(SettingsEvent.SearchClosed) }) },
         actions = {
             if (query.isNotEmpty()) {
-                TachiTooltip(label = stringResource(R.string.clear)) {
+                TachiTooltip(label = stringResource(UiR.string.ui_clear)) {
                     TachiIconButton(onClick = { onEvent(SettingsEvent.SearchQueryChanged("")) }) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.clear))
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(UiR.string.ui_clear),
+                        )
                     }
                 }
             }

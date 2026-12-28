@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's New category and Manage category: the name, which can't be blank or one another category of
@@ -55,7 +56,7 @@ internal fun CategoryEditDialog(
     val isTaken = categories.isNameTaken(name = name, exceptId = editing?.id)
     val isUnchanged = name.trim() == editing?.name
     val isSavable = !isBlank && !isTaken && (!isUnchanged || edited != flags || details != original)
-    val title = if (editing == null) R.string.library_new_category else R.string.library_manage_category
+    val title = if (editing == null) UiR.string.ui_new_category else R.string.library_manage_category
     val error =
         when {
             isTaken -> stringResource(R.string.library_category_exists)
@@ -101,7 +102,7 @@ internal fun CategoryEditDialog(
         },
         confirmButton = {
             TachiTextButton(onClick = { onConfirm(name.trim(), edited, details) }, enabled = isSavable) {
-                Text(text = stringResource(R.string.library_save))
+                Text(text = stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {

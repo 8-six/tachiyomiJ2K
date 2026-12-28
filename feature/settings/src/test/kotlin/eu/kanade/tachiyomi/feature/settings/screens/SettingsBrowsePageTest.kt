@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -120,7 +121,7 @@ class SettingsBrowsePageTest {
 
         composeRule.onNodeWithTag(SETTINGS_SHIZUKU_DIALOG_TAG).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.ext_installer_shizuku_unavailable_dialog)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.ext_installer_shizuku_download)).performClick()
+        composeRule.onNodeWithText(string(UiR.string.ui_download)).performClick()
 
         assertEquals(listOf(SHIZUKU_DOWNLOAD_URL), opened)
         assertEquals(listOf<SettingsEvent>(SettingsEvent.ShizukuDialogDismissed), events)
@@ -210,7 +211,7 @@ class SettingsBrowsePageTest {
         )
 
         composeRule.onNodeWithText(string(R.string.migration_sources_changed)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.undo)).performClick()
+        composeRule.onNodeWithText(string(UiR.string.ui_undo)).performClick()
 
         assertEquals(listOf(SettingsEvent.MigrationSourcesUndo(id = 1L, previous = "7/9")), events)
     }

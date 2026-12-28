@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -11,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -40,6 +40,7 @@ internal fun LibraryScreenBody(
     drawerBack: LibraryDrawerBackState = remember { LibraryDrawerBackState() },
     isFilterTipShown: Boolean = false,
     onFilterTipDismiss: () -> Unit = {},
+    onFilterTipHeightChange: (Int) -> Unit = {},
 ) {
     Column(modifier = modifier) {
         LibraryImportStatusBar(
@@ -70,13 +71,14 @@ internal fun LibraryScreenBody(
 
             if (isFilterTipShown) {
                 LibraryFilterTip(
+                    kind = state.selectedKind,
                     onDismiss = onFilterTipDismiss,
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
                             .bottomBarPadding()
-                            .padding(scaled(16.dp))
-                            .fillMaxWidth(),
+                            .onSizeChanged { size -> onFilterTipHeightChange(size.height) }
+                            .padding(vertical = scaled(8.dp)),
                 )
             }
 

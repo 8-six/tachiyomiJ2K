@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.feature.migration.components.unmatchedNames
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationPlanSummary
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Asks before the work moves or is copied, and says what comes along and what does not. */
 @Composable
@@ -87,7 +88,7 @@ internal fun MigrationConfirmDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(MigrationEvent.ConfirmDismissed) }) {
-                Text(stringResource(R.string.migration_cancel))
+                Text(stringResource(UiR.string.ui_cancel))
             }
         },
     )

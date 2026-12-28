@@ -69,8 +69,6 @@
     <string name="manga_reader_flash_white">Branco</string>
     <string name="manga_reader_flash_white_then_black">Branco e preto</string>
     <string name="manga_reader_page_actions">Ações da página</string>
-    <string name="manga_reader_share">Compartilhar</string>
-    <string name="manga_reader_save">Salvar</string>
     <string name="manga_reader_set_as_cover">Usar como capa</string>
     <string name="manga_reader_share_first_page">Compartilhar primeira página</string>
     <string name="manga_reader_share_second_page">Compartilhar segunda página</string>
@@ -81,8 +79,6 @@
     <string name="manga_reader_share_combined_pages">Compartilhar páginas combinadas</string>
     <string name="manga_reader_save_combined_pages">Salvar páginas combinadas</string>
     <string name="manga_reader_use_image_as_cover">Deseja usar esta imagem como capa?</string>
-    <string name="manga_reader_ok">OK</string>
-    <string name="manga_reader_cancel">Cancelar</string>
     <string name="manga_reader_picture_saved">Imagem salva</string>
     <string name="manga_reader_picture_save_failed">Não foi possível salvar a página. Verifique o espaço livre e tente novamente.</string>
     <string name="manga_reader_share_failed">Não foi possível preparar a página para compartilhar. Tente novamente quando ela carregar.</string>

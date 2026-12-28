@@ -113,7 +113,6 @@ private fun ManualStatus(
         search.hasFailed -> {
             ErrorState(
                 title = stringResource(R.string.migration_online_failed),
-                retryLabel = stringResource(R.string.migration_online_retry),
                 onRetry = onRetry,
             )
         }

@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** What a source does in its merge: gives the details, brings new chapters, moves or leaves. */
 @Composable
@@ -74,7 +75,7 @@ internal fun MergedSourceMenu(
                 MoveItems(row = row, place = place, onEvent = onEvent, onClose = close)
                 TachiDivider()
                 ActionItem(
-                    label = stringResource(R.string.entry_merged_remove),
+                    label = stringResource(UiR.string.ui_remove),
                     icon = painterResource(R.drawable.ic_delete_24dp),
                     color = MaterialTheme.colorScheme.error,
                     onClick = {
@@ -102,7 +103,7 @@ private fun MoveItems(
 
     if (!place.isFirst) {
         ActionItem(
-            label = stringResource(R.string.entry_merged_move_up),
+            label = stringResource(UiR.string.ui_move_up),
             icon = rememberVectorPainter(Icons.Filled.KeyboardArrowUp),
             onClick = { move(-1) },
         )
@@ -110,7 +111,7 @@ private fun MoveItems(
 
     if (!place.isLast) {
         ActionItem(
-            label = stringResource(R.string.entry_merged_move_down),
+            label = stringResource(UiR.string.ui_move_down),
             icon = rememberVectorPainter(Icons.Filled.KeyboardArrowDown),
             onClick = { move(1) },
         )

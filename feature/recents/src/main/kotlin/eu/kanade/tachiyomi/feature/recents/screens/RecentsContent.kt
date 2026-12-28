@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
@@ -35,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
@@ -166,7 +163,6 @@ private fun BoxScope.QueueStrip(
 ) {
     // What it said last, for as long as it slides away.
     var last by remember { mutableStateOf(queue) }
-    val isReduced = LocalReduceMotion.current
     val motion = MaterialTheme.motionScheme
 
     if (queue != null) last = queue
@@ -174,8 +170,8 @@ private fun BoxScope.QueueStrip(
     AnimatedVisibility(
         visible = queue != null,
         modifier = Modifier.align(Alignment.BottomCenter).bottomBarPadding(),
-        enter = if (isReduced) EnterTransition.None else slideInVertically(motion.defaultSpatialSpec()) { it },
-        exit = if (isReduced) ExitTransition.None else slideOutVertically(motion.defaultSpatialSpec()) { it },
+        enter = slideInVertically(motion.defaultSpatialSpec()) { it },
+        exit = slideOutVertically(motion.defaultSpatialSpec()) { it },
     ) {
         last?.let { shown ->
             RecentsQueueStrip(

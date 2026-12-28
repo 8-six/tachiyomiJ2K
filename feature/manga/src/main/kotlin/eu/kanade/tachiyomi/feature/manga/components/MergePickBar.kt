@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergePickUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MERGE_PICK_BAR_TAG = "merge_pick_bar"
 
@@ -49,7 +50,7 @@ fun MergePickBar(
                 pluralStringResource(id = R.plurals.entry_selected_count, count = picked, picked)
             }
         },
-        closeDescription = stringResource(if (hasPicks) R.string.entry_selection_close else R.string.entry_edit_cancel),
+        closeDescription = stringResource(if (hasPicks) R.string.entry_selection_close else UiR.string.ui_cancel),
         onClose = if (hasPicks) onClear else onLeave,
         modifier =
             modifier

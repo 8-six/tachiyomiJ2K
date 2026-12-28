@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.library.state.categoryPicks
 import eu.kanade.tachiyomi.feature.library.state.isBulkEditable
 import eu.kanade.tachiyomi.feature.library.state.isShareable
 import eu.kanade.tachiyomi.feature.library.state.migrationKeys
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's selection mode in the search card's place: close, the count, then the bulk [actions] and
@@ -85,7 +86,7 @@ private fun LibrarySelectionMenu(
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            SelectionMenuItem(label = R.string.library_select_all, icon = R.drawable.ic_select_all_24dp) {
+            SelectionMenuItem(label = UiR.string.ui_select_all, icon = R.drawable.ic_select_all_24dp) {
                 pick(LibraryEvent.AllSelected)
             }
 
@@ -94,7 +95,7 @@ private fun LibrarySelectionMenu(
             }
 
             if (items.isEditShown) {
-                SelectionMenuItem(label = R.string.library_edit, icon = R.drawable.ic_edit_24dp) {
+                SelectionMenuItem(label = UiR.string.ui_edit, icon = R.drawable.ic_edit_24dp) {
                     pick(LibraryEvent.SelectionEditClicked)
                 }
             }
@@ -114,7 +115,7 @@ private fun LibrarySelectionMenu(
             }
 
             if (items.isShareShown) {
-                SelectionMenuItem(label = R.string.library_share, icon = R.drawable.ic_share_24dp) {
+                SelectionMenuItem(label = UiR.string.ui_share, icon = R.drawable.ic_share_24dp) {
                     pick(LibraryEvent.SelectionShared)
                 }
             }

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="extensions_title">Extensões</string>
-    <string name="extensions_back">Voltar</string>
     <string name="extensions_search">Pesquisar extensões</string>
-    <string name="extensions_search_clear">Limpar pesquisa</string>
     <string name="extensions_refresh">Atualizar lista</string>
     <string name="extensions_kind_all">Tudo</string>
     <string name="extensions_kind_manga">Mangá</string>
@@ -21,7 +19,6 @@
     <string name="extensions_add">Adicionar</string>
     <string name="extensions_update">Atualizar</string>
     <string name="extensions_trust">Confiar</string>
-    <string name="extensions_retry">Tentar novamente</string>
     <string name="extensions_pending">Pendente</string>
     <string name="extensions_downloading">Baixando</string>
     <string name="extensions_installing">Instalando</string>
@@ -31,9 +28,9 @@
     <string name="extensions_plugin">Plugin LNReader</string>
     <string name="extensions_empty">Nenhuma extensão encontrada</string>
     <plurals name="extensions_repositories_failed">
-        <item quantity="one">%d repositório não pôde ser lido</item>
-        <item quantity="many">%d repositórios não puderam ser lidos</item>
-        <item quantity="other">%d repositórios não puderam ser lidos</item>
+        <item quantity="one">%d loja não pôde ser lida</item>
+        <item quantity="many">%d lojas não puderam ser lidas</item>
+        <item quantity="other">%d lojas não puderam ser lidas</item>
     </plurals>
     <string name="extensions_install_failed">Não foi possível instalar %1$s</string>
     <string name="extensions_trust_failed">Não foi possível confiar em %1$s</string>
@@ -41,23 +38,18 @@
     <string name="extensions_version">Versão: %1$s</string>
     <string name="extensions_language">Idioma: %1$s</string>
     <string name="extensions_uninstall">Desinstalar</string>
-    <string name="extensions_remove">Remover</string>
     <string name="extensions_app_info">Informações do app</string>
     <string name="extensions_sources">Fontes</string>
     <string name="extensions_incognito">Modo anônimo</string>
     <string name="extensions_incognito_summary">Pausar o histórico de leitura desta extensão</string>
     <string name="extensions_source_settings">Configurações de %1$s</string>
-    <string name="extensions_obsolete_warning">Nenhum repositório oferece mais esta extensão. Ela pode parar de funcionar e causar problemas no app, então é recomendado desinstalá-la.</string>
+    <string name="extensions_obsolete_warning">Nenhuma loja oferece mais esta extensão. Ela pode parar de funcionar e causar problemas no app, então é recomendado desinstalá-la.</string>
     <string name="extensions_untrusted_warning">Esta extensão foi assinada com um certificado em que você ainda não confiou, então ela não foi carregada. Uma extensão maliciosa pode ler os logins salvos no app ou executar qualquer código. Confie nela só se aceitar esse risco.</string>
     <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
     <string name="extensions_uninstall_message">As fontes dela saem da aba Explorar. As séries delas continuam na sua biblioteca.</string>
-    <string name="extensions_cancel">Cancelar</string>
     <string name="repos_title">Lojas de extensões</string>
     <string name="repos_add">Adicionar loja</string>
-    <string name="repos_edit">Editar</string>
     <string name="repos_url">URL</string>
-    <string name="repos_save">Salvar</string>
-    <string name="repos_delete">Remover</string>
     <string name="repos_checking">Verificando…</string>
     <string name="repos_error_blank">A URL não pode ficar em branco</string>
     <string name="repos_error_invalid">URL de loja inválida. Ela deve começar com https://</string>
@@ -66,7 +58,6 @@
     <string name="repos_delete_title">Remover loja</string>
     <string name="repos_delete_message">Deseja remover a loja \"%1$s\"?</string>
     <string name="repos_deleted">Loja removida</string>
-    <string name="repos_undo">Desfazer</string>
     <string name="repos_change_failed">Não foi possível alterar as lojas</string>
     <string name="repos_enable">Ativar</string>
     <string name="repos_disable">Desativar</string>
@@ -87,8 +78,7 @@
     </plurals>
     <string name="repos_check_failed">Não respondeu da última vez</string>
     <string name="extensions_settings">Configurações de extensões</string>
-    <string name="extensions_more_options">Mais opções</string>
-    <string name="extensions_open_repo">Abrir repositório da fonte</string>
+    <string name="extensions_open_repo">Abrir site da loja</string>
     <string name="extensions_enable_all">Ativar todas</string>
     <string name="extensions_disable_all">Desativar todas</string>
     <string name="extensions_clear_cookies">Excluir cookies</string>
@@ -100,7 +90,6 @@
     <string name="extensions_cookies_clear_failed">Não foi possível limpar os cookies</string>
     <string name="extensions_trust_warning">Extensões maliciosas podem ler credenciais de login salvas ou executar código arbitrário.\n\nAo confiar nesta extensão, você aceita esses riscos.</string>
     <string name="extensions_update_all_notice">Algumas extensões podem solicitar sua confirmação para serem instaladas.</string>
-    <string name="extensions_open_webview">Abrir no WebView</string>
     <string name="extensions_trust_title">Confiar nesta extensão?</string>
     <string name="extensions_failed_load">Não foi possível carregar</string>
     <string name="extensions_failed_version">Versão sem suporte</string>
@@ -113,17 +102,16 @@
     <string name="extensions_pending_group">Pendentes</string>
     <string name="extensions_available">Disponíveis</string>
     <plurals name="extensions_missing">
-        <item quantity="one">Não instalada, %d obra na biblioteca</item>
-        <item quantity="many">Não instalada, %d obras na biblioteca</item>
-        <item quantity="other">Não instalada, %d obras na biblioteca</item>
+        <item quantity="one">Não instalada, %d série na biblioteca</item>
+        <item quantity="many">Não instalada, %d séries na biblioteca</item>
+        <item quantity="other">Não instalada, %d séries na biblioteca</item>
     </plurals>
     <string name="extensions_migrate">Migrar</string>
-    <string name="extensions_migrate_works">Migrar obras</string>
+    <string name="extensions_migrate_works">Migrar séries</string>
     <string name="extensions_novels">novels</string>
-    <string name="extensions_filter">Filtrar</string>
     <string name="extensions_show_nsfw">Mostrar +18</string>
     <string name="repos_help">Sobre as lojas</string>
-    <string name="repos_info">Adicione mais lojas ao Tachi. Deve ser a URL do arquivo de índice da loja: um repositório de extensões do Tachiyomi para mangás ou de plugins do LNReader para novels.</string>
+    <string name="repos_info">Adicione mais lojas ao Tachi. Deve ser a URL do arquivo de índice da loja, com extensões do Tachiyomi para mangás ou plugins do LNReader para novels.</string>
     <string name="repos_options">Opções de %1$s</string>
     <string name="repos_unread">Ainda não lida</string>
 </resources>

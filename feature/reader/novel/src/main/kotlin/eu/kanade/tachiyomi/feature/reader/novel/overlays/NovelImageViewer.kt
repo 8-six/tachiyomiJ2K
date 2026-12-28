@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.zoomable
 import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val NOVEL_IMAGE_VIEWER_TAG = "novel_image_viewer"
 
@@ -101,7 +102,7 @@ internal fun NovelImageViewerContent(
                     .padding(LocalTachiSpacing.current.small),
         )
         TachiTooltip(
-            label = stringResource(R.string.novel_reader_close),
+            label = stringResource(UiR.string.ui_close),
             modifier =
                 Modifier
                     .align(Alignment.TopEnd)
@@ -109,7 +110,7 @@ internal fun NovelImageViewerContent(
                     .padding(LocalTachiSpacing.current.small),
         ) {
             TachiTonalIconButton(onClick = onDismiss) {
-                Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.novel_reader_close))
+                Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(UiR.string.ui_close))
             }
         }
     }
@@ -123,8 +124,8 @@ private fun ExportButtons(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.medium)) {
-        TachiTonalButton(onClick = { onExport(false) }) { Text(stringResource(R.string.novel_reader_save_image)) }
-        TachiTonalButton(onClick = { onExport(true) }) { Text(stringResource(R.string.novel_reader_share_image)) }
+        TachiTonalButton(onClick = { onExport(false) }) { Text(stringResource(UiR.string.ui_save)) }
+        TachiTonalButton(onClick = { onExport(true) }) { Text(stringResource(UiR.string.ui_share)) }
     }
 }
 

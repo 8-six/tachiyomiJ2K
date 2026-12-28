@@ -12,12 +12,10 @@
     <string name="tracking_started_reading_date">Started reading date</string>
     <string name="tracking_finished_reading_date">Finished reading date</string>
     <string name="tracking_choose_date">Choose</string>
-    <string name="tracking_clear_search">Clear search</string>
     <string name="tracking_refresh">Refresh tracking</string>
     <string name="tracking_offline">No internet connection</string>
     <string name="tracking_chapters_of">%1$d / %2$d</string>
     <string name="tracking_none">No tracker can follow this entry</string>
-    <string name="tracking_back">Back</string>
     <string name="tracking_add">Add tracking</string>
     <string name="tracking_options">Track options</string>
     <string name="tracking_track_privately">Track privately</string>
@@ -38,9 +36,7 @@
     <string name="tracking_unknown_status">Unknown status</string>
     <string name="tracking_use_suggested_date">Use suggested date</string>
     <string name="tracking_suggested_date">Suggested: %1$s</string>
-    <string name="tracking_edit">Edit</string>
     <string name="tracking_search_hint">Search %1$s</string>
-    <string name="tracking_close_search">Close search</string>
     <string name="tracking_no_results">No results found</string>
     <string name="tracking_search_failed">Search failed</string>
     <string name="tracking_searching">Searching…</string>
@@ -59,8 +55,6 @@
     <string name="tracking_username">Username</string>
     <string name="tracking_email">Email address</string>
     <string name="tracking_password">Password</string>
-    <string name="tracking_cancel">Cancel</string>
-    <string name="tracking_ok">OK</string>
     <string name="tracking_progress">Progress</string>
     <string name="tracking_update_after_reading">Update tracking after reading</string>
     <string name="tracking_update_marked_read">Update tracking when marked as read</string>
@@ -141,7 +135,6 @@
     <string name="anilist_min_tag_rank">AniList tag relevance</string>
     <string name="anilist_min_tag_rank_summary">Only keep tags that at least this many AniList users agree on</string>
     <string name="tracker_details_percent">%1$d%%</string>
-    <string name="tracker_details_save">Save</string>
     <string name="tracker_details_per_tracker">Trackers used</string>
     <string name="tracker_details_trackers_info">Details are taken from the trackers in this order. A series\' own preferred tracker, set from its page, still comes first.</string>
     <string name="tracker_details_per_tracker_info">Trackers that are turned off are skipped by automatic syncs.</string>
@@ -151,10 +144,6 @@
     <string name="tracker_title_style_romaji">Romanized</string>
     <string name="tracker_title_style_native">Original</string>
     <string name="ordered_selection_info">Drag the handle, or use the Move up and Move down actions, to reorder. The first entry that is on and has an answer is used; the next ones are fallbacks.</string>
-    <string name="ordered_selection_reset">Reset</string>
-    <string name="ordered_selection_drag_handle">Drag to reorder</string>
-    <string name="ordered_selection_move_up">Move up</string>
-    <string name="ordered_selection_move_down">Move down</string>
     <string name="mangabaka_details">MangaBaka details</string>
     <string name="mangabaka_title_language">Title language</string>
     <string name="mangabaka_title_native">Original title</string>

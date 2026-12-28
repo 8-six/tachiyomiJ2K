@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.MigrationSourceItem
 import eu.kanade.tachiyomi.feature.migration.components.MigrationWorkItem
@@ -59,6 +60,7 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesUiState
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesViewModel
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_SOURCES_LIST_TAG = "migration_sources_list"
 const val MIGRATION_WORKS_LIST_TAG = "migration_works_list"
@@ -164,7 +166,7 @@ private fun MigrationSourcesTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.migration_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },
@@ -252,7 +254,7 @@ private fun LazyListScope.sourceGroup(
     if (groups.isEmpty()) return
 
     item(key = "header:$title", contentType = "header") {
-        TachiSectionTitle(title = stringResource(title), modifier = Modifier.animateItem())
+        TachiSectionTitle(title = stringResource(title), modifier = tachiRowMotion())
     }
 
     itemsIndexed(
@@ -265,8 +267,7 @@ private fun LazyListScope.sourceGroup(
             iconUrl = state.icons[group.sourceId],
             onClick = { onEvent(MigrationSourcesEvent.SourceClicked(group.sourceId)) },
             modifier =
-                Modifier
-                    .animateItem()
+                tachiRowMotion()
                     .tachiCardRow(isFirst = index == 0, isLast = index == groups.lastIndex),
         )
     }

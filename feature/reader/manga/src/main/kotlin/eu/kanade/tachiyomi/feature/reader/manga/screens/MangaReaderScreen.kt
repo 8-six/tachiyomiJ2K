@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -26,6 +24,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -100,7 +99,10 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBarEdge
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarEnter
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarExit
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
@@ -297,8 +299,8 @@ private fun BoxScope.ReaderChrome(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .onSizeChanged { size -> topBarHeight = size.height },
-        enter = slideInVertically { height -> -height } + fadeIn(),
-        exit = slideOutVertically { height -> -height } + fadeOut(),
+        enter = readerBarEnter(ReaderBarEdge.TOP),
+        exit = readerBarExit(ReaderBarEdge.TOP),
     ) {
         MangaReaderTopBar(state = state, onEvent = onEvent, onBack = onBack, onOpenInWebView = onOpenInWebView)
     }
@@ -310,8 +312,8 @@ private fun BoxScope.ReaderChrome(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .onSizeChanged { size -> bottomBar.height = size.height },
-        enter = slideInVertically { height -> height } + fadeIn(),
-        exit = slideOutVertically { height -> height } + fadeOut(),
+        enter = readerBarEnter(ReaderBarEdge.BOTTOM),
+        exit = readerBarExit(ReaderBarEdge.BOTTOM),
     ) {
         MangaReaderBottomBar(
             state = state,
@@ -382,8 +384,8 @@ private fun BoxScope.VerticalBarSlot(
                 .onSizeChanged { size -> bars.sideWidth = size.width }
                 .padding(horizontal = spacing.small)
                 .height(verticalBarHeight(space = space, percent = state.settings.verticalSeekbarHeightPercent)),
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
     ) {
         VerticalPageBar(state = state, onEvent = onEvent)
     }

@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.layoutFor
 import eu.kanade.tachiyomi.feature.library.state.sectionId
 import kotlin.math.roundToInt
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // J2K's grid size slider has eight steps, 0 to 7, and step 3 is the default size of 1.
 private const val GRID_STEPS = 7
@@ -225,7 +226,7 @@ private fun GridSizeRow(
                 onClick = { onGridSizeChange(gridStepToSize(GRID_STEP_DEFAULT)) },
                 enabled = step != GRID_STEP_DEFAULT,
             ) {
-                Text(stringResource(R.string.library_display_reset))
+                Text(stringResource(UiR.string.ui_reset))
             }
         }
 

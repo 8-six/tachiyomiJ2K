@@ -59,7 +59,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import eu.kanade.tachiyomi.feature.browse.R as BrowseR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 import eu.kanade.tachiyomi.feature.recents.R as RecentsR
 import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
@@ -118,10 +118,10 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("blue")
-        composeRule.onNodeWithContentDescription(string(RecentsR.string.recents_more_options)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_more_options)).performClick()
         composeRule.onNodeWithText(string(RecentsR.string.recents_history)).performClick()
         composeRule.onNodeWithText(string(RecentsR.string.recents_no_history)).assertExists()
-        composeRule.onNodeWithContentDescription(string(RecentsR.string.recents_back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
 
         composeRule.onNodeWithText("blue").assertExists()
         assertEquals(1, viewModels)
@@ -572,7 +572,7 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
         composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
 
-        composeRule.onNodeWithContentDescription(string(BrowseR.string.browse_back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
@@ -622,7 +622,7 @@ class TachiNavDisplayTest {
         composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
         composeRule.onNode(hasTestTag(SOURCE_SEARCH_TAG) and hasText("work")).assertExists()
 
-        composeRule.onNodeWithContentDescription(string(BrowseR.string.browse_back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(GLOBAL_SEARCH_SCREEN_TAG).assertExists()

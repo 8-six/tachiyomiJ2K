@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutBar
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutButton
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutToggle
 import eu.kanade.tachiyomi.feature.reader.shared.labelRes
+import eu.kanade.tachiyomi.core.ui.R as UiR
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_AUTOMATION_TAG = "manga_reader_automation"
@@ -96,7 +97,7 @@ private fun Shortcut(
         ReaderBottomButton.WEBVIEW -> {
             ReaderShortcutButton(
                 painter = painterResource(R.drawable.ic_open_in_webview_24dp),
-                label = stringResource(SharedR.string.reader_open_in_webview),
+                label = stringResource(UiR.string.ui_open_in_webview),
                 onClick = onOpenInWebView,
             )
         }

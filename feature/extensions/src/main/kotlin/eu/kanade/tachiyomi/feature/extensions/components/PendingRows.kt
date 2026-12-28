@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.MissingSource
 import java.util.Locale
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSIONS_UPDATES_TAG = "extensions_updates"
 const val EXTENSIONS_UPDATE_ALL_TAG = "extensions_update_all"
@@ -55,7 +56,7 @@ internal fun UpdatesRow(
                 .testTag(EXTENSIONS_UPDATES_TAG),
     ) {
         RowButton(
-            label = stringResource(if (isUpdating) R.string.extensions_cancel else R.string.extensions_update),
+            label = stringResource(if (isUpdating) UiR.string.ui_cancel else R.string.extensions_update),
             onClick = if (isUpdating) onCancel else onUpdateAll,
             modifier = Modifier.testTag(EXTENSIONS_UPDATE_ALL_TAG),
         )

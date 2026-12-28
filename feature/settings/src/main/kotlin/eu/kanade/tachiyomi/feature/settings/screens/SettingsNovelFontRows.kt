@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFont
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFontStatus
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SETTINGS_FONT_STATUS_TAG = "settings_font_status"
 
@@ -188,7 +189,7 @@ private fun ImportedFontsDialog(
             }
         },
         confirmButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_fonts_close)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_close)) }
         },
     )
 }
@@ -204,7 +205,7 @@ private fun DeleteFontDialog(
         title = { Text(text = stringResource(R.string.novel_font_delete_title_, font.label)) },
         text = { Text(text = stringResource(R.string.novel_font_delete_message)) },
         confirmButton = {
-            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.novel_font_delete)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(UiR.string.ui_delete)) }
         },
         dismissButton = {
             TachiTextButton(onClick = onDismiss) { Text(text = stringResource(android.R.string.cancel)) }

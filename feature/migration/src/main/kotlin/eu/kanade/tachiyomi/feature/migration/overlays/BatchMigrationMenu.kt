@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The list's own menu: the search options, which start the search again. */
 @Composable
@@ -28,7 +29,7 @@ internal fun BatchMigrationMenu(
     Box(modifier = modifier) {
         TachiIconButton(
             icon = Icons.Filled.MoreVert,
-            contentDescription = stringResource(R.string.migration_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
         )
 

@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_FAVORITE_BUTTON_TAG = "entry_favorite_button"
 const val ENTRY_TRACKING_BUTTON_TAG = "entry_tracking_button"
@@ -94,7 +95,7 @@ internal fun EntryHeaderActions(
             )
             HeaderAction(
                 icon = rememberVectorPainter(Icons.Filled.Share),
-                label = stringResource(R.string.entry_share),
+                label = stringResource(UiR.string.ui_share),
                 onClick = { onWorkEvent(EntryWorkEvent.Shared) },
                 modifier = Modifier.weight(1f),
             )

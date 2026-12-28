@@ -39,7 +39,6 @@
     <string name="legacy_import_body">Encontramos %1$s e %2$s em tachiyomi.db. O banco antigo não será alterado.</string>
     <string name="legacy_import_action_import">Importar</string>
     <string name="legacy_import_action_not_now">Agora não</string>
-    <string name="legacy_import_action_close">Fechar</string>
     <string name="legacy_import_checking">Procurando uma biblioteca do TachiyomiJ2K…</string>
     <string name="legacy_import_importing">Importando biblioteca…</string>
     <string name="legacy_import_done">Importação concluída: %1$s, %2$s e %3$s.</string>
@@ -76,12 +75,11 @@
     <string name="library_update_channel_new_chapters">Novos capítulos</string>
     <string name="library_update_progress_generic">Atualizando biblioteca</string>
     <string name="library_update_progress_title">Atualizando biblioteca (%1$d/%2$d)</string>
-    <string name="library_update_cancel">Cancelar</string>
     <string name="library_update_new_chapters_title">Novos capítulos encontrados</string>
     <plurals name="library_update_new_chapters_works">
-        <item quantity="one">Em %1$d título</item>
-        <item quantity="many">Em %1$d títulos</item>
-        <item quantity="other">Em %1$d títulos</item>
+        <item quantity="one">Em %1$d série</item>
+        <item quantity="many">Em %1$d séries</item>
+        <item quantity="other">Em %1$d séries</item>
     </plurals>
     <string name="library_update_chapter_number_title">Capítulo %1$s: %2$s</string>
     <plurals name="library_update_more_chapters">
@@ -111,8 +109,6 @@
     <string name="restore_stopped">Restauração cancelada</string>
     <string name="restore_open_log">Abrir registro</string>
     <string name="restore_miui_warning">Backup/restauração pode não funcionar adequadamente se a Otimização MIUI estiver desabilitada.</string>
-    <string name="backup_share">Compartilhar</string>
-    <string name="navigate_up">Voltar</string>
     <string name="backup_schema">Esquema do arquivo de backup</string>
     <string name="backup_schema_copy">Copiar esquema</string>
     <string name="backup_schema_copied">Copiado para a área de transferência</string>
@@ -134,10 +130,8 @@
     <string name="app_update_available_beta">Nova versão beta disponível</string>
     <string name="app_update_available_nightly">Nova versão nightly disponível</string>
     <string name="app_update_version">Versão %1$s</string>
-    <string name="app_update_download">Baixar</string>
     <string name="app_update_install">Instalar</string>
     <string name="app_update_skip">Ignorar</string>
-    <string name="app_update_cancel">Cancelar</string>
     <string name="app_update_downloading">Baixando atualização</string>
     <string name="app_update_downloading_percent">Baixando: %1$d%%</string>
     <string name="app_update_download_error">Não foi possível baixar a atualização. Verifique a conexão e tente novamente.</string>

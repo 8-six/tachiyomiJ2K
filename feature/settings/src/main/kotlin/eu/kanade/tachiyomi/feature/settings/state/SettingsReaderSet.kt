@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.settings.state
 
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * The multi-select rows of Settings > Reader, with the values each offers in J2K's order and J2K's default. A stored
@@ -22,7 +23,7 @@ enum class SettingsReaderSet(
         labels =
             listOf(
                 R.string.view_chapters,
-                R.string.open_in_webview,
+                UiR.string.ui_open_in_webview,
                 R.string.reading_mode,
                 R.string.rotation,
                 R.string.crop_borders_paged,

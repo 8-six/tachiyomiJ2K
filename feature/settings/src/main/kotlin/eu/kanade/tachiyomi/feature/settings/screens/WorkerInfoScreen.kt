@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.components.WorkerActionDialog
@@ -226,7 +227,7 @@ private fun LazyListScope.workerGroup(
     onEvent: (WorkerInfoEvent) -> Unit,
 ) {
     item(key = group.name, contentType = "header") {
-        TachiSectionTitle(title = stringResource(group.titleRes), modifier = Modifier.animateItem())
+        TachiSectionTitle(title = stringResource(group.titleRes), modifier = tachiRowMotion())
     }
 
     if (workers.isEmpty()) {
@@ -236,10 +237,9 @@ private fun LazyListScope.workerGroup(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
-                    Modifier
+                    tachiRowMotion()
                         .fillMaxWidth()
-                        .padding(horizontal = TachiTokens.CardTextMargin)
-                        .animateItem(),
+                        .padding(horizontal = TachiTokens.CardTextMargin),
             )
         }
     }
@@ -250,7 +250,7 @@ private fun LazyListScope.workerGroup(
             formatTime = formatTime,
             onRun = { onEvent(WorkerInfoEvent.RunRequested(worker)) },
             onCancel = { onEvent(WorkerInfoEvent.CancelRequested(worker)) },
-            modifier = Modifier.padding(horizontal = TachiTokens.CardMargin).animateItem(),
+            modifier = tachiRowMotion().padding(horizontal = TachiTokens.CardMargin),
         )
     }
 }

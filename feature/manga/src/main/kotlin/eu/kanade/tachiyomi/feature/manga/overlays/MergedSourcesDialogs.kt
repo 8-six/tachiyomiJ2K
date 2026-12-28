@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** What the merged sources sheet asks before a source leaves the merge or the merge ends. */
 @Composable
@@ -34,7 +35,7 @@ internal fun MergedSourcesDialogs(
             text = { Text(stringResource(R.string.entry_merged_remove_message)) },
             confirmButton = {
                 TachiTextButton(onClick = { onEvent(MergedSourcesEvent.RemoveConfirmed) }) {
-                    Text(stringResource(R.string.entry_merged_remove))
+                    Text(stringResource(UiR.string.ui_remove))
                 }
             },
             dismissButton = { CancelButton(onClick = dismiss) },
@@ -85,5 +86,5 @@ private fun UnmergeDialog(
 
 @Composable
 private fun CancelButton(onClick: () -> Unit) {
-    TachiTextButton(onClick = onClick) { Text(stringResource(R.string.entry_edit_cancel)) }
+    TachiTextButton(onClick = onClick) { Text(stringResource(UiR.string.ui_cancel)) }
 }

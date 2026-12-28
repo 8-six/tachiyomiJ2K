@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.feature.tracking.components.labelRes
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.fieldTrackers
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKER_FIELDS_TAG = "tracker_fields_"
 
@@ -80,7 +81,7 @@ internal fun TrackerFieldsDialog(
             },
             confirmButton = {
                 TachiTextButton(onClick = { onEvent(TrackerDetailsEvent.DialogDismissed) }) {
-                    Text(text = stringResource(R.string.tracking_ok))
+                    Text(text = stringResource(UiR.string.ui_ok))
                 }
             },
         )

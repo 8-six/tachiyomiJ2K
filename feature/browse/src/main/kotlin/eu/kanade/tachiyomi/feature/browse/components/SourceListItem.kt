@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 internal const val NOTE_SEPARATOR = " • "
 
@@ -49,7 +50,7 @@ internal fun SourceListItem(
         icon = { SourceRowIcon(source = source, url = iconUrl) },
         modifier =
             modifier.combinedClickable(
-                onLongClickLabel = stringResource(R.string.browse_more_options),
+                onLongClickLabel = stringResource(UiR.string.ui_more_options),
                 onLongClick = onLongClick,
                 onClick = onClick,
             ),

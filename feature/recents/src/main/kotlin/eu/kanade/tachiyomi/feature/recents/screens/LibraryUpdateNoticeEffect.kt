@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsLibraryNotice
 import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's "Updating library" snackbar, whose Cancel stops the update it just started. */
 @Composable
@@ -25,7 +26,7 @@ internal fun LibraryUpdateNoticeEffect(
     val latestOnEvent by rememberUpdatedState(onEvent)
     val updating = stringResource(R.string.recents_updating_library)
     val running = stringResource(R.string.recents_library_update_running)
-    val cancel = stringResource(R.string.recents_cancel)
+    val cancel = stringResource(UiR.string.ui_cancel)
 
     SideEffect(notice) {
         if (notice != null) {

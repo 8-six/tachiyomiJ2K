@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemKey
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadSectionKind
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The menu entries of a chapter row, as J2K's download item menu; each section offers what applies to it. */
 internal enum class DownloadChapterAction(
@@ -14,11 +15,11 @@ internal enum class DownloadChapterAction(
     MOVE_TO_BOTTOM(R.string.downloads_move_to_bottom),
     MOVE_SERIES_TO_TOP(R.string.downloads_move_series_to_top),
     MOVE_SERIES_TO_BOTTOM(R.string.downloads_move_series_to_bottom),
-    RETRY(R.string.downloads_retry),
+    RETRY(UiR.string.ui_retry),
     RETRY_SERIES(R.string.downloads_retry_series),
-    CANCEL(R.string.downloads_cancel),
+    CANCEL(UiR.string.ui_download_cancel),
     CANCEL_SERIES(R.string.downloads_cancel_series),
-    DELETE(R.string.downloads_delete),
+    DELETE(UiR.string.ui_download_delete),
     ;
 
     fun event(key: DownloadItemKey): DownloadsEvent =

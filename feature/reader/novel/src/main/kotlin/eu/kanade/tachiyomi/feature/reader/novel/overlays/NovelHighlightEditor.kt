@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.components.ColorSwatch
 import eu.kanade.tachiyomi.feature.reader.novel.screens.rememberCopy
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val PASSAGE_LINES = 3
 
@@ -62,11 +63,11 @@ internal fun NovelHighlightEditor(
                         maxLines = PASSAGE_LINES,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    TachiTooltip(label = stringResource(R.string.novel_reader_copy)) {
+                    TachiTooltip(label = stringResource(UiR.string.ui_copy)) {
                         TachiIconButton(onClick = { copy(draft.passage) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_novel_copy_24dp),
-                                contentDescription = stringResource(R.string.novel_reader_copy),
+                                contentDescription = stringResource(UiR.string.ui_copy),
                             )
                         }
                     }
@@ -88,7 +89,7 @@ internal fun NovelHighlightEditor(
         },
         confirmButton = {
             TachiTextButton(onClick = { onSave(color, note) }) {
-                Text(text = stringResource(R.string.novel_reader_save))
+                Text(text = stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {
@@ -96,13 +97,13 @@ internal fun NovelHighlightEditor(
                 if (onDelete != null) {
                     TachiTextButton(onClick = onDelete) {
                         Text(
-                            text = stringResource(R.string.novel_reader_delete_highlight),
+                            text = stringResource(UiR.string.ui_delete),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
 
-                TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.novel_reader_cancel)) }
+                TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_cancel)) }
             }
         },
     )

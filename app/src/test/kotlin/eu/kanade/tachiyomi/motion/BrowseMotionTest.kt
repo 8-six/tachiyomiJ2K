@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
@@ -44,7 +43,7 @@ internal class BrowseMotionTest : MotionTest() {
             step("Pesquisa global")
             tap(hasTestTag(BROWSE_SEARCH_TAG))
             type(hasSetTextAction(), "vento")
-            tap(hasTestTag(BROWSE_GLOBAL_SEARCH_TAG), then = 1_300)
+            tap(hasText("Pesquisar em todas as fontes", substring = true), then = 1_300)
             back()
             back()
         }

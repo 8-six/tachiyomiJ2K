@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val DepthIndent = 20.dp
 
@@ -86,7 +87,7 @@ internal fun CategoryListItem(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_drag_handle_24dp),
-                        contentDescription = stringResource(R.string.library_drag_handle),
+                        contentDescription = stringResource(UiR.string.ui_drag_to_reorder),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -104,11 +105,11 @@ internal fun CategoryListItem(
                     }
                 }
 
-                TachiTooltip(label = stringResource(R.string.library_delete)) {
+                TachiTooltip(label = stringResource(UiR.string.ui_delete)) {
                     TachiIconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
                         Icon(
                             painter = painterResource(R.drawable.ic_delete_outline_24dp),
-                            contentDescription = stringResource(R.string.library_delete),
+                            contentDescription = stringResource(UiR.string.ui_delete),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

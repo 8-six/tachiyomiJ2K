@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsShown
 import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val RECENTS_FILTER_SHOW_TAG = "recents_filter_show"
 const val RECENTS_FILTER_KIND_TAG = "recents_filter_kind"
@@ -164,7 +165,7 @@ private fun MenuTitle(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.recents_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                 )
             },
             onClick = onBack,

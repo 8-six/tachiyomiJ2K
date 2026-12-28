@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -55,6 +54,7 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_SHEET_TAG = "migration_sheet"
 
@@ -110,8 +110,8 @@ fun MigrationSheetContent(
     onEvent: (MigrationEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isReduced = LocalReduceMotion.current
-    val sizeSpec = if (isReduced) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     BackHandler(enabled = state.page != MigrationPage.WORKS) {
         val previous =
@@ -126,14 +126,7 @@ fun MigrationSheetContent(
             targetState = state,
             contentKey = { shown -> shown.page },
             transitionSpec = {
-                val swap =
-                    if (isReduced) {
-                        fadeIn(snap()) togetherWith fadeOut(snap())
-                    } else {
-                        fadeIn() togetherWith fadeOut()
-                    }
-
-                swap using SizeTransform(clip = false) { _, _ -> snap() }
+                fadeIn(fade) togetherWith fadeOut(fade) using SizeTransform(clip = false) { _, _ -> snap() }
             },
             label = "migration page",
         ) { shown ->
@@ -195,7 +188,7 @@ private fun MigrationSourcesPage(
             navigation = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.migration_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                     onClick = { onEvent(MigrationEvent.PageOpened(MigrationPage.DESTINATIONS)) },
                 )
             },

@@ -30,7 +30,6 @@ internal fun WebViewErrorState(
     ) {
         ErrorState(
             title = message,
-            retryLabel = stringResource(R.string.webview_retry),
             onRetry = onRetry,
         )
     }

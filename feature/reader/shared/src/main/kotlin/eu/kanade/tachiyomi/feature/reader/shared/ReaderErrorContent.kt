@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val READER_ERROR_RETRY_TAG = "reader_error_retry"
 const val READER_ERROR_WEBVIEW_TAG = "reader_error_webview"
@@ -41,7 +42,6 @@ fun ReaderErrorContent(
             title = readerErrorMessage(error = error),
             message = detail,
             messageMaxLines = DETAIL_LINES,
-            retryLabel = stringResource(R.string.reader_retry),
             onRetry = onRetry,
             retryModifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(READER_ERROR_RETRY_TAG),
             secondaryAction =
@@ -54,7 +54,7 @@ fun ReaderErrorContent(
                                     .heightIn(min = TachiTokens.TouchTarget)
                                     .testTag(READER_ERROR_WEBVIEW_TAG),
                         ) {
-                            Text(text = stringResource(R.string.reader_open_in_webview))
+                            Text(text = stringResource(UiR.string.ui_open_in_webview))
                         }
                     }
                 },

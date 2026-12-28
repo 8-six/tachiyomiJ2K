@@ -179,12 +179,12 @@ private fun ColumnScope.LinkItems(
     onEvent: (EntryChapterEvent) -> Unit,
 ) {
     TachiMenuItem(
-        text = { Text(stringResource(R.string.entry_share)) },
+        text = { Text(stringResource(UiR.string.ui_share)) },
         leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
         onClick = { onEvent(EntryChapterEvent.Shared(path)) },
     )
     MenuItem(
-        label = R.string.entry_open_in_browser,
+        label = UiR.string.ui_open_in_webview,
         icon = R.drawable.ic_open_in_webview_24dp,
         onClick = { onEvent(EntryChapterEvent.OpenedInBrowser(path)) },
     )

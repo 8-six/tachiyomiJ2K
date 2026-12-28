@@ -58,6 +58,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -84,7 +85,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings_sources)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_tracking)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_advanced)).performScrollTo().performClick()
-        composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
 
         assertEquals(
             listOf(
@@ -203,10 +204,10 @@ class SettingsScreenTest {
         composeRule.onNode(hasSetTextAction()).performTextInput("zzzz")
         composeRule.onNodeWithText(string(R.string.no_results_found)).assertIsDisplayed()
 
-        composeRule.onNodeWithContentDescription(string(R.string.clear)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_clear)).performClick()
         composeRule.onNodeWithText(string(R.string.no_results_found)).assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
     }
 

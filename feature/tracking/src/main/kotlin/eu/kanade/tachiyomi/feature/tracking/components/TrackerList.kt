@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
@@ -119,5 +119,4 @@ private fun Modifier.cardGap(hasGap: Boolean): Modifier =
 // Rows fade in and slide to their place, unless the user asked for less motion.
 @Composable
 @ReadOnlyComposable
-private fun Modifier.placedIn(scope: LazyItemScope): Modifier =
-    if (LocalReduceMotion.current) this else with(scope) { animateItem() }
+private fun Modifier.placedIn(scope: LazyItemScope): Modifier = then(with(scope) { tachiRowMotion() })

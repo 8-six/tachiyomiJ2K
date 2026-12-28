@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import java.util.Locale
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSION_ROW_TAG = "extension_row_"
 
@@ -76,7 +77,7 @@ internal fun ExtensionRow(
         if (onWebsiteClick != null && step?.isWorking != true) {
             TachiIconButton(
                 icon = ImageVector.vectorResource(R.drawable.ic_open_in_webview_24dp),
-                contentDescription = stringResource(R.string.extensions_open_webview),
+                contentDescription = stringResource(UiR.string.ui_open_in_webview),
                 onClick = onWebsiteClick,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

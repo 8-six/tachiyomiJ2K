@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** The tag of the button that asks a failed source again. */
 fun shelfRetryTag(sourceId: Long): String = "shelf_retry_$sourceId"
@@ -53,7 +53,7 @@ internal fun ShelfFailure(
             onClick = onRetry,
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(shelfRetryTag(sourceId)),
         ) {
-            Text(text = stringResource(R.string.source_retry))
+            Text(text = stringResource(UiR.string.ui_retry))
         }
     }
 
@@ -70,7 +70,7 @@ internal fun ShelfFailure(
                     onClick = onOpenWebView,
                     modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(shelfWebViewTag(sourceId)),
                 ) {
-                    Text(text = stringResource(R.string.source_open_in_webview))
+                    Text(text = stringResource(UiR.string.ui_open_in_webview))
                 }
 
                 retry()

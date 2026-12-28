@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * The filter button beside the search card; it takes the primary color while a filter is on, and a
@@ -28,7 +29,7 @@ internal fun LibraryFilterButton(
     onLongClick: (() -> Unit)? = null,
 ) {
     val tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    val label = stringResource(R.string.library_filter)
+    val label = stringResource(UiR.string.ui_filter)
     val clearLabel = stringResource(R.string.library_clear_filters)
 
     TachiTooltip(label = label, isEnabled = onLongClick == null) {

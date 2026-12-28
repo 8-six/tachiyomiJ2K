@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.LongPressedPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageAction
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MANGA_READER_PAGE_ACTIONS_TAG = "manga_reader_page_actions"
 
@@ -83,8 +84,8 @@ internal fun PageActionsSheetContent(
 @StringRes
 private fun PageAction.labelRes(): Int =
     when (this) {
-        PageAction.SHARE -> R.string.manga_reader_share
-        PageAction.SAVE -> R.string.manga_reader_save
+        PageAction.SHARE -> UiR.string.ui_share
+        PageAction.SAVE -> UiR.string.ui_save
         PageAction.SET_COVER -> R.string.manga_reader_set_as_cover
         PageAction.SHARE_SECOND -> R.string.manga_reader_share_second_page
         PageAction.SAVE_SECOND -> R.string.manga_reader_save_second_page

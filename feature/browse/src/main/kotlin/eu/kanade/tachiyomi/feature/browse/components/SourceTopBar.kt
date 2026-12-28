@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_SEARCH_TAG = "source_search"
 const val SOURCE_WEBVIEW_TAG = "source_webview"
@@ -65,7 +66,7 @@ internal fun SourceTopBar(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.browse_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },
@@ -75,14 +76,14 @@ internal fun SourceTopBar(
                 if (state.searchText.isEmpty()) {
                     TachiIconButton(
                         icon = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.source_search_close),
+                        contentDescription = stringResource(UiR.string.ui_close_search),
                         onClick = { onEvent(SourceEvent.SearchClosed) },
                     )
                 }
             } else if (!state.isUnavailable) {
                 TachiIconButton(
                     icon = Icons.Default.Search,
-                    contentDescription = stringResource(R.string.source_search_open),
+                    contentDescription = stringResource(UiR.string.ui_search),
                     onClick = { onEvent(SourceEvent.SearchOpened) },
                 )
             }
@@ -91,14 +92,14 @@ internal fun SourceTopBar(
 
             // J2K's Open in WebView: the source's site, to log in or pass a check before the list loads.
             if (state.webUrl != null && !state.isSearchOpen) {
-                TachiTooltip(label = stringResource(R.string.source_open_in_webview)) {
+                TachiTooltip(label = stringResource(UiR.string.ui_open_in_webview)) {
                     TachiIconButton(
                         onClick = { onEvent(SourceEvent.WebViewOpened) },
                         modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_WEBVIEW_TAG),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_open_in_webview_24dp),
-                            contentDescription = stringResource(R.string.source_open_in_webview),
+                            contentDescription = stringResource(UiR.string.ui_open_in_webview),
                             modifier = Modifier.size(TachiTokens.Icon),
                         )
                     }

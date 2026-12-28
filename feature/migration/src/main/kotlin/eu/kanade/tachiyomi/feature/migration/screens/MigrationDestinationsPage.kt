@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationPage
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_DESTINATIONS_TAG = "migration_destinations"
 
@@ -95,7 +96,7 @@ internal fun MigrationDestinationsPage(
 internal fun BackToWorks(onEvent: (MigrationEvent) -> Unit) {
     TachiIconButton(
         icon = Icons.AutoMirrored.Filled.ArrowBack,
-        contentDescription = stringResource(R.string.migration_back),
+        contentDescription = stringResource(UiR.string.ui_back),
         onClick = { onEvent(MigrationEvent.PageOpened(MigrationPage.WORKS)) },
     )
 }
@@ -133,7 +134,6 @@ private fun OnlineStatus(
             state.hasSearchFailed -> {
                 ErrorState(
                     title = stringResource(R.string.migration_online_failed),
-                    retryLabel = stringResource(R.string.migration_online_retry),
                     onRetry = onRetry,
                 )
             }

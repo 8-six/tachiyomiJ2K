@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsViewModel
 import eu.kanade.tachiyomi.feature.tracking.state.fieldTrackers
 import eu.kanade.tachiyomi.feature.tracking.state.isEnabled
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKER_DETAILS_ROW_TAG = "tracker_details_row_"
 
@@ -69,7 +70,7 @@ fun TrackerDetailsContent(
         navigationIcon = {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.tracking_back),
+                contentDescription = stringResource(UiR.string.ui_back),
                 onClick = onBack,
             )
         },

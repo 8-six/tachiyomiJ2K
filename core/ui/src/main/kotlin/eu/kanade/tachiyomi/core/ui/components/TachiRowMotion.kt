@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.recents.screens
+package eu.kanade.tachiyomi.core.ui.components
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -14,5 +14,5 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 @SuppressLint("ModifierFactoryExtensionFunction") // The animation belongs to the scope of the item.
 @Composable
 @ReadOnlyComposable
-internal fun LazyItemScope.rowMotion(): Modifier =
+fun LazyItemScope.tachiRowMotion(): Modifier =
     if (LocalReduceMotion.current) Modifier else Modifier.animateItem(fadeOutSpec = null)

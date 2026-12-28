@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilterPath
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_FILTER_SHEET_TAG = "source_filter_sheet"
 const val SOURCE_FILTER_APPLY_TAG = "source_filter_apply"
@@ -70,7 +71,7 @@ internal fun SourceFilterSheet(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
     ) {
-        TachiSheetHeader(title = stringResource(R.string.source_filter_title))
+        TachiSheetHeader(title = stringResource(UiR.string.ui_filter))
 
         LazyColumn(modifier = Modifier.weight(weight = 1f, fill = false)) {
             if (state.history.saved.isNotEmpty()) {
@@ -117,7 +118,7 @@ private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
             onClick = { onEvent(SourceEvent.FiltersReset) },
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_FILTER_RESET_TAG),
         ) {
-            Text(text = stringResource(R.string.source_filter_reset))
+            Text(text = stringResource(UiR.string.ui_reset))
         }
 
         Spacer(modifier = Modifier.weight(1f))
@@ -139,7 +140,7 @@ private fun FilterFooter(onEvent: (SourceEvent) -> Unit) {
             onClick = { onEvent(SourceEvent.FiltersApplied) },
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_FILTER_APPLY_TAG),
         ) {
-            Text(text = stringResource(R.string.browse_filter))
+            Text(text = stringResource(UiR.string.ui_filter))
         }
     }
 }

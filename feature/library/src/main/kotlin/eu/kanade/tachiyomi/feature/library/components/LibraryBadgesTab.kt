@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.HopperLongPress
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // J2K lists the unread badge choices from hidden to the full count.
 private val UnreadModes = listOf(UnreadBadgeMode.NONE, UnreadBadgeMode.DOT, UnreadBadgeMode.COUNT)
@@ -192,7 +193,7 @@ private fun HopperHiding.labelRes(): Int =
 
 private fun HopperLongPress.labelRes(): Int =
     when (this) {
-        HopperLongPress.SEARCH -> R.string.library_categories_long_press_search
+        HopperLongPress.SEARCH -> UiR.string.ui_search
         HopperLongPress.EXPAND_COLLAPSE -> R.string.library_categories_long_press_expand
         HopperLongPress.DISPLAY_OPTIONS -> R.string.library_display_options
         HopperLongPress.GROUP_BY -> R.string.library_group_by

@@ -31,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
@@ -115,8 +114,8 @@ fun TrackingSheetContent(
         }
     }
 
-    val isReduced = LocalReduceMotion.current
-    val sizeSpec = if (isReduced) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     // The sheet slides to the height of what it shows: the pages swap in place and only this box grows.
     Box(modifier = modifier.fillMaxWidth().animateContentSize(sizeSpec).testTag(TRACKING_SHEET_TAG)) {
@@ -124,15 +123,7 @@ fun TrackingSheetContent(
             targetState = state,
             contentKey = { shown -> shown.page() },
             transitionSpec = {
-                val swap =
-                    if (isReduced) {
-                        fadeIn(snap()) togetherWith fadeOut(snap())
-                    } else {
-                        fadeIn() togetherWith
-                            fadeOut()
-                    }
-
-                swap using SizeTransform(clip = false) { _, _ -> snap() }
+                fadeIn(fade) togetherWith fadeOut(fade) using SizeTransform(clip = false) { _, _ -> snap() }
             },
             label = "tracking page",
         ) { shown ->

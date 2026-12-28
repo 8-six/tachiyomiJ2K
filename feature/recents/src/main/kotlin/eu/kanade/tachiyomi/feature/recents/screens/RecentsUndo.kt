@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsItem
 import eu.kanade.tachiyomi.feature.recents.state.RecentsItemChapter
 import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Turns chapters read at once, or unread when all of them are read, and offers to undo it. */
 @Composable
@@ -43,7 +44,7 @@ internal fun rememberReadToggle(
 
                 if (host.offersUndo(
                         message = resources.getString(message),
-                        undo = resources.getString(R.string.recents_undo),
+                        undo = resources.getString(UiR.string.ui_undo),
                     )
                 ) {
                     onEvent(change.copy(isRead = !isRead))
@@ -70,7 +71,7 @@ internal fun rememberHistoryRemoval(
             scope.launch {
                 val message = resources.getString(R.string.recents_history_removed)
 
-                if (host.offersUndo(message, resources.getString(R.string.recents_undo))) {
+                if (host.offersUndo(message, resources.getString(UiR.string.ui_undo))) {
                     onEvent(HistoryEvent.ChaptersRestored(work = work, chapters = chapters))
                 }
             }

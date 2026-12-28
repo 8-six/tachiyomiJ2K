@@ -27,7 +27,6 @@ import eu.kanade.tachiyomi.feature.recents.components.RECENTS_FILTER_SHOW_TAG
 import eu.kanade.tachiyomi.feature.recents.components.RECENTS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.recents.components.RECENTS_MORE_TAG
 import eu.kanade.tachiyomi.feature.recents.components.RECENTS_QUEUE_TAG
-import eu.kanade.tachiyomi.feature.recents.components.RECENTS_SWIPE_TIP_TAG
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent

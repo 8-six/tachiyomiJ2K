@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val BROWSE_MORE_TAG = "browse_more_action"
 const val BROWSE_GROUPING_TAG = "browse_grouping_action"
@@ -56,7 +57,7 @@ internal fun BrowseOverflowMenu(
     Box {
         TachiIconButton(
             icon = Icons.Default.MoreVert,
-            contentDescription = stringResource(R.string.browse_more_options),
+            contentDescription = stringResource(UiR.string.ui_more_options),
             onClick = { isExpanded = true },
             modifier = Modifier.testTag(BROWSE_MORE_TAG),
         )

@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's first rows of Settings > Advanced: Dump crash logs and Debug info. */
 @Composable
@@ -69,7 +70,7 @@ internal fun DebugLogShareEffect(
             currentOnEvent(SettingsAdvancedEvent.LogShared)
 
             try {
-                context.startActivity(Intent.createChooser(send, resources.getString(R.string.share)))
+                context.startActivity(Intent.createChooser(send, resources.getString(UiR.string.ui_share)))
             } catch (_: ActivityNotFoundException) {
                 // A device with no app that takes a file still has the log in the app's cache; nothing to show.
             }

@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_ERROR_WEBVIEW_TAG = "source_error_webview"
 
@@ -31,7 +32,6 @@ internal fun SourceLoadError(
     ErrorState(
         title = stringResource(R.string.source_load_failed),
         message = issue?.let { stringResource(it.message) } ?: failed.message.ifBlank { null },
-        retryLabel = stringResource(R.string.source_retry),
         onRetry = onRetry,
         modifier = modifier,
         secondaryAction =
@@ -41,7 +41,7 @@ internal fun SourceLoadError(
                         onClick = openWebView,
                         modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_ERROR_WEBVIEW_TAG),
                     ) {
-                        Text(text = stringResource(R.string.source_open_in_webview))
+                        Text(text = stringResource(UiR.string.ui_open_in_webview))
                     }
                 }
             },

@@ -74,7 +74,7 @@ internal fun TrackSearchPanel(
             navigation = {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.tracking_close_search),
+                    contentDescription = stringResource(UiR.string.ui_close_search),
                     onClick = { onEvent(TrackingSheetEvent.SearchClosed) },
                 )
             },
@@ -134,7 +134,7 @@ private fun SearchField(
             if (query.isNotEmpty()) {
                 TachiIconButton(
                     icon = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.tracking_clear_search),
+                    contentDescription = stringResource(UiR.string.ui_clear_search),
                     onClick = { onEvent(TrackingSheetEvent.QueryChanged("")) },
                 )
             }

@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.RepoEditor
 import eu.kanade.tachiyomi.feature.extensions.state.RepoError
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val REPO_URL_FIELD_TAG = "repo_url_field"
 const val REPO_SAVE_TAG = "repo_save"
@@ -50,7 +51,7 @@ internal fun RepoEditDialog(
     TachiAlertDialog(
         onDismissRequest = { onEvent(ReposEvent.EditDismissed) },
         modifier = modifier,
-        title = { Text(text = stringResource(if (isNew) R.string.repos_add else R.string.repos_edit)) },
+        title = { Text(text = stringResource(if (isNew) R.string.repos_add else UiR.string.ui_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(scaled(12.dp))) {
                 if (isNew) KindField(editor = editor, onEvent = onEvent)
@@ -66,12 +67,12 @@ internal fun RepoEditDialog(
                 enabled = !editor.isSaving,
                 modifier = Modifier.testTag(REPO_SAVE_TAG),
             ) {
-                Text(text = stringResource(R.string.repos_save))
+                Text(text = stringResource(UiR.string.ui_save))
             }
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(ReposEvent.EditDismissed) }, enabled = !editor.isSaving) {
-                Text(text = stringResource(R.string.extensions_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

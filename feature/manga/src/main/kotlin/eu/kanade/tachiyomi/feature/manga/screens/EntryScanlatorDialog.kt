@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.domain.library.SmartMergeMode
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryScanlators
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_SCANLATOR_DIALOG_TAG = "entry_scanlator_dialog"
 
@@ -56,7 +57,7 @@ internal fun EntryScanlatorDialog(
             TachiTextButton(
                 onClick = { onSave(ScanlatorEdit(mergeMode = mergeMode, priority = priority, hidden = hidden)) },
             ) {
-                Text(stringResource(R.string.entry_ok))
+                Text(stringResource(UiR.string.ui_ok))
             }
         },
         dismissButton = {

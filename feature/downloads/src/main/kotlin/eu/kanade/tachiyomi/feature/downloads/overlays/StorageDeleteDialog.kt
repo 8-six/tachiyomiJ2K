@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.downloads.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @Composable
 internal fun StorageDeleteDialog(
@@ -32,10 +33,10 @@ internal fun StorageDeleteDialog(
             )
         },
         confirmButton = {
-            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(R.string.storage_delete)) }
+            TachiDestructiveButton(onClick = onConfirm) { Text(text = stringResource(UiR.string.ui_delete)) }
         },
         dismissButton = {
-            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.storage_cancel)) }
+            TachiTextButton(onClick = onDismiss) { Text(text = stringResource(UiR.string.ui_cancel)) }
         },
         modifier = modifier,
     )

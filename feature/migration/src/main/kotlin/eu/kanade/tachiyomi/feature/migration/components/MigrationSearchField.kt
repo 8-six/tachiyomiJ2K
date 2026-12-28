@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_QUERY_TAG = "migration_query"
 
@@ -70,7 +71,7 @@ internal fun MigrationSearchField(
             if (query.isNotEmpty()) {
                 TachiIconButton(
                     icon = Icons.Filled.Close,
-                    contentDescription = stringResource(R.string.migration_search_clear),
+                    contentDescription = stringResource(UiR.string.ui_clear_search),
                     onClick = { onQueryChange("") },
                 )
             }

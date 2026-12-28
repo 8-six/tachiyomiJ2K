@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.offeredCoverUrl
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val COVER_RATIO = 2f / 3f
 
@@ -91,7 +92,7 @@ internal fun LookupProblem(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        TachiTextButton(onClick = onRetry) { Text(stringResource(R.string.entry_edit_retry)) }
+        TachiTextButton(onClick = onRetry) { Text(stringResource(UiR.string.ui_retry)) }
     }
 }
 

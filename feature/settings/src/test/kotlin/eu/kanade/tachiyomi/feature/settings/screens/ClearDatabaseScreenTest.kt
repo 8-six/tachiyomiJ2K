@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -47,9 +48,9 @@ class ClearDatabaseScreenTest {
             .assertIsOff()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        composeRule.onNodeWithContentDescription(string(R.string.clear_database_select_all)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_select_all)).performClick()
         composeRule.onNodeWithContentDescription(string(R.string.clear_database_select_inverse)).performClick()
-        composeRule.onNodeWithContentDescription(string(R.string.clear_database_more_options)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_more_options)).performClick()
         composeRule.onNodeWithText(string(R.string.select_uninstalled_sources)).performClick()
 
         assertEquals(

@@ -35,13 +35,11 @@ fun ErrorState(
     retryModifier: Modifier = Modifier,
     message: String? = null,
     messageMaxLines: Int? = null,
-    retryLabel: String? = null,
     onRetry: (() -> Unit)? = null,
     icon: ImageVector = Icons.Default.Warning,
     secondaryAction: (@Composable () -> Unit)? = null,
 ) {
     val spacing = LocalTachiSpacing.current
-    val buttonLabel = retryLabel ?: stringResource(R.string.ui_retry)
 
     Column(
         modifier =
@@ -77,7 +75,7 @@ fun ErrorState(
         }
 
         if (onRetry != null) {
-            TachiButton(text = buttonLabel, onClick = onRetry, modifier = retryModifier)
+            TachiButton(text = stringResource(R.string.ui_retry), onClick = onRetry, modifier = retryModifier)
         }
 
         secondaryAction?.invoke()

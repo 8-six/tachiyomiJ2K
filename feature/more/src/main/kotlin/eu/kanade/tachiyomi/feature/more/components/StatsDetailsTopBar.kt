@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.more.R
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** J2K's top bar with a search icon that expands into the field searching the rows. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,13 +57,13 @@ internal fun StatsDetailsTopBar(
             if (isSearching) {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.stats_search_close),
+                    contentDescription = stringResource(UiR.string.ui_close_search),
                     onClick = onSearchClose,
                 )
             } else {
                 TachiIconButton(
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.more_back),
+                    contentDescription = stringResource(UiR.string.ui_back),
                     onClick = onBack,
                 )
             }
@@ -72,14 +73,14 @@ internal fun StatsDetailsTopBar(
                 if (query.isNotEmpty()) {
                     TachiIconButton(
                         icon = Icons.Filled.Clear,
-                        contentDescription = stringResource(R.string.stats_search_clear),
+                        contentDescription = stringResource(UiR.string.ui_clear_search),
                         onClick = { onQueryChange("") },
                     )
                 }
             } else {
                 TachiIconButton(
                     icon = Icons.Filled.Search,
-                    contentDescription = stringResource(R.string.stats_search),
+                    contentDescription = stringResource(UiR.string.ui_search),
                     onClick = onSearchOpen,
                 )
             }

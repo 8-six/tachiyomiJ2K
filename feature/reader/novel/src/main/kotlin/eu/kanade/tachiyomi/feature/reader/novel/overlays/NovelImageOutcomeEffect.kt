@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImageOutcome
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Says whether the illustration was saved, or opens the share sheet for it. */
 @Composable
@@ -51,7 +52,7 @@ private fun Context.present(outcome: NovelImageOutcome) {
                     .apply { clipData = ClipData.newRawUri(null, stream) }
 
             try {
-                startActivity(Intent.createChooser(send, getString(R.string.novel_reader_share_image)))
+                startActivity(Intent.createChooser(send, getString(UiR.string.ui_share)))
             } catch (_: ActivityNotFoundException) {
                 toast(R.string.novel_reader_image_failed)
             }

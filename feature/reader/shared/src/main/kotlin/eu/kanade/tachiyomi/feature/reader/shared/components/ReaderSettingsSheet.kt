@@ -21,6 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
@@ -113,5 +115,12 @@ private fun FoldGroups(folds: List<ReaderFold>) {
 
 @Composable
 private fun FoldBreak(isShown: Boolean) {
-    AnimatedVisibility(visible = isShown, modifier = Modifier.layoutId(TACHI_GROUP_BREAK)) { TachiGroupBreak() }
+    AnimatedVisibility(
+        visible = isShown,
+        modifier = Modifier.layoutId(TACHI_GROUP_BREAK),
+        enter = tachiUnfoldEnter(),
+        exit = tachiFoldExit(),
+    ) {
+        TachiGroupBreak()
+    }
 }

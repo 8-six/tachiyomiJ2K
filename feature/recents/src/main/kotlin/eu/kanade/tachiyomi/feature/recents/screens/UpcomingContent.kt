@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsDates
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeading
@@ -50,6 +51,7 @@ import eu.kanade.tachiyomi.feature.recents.state.UpcomingEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingUiState
 import java.time.LocalDate
 import java.time.YearMonth
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val UPCOMING_LIST_TAG = "upcoming_list"
 
@@ -76,7 +78,7 @@ fun UpcomingContent(
                 navigationIcon = {
                     TachiIconButton(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.recents_back),
+                        contentDescription = stringResource(UiR.string.ui_back),
                         onClick = onBack,
                     )
                 },
@@ -153,7 +155,7 @@ private fun Agenda(
 
         for ((month, days) in months) {
             item(key = "month|$month", contentType = "month") {
-                RecentsHeading(title = dates.month(month), modifier = rowMotion())
+                RecentsHeading(title = dates.month(month), modifier = tachiRowMotion())
             }
 
             days.forEachIndexed { index, day ->
@@ -181,7 +183,7 @@ private fun LazyListScope.agendaDay(
         contentType = { _, _ -> "release" },
     ) { index, release ->
         Row(
-            modifier = rowMotion().padding(end = TachiTokens.CardMargin),
+            modifier = tachiRowMotion().padding(end = TachiTokens.CardMargin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (index == 0) {

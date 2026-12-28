@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
@@ -251,7 +252,7 @@ private fun UninstallExtensionDialog(
         },
         dismissButton = {
             TachiTextButton(onClick = { onEvent(ExtensionsEvent.UninstallDismissed) }) {
-                Text(text = stringResource(R.string.extensions_cancel))
+                Text(text = stringResource(UiR.string.ui_cancel))
             }
         },
     )

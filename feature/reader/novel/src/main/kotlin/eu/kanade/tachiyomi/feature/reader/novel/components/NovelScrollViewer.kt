@@ -40,7 +40,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
@@ -53,6 +52,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.components.rememberSwipeThrough
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val NOVEL_READER_LIST_TAG = "novel_reader_list"
 
@@ -241,7 +241,7 @@ private fun WindowFooter(
                 verticalArrangement = Arrangement.spacedBy(spacing.small),
             ) {
                 Text(text = readerErrorMessage(error = error), textAlign = TextAlign.Center)
-                TachiTextButton(onClick = onRetry) { Text(text = stringResource(R.string.novel_reader_retry)) }
+                TachiTextButton(onClick = onRetry) { Text(text = stringResource(UiR.string.ui_retry)) }
             }
         }
     }

@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -19,14 +19,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.core.ui.R
 
 private val RowEdge = 16.dp
 private val IconGap = 12.dp
 
 /** J2K's first row while a search is typed: it takes the query to the search across all sources. */
 @Composable
-internal fun LibraryGlobalSearchRow(
+fun TachiGlobalSearchRow(
     query: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -48,7 +48,7 @@ internal fun LibraryGlobalSearchRow(
         ) {
             Icon(imageVector = Icons.Default.Search, contentDescription = null)
             Text(
-                text = stringResource(R.string.library_search_global, query),
+                text = stringResource(R.string.ui_search_global, query),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

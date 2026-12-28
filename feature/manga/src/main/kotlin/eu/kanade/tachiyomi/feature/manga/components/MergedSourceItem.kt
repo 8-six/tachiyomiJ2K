@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MERGED_SOURCE_HANDLE_TAG = "merged_source_handle_"
 
@@ -55,7 +56,7 @@ internal fun MergedSourceItem(
     modifier: Modifier = Modifier,
 ) {
     val isDragged = drag.key == row.key
-    val labels = stringResource(R.string.entry_merged_move_up) to stringResource(R.string.entry_merged_move_down)
+    val labels = stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
     val openLabel = stringResource(R.string.entry_merged_open, row.sourceName)
     val onSettled = { onEvent(MergedSourcesEvent.OrderSettled) }
     val onMoveTo = { to: Int ->

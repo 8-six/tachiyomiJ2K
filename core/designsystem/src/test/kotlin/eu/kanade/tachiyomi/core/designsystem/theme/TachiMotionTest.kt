@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.designsystem.theme
 
 import android.provider.Settings
+import androidx.compose.animation.core.snap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
@@ -87,7 +88,7 @@ class TachiMotionTest {
     }
 
     @Test
-    fun `theme uses standard motion, reduced or not`() {
+    fun `theme uses standard motion, and none when it is reduced`() {
         Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, DEFAULT_SCALE)
         var isReduceMotionEnabled by mutableStateOf(false)
         var scheme: MotionScheme? = null
@@ -104,7 +105,7 @@ class TachiMotionTest {
         }
 
         composeRule.runOnIdle {
-            assertEquals(MotionScheme.standard()::class, checkNotNull(scheme)::class)
+            assertEquals(snap<Float>(), checkNotNull(scheme).defaultSpatialSpec<Float>())
         }
     }
 

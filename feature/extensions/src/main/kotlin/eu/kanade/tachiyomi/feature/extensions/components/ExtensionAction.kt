@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSION_ACTION_TAG = "extension_action"
 const val EXTENSION_TRUST_CONFIRM_TAG = "extension_trust_confirm"
@@ -59,7 +60,7 @@ internal fun ExtensionAction(
         }
 
         step == InstallStep.ERROR -> {
-            RowButton(label = stringResource(R.string.extensions_retry), onClick = onInstall, modifier = tagged)
+            RowButton(label = stringResource(UiR.string.ui_retry), onClick = onInstall, modifier = tagged)
         }
 
         extension.loadError != null -> {
@@ -174,7 +175,7 @@ private fun StepProgress(
             TachiLoadingIndicator(modifier = Modifier.size(RingSize))
             TachiIconButton(
                 icon = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.extensions_cancel),
+                contentDescription = stringResource(UiR.string.ui_cancel),
                 onClick = onCancel,
             )
         }

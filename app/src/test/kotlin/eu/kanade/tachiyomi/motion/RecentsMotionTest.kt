@@ -31,7 +31,7 @@ internal class RecentsMotionTest : MotionTest() {
 
             step("Rolar")
             scroll(from = 0.75f, by = -0.4f)
-            scroll(from = 0.35f, by = 0.3f, millis = 96)
+            scroll(from = 0.35f, by = 0.5f)
 
             step("Deslizar para baixar")
             swipe(target = hasTitle(ExampleWorks.tower), by = 0.5f, inside = RECENTS_LIST_TAG)
@@ -66,6 +66,6 @@ internal class RecentsMotionTest : MotionTest() {
             step("Pesquisar")
             tap(hasText("Pesquisar em Recentes"))
             type(hasSetTextAction(), "vento")
-            tap(hasContentDescription("Limpar pesquisa"))
+            back()
         }
 }

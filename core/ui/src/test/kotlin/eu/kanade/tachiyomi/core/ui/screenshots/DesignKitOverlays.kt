@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
@@ -120,6 +121,16 @@ internal val kitOverlays: List<KitOverlay> =
                     TachiMenuItem(text = { Text("Download") }, onClick = {})
                     TachiMenuItem(text = { Text("Mark as read") }, onClick = {})
                     TachiMenuItem(text = { Text("Unavailable") }, onClick = {}, enabled = false)
+                }
+            }
+        },
+        KitOverlay("TachiMenuPages") {
+            Box {
+                TachiDropdownMenu(expanded = true, onDismissRequest = {}) {
+                    TachiMenuPages(page = "Show") { page ->
+                        TachiMenuItem(text = { Text(page) }, onClick = {})
+                        TachiMenuItem(text = { Text("Chapters already read") }, onClick = {})
+                    }
                 }
             }
         },

@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -17,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -27,6 +24,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -77,10 +75,14 @@ internal fun EntryOverflowMenu(
         )
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            Column(modifier = Modifier.animateContentSize()) {
-                if (page != MenuPage.ROOT) EntryMenuTitle(title = page.title, onBack = { page = MenuPage.ROOT })
+            TachiMenuPages(page = page) { shownPage ->
+                if (shownPage !=
+                    MenuPage.ROOT
+                ) {
+                    EntryMenuTitle(title = shownPage.title, onBack = { page = MenuPage.ROOT })
+                }
 
-                when (page) {
+                when (shownPage) {
                     MenuPage.ROOT -> {
                         RootEntries(
                             state = state,

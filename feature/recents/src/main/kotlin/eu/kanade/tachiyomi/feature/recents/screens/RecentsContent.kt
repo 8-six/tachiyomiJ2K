@@ -16,7 +16,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,6 +61,7 @@ fun RecentsContent(
     modifier: Modifier = Modifier,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val pullState = rememberPullToRefreshState()
     val snackbar = remember { SnackbarHostState() }
     val readToggle = rememberReadToggle(host = snackbar, onEvent = onEvent)
     val actions =
@@ -71,7 +75,11 @@ fun RecentsContent(
     LibraryUpdateNoticeEffect(notice = state.libraryUpdateNotice, host = snackbar, onEvent = onEvent)
 
     TachiScaffold(
-        modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
+        // The pull goes outside the bar's scroll, so the title comes back before the indicator does.
+        modifier =
+            modifier
+                .updatePull(pullState = pullState, onEvent = onEvent)
+                .nestedScroll(topBarScroll.nestedScrollConnection),
         topBar = { RecentsTopBar(state = state, onEvent = onEvent, links = links, scrollBehavior = topBarScroll) },
         snackbarHost = {
             TachiSnackbarHost(
@@ -81,14 +89,12 @@ fun RecentsContent(
         },
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            // The update runs in the background and reports in its notification, so the indicator does not stay.
-            PullToRefreshBox(
+            RecentsBody(state = state, actions = actions, bottomRoom = stripRoom)
+            PullToRefreshDefaults.Indicator(
+                state = pullState,
                 isRefreshing = false,
-                onRefresh = { onEvent(RecentsEvent.LibraryUpdateRequested) },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                RecentsBody(state = state, actions = actions, bottomRoom = stripRoom)
-            }
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
 
             QueueStrip(
                 queue = state.queue,
@@ -98,6 +104,18 @@ fun RecentsContent(
         }
     }
 }
+
+// The update runs in the background and reports in its notification, so the indicator does not stay.
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.updatePull(
+    pullState: PullToRefreshState,
+    onEvent: (RecentsEvent) -> Unit,
+): Modifier =
+    pullToRefresh(
+        isRefreshing = false,
+        state = pullState,
+        onRefresh = { onEvent(RecentsEvent.LibraryUpdateRequested) },
+    )
 
 @Composable
 private fun RecentsBody(

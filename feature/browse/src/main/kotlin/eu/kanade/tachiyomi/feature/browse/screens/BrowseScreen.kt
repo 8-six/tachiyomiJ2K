@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,11 +8,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -114,6 +121,7 @@ fun BrowseContent(
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val pullState = rememberPullToRefreshState()
     val snackbar = remember { SnackbarHostState() }
     val actions =
         rememberBrowseActions(
@@ -128,25 +136,20 @@ fun BrowseContent(
         rememberBrowseSearchField(initialQuery = state.query) { query -> onEvent(BrowseEvent.QueryChanged(query)) }
 
     TachiScaffold(
-        modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection).testTag(BROWSE_SCREEN_TAG),
+        // The pull goes outside the bar's scroll, so the title comes back before the indicator does.
+        modifier =
+            modifier
+                .shelvesPull(state = state, pullState = pullState, onEvent = onEvent)
+                .nestedScroll(topBarScroll.nestedScrollConnection)
+                .testTag(BROWSE_SCREEN_TAG),
         topBar = {
-            TachiTabHeader(
-                title = stringResource(R.string.browse_title),
+            BrowseTopBar(
+                state = state,
+                onEvent = onEvent,
+                onFilterClick = onFilterClick,
+                onLocalFoldersClick = onLocalFoldersClick,
                 scrollBehavior = topBarScroll,
-                actions = {
-                    TachiIconButton(
-                        icon = ImageVector.vectorResource(R.drawable.ic_filter_list_24dp),
-                        contentDescription = stringResource(R.string.browse_languages_and_sources),
-                        onClick = onFilterClick,
-                        modifier = Modifier.testTag(BROWSE_FILTER_TAG),
-                    )
-                    BrowseOverflowMenu(
-                        state = state,
-                        onEvent = onEvent,
-                        onLocalFoldersClick = onLocalFoldersClick,
-                        overflowItems = overflowItems,
-                    )
-                },
+                overflowItems = overflowItems,
             ) { place ->
                 BrowseSearchBar(field = searchField, modifier = place, onGlobalSearch = onGlobalSearch)
             }
@@ -156,12 +159,14 @@ fun BrowseContent(
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             BrowseActiveFilters(state = state, onEvent = onEvent)
-            BrowseBody(
-                state = state,
-                actions = actions,
-                onLanguagesClick = onFilterClick,
-                modifier = Modifier.weight(1f),
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                BrowseBody(state = state, actions = actions, onLanguagesClick = onFilterClick)
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = state.isRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
         }
     }
 
@@ -171,6 +176,54 @@ fun BrowseContent(
         snackbar = snackbar,
         onEvent = { event -> onEvent(BrowseEvent.Works(event)) },
     )
+}
+
+// Only the covers can be loaded again, so a list without them cannot be pulled.
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.shelvesPull(
+    state: BrowseUiState,
+    pullState: PullToRefreshState,
+    onEvent: (BrowseEvent) -> Unit,
+): Modifier =
+    pullToRefresh(
+        isRefreshing = state.isRefreshing,
+        state = pullState,
+        enabled = state.pinned.isNotEmpty() && !state.isSearching,
+        onRefresh = { onEvent(BrowseEvent.ShelvesRefreshed) },
+    )
+
+@Suppress("LongParameterList") // The state, its events and the places the header leads to.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BrowseTopBar(
+    state: BrowseUiState,
+    onEvent: (BrowseEvent) -> Unit,
+    onFilterClick: () -> Unit,
+    onLocalFoldersClick: (() -> Unit)?,
+    scrollBehavior: TopAppBarScrollBehavior,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)?,
+    search: @Composable (place: Modifier) -> Unit,
+) {
+    TachiTabHeader(
+        title = stringResource(R.string.browse_title),
+        scrollBehavior = scrollBehavior,
+        actions = {
+            TachiIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_filter_list_24dp),
+                contentDescription = stringResource(R.string.browse_languages_and_sources),
+                onClick = onFilterClick,
+                modifier = Modifier.testTag(BROWSE_FILTER_TAG),
+            )
+            BrowseOverflowMenu(
+                state = state,
+                onEvent = onEvent,
+                onLocalFoldersClick = onLocalFoldersClick,
+                overflowItems = overflowItems,
+            )
+        },
+    ) { place ->
+        search(place)
+    }
 }
 
 // What a source row does, with the source recorded as opened on the way.

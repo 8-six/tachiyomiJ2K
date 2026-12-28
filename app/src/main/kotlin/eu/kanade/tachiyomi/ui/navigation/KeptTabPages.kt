@@ -23,8 +23,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 
 /** Goes after the display, which picks the tabs in the same composition, and is drawn under its pages. */
 @Composable
@@ -47,12 +45,11 @@ private fun KeptTabPage(
     tab: KeptTab,
     motion: PageMotionState,
 ) {
-    val dispatcher = rememberNavigationEventDispatcherOwner(enabled = tab.isShown)
-
+    // A page's BackHandler rests while its lifecycle is under started, so a covered tab does not take the back. The tab
+    // has no dispatcher of its own: its sheets would register there, and not in their own window, which gets the back.
     CompositionLocalProvider(
         LocalViewModelStoreOwner provides tab.viewModels,
         LocalLifecycleOwner provides rememberLifecycleOwner(maxLifecycle = tab.lifecycle),
-        LocalNavigationEventDispatcherOwner provides dispatcher,
     ) {
         PageMotionLayer(
             motion = motion,

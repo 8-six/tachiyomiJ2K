@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.motion
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -35,7 +34,7 @@ internal class LibraryMotionTest : MotionTest() {
             step("Ordenar")
             tap(hasContentDescription("Título", substring = true), inside = LIBRARY_GRID_TAG)
             tap(hasText("Não lido"), inside = LIBRARY_SORT_SHEET_TAG)
-            tap(at = Offset(x = 0.5f, y = 0.1f))
+            back()
 
             step("Filtros")
             tap(hasContentDescription("Filtrar"))
@@ -47,7 +46,7 @@ internal class LibraryMotionTest : MotionTest() {
             tap(hasText("Opções de exibição"))
             tap(hasText("Lista"))
             tap(hasText("Confortável"))
-            tap(at = Offset(x = 0.5f, y = 0.1f))
+            back()
 
             step("Selecionar")
             longPress(hasTitle(ExampleWorks.tower), inside = LIBRARY_GRID_TAG)

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -59,7 +60,8 @@ fun TachiSearchCard(
 
 /**
  * The search card as J2K's Recents and Browse show it: the search icon, the field with its [hint], a clear button
- * while there is text, and the incognito mark before the tab's [actions]. [typedActions] join the clear button.
+ * while there is text, and the incognito mark before the tab's [actions]. [typedActions] join the clear button. Back
+ * clears the text before it leaves the page.
  */
 @Suppress("LongParameterList") // The field, its texts and the card's slots.
 @Composable
@@ -73,6 +75,8 @@ fun TachiSearchBar(
     typedActions: @Composable RowScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    BackHandler(enabled = field.text.isNotEmpty(), onBack = field::clearText)
+
     TachiSearchCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(

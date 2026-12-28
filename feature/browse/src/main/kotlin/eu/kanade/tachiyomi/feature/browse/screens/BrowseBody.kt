@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,10 +11,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -92,7 +89,7 @@ internal fun BrowseBody(
         }
 
         else -> {
-            RefreshableList(
+            BrowsePages(
                 state = state,
                 actions = actions,
                 onLanguagesClick = onLanguagesClick,
@@ -102,10 +99,8 @@ internal fun BrowseBody(
     }
 }
 
-// Only the covers can be loaded again, so a list without them cannot be pulled.
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RefreshableList(
+private fun BrowsePages(
     state: BrowseUiState,
     actions: BrowseListActions,
     onLanguagesClick: () -> Unit,
@@ -114,26 +109,14 @@ private fun RefreshableList(
     val page = rememberLazyListState()
     // Each text typed shows its matches from the first one, and leaving the search goes back to where the page was.
     val matches = remember(state.query) { LazyListState() }
-    val list: @Composable () -> Unit = {
-        BrowseSourceList(
-            state = state,
-            actions = actions,
-            onLanguagesClick = onLanguagesClick,
-            listState = if (state.isSearching) matches else page,
-        )
-    }
 
-    if (state.pinned.isEmpty() || state.isSearching) {
-        Box(modifier = modifier) { list() }
-    } else {
-        PullToRefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = { actions.onEvent(BrowseEvent.ShelvesRefreshed) },
-            modifier = modifier,
-        ) {
-            list()
-        }
-    }
+    BrowseSourceList(
+        state = state,
+        actions = actions,
+        onLanguagesClick = onLanguagesClick,
+        listState = if (state.isSearching) matches else page,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -142,10 +125,11 @@ private fun BrowseSourceList(
     actions: BrowseListActions,
     onLanguagesClick: () -> Unit,
     listState: LazyListState,
+    modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().testTag(BROWSE_LIST_TAG),
+        modifier = modifier.fillMaxSize().testTag(BROWSE_LIST_TAG),
         contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current + scaled(ListBottomPadding)),
     ) {
         if (state.pinned.isEmpty() && !state.isSearching) {

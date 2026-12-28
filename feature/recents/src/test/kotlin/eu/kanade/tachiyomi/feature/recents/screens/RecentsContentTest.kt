@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -181,6 +183,23 @@ class RecentsContentTest {
     }
 
     @Test
+    fun `pulling down brings the title back before it updates the library`() {
+        show()
+
+        val top = composeRule.onNodeWithTag(RECENTS_LIST_TAG).getUnclippedBoundsInRoot().top
+
+        dragList(-600f)
+        dragList(700f)
+
+        assertEquals(top, composeRule.onNodeWithTag(RECENTS_LIST_TAG).getUnclippedBoundsInRoot().top)
+        assertEquals(emptyList<RecentsEvent>(), events)
+
+        dragList(900f)
+
+        assertEquals(listOf<RecentsEvent>(RecentsEvent.LibraryUpdateRequested), events)
+    }
+
+    @Test
     fun `typing in the pill searches`() {
         show()
 
@@ -258,6 +277,18 @@ class RecentsContentTest {
 
     private fun has(action: SemanticsPropertyKey<*>) = SemanticsMatcher.keyIsDefined(action)
 
+    // A finger that moves slowly and stops, so the list does not fly on when it lifts.
+    private fun dragList(distance: Float) {
+        composeRule.onNodeWithTag(RECENTS_LIST_TAG).performTouchInput {
+            down(center)
+            repeat(DRAG_STEPS) { moveBy(delta = Offset(x = 0f, y = distance / DRAG_STEPS), delayMillis = 32) }
+            advanceEventTime(200)
+            up()
+        }
+
+        composeRule.waitForIdle()
+    }
+
     private fun show(state: RecentsUiState = RECENTS_STATE) {
         val links =
             RecentsLinks(
@@ -271,5 +302,9 @@ class RecentsContentTest {
         composeRule.setRecentsContent {
             RecentsContent(state = state, onEvent = { event -> events += event }, links = links)
         }
+    }
+
+    private companion object {
+        const val DRAG_STEPS = 40
     }
 }

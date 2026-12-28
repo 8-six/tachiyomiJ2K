@@ -36,7 +36,7 @@ internal class NovelReaderMotionTest : MotionTest() {
             step("Buscar no capítulo")
             tap(hasContentDescription("Buscar no capítulo"))
             type(hasSetTextAction(), "carta")
-            tap(hasContentDescription("Fechar busca"))
+            back()
             tap(hasTestTag(NOVEL_READER_LIST_TAG))
 
             step("Configurações do leitor")

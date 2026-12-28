@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.motion
 
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -48,7 +47,7 @@ internal class ExtensionsMotionTest : MotionTest() {
             step("Pesquisar")
             tap(hasText("Pesquisar extensões"))
             type(hasSetTextAction(), "ga")
-            tap(hasContentDescription("Limpar pesquisa"))
+            back()
 
             step("Lojas")
             tap(hasTestTag(EXTENSIONS_STORES_TAG))

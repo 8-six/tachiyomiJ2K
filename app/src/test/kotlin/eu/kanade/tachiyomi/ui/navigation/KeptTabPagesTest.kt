@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -13,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -32,6 +34,8 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import androidx.test.espresso.Espresso.pressBack
+import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -119,6 +123,18 @@ class KeptTabPagesTest {
     }
 
     @Test
+    fun `back closes the sheet of a tab before the tab hears of it`() {
+        composeRule.setContent { Pages() }
+        composeRule.onNodeWithText("open sheet").performClick()
+        composeRule.onNodeWithText("sheet").assertIsDisplayed()
+
+        pressBack()
+
+        composeRule.onNodeWithText("sheet").assertDoesNotExist()
+        assertEquals(0, tabBacks)
+    }
+
+    @Test
     fun `a covered tab gives up the focus, and the keyboard with it`() {
         composeRule.setContent { Pages() }
         composeRule.onNodeWithTag(SEARCH).performClick()
@@ -173,6 +189,16 @@ class KeptTabPagesTest {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun Sheet() {
+        var isOpen by remember { mutableStateOf(false) }
+
+        TextButton(onClick = { isOpen = true }) { Text(text = "open sheet") }
+
+        if (isOpen) TachiModalBottomSheet(onDismissRequest = { isOpen = false }) { Text(text = "sheet") }
+    }
+
     @Composable
     private fun Tab(route: NavKey) {
         var count by rememberSaveable { mutableIntStateOf(0) }
@@ -191,6 +217,7 @@ class KeptTabPagesTest {
             Text(text = "tab $route")
             TextField(value = "", onValueChange = {}, modifier = Modifier.testTag(SEARCH))
             TextButton(onClick = { count++ }) { Text(text = "count $count") }
+            Sheet()
         }
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso.pressBack
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.LOADING_DELAY_MILLIS
@@ -32,8 +33,11 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSearchState
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_WEBVIEW_TAG
@@ -91,6 +95,20 @@ class NovelReaderContentTest {
             jump = NovelJump(chapterPath = "/c1", offset = longText.length / 4L, id = 1L),
             isMenuVisible = true,
         )
+
+    @Test
+    fun `back closes the search, not the reader`() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(
+            loaded.copy(tools = NovelTextToolsState(search = NovelSearchState(isOpen = true, query = "first"))),
+            onEvent = { event -> events += event },
+        )
+        composeRule.waitForIdle()
+        pressBack()
+
+        assertEquals(1, events.count { event -> event == NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false) })
+    }
 
     @Test
     fun textShowsWithoutTheChrome() {

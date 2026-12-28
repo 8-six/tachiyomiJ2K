@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -30,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
@@ -136,10 +135,10 @@ private fun FilterMenuContent(
     onPick: (() -> Unit) -> Unit,
     onScanlators: () -> Unit,
 ) {
-    Column(modifier = Modifier.widthIn(min = MenuMinWidth).animateContentSize()) {
-        if (page != FilterPage.ROOT) EntryMenuTitle(title = page.title, onBack = { onPage(FilterPage.ROOT) })
+    TachiMenuPages(page = page, modifier = Modifier.widthIn(min = MenuMinWidth)) { shownPage ->
+        if (shownPage != FilterPage.ROOT) EntryMenuTitle(title = shownPage.title, onBack = { onPage(FilterPage.ROOT) })
 
-        when (page) {
+        when (shownPage) {
             FilterPage.ROOT -> {
                 SortItems(settings = state.listSettings, onEvent = actions.onListEvent)
                 TachiDivider()

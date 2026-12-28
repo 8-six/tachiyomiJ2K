@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,6 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -54,6 +61,9 @@ internal fun NovelSearchBar(
     val spacing = LocalTachiSpacing.current
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     val focus = remember { FocusRequester() }
+    val close = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false)) }
+
+    BackHandler(onBack = close)
 
     LaunchedEffect(focus) {
         // The field can take focus once it has been placed.
@@ -61,7 +71,10 @@ internal fun NovelSearchBar(
         focus.requestFocus()
     }
 
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(
+        modifier = modifier.onKeyEvent { event -> closeOnBackKey(event = event, onClose = close) },
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
         Row(
             // The bar's colour runs under the status bar, as the toolbar's it takes the place of.
             modifier =
@@ -74,7 +87,7 @@ internal fun NovelSearchBar(
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.novel_reader_search_close),
-                onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false)) },
+                onClick = close,
             )
             TachiBarField(
                 value = search.query,
@@ -101,6 +114,17 @@ internal fun NovelSearchBar(
             }
         }
     }
+}
+
+// Before Android 13 back is a key, and Compose spends it on moving the focus from the field to the text behind it.
+private fun closeOnBackKey(
+    event: KeyEvent,
+    onClose: () -> Unit,
+): Boolean {
+    if (event.key != Key.Back) return false
+    if (event.type == KeyEventType.KeyUp) onClose()
+
+    return true
 }
 
 // The list of every match opens over the reader; its button and sheet live together.

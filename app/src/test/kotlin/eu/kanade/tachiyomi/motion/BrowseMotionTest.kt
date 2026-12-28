@@ -34,7 +34,7 @@ internal class BrowseMotionTest : MotionTest() {
             step("Rolar")
             drag(from = Offset(x = 0.8f, y = 0.4f), by = Offset(x = -0.6f, y = 0f))
             scroll(from = 0.75f, by = -0.3f)
-            scroll(from = 0.45f, by = 0.3f, millis = 96)
+            scroll(from = 0.35f, by = 0.4f)
 
             step("Idiomas e fontes")
             tap(hasTestTag(BROWSE_LANGUAGES_TAG))

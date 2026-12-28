@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryState
 import eu.kanade.tachiyomi.feature.browse.state.WorkEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -300,6 +301,25 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `pulling down brings the title back before it loads the covers again`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(loaded, onEvent = { events += it })
+
+        val top = composeRule.onNodeWithTag(BROWSE_LIST_TAG).getUnclippedBoundsInRoot().top
+
+        dragList(-600f)
+        dragList(700f)
+
+        assertEquals(top, composeRule.onNodeWithTag(BROWSE_LIST_TAG).getUnclippedBoundsInRoot().top)
+        assertFalse(BrowseEvent.ShelvesRefreshed in events)
+
+        dragList(900f)
+
+        assertTrue(BrowseEvent.ShelvesRefreshed in events)
+    }
+
+    @Test
     fun `a failed load offers a retry`() {
         val events = mutableListOf<BrowseEvent>()
 
@@ -413,6 +433,18 @@ class BrowseContentTest {
         assertEquals(2, opened)
     }
 
+    // A finger that moves slowly and stops, so the list does not fly on when it lifts.
+    private fun dragList(distance: Float) {
+        composeRule.onNodeWithTag(BROWSE_LIST_TAG).performTouchInput {
+            down(center)
+            repeat(DRAG_STEPS) { moveBy(delta = Offset(x = 0f, y = distance / DRAG_STEPS), delayMillis = 32) }
+            advanceEventTime(200)
+            up()
+        }
+
+        composeRule.waitForIdle()
+    }
+
     @Suppress("LongParameterList") // One default per way out of the screen, so each test sets only its own.
     private fun show(
         state: BrowseUiState,
@@ -443,4 +475,8 @@ class BrowseContentTest {
     // Past the 24dp icon: a text with no icon would start at the item's padding.
     private fun ComposeContentTestRule.iconEdge(tag: String) =
         onNodeWithTag(tag).getUnclippedBoundsInRoot().left + 24.dp
+
+    private companion object {
+        const val DRAG_STEPS = 40
+    }
 }

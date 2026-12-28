@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +31,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsShown
@@ -67,8 +67,8 @@ internal fun RecentsFilterMenu(
             },
         )
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            Column(modifier = Modifier.widthIn(min = MenuMinWidth).animateContentSize()) {
-                when (page) {
+            TachiMenuPages(page = page, modifier = Modifier.widthIn(min = MenuMinWidth)) { shownPage ->
+                when (shownPage) {
                     FilterPage.ROOT -> {
                         RootItems(state = state, onEvent = onEvent, onPage = { opened -> page = opened })
                     }

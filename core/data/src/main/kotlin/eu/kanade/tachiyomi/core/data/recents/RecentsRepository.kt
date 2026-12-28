@@ -163,6 +163,7 @@ class RecentsRepository(
                 },
             lastRead = row.last_read,
             readDuration = row.read_duration,
+            position = row.position ?: 0L,
         )
 
     private fun update(row: RecentsUpdates): RecentsUpdate =

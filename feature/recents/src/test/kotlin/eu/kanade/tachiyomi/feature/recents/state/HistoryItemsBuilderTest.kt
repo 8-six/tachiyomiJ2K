@@ -3,14 +3,11 @@ package eu.kanade.tachiyomi.feature.recents.state
 import eu.kanade.tachiyomi.core.data.recents.RecentsChapter
 import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
-import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.GroupType
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit
 
@@ -27,9 +24,10 @@ class HistoryItemsBuilderTest {
 
         val items = build(entries = entries, grouping = GroupType.ByDay)
 
-        assertEquals(listOf("/b3", "/f1", "/b1"), items.map { item -> item.chapter.path })
-        assertEquals(listOf("/b2"), items.first().extraChapters.map { chapter -> chapter.path })
-        assertTrue(items.last().extraChapters.isEmpty())
+        assertEquals(listOf("/b3", "/f1", "/b1"), items.map { item -> item.readChapters.first().path })
+        assertEquals(listOf("/b3", "/b2"), items.first().readChapters.map { chapter -> chapter.path })
+        assertEquals(1, items.last().readChapters.size)
+        assertEquals(LocalDate.parse("2026-12-16"), items.last().date)
     }
 
     @Test
@@ -43,8 +41,8 @@ class HistoryItemsBuilderTest {
 
         val items = build(entries = entries, grouping = GroupType.ByWeek)
 
-        assertEquals(listOf("/b3", "/b1"), items.map { item -> item.chapter.path })
-        assertEquals(listOf("/b2"), items.first().extraChapters.map { chapter -> chapter.path })
+        assertEquals(listOf("/b3", "/b1"), items.map { item -> item.readChapters.first().path })
+        assertEquals(listOf("/b3", "/b2"), items.first().readChapters.map { chapter -> chapter.path })
     }
 
     @Test
@@ -58,35 +56,30 @@ class HistoryItemsBuilderTest {
 
         assertEquals(
             listOf("/b2", "/f1"),
-            build(entries = entries, grouping = GroupType.BySeries).map { item -> item.chapter.path },
+            build(entries = entries, grouping = GroupType.BySeries).map { item -> item.readChapters.first().path },
         )
         assertEquals(
             listOf("/b2", "/f1", "/b1"),
-            build(entries = entries, grouping = GroupType.Never).map { item -> item.chapter.path },
+            build(entries = entries, grouping = GroupType.Never).map { item -> item.readChapters.first().path },
         )
     }
 
     @Test
-    fun `a read chapter gives way to the next unread one on the work's first row only`() {
+    fun `a read chapter goes on at the next unread one from the work's first row only`() {
         val entries =
             listOf(
                 entry(work = blue, path = "/b2", lastRead = hoursAgo(1), isRead = true),
                 entry(work = blue, path = "/b1", lastRead = daysAgo(1), isRead = true),
                 entry(work = frieren, path = "/f1", lastRead = daysAgo(2), isRead = true),
             )
-        val next = mapOf(blue.id to chapter(path = "/b3", isRead = false))
+        val next = mapOf(blue.id to recentsChapter(path = "/b3"))
 
         assertEquals(setOf(blue.id, frieren.id), HistoryItemsBuilder.worksNeedingNextChapter(entries))
 
         val items = build(entries = entries, grouping = GroupType.ByDay, nextUnread = next)
 
-        assertEquals(listOf("/b3", "/b1", "/f1"), items.map { item -> item.chapter.path })
-        assertTrue(items.first().isNextChapter)
-        assertEquals(listOf("/b2"), items.first().extraChapters.map { chapter -> chapter.path })
-        assertEquals(0L, items.first().chapter.lastRead)
-        assertEquals(hoursAgo(1), items.first().lastRead)
-        assertFalse(items[1].isNextChapter)
-        assertFalse(items[2].isNextChapter)
+        assertEquals(listOf("/b3", "/b1", "/f1"), items.map { item -> item.nextChapterPath })
+        assertEquals(listOf("/b2", "/b1", "/f1"), items.map { item -> item.readChapters.single().path })
     }
 
     @Test
@@ -99,7 +92,7 @@ class HistoryItemsBuilderTest {
 
         val items = build(entries = entries, grouping = GroupType.Never)
 
-        assertEquals(listOf("/b1"), items.map { item -> item.chapter.path })
+        assertEquals(listOf("/b1"), items.map { item -> item.readChapters.first().path })
         assertEquals(emptySet<Long>(), HistoryItemsBuilder.worksNeedingNextChapter(entries))
     }
 
@@ -125,26 +118,9 @@ class HistoryItemsBuilderTest {
         RecentsHistoryEntry(
             work = work,
             chapterPath = path,
-            chapter = chapter(path = path, isRead = isRead),
+            chapter = recentsChapter(path = path, isRead = isRead),
             lastRead = lastRead,
             readDuration = 0L,
-        )
-
-    private fun chapter(
-        path: String,
-        isRead: Boolean,
-    ): RecentsChapter =
-        RecentsChapter(
-            path = path,
-            title = "Chapter $path",
-            number = null,
-            sourceOrder = 0L,
-            isRead = isRead,
-            isBookmarked = false,
-            scanlator = null,
-            dateFetch = 0L,
-            dateUpload = 0L,
-            pagesLeft = 0L,
         )
 
     private fun hoursAgo(hours: Long): Long = NOW - TimeUnit.HOURS.toMillis(hours)
@@ -153,20 +129,7 @@ class HistoryItemsBuilderTest {
 
     private companion object {
         val NOW: Long = Instant.parse("2026-12-17T12:00:00Z").toEpochMilli()
-        val blue = work(id = 1L, title = "Blue Period")
-        val frieren = work(id = 2L, title = "Frieren")
-
-        fun work(
-            id: Long,
-            title: String,
-        ): RecentsWork =
-            RecentsWork(
-                id = id,
-                key = WorkKey(sourceId = 1L, path = "/$id"),
-                title = title,
-                kind = MediaKind.MANGA,
-                coverUrl = null,
-                isFavorite = true,
-            )
+        val blue = recentsWork(id = 1L, title = "Blue Period")
+        val frieren = recentsWork(id = 2L, title = "Frieren")
     }
 }

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.main.components
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -13,9 +14,10 @@ import eu.kanade.tachiyomi.ui.main.MainDestination
 
 /** What a long press on [destination]'s navigation item does in J2K, or null where it does nothing. */
 @Composable
+@ReadOnlyComposable
 internal fun longPressLabel(destination: MainDestination): String? =
     when {
-        destination.isRecents -> stringResource(R.string.open_download_queue)
+        destination == MainDestination.RECENTS -> stringResource(R.string.open_download_queue)
         destination == MainDestination.BROWSE -> stringResource(R.string.open_extensions)
         destination == MainDestination.EXTENSIONS || destination == MainDestination.SETTINGS -> null
         else -> stringResource(R.string.update_library)

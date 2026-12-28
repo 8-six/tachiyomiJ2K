@@ -1,17 +1,21 @@
 package eu.kanade.tachiyomi.feature.recents.state
 
 import androidx.compose.runtime.Immutable
+import java.time.LocalDateTime
 
-/** A chapter in a History row: the one the row opens, or one of its folded extra chapters. */
+/** A chapter that was read. */
 @Immutable
 data class HistoryChapter(
     val path: String,
     val title: String,
     val number: Double?,
     val isRead: Boolean,
-    val isBookmarked: Boolean,
+    /** The page it was left at, from 0. */
+    val position: Long,
+    /** For a novel, the share of its text that is left, from 0 to 100. */
     val pagesLeft: Long,
-    /** When the chapter was last read; 0 for the next unread chapter J2K puts in place of a read one. */
+    /** [lastRead] where the user is. */
+    val readAt: LocalDateTime,
     val lastRead: Long,
     val readDuration: Long,
 )

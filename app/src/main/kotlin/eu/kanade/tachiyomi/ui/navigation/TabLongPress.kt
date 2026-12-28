@@ -7,24 +7,20 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.ui.main.MainDestination
-import eu.kanade.tachiyomi.ui.main.MainUiState
-import eu.kanade.tachiyomi.ui.main.resolveRecents
 
 /** J2K's long press: the download queue over Recents, the extensions from Browse, and a library update. */
 internal fun tabLongPressHandler(
     backStack: NavBackStack<NavKey>,
     currentDestination: MainDestination?,
-    state: () -> MainUiState,
     onLibraryUpdate: () -> Unit,
 ): (MainDestination) -> Unit =
-    { pressed ->
-        val tab = state().resolveRecents(destination = pressed, current = currentDestination)
+    { tab ->
         val select = { destination: MainDestination ->
             selectDestination(backStack = backStack, currentDestination = currentDestination, destination = destination)
         }
 
         when {
-            tab.isRecents -> {
+            tab == MainDestination.RECENTS -> {
                 select(tab)
                 backStack.add(DownloadsRoute)
             }
@@ -44,7 +40,7 @@ internal fun MainDestination?.tabTapHandler(
     onSelect: (MainDestination) -> Unit,
     onOpenQueue: (MainDestination) -> Unit,
 ): (MainDestination) -> Unit =
-    { tapped -> if (tapped == this && tapped.isRecents) onOpenQueue(tapped) else onSelect(tapped) }
+    { tapped -> if (tapped == this && tapped == MainDestination.RECENTS) onOpenQueue(tapped) else onSelect(tapped) }
 
 internal fun Context.updateLibrary(updates: LibraryUpdateStarter) {
     if (updates.start()) {

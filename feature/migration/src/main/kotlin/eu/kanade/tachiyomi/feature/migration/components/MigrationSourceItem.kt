@@ -8,6 +8,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -21,6 +22,8 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
+import eu.kanade.tachiyomi.core.ui.components.TachiStackedCovers
+import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
@@ -39,6 +42,9 @@ internal fun MigrationSourceItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val covers =
+        remember(group) { group.works.map { work -> sourceCover(sourceId = work.key.sourceId, url = work.coverUrl) } }
+
     TachiCompactRow(
         title = group.displayName,
         summary = groupSummary(group),
@@ -46,7 +52,7 @@ internal fun MigrationSourceItem(
         isProblem = group.isStale,
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
     ) {
-        StackedCovers(group = group)
+        TachiStackedCovers(covers = covers)
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,

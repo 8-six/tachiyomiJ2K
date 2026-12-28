@@ -67,11 +67,6 @@ fun MainContent(
             )
 
         val isRailExpandable = maxWidth >= RailExpandMinWidth
-        val onRecentsSelect = {
-            onDestinationSelect(
-                state.resolveRecents(destination = MainDestination.RECENTS_GROUPED, current = destination),
-            )
-        }
 
         if (isSideNavigation) {
             MainRailScaffold(
@@ -79,7 +74,6 @@ fun MainContent(
                 destination = destination,
                 onEvent = onEvent,
                 onDestinationSelect = onDestinationSelect,
-                onRecentsSelect = onRecentsSelect,
                 onTabLongPress = onTabLongPress,
                 isRailExpandable = isRailExpandable,
                 content = movableContent,
@@ -89,9 +83,7 @@ fun MainContent(
                 state = state,
                 destination = destination,
                 onEvent = onEvent,
-                onDestinationSelect = { selected ->
-                    onDestinationSelect(state.resolveRecents(destination = selected, current = destination))
-                },
+                onDestinationSelect = onDestinationSelect,
                 onTabLongPress = onTabLongPress,
                 content = movableContent,
             )
@@ -107,7 +99,6 @@ private fun MainRailScaffold(
     destination: MainDestination?,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
-    onRecentsSelect: () -> Unit,
     onTabLongPress: (MainDestination) -> Unit,
     isRailExpandable: Boolean,
     content: @Composable () -> Unit,
@@ -142,7 +133,6 @@ private fun MainRailScaffold(
                     state = state,
                     onEvent = onEvent,
                     onDestinationSelect = onDestinationSelect,
-                    onRecentsSelect = onRecentsSelect,
                     onLongPress = onTabLongPress,
                     canExpand = isRailExpandable,
                     width = width,
@@ -251,11 +241,7 @@ private fun MainDestination.isBottomBarDestination(): Boolean =
     when (this) {
         MainDestination.LIBRARY,
         MainDestination.NOVELS,
-        MainDestination.RECENTS_GROUPED,
-        MainDestination.RECENTS_ALL,
-        MainDestination.HISTORY,
-        MainDestination.UPDATES,
-        MainDestination.UPCOMING,
+        MainDestination.RECENTS,
         MainDestination.BROWSE,
         MainDestination.EXTENSIONS,
         -> true

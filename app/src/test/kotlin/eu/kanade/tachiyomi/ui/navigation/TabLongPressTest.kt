@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.navigation
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.ui.main.MainDestination
-import eu.kanade.tachiyomi.ui.main.MainUiState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -12,10 +11,10 @@ class TabLongPressTest {
     private var updates = 0
 
     @Test
-    fun `recents opens the download queue over its view`() {
-        press(tab = MainDestination.RECENTS_GROUPED, current = MainDestination.LIBRARY)
+    fun `recents opens the download queue over the page`() {
+        press(tab = MainDestination.RECENTS, current = MainDestination.LIBRARY)
 
-        assertEquals(listOf(HistoryRoute, DownloadsRoute), backStack.toList())
+        assertEquals(listOf<NavKey>(RecentsRoute, DownloadsRoute), backStack.toList())
         assertEquals(0, updates)
     }
 
@@ -45,12 +44,12 @@ class TabLongPressTest {
             )
         }
 
-        tap(MainDestination.HISTORY)(MainDestination.HISTORY)
+        tap(MainDestination.RECENTS)(MainDestination.RECENTS)
         tap(MainDestination.BROWSE)(MainDestination.BROWSE)
         tap(MainDestination.LIBRARY)(MainDestination.LIBRARY)
         tap(MainDestination.LIBRARY)(MainDestination.BROWSE)
 
-        assertEquals(listOf(MainDestination.HISTORY), opened)
+        assertEquals(listOf(MainDestination.RECENTS), opened)
         assertEquals(listOf(MainDestination.BROWSE, MainDestination.LIBRARY, MainDestination.BROWSE), selected)
     }
 
@@ -58,12 +57,9 @@ class TabLongPressTest {
         tab: MainDestination,
         current: MainDestination,
     ) {
-        val state = MainUiState(recentsView = MainDestination.HISTORY)
-
         tabLongPressHandler(
             backStack = backStack,
             currentDestination = current,
-            state = { state },
         ) { updates++ }(tab)
     }
 }

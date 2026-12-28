@@ -5,10 +5,23 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsChapter
 import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
 import eu.kanade.tachiyomi.core.data.recents.RecentsUpdate
 
-/** What the Recents list is built from: the three streams and each work's next unread chapter. */
+/** What the list of Recents is built from: the newest [limit] of each kind and each work's next unread chapter. */
 internal data class RecentsSources(
-    val history: List<RecentsHistoryEntry>,
-    val updates: List<RecentsUpdate>,
-    val additions: List<RecentsAddedWork>,
-    val nextUnread: Map<Long, RecentsChapter>,
-)
+    val limit: Int = Int.MAX_VALUE,
+    val history: List<RecentsHistoryEntry> = emptyList(),
+    val updates: List<RecentsUpdate> = emptyList(),
+    val additions: List<RecentsAddedWork> = emptyList(),
+    val nextUnread: Map<Long, RecentsChapter> = emptyMap(),
+) {
+    /** Whether a kind may have more than what was read. */
+    val hasMore: Boolean
+        get() = history.size >= limit || updates.size >= limit || additions.size >= limit
+}
+
+/** The sources without what the list does not show, which neither adds rows nor asks for more of them. */
+internal fun RecentsSources.only(shown: Set<RecentsShown>): RecentsSources =
+    copy(
+        history = if (RecentsShown.READ in shown) history else emptyList(),
+        updates = if (RecentsShown.NEW_CHAPTERS in shown) updates else emptyList(),
+        additions = if (RecentsShown.ADDED in shown) additions else emptyList(),
+    )

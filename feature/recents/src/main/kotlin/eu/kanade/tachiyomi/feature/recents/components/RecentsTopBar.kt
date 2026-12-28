@@ -1,48 +1,52 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
+import androidx.compose.ui.res.vectorResource
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
-import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.screens.RecentsLinks
+import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
+import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
 
-/**
- * The J2K Recents top bar: the big tab title that scrolls away and the floating search card, whose [actions] end
- * with J2K's main overflow when the app gives its [overflowItems].
- */
-@Suppress("LongParameterList") // The title, the search field and the card's buttons.
+/** The title of the Recents tab with Upcoming and the ⋮ beside it, over the search with its filter. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecentsTopBar(
-    title: String,
-    field: TextFieldState,
+    state: RecentsUiState,
+    onEvent: (RecentsEvent) -> Unit,
+    links: RecentsLinks,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
-    actions: @Composable RowScope.() -> Unit = {},
-    onLibraryUpdate: () -> Unit = {},
-    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
-    val endTyping = rememberTypingEnd()
-
-    TachiTabHeader(title = title, scrollBehavior = scrollBehavior, modifier = modifier) { place ->
-        TachiSearchBar(
-            field = field,
+    TachiTabHeader(
+        title = stringResource(R.string.recents_title),
+        scrollBehavior = scrollBehavior,
+        modifier = modifier,
+        actions = {
+            TachiIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_upcoming_24dp),
+                contentDescription = stringResource(R.string.recents_upcoming),
+                onClick = links.onUpcoming,
+            )
+            RecentsOverflowMenu(
+                onHistoryClick = links.onHistory,
+                onDownloadsClick = links.onDownloads,
+                onLibraryUpdate = { onEvent(RecentsEvent.LibraryUpdateRequested) },
+            )
+        },
+    ) { place ->
+        RecentsSearchBar(
+            query = state.query,
             hint = stringResource(R.string.recents_search),
-            clearLabel = stringResource(R.string.recents_search_clear),
-            onSearch = endTyping,
+            onQueryChange = { query -> onEvent(RecentsEvent.QueryChanged(query)) },
             modifier = place,
-            actions = {
-                actions()
-                overflowItems?.let { items ->
-                    RecentsOverflowMenu(onLibraryUpdate = onLibraryUpdate, overflowItems = items)
-                }
-            },
+            actions = { RecentsFilterMenu(state = state, onEvent = onEvent) },
         )
     }
 }

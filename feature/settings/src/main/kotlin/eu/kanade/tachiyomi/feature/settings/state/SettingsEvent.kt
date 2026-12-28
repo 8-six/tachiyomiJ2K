@@ -9,7 +9,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
+import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 
 sealed interface SettingsEvent {
     sealed interface General : SettingsEvent
@@ -62,6 +64,9 @@ sealed interface SettingsEvent {
     /** The global update rows of the Library page. */
     sealed interface LibraryUpdate : Library
 
+    /** The rows of the Recents page that hold a value. */
+    sealed interface Recents : SettingsEvent
+
     /** The rows of the Reader page; each writes the reader default that new entries start with. */
     sealed interface Reader : SettingsEvent
 
@@ -85,6 +90,28 @@ sealed interface SettingsEvent {
     data class SecureScreenChanged(
         val mode: PreferenceValues.SecureScreenMode,
     ) : Security
+
+    data class DayCollapseChanged(
+        val isEnabled: Boolean,
+    ) : Recents
+
+    data class RecentsDownloadButtonChanged(
+        val shown: ShowRecentsDls,
+    ) : Recents
+
+    data class FetchSortChanged(
+        val isEnabled: Boolean,
+    ) : Recents
+
+    data class HistoryGroupingChanged(
+        val grouping: GroupType,
+    ) : Recents
+
+    data class HistoryCollapseChanged(
+        val isEnabled: Boolean,
+    ) : Recents
+
+    data object HistoryClearConfirmed : SettingsEvent
 
     data class StartingTabChanged(
         val value: Int,

@@ -157,7 +157,7 @@ class DeepLinkRequestsTest {
                 MainRequest(MainDestination.LIBRARY, listOf(details)),
                 requests.resolve(shortcut.copy(action = SHORTCUT_MANGA)),
             )
-            assertEquals(MainRequest(MainDestination.UPDATES), requests.resolve(DeepLinkIntent(ACTION_OPEN_UPDATES)))
+            assertEquals(MainRequest(MainDestination.RECENTS), requests.resolve(DeepLinkIntent(ACTION_OPEN_UPDATES)))
             assertEquals(null, requests.resolve(DeepLinkIntent(SHORTCUT_MANGA_BACK, sourceId = 7L)))
         }
 

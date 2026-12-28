@@ -116,6 +116,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
+import eu.kanade.tachiyomi.core.ui.components.TachiStackedCovers
 import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
@@ -460,7 +461,10 @@ internal fun SettingsSection() {
 
 @Composable
 private fun FoldSpecimen() {
-    Specimen("TachiFoldTitle, TachiFoldCountRow, TachiCompactRow in TachiCardDepth, TachiFoldArrow") {
+    Specimen(
+        "TachiFoldTitle, TachiFoldCountRow, TachiCompactRow in TachiCardDepth, TachiStackedCovers, " +
+            "TachiFoldArrow",
+    ) {
         TachiFoldTitle(title = "Installed", count = 12, isExpanded = true, onExpandedChange = {}) {
             RefreshButton()
         }
@@ -480,6 +484,7 @@ private fun FoldSpecimen() {
                     icon = { TachiSourceIcon(name = "MangaDex", url = null, size = TachiSourceIconSize) },
                     modifier = Modifier.tachiCard(),
                 ) {
+                    TachiStackedCovers(covers = listOf(null, null, null))
                     TachiFoldArrow(isExpanded = false)
                 }
             }

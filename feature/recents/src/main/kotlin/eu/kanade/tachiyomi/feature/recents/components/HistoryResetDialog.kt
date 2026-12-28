@@ -16,8 +16,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.recents.R
 
 /**
- * J2K's "Reset chapter?" dialog from the History row's cross; the box widens it to every chapter of
- * the series. [onConfirm] receives whether the box was ticked.
+ * J2K's "Reset chapter?" dialog, from a long press on a chapter of the History. The box widens it to every chapter of
+ * the series, and [onConfirm] receives whether it was ticked.
  */
 @Composable
 internal fun HistoryResetDialog(

@@ -693,4 +693,19 @@
         <item quantity="one">Clear data of %d source?</item>
         <item quantity="other">Clear data of %d sources?</item>
     </plurals>
+    <string name="settings_recents_summary">Chapters of the day, downloads, history</string>
+    <string name="recents_list">List</string>
+    <string name="collapse_day_chapters">Join the chapters of a day</string>
+    <string name="collapse_day_chapters_summary">Shows on one line the chapters of a work that came out on the same day</string>
+    <string name="show_download_button">Show download button</string>
+    <string name="only_unread">Only unread</string>
+    <string name="only_downloaded">Only downloaded</string>
+    <string name="unread_or_downloaded">Unread or downloaded</string>
+    <string name="sort_by_fetched_time">Sort by fetched time</string>
+    <string name="group_chapters_together">Group chapters together</string>
+    <string name="by_series">By series</string>
+    <string name="by_week">By week</string>
+    <string name="by_day">By day</string>
+    <string name="collapse_grouped_chapters">Collapse grouped chapters</string>
+    <string name="clear_history_confirmation">Are you sure? All history will be lost.</string>
 </resources>

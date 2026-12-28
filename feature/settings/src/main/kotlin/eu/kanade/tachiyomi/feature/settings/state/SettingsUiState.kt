@@ -52,6 +52,7 @@ data class SettingsUiState(
     // J2K's "N stores" under Extension stores; none shows no summary.
     val extensionStoreCount: Int = 0,
     val library: SettingsLibraryState = SettingsLibraryState(),
+    val recents: SettingsRecentsState = SettingsRecentsState(),
     val reader: SettingsReaderState = SettingsReaderState(),
     val novel: SettingsNovelState = SettingsNovelState(),
     val downloads: SettingsDownloadState = SettingsDownloadState(),
@@ -110,6 +111,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
 
         is SettingsEvent.Library -> copy(library = library.reduce(event))
 
+        is SettingsEvent.Recents -> copy(recents = recents.reduce(event))
+
         is SettingsEvent.Reader -> copy(reader = reader.reduce(event))
 
         is SettingsEvent.NovelReader -> copy(novel = novel.reduce(event))
@@ -136,6 +139,7 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         SettingsEvent.FindDuplicatesRequested,
         SettingsEvent.LibraryDisplayRequested,
         SettingsEvent.SourceMigrationRequested,
+        SettingsEvent.HistoryClearConfirmed,
         -> this
     }
 

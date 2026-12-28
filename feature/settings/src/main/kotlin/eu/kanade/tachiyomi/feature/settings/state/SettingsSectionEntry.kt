@@ -31,6 +31,12 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 summaryRes = R.string.settings_library_summary,
             ),
             SettingsSectionEntry(
+                section = SettingsSection.RECENTS,
+                iconRes = R.drawable.ic_recents_outline_24dp,
+                titleRes = R.string.recents,
+                summaryRes = R.string.settings_recents_summary,
+            ),
+            SettingsSectionEntry(
                 section = SettingsSection.READER,
                 iconRes = R.drawable.ic_read_outline_24dp,
                 titleRes = R.string.settings_reading,

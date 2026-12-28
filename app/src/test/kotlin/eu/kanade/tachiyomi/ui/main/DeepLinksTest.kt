@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
+import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
 import eu.kanade.tachiyomi.ui.navigation.ReposRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
 import eu.kanade.tachiyomi.ui.navigation.SourceRoute
@@ -15,17 +16,20 @@ class DeepLinksTest {
     @Test
     fun `j2k tab shortcuts open their tab with nothing above it`() {
         assertEquals(MainRequest(MainDestination.LIBRARY), requestFor(DeepLinkIntent(SHORTCUT_LIBRARY)))
-        assertEquals(MainRequest(MainDestination.RECENTS_GROUPED), requestFor(DeepLinkIntent(SHORTCUT_RECENTS)))
-        assertEquals(MainRequest(MainDestination.UPDATES), requestFor(DeepLinkIntent(SHORTCUT_RECENTLY_UPDATED)))
-        assertEquals(MainRequest(MainDestination.UPDATES), requestFor(DeepLinkIntent(ACTION_OPEN_UPDATES)))
-        assertEquals(MainRequest(MainDestination.HISTORY), requestFor(DeepLinkIntent(SHORTCUT_RECENTLY_READ)))
+        assertEquals(MainRequest(MainDestination.RECENTS), requestFor(DeepLinkIntent(SHORTCUT_RECENTS)))
+        assertEquals(MainRequest(MainDestination.RECENTS), requestFor(DeepLinkIntent(SHORTCUT_RECENTLY_UPDATED)))
+        assertEquals(MainRequest(MainDestination.RECENTS), requestFor(DeepLinkIntent(ACTION_OPEN_UPDATES)))
         assertEquals(MainRequest(MainDestination.BROWSE), requestFor(DeepLinkIntent(SHORTCUT_BROWSE)))
     }
 
     @Test
-    fun `downloads open above their tab and extensions are a tab`() {
+    fun `the history and the downloads open above their tab and extensions are a tab`() {
         assertEquals(
-            MainRequest(MainDestination.RECENTS_GROUPED, listOf(DownloadsRoute)),
+            MainRequest(MainDestination.RECENTS, listOf(HistoryRoute)),
+            requestFor(DeepLinkIntent(SHORTCUT_RECENTLY_READ)),
+        )
+        assertEquals(
+            MainRequest(MainDestination.RECENTS, listOf(DownloadsRoute)),
             requestFor(DeepLinkIntent(SHORTCUT_DOWNLOADS)),
         )
         assertEquals(

@@ -109,6 +109,16 @@ fun SettingsScreen(
             )
         }
 
+        SettingsSection.RECENTS -> {
+            SettingsRecentsContent(
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
+            )
+        }
+
         SettingsSection.READER -> {
             SettingsReaderContent(
                 state = state,

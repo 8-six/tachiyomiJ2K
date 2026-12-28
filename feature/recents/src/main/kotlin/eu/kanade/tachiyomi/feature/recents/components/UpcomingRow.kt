@@ -1,136 +1,22 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
-import eu.kanade.tachiyomi.core.ui.cover.CoverImage
-import eu.kanade.tachiyomi.core.ui.cover.sourceCover
-import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
-import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingRelease
 
-private val MonthlyDays = 28..31
-
-/** A predicted release: "Chapter 46 · Weekly" under the title. The whole row opens the work's details. */
+/** A predicted release: "Chapter 45 • Weekly" under the title. */
 @Composable
 internal fun UpcomingRow(
     release: UpcomingRelease,
-    isCoverOutlined: Boolean,
+    isOutlined: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = MaterialTheme.shapes.small
-    val outline =
-        if (isCoverOutlined) {
-            Modifier.border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = shape)
-        } else {
-            Modifier
-        }
-
-    TachiWorkRow(
+    RecentsWorkRow(
         title = release.work.title,
-        cover = {
-            CoverImage(
-                model = sourceCover(sourceId = release.work.key.sourceId, url = release.work.coverUrl),
-                contentDescription = null,
-                shape = shape,
-                modifier = outline,
-            )
-        },
+        line = release.chapterText() + PART_SEPARATOR + release.cadenceText(),
+        cover = { RecentsWorkCover(work = release.work, isOutlined = isOutlined) },
         modifier = modifier.clickable(onClick = onClick),
-        supportingContent = {
-            Text(
-                text = stringResource(R.string.recents_release_detail, chapter(release), cadence(release)),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        trailingContent = { EstimatedLabel() },
     )
 }
-
-@Composable
-private fun EstimatedLabel() {
-    Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    ) {
-        Text(
-            text = stringResource(R.string.recents_estimated),
-            style = MaterialTheme.typography.labelSmall,
-            modifier =
-                Modifier
-                    .padding(
-                        horizontal = LocalTachiSpacing.current.scaled(6.dp),
-                        vertical = LocalTachiSpacing.current.scaled(2.dp),
-                    ),
-        )
-    }
-}
-
-@Composable
-@ReadOnlyComposable
-private fun chapter(release: UpcomingRelease): String {
-    val number = release.chapterNumber
-
-    return if (number == null) {
-        stringResource(R.string.recents_next_chapter)
-    } else {
-        stringResource(R.string.recents_chapter_number, number)
-    }
-}
-
-@Composable
-@ReadOnlyComposable
-private fun cadence(release: UpcomingRelease): String {
-    val days = release.intervalDays
-
-    return when {
-        release.confidence == ReleaseConfidence.ROUGH -> irregularCadence(days)
-        days in MonthlyDays -> stringResource(R.string.recents_cadence_monthly)
-        days % DAYS_IN_WEEK == 0 -> weekCadence(weeks = days / DAYS_IN_WEEK)
-        else -> dayCadence(days)
-    }
-}
-
-// An interval of one has a word of its own instead of a plural: "one" also covers 0 in Portuguese.
-@Composable
-@ReadOnlyComposable
-private fun irregularCadence(days: Int): String =
-    if (days == 1) {
-        stringResource(R.string.recents_cadence_irregular_daily)
-    } else {
-        pluralStringResource(id = R.plurals.recents_cadence_irregular, count = days, days)
-    }
-
-@Composable
-@ReadOnlyComposable
-private fun weekCadence(weeks: Int): String =
-    if (weeks == 1) {
-        stringResource(R.string.recents_cadence_weekly)
-    } else {
-        pluralStringResource(id = R.plurals.recents_cadence_weeks, count = weeks, weeks)
-    }
-
-@Composable
-@ReadOnlyComposable
-private fun dayCadence(days: Int): String =
-    if (days == 1) {
-        stringResource(R.string.recents_cadence_daily)
-    } else {
-        pluralStringResource(id = R.plurals.recents_cadence_days, count = days, days)
-    }

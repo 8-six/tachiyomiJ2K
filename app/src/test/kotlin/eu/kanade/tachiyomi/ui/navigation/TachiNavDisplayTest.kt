@@ -88,19 +88,19 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsNotSelected()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsNotSelected()
 
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsSelected()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
         composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertDoesNotExist()
     }
 
     @Test
-    fun `a Recents chip keeps the page, its search and its ViewModel`() {
+    fun `coming back from the history finds Recents as it was`() {
         var viewModels = 0
         val graph = graphWithRecents(onViewModelCreate = { viewModels++ })
 
@@ -116,11 +116,13 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("blue")
-        composeRule.onNodeWithText(string(RecentsR.string.recents_view_all)).performClick()
+        composeRule.onNodeWithContentDescription(string(RecentsR.string.recents_more_options)).performClick()
+        composeRule.onNodeWithText(string(RecentsR.string.recents_history)).performClick()
+        composeRule.onNodeWithText(string(RecentsR.string.recents_no_history)).assertExists()
+        composeRule.onNodeWithContentDescription(string(RecentsR.string.recents_back)).performClick()
 
-        composeRule.onNodeWithText(string(RecentsR.string.recents_view_all)).assertIsSelected()
         composeRule.onNodeWithText("blue").assertExists()
         assertEquals(1, viewModels)
     }
@@ -166,16 +168,16 @@ class TachiNavDisplayTest {
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsNotSelected()
 
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
             composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsNotSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsNotSelected()
             composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         }
     }
@@ -263,7 +265,7 @@ class TachiNavDisplayTest {
 
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsSelected()
         composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
     }
 
@@ -405,10 +407,10 @@ class TachiNavDisplayTest {
         composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
 
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS)).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS)).assertIsSelected()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
         composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertDoesNotExist()

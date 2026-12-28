@@ -30,23 +30,8 @@ internal fun Preferences.downloadButtons(
         }
     }
 
-internal fun UpdatesItem.downloadChapters(): List<RecentsDownloadChapter> =
-    (listOf(chapter) + extraChapters).map { update ->
-        RecentsDownloadChapter(work = work.key, chapterPath = update.path)
-    }
-
-internal fun HistoryItem.downloadChapters(): List<RecentsDownloadChapter> =
-    (listOf(chapter) + extraChapters).map { read ->
-        RecentsDownloadChapter(work = work.key, chapterPath = read.path)
-    }
-
-// Grouped and All rows show no folded chapters, so only the row's own chapter gets a button.
-internal fun RecentsEntry.downloadChapter(): RecentsDownloadChapter =
-    when (this) {
-        is RecentsEntry.Reading -> RecentsDownloadChapter(work = item.work.key, chapterPath = item.chapter.path)
-        is RecentsEntry.NewChapter -> RecentsDownloadChapter(work = item.work.key, chapterPath = item.chapter.path)
-        is RecentsEntry.Addition -> RecentsDownloadChapter(work = item.work.key, chapterPath = item.chapter.path)
-    }
+internal fun RecentsItem.downloadChapters(): List<RecentsDownloadChapter> =
+    chapters.map { chapter -> RecentsDownloadChapter(work = work.key, chapterPath = chapter.path) }
 
 private fun Map<RecentsDownloadChapter, ChapterDownload>.byWork() =
     entries

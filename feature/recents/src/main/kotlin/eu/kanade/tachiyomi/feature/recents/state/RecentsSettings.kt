@@ -4,31 +4,38 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** The J2K preferences the Recents screen reads, taken together so one change rebuilds once. */
+/** The preferences the list of Recents reads, taken together so one change rebuilds it once. */
 internal data class RecentsSettings(
     val kindFilter: RecentsKindFilter,
-    val isTitleFirst: Boolean,
-    val isUniformCovers: Boolean,
-    val isOutlineOnCovers: Boolean = true,
-    val isRemoveButtonShown: Boolean,
+    val shown: Set<RecentsShown>,
     val isReadShown: Boolean,
+    val isJoined: Boolean,
+    val isSortedByFetch: Boolean,
+    val isOutlineOnCovers: Boolean = true,
 )
 
 internal fun Preferences.recentsSettings(): Flow<RecentsSettings> =
     combine(
         flow = recentsContentType().changes(),
-        flow2 = showTitleFirstInRecents().changes(),
-        flow3 = showRecentsRemHistory().changes(),
-        flow4 = showReadInAllRecents().changes(),
-        flow5 = uniformGrid().changes(),
-    ) { kind, titleFirst, showRemove, showRead, isUniform ->
+        flow2 = recentsHiddenContent().changes(),
+        flow3 = showReadInAllRecents().changes(),
+        flow4 = collapseGroupedUpdates().changes(),
+        flow5 = sortFetchedTime().changes(),
+    ) { kind, hidden, isReadShown, isJoined, isSortedByFetch ->
         RecentsSettings(
             kindFilter = RecentsKindFilter.fromPreference(kind),
-            isTitleFirst = titleFirst,
-            isUniformCovers = isUniform,
-            isRemoveButtonShown = showRemove,
-            isReadShown = showRead,
+            shown = RecentsShown.without(hidden),
+            isReadShown = isReadShown,
+            isJoined = isJoined,
+            isSortedByFetch = isSortedByFetch,
         )
     }.combine(outlineOnCovers().changes()) { settings, isOutlined ->
         settings.copy(isOutlineOnCovers = isOutlined)
     }
+
+internal fun Preferences.toggleRecentsContent(shown: RecentsShown) {
+    val hidden = recentsHiddenContent()
+    val stored = hidden.get()
+
+    hidden.set(if (shown.stored in stored) stored - shown.stored else stored + shown.stored)
+}

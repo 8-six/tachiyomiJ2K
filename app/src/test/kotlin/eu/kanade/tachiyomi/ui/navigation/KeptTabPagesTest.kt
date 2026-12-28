@@ -91,10 +91,10 @@ class KeptTabPagesTest {
         composeRule.onNodeWithText("count 0").performClick()
         composeRule.onNodeWithText("count 1").assertIsDisplayed()
 
-        navigate { this[0] = UpdatesRoute }
+        navigate { this[0] = BrowseRoute }
 
         composeRule.onNodeWithText("tab $HistoryRoute").assertDoesNotExist()
-        composeRule.onNodeWithText("tab $UpdatesRoute").assertIsDisplayed()
+        composeRule.onNodeWithText("tab $BrowseRoute").assertIsDisplayed()
         assertEquals(1, gone)
 
         navigate { this[0] = HistoryRoute }
@@ -165,7 +165,7 @@ class KeptTabPagesTest {
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute>(metadata = TabPageMetadata) { route -> Tab(route) }
-                        entry<UpdatesRoute>(metadata = TabPageMetadata) { route -> Tab(route) }
+                        entry<BrowseRoute>(metadata = TabPageMetadata) { route -> Tab(route) }
                         entry<UpcomingRoute> { Text(text = "over") }
                     },
             )

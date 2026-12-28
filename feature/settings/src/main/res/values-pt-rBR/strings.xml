@@ -696,4 +696,19 @@
         <item quantity="many">Limpar os dados de %d fontes?</item>
         <item quantity="other">Limpar os dados de %d fontes?</item>
     </plurals>
+    <string name="settings_recents_summary">Capítulos do dia, downloads, histórico</string>
+    <string name="recents_list">Lista</string>
+    <string name="collapse_day_chapters">Juntar capítulos do dia</string>
+    <string name="collapse_day_chapters_summary">Mostra em uma linha os capítulos de uma obra que saíram no mesmo dia</string>
+    <string name="show_download_button">Mostrar botão de download</string>
+    <string name="only_unread">Apenas não lido</string>
+    <string name="only_downloaded">Apenas baixado</string>
+    <string name="unread_or_downloaded">Não lido ou baixado</string>
+    <string name="sort_by_fetched_time">Ordenar por data de busca</string>
+    <string name="group_chapters_together">Agrupar capítulos</string>
+    <string name="by_series">Por série</string>
+    <string name="by_week">Por semana</string>
+    <string name="by_day">Por dia</string>
+    <string name="collapse_grouped_chapters">Recolher capítulos agrupados</string>
+    <string name="clear_history_confirmation">Tem certeza? Todo o histórico será perdido.</string>
 </resources>

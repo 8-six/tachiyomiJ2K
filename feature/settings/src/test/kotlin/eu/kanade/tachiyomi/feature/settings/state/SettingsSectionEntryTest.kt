@@ -11,7 +11,12 @@ class SettingsSectionEntryTest {
 
         assertEquals(
             listOf(
-                listOf(SettingsSection.APPEARANCE, SettingsSection.LIBRARY, SettingsSection.READER),
+                listOf(
+                    SettingsSection.APPEARANCE,
+                    SettingsSection.LIBRARY,
+                    SettingsSection.RECENTS,
+                    SettingsSection.READER,
+                ),
                 listOf(SettingsSection.SOURCES, SettingsSection.DOWNLOADS, SettingsSection.TRACKING),
                 listOf(SettingsSection.BACKUP, SettingsSection.STORAGE, SettingsSection.SECURITY),
                 listOf(SettingsSection.ADVANCED, SettingsSection.ABOUT),

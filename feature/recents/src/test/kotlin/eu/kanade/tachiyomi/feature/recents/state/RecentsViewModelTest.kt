@@ -3,10 +3,10 @@ package eu.kanade.tachiyomi.feature.recents.state
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.data.ChapterRepository
-import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -39,35 +40,19 @@ class RecentsViewModelTest {
     @Test
     fun `marking a downloaded new chapter read removes it when the preference is on`() =
         withRecents { fixture ->
-            fixture.database.libraryQueries.insertWork(
-                source_id = 1L,
-                path = "/blue",
-                title = "Blue Period",
-                kind = "MANGA",
-                favorite = true,
-                artist = null,
-                author = null,
-                description = null,
-                status = 0,
-                thumbnail_url = null,
-                date_added = 0,
-                chapter_flags = 0,
-                viewer_flags = 0,
-            )
+            fixture.library.work(path = "/blue", title = "Blue Period")
             fixture.chapterRepository.saveChapters(
                 key = BLUE_KEY,
                 chapters = listOf(ChapterRecord(path = "/b1", title = "Chapter 1", dateFetch = NOW - HOUR)),
             )
             val chapter = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")
 
-            fixture.downloads.queue.value = mapOf(chapter to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
+            fixture.downloads.chapterStates.value = mapOf(chapter to ChapterDownload(ChapterDownloadStatus.DOWNLOADED))
             fixture.preferences.removeAfterMarkedAsRead().set(true)
             advanceUntilIdle()
 
             fixture.viewModel.onEvent(
-                RecentsEvent.UpdatesChanged(
-                    UpdatesEvent.ReadChanged(work = BLUE_KEY, chapterPath = "/b1", isRead = true),
-                ),
+                RecentsEvent.ReadChanged(work = BLUE_KEY, chapterPaths = listOf("/b1"), isRead = true),
             )
             advanceUntilIdle()
 
@@ -81,15 +66,106 @@ class RecentsViewModelTest {
         }
 
     @Test
+    fun `the page shows the days, and what is hidden or filtered leaves them`() =
+        withRecents { fixture ->
+            val blue = fixture.library.work(path = "/blue", title = "Blue Period")
+            val lord = fixture.library.work(path = "/lord", title = "Lord of Mysteries", kind = MediaKind.NOVEL)
+
+            fixture.chapterRepository.saveChapters(
+                key = BLUE_KEY,
+                chapters =
+                    listOf(
+                        ChapterRecord(
+                            path = "/b1",
+                            title = "Chapter 1",
+                            dateFetch = NOW - HOUR,
+                            dateUpload = NOW - HOUR,
+                        ),
+                    ),
+            )
+            fixture.library.chapter(workId = lord, path = "/l1")
+            fixture.library.read(workId = lord, path = "/l1", lastRead = NOW - 2 * HOUR)
+            advanceUntilIdle()
+
+            assertFalse(fixture.state.isLoading)
+            assertTrue(fixture.state.hasNovels)
+            assertEquals(listOf(blue, lord), fixture.workIds)
+
+            fixture.viewModel.onEvent(RecentsEvent.ShownToggled(RecentsShown.READ))
+            advanceUntilIdle()
+
+            assertEquals(listOf(blue), fixture.workIds)
+            assertTrue(fixture.state.isFiltered)
+            assertEquals(setOf("read"), fixture.preferences.recentsHiddenContent().get())
+
+            fixture.viewModel.onEvent(RecentsEvent.ShownToggled(RecentsShown.READ))
+            fixture.viewModel.onEvent(RecentsEvent.KindPicked(RecentsKindFilter.NOVEL))
+            advanceUntilIdle()
+
+            assertEquals(listOf(lord), fixture.workIds)
+
+            fixture.viewModel.onEvent(RecentsEvent.KindPicked(RecentsKindFilter.ALL))
+            fixture.viewModel.onEvent(RecentsEvent.QueryChanged("blue"))
+            advanceUntilIdle()
+
+            assertEquals(listOf(blue), fixture.workIds)
+        }
+
+    @Test
+    fun `what is predicted for tomorrow comes before the days`() =
+        withRecents { fixture ->
+            fixture.library.work(path = "/blue", title = "Blue Period", status = 1L)
+            fixture.chapterRepository.saveChapters(
+                key = BLUE_KEY,
+                chapters =
+                    List(5) { index ->
+                        ChapterRecord(
+                            path = "/b${index + 1}",
+                            title = "Chapter ${index + 1}",
+                            chapterNumber = index + 1.0,
+                            dateUpload = NOW - (6 + 7 * (4 - index)) * DAY,
+                        )
+                    },
+            )
+            advanceUntilIdle()
+
+            assertEquals(listOf(6), fixture.state.tomorrow.map { release -> release.chapterNumber })
+
+            fixture.viewModel.onEvent(RecentsEvent.ShownToggled(RecentsShown.UPCOMING))
+            advanceUntilIdle()
+
+            assertEquals(emptyList<UpcomingRelease>(), fixture.state.tomorrow)
+        }
+
+    @Test
+    fun `the queue shows while there is one and the swipe tip only until it is dismissed`() =
+        withRecents { fixture ->
+            val queue =
+                RecentsQueue(workTitle = "Blue Period", chapterTitle = "1", position = 1, total = 2, progress = 0f)
+
+            advanceUntilIdle()
+            assertTrue(fixture.state.isSwipeTipPending)
+            assertNull(fixture.state.queue)
+
+            fixture.downloads.queue.value = queue
+            fixture.viewModel.onEvent(RecentsEvent.SwipeTipDismissed)
+            advanceUntilIdle()
+
+            assertEquals(queue, fixture.state.queue)
+            assertFalse(fixture.state.isSwipeTipPending)
+            assertTrue(fixture.preferences.shownRecentsSwipeTutorial().get())
+        }
+
+    @Test
     fun `pulling to refresh starts a library update and reports it once`() =
         withRecents { fixture ->
             fixture.viewModel.onEvent(RecentsEvent.LibraryUpdateRequested)
 
             assertEquals(listOf(LibraryUpdateRequest()), fixture.libraryUpdates.started)
-            assertEquals(UpdatesLibraryNotice.STARTED, fixture.viewModel.state.value.libraryUpdateNotice)
+            assertEquals(RecentsLibraryNotice.STARTED, fixture.viewModel.state.value.libraryUpdateNotice)
 
             fixture.viewModel.onEvent(RecentsEvent.LibraryUpdateRequested)
-            assertEquals(UpdatesLibraryNotice.ALREADY_RUNNING, fixture.viewModel.state.value.libraryUpdateNotice)
+            assertEquals(RecentsLibraryNotice.ALREADY_RUNNING, fixture.viewModel.state.value.libraryUpdateNotice)
 
             fixture.viewModel.onEvent(RecentsEvent.LibraryUpdateCancelled)
             assertEquals(1, fixture.libraryUpdates.stops)
@@ -113,7 +189,6 @@ class RecentsViewModelTest {
                     RecentsViewModel(
                         preferences = preferences,
                         recents = RecentsRepository(database = database, ioDispatcher = dispatcher),
-                        history = HistoryRepository(database = database, ioDispatcher = dispatcher),
                         library =
                             LibraryRepository(
                                 database = database,
@@ -129,7 +204,7 @@ class RecentsViewModelTest {
 
                 block(
                     Fixture(
-                        database = database,
+                        library = RecentsTestLibrary(database),
                         chapterRepository = ChapterRepository(database = database, ioDispatcher = dispatcher),
                         preferences = preferences,
                         viewModel = viewModel,
@@ -141,13 +216,19 @@ class RecentsViewModelTest {
         }
 
     private data class Fixture(
-        val database: TachiDatabase,
+        val library: RecentsTestLibrary,
         val chapterRepository: ChapterRepository,
         val preferences: Preferences,
         val viewModel: RecentsViewModel,
         val downloads: FakeRecentsDownloads,
         val libraryUpdates: FakeLibraryUpdateStarter,
-    )
+    ) {
+        val state: RecentsUiState
+            get() = viewModel.state.value
+
+        val workIds: List<Long>
+            get() = state.days.flatMap { day -> day.items.map { item -> item.work.id } }
+    }
 
     private object FixedClock : RecentsClock {
         override fun now(): Long = NOW
@@ -158,6 +239,7 @@ class RecentsViewModelTest {
     private companion object {
         val NOW: Long = Instant.parse("2026-12-17T12:00:00Z").toEpochMilli()
         const val HOUR = 3_600_000L
+        const val DAY = 24 * HOUR
         val BLUE_KEY = WorkKey(sourceId = 1L, path = "/blue")
     }
 }

@@ -165,11 +165,11 @@ class TachiNavDisplayRestorationTest {
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertDoesNotExist()
 
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performClick()
             composeRule.waitForIdle()
 
             composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsSelected()
         }
     }
 

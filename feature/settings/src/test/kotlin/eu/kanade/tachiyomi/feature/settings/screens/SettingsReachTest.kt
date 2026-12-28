@@ -76,6 +76,9 @@ class SettingsReachTest {
     fun `library shows every row search opens`() = assertRowsShow(SettingsSection.LIBRARY)
 
     @Test
+    fun `recents shows every row search opens`() = assertRowsShow(SettingsSection.RECENTS)
+
+    @Test
     fun `sources shows every row search opens`() = assertRowsShow(SettingsSection.SOURCES)
 
     @Test
@@ -134,6 +137,10 @@ class SettingsReachTest {
 
             SettingsSection.LIBRARY -> {
                 SettingsLibraryContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
+            }
+
+            SettingsSection.RECENTS -> {
+                SettingsRecentsContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
             }
 
             SettingsSection.SOURCES -> {

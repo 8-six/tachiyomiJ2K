@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.feature.recents.state
 
-/** How the Recents list is cut: the tab, the search, the type chip and "Show read in All". */
+/** How the list of Recents is cut and ordered. */
 internal data class RecentsBuildOptions(
-    val isGrouped: Boolean,
-    val search: String,
-    val kindFilter: RecentsKindFilter,
-    val isReadShown: Boolean,
+    val search: String = "",
+    val kindFilter: RecentsKindFilter = RecentsKindFilter.ALL,
+    val shown: Set<RecentsShown> = RecentsShown.entries.toSet(),
+    val isReadShown: Boolean = false,
+    val isSortedByFetch: Boolean = false,
 )

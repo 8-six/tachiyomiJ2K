@@ -1,266 +1,256 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
+import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
+import eu.kanade.tachiyomi.core.ui.components.TachiFoldArrow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.cover.sourceCover
+import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
+import eu.kanade.tachiyomi.core.ui.components.tachiFold
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
+import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
-import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
-import eu.kanade.tachiyomi.feature.recents.state.button
-import java.text.DecimalFormat
 
-/**
- * A J2K History row (`RecentMangaHolder`): the cover opens the series, the row opens its chapter,
- * the cross removes the read date and the arrow unfolds the other chapters read in the same period.
- */
-@Suppress("LongParameterList") // The download states change on their own, so they are not part of the shared style.
+private const val WHOLE_NOVEL = 100
+private val ArrowEnd = 8.dp
+private val DeleteEdge = 24.dp
+private val PlayCircle = 32.dp
+private val PlayIcon = 20.dp
+
+/** A work in the History, with the chapter that was read last or, when there are several, all of them in one line. */
+@Suppress("LongParameterList") // The row, its place on the card and what it is drawn with.
 @Composable
 internal fun HistoryRow(
     item: HistoryItem,
-    isExpanded: Boolean,
-    style: HistoryRowStyle,
-    onAction: (HistoryRowAction) -> Unit,
+    isOpen: Boolean,
+    isOutlined: Boolean,
+    isFirst: Boolean,
+    isLast: Boolean,
+    dates: RecentsDates,
+    actions: HistoryRowActions,
     modifier: Modifier = Modifier,
-    downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
-    val clicks =
-        Modifier.combinedClickable(
-            onClick = { onAction(HistoryRowAction.OpenChapter(item.chapter.path)) },
-            onLongClick = { onAction(HistoryRowAction.Reset) },
-        )
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .then(clicks)
-                    .padding(
-                        start = LocalTachiSpacing.current.scaled(RecentsRowHorizontal),
-                        end = LocalTachiSpacing.current.scaled(4.dp),
-                        top = LocalTachiSpacing.current.scaled(8.dp),
-                        bottom = LocalTachiSpacing.current.scaled(8.dp),
-                    ),
-            verticalAlignment = Alignment.Top,
-        ) {
-            RecentsRowCover(
-                model = sourceCover(sourceId = item.work.key.sourceId, url = item.work.coverUrl),
-                contentDescription = item.work.title,
-                isUniform = style.isUniformCovers,
-                isOutlined = style.isOutlineOnCovers,
-                modifier = Modifier.clickable { onAction(HistoryRowAction.OpenWork) },
+    val chapters = item.readChapters
+    val isFold = chapters.size > 1
+    val press =
+        if (isFold) {
+            Modifier.tachiFold(
+                isExpanded = isOpen,
+                onExpandedChange = { actions.onEvent(HistoryEvent.ExpandToggled(item.key)) },
             )
-            HistoryRowText(
-                item = item,
-                isExpanded = isExpanded,
-                style = style,
+        } else {
+            Modifier.chapterPress(item = item, chapter = chapters.first(), actions = actions)
+        }
+
+    RemovableRow(
+        onRemove = { actions.onRemove(item, chapters) },
+        modifier = modifier.tachiCardRow(isFirst = isFirst, isLast = isLast),
+    ) { removal ->
+        RecentsWorkRow(
+            title = item.work.title,
+            line = if (isFold) chapters.line(dates) else chapters.first().line(item = item, dates = dates),
+            cover = {
+                RecentsWorkCover(
+                    work = item.work,
+                    isOutlined = isOutlined,
+                    contentDescription = stringResource(R.string.recents_open_work, item.work.title),
+                    modifier = Modifier.clickable(role = Role.Button) { actions.links.onWork(item.work) },
+                )
+            },
+            modifier = Modifier.tachiCard().then(press).then(removal),
+        ) {
+            if (isFold) TachiFoldArrow(isExpanded = isOpen, modifier = Modifier.padding(end = scaled(ArrowEnd)))
+            ContinueButton(work = item.work) { actions.links.onChapter(item.work, item.nextChapterPath) }
+        }
+    }
+}
+
+/** One of the chapters of an open [HistoryRow]. */
+@Suppress("LongParameterList") // The chapter, its place on the card and what it is drawn with.
+@Composable
+internal fun HistoryChapterRow(
+    item: HistoryItem,
+    chapter: HistoryChapter,
+    isLast: Boolean,
+    dates: RecentsDates,
+    actions: HistoryRowActions,
+    modifier: Modifier = Modifier,
+) {
+    TachiCardDepth {
+        RemovableRow(
+            onRemove = { actions.onRemove(item, listOf(chapter)) },
+            modifier = modifier.tachiCardRow(isFirst = false, isLast = isLast),
+        ) { removal ->
+            RecentsChildRow(
+                line = chapter.line(item = item, dates = dates),
                 modifier =
                     Modifier
-                        .weight(1f)
-                        .padding(
-                            start = LocalTachiSpacing.current.scaled(RecentsCoverGap),
-                            top = LocalTachiSpacing.current.scaled(2.dp),
-                        ),
-            )
-            HistoryRowButtons(
-                item = item,
-                isExpanded = isExpanded,
-                style = style,
-                downloads = downloads,
-                onAction = onAction,
-            )
-        }
-
-        if (isExpanded) {
-            HistoryExtraChapters(
-                chapters = item,
-                now = style.now,
-                downloads = downloads,
-                onAction = onAction,
+                        .tachiCard()
+                        .chapterPress(item = item, chapter = chapter, actions = actions)
+                        .then(removal),
             )
         }
     }
 }
 
-@Composable
-private fun HistoryRowText(
-    item: HistoryItem,
-    isExpanded: Boolean,
-    style: HistoryRowStyle,
-    modifier: Modifier = Modifier,
-) {
-    val chapterColor = recentsChapterColor(item.chapter.isRead)
-    val workColor = MaterialTheme.colorScheme.onSurface
-    val workLine = item.work.title to workColor
-    val chapterLine = item.chapter.title to chapterColor
-    val first = if (style.isTitleFirst) workLine else chapterLine
-    val second = if (style.isTitleFirst) chapterLine else workLine
-
-    Column(modifier = modifier) {
-        Text(
-            text = first.first,
-            color = first.second,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = second.first,
-            color = second.second,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = historyBody(item = item, isExpanded = isExpanded, now = style.now),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = LocalTachiSpacing.current.scaled(2.dp)),
-        )
-    }
-}
-
-@Composable
-private fun HistoryRowButtons(
-    item: HistoryItem,
-    isExpanded: Boolean,
-    style: HistoryRowStyle,
-    downloads: RecentsWorkDownloads,
-    onAction: (HistoryRowAction) -> Unit,
-) {
-    Column {
-        downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
-            ChapterDownloadButton(
-                download = download,
-                onAction = { action -> onAction(HistoryRowAction.Download(item.chapter.path, action)) },
-            )
-        }
-
-        if (style.isRemoveButtonShown) {
-            TachiIconButton(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.recents_remove_history),
-                onClick = { onAction(HistoryRowAction.Remove) },
-            )
-        }
-
-        if (style.areExtrasShown && item.extraChapters.isNotEmpty()) {
-            RecentsExpandButton(isExpanded = isExpanded, onClick = { onAction(HistoryRowAction.ToggleExpanded) })
-        }
-    }
-}
-
-@Composable
-private fun HistoryExtraChapters(
-    chapters: HistoryItem,
-    now: Long,
-    downloads: RecentsWorkDownloads,
-    onAction: (HistoryRowAction) -> Unit,
-) {
-    val (shown, hidden) = foldedChapters(chapters.extraChapters)
-
-    val startPadding =
-        LocalTachiSpacing.current.scaled(RecentsRowHorizontal) + TachiTokens.LargeCover.width +
-            LocalTachiSpacing.current.scaled(RecentsCoverGap)
-
-    shown.forEach { chapter ->
-        if (chapter == null) {
-            RecentsAndMoreRow(hidden = hidden, startPadding = startPadding)
-        } else {
-            RecentsExtraChapterRow(
-                title = chapter.title,
-                isRead = chapter.isRead,
-                subtitle = timeSpan(label = R.string.recents_read, time = chapter.lastRead, now = now),
-                startPadding = startPadding,
-                download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead),
-                onDownloadAction = { action ->
-                    onAction(HistoryRowAction.Download(chapter.path, action))
-                },
-                onClick = { onAction(HistoryRowAction.OpenChapter(chapter.path)) },
-                onLongClick = {
-                    onAction(
-                        HistoryRowAction.ResetChapter(chapterPath = chapter.path, chapterTitle = chapter.title),
-                    )
-                },
-            )
-        }
-    }
-}
-
-// `RecentMangaHolder.updateBody` for the History view.
 @Composable
 @ReadOnlyComposable
-private fun historyBody(
+private fun Modifier.chapterPress(
     item: HistoryItem,
-    isExpanded: Boolean,
-    now: Long,
-): String {
-    val read = timeSpan(label = R.string.recents_read, time = item.lastRead, now = now)
-    val chapter = item.chapter
+    chapter: HistoryChapter,
+    actions: HistoryRowActions,
+): Modifier =
+    combinedClickable(
+        onLongClickLabel = stringResource(R.string.recents_remove_history),
+        onLongClick = { actions.onReset(item, chapter) },
+        onClick = { actions.links.onChapter(item.work, chapter.path) },
+    )
 
-    return when {
-        item.isNextChapter -> {
-            val last = item.extraChapters.first()
-            val number = last.number?.takeIf { it > 0.0 }
-            val lastRead =
-                if (number == null) {
-                    stringResource(R.string.recents_last_read, last.title)
-                } else {
-                    stringResource(R.string.recents_last_read_chapter, DecimalFormat("#.###").format(number))
-                }
+// A swipe to the left takes the row away. Its content gets the same action for a screen reader.
+@Composable
+private fun RemovableRow(
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (removal: Modifier) -> Unit,
+) {
+    val label = stringResource(R.string.recents_remove_history)
 
-            if (isExpanded) lastRead else "$read\n$lastRead"
-        }
+    TachiSwipeRow(
+        onSwipe = { onRemove() },
+        background = { _, _ -> RemovalBackground() },
+        modifier = modifier,
+        isStartToEndEnabled = false,
+    ) {
+        content(
+            Modifier.semantics {
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(label) {
+                            onRemove()
+                            true
+                        },
+                    )
+            },
+        )
+    }
+}
 
-        chapter.pagesLeft > 0 && !chapter.isRead -> {
-            progressText(kind = item.work.kind, left = chapter.pagesLeft.toInt())
-                ?.let { progress -> "$read\n$progress" }
-                ?: read
-        }
+@Composable
+private fun RemovalBackground() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Delete,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.padding(end = scaled(DeleteEdge)),
+        )
+    }
+}
 
-        else -> {
-            read
+@Composable
+private fun ContinueButton(
+    work: RecentsWork,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(R.string.recents_continue_reading, work.title)
+
+    TachiTooltip(label = label) {
+        TachiIconButton(onClick = onClick) {
+            Box(
+                modifier =
+                    Modifier.size(PlayCircle).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = label,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(PlayIcon),
+                )
+            }
         }
     }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun List<HistoryChapter>.line(dates: RecentsDates): String {
+    val read = if (all { chapter -> chapter.isRead }) stringResource(R.string.recents_chapters_read) else null
+
+    return listOfNotNull(
+        chaptersLine(map { chapter -> chapter.number }),
+        read,
+        dates.time(first().readAt.toLocalTime()),
+    ).joinToString(PART_SEPARATOR)
+}
+
+@Composable
+@ReadOnlyComposable
+private fun HistoryChapter.line(
+    item: HistoryItem,
+    dates: RecentsDates,
+): String {
+    val date = readAt.toLocalDate()
+    // A week of chapters stands under the day of the last one.
+    val day = if (date == item.date) null else dates.day(date = date, today = item.date)
+
+    return listOfNotNull(
+        chapterLine(title = title, number = number),
+        progressText(item.work.kind),
+        day,
+        dates.time(readAt.toLocalTime()),
+    ).joinToString(PART_SEPARATOR)
 }
 
 // A novel has no pages: what it has left is a share of its text, and a chapter not begun says nothing.
 @Composable
 @ReadOnlyComposable
-private fun progressText(
-    kind: MediaKind,
-    left: Int,
-): String? =
-    if (kind != MediaKind.NOVEL) {
-        pluralStringResource(id = R.plurals.recents_pages_left, count = left, left)
-    } else if (left in 1 until WHOLE_NOVEL) {
-        stringResource(R.string.recents_novel_read, WHOLE_NOVEL - left)
-    } else {
-        null
-    }
+private fun HistoryChapter.progressText(kind: MediaKind): String? =
+    when {
+        isRead -> {
+            stringResource(R.string.recents_chapter_read)
+        }
 
-private const val WHOLE_NOVEL = 100
+        kind != MediaKind.NOVEL -> {
+            if (position > 0) stringResource(R.string.recents_page, position + 1) else null
+        }
+
+        pagesLeft in 1 until WHOLE_NOVEL -> {
+            stringResource(R.string.recents_novel_read, WHOLE_NOVEL - pagesLeft)
+        }
+
+        else -> {
+            null
+        }
+    }

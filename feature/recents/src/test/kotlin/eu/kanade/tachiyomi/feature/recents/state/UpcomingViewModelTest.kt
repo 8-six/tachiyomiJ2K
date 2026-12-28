@@ -10,7 +10,6 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
-import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -22,13 +21,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.Instant
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -49,20 +46,18 @@ class UpcomingViewModelTest {
             val state = fixture.state
 
             assertFalse(state.isLoading)
-            assertEquals(TODAY, state.today)
-            assertEquals(YearMonth.parse("2026-12"), state.month)
-            assertEquals(listOf(TODAY.plusDays(7)), state.shownDays.map { day -> day.date })
+            assertEquals(TODAY.plusDays(7), state.days.first().date)
             assertEquals(
                 listOf("Blue Period" to 6),
-                state.shownDays
-                    .single()
+                state.days
+                    .first()
                     .releases
                     .map { it.work.title to it.chapterNumber },
             )
         }
 
     @Test
-    fun `the type chip and the search narrow the calendar`() =
+    fun `the type narrows the agenda`() =
         withUpcoming { fixture ->
             fixture.weeklyWork(path = "/blue", title = "Blue Period")
             fixture.weeklyWork(path = "/lord", title = "Lord of Mysteries", kind = MediaKind.NOVEL)
@@ -71,24 +66,23 @@ class UpcomingViewModelTest {
             assertTrue(fixture.state.hasNovels)
             assertEquals(setOf("Blue Period", "Lord of Mysteries"), fixture.titles())
 
-            fixture.viewModel.onEvent(UpcomingEvent.KindFilterChanged(RecentsKindFilter.NOVEL))
+            fixture.viewModel.onEvent(UpcomingEvent.KindPicked(RecentsKindFilter.NOVEL))
             advanceUntilIdle()
 
             assertEquals(setOf("Lord of Mysteries"), fixture.titles())
             assertEquals(RecentsKindFilter.NOVEL.preferenceValue, fixture.preferences.recentsContentType().get())
 
-            fixture.viewModel.onEvent(UpcomingEvent.KindFilterChanged(RecentsKindFilter.ALL))
-            fixture.viewModel.onEvent(UpcomingEvent.QueryChanged(" blue "))
+            fixture.viewModel.onEvent(UpcomingEvent.KindPicked(RecentsKindFilter.ALL))
             advanceUntilIdle()
 
-            assertEquals(setOf("Blue Period"), fixture.titles())
+            assertEquals(setOf("Blue Period", "Lord of Mysteries"), fixture.titles())
         }
 
     @Test
-    fun `the type chip stays while it hides everything`() =
+    fun `the type stays on offer while it hides everything`() =
         withUpcoming { fixture ->
             fixture.weeklyWork(path = "/blue", title = "Blue Period")
-            fixture.viewModel.onEvent(UpcomingEvent.KindFilterChanged(RecentsKindFilter.NOVEL))
+            fixture.viewModel.onEvent(UpcomingEvent.KindPicked(RecentsKindFilter.NOVEL))
             advanceUntilIdle()
 
             assertTrue(fixture.state.days.isEmpty())
@@ -96,22 +90,7 @@ class UpcomingViewModelTest {
         }
 
     @Test
-    fun `a search that hides the selected day shows the month again`() =
-        withUpcoming { fixture ->
-            fixture.weeklyWork(path = "/blue", title = "Blue Period")
-            advanceUntilIdle()
-            fixture.viewModel.onEvent(UpcomingEvent.DayClicked(TODAY.plusDays(7)))
-
-            assertEquals(TODAY.plusDays(7), fixture.state.selectedDay)
-
-            fixture.viewModel.onEvent(UpcomingEvent.QueryChanged("nothing"))
-            advanceUntilIdle()
-
-            assertNull(fixture.state.selectedDay)
-        }
-
-    @Test
-    fun `coming back on another day moves the calendar on`() =
+    fun `coming back on another day moves the agenda on`() =
         withUpcoming { fixture ->
             fixture.weeklyWork(path = "/blue", title = "Blue Period")
             advanceUntilIdle()
@@ -119,8 +98,6 @@ class UpcomingViewModelTest {
             fixture.viewModel.onEvent(UpcomingEvent.Resumed)
             advanceUntilIdle()
 
-            assertEquals(LocalDate.parse("2027-01-02"), fixture.state.today)
-            assertEquals(YearMonth.parse("2027-01"), fixture.state.month)
             assertEquals(
                 LocalDate.parse("2027-01-05"),
                 fixture.state.days
@@ -147,24 +124,6 @@ class UpcomingViewModelTest {
             assertEquals(setOf("Blue Period"), fixture.titles())
         }
 
-    @Test
-    fun `pulling to refresh starts a library update and reports it once`() =
-        withUpcoming { fixture ->
-            fixture.viewModel.onEvent(UpcomingEvent.LibraryUpdateRequested)
-
-            assertEquals(listOf(LibraryUpdateRequest()), fixture.libraryUpdates.started)
-            assertEquals(UpdatesLibraryNotice.STARTED, fixture.state.libraryUpdateNotice)
-
-            advanceUntilIdle()
-            assertEquals(UpdatesLibraryNotice.STARTED, fixture.state.libraryUpdateNotice)
-
-            fixture.viewModel.onEvent(UpcomingEvent.LibraryUpdateCancelled)
-            fixture.viewModel.onEvent(UpcomingEvent.LibraryUpdateNoticeShown)
-
-            assertEquals(1, fixture.libraryUpdates.stops)
-            assertNull(fixture.state.libraryUpdateNotice)
-        }
-
     private fun withUpcoming(block: suspend TestScope.(Fixture) -> Unit) =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -176,12 +135,10 @@ class UpcomingViewModelTest {
                         defaults = PreferenceDefaults(isDynamicColorAvailable = false),
                     )
                 val clock = FakeClock()
-                val libraryUpdates = FakeLibraryUpdateStarter()
                 val viewModel =
                     UpcomingViewModel(
                         preferences = preferences,
                         recents = RecentsRepository(database = database, ioDispatcher = dispatcher),
-                        libraryUpdates = libraryUpdates,
                         clock = clock,
                         defaultDispatcher = dispatcher,
                     )
@@ -190,13 +147,12 @@ class UpcomingViewModelTest {
 
                 block(
                     Fixture(
-                        database = database,
+                        library = RecentsTestLibrary(database),
                         chapters = ChapterRepository(database, dispatcher),
                         preferences = preferences,
                         viewModel = viewModel,
                         screen = screen,
                         clock = clock,
-                        libraryUpdates = libraryUpdates,
                     ),
                 )
             }
@@ -204,13 +160,12 @@ class UpcomingViewModelTest {
 
     @Suppress("LongParameterList") // The ViewModel and every fake it was built with.
     private class Fixture(
-        private val database: TachiDatabase,
+        private val library: RecentsTestLibrary,
         private val chapters: ChapterRepository,
         val preferences: Preferences,
         val viewModel: UpcomingViewModel,
         val screen: Job,
         val clock: FakeClock,
-        val libraryUpdates: FakeLibraryUpdateStarter,
     ) {
         val state: UpcomingUiState get() = viewModel.state.value
 
@@ -223,21 +178,7 @@ class UpcomingViewModelTest {
             kind: MediaKind = MediaKind.MANGA,
             status: Long = 1L,
         ) {
-            database.libraryQueries.insertWork(
-                source_id = 1L,
-                path = path,
-                title = title,
-                kind = kind.name,
-                favorite = true,
-                artist = null,
-                author = null,
-                description = null,
-                status = status,
-                thumbnail_url = null,
-                date_added = 0,
-                chapter_flags = 0,
-                viewer_flags = 0,
-            )
+            library.work(path = path, title = title, kind = kind, status = status)
             chapters.saveChapters(
                 key = WorkKey(sourceId = 1L, path = path),
                 chapters =

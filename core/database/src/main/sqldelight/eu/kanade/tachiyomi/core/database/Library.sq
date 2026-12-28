@@ -665,6 +665,7 @@ SELECT
     chapter.scanlator AS scanlator,
     chapter.date_fetch AS date_fetch,
     chapter.date_upload AS date_upload,
+    chapter.position AS position,
     chapter.pages_left AS pages_left
 FROM history
 JOIN work ON work.id = history.work_id

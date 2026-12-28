@@ -25,6 +25,7 @@ internal class SettingsPreferenceBindings(
     private val preferences: Preferences,
 ) {
     private val library = SettingsLibraryBindings(preferences)
+    private val recents = SettingsRecentsBindings(preferences)
     private val reader = SettingsReaderBindings(preferences)
     private val novel = SettingsNovelBindings(preferences)
     private val downloads = SettingsDownloadBindings(preferences)
@@ -74,7 +75,8 @@ internal class SettingsPreferenceBindings(
                 showChapterMissingWarnings(),
                 extensionInstaller(),
             ).plus(
-                library.bound + reader.bound + novel.bound + downloads.bound + browse.bound + backup.bound +
+                library.bound + recents.bound + reader.bound + novel.bound + downloads.bound + browse.bound +
+                    backup.bound +
                     security.bound + appUpdate.bound,
             ).associateBy { preference -> preference.key() }
         }
@@ -133,6 +135,7 @@ internal class SettingsPreferenceBindings(
                 isChapterMissingWarningShown = showChapterMissingWarnings().get(),
                 extensionInstaller = extensionInstaller().get(),
                 library = library.load(),
+                recents = recents.load(),
                 reader = reader.load(),
                 novel = novel.load(),
                 downloads = downloads.load(),
@@ -168,6 +171,7 @@ internal class SettingsPreferenceBindings(
         browse.enabledMigrationSources(sources)
 
     /** Writes what [event] changed, reading the values from [state], the state after the event. */
+    @Suppress("CyclomaticComplexMethod") // One line per group of settings.
     fun persist(
         event: SettingsEvent,
         state: SettingsUiState,
@@ -184,6 +188,8 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.Browse -> persistBrowse(event)
 
             is SettingsEvent.Library -> library.persist(event)
+
+            is SettingsEvent.Recents -> recents.persist(event)
 
             is SettingsEvent.Reader -> reader.persist(event)
 
@@ -210,6 +216,7 @@ internal class SettingsPreferenceBindings(
             SettingsEvent.FindDuplicatesRequested,
             SettingsEvent.LibraryDisplayRequested,
             SettingsEvent.SourceMigrationRequested,
+            SettingsEvent.HistoryClearConfirmed,
             -> Unit
         }
     }

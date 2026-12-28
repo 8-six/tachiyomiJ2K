@@ -3,13 +3,8 @@ package eu.kanade.tachiyomi.feature.recents.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.core.data.HistoryRecord
-import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
-import eu.kanade.tachiyomi.core.data.recents.RecentsAddedWork
-import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
-import eu.kanade.tachiyomi.core.data.recents.RecentsUpdate
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
@@ -26,33 +21,40 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.logging.Level
 import java.util.logging.Logger
 
-/** Recents tab: J2K's mix of chapters to continue, new chapters and new additions. */
+/** The Recents tab: what is expected tomorrow, and day by day what came out, was read and was added. */
 @Inject
 @OptIn(ExperimentalCoroutinesApi::class)
-@Suppress("LongParameterList") // Its three data sources and downloads, plus the clock and dispatcher tests replace.
+@Suppress("LongParameterList") // Its data sources and downloads, plus the clock and dispatcher tests replace.
 class RecentsViewModel(
     private val preferences: Preferences,
     private val recents: RecentsRepository,
-    private val history: HistoryRepository,
     private val library: LibraryRepository,
     private val downloads: RecentsDownloads,
     private val libraryUpdates: LibraryUpdateStarter,
     private val clock: RecentsClock,
     @param:RecentsDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(RecentsUiState())
-    private val limit = MutableStateFlow(PAGE_SIZE)
+    private val today = MutableStateFlow(clock.today())
+    private val limit = MutableStateFlow(FIRST_LIMIT)
     private val query = MutableStateFlow("")
-    private val groupedMode = MutableStateFlow(true)
-    private val resumes = MutableStateFlow(0)
+    private val _state =
+        MutableStateFlow(
+            RecentsUiState(
+                today = today.value.date,
+                isSwipeTipPending = !preferences.shownRecentsSwipeTutorial().get(),
+            ),
+        )
     private val logger: Logger = Logger.getLogger(RecentsViewModel::class.java.name)
 
     internal val visibility = RecentsVisibility()
@@ -61,48 +63,25 @@ class RecentsViewModel(
 
     init {
         viewModelScope.launch {
-            val pages =
-                shownLimit().flatMapLatest { pageLimit ->
-                    if (pageLimit == null) {
-                        emptyFlow()
-                    } else {
-                        combine(
-                            flow = recents.historyStream(pageLimit),
-                            flow2 = recents.updatesStream(pageLimit),
-                            flow3 = recents.addedStream(pageLimit),
-                        ) { entries, updates, additions ->
-                            Page(limit = pageLimit, history = entries, updates = updates, additions = additions)
-                        }
-                    }
-                }
-
-            val built =
-                combine(
-                    flow = pages,
-                    flow2 = preferences.recentsSettings(),
-                    flow3 = query,
-                    flow4 = groupedMode,
-                    flow5 = resumes,
-                ) { page, settings, search, grouped, _ ->
-                    Request(page = page, settings = settings, search = search, isGrouped = grouped)
-                }.mapLatest(::build)
-                    .catch { error ->
-                        logger.log(Level.WARNING, "Recents failed to load", error)
-                        _state.update { state -> state.copy(isLoading = false, hasError = true) }
-                    }
-
-            built.collect { state -> _state.value = state }
+            combine(
+                flow = whileShown { limit.flatMapLatest(::sources) },
+                flow2 = whileShown { today.flatMapLatest(::forecasts) },
+                flow3 = preferences.recentsSettings(),
+                flow4 = query,
+                flow5 = today,
+                transform = ::Request,
+            ).mapLatest(::build)
+                .catch { error -> fail(error) }
+                .collect { list -> _state.update { state -> list.applyTo(state) } }
         }
 
         viewModelScope.launch {
             val chapters =
                 _state
-                    .map { state -> state.sections }
+                    .map { state -> state.days }
                     .distinctUntilChanged()
-                    .map { sections ->
-                        sections.flatMapTo(HashSet()) { section ->
-                            section.entries.map { entry -> entry.downloadChapter() }
-                        }
+                    .map { days ->
+                        days.flatMapTo(HashSet()) { day -> day.items.flatMap { item -> item.downloadChapters() } }
                     }
 
             preferences
@@ -110,207 +89,157 @@ class RecentsViewModel(
                 .catch { error -> logger.log(Level.WARNING, "Download states failed to load", error) }
                 .collect { buttons -> _state.update { state -> state.copy(downloads = buttons) } }
         }
-    }
 
-    // Null while no screen shows the list, which stops its streams.
-    private fun shownLimit(): Flow<Int?> =
-        combine(flow = limit, flow2 = visibility.shown) { pageLimit, isShown -> pageLimit.takeIf { isShown } }
-
-    fun onEvent(event: RecentsEvent) {
-        when (event) {
-            is RecentsEvent.ModeSet -> {
-                groupedMode.value = event.isGrouped
-            }
-
-            is RecentsEvent.QueryChanged -> {
-                query.value = event.query
-            }
-
-            is RecentsEvent.KindFilterChanged -> {
-                preferences.recentsContentType().set(event.filter.preferenceValue)
-            }
-
-            RecentsEvent.LoadMore -> {
-                if (_state.value.hasMore) limit.update { it + PAGE_SIZE }
-            }
-
-            RecentsEvent.Resumed -> {
-                resumes.update { it + 1 }
-            }
-
-            is RecentsEvent.HistoryChanged -> {
-                onHistoryChanged(event.event)
-            }
-
-            is RecentsEvent.UpdatesChanged -> {
-                onUpdatesChanged(event.event)
-            }
-
-            RecentsEvent.LibraryUpdateRequested -> {
-                val notice = libraryUpdates.requestLibraryUpdate()
-
-                _state.update { state -> state.copy(libraryUpdateNotice = notice) }
-            }
-
-            RecentsEvent.LibraryUpdateCancelled -> {
-                libraryUpdates.stop()
-            }
-
-            RecentsEvent.LibraryUpdateNoticeShown -> {
-                _state.update { state -> state.copy(libraryUpdateNotice = null) }
-            }
+        viewModelScope.launch {
+            whileShown { downloads.queue.distinctUntilChanged() }
+                .catch { error -> logger.log(Level.WARNING, "Download queue failed to load", error) }
+                .collect { queue -> _state.update { state -> state.copy(queue = queue) } }
         }
     }
 
-    // Reading rows only remove or restore history; the rest of the History events have no row here.
-    private fun onHistoryChanged(event: HistoryEvent) {
-        val change: (suspend () -> Unit)? =
-            when (event) {
-                is HistoryEvent.ChapterHistoryRemoved -> {
-                    { history.deleteHistory(key = event.work, chapterPath = event.chapterPath) }
-                }
+    fun onEvent(event: RecentsEvent) {
+        _state.update { state -> state.reduce(event) }
 
-                is HistoryEvent.WorkHistoryRemoved -> {
-                    { recents.deleteWorkHistory(event.work) }
-                }
-
-                is HistoryEvent.ChapterHistoryRestored -> {
-                    { history.saveHistory(key = event.work, record = event.chapter.toRecord()) }
-                }
-
-                is HistoryEvent.DownloadRequested -> {
-                    { downloads.run(event.request) }
-                }
-
-                is HistoryEvent.QueryChanged,
-                is HistoryEvent.KindFilterChanged,
-                is HistoryEvent.GroupingChanged,
-                is HistoryEvent.ExpandToggled,
-                HistoryEvent.LoadMore,
-                HistoryEvent.Resumed,
-                HistoryEvent.LibraryUpdateRequested,
-                HistoryEvent.LibraryUpdateCancelled,
-                HistoryEvent.LibraryUpdateNoticeShown,
-                -> {
-                    null
-                }
-            }
-
-        change?.let { block -> viewModelScope.launch { block() } }
+        when (event) {
+            is RecentsEvent.QueryChanged -> query.value = event.query
+            is RecentsEvent.KindPicked -> preferences.recentsContentType().set(event.filter.preferenceValue)
+            is RecentsEvent.ShownToggled -> preferences.toggleRecentsContent(event.shown)
+            RecentsEvent.ReadToggled -> preferences.showReadInAllRecents().run { set(!get()) }
+            RecentsEvent.LoadMore -> loadMore()
+            RecentsEvent.Resumed -> today.value = clock.today()
+            is RecentsEvent.ReadChanged -> viewModelScope.launch { downloads.changeRead(event, library, preferences) }
+            is RecentsEvent.DownloadsRequested -> download(event.requests)
+            RecentsEvent.SwipeTipDismissed -> preferences.shownRecentsSwipeTutorial().set(true)
+            RecentsEvent.LibraryUpdateRequested -> requestLibraryUpdate()
+            RecentsEvent.LibraryUpdateCancelled -> libraryUpdates.stop()
+            is RecentsEvent.ItemToggled, RecentsEvent.LibraryUpdateNoticeShown -> Unit
+        }
     }
 
-    // New chapter and addition rows only mark their chapter read or unread and download it.
-    private fun onUpdatesChanged(event: UpdatesEvent) {
-        val change: (suspend () -> Unit)? =
-            when (event) {
-                is UpdatesEvent.ReadChanged -> {
-                    {
-                        library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead)
+    // Nothing is read while no screen shows the list; what was read stays.
+    private fun <T> whileShown(flow: () -> Flow<T>): Flow<T> =
+        visibility.shown.flatMapLatest { isShown -> if (isShown) flow() else emptyFlow() }
 
-                        if (event.isRead) {
-                            downloads.removeDownloadAfterMarkedRead(
-                                library = library,
-                                preferences = preferences,
-                                key = event.work,
-                                chapterPath = event.chapterPath,
-                            )
-                        }
-                    }
-                }
+    private fun sources(limit: Int): Flow<RecentsSources> =
+        combine(
+            flow = recents.historyStream(limit),
+            flow2 = recents.updatesStream(limit),
+            flow3 = recents.addedStream(limit),
+        ) { history, updates, additions ->
+            RecentsSources(limit = limit, history = history, updates = updates, additions = additions)
+        }
 
-                is UpdatesEvent.DownloadRequested -> {
-                    { downloads.run(event.request) }
-                }
+    // The dates of a large library take a while to read, so the list does not wait for them.
+    private fun forecasts(today: RecentsToday): Flow<List<UpcomingForecast>> {
+        val tomorrow =
+            recents.forecastsStream(today = today, until = today.date.plusDays(1)).flowOn(defaultDispatcher)
 
-                is UpdatesEvent.QueryChanged,
-                is UpdatesEvent.KindFilterChanged,
-                is UpdatesEvent.ExpandToggled,
-                UpdatesEvent.LoadMore,
-                UpdatesEvent.Resumed,
-                UpdatesEvent.LibraryUpdateRequested,
-                UpdatesEvent.LibraryUpdateCancelled,
-                UpdatesEvent.LibraryUpdateNoticeShown,
-                -> {
-                    null
-                }
-            }
-
-        change?.let { block -> viewModelScope.launch { block() } }
+        return preferences
+            .recentsHiddenContent()
+            .changes()
+            .map { hidden -> RecentsShown.UPCOMING in RecentsShown.without(hidden) }
+            .distinctUntilChanged()
+            .flatMapLatest { isShown -> if (isShown) tomorrow else flowOf(emptyList()) }
+            .onStart { emit(emptyList()) }
+            .distinctUntilChanged()
     }
 
-    private suspend fun build(request: Request): RecentsUiState {
-        val page = request.page
+    private suspend fun build(request: Request): RecentsList {
         val settings = request.settings
-        val withoutNext =
-            RecentsSources(
-                history = page.history,
-                updates = page.updates,
-                additions = page.additions,
-                nextUnread = emptyMap(),
+        val options =
+            RecentsBuildOptions(
+                search = request.query.trim(),
+                kindFilter = settings.kindFilter,
+                isReadShown = settings.isReadShown,
+                isSortedByFetch = settings.isSortedByFetch,
             )
+        val shown = request.sources.only(settings.shown)
         val sources =
-            withoutNext.copy(
+            shown.copy(
                 nextUnread =
                     recents.nextUnreadChapters(
-                        workIds = RecentsEntriesBuilder.worksNeedingNextChapter(withoutNext),
+                        workIds = RecentsDaysBuilder.worksNeedingNextChapter(sources = shown, options = options),
                         preferences = preferences,
                     ),
             )
-        val options =
-            RecentsBuildOptions(
-                isGrouped = request.isGrouped,
-                search = request.search.trim(),
-                kindFilter = settings.kindFilter,
-                isReadShown = settings.isReadShown,
+
+        return withContext(defaultDispatcher) {
+            val upcoming =
+                UpcomingDaysBuilder.days(
+                    forecasts = request.forecasts,
+                    kindFilter = options.kindFilter,
+                    query = options.search,
+                )
+
+            RecentsList(
+                request = request,
+                tomorrow = upcoming.firstOrNull()?.releases.orEmpty(),
+                days = RecentsDaysBuilder.build(sources = sources, options = options, zone = request.today.zone),
+                hasMore = sources.hasMore,
             )
-        val sections =
-            withContext(defaultDispatcher) { RecentsEntriesBuilder.build(sources = sources, options = options) }
-
-        val isUngrouped = !options.isGrouped || options.search.isNotEmpty()
-
-        return _state.value.copy(
-            isLoading = false,
-            hasError = false,
-            isGrouped = request.isGrouped,
-            sections = sections,
-            kindFilter = settings.kindFilter,
-            hasNovels = page.hasNovels(),
-            query = request.search,
-            isTitleFirst = settings.isTitleFirst,
-            isUniformCovers = settings.isUniformCovers,
-            isOutlineOnCovers = settings.isOutlineOnCovers,
-            isRemoveButtonShown = settings.isRemoveButtonShown,
-            // The grouped view shows J2K's fixed handful of rows; only the flat list pages.
-            hasMore = isUngrouped && page.isFull(),
-            builtAt = clock.now(),
-        )
+        }
     }
 
-    private fun Page.isFull(): Boolean = history.size >= limit || updates.size >= limit || additions.size >= limit
+    private fun fail(error: Throwable) {
+        logger.log(Level.WARNING, "Recents failed to load", error)
+        _state.update { state -> state.copy(isLoading = false, hasError = true) }
+    }
 
-    private fun Page.hasNovels(): Boolean =
-        history.any { entry -> entry.work.kind == MediaKind.NOVEL } ||
-            updates.any { update -> update.work.kind == MediaKind.NOVEL } ||
-            additions.any { addition -> addition.work.kind == MediaKind.NOVEL }
+    private fun loadMore() {
+        val current = _state.value
 
-    private fun HistoryChapter.toRecord(): HistoryRecord =
-        HistoryRecord(chapterPath = path, lastRead = lastRead, readDuration = readDuration)
+        if (current.hasMore) limit.value = current.readLimit * 2
+    }
 
-    private data class Page(
-        val limit: Int,
-        val history: List<RecentsHistoryEntry>,
-        val updates: List<RecentsUpdate>,
-        val additions: List<RecentsAddedWork>,
-    )
+    private fun download(requests: List<RecentsDownloadRequest>) {
+        viewModelScope.launch { requests.forEach { request -> downloads.run(request) } }
+    }
+
+    private fun requestLibraryUpdate() {
+        val notice = libraryUpdates.requestLibraryUpdate()
+
+        _state.update { state -> state.copy(libraryUpdateNotice = notice) }
+    }
 
     private data class Request(
-        val page: Page,
+        val sources: RecentsSources,
+        val forecasts: List<UpcomingForecast>,
         val settings: RecentsSettings,
-        val search: String,
-        val isGrouped: Boolean,
+        val query: String,
+        val today: RecentsToday,
     )
 
+    private data class RecentsList(
+        val request: Request,
+        val tomorrow: List<UpcomingRelease>,
+        val days: List<RecentsDay>,
+        val hasMore: Boolean,
+    )
+
+    private fun RecentsList.applyTo(state: RecentsUiState): RecentsUiState =
+        state.copy(
+            today = request.today.date,
+            isLoading = false,
+            hasError = false,
+            tomorrow = tomorrow,
+            days = days,
+            hasMore = hasMore,
+            readLimit = request.sources.limit,
+            query = request.query,
+            kindFilter = request.settings.kindFilter,
+            // A type in use stays, or there would be no way back to every type.
+            hasNovels = request.settings.kindFilter != RecentsKindFilter.ALL || request.sources.hasNovels(),
+            shown = request.settings.shown,
+            isReadShown = request.settings.isReadShown,
+            isJoined = request.settings.isJoined,
+            isOutlineOnCovers = request.settings.isOutlineOnCovers,
+        )
+
+    private fun RecentsSources.hasNovels(): Boolean =
+        (history.map { it.work } + updates.map { it.work } + additions.map { it.work })
+            .any { work -> work.kind == MediaKind.NOVEL }
+
     private companion object {
-        const val PAGE_SIZE = 200
+        const val FIRST_LIMIT = 200
     }
 }

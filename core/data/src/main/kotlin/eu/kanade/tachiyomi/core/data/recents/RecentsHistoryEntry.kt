@@ -10,4 +10,6 @@ data class RecentsHistoryEntry(
     val chapter: RecentsChapter?,
     val lastRead: Long,
     val readDuration: Long,
+    /** The page [chapter] was left at, from 0. */
+    val position: Long = 0L,
 )

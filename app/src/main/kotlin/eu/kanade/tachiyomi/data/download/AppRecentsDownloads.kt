@@ -25,6 +25,8 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
+import eu.kanade.tachiyomi.feature.recents.state.RecentsQueue
+import eu.kanade.tachiyomi.feature.recents.state.RecentsQueueHold
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +39,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 
 /**
- * The download button of the Recents, History and Updates rows, as J2K's `RecentsPresenter` drives it. The chapters
+ * The queue strip and the download button of the Recents rows, as J2K's `RecentsPresenter` drives it. The chapters
  * of a list are looked up in the library once; after that a queue change reads only the queue and the in-memory
  * download index, so progress ticks stay cheap. Local works keep their files and get no button.
  */
@@ -57,6 +59,11 @@ class AppRecentsDownloads(
 ) : RecentsDownloads {
     // Deleting a chapter the queue no longer holds changes the index but not the queue state, so it is counted here.
     private val deletions = MutableStateFlow(0)
+
+    override val queue: Flow<RecentsQueue?> =
+        manager.state
+            .combine(downloads.waitingForWifi) { state, isWaiting -> state.toRecentsQueue(isWaiting) }
+            .distinctUntilChanged()
 
     override fun states(chapters: Set<RecentsDownloadChapter>): Flow<Map<RecentsDownloadChapter, ChapterDownload>> =
         flow {
@@ -168,4 +175,28 @@ class AppRecentsDownloads(
             DownloadStatus.DOWNLOADED -> ChapterDownload(ChapterDownloadStatus.DOWNLOADED)
             DownloadStatus.ERROR -> ChapterDownload(ChapterDownloadStatus.ERROR)
         }
+}
+
+/** The chapter the queue is at, counted among all it holds: those that ended, well or not, come before it. */
+internal fun DownloadQueueState.toRecentsQueue(isWaitingForWifi: Boolean): RecentsQueue? {
+    val pending =
+        tasks.filter { task -> task.status == DownloadStatus.QUEUED || task.status == DownloadStatus.DOWNLOADING }
+
+    val current = pending.firstOrNull { task -> task.status == DownloadStatus.DOWNLOADING } ?: pending.firstOrNull()
+
+    return current?.let { task ->
+        RecentsQueue(
+            workTitle = task.target.work.title,
+            chapterTitle = task.target.chapter.title,
+            position = tasks.size - pending.size + 1,
+            total = tasks.size,
+            progress = task.progress.fraction,
+            hold =
+                when {
+                    isPaused -> RecentsQueueHold.PAUSED
+                    isWaitingForWifi -> RecentsQueueHold.WAITING_FOR_WIFI
+                    else -> null
+                },
+        )
+    }
 }

@@ -28,6 +28,11 @@ internal class DefaultRecentsPreferences(
 
     override fun sortFetchedTime(): Preference<Boolean> = store.getBoolean("sort_fetched_time", false)
 
+    override fun recentsHiddenContent(): Preference<Set<String>> =
+        store.getStringSet("recents_hidden_content", emptySet())
+
+    override fun shownRecentsSwipeTutorial(): Preference<Boolean> = store.getBoolean("shown_recents_tutorial", false)
+
     override fun collapseGroupedUpdates(): Preference<Boolean> = store.getBoolean("group_chapters_updates", false)
 
     override fun groupChaptersHistory(): Preference<GroupType> =

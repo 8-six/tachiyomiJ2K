@@ -1,49 +1,58 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
+import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
+import eu.kanade.tachiyomi.feature.recents.screens.RecentsLinks
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
-import eu.kanade.tachiyomi.ui.main.MainDestination
+import eu.kanade.tachiyomi.feature.recents.screens.UpcomingScreen
 
-private const val RECENTS_PAGE = "recents"
-
-// One content key and one content for every mode, so the display keeps the page when its mode changes.
 internal fun EntryProviderScope<NavKey>.recentsEntries(
-    graph: AppGraph,
+    graph: RecentsGraph,
     backStack: NavBackStack<NavKey>,
-    onViewPick: (MainDestination) -> Unit,
-    onViewJump: (MainDestination) -> Unit,
+    onBack: () -> Unit,
 ) {
-    val page: @Composable (NavKey) -> Unit = { route ->
-        RecentsScreen(
-            graph = graph as RecentsGraph,
-            tab = recentsTabOf(route),
-            onTabSelect = { tab -> onViewPick(tab.destination()) },
-            onTabJump = { tab -> onViewJump(tab.destination()) },
-            onWorkClick = { work ->
-                backStack.add(entryRoute(work = work))
-            },
-            onChapterClick = { work, chapterPath ->
+    val links =
+        RecentsLinks(
+            onWork = { work -> backStack.add(entryRoute(work = work)) },
+            onChapter = { work, chapterPath ->
                 val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)
 
                 backStack.add(readerRoute(route = entry, chapterPath = chapterPath, kind = work.kind))
             },
-            onDownloadsClick = { backStack.add(DownloadsRoute) },
+            onUpcoming = { backStack.add(UpcomingRoute) },
+            onHistory = { backStack.add(HistoryRoute) },
+            onDownloads = { backStack.add(DownloadsRoute) },
+        )
+
+    entry<RecentsRoute>(metadata = TabPageMetadata) {
+        RecentsScreen(
+            viewModel = viewModel { graph.recentsViewModel },
+            links = links,
             modifier = Modifier.fillMaxSize(),
-            overflowItems = { onDismiss ->
-                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
-            },
         )
     }
 
-    entry<RecentsRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
-    entry<HistoryRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
-    entry<UpdatesRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
-    entry<UpcomingRoute>(clazzContentKey = { RECENTS_PAGE }, metadata = TabPageMetadata, content = page)
+    entry<HistoryRoute> {
+        HistoryScreen(
+            viewModel = viewModel { graph.historyViewModel },
+            links = links,
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<UpcomingRoute> {
+        UpcomingScreen(
+            viewModel = viewModel { graph.upcomingViewModel },
+            onWorkClick = links.onWork,
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }

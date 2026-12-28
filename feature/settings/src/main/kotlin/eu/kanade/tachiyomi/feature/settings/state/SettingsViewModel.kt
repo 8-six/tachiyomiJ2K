@@ -24,6 +24,7 @@ class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
     private val trust: ExtensionTrustRevoker = ExtensionTrustRevoker {},
+    private val history: SettingsHistoryCleaner = SettingsHistoryCleaner {},
     // Before categories, so a trailing lambda still means the categories.
     private val authenticator: SettingsAuthenticator = SettingsAuthenticator { true },
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
@@ -66,6 +67,8 @@ class SettingsViewModel(
             loadCategories()
         } else if (applied == SettingsEvent.DownloadUsageRequested) {
             loadDownloadUsage()
+        } else if (applied == SettingsEvent.HistoryClearConfirmed) {
+            viewModelScope.launch { history.clear() }
         } else if (applied is SettingsEvent.NovelFontFile) {
             novelFontActions.run(applied)
         } else if (applied is SettingsEvent.ReaderLutFileChosen) {

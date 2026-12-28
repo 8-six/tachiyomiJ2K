@@ -37,14 +37,14 @@ class PageMotionDisplayTest {
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute> { Text(text = "first") }
-                        entry<UpdatesRoute> { Text(text = "second") }
+                        entry<UpcomingRoute> { Text(text = "second") }
                     },
             )
         }
 
         composeRule.waitForIdle()
         composeRule.mainClock.autoAdvance = false
-        composeRule.runOnUiThread { backStack.add(UpdatesRoute) }
+        composeRule.runOnUiThread { backStack.add(UpcomingRoute) }
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(150)
 
@@ -72,7 +72,7 @@ class PageMotionDisplayTest {
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute> { first = LocalPageOpacity.current }
-                        entry<UpdatesRoute> { Text(text = "second") }
+                        entry<UpcomingRoute> { Text(text = "second") }
                     },
             )
         }
@@ -83,7 +83,7 @@ class PageMotionDisplayTest {
         assertEquals(1f, page.value())
 
         composeRule.mainClock.autoAdvance = false
-        composeRule.runOnUiThread { backStack.add(UpdatesRoute) }
+        composeRule.runOnUiThread { backStack.add(UpcomingRoute) }
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(150)
 
@@ -110,14 +110,14 @@ class PageMotionDisplayTest {
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute>(clazzContentKey = { "recents" }, content = page)
-                        entry<UpdatesRoute>(clazzContentKey = { "recents" }, content = page)
+                        entry<UpcomingRoute>(clazzContentKey = { "recents" }, content = page)
                     },
             )
         }
 
         composeRule.onNodeWithText("page 1 shows $HistoryRoute").assertExists()
-        composeRule.runOnUiThread { backStack[0] = UpdatesRoute }
+        composeRule.runOnUiThread { backStack[0] = UpcomingRoute }
 
-        composeRule.onNodeWithText("page 1 shows $UpdatesRoute").assertExists()
+        composeRule.onNodeWithText("page 1 shows $UpcomingRoute").assertExists()
     }
 }

@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.feature.recents.state
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 
-/** The J2K `recents_content_type` chip: everything, manga only or novels only. */
+/** The type J2K stores in `recents_content_type`: everything, manga only or novels only. */
 enum class RecentsKindFilter(
     val preferenceValue: Int,
     val kind: MediaKind?,

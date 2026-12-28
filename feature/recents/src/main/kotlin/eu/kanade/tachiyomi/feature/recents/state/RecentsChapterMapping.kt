@@ -2,29 +2,22 @@ package eu.kanade.tachiyomi.feature.recents.state
 
 import eu.kanade.tachiyomi.core.data.recents.RecentsChapter
 import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 
-/** The chapter as a History row shows it; [entry] is its history, null for a chapter not read yet. */
-internal fun RecentsChapter.toHistoryChapter(entry: RecentsHistoryEntry?): HistoryChapter =
+internal fun RecentsChapter.toHistoryChapter(
+    entry: RecentsHistoryEntry,
+    zone: ZoneId,
+): HistoryChapter =
     HistoryChapter(
         path = path,
         title = title,
         number = number,
         isRead = isRead,
-        isBookmarked = isBookmarked,
+        position = entry.position,
         pagesLeft = pagesLeft,
-        lastRead = entry?.lastRead ?: 0L,
-        readDuration = entry?.readDuration ?: 0L,
-    )
-
-/** The chapter as an Updates row shows it. */
-internal fun RecentsChapter.toUpdatesChapter(): UpdatesChapter =
-    UpdatesChapter(
-        path = path,
-        title = title,
-        number = number,
-        scanlator = scanlator,
-        isRead = isRead,
-        isBookmarked = isBookmarked,
-        dateFetch = dateFetch,
-        dateUpload = dateUpload,
+        readAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(entry.lastRead), zone),
+        lastRead = entry.lastRead,
+        readDuration = entry.readDuration,
     )

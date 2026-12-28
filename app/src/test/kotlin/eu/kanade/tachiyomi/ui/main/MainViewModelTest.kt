@@ -185,7 +185,7 @@ class MainViewModelTest {
             advanceUntilIdle()
             viewModel.onEvent(MainEvent.BottomNavVisibilityChanged(false))
 
-            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS_GROUPED))
+            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS))
             advanceUntilIdle()
 
             assertEquals(1, preferences.startingTab().get())
@@ -193,7 +193,7 @@ class MainViewModelTest {
             assertTrue(viewModel.state.value.isBottomNavVisible)
 
             viewModel.onEvent(MainEvent.DestinationShown(MainDestination.BROWSE))
-            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS_ALL))
+            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS))
             advanceUntilIdle()
 
             assertEquals(1, preferences.startingTab().get())
@@ -206,7 +206,7 @@ class MainViewModelTest {
             preferences.startingTab().set(-2)
             advanceUntilIdle()
 
-            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS_GROUPED))
+            viewModel.onEvent(MainEvent.DestinationShown(MainDestination.RECENTS))
             advanceUntilIdle()
 
             assertEquals(-2, preferences.startingTab().get())
@@ -308,26 +308,6 @@ class MainViewModelTest {
             advanceUntilIdle()
 
             assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.theme.nightMode)
-        }
-
-    @Test
-    fun `keeps the recents view picked last with the j2k values`() =
-        runTest(dispatcher) {
-            preferences.recentsViewType().set(2)
-
-            val viewModel = createViewModel()
-
-            assertEquals(MainDestination.HISTORY, viewModel.state.value.recentsView)
-
-            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPDATES))
-
-            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsView)
-            assertEquals(3, preferences.recentsViewType().get())
-
-            viewModel.onEvent(MainEvent.RecentsViewPicked(MainDestination.UPCOMING))
-
-            assertEquals(MainDestination.UPDATES, viewModel.state.value.recentsView)
-            assertEquals(3, preferences.recentsViewType().get())
         }
 
     @Test

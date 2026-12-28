@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
+import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
@@ -99,18 +100,15 @@ fun TachiNavDisplay(
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
     val reselectEvents = rememberReselectEvents()
-    val handleDestinationSelect =
-        destinationSelectHandler(backStack, currentDestination, reselectEvents) { latestOnEvent(it) }
+    val handleDestinationSelect = destinationSelectHandler(backStack, currentDestination, reselectEvents)
 
     val handleBack: () -> Unit = { navigateBack(backStack = backStack, context = context, state = latestState) }
-    val extensionRequests =
-        rememberExtensionRequests(backStack = backStack, requests = destinationRequests) { latestState }
+    val extensionRequests = rememberExtensionRequests(backStack = backStack, requests = destinationRequests)
 
     val handleTabLongPress =
         tabLongPressHandler(
             backStack = backStack,
             currentDestination = currentDestination,
-            state = { latestState },
         ) { context.updateLibrary(graph.libraryUpdateScheduler) }
 
     val handleTabTap =
@@ -143,10 +141,6 @@ fun TachiNavDisplay(
                     libraryReselectEvents = reselectEvents,
                     extensionRequests = extensionRequests,
                     onBrowseClick = { latestSelect(MainDestination.BROWSE) },
-                    onDestinationSelect = { destination -> latestSelect(destination) },
-                    onRecentsViewJump = { destination ->
-                        selectDestination(backStack, destinationOf(backStack.lastOrNull()), destination)
-                    },
                     readerReturns = readerReturns,
                 )
             }
@@ -266,8 +260,6 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReselectEvents: Flow<Unit>,
     extensionRequests: ExtensionRequests,
     onBrowseClick: () -> Unit,
-    onDestinationSelect: (MainDestination) -> Unit,
-    onRecentsViewJump: (MainDestination) -> Unit,
     readerReturns: ReaderReturnState,
 ) {
     libraryEntry(
@@ -284,12 +276,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         onImportLegacy = onImportLegacy,
         extensionRequests = extensionRequests,
     )
-    recentsEntries(
-        graph = graph,
-        backStack = backStack,
-        onViewPick = onDestinationSelect,
-        onViewJump = onRecentsViewJump,
-    )
+    recentsEntries(graph = graph as RecentsGraph, backStack = backStack, onBack = onBack)
     detailEntries(graph = graph, backStack = backStack, readerReturns = readerReturns)
 }
 

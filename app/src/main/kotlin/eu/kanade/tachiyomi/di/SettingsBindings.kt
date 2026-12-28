@@ -5,6 +5,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.DownloadUsageScanner
@@ -21,6 +22,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsCatalogueSource
 import eu.kanade.tachiyomi.feature.settings.state.SettingsCatalogueSources
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadUsage
 import eu.kanade.tachiyomi.feature.settings.state.SettingsExtensionStores
+import eu.kanade.tachiyomi.feature.settings.state.SettingsHistoryCleaner
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategories
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLutImporter
 import eu.kanade.tachiyomi.feature.settings.state.SettingsNovelFonts
@@ -65,6 +67,10 @@ object SettingsBindings {
                 } +
                 SettingsCatalogueSource(id = LocalSource.ID, name = localStrings.sourceName, language = "other")
         }
+
+    @Provides
+    fun provideHistoryCleaner(repository: HistoryRepository): SettingsHistoryCleaner =
+        SettingsHistoryCleaner(repository::clearHistory)
 
     // Sized off the main thread, as the downloads storage page sizes its list.
     @Provides

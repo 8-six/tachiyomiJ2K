@@ -76,7 +76,7 @@ class MainContentTest {
 
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertExists()
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertDoesNotExist()
@@ -112,27 +112,13 @@ class MainContentTest {
     }
 
     @Test
-    fun `the recents tab opens the view picked last`() {
-        val selected = mutableListOf<MainDestination>()
-
-        show(
-            state = MainUiState(recentsView = MainDestination.HISTORY),
-            destination = MainDestination.LIBRARY,
-            onDestinationSelect = { selected += it },
-        )
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
-
-        assertEquals(listOf(MainDestination.HISTORY), selected)
-    }
-
-    @Test
     fun `a long press on a tab is passed on`() {
         val pressed = mutableListOf<MainDestination>()
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 MainContent(
-                    state = MainUiState(recentsView = MainDestination.UPDATES),
+                    state = MainUiState(),
                     destination = MainDestination.LIBRARY,
                     onEvent = {},
                     onDestinationSelect = {},
@@ -141,10 +127,10 @@ class MainContentTest {
             }
         }
 
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performTouchInput { longClick() }
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performTouchInput { longClick() }
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performTouchInput { longClick() }
 
-        assertEquals(listOf(MainDestination.RECENTS_GROUPED, MainDestination.BROWSE), pressed)
+        assertEquals(listOf(MainDestination.RECENTS, MainDestination.BROWSE), pressed)
     }
 
     @Test

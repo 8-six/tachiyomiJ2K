@@ -170,7 +170,7 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
     when (this) {
         BottomDestination.LIBRARY -> destination == MainDestination.LIBRARY
         BottomDestination.NOVELS -> destination == MainDestination.NOVELS
-        BottomDestination.RECENTS -> destination.isRecents
+        BottomDestination.RECENTS -> destination == MainDestination.RECENTS
         BottomDestination.BROWSE -> destination == MainDestination.BROWSE
         BottomDestination.EXTENSIONS -> destination == MainDestination.EXTENSIONS
     }
@@ -346,7 +346,7 @@ private enum class BottomDestination(
             ),
     ),
     RECENTS(
-        destination = MainDestination.RECENTS_GROUPED,
+        destination = MainDestination.RECENTS,
         labelRes = R.string.recents,
         icons =
             BottomBarIconSet(

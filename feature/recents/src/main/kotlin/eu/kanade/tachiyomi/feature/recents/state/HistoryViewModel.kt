@@ -9,7 +9,6 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.Preferences
-import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -31,21 +29,18 @@ import kotlinx.coroutines.withContext
 import java.util.logging.Level
 import java.util.logging.Logger
 
-/** History tab: the reading history grouped as J2K's History view, with its search and type chip. */
+/** The History page: the reading history, grouped as J2K's, with its search and type filter. */
 @Inject
 @OptIn(ExperimentalCoroutinesApi::class)
-@Suppress("LongParameterList") // Data, downloads and update job, plus the clock and dispatcher tests replace.
 class HistoryViewModel(
     private val preferences: Preferences,
     private val recents: RecentsRepository,
     private val history: HistoryRepository,
-    private val downloads: RecentsDownloads,
-    private val libraryUpdates: LibraryUpdateStarter,
     private val clock: RecentsClock,
     @param:RecentsDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(HistoryUiState())
-    private val limit = MutableStateFlow(PAGE_SIZE)
+    private val _state = MutableStateFlow(HistoryUiState(today = clock.today().date))
+    private val limit = MutableStateFlow(FIRST_LIMIT)
     private val query = MutableStateFlow("")
     private val resumes = MutableStateFlow(0)
     private val logger: Logger = Logger.getLogger(HistoryViewModel::class.java.name)
@@ -79,20 +74,7 @@ class HistoryViewModel(
                         _state.update { state -> state.copy(isLoading = false, hasError = true) }
                     }
 
-            built.collect { state -> _state.value = state }
-        }
-
-        viewModelScope.launch {
-            val chapters =
-                _state
-                    .map { state -> state.items }
-                    .distinctUntilChanged()
-                    .map { items -> items.flatMapTo(HashSet()) { item -> item.downloadChapters() } }
-
-            preferences
-                .downloadButtons(downloads = downloads, chapters = chapters)
-                .catch { error -> logger.log(Level.WARNING, "Download states failed to load", error) }
-                .collect { buttons -> _state.update { state -> state.copy(downloads = buttons) } }
+            built.collect { build -> _state.update(build) }
         }
     }
 
@@ -100,21 +82,14 @@ class HistoryViewModel(
     private fun shownLimit(): Flow<Int?> =
         combine(flow = limit, flow2 = visibility.shown) { pageLimit, isShown -> pageLimit.takeIf { isShown } }
 
-    @Suppress("CyclomaticComplexMethod") // Routes every History, restore and library-update event of one J2K screen.
     fun onEvent(event: HistoryEvent) {
-        if (handleLibraryUpdate(event)) return
-
         when (event) {
             is HistoryEvent.QueryChanged -> {
                 query.value = event.query
             }
 
-            is HistoryEvent.KindFilterChanged -> {
+            is HistoryEvent.KindPicked -> {
                 preferences.recentsContentType().set(event.filter.preferenceValue)
-            }
-
-            is HistoryEvent.GroupingChanged -> {
-                preferences.groupChaptersHistory().set(event.grouping)
             }
 
             is HistoryEvent.ExpandToggled -> {
@@ -126,91 +101,39 @@ class HistoryViewModel(
             }
 
             HistoryEvent.LoadMore -> {
-                if (_state.value.hasMore) limit.update { it + PAGE_SIZE }
+                if (_state.value.hasMore) limit.value = _state.value.readLimit * 2
             }
 
             HistoryEvent.Resumed -> {
                 resumes.update { it + 1 }
             }
 
-            is HistoryEvent.ChapterHistoryRemoved -> {
-                viewModelScope.launch { history.deleteHistory(key = event.work, chapterPath = event.chapterPath) }
+            is HistoryEvent.ChaptersRemoved -> {
+                viewModelScope.launch {
+                    for (path in event.chapterPaths) history.deleteHistory(key = event.work, chapterPath = path)
+                }
             }
 
-            is HistoryEvent.WorkHistoryRemoved -> {
+            is HistoryEvent.WorkRemoved -> {
                 viewModelScope.launch { recents.deleteWorkHistory(event.work) }
             }
 
-            is HistoryEvent.ChapterHistoryRestored -> {
-                restore(event)
-            }
-
-            is HistoryEvent.DownloadRequested -> {
-                viewModelScope.launch { downloads.run(event.request) }
-            }
-
-            HistoryEvent.LibraryUpdateRequested,
-            HistoryEvent.LibraryUpdateCancelled,
-            HistoryEvent.LibraryUpdateNoticeShown,
-            -> {
-                // Handled before the when above.
+            is HistoryEvent.ChaptersRestored -> {
+                viewModelScope.launch {
+                    for (chapter in event.chapters) history.saveHistory(key = event.work, record = chapter.toRecord())
+                }
             }
         }
     }
 
-    private fun handleLibraryUpdate(event: HistoryEvent): Boolean =
-        when (event) {
-            HistoryEvent.LibraryUpdateRequested -> {
-                val notice = libraryUpdates.requestLibraryUpdate()
-
-                _state.update { state -> state.copy(libraryUpdateNotice = notice) }
-
-                true
-            }
-
-            HistoryEvent.LibraryUpdateCancelled -> {
-                libraryUpdates.stop()
-
-                true
-            }
-
-            HistoryEvent.LibraryUpdateNoticeShown -> {
-                _state.update { state -> state.copy(libraryUpdateNotice = null) }
-
-                true
-            }
-
-            is HistoryEvent.QueryChanged,
-            is HistoryEvent.KindFilterChanged,
-            is HistoryEvent.GroupingChanged,
-            is HistoryEvent.ExpandToggled,
-            HistoryEvent.LoadMore,
-            HistoryEvent.Resumed,
-            is HistoryEvent.ChapterHistoryRemoved,
-            is HistoryEvent.WorkHistoryRemoved,
-            is HistoryEvent.ChapterHistoryRestored,
-            is HistoryEvent.DownloadRequested,
-            -> {
-                false
-            }
-        }
-
-    private fun restore(event: HistoryEvent.ChapterHistoryRestored) {
-        val record =
-            HistoryRecord(
-                chapterPath = event.chapter.path,
-                lastRead = event.chapter.lastRead,
-                readDuration = event.chapter.readDuration,
-            )
-
-        viewModelScope.launch { history.saveHistory(key = event.work, record = record) }
-    }
+    private fun HistoryChapter.toRecord(): HistoryRecord =
+        HistoryRecord(chapterPath = path, lastRead = lastRead, readDuration = readDuration)
 
     private suspend fun build(
         page: Page,
         settings: HistorySettings,
         search: String,
-    ): HistoryUiState {
+    ): (HistoryUiState) -> HistoryUiState {
         val trimmed = search.trim()
         val shown =
             page.entries.filter { entry ->
@@ -222,34 +145,36 @@ class HistoryViewModel(
                 workIds = HistoryItemsBuilder.worksNeedingNextChapter(shown),
                 preferences = preferences,
             )
-        val now = clock.now()
+        val today = clock.today()
         val items =
             withContext(defaultDispatcher) {
                 HistoryItemsBuilder.build(
                     entries = shown,
                     grouping = settings.grouping,
                     nextUnread = nextUnread,
-                    now = now,
-                    zone = clock.zone(),
+                    now = clock.now(),
+                    zone = today.zone,
                 )
             }
 
-        return _state.value.copy(
-            isLoading = false,
-            hasError = false,
-            items = items,
-            grouping = settings.grouping,
-            kindFilter = settings.kindFilter,
-            hasNovels = page.entries.any { entry -> entry.work.kind == MediaKind.NOVEL },
-            query = search,
-            isTitleFirst = settings.isTitleFirst,
-            isUniformCovers = settings.isUniformCovers,
-            isOutlineOnCovers = settings.isOutlineOnCovers,
-            isRemoveButtonShown = settings.isRemoveButtonShown,
-            isCollapsedByDefault = settings.isCollapsedByDefault,
-            hasMore = page.entries.size >= page.limit,
-            builtAt = now,
-        )
+        return { state ->
+            state.copy(
+                isLoading = false,
+                hasError = false,
+                items = items,
+                kindFilter = settings.kindFilter,
+                // A type in use stays, or there would be no way back to every type.
+                hasNovels =
+                    settings.kindFilter != RecentsKindFilter.ALL ||
+                        page.entries.any { entry -> entry.work.kind == MediaKind.NOVEL },
+                query = search,
+                isOutlineOnCovers = settings.isOutlineOnCovers,
+                isCollapsedByDefault = settings.isCollapsedByDefault,
+                hasMore = page.entries.size >= page.limit,
+                readLimit = page.limit,
+                today = today.date,
+            )
+        }
     }
 
     private data class Page(
@@ -258,6 +183,6 @@ class HistoryViewModel(
     )
 
     private companion object {
-        const val PAGE_SIZE = 200
+        const val FIRST_LIMIT = 200
     }
 }

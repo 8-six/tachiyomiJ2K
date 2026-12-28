@@ -12,16 +12,12 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.navigation.BrowseRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
-import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
 import eu.kanade.tachiyomi.ui.navigation.LibraryRoute
 import eu.kanade.tachiyomi.ui.navigation.MangaReaderRoute
 import eu.kanade.tachiyomi.ui.navigation.MigrationRoute
 import eu.kanade.tachiyomi.ui.navigation.NovelReaderRoute
-import eu.kanade.tachiyomi.ui.navigation.RecentsMode
 import eu.kanade.tachiyomi.ui.navigation.RecentsRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
-import eu.kanade.tachiyomi.ui.navigation.UpcomingRoute
-import eu.kanade.tachiyomi.ui.navigation.UpdatesRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -33,8 +29,8 @@ class MainNavigationTest {
     fun `starting tab values map to the J2K destinations`() {
         assertEquals(MainDestination.LIBRARY, startDestinationFor(0))
         assertEquals(MainDestination.LIBRARY, startDestinationFor(-1))
-        assertEquals(MainDestination.RECENTS_GROUPED, startDestinationFor(1))
-        assertEquals(MainDestination.RECENTS_GROUPED, startDestinationFor(-2))
+        assertEquals(MainDestination.RECENTS, startDestinationFor(1))
+        assertEquals(MainDestination.RECENTS, startDestinationFor(-2))
         assertEquals(MainDestination.BROWSE, startDestinationFor(-3))
         assertEquals(MainDestination.LIBRARY, startDestinationFor(99))
     }
@@ -46,11 +42,7 @@ class MainNavigationTest {
             mapOf(
                 MainDestination.LIBRARY to LibraryRoute(kind = MediaKind.MANGA),
                 MainDestination.NOVELS to LibraryRoute(kind = MediaKind.NOVEL),
-                MainDestination.RECENTS_GROUPED to RecentsRoute(mode = RecentsMode.GROUPED),
-                MainDestination.RECENTS_ALL to RecentsRoute(mode = RecentsMode.ALL),
-                MainDestination.HISTORY to HistoryRoute,
-                MainDestination.UPDATES to UpdatesRoute,
-                MainDestination.UPCOMING to UpcomingRoute,
+                MainDestination.RECENTS to RecentsRoute,
                 MainDestination.BROWSE to BrowseRoute,
                 MainDestination.EXTENSIONS to ExtensionsRoute,
                 MainDestination.SETTINGS to SettingsRoute(),
@@ -118,16 +110,6 @@ class MainNavigationTest {
     }
 
     @Test
-    fun `back leaves a recents view opened over the picked one for the picked one`() {
-        val state = MainUiState(startingTab = -2, isBackToStart = false, recentsView = MainDestination.HISTORY)
-
-        assertEquals(MainBackDecision.GoTo(MainDestination.HISTORY), state.backDecision(MainDestination.UPDATES))
-        assertEquals(MainBackDecision.GoTo(MainDestination.HISTORY), state.backDecision(MainDestination.UPCOMING))
-        assertEquals(MainBackDecision.Exit, state.backDecision(MainDestination.HISTORY))
-        assertEquals(MainDestination.HISTORY, state.startDestination)
-    }
-
-    @Test
     fun `back returns to the starting destination only when enabled and away from it`() {
         val state =
             MainUiState(
@@ -135,8 +117,8 @@ class MainNavigationTest {
                 isBackToStart = true,
             )
 
-        assertEquals(MainBackDecision.GoTo(MainDestination.RECENTS_GROUPED), state.backDecision(MainDestination.BROWSE))
-        assertEquals(MainBackDecision.Exit, state.backDecision(MainDestination.RECENTS_GROUPED))
+        assertEquals(MainBackDecision.GoTo(MainDestination.RECENTS), state.backDecision(MainDestination.BROWSE))
+        assertEquals(MainBackDecision.Exit, state.backDecision(MainDestination.RECENTS))
         assertEquals(MainBackDecision.Exit, state.copy(isBackToStart = false).backDecision(MainDestination.BROWSE))
 
         val libraryStart = state.copy(startingTab = -1)
@@ -149,7 +131,7 @@ class MainNavigationTest {
     fun `destination shown resets bottom nav visibility`() {
         val hidden = MainUiState(isBottomNavVisible = false)
 
-        val shown = hidden.reduce(MainEvent.DestinationShown(MainDestination.RECENTS_ALL))
+        val shown = hidden.reduce(MainEvent.DestinationShown(MainDestination.RECENTS))
 
         assertTrue(shown.isBottomNavVisible)
         assertEquals(hidden.copy(isBottomNavVisible = true), shown)

@@ -7,11 +7,29 @@ import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.flow.first
 
-/**
- * J2K's "Remove after marked as read": a downloaded chapter marked read goes, except a bookmarked one
- * while "Remove bookmarked chapters" is off.
- */
-internal suspend fun RecentsDownloads.removeDownloadAfterMarkedRead(
+/** Marks the chapters of [event], and removes the downloads that J2K removes with it. */
+internal suspend fun RecentsDownloads.changeRead(
+    event: RecentsEvent.ReadChanged,
+    library: LibraryRepository,
+    preferences: Preferences,
+) {
+    for (path in event.chapterPaths) {
+        library.setChapterRead(key = event.work, chapterPath = path, read = event.isRead)
+
+        if (event.isRead) {
+            removeDownloadAfterMarkedRead(
+                library = library,
+                preferences = preferences,
+                key = event.work,
+                chapterPath = path,
+            )
+        }
+    }
+}
+
+// J2K's "Remove after marked as read": a downloaded chapter marked read goes, except a bookmarked one while
+// "Remove bookmarked chapters" is off.
+private suspend fun RecentsDownloads.removeDownloadAfterMarkedRead(
     library: LibraryRepository,
     preferences: Preferences,
     key: WorkKey,

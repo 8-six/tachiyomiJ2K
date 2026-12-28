@@ -36,8 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -55,7 +53,6 @@ import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 const val SIDE_NAV_TAG = "side_nav"
-const val SIDE_RAIL_RECENTS_HEADER_TAG = "side_nav_recents_header"
 const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
 
 internal val SideRailCollapsedWidth = 96.dp
@@ -67,13 +64,13 @@ private val RailLabelMinFontSize = 10.sp
 private val RailLabelMaxFontSize = 14.sp
 private val RailCollapsedLabelMinSize = 6.dp
 private val RailCollapsedLabelMaxSize = 12.dp
-private val RailRecentsViews =
+
+private val TabsAfterLibraries =
     listOf(
-        MainDestination.RECENTS_GROUPED,
-        MainDestination.RECENTS_ALL,
-        MainDestination.HISTORY,
-        MainDestination.UPDATES,
-        MainDestination.UPCOMING,
+        MainDestination.RECENTS,
+        MainDestination.BROWSE,
+        MainDestination.EXTENSIONS,
+        MainDestination.SETTINGS,
     )
 
 fun sideNavItemTag(destination: MainDestination): String = "side_nav_${destination.name.lowercase()}"
@@ -85,7 +82,6 @@ internal fun MainSideRail(
     state: MainUiState,
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
-    onRecentsSelect: () -> Unit,
     onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     canExpand: Boolean = true,
@@ -134,7 +130,6 @@ internal fun MainSideRail(
                                 onLongPress = onLongPress,
                             ),
                         onDestinationSelect = onDestinationSelect,
-                        onRecentsSelect = onRecentsSelect,
                     )
                 }
             }
@@ -191,7 +186,6 @@ private fun RailItems(
     isNovelTabVisible: Boolean,
     style: RailStyle,
     onDestinationSelect: (MainDestination) -> Unit,
-    onRecentsSelect: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -213,28 +207,7 @@ private fun RailItems(
             )
         }
 
-        // As in J2K, the narrow rail has one Recents item and the expanded one lists its views.
-        if (style.isExpanded) {
-            RailRecentsHeader()
-
-            RailRecentsViews.forEach { view ->
-                RailExpandedItem(
-                    destination = view,
-                    isSelected = destination == view,
-                    style = style,
-                    onClick = { onDestinationSelect(view) },
-                )
-            }
-        } else {
-            RailCollapsedItem(
-                destination = MainDestination.RECENTS_GROUPED,
-                isSelected = destination.isRecents,
-                style = style,
-                onClick = onRecentsSelect,
-            )
-        }
-
-        listOf(MainDestination.BROWSE, MainDestination.EXTENSIONS, MainDestination.SETTINGS).forEach { item ->
+        TabsAfterLibraries.forEach { item ->
             RailDestinationItem(
                 destination = item,
                 selectedDestination = destination,
@@ -243,25 +216,6 @@ private fun RailItems(
             )
         }
     }
-}
-
-@Composable
-private fun RailRecentsHeader() {
-    val spacing = LocalTachiSpacing.current
-
-    Text(
-        text = stringResource(R.string.recents),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Clip,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = spacing.medium, vertical = spacing.extraSmall)
-                .testTag(SIDE_RAIL_RECENTS_HEADER_TAG)
-                .semantics { heading() },
-    )
 }
 
 @Composable
@@ -366,8 +320,7 @@ private fun RailCollapsedItem(
                 .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // The one Recents item stands for every view, so it is not named after the Grouped one.
-        val label = stringResource(if (destination.isRecents) R.string.recents else destination.railLabelRes)
+        val label = stringResource(destination.railLabelRes)
 
         RailIndicator(
             destination = destination,
@@ -432,11 +385,7 @@ private val MainDestination.railLabelRes: Int
         when (this) {
             MainDestination.LIBRARY -> R.string.library
             MainDestination.NOVELS -> R.string.novels
-            MainDestination.RECENTS_GROUPED -> R.string.grouped
-            MainDestination.RECENTS_ALL -> R.string.all
-            MainDestination.HISTORY -> R.string.history
-            MainDestination.UPDATES -> R.string.updates
-            MainDestination.UPCOMING -> R.string.upcoming
+            MainDestination.RECENTS -> R.string.recents
             MainDestination.BROWSE -> R.string.browse
             MainDestination.EXTENSIONS -> R.string.extensions
             MainDestination.SETTINGS -> R.string.settings
@@ -461,25 +410,8 @@ private fun railDrawableRes(
             }
         }
 
-        MainDestination.RECENTS_GROUPED -> {
+        MainDestination.RECENTS -> {
             if (isSelected) R.drawable.ic_recents_filled_24dp else R.drawable.ic_recents_outline_24dp
-        }
-
-        // The recents views sit side by side in the rail, so each needs an icon of its own.
-        MainDestination.RECENTS_ALL -> {
-            R.drawable.ic_history_24dp
-        }
-
-        MainDestination.UPDATES -> {
-            R.drawable.ic_updates_24dp
-        }
-
-        MainDestination.UPCOMING -> {
-            R.drawable.ic_upcoming_24dp
-        }
-
-        MainDestination.HISTORY -> {
-            R.drawable.ic_history_24dp
         }
 
         MainDestination.BROWSE -> {

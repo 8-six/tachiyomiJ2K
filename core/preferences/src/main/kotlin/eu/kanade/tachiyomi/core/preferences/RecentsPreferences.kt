@@ -16,6 +16,11 @@ interface RecentsPreferences {
 
     fun sortFetchedTime(): Preference<Boolean>
 
+    /** What the Recents list leaves out, by the names its filter stores. Empty shows everything. */
+    fun recentsHiddenContent(): Preference<Set<String>>
+
+    fun shownRecentsSwipeTutorial(): Preference<Boolean>
+
     fun collapseGroupedUpdates(): Preference<Boolean>
 
     fun groupChaptersHistory(): Preference<GroupType>

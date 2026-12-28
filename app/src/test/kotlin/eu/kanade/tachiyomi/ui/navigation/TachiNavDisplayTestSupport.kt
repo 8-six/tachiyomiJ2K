@@ -71,7 +71,7 @@ import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
-import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
+import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
@@ -504,8 +504,8 @@ private fun fakeGraph(
                 recentsViewModel()
             }
 
-            "getRecentsOptionsViewModel" -> {
-                emptyRecentsOptionsViewModel()
+            "getHistoryViewModel" -> {
+                emptyHistoryViewModel()
             }
 
             else -> {
@@ -575,7 +575,7 @@ private fun browseMember(
 
 /** Shown by the Recents tab of a graph with no recent reading, updates or additions. */
 internal val NO_RECENTS: String
-    get() = string(RecentsR.string.recents_no_recents)
+    get() = string(RecentsR.string.recents_empty)
 
 // The Recents tab reads its own empty in-memory database, so every graph can open it; the ViewModel
 // closes the database when it is cleared.
@@ -594,7 +594,6 @@ private fun emptyRecentsViewModel(): RecentsViewModel {
     return RecentsViewModel(
         preferences = recentsPreferences(),
         recents = RecentsRepository(database, dispatcher),
-        history = HistoryRepository(database, dispatcher),
         library = LibraryRepository(database, dispatcher),
         downloads = UnusedRecentsDownloads,
         libraryUpdates = UnusedLibraryUpdateStarter,
@@ -605,16 +604,23 @@ private fun emptyRecentsViewModel(): RecentsViewModel {
 
 @Suppress("MissingUseCall") // The driver lives as long as the ViewModel, which closes it.
 @OptIn(ExperimentalCoroutinesApi::class)
-private fun emptyRecentsOptionsViewModel(): RecentsOptionsViewModel {
+private fun emptyHistoryViewModel(): HistoryViewModel {
     val driver =
         AndroidSqliteDriver(
             schema = TachiDatabase.Schema,
             context = RuntimeEnvironment.getApplication(),
             name = null,
         )
-    val history = HistoryRepository(TachiDatabase(driver), UnconfinedTestDispatcher())
+    val database = TachiDatabase(driver)
+    val dispatcher = UnconfinedTestDispatcher()
 
-    return RecentsOptionsViewModel(preferences = recentsPreferences(), history = history).apply { addCloseable(driver) }
+    return HistoryViewModel(
+        preferences = recentsPreferences(),
+        recents = RecentsRepository(database, dispatcher),
+        history = HistoryRepository(database, dispatcher),
+        clock = SystemRecentsClock(),
+        defaultDispatcher = dispatcher,
+    ).apply { addCloseable(driver) }
 }
 
 private fun recentsPreferences(): Preferences {

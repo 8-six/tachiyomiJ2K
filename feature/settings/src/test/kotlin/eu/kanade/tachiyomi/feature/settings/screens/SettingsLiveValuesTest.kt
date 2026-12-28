@@ -116,6 +116,9 @@ class SettingsLiveValuesTest {
     fun `library rows show the indexed values`() = assertValuesShow(SettingsSection.LIBRARY)
 
     @Test
+    fun `recents rows show the indexed values`() = assertValuesShow(SettingsSection.RECENTS)
+
+    @Test
     fun `reading rows show the indexed values`() = assertValuesShow(SettingsSection.READER)
 
     @Test
@@ -217,6 +220,10 @@ class SettingsLiveValuesTest {
 
             SettingsSection.LIBRARY -> {
                 SettingsLibraryContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
+            }
+
+            SettingsSection.RECENTS -> {
+                SettingsRecentsContent(state = state, onEvent = {}, onBack = {}, highlightKey = highlightKey)
             }
 
             SettingsSection.READER -> {

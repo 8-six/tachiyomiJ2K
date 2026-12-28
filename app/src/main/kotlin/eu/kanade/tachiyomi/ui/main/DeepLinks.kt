@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
+import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
 import eu.kanade.tachiyomi.ui.navigation.ReposRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
 import eu.kanade.tachiyomi.ui.navigation.SourceRoute
@@ -59,13 +60,11 @@ fun requestFor(
     sourceName: (Long) -> String? = { null },
 ): MainRequest? =
     when (intent.action) {
-        ACTION_OPEN_UPDATES, SHORTCUT_RECENTLY_UPDATED -> MainRequest(MainDestination.UPDATES)
-
         SHORTCUT_LIBRARY -> MainRequest(MainDestination.LIBRARY)
 
-        SHORTCUT_RECENTS -> MainRequest(MainDestination.RECENTS_GROUPED)
+        ACTION_OPEN_UPDATES, SHORTCUT_RECENTLY_UPDATED, SHORTCUT_RECENTS -> MainRequest(MainDestination.RECENTS)
 
-        SHORTCUT_RECENTLY_READ -> MainRequest(MainDestination.HISTORY)
+        SHORTCUT_RECENTLY_READ -> MainRequest(MainDestination.RECENTS, listOf(HistoryRoute))
 
         SHORTCUT_BROWSE -> MainRequest(MainDestination.BROWSE)
 
@@ -76,7 +75,7 @@ fun requestFor(
         ACTION_VIEW -> repoRequest(intent.repoUrl)
 
         // J2K shows the queue as a sheet over Recents.
-        SHORTCUT_DOWNLOADS -> MainRequest(MainDestination.RECENTS_GROUPED, listOf(DownloadsRoute))
+        SHORTCUT_DOWNLOADS -> MainRequest(MainDestination.RECENTS, listOf(DownloadsRoute))
 
         SHORTCUT_MANGA, SHORTCUT_MANGA_BACK -> entryRequest(intent)
 

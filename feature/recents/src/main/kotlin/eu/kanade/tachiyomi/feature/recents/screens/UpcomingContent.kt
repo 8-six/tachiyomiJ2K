@@ -1,238 +1,233 @@
 package eu.kanade.tachiyomi.feature.recents.screens
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.recents.RecentsWork
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
-import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.components.UpcomingCalendar
-import eu.kanade.tachiyomi.feature.recents.components.UpcomingDayHeader
+import eu.kanade.tachiyomi.feature.recents.components.RecentsDates
+import eu.kanade.tachiyomi.feature.recents.components.RecentsHeading
+import eu.kanade.tachiyomi.feature.recents.components.RecentsKindFilterMenu
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingRow
-import eu.kanade.tachiyomi.feature.recents.components.rememberUpcomingDates
+import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsDates
+import eu.kanade.tachiyomi.feature.recents.state.UpcomingDay
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingUiState
+import java.time.LocalDate
+import java.time.YearMonth
 
 const val UPCOMING_LIST_TAG = "upcoming_list"
 
-// From here the calendar sits beside the list instead of on top of it.
-private val TwoPaneMinWidth = 600.dp
-private val CalendarPaneWidth = 344.dp
+private val DateWidth = 56.dp
+private val DayGap = 8.dp
+private val ListBottom = 16.dp
 
-/** The month grid stays while the dates load and when there is none, with what is missing under it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun UpcomingContent(
+fun UpcomingContent(
     state: UpcomingUiState,
     onEvent: (UpcomingEvent) -> Unit,
     onWorkClick: (RecentsWork) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (state.hasError) {
-        ErrorState(
-            title = stringResource(R.string.recents_upcoming_error),
-            modifier = modifier.fillMaxSize().bottomBarPadding(),
-        )
-    } else {
-        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-            val isTwoPane = maxWidth >= TwoPaneMinWidth
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-            Row {
-                if (isTwoPane) {
-                    CalendarWithNote(
-                        state = state,
-                        onEvent = onEvent,
-                        modifier =
-                            Modifier
-                                .width(CalendarPaneWidth)
-                                .fillMaxHeight()
-                                .verticalScroll(rememberScrollState())
-                                .padding(
-                                    start = LocalTachiSpacing.current.scaled(8.dp),
-                                    top = LocalTachiSpacing.current.scaled(4.dp),
-                                    bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current,
-                                ),
+    TachiScaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TachiTopBar(
+                title = stringResource(R.string.recents_upcoming),
+                navigationIcon = {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.recents_back),
+                        onClick = onBack,
                     )
-                }
-
-                UpcomingList(
-                    state = state,
-                    isCalendarShown = !isTwoPane,
-                    onEvent = onEvent,
-                    onWorkClick = onWorkClick,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-            }
-        }
+                },
+                actions = {
+                    if (state.hasNovels) {
+                        RecentsKindFilterMenu(
+                            selected = state.kindFilter,
+                            onPick = { kind -> onEvent(UpcomingEvent.KindPicked(kind)) },
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
+        UpcomingBody(state = state, onWorkClick = onWorkClick, padding = padding)
     }
 }
 
-@Suppress("LongParameterList") // The state, the layout switch and the two ways out.
 @Composable
-private fun UpcomingList(
+private fun UpcomingBody(
     state: UpcomingUiState,
-    isCalendarShown: Boolean,
-    onEvent: (UpcomingEvent) -> Unit,
     onWorkClick: (RecentsWork) -> Unit,
+    padding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val isReduced = LocalReduceMotion.current
-
-    LazyColumn(
-        modifier = modifier.testTag(UPCOMING_LIST_TAG),
-        contentPadding =
-            PaddingValues(
-                top = LocalTachiSpacing.current.scaled(4.dp),
-                bottom = LocalTachiSpacing.current.scaled(16.dp) + LocalBottomBarPadding.current,
-            ),
-    ) {
-        if (isCalendarShown) {
-            item(key = "calendar", contentType = "calendar") {
-                CalendarWithNote(
-                    state = state,
-                    onEvent = onEvent,
-                    modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.scaled(8.dp)),
-                )
-            }
-        }
-
-        if (state.isLoading) {
-            item(key = "loading", contentType = "loading") { DelayedLoadingState() }
-        } else if (state.shownDays.isEmpty()) {
-            item(key = "empty|${state.month}", contentType = "empty") {
-                NoReleases(state = state, onEvent = onEvent)
-            }
-        }
-
-        upcomingDays(state = state, isReduced = isReduced, onEvent = onEvent, onWorkClick = onWorkClick)
-    }
-}
-
-private fun LazyListScope.upcomingDays(
-    state: UpcomingUiState,
-    isReduced: Boolean,
-    onEvent: (UpcomingEvent) -> Unit,
-    onWorkClick: (RecentsWork) -> Unit,
-) {
-    val onShowMonth = { onEvent(UpcomingEvent.WholeMonthClicked) }.takeIf { state.selectedDay != null }
-
-    state.shownDays.forEach { day ->
-        item(key = "day|${day.date}", contentType = "day") {
-            UpcomingDayHeader(
-                date = day.date,
-                today = state.today,
-                modifier = Modifier.moving(scope = this, isReduced = isReduced),
-                onShowMonth = onShowMonth,
-            )
-        }
-
-        itemsIndexed(
-            items = day.releases,
-            key = { _, release -> release.key },
-            contentType = { _, _ -> "release" },
-        ) { index, release ->
-            UpcomingRow(
-                release = release,
-                isCoverOutlined = state.isOutlineOnCovers,
-                onClick = { onWorkClick(release.work) },
-                modifier =
-                    Modifier
-                        .moving(scope = this, isReduced = isReduced)
-                        .tachiCardRow(isFirst = index == 0, isLast = index == day.releases.lastIndex),
-            )
-        }
-    }
-}
-
-private fun Modifier.moving(
-    scope: LazyItemScope,
-    isReduced: Boolean,
-): Modifier = if (isReduced) this else with(scope) { animateItem() }
-
-@Composable
-private fun CalendarWithNote(
-    state: UpcomingUiState,
-    onEvent: (UpcomingEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        UpcomingCalendar(state = state, onEvent = onEvent)
-
-        if (state.days.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.recents_upcoming_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .padding(
-                            horizontal = LocalTachiSpacing.current.scaled(8.dp),
-                            vertical = LocalTachiSpacing.current.scaled(4.dp),
-                        ),
-            )
-        }
-    }
-}
-
-// The search, a library without dates yet, or only this month. The calendar stays above or beside this state.
-@Composable
-private fun NoReleases(
-    state: UpcomingUiState,
-    onEvent: (UpcomingEvent) -> Unit,
-) {
-    val onShowMonth: (() -> Unit)? =
-        state.selectedDay?.let { { onEvent(UpcomingEvent.WholeMonthClicked) } }
+    val place = modifier.padding(padding).fillMaxSize()
 
     when {
-        state.days.isNotEmpty() -> {
-            EmptyState(
-                title = stringResource(R.string.recents_no_upcoming),
-                message = stringResource(R.string.recents_no_upcoming_in, rememberUpcomingDates().month(state.month)),
-                actionLabel = onShowMonth?.let { stringResource(R.string.recents_show_whole_month) },
-                onAction = onShowMonth,
-            )
+        state.isLoading -> {
+            DelayedLoadingState(modifier = place)
         }
 
-        state.query.isNotBlank() -> {
+        state.hasError -> {
+            ErrorState(title = stringResource(R.string.recents_upcoming_error), modifier = place)
+        }
+
+        state.days.isEmpty() -> {
             EmptyState(
-                title = stringResource(R.string.recents_no_results),
-                icon = Icons.Default.Search,
+                title = stringResource(R.string.recents_no_upcoming),
+                message = stringResource(R.string.recents_no_upcoming_message),
+                modifier = place,
             )
         }
 
         else -> {
-            EmptyState(
-                title = stringResource(R.string.recents_no_upcoming),
-                message = stringResource(R.string.recents_no_upcoming_message),
+            Agenda(state = state, onWorkClick = onWorkClick, padding = padding, modifier = modifier)
+        }
+    }
+}
+
+@Composable
+private fun Agenda(
+    state: UpcomingUiState,
+    onWorkClick: (RecentsWork) -> Unit,
+    padding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val dates = rememberRecentsDates()
+    val months = remember(state.days) { state.days.groupBy { day -> YearMonth.from(day.date) } }
+
+    LazyColumn(
+        modifier = modifier.padding(top = padding.calculateTopPadding()).fillMaxSize().testTag(UPCOMING_LIST_TAG),
+        contentPadding = padding.belowBar(end = scaled(ListBottom)),
+    ) {
+        item(key = "note", contentType = "note") {
+            Text(
+                text = stringResource(R.string.recents_upcoming_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin).padding(top = scaled(12.dp)),
             )
         }
+
+        for ((month, days) in months) {
+            item(key = "month|$month", contentType = "month") {
+                RecentsHeading(title = dates.month(month), modifier = rowMotion())
+            }
+
+            days.forEachIndexed { index, day ->
+                if (index > 0) item(key = "gap|${day.date}", contentType = "gap") { DayGap() }
+                agendaDay(day = day, isOutlined = state.isOutlineOnCovers, dates = dates, onWorkClick = onWorkClick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayGap() {
+    Spacer(modifier = Modifier.padding(top = scaled(DayGap)))
+}
+
+private fun LazyListScope.agendaDay(
+    day: UpcomingDay,
+    isOutlined: Boolean,
+    dates: RecentsDates,
+    onWorkClick: (RecentsWork) -> Unit,
+) {
+    itemsIndexed(
+        items = day.releases,
+        key = { _, release -> release.key },
+        contentType = { _, _ -> "release" },
+    ) { index, release ->
+        Row(
+            modifier = rowMotion().padding(end = TachiTokens.CardMargin),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (index == 0) {
+                AgendaDate(date = day.date, dates = dates)
+            } else {
+                Spacer(modifier = Modifier.width(DateWidth))
+            }
+
+            UpcomingRow(
+                release = release,
+                isOutlined = isOutlined,
+                onClick = { onWorkClick(release.work) },
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .tachiCardRow(isFirst = index == 0, isLast = index == day.releases.lastIndex, margin = 0.dp),
+            )
+        }
+    }
+}
+
+// The weekday over the day of the month, read out as the whole date.
+@Composable
+private fun AgendaDate(
+    date: LocalDate,
+    dates: RecentsDates,
+) {
+    val spoken = dates.day(date)
+
+    Column(
+        modifier =
+            Modifier.width(DateWidth).clearAndSetSemantics {
+                contentDescription = spoken
+                heading()
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(text = dates.weekday(date), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        Text(text = date.dayOfMonth.toString(), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+    }
+}
+
+@Preview
+@Composable
+private fun UpcomingContentPreview() {
+    TachiTheme(dynamicColor = false) {
+        UpcomingContent(state = UpcomingUiState(isLoading = false), onEvent = {}, onWorkClick = {}, onBack = {})
     }
 }

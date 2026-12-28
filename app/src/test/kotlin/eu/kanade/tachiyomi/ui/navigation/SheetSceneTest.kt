@@ -44,7 +44,7 @@ class SheetSceneTest {
         show(backStack)
         composeRule.runOnUiThread {
             backStack.clear()
-            backStack.add(UpdatesRoute)
+            backStack.add(UpcomingRoute)
         }
 
         composeRule.onNodeWithText("next").assertIsDisplayed()
@@ -64,7 +64,7 @@ class SheetSceneTest {
                 entryProvider =
                     entryProvider {
                         entry<HistoryRoute> { Text(text = "page") }
-                        entry<UpdatesRoute> { Text(text = "next") }
+                        entry<UpcomingRoute> { Text(text = "next") }
                         entry<MigrationRoute>(metadata = SheetMetadata) { Text(text = "sheet") }
                     },
             )

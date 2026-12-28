@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateWork
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloads
+import eu.kanade.tachiyomi.feature.recents.state.RecentsQueue
 import eu.kanade.tachiyomi.ui.main.EXTRA_CHAPTER_PATH
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -59,6 +60,8 @@ class NewChapterActionsTest {
     private val deleted = mutableListOf<String>()
     private val downloads =
         object : RecentsDownloads {
+            override val queue = flowOf<RecentsQueue?>(null)
+
             override fun states(chapters: Set<RecentsDownloadChapter>) =
                 flowOf(chapters.associateWith { ChapterDownload(ChapterDownloadStatus.DOWNLOADED) })
 

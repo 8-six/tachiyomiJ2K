@@ -4,6 +4,7 @@ enum class SettingsSection {
     MAIN,
     APPEARANCE,
     LIBRARY,
+    RECENTS,
     READER,
     SOURCES,
     DOWNLOADS,

@@ -404,8 +404,10 @@ object SettingsItems {
             )
 
     val all: List<SettingsItem> =
-        appearanceItems + libraryItems + SettingsReaderItems.all + SettingsNovelItems.all + sourceItems +
-            SettingsDownloadItems.all + SettingsBackupItems.all + SettingsStorageItems.all + securityItems +
+        appearanceItems + libraryItems + SettingsRecentsItems.all + SettingsReaderItems.all +
+            SettingsNovelItems.all + sourceItems + SettingsDownloadItems.all + SettingsBackupItems.all +
+            SettingsStorageItems.all +
+            securityItems +
             importLegacy +
             SettingsAdvancedItems.all + SettingsAppUpdateItems.all
 
@@ -426,7 +428,8 @@ object SettingsItems {
             SettingsBrowseItems.matchPinnedSources.key,
             SettingsBrowseItems.matchEnabledSources.key,
             SettingsReaderItems.lut.key,
-        ) + SettingsNovelItems.actionKeys + SettingsBackupItems.actionKeys + SettingsStorageItems.actionKeys +
+        ) + SettingsRecentsItems.actionKeys + SettingsNovelItems.actionKeys + SettingsBackupItems.actionKeys +
+            SettingsStorageItems.actionKeys +
             SettingsAdvancedItems.actionKeys
 
     private fun appearance(

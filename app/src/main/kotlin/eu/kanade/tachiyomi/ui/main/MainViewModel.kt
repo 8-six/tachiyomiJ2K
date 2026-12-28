@@ -43,14 +43,9 @@ class MainViewModel(
     }
 
     fun onEvent(event: MainEvent) {
-        // J2K has no Upcoming view to store, so opening it leaves the picked one.
-        if (event is MainEvent.RecentsViewPicked && event.destination.recentsViewType == null) return
-
         mutableState.update { it.reduce(event) }
 
-        if (event is MainEvent.RecentsViewPicked) {
-            event.destination.recentsViewType?.let(preferences.recentsViewType()::set)
-        } else if (event is MainEvent.DestinationShown) {
+        if (event is MainEvent.DestinationShown) {
             event.destination?.let(::trackStartingTab)
         } else if (event is MainEvent.SideNavExpandedChanged) {
             persistSideNavExpanded(event.isExpanded)
@@ -63,7 +58,6 @@ class MainViewModel(
 
         return MainUiState(
             startingTab = startingTab,
-            recentsView = MainDestination.ofRecentsViewType(preferences.recentsViewType().get()),
             isBackToStart = preferences.backReturnsToStart().get(),
             novelsTab = novelsTab,
             navLabels = preferences.navLabels().get(),
@@ -184,7 +178,7 @@ class MainViewModel(
             when {
                 stored < 0 -> null
                 destination == MainDestination.LIBRARY -> 0
-                destination.isRecents -> 1
+                destination == MainDestination.RECENTS -> 1
                 else -> null
             } ?: return
 

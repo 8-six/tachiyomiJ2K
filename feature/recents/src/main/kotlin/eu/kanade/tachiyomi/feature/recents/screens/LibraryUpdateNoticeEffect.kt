@@ -10,19 +10,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.state.RecentsPageEvent
-import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
+import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
+import eu.kanade.tachiyomi.feature.recents.state.RecentsLibraryNotice
 import kotlinx.coroutines.launch
 
-/**
- * J2K's "Updating library" snackbar, whose Cancel stops the update it just started. It outlives a change of mode,
- * so the notice is cleared at once and Cancel goes to the mode that asked for the update.
- */
+/** J2K's "Updating library" snackbar, whose Cancel stops the update it just started. */
 @Composable
 internal fun LibraryUpdateNoticeEffect(
-    notice: UpdatesLibraryNotice?,
+    notice: RecentsLibraryNotice?,
     host: SnackbarHostState,
-    onEvent: (RecentsPageEvent) -> Unit,
+    onEvent: (RecentsEvent) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val latestOnEvent by rememberUpdatedState(onEvent)
@@ -32,12 +29,10 @@ internal fun LibraryUpdateNoticeEffect(
 
     SideEffect(notice) {
         if (notice != null) {
-            val send = latestOnEvent
-
             scope.launch {
                 val result =
                     when (notice) {
-                        UpdatesLibraryNotice.STARTED -> {
+                        RecentsLibraryNotice.STARTED -> {
                             host.showSnackbar(
                                 message = updating,
                                 actionLabel = cancel,
@@ -45,15 +40,15 @@ internal fun LibraryUpdateNoticeEffect(
                             )
                         }
 
-                        UpdatesLibraryNotice.ALREADY_RUNNING -> {
+                        RecentsLibraryNotice.ALREADY_RUNNING -> {
                             host.showSnackbar(message = running)
                         }
                     }
 
-                if (result == SnackbarResult.ActionPerformed) send(RecentsPageEvent.LibraryUpdateCancelled)
+                if (result == SnackbarResult.ActionPerformed) latestOnEvent(RecentsEvent.LibraryUpdateCancelled)
             }
 
-            send(RecentsPageEvent.LibraryUpdateNoticeShown)
+            latestOnEvent(RecentsEvent.LibraryUpdateNoticeShown)
         }
     }
 }

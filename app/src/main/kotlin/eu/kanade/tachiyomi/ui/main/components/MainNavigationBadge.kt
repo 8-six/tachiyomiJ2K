@@ -36,7 +36,7 @@ internal fun MainNavigationBadge(
         ) {
             Text(text = count.toString())
         }
-    } else if (destination == MainDestination.RECENTS_GROUPED && badges.hasDownloadQueue) {
+    } else if (destination == MainDestination.RECENTS && badges.hasDownloadQueue) {
         val description = stringResource(R.string.downloads_in_queue)
 
         Badge(

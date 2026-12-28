@@ -11,8 +11,8 @@ import java.time.temporal.ChronoUnit
 /**
  * Turns the reading history into J2K's History rows (`RecentsPresenter.runRecents`, History view):
  * chapters of one work read in the same day or week fold into one row, newest first; "by series"
- * keeps only a work's latest chapter and "never" keeps every chapter. A row whose chapter is read
- * offers the work's next unread chapter instead, the first time the work shows up.
+ * keeps only a work's latest chapter and "never" keeps every chapter. The first row of a work whose
+ * chapter is read goes on at its next unread chapter.
  */
 internal object HistoryItemsBuilder {
     private const val DAYS_IN_WEEK = 7L
@@ -63,35 +63,26 @@ internal object HistoryItemsBuilder {
         val seenWorks = mutableSetOf<Long>()
 
         return groups.map { group ->
-            val (firstEntry, _) = group.first()
-            val workId = firstEntry.work.id
-            val next = if (seenWorks.add(workId)) nextUnread[workId] else null
+            val (last, _) = group.first()
+            val next = if (seenWorks.add(last.work.id)) nextUnread[last.work.id] else null
 
-            item(group = group, next = next)
+            item(group = group, next = next, zone = zone)
         }
     }
 
     private fun item(
         group: List<Pair<RecentsHistoryEntry, RecentsChapter>>,
         next: RecentsChapter?,
+        zone: ZoneId,
     ): HistoryItem {
-        val (first, firstChapter) = group.first()
-        val main = firstChapter.toHistoryChapter(entry = first)
-        val extras = group.drop(1).map { (entry, chapter) -> chapter.toHistoryChapter(entry = entry) }
-        val offered = next?.takeIf { main.isRead && it.path != main.path }
+        val (last, lastChapter) = group.first()
 
         return HistoryItem(
-            key = "${first.work.id}|${first.chapterPath}",
-            work = first.work,
-            chapter = offered?.toHistoryChapter(entry = null) ?: main,
-            lastRead = first.lastRead,
-            isNextChapter = offered != null,
-            extraChapters =
-                if (offered == null) {
-                    extras
-                } else {
-                    listOf(main) + extras.filterNot { chapter -> chapter.path == offered.path }
-                },
+            key = "${last.work.id}|${last.chapterPath}",
+            work = last.work,
+            date = localDate(last.lastRead, zone),
+            readChapters = group.map { (entry, chapter) -> chapter.toHistoryChapter(entry = entry, zone = zone) },
+            nextChapterPath = if (lastChapter.isRead && next != null) next.path else lastChapter.path,
         )
     }
 

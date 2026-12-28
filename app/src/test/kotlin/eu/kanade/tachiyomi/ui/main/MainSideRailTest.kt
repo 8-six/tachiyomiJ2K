@@ -35,7 +35,6 @@ import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.EXTENSIONS_BADGE_TAG
 import eu.kanade.tachiyomi.ui.main.components.RECENTS_BADGE_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
-import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_RECENTS_HEADER_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_RAIL_TOGGLE_TAG
 import eu.kanade.tachiyomi.ui.main.components.sideNavItemTag
 import org.junit.Assert.assertEquals
@@ -66,15 +65,10 @@ class MainSideRailTest {
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(SIDE_RAIL_RECENTS_HEADER_TAG).assertExists()
         listOf(
             MainDestination.LIBRARY,
             MainDestination.NOVELS,
-            MainDestination.RECENTS_GROUPED,
-            MainDestination.RECENTS_ALL,
-            MainDestination.HISTORY,
-            MainDestination.UPDATES,
-            MainDestination.UPCOMING,
+            MainDestination.RECENTS,
             MainDestination.BROWSE,
             MainDestination.SETTINGS,
         ).forEach { destination ->
@@ -105,13 +99,13 @@ class MainSideRailTest {
             destination = MainDestination.LIBRARY,
             onDestinationSelect = { selected += it },
         )
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.HISTORY)).performClick()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS)).performClick()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.SETTINGS)).performClick()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.LIBRARY)).performClick()
 
         assertEquals(
             listOf(
-                MainDestination.HISTORY,
+                MainDestination.RECENTS,
                 MainDestination.SETTINGS,
                 MainDestination.LIBRARY,
             ),
@@ -166,13 +160,13 @@ class MainSideRailTest {
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(96.dp)
         composeRule.onNodeWithContentDescription(string(R.string.expand_side_navigation)).assertExists()
-        composeRule.onNodeWithText(string(R.string.history)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.recents)).assertDoesNotExist()
 
         composeRule.onNodeWithTag(SIDE_RAIL_TOGGLE_TAG).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(280.dp)
-        composeRule.onNodeWithText(string(R.string.history)).assertExists()
+        composeRule.onNodeWithText(string(R.string.recents)).assertExists()
     }
 
     @Test
@@ -197,7 +191,7 @@ class MainSideRailTest {
         listOf(
             MainDestination.LIBRARY,
             MainDestination.NOVELS,
-            MainDestination.RECENTS_GROUPED,
+            MainDestination.RECENTS,
             MainDestination.BROWSE,
             MainDestination.SETTINGS,
         ).forEach { destination ->
@@ -233,39 +227,6 @@ class MainSideRailTest {
         composeRule.runOnIdle { badges.value = MainBadges() }
         composeRule.onNodeWithTag(testTag = EXTENSIONS_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag(testTag = RECENTS_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the narrow rail has one recents item, lit by every view`() {
-        show(MainUiState(isNovelAvailable = true), destination = MainDestination.HISTORY)
-
-        composeRule.onNodeWithTag(SIDE_RAIL_RECENTS_HEADER_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.HISTORY)).assertDoesNotExist()
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
-        composeRule.onNodeWithText(string(R.string.recents)).assertExists()
-    }
-
-    @Test
-    fun `the narrow recents item opens the view picked last and keeps the one on screen`() {
-        val selected = mutableListOf<MainDestination>()
-        val destination = mutableStateOf(MainDestination.LIBRARY)
-
-        composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                MainContent(
-                    state = MainUiState(recentsView = MainDestination.HISTORY),
-                    destination = destination.value,
-                    onEvent = {},
-                    onDestinationSelect = { selected += it },
-                ) {}
-            }
-        }
-
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
-        composeRule.runOnIdle { destination.value = MainDestination.UPDATES }
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
-
-        assertEquals(listOf(MainDestination.HISTORY, MainDestination.UPDATES), selected)
     }
 
     @Test
@@ -315,10 +276,6 @@ class MainSideRailTest {
             R.string.recents,
             R.string.library,
             R.string.novels,
-            R.string.grouped,
-            R.string.all,
-            R.string.history,
-            R.string.updates,
             R.string.browse,
             R.string.settings,
         ).forEach { label ->

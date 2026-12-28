@@ -8,8 +8,8 @@ and accessibility.
 
 ## Lists
 
-- **Every list of a screen sits on cards**, works included: library list, recents, upcoming, duplicates and source
-  results. Only grids and carousels of covers lie on the background.
+- **Every list of a screen sits on cards**, works included: library list, Recents, history, upcoming, duplicates and
+  source results. Only grids and carousels of covers lie on the background.
 - **Card**: outer corner 12, inner corner 3, 2 between rows, 10 to the side of the screen. The corners follow the
   corners setting. The color is `surfaceContainerHigh`, for chapters as well.
 - **Rows that a row opened**: on the same card, and each level goes 39% closer to the background and starts 16 further
@@ -26,7 +26,7 @@ and accessibility.
 
 | Text                                                 | Style         | Color              |
 | ---------------------------------------------------- | ------------- | ------------------ |
-| Title of a work in a row, or of a chapter in Recents | `titleMedium` | `onSurface`        |
+| Title of a work in a row                             | `titleMedium` | `onSurface`        |
 | Title of a setting                                   | `bodyLarge`   | `onSurface`        |
 | Title of a source, an extension, a store or language | `bodyMedium`  | `onSurface`        |
 | Second line of a row                                 | `bodySmall`   | `onSurfaceVariant` |
@@ -60,8 +60,5 @@ problem is in `error`.
 ## Exceptions
 
 - Sort and filter of the chapters are a menu on the filter button, so the list changes in view behind it.
-- The calendar of Upcoming keeps its own corner of 24.
 - The title of a chapter in the list of its work is `bodyMedium`, as in J2K, because that list is long.
-- A row of Recents has three lines, and the one in the middle is `bodyMedium` in `onSurface`, as in J2K.
-- The date of the last update in Recents is italic `bodySmall` in `primary`, as in J2K.
 - The covers of the work's header, the grids, the suggestions and the global search keep their own sizes.

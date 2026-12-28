@@ -11,9 +11,7 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainRequest
-import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.destinationOf
-import eu.kanade.tachiyomi.ui.main.resolveRecents
 import kotlinx.coroutines.flow.Flow
 
 /** What a notification asks of the Extensions tab, which answers once, whenever it comes on screen. */
@@ -37,14 +35,11 @@ internal class ExtensionRequests {
 internal fun rememberExtensionRequests(
     backStack: NavBackStack<NavKey>,
     requests: Flow<MainRequest>,
-    state: () -> MainUiState,
 ): ExtensionRequests {
     val extensions = remember { ExtensionRequests() }
 
     DestinationRequestsEffect(requests = requests) { request ->
-        val current = destinationOf(backStack.lastOrNull())
-
-        extensions.open(backStack, state().resolveRecents(request, current), current)
+        extensions.open(backStack, request, destinationOf(backStack.lastOrNull()))
     }
 
     return extensions

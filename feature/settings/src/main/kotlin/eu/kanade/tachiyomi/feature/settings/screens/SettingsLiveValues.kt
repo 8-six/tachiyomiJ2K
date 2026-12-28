@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderSet
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsRecentsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSecurityItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsStorageItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
@@ -185,6 +186,8 @@ private fun appValues(
     advanced: SettingsAdvancedUiState,
 ): Map<String, String> =
     mapOf(
+        SettingsRecentsItems.downloadButton.key to state.recentsDownloadsChoice(resources).selectedLabel,
+        SettingsRecentsItems.historyGrouping.key to state.historyGroupingChoice(resources).selectedLabel,
         SettingsSecurityItems.lockAfter.key to state.lockAfterChoice(resources).selectedLabel,
         SettingsSecurityItems.secureScreen.key to state.secureScreenChoice(resources).selectedLabel,
         SettingsAppUpdateItems.autoUpdateApp.key to state.appUpdateChoice(resources).selectedLabel,

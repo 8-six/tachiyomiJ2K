@@ -3,28 +3,24 @@ package eu.kanade.tachiyomi.feature.recents.state
 import eu.kanade.tachiyomi.core.data.recents.RecentsReleaseHistory
 import eu.kanade.tachiyomi.domain.release.ReleasePredictor
 import java.time.LocalDate
-import java.time.ZoneId
 
 internal object UpcomingDaysBuilder {
     fun forecasts(
         histories: List<RecentsReleaseHistory>,
-        today: LocalDate,
-        zone: ZoneId,
-    ): List<UpcomingForecast> {
-        val until = lastUpcomingMonth(today).atEndOfMonth()
-
-        return histories.mapNotNull { entry ->
+        today: RecentsToday,
+        until: LocalDate,
+    ): List<UpcomingForecast> =
+        histories.mapNotNull { entry ->
             ReleasePredictor
-                .predict(history = entry.history, today = today, until = until, zone = zone)
+                .predict(history = entry.history, today = today.date, until = until, zone = today.zone)
                 ?.let { forecast -> UpcomingForecast(work = entry.work, forecast = forecast) }
         }
-    }
 
     /** One entry per day with a release, soonest first; the regular works of a day come before the rough ones. */
     fun days(
         forecasts: List<UpcomingForecast>,
         kindFilter: RecentsKindFilter,
-        query: String,
+        query: String = "",
     ): List<UpcomingDay> {
         val trimmed = query.trim()
         val shown =

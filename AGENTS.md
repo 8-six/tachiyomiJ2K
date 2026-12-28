@@ -33,6 +33,10 @@ The tests compare each screen with the images in `src/test/screenshots`. After a
 `tools/screenshots/record.sh :feature:library` and look at the new ones. A change in `:core:ui` or `:core:designsystem`
 shows in every feature: run it without a module to record them all.
 
+An image does not show an animation. `tools/motion/record.sh Recents` plays `RecentsMotionTest` on the whole app and
+makes `build/motion/recentes.gif`. Without a name it records every page, in about six minutes. A page that changes its
+buttons or its order needs its script in `app/src/test/.../motion` changed too: CI does not run them.
+
 ## Architecture
 
 **Modules.** `:app` holds the shell, the navigation, the Android services and the wiring. Each `:feature:*` holds

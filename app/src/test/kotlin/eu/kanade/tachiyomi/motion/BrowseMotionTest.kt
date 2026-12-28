@@ -1,0 +1,83 @@
+package eu.kanade.tachiyomi.motion
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_RESULTS_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_LANGUAGES_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_LIST_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.browseSourceTag
+import org.junit.Test
+
+internal class BrowseMotionTest : MotionTest() {
+    @Test
+    fun browse() =
+        record("explorar", startingTab = BROWSE_TAB) {
+            step("Fixar uma fonte")
+            hold(300)
+            longPress(hasTestTag(browseSourceTag(ExampleMangaSource.ID)))
+            tap(hasTestTag(SOURCE_MENU_PIN_TAG), then = 1_300)
+
+            step("Filtrar fontes")
+            tap(hasTestTag(BROWSE_FILTER_TAG))
+            back()
+
+            step("Rolar")
+            drag(from = Offset(x = 0.8f, y = 0.4f), by = Offset(x = -0.6f, y = 0f))
+            scroll(from = 0.75f, by = -0.3f)
+            scroll(from = 0.45f, by = 0.3f, millis = 96)
+
+            step("Idiomas e fontes")
+            tap(hasTestTag(BROWSE_LANGUAGES_TAG))
+            tap(hasText("Português", substring = true), inside = SOURCES_FILTER_LIST_TAG)
+            back()
+
+            step("Pesquisa global")
+            tap(hasTestTag(BROWSE_SEARCH_TAG))
+            type(hasSetTextAction(), "vento")
+            tap(hasTestTag(BROWSE_GLOBAL_SEARCH_TAG), then = 1_300)
+            back()
+            back()
+        }
+
+    @Test
+    fun source() =
+        record("fonte", startingTab = BROWSE_TAB) {
+            step("Abrir a fonte")
+            hold(300)
+            tap(hasTestTag(browseSourceTag(ExampleMangaSource.ID)), then = 1_300)
+
+            step("Rolar")
+            scroll(from = 0.75f, by = -0.4f)
+            scroll(from = 0.35f, by = 0.3f, millis = 96)
+
+            step("Novidades")
+            tap(hasTestTag(SOURCE_LATEST_TAG), then = 1_300)
+
+            step("Filtros")
+            tap(hasTestTag(SOURCE_FILTER_TAG))
+            tap(hasText("Gêneros"))
+            tap(hasContentDescription("Aventura", substring = true) or hasText("Aventura"))
+            tap(hasTestTag(SOURCE_FILTER_APPLY_TAG), then = 1_300)
+
+            step("Mostrar em lista")
+            tap(hasContentDescription("Mostrar em lista"))
+            tap(hasContentDescription("Mostrar em grade"))
+
+            step("Adicionar à biblioteca")
+            longPress(hasTitle(ExampleWorks.all.first { work -> !work.isFavorite }), inside = SOURCE_RESULTS_TAG)
+            back()
+
+            step("Voltar")
+            back()
+        }
+}

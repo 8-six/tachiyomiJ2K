@@ -121,6 +121,21 @@ android {
     }
 }
 
+// The motion tests record the screens for tools/motion/record.sh, which names the folder. Other runs leave them out.
+val motionOutput: Provider<String> = providers.gradleProperty("tachi.motion.output")
+
+tasks.withType<Test>().configureEach {
+    if (motionOutput.isPresent) {
+        systemProperty("tachi.motion.output", motionOutput.get())
+        // The names of the downloaded chapters have accents, which a computer without a locale refuses.
+        environment("LC_ALL", "C.UTF-8")
+        outputs.upToDateWhen { false }
+        maxParallelForks = 3
+    } else {
+        exclude("eu/kanade/tachiyomi/motion/**")
+    }
+}
+
 baselineProfile {
     automaticGenerationDuringBuild = false
     mergeIntoMain = true

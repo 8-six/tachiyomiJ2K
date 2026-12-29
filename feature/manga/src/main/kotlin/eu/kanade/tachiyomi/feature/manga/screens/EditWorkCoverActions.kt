@@ -11,12 +11,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
+import eu.kanade.tachiyomi.core.ui.components.ConnectedActions
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.components.ConnectedAction
-import eu.kanade.tachiyomi.feature.manga.components.ConnectedActions
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState

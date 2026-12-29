@@ -1,16 +1,14 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
@@ -22,10 +20,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,9 @@ fun TachiSearchCard(
  * The search card as J2K's Recents and Browse show it: the search icon, the field with its [hint], a clear button
  * while there is text, and the incognito mark before the tab's [actions]. [typedActions] join the clear button. Back
  * clears the text before it leaves the page.
+ *
+ * With [hasBackArrow], as on the main tabs, the icon becomes an arrow that leaves the search. A page with its own way
+ * back at the top keeps the icon.
  */
 @Suppress("LongParameterList") // The field, its texts and the card's slots.
 @Composable
@@ -72,20 +76,44 @@ fun TachiSearchBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
+    hasBackArrow: Boolean = false,
     typedActions: @Composable RowScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    BackHandler(enabled = field.text.isNotEmpty(), onBack = field::clearText)
+    val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val isOpen = hasBackArrow && isFocused
+    val isActive = isOpen || field.text.isNotEmpty()
+    val leave = {
+        field.clearText()
+
+        if (hasBackArrow) focusManager.clearFocus()
+    }
+
+    BackHandler(enabled = isActive, onBack = leave)
 
     TachiSearchCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.medium).size(TachiTokens.Icon),
+            if (hasBackArrow) {
+                SearchLeadingIcon(isActive = isActive, onClose = leave, onOpen = focusRequester::requestFocus)
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.medium).size(TachiTokens.Icon),
+                )
+            }
+
+            TachiBarSearchInput(
+                state = field,
+                onSearch = onSearch,
+                hint = { SearchHint(hint) },
+                modifier = fieldModifier.weight(1f).focusRequester(focusRequester),
+                interactionSource = interactionSource,
             )
-            SearchInput(field = field, hint = hint, onSearch = onSearch, modifier = fieldModifier.weight(1f))
 
             if (field.text.isNotEmpty()) {
                 TachiIconButton(icon = Icons.Default.Close, contentDescription = clearLabel, onClick = field::clearText)
@@ -99,36 +127,12 @@ fun TachiSearchBar(
 }
 
 @Composable
-private fun SearchInput(
-    field: TextFieldState,
-    hint: String,
-    onSearch: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val style = MaterialTheme.typography.bodyLarge
-
-    BasicTextField(
-        state = field,
-        lineLimits = TextFieldLineLimits.SingleLine,
-        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { onSearch() },
-        modifier = modifier,
-        decorator = { innerTextField ->
-            Box(contentAlignment = Alignment.CenterStart) {
-                if (field.text.isEmpty()) {
-                    Text(
-                        text = hint,
-                        style = style,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                innerTextField()
-            }
-        },
+private fun SearchHint(hint: String) {
+    Text(
+        text = hint,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }

@@ -49,7 +49,7 @@ class ClearDatabaseScreenTest {
             .assertHeightIsAtLeast(48.dp)
             .performClick()
         composeRule.onNodeWithContentDescription(string(UiR.string.ui_select_all)).performClick()
-        composeRule.onNodeWithContentDescription(string(R.string.clear_database_select_inverse)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_selection_invert)).performClick()
         composeRule.onNodeWithContentDescription(string(UiR.string.ui_more_options)).performClick()
         composeRule.onNodeWithText(string(R.string.select_uninstalled_sources)).performClick()
 

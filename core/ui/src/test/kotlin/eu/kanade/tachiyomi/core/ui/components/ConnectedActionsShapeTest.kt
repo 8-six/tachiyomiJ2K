@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.manga.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp

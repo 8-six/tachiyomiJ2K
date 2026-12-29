@@ -149,18 +149,17 @@ class SettingsNovelReaderViewModelTest {
     }
 
     @Test
-    fun `opening the search loads what the other pages load`() {
+    fun `a search loads what the other pages load`() {
         val book = SettingsNovelFont(name = "Book.ttf", label = "Book")
         val viewModel =
             SettingsViewModel(preferences, ShizukuInstallCheck { true }, novelFonts = FakeNovelFonts(book)) {
                 listOf(SettingsLibraryCategory(id = 1, name = "Reading"))
             }
 
-        viewModel.onEvent(SettingsEvent.SearchOpened)
+        viewModel.onEvent(SettingsEvent.SearchQueryChanged("font"))
 
         val state = viewModel.state.value
 
-        assertTrue(state.isSearchOpen)
         assertEquals(listOf(book), state.novel.importedFonts)
         assertEquals(listOf("Reading"), state.library.categories.map { it.name })
     }

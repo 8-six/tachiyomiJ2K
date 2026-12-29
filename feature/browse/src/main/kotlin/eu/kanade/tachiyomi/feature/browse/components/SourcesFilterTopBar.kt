@@ -1,11 +1,10 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,13 +18,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.rememberSearchField
+import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
+import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.domain.browse.SourcesSort
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
@@ -35,11 +37,7 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 const val SOURCES_FILTER_SEARCH_TAG = "sources_filter_search"
 const val SOURCES_FILTER_MORE_TAG = "sources_filter_more_action"
 
-/**
- * The bar of the languages and sources: back, the search, which opens in place of the title, and the ⋮ with J2K's sort
- * and its enable or disable all. Back closes an open search first.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The bar of the languages and sources, with J2K's sort and its enable or disable all in the ⋮, over the search. */
 @Composable
 internal fun SourcesFilterTopBar(
     state: SourcesFilterUiState,
@@ -47,44 +45,27 @@ internal fun SourcesFilterTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TachiTopBar(
-        title = {
-            if (state.isSearchOpen) {
-                BarSearchField(
-                    initialText = state.query,
-                    hint = stringResource(R.string.browse_sources_search),
-                    onTextChange = { text -> onEvent(SourcesFilterEvent.QueryChanged(text)) },
-                    onSearch = {},
-                    tag = SOURCES_FILTER_SEARCH_TAG,
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.browse_languages_and_sources),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        },
-        navigationIcon = {
-            TachiIconButton(
-                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(UiR.string.ui_back),
-                onClick = { if (state.isSearchOpen) onEvent(SourcesFilterEvent.SearchClosed) else onBack() },
-            )
-        },
-        actions = {
-            if (!state.isSearchOpen) {
+    Column(modifier = modifier) {
+        TachiTopBar(
+            title = stringResource(R.string.browse_languages_and_sources),
+            navigationIcon = {
                 TachiIconButton(
-                    icon = Icons.Default.Search,
-                    contentDescription = stringResource(UiR.string.ui_search),
-                    onClick = { onEvent(SourcesFilterEvent.SearchOpened) },
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(UiR.string.ui_back),
+                    onClick = onBack,
                 )
-            }
-
-            FilterMenu(sort = state.sort, onEvent = onEvent)
-        },
-        modifier = modifier,
-    )
+            },
+            actions = { FilterMenu(sort = state.sort, onEvent = onEvent) },
+        )
+        TachiSearchBar(
+            field = rememberSearchField(state.query) { text -> onEvent(SourcesFilterEvent.QueryChanged(text)) },
+            hint = stringResource(R.string.browse_sources_search),
+            clearLabel = stringResource(UiR.string.ui_clear_search),
+            onSearch = rememberTypingEnd(),
+            modifier = Modifier.tachiSearchCardPlace(),
+            fieldModifier = Modifier.testTag(SOURCES_FILTER_SEARCH_TAG),
+        )
+    }
 }
 
 @Composable

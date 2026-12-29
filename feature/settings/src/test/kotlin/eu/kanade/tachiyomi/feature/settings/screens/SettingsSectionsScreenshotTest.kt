@@ -58,11 +58,11 @@ class SettingsSectionsScreenshotTest {
     fun `main without icons dark`() = capture(Look.DARK) { Main(it.copy(isSettingsIconsVisible = false)) }
 
     @Test
-    fun `search light`() = capture(Look.LIGHT) { Main(it.copy(isSearchOpen = true, searchQuery = "theme")) }
+    fun `search light`() = capture(Look.LIGHT) { Main(it.copy(searchQuery = "theme")) }
 
     @Test
     @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
-    fun `search portuguese dark`() = capture(Look.DARK) { Main(it.copy(isSearchOpen = true, searchQuery = "tema")) }
+    fun `search portuguese dark`() = capture(Look.DARK) { Main(it.copy(searchQuery = "tema")) }
 
     @Test
     fun `appearance light`() = capture(Look.LIGHT) { Appearance(it) }

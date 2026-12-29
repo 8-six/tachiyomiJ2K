@@ -45,6 +45,7 @@ internal fun BrowseSearchBar(
         onSearch = search ?: endTyping,
         modifier = modifier,
         fieldModifier = Modifier.testTag(BROWSE_SEARCH_TAG),
+        hasBackArrow = true,
         typedActions = {
             if (search != null) {
                 TachiIconButton(

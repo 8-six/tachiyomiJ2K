@@ -251,7 +251,7 @@ private fun ColumnScope.RemoveEntries(
         onPick { onMassAction(EntryMassAction.REMOVE_READ) }
     }
 
-    Entry(R.string.entry_download_custom_range, painterResource(R.drawable.ic_select_all_24dp)) {
+    Entry(R.string.entry_download_custom_range, painterResource(UiR.drawable.ic_select_all_24dp)) {
         onPick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)) }
     }
 }

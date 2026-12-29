@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -142,6 +143,15 @@ internal class MotionRecorder(
             hold(TYPE_MILLIS)
         }
 
+        hold(then)
+    }
+
+    /** The keyboard's own key on [target], which runs a search. */
+    fun submit(
+        target: SemanticsMatcher,
+        then: Int = SETTLE_MILLIS,
+    ) {
+        find(target).performImeAction()
         hold(then)
     }
 

@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -129,8 +128,6 @@ fun SourceContent(
             removals = state.removals,
         )
     }
-
-    BackHandler(enabled = state.isSearchOpen) { onEvent(SourceEvent.SearchClosed) }
 
     TachiScaffold(
         modifier = modifier.testTag(SOURCE_SCREEN_TAG),

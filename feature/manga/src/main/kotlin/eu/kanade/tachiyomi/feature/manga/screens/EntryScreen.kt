@@ -2,14 +2,10 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,11 +45,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -62,6 +56,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionReveal
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
@@ -428,19 +423,9 @@ private fun SelectionModeBar(
     state: EntryUiState,
     actions: EntryActions,
 ) {
-    val isReduced = LocalReduceMotion.current
-    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val isShown = state.selection.paths.isNotEmpty() && state.selection.rangeAction == null
-    // The picks are gone while the bar leaves, so it leaves with the last ones.
-    var shown by remember { mutableStateOf(state) }
 
-    if (isShown) shown = state
-
-    AnimatedVisibility(
-        visible = isShown,
-        enter = if (isReduced) EnterTransition.None else slideInVertically(spatial) { height -> height } + fadeIn(),
-        exit = if (isReduced) ExitTransition.None else slideOutVertically(spatial) { height -> height } + fadeOut(),
-    ) {
+    TachiSelectionReveal(selection = state.takeIf { isShown }) { shown ->
         EntrySelectionBar(
             state = shown,
             onAction = actions.onBulkAction,

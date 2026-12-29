@@ -211,6 +211,27 @@ class MainContentTest {
     }
 
     @Test
+    fun `a page with its own bottom bar hides the tabs until it is done`() {
+        var isTaken by mutableStateOf(true)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MainContent(
+                    state = MainUiState(),
+                    destination = MainDestination.LIBRARY,
+                    onEvent = {},
+                    onDestinationSelect = {},
+                    isBottomTaken = isTaken,
+                ) {}
+            }
+        }
+
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+        composeRule.runOnIdle { isTaken = false }
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
+    }
+
+    @Test
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `bottom bar uses the Portuguese strings`() {
         show(MainUiState(), destination = MainDestination.LIBRARY)

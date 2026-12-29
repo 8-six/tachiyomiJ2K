@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -18,8 +18,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,17 +25,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.core.ui.R as UiR
+import eu.kanade.tachiyomi.core.ui.R
 
-// The search icon and the back arrow swap with a short fade and a small scale, not a cut.
+/**
+ * What opens and leaves the search of a main tab: the magnifier, and the back arrow in its place while the search
+ * [isActive]. The two swap with a short fade and a small scale.
+ */
 @Composable
-internal fun SearchLeadingIcon(
+fun SearchLeadingIcon(
     isActive: Boolean,
     onClose: () -> Unit,
     onOpen: () -> Unit,
-    onLongClick: (() -> Unit)?,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val isReduced = LocalReduceMotion.current
 
@@ -49,7 +48,7 @@ internal fun SearchLeadingIcon(
         if (isSearching) {
             TachiIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(UiR.string.ui_close_search),
+                contentDescription = stringResource(R.string.ui_close_search),
                 onClick = onClose,
             )
         } else {
@@ -63,7 +62,7 @@ private fun SearchIconButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
-    val label = stringResource(UiR.string.ui_search)
+    val label = stringResource(R.string.ui_search)
 
     TachiTooltip(label = label, isEnabled = onLongClick == null) {
         Box(
@@ -89,12 +88,13 @@ private fun SearchIconButton(
 }
 
 private const val SEARCH_ICON_SCALE = 0.85f
+private const val SWAP_MILLIS = 150
 
 // Fade through with a light scale: the old icon leaves in 90 ms, the new one settles in as it fades in.
 private fun searchIconSwap(isReduced: Boolean): ContentTransform {
     if (isReduced) return EnterTransition.None togetherWith ExitTransition.None
 
-    val settle = tween<Float>(durationMillis = SEARCH_TEXT_MILLIS, delayMillis = 60)
+    val settle = tween<Float>(durationMillis = SWAP_MILLIS, delayMillis = 60)
     val enter = fadeIn(settle) + scaleIn(animationSpec = settle, initialScale = SEARCH_ICON_SCALE)
 
     return enter togetherWith fadeOut(tween(durationMillis = 90))

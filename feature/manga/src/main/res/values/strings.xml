@@ -141,10 +141,7 @@
     <string name="entry_action_unread">Unread</string>
     <string name="entry_action_bookmark">Bookmark</string>
     <string name="entry_action_remove_bookmark">Unmark</string>
-    <string name="entry_action_more">More</string>
-    <string name="entry_selection_close">Close selection</string>
     <string name="entry_select">Select</string>
-    <string name="entry_select_inverse">Invert selection</string>
     <string name="entry_delete_downloads">Delete downloads</string>
     <plurals name="entry_delete_downloads_question">
         <item quantity="one">Delete the download of %1$d chapter?</item>

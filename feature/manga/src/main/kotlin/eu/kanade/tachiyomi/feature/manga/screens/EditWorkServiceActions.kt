@@ -16,10 +16,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
+import eu.kanade.tachiyomi.core.ui.components.ConnectedActions
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.components.ConnectedAction
-import eu.kanade.tachiyomi.feature.manga.components.ConnectedActions
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookupFields
 import eu.kanade.tachiyomi.feature.manga.state.comparedTo

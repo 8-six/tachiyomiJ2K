@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.R
 import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
+import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
+import eu.kanade.tachiyomi.core.ui.components.ConnectedActions
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
@@ -54,6 +56,7 @@ import eu.kanade.tachiyomi.core.ui.components.IncognitoScope
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
+import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
@@ -107,8 +110,11 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionActions
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionCount
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
@@ -204,9 +210,11 @@ internal fun ButtonSection() {
         SpecimenRow("TachiExtendedFab") {
             Box(modifier = Modifier.width(FabRoom)) { Fab(isExpanded = true) }
             Fab(isExpanded = false)
+            Box(modifier = Modifier.width(FabRoom)) { Fab(isExpanded = true, isSecondary = true) }
         }
 
         Specimen("TachiButtonPair") { ButtonPair() }
+        Specimen("ConnectedActions") { ConnectedActions(actions = kitActions()) }
 
         Specimen("TachiSegmentedButtons") {
             TachiSegmentedButtons(options = listOf("Grid", "List", "Compact"), selectedIndex = 0, onSelect = {})
@@ -535,6 +543,17 @@ internal fun BarSection() {
             )
         }
 
+        Specimen("TachiSelectionTopBar, TachiSelectionCount") {
+            TachiSelectionTopBar(
+                title = { TachiSelectionCount(count = 3, label = { count -> "$count selected" }) },
+                onClose = {},
+                onSelectAll = {},
+                onInvert = {},
+            )
+        }
+
+        Specimen("TachiSelectionActions") { TachiSelectionActions(actions = kitActions(), menu = { _, _ -> }) }
+
         Specimen("TachiSheetHeader") { TachiSheetHeader(title = "Sheet title", actions = { RefreshButton() }) }
         Specimen("TachiCollapsingTitle") {
             TachiCollapsingTitle(title = "Library", scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior())
@@ -555,6 +574,11 @@ internal fun BarSection() {
                     actions = { RefreshButton() },
                 )
             }
+        }
+
+        SpecimenRow("SearchLeadingIcon") {
+            SearchLeadingIcon(isActive = false, onClose = {}, onOpen = {})
+            SearchLeadingIcon(isActive = true, onClose = {}, onOpen = {})
         }
 
         Specimen("TachiLargeScaffold") {
@@ -658,11 +682,27 @@ private fun ScaffoldSample() {
 }
 
 @Composable
-private fun Fab(isExpanded: Boolean) {
-    TachiExtendedFab(expanded = isExpanded, onClick = {}, label = "Resume", description = "Resume") {
+private fun Fab(
+    isExpanded: Boolean,
+    isSecondary: Boolean = false,
+) {
+    TachiExtendedFab(
+        expanded = isExpanded,
+        onClick = {},
+        label = "Resume",
+        description = "Resume",
+        isSecondary = isSecondary,
+    ) {
         Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null)
     }
 }
+
+@Composable
+private fun kitActions(): List<ConnectedAction> =
+    listOf(
+        ConnectedAction(icon = rememberVectorPainter(Icons.Default.Refresh), label = "Update", onClick = {}),
+        ConnectedAction(icon = rememberVectorPainter(Icons.Default.Delete), label = "Remove", onClick = {}),
+    )
 
 @Composable
 private fun SmallCover() {

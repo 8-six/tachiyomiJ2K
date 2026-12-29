@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okio.Buffer
@@ -25,10 +26,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SourceCoverRequestsTest {
+    // A server can get the port of the test before it, whose covers are still on disk.
+    private val folder = UUID.randomUUID()
     private val context = RuntimeEnvironment.getApplication()
     private val server = MockWebServer()
     private val registry = SourceRegistry()
@@ -61,7 +66,7 @@ class SourceCoverRequestsTest {
         runBlocking {
             load(sourceId = 2L, path = "/cover.png")
 
-            val request = server.takeRequest()
+            val request = takeRequest()
 
             assertEquals("https://second.example/", request.headers["Referer"])
             assertEquals("client-2", request.headers["X-Client"])
@@ -72,7 +77,7 @@ class SourceCoverRequestsTest {
         runBlocking {
             load(sourceId = MERGED_SOURCE_ID, path = "/cover.png")
 
-            assertEquals("https://second.example/", server.takeRequest().headers["Referer"])
+            assertEquals("https://second.example/", takeRequest().headers["Referer"])
         }
 
     @Test
@@ -90,7 +95,7 @@ class SourceCoverRequestsTest {
         runBlocking {
             load(sourceId = 9L, path = "/cover.png")
 
-            val request = server.takeRequest()
+            val request = takeRequest()
 
             assertNull(request.headers["Referer"])
             assertNull(request.headers["X-Client"])
@@ -103,7 +108,7 @@ class SourceCoverRequestsTest {
                 registry.replace("third", listOf(HeaderSource(id = 3L, referer = "https://third.example/")))
             }
 
-            assertEquals("https://third.example/", server.takeRequest().headers["Referer"])
+            assertEquals("https://third.example/", takeRequest().headers["Referer"])
         }
 
     @Test
@@ -114,6 +119,9 @@ class SourceCoverRequestsTest {
 
             assertEquals(1, server.requestCount)
         }
+
+    private fun takeRequest(): RecordedRequest =
+        checkNotNull(server.takeRequest(REQUEST_SECONDS, TimeUnit.SECONDS)) { "the server was asked for nothing" }
 
     private suspend fun load(
         sourceId: Long,
@@ -134,7 +142,7 @@ class SourceCoverRequestsTest {
         val request =
             ImageRequest
                 .Builder(context)
-                .data(sourceCover(sourceId = sourceId, url = server.url(path).toString()))
+                .data(sourceCover(sourceId = sourceId, url = server.url("/$folder$path").toString()))
                 .memoryCachePolicy(CachePolicy.DISABLED)
                 .build()
 
@@ -187,6 +195,7 @@ class SourceCoverRequestsTest {
     }
 
     private companion object {
+        const val REQUEST_SECONDS = 10L
         const val RESPONSES = 2
         const val COVER_SIZE = 24
         const val PNG_QUALITY = 100

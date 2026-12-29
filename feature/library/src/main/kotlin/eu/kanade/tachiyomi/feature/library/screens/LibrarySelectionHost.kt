@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -14,12 +15,15 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
-// What the selection's "Edit" and "Share" open over the library.
+// Back ends the selection before it leaves the page. "Edit" and "Share" open over the library.
 @Composable
 internal fun LibrarySelectionHost(
     state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
 ) {
+    // Added as the selection starts, so it comes before what the page had open.
+    if (state.isSelecting) BackHandler { onEvent(LibraryEvent.SelectionCleared) }
+
     state.bulkEdit?.let { form ->
         LibraryBulkEditDialog(form = form, covers = state.selectedCovers(), onEvent = onEvent)
     }

@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -10,13 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -39,12 +35,12 @@ import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.rememberSearchField
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
-import kotlinx.coroutines.flow.drop
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSIONS_STORES_TAG = "extensions_stores"
@@ -88,21 +84,14 @@ internal fun ExtensionsTopBar(
     }
 }
 
-// The field owns the text, so typing never waits for the state.
 @Composable
 private fun ExtensionsSearch(
     state: ExtensionsUiState,
     onEvent: (ExtensionsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val field = rememberTextFieldState(state.query)
-    val latestOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }
-            .drop(1)
-            .collect { query -> latestOnEvent(ExtensionsEvent.QueryChanged(query)) }
-    }
+    val field =
+        rememberSearchField(state.query) { query -> onEvent(ExtensionsEvent.QueryChanged(query)) }
 
     TachiSearchBar(
         field = field,
@@ -110,6 +99,7 @@ private fun ExtensionsSearch(
         clearLabel = stringResource(UiR.string.ui_clear_search),
         onSearch = rememberTypingEnd(),
         modifier = modifier,
+        hasBackArrow = true,
         actions = { FilterMenu(state = state, onEvent = onEvent) },
     )
 }

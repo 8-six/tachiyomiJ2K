@@ -30,9 +30,6 @@
         <item quantity="other">%1$d selecionadas</item>
         <item quantity="many">%1$d selecionadas</item>
     </plurals>
-    <string name="library_selection_close">Fechar seleção</string>
-    <string name="library_select_inverse">Inverter seleção</string>
-    <string name="library_selection_more">Mais ações da seleção</string>
     <string name="library_mark_as_read">Marcar como lida</string>
     <string name="library_mark_as_unread">Marcar como não lida</string>
     <string name="library_marked_as_read">Marcadas como lidas</string>
@@ -175,7 +172,6 @@
     <string name="library_kind_manga">Mangás</string>
     <string name="library_categories_updated">Categorias atualizadas</string>
     <string name="library_migrate">Migrar</string>
-    <string name="library_remove">Excluir</string>
     <string name="library_remove_downloads">Excluir downloads</string>
     <string name="library_remove_from_library">Remover da biblioteca</string>
     <string name="library_removed_from_library">Removido da biblioteca</string>

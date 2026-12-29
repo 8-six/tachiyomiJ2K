@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -89,8 +88,6 @@ fun SourcesFilterContent(
                 )
             }
     }
-
-    BackHandler(enabled = state.isSearchOpen) { onEvent(SourcesFilterEvent.SearchClosed) }
 
     TachiScaffold(
         modifier = modifier.testTag(SOURCES_FILTER_SCREEN_TAG),

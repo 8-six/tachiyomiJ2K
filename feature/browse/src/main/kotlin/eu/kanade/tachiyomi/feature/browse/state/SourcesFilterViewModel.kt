@@ -105,8 +105,6 @@ class SourcesFilterViewModel(
 
             is SourcesFilterEvent.QueryChanged,
             is SourcesFilterEvent.LanguageFolded,
-            SourcesFilterEvent.SearchOpened,
-            SourcesFilterEvent.SearchClosed,
             SourcesFilterEvent.NoticeShown,
             -> {}
         }

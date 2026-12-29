@@ -81,7 +81,7 @@ class SettingsViewModel(
             matchMigrationSources(isPinned = applied == SettingsEvent.MatchPinnedSourcesRequested)
         } else {
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
-            if (applied == SettingsEvent.SearchOpened) loadSearchedValues()
+            if (applied is SettingsEvent.SearchQueryChanged && state.value.searchQuery.isBlank()) loadSearchedValues()
             change(applied)
         }
     }
@@ -186,7 +186,6 @@ class SettingsViewModel(
             loaded.copy(
                 library = loaded.library.copy(categories = current.library.categories),
                 downloads = loaded.downloads.copy(usedBytes = current.downloads.usedBytes),
-                isSearchOpen = current.isSearchOpen,
                 searchQuery = current.searchQuery,
                 isShizukuDialogVisible = current.isShizukuDialogVisible,
                 isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,

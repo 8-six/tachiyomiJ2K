@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.manga.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,12 +31,10 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 
 private val FloatingPanelCorner = 28.dp
-internal val FloatingPanelPadding = 8.dp
-internal val FloatingPanelMaxWidth = 480.dp
+val FloatingPanelPadding = 8.dp
+val FloatingPanelMaxWidth = 480.dp
 
 private val InnerCorner = 6.dp
 private val GroupGap = 2.dp
@@ -47,7 +45,7 @@ private const val DISABLED_ALPHA = 0.38f
 /** Actions of equal weight as one connected button group, each named under its icon. */
 @Suppress("UnstableCollections") // The cells are built with the bar that holds them.
 @Composable
-internal fun ConnectedActions(
+fun ConnectedActions(
     actions: List<ConnectedAction>,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondaryContainer,

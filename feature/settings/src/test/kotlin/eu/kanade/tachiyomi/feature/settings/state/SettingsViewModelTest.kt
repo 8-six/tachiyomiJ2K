@@ -371,7 +371,7 @@ class SettingsViewModelTest {
 
         val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
-        viewModel.onEvent(SettingsEvent.SearchOpened)
+        viewModel.onEvent(SettingsEvent.SearchQueryChanged("contrast"))
         viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.contrast.key))
 
         assertFalse(preferences.colorContrast().isSet())
@@ -379,7 +379,7 @@ class SettingsViewModelTest {
         assertEquals(ThemeDensity.COMPACT, viewModel.state.value.density)
         assertEquals(setOf(SettingsItems.density.key), viewModel.state.value.modifiedKeys)
         // What the page shows besides the preferences stays.
-        assertTrue(viewModel.state.value.isSearchOpen)
+        assertEquals("contrast", viewModel.state.value.searchQuery)
     }
 
     @Test
@@ -453,19 +453,5 @@ class SettingsViewModelTest {
 
         assertFalse(viewModel.state.value.isSettingsIconsVisible)
         assertEquals(setOf(SettingsItems.settingsIcons.key), viewModel.state.value.modifiedKeys)
-    }
-
-    @Test
-    fun `search events open filter and close the search`() {
-        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
-
-        viewModel.onEvent(SettingsEvent.SearchOpened)
-        viewModel.onEvent(SettingsEvent.SearchQueryChanged("theme"))
-        assertTrue(viewModel.state.value.isSearchOpen)
-        assertEquals("theme", viewModel.state.value.searchQuery)
-
-        viewModel.onEvent(SettingsEvent.SearchClosed)
-        assertFalse(viewModel.state.value.isSearchOpen)
-        assertEquals("", viewModel.state.value.searchQuery)
     }
 }

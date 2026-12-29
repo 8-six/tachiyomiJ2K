@@ -46,6 +46,7 @@ internal fun RecentsTopBar(
             hint = stringResource(R.string.recents_search),
             onQueryChange = { query -> onEvent(RecentsEvent.QueryChanged(query)) },
             modifier = place,
+            hasBackArrow = true,
             actions = { RecentsFilterMenu(state = state, onEvent = onEvent) },
         )
     }

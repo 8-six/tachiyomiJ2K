@@ -197,17 +197,15 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `search says when nothing matches and back closes it`() {
+    fun `search says when nothing matches and clearing it brings the sections back`() {
         show(section = SettingsSection.MAIN)
 
         composeRule.onNodeWithText(string(R.string.search_settings)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("zzzz")
         composeRule.onNodeWithText(string(R.string.no_results_found)).assertIsDisplayed()
 
-        composeRule.onNodeWithContentDescription(string(UiR.string.ui_clear)).performClick()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_clear_search)).performClick()
         composeRule.onNodeWithText(string(R.string.no_results_found)).assertDoesNotExist()
-
-        composeRule.onNodeWithContentDescription(string(UiR.string.ui_back)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
     }
 

@@ -1,17 +1,14 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -35,13 +32,15 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionReveal
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionActions
+import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionTopBar
 import eu.kanade.tachiyomi.feature.library.components.iconRes
 import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
-import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
 import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -131,6 +130,11 @@ fun FilteredLibraryContent(
                 onBack = onBack,
             )
         },
+        bottomBar = {
+            TachiSelectionReveal(selection = state.takeIf { it.isSelecting }) { shown ->
+                LibrarySelectionActions(state = shown, onEvent = onEvent)
+            }
+        },
         snackbarHost = { TachiSnackbarHost(moves.host) },
         floatingActionButtonPosition = state.display.hopperPosition(),
         floatingActionButton = {
@@ -195,12 +199,8 @@ private fun FilteredLibraryTopBar(
     onSheetChange: (LibrarySheet) -> Unit,
     onBack: () -> Unit,
 ) {
-    val selectionBar = state.librarySelectionBar(onEvent)
-
-    if (selectionBar != null) {
-        Box(modifier = Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-            selectionBar(Modifier.fillMaxWidth().padding(TachiTokens.Spacing))
-        }
+    if (state.isSelecting) {
+        LibrarySelectionTopBar(count = state.selectedKeys.size, onEvent = onEvent)
     } else {
         TachiTopBar(
             title = title,

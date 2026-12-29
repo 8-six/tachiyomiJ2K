@@ -21,9 +21,9 @@ sealed interface SourceEvent {
 
     data object LatestSelected : Results
 
-    data object SearchOpened : Results
+    data object SearchFocused : Results
 
-    data object SearchClosed : Results
+    data object HistoryClosed : Results
 
     data class SearchTextChanged(
         val text: String,

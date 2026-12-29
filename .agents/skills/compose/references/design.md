@@ -39,12 +39,16 @@ problem is in `error`.
 
 ## Actions
 
-- **Main button**: at the bottom of the screen or the sheet, in `primary`, to the right of the other choice, the two
-  joined. A form that is longer than the screen has "Save" at the top instead.
+- **Main button**: on a screen it floats at the end, a `TachiExtendedFab` in `primary`, with a second choice before it
+  as `isSecondary`. It is there only while it can act. In a sheet it is at the bottom, to the right of the other choice,
+  the two joined. A form that is longer than the screen has "Save" at the top instead.
+- **Search**: a `TachiSearchBar` under the title, which stays in place while it is used. On the main tabs its icon
+  becomes an arrow that leaves the search (`hasBackArrow`). Other pages have their arrow at the top. The X only clears
+  the text.
 - **Menu**: an action has an icon before it. What is on or off has a checkbox at the end, and the menu stays open for
   the next one. One choice of many shows the chosen one in `primary`.
-- **Selecting the chapters of a work**: the top bar becomes close, the count, select all and invert. The bottom bar has
-  the actions, with the rest under "More".
+- **Selecting works or chapters**: the top bar becomes `TachiSelectionTopBar`, with close, the count, select all and
+  invert. `TachiSelectionActions` takes the bottom, over the tabs, with the rest under "More".
 - **One choice of many**: two or three short options are connected buttons in the row. More open a bottom sheet with the
   radio at the end, and a tap picks and closes. Inside a sheet the choice opens a dialog, so sheets never stack.
 - **Number**: a `−`, the value and a `+`, for a reader who wants one step more or less. A slider is for what is judged
@@ -53,7 +57,6 @@ problem is in `error`.
   whose second line says what is set.
 - **Confirm what cannot be undone**: the confirm button is in `error`, as for deleting downloads or clearing data.
   Marking as read, or a removal that offers Undo, keeps `primary`.
-- **Floating button**: `primary` with `onPrimary`.
 - **Chapter download button**: `ChapterDownloadButton` everywhere. A tap downloads or retries. In the other states it
   opens a menu: download now, cancel or delete, whichever the state allows.
 

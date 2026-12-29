@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -92,6 +93,7 @@ fun TachiNavDisplay(
     val motion = remember { PageMotionState() }
     val tabs = rememberKeptTabs()
     val readerReturns = remember { ReaderReturnState() }
+    val selectingTabs = remember { mutableStateSetOf<MainDestination>() }
 
     LaunchedEffect(backStack, readerReturns) {
         snapshotFlow { backStack.toList() }.collect(readerReturns::onBackStackChanged)
@@ -142,6 +144,9 @@ fun TachiNavDisplay(
                     extensionRequests = extensionRequests,
                     onBrowseClick = { latestSelect(MainDestination.BROWSE) },
                     readerReturns = readerReturns,
+                    onSelectingChange = { tab, isSelecting ->
+                        if (isSelecting) selectingTabs.add(tab) else selectingTabs.remove(tab)
+                    },
                 )
             }
         }
@@ -156,6 +161,7 @@ fun TachiNavDisplay(
         onDestinationSelect = handleTabTap,
         modifier = modifier,
         onTabLongPress = handleTabLongPress,
+        isBottomTaken = currentDestination in selectingTabs,
     ) {
         TachiSharedTransitionLayout(
             direction = sharedTransitionDirection,
@@ -261,6 +267,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     extensionRequests: ExtensionRequests,
     onBrowseClick: () -> Unit,
     readerReturns: ReaderReturnState,
+    onSelectingChange: (tab: MainDestination, isSelecting: Boolean) -> Unit,
 ) {
     libraryEntry(
         graph = graph,
@@ -268,6 +275,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         libraryReloadEvents = libraryReloadEvents,
         libraryReselectEvents = libraryReselectEvents,
         onBrowseClick = onBrowseClick,
+        onSelectingChange = onSelectingChange,
     )
     shellEntries(
         graph = graph,
@@ -287,6 +295,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
+    onSelectingChange: (tab: MainDestination, isSelecting: Boolean) -> Unit,
 ) {
     entry<LibraryRoute>(metadata = TabPageMetadata) { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
@@ -325,6 +334,9 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
             reselectEvents = libraryReselectEvents,
+            onSelectingChange = { isSelecting ->
+                destinationOf(route)?.let { tab -> onSelectingChange(tab, isSelecting) }
+            },
             readingTransitionKey = readingTransitionKey,
             onStartReading = { key ->
                 val entry = EntryRoute(sourceId = key.sourceId, path = key.path)

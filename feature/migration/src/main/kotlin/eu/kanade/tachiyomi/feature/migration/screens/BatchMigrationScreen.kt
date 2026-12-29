@@ -3,12 +3,15 @@ package eu.kanade.tachiyomi.feature.migration.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,18 +20,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.counted
 import eu.kanade.tachiyomi.feature.migration.overlays.BatchMigrationMenu
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
@@ -99,6 +106,7 @@ fun BatchMigrationContent(
                 actions = { BatchMigrationActions(state = state, onEvent = onEvent) },
             )
         },
+        floatingActionButton = { BatchMigrationButtons(state = state, onEvent = onEvent) },
     ) { padding ->
         BatchMigrationBody(state = state, onEvent = onEvent, onDone = onDone, contentPadding = padding)
     }
@@ -125,6 +133,59 @@ private fun BatchMigrationActions(
 }
 
 @Composable
+private fun BatchMigrationButtons(
+    state: BatchMigrationUiState,
+    onEvent: (BatchMigrationEvent) -> Unit,
+) {
+    if (state.phase == BatchMigrationPhase.OPTIONS && state.options.isStartAvailable) {
+        val label = stringResource(R.string.migration_batch_start)
+
+        TachiExtendedFab(
+            expanded = true,
+            onClick = { onEvent(BatchMigrationEvent.StartClicked) },
+            label = label,
+            description = label,
+            icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
+        )
+    }
+
+    if (state.isApplyAvailable) ApplyButtons(count = state.foundCount, onEvent = onEvent)
+}
+
+@Composable
+private fun ApplyButtons(
+    count: Int,
+    onEvent: (BatchMigrationEvent) -> Unit,
+) {
+    val spacing = LocalTachiSpacing.current
+    val copyLabel = stringResource(R.string.migration_mode_copy)
+    val moveLabel =
+        counted(id = R.plurals.migration_batch_move, count = count) ?: stringResource(R.string.migration_mode_move)
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.scaled(12.dp), Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(spacing.small),
+        modifier = Modifier.padding(start = spacing.scaled(16.dp)),
+    ) {
+        TachiExtendedFab(
+            expanded = true,
+            onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.COPY)) },
+            label = copyLabel,
+            description = counted(id = R.plurals.migration_batch_copy, count = count) ?: copyLabel,
+            isSecondary = true,
+            icon = { Icon(imageVector = Icons.Filled.Add, contentDescription = null) },
+        )
+        TachiExtendedFab(
+            expanded = true,
+            onClick = { onEvent(BatchMigrationEvent.ApplyAllClicked(MigrationMode.MOVE)) },
+            label = moveLabel,
+            description = moveLabel,
+            icon = { Icon(painter = painterResource(R.drawable.ic_swap_horiz_24dp), contentDescription = null) },
+        )
+    }
+}
+
+@Composable
 private fun BatchMigrationBody(
     state: BatchMigrationUiState,
     onEvent: (BatchMigrationEvent) -> Unit,
@@ -143,7 +204,6 @@ private fun BatchMigrationBody(
             MigrationOptionsPane(
                 options = state.options,
                 onEvent = { event -> onEvent(BatchMigrationEvent.Options(event)) },
-                onStart = { onEvent(BatchMigrationEvent.StartClicked) },
                 contentPadding = contentPadding,
             )
         }

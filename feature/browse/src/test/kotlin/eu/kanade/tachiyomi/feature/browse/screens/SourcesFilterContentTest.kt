@@ -20,7 +20,6 @@ import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourcesToggleNotice
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -145,23 +144,18 @@ class SourcesFilterContentTest {
     }
 
     @Test
-    fun `a search shows the matches of closed languages and back closes it`() {
+    fun `a search shows the matches of closed languages`() {
         val events = mutableListOf<SourcesFilterEvent>()
-        var isBack = false
 
-        show(
-            loaded.copy(isSearchOpen = true, query = "dex", openLanguages = emptySet()),
-            onEvent = { events += it },
-            onBack = { isBack = true },
-        )
+        show(loaded.copy(query = "dex", openLanguages = emptySet()), onEvent = { events += it })
 
         composeRule.onNodeWithText("MangaDex").assertIsDisplayed()
         composeRule.onNodeWithText("All sources").assertDoesNotExist()
         composeRule.onNodeWithTag(SOURCES_FILTER_SEARCH_TAG).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.onNodeWithContentDescription("Clear search").performClick()
+        composeRule.waitForIdle()
 
-        assertEquals(listOf<SourcesFilterEvent>(SourcesFilterEvent.SearchClosed), events)
-        assertFalse(isBack)
+        assertEquals(listOf<SourcesFilterEvent>(SourcesFilterEvent.QueryChanged("")), events)
     }
 
     @Test

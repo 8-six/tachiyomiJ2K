@@ -175,14 +175,13 @@ class SourceViewModelTest {
         }
 
     @Test
-    fun `closing the search goes back to the source's own list`() =
+    fun `clearing the search goes back to the source's own list`() =
         withViewModel { _, viewModel ->
             search(viewModel, "blue")
 
-            viewModel.onEvent(SourceEvent.SearchClosed)
+            viewModel.onEvent(SourceEvent.SearchTextChanged(""))
             advanceUntilIdle()
 
-            assertFalse(viewModel.state.value.isSearchOpen)
             assertEquals(CatalogSection.Popular, viewModel.state.value.section)
             assertEquals("/popular-1-1", viewModel.paths().first())
         }
@@ -236,6 +235,21 @@ class SourceViewModelTest {
             viewModel.onEvent(SourceEvent.SavedSearchesOpened)
 
             assertEquals(null, viewModel.state.value.draftFilters)
+            assertTrue(viewModel.state.value.isHistoryShown)
+        }
+
+    @Test
+    fun `the saved searches row clears a search that ran`() =
+        withViewModel { _, viewModel ->
+            search(viewModel, "blue")
+            val sets = viewModel.state.value.searchTextSets
+
+            viewModel.onEvent(SourceEvent.SavedSearchesOpened)
+            advanceUntilIdle()
+
+            assertEquals("", viewModel.state.value.searchText)
+            assertEquals(sets + 1, viewModel.state.value.searchTextSets)
+            assertEquals(CatalogSection.Popular, viewModel.state.value.section)
             assertTrue(viewModel.state.value.isHistoryShown)
         }
 
@@ -555,7 +569,7 @@ class SourceViewModelTest {
         viewModel: SourceViewModel,
         query: String,
     ) {
-        viewModel.onEvent(SourceEvent.SearchOpened)
+        viewModel.onEvent(SourceEvent.SearchFocused)
         viewModel.onEvent(SourceEvent.SearchTextChanged(query))
         viewModel.onEvent(SourceEvent.SearchSubmitted)
         advanceUntilIdle()

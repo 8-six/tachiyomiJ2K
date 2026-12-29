@@ -127,20 +127,20 @@ private fun ClearDatabaseActions(
                 modifier = Modifier.size(TachiTokens.TouchTarget),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_select_all_24dp),
+                    painter = painterResource(UiR.drawable.ic_select_all_24dp),
                     contentDescription = stringResource(UiR.string.ui_select_all),
                 )
             }
         }
 
-        TachiTooltip(label = stringResource(R.string.clear_database_select_inverse)) {
+        TachiTooltip(label = stringResource(UiR.string.ui_selection_invert)) {
             TachiIconButton(
                 onClick = { onEvent(ClearDatabaseEvent.SelectInverse) },
                 modifier = Modifier.size(TachiTokens.TouchTarget),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_flip_to_back_24dp),
-                    contentDescription = stringResource(R.string.clear_database_select_inverse),
+                    painter = painterResource(UiR.drawable.ic_flip_to_back_24dp),
+                    contentDescription = stringResource(UiR.string.ui_selection_invert),
                 )
             }
         }

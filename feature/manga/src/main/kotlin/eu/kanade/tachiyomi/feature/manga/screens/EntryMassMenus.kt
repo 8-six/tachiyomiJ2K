@@ -80,7 +80,7 @@ internal fun EntryDownloadMenuButton(
                 pick { onAction(EntryMassAction.DOWNLOAD_NEXT_5) }
             }
 
-            MassEntry(stringResource(R.string.entry_download_custom_range), R.drawable.ic_select_all_24dp) {
+            MassEntry(stringResource(R.string.entry_download_custom_range), UiR.drawable.ic_select_all_24dp) {
                 pick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DOWNLOAD)) }
             }
 

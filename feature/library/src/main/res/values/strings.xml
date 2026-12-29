@@ -26,9 +26,6 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
-    <string name="library_selection_close">Close selection</string>
-    <string name="library_select_inverse">Invert selection</string>
-    <string name="library_selection_more">More selection actions</string>
     <string name="library_mark_as_read">Mark as read</string>
     <string name="library_mark_as_unread">Mark as unread</string>
     <string name="library_marked_as_read">Marked as read</string>
@@ -170,7 +167,6 @@
     <string name="library_kind_manga">Manga</string>
     <string name="library_categories_updated">Categories updated</string>
     <string name="library_migrate">Migrate</string>
-    <string name="library_remove">Remove</string>
     <string name="library_remove_downloads">Remove downloads</string>
     <string name="library_remove_from_library">Remove from library</string>
     <string name="library_removed_from_library">Removed from library</string>

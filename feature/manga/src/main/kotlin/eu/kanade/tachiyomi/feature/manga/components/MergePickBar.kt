@@ -50,7 +50,7 @@ fun MergePickBar(
                 pluralStringResource(id = R.plurals.entry_selected_count, count = picked, picked)
             }
         },
-        closeDescription = stringResource(if (hasPicks) R.string.entry_selection_close else UiR.string.ui_cancel),
+        closeDescription = stringResource(if (hasPicks) UiR.string.ui_selection_close else UiR.string.ui_cancel),
         onClose = if (hasPicks) onClear else onLeave,
         modifier =
             modifier

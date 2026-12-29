@@ -9,7 +9,7 @@
     <string name="browse_other_sources">Outras fontes</string>
     <string name="browse_languages">Idiomas</string>
     <string name="browse_languages_and_sources">Idiomas e fontes</string>
-    <string name="browse_sources_search">Pesquisar fontes…</string>
+    <string name="browse_sources_search">Pesquisar fontes</string>
     <string name="browse_pin_hint">Fixe uma fonte para ver as novidades dela aqui. Segure a fonte e escolha Fixar.</string>
     <string name="browse_this_device">Neste aparelho</string>
     <string name="browse_note_last_used">usada por último</string>
@@ -65,7 +65,7 @@
     <string name="source_settings_unavailable">Não foi possível carregar as configurações desta fonte</string>
     <string name="source_settings_save_failed">Não foi possível salvar a configuração</string>
     <string name="source_popular">Populares</string>
-    <string name="source_search_hint">Pesquisar…</string>
+    <string name="source_search_hint">Pesquisar em %1$s</string>
     <string name="source_display_list">Mostrar em lista</string>
     <string name="source_display_grid">Mostrar em grade</string>
     <string name="source_unavailable">Esta fonte não está instalada</string>

@@ -203,7 +203,7 @@ internal class SettingsPreferenceBindings(
 
             is SettingsEvent.AppUpdate -> appUpdate.persist(event)
 
-            is SettingsEvent.Search,
+            is SettingsEvent.SearchQueryChanged,
             is SettingsEvent.RestoreDefault,
             is SettingsEvent.NovelFontFile,
             SettingsEvent.ManageNotifications,

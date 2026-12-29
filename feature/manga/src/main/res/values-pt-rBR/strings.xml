@@ -137,10 +137,7 @@
     <string name="entry_action_unread">Não lido</string>
     <string name="entry_action_bookmark">Marcar</string>
     <string name="entry_action_remove_bookmark">Desmarcar</string>
-    <string name="entry_action_more">Mais</string>
-    <string name="entry_selection_close">Fechar seleção</string>
     <string name="entry_select">Selecionar</string>
-    <string name="entry_select_inverse">Inverter seleção</string>
     <string name="entry_delete_downloads">Excluir downloads</string>
     <plurals name="entry_delete_downloads_question">
         <item quantity="one">Excluir o download de %1$d capítulo?</item>

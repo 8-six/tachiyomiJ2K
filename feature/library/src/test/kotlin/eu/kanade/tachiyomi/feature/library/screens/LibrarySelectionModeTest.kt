@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -119,15 +120,18 @@ class LibrarySelectionModeTest {
     }
 
     @Test
-    fun `the selection bar counts the picks and its menu selects, inverts and marks`() {
+    fun `the bars of the selection count the picks, select, invert and mark`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
         composeRule.onNodeWithText("1 selected").assertExists()
         composeRule.onRoot().captureRoboImage()
 
-        for (item in listOf("Select all", "Invert selection", "Download unread", "Mark as read", "Mark as unread")) {
-            composeRule.onNodeWithContentDescription("More selection actions").performClick()
+        composeRule.onNodeWithContentDescription("Select all").performClick()
+        composeRule.onNodeWithContentDescription("Invert selection").performClick()
+
+        for (item in listOf("Download unread", "Mark as read", "Mark as unread")) {
+            composeRule.onNodeWithContentDescription("More options").performClick()
             composeRule.onNodeWithText(item).performClick()
 
             // J2K asks before a read mark; the dialog's button repeats the menu item.
@@ -200,12 +204,14 @@ class LibrarySelectionModeTest {
 
         show(state = selecting, onEvent = events::add)
         // A click without a touch: the ripple would be drawn at a random moment of the capture.
-        composeRule.onNodeWithContentDescription("Remove").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Remove").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Remove downloads") and isToggleable()).assertIsOn().assertIsNotEnabled()
         composeRule.onNode(hasText("Remove from library") and isToggleable()).performClick()
-        composeRule.onNode(hasText("Remove") and hasClickAction() and !isToggleable()).performClick()
+        composeRule
+            .onNode(hasText("Remove") and hasClickAction() and hasAnyAncestor(isDialog()) and !isToggleable())
+            .performClick()
 
         assertEquals(listOf(LibraryEvent.SelectionRemoved(isFromLibrary = false)), events)
     }
@@ -215,7 +221,7 @@ class LibrarySelectionModeTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))), onEvent = events::add)
-        composeRule.onNodeWithContentDescription("More selection actions").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Mark as unread").performClick()
         composeRule.onNodeWithText("Mark 2 series as unread?").assertExists()
         composeRule.onNodeWithText("Cancel").performClick()
@@ -273,7 +279,7 @@ class LibrarySelectionModeTest {
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
-        composeRule.onNodeWithContentDescription("Migrate").performClick()
+        composeRule.onNodeWithText("Migrate").performClick()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(listOf(key("Frieren")))), events)
     }
@@ -298,7 +304,7 @@ class LibrarySelectionModeTest {
             state = selecting.copy(content = content, selectedKeys = picks.mapTo(LinkedHashSet(), ::key)),
             onEvent = events::add,
         )
-        composeRule.onNodeWithContentDescription("Migrate").performClick()
+        composeRule.onNodeWithText("Migrate").performClick()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(picks.map(::key))), events)
     }
@@ -307,7 +313,7 @@ class LibrarySelectionModeTest {
     fun `migrate is hidden while no picked work is in an online source`() {
         show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))))
 
-        composeRule.onNodeWithContentDescription("Migrate").assertDoesNotExist()
+        composeRule.onNodeWithText("Migrate").assertDoesNotExist()
     }
 
     @Test

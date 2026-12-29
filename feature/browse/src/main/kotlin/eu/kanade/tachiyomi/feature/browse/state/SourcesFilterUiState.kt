@@ -10,7 +10,6 @@ data class SourcesFilterUiState(
     val groups: List<SourcesFilterGroup> = emptyList(),
     val sort: SourcesSort = SourcesSort.ALPHA,
     val query: String = "",
-    val isSearchOpen: Boolean = false,
     /** The languages whose sources are in view. A search shows the matches of every language. */
     val openLanguages: Set<String> = emptySet(),
     /** The last enable or disable all, until its snackbar is shown. */
@@ -23,10 +22,6 @@ data class SourcesFilterUiState(
 fun SourcesFilterUiState.reduce(event: SourcesFilterEvent): SourcesFilterUiState =
     when (event) {
         is SourcesFilterEvent.QueryChanged -> copy(query = event.query)
-
-        SourcesFilterEvent.SearchOpened -> copy(isSearchOpen = true)
-
-        SourcesFilterEvent.SearchClosed -> copy(isSearchOpen = false, query = "")
 
         is SourcesFilterEvent.LanguageFolded -> copy(openLanguages = openLanguages.folded(event))
 

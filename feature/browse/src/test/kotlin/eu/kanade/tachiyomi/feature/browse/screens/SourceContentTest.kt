@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
@@ -9,7 +12,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
@@ -106,7 +108,7 @@ class SourceContentTest {
     fun `the keyboard's search key runs the search`() {
         val events = mutableListOf<SourceEvent>()
 
-        show(LOADED.copy(isSearchOpen = true), onEvent = { events += it })
+        show(LOADED, onEvent = { events += it })
         composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).performTextInput("blue")
         composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).performImeAction()
 
@@ -115,37 +117,41 @@ class SourceContentTest {
     }
 
     @Test
-    fun `a search with text has only the field's button, which clears it`() {
-        show(LOADED.copy(isSearchOpen = true, query = "Drama", searchText = "Drama"))
-        composeRule.onNodeWithContentDescription("Close search").assertDoesNotExist()
+    fun `the clear button empties the field and leaves the page`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(LOADED.copy(query = "Drama", searchText = "Drama"), onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Clear search").performClick()
 
         composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assert(hasText(""))
+        assertTrue(SourceEvent.SearchTextChanged("") in events)
+        composeRule.onNodeWithText("MangaDex").assertExists()
     }
 
     @Test
-    fun `an empty search has the close button`() {
+    fun `the search stays unfocused until it is tapped, and then offers the history`() {
         val events = mutableListOf<SourceEvent>()
 
-        show(LOADED.copy(isSearchOpen = true), onEvent = { events += it })
-        composeRule.onNodeWithContentDescription("Clear search").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Close search").performClick()
-
-        assertEquals(listOf<SourceEvent>(SourceEvent.SearchClosed), events)
-    }
-
-    @Test
-    fun `a search opened empty takes the keyboard`() {
-        show(LOADED.copy(isSearchOpen = true))
-
-        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertIsFocused()
-    }
-
-    @Test
-    fun `a search opened with its words leaves the results uncovered`() {
-        show(LOADED.copy(isSearchOpen = true, query = "Drama", searchText = "Drama"))
-
+        show(LOADED, onEvent = { events += it })
         composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertIsNotFocused()
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.SearchFocused), events)
+    }
+
+    @Test
+    fun `a search run from the history replaces the text of the field`() {
+        var state by mutableStateOf(LOADED)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SourceContent(state = state, onEvent = {}, onBack = {}, onSettingsClick = {})
+            }
+        }
+
+        composeRule.runOnIdle { state = LOADED.copy(query = "blue", searchText = "blue", searchTextSets = 1) }
+
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assert(hasText("blue"))
     }
 
     @Test
@@ -222,7 +228,7 @@ class SourceContentTest {
     @Test
     @OptIn(ExperimentalTestApi::class)
     fun `a search sent by a real keyboard does not move the focus to the back button`() {
-        val state = LOADED.copy(isSearchOpen = true)
+        val state = LOADED
         var inputMode: InputModeManager? = null
 
         composeRule.setContent {
@@ -297,7 +303,7 @@ class SourceContentTest {
         show(EMPTY)
 
         composeRule.onNodeWithText("No results found").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Search").assertIsDisplayed()
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Show as list").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Settings").assertIsDisplayed()
     }
@@ -306,7 +312,7 @@ class SourceContentTest {
     fun `the filter sheet leads to the saved searches only when there are any`() {
         val events = mutableListOf<SourceEvent>()
 
-        show(HISTORY.copy(isSearchOpen = false, draftFilters = FILTERS), onEvent = { events += it })
+        show(HISTORY.copy(isHistoryOpen = false, draftFilters = FILTERS), onEvent = { events += it })
         composeRule.onNodeWithTag(SOURCE_FILTER_SAVED_TAG).performClick()
 
         assertEquals(listOf<SourceEvent>(SourceEvent.SavedSearchesOpened), events)
@@ -401,7 +407,7 @@ class SourceContentTest {
 
         val HISTORY =
             LOADED.copy(
-                isSearchOpen = true,
+                isHistoryOpen = true,
                 history =
                     SourceSearchLists(
                         saved = listOf(SAVED),

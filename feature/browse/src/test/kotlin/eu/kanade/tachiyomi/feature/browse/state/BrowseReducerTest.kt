@@ -57,15 +57,4 @@ class BrowseReducerTest {
             open.reduce(SourcesFilterEvent.LanguageFolded(language = "en", isOpen = false)).openLanguages,
         )
     }
-
-    @Test
-    fun `closing the search of the filter clears it`() {
-        val searching =
-            SourcesFilterUiState()
-                .reduce(SourcesFilterEvent.SearchOpened)
-                .reduce(SourcesFilterEvent.QueryChanged("dex"))
-
-        assertTrue(searching.isSearchOpen)
-        assertEquals(SourcesFilterUiState(), searching.reduce(SourcesFilterEvent.SearchClosed))
-    }
 }

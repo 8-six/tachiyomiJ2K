@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,47 +8,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.feature.library.R
-import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
-
-/** The selection bar's "Remove" button and J2K's dialog behind it. */
-@Composable
-internal fun LibraryRemoveAction(
-    count: Int,
-    onEvent: (LibraryEvent) -> Unit,
-) {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-
-    TachiTooltip(label = stringResource(R.string.library_remove)) {
-        TachiIconButton(onClick = { isOpen = true }) {
-            Icon(
-                painter = painterResource(R.drawable.ic_delete_24dp),
-                contentDescription = stringResource(R.string.library_remove),
-            )
-        }
-    }
-
-    if (isOpen) {
-        LibraryRemoveDialog(
-            count = count,
-            onConfirm = { isFromLibrary ->
-                isOpen = false
-                onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = isFromLibrary))
-            },
-            onDismiss = { isOpen = false },
-        )
-    }
-}
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's "Remove": the downloads always go, so that row stays checked and disabled; "Remove from
@@ -86,7 +53,7 @@ internal fun LibraryRemoveDialog(
         },
         confirmButton = {
             TachiTextButton(onClick = { onConfirm(isFromLibrary) }) {
-                Text(text = stringResource(R.string.library_remove))
+                Text(text = stringResource(UiR.string.ui_remove))
             }
         },
         dismissButton = {

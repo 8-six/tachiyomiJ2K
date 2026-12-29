@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,7 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,13 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -52,11 +52,13 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiGlobalSearchRow
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.horizontalSwipe
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
+import eu.kanade.tachiyomi.core.ui.components.rememberSearchField
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
@@ -69,10 +71,10 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchTermEraser
 import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
+import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionTopBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
 import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
-import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.moveSelectorAction
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
@@ -86,7 +88,6 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -112,9 +113,17 @@ fun LibraryScreen(
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: (String) -> Unit = {},
     onStartReading: (WorkKey) -> Unit = onEntryClick,
+    /** Whether works are picked: their actions then take the place of the tabs. */
+    onSelectingChange: (Boolean) -> Unit = {},
     readingTransitionKey: (WorkKey) -> String? = { null },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val latestOnSelectingChange by rememberUpdatedState(onSelectingChange)
+
+    DisposableEffect(state.isSelecting) {
+        latestOnSelectingChange(state.isSelecting)
+        onDispose { latestOnSelectingChange(false) }
+    }
 
     LibraryShownEffect(viewModel.visibility)
 
@@ -219,7 +228,10 @@ fun LibraryContent(
     val hopperScroll = libraryHopperScrollBehavior()
     val hopperSide = hopperGravity(state.display)
     val scroller = rememberLibraryScroller()
-    val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
+    val searchField =
+        rememberSearchField(initialQuery = state.searchQuery) { query ->
+            onEvent(LibraryEvent.SearchQueryChanged(query))
+        }
 
     val hopperState =
         rememberLibraryHopperState(
@@ -267,7 +279,7 @@ fun LibraryContent(
     val drawerHider = rememberDrawerHideOnScroll(stage = drawer, onHide = { drawer = LibraryDrawerStage.HIDDEN })
 
     val refreshing =
-        modifier.nestedScroll(drawerHider).libraryPullToRefresh(
+        Modifier.nestedScroll(drawerHider).libraryPullToRefresh(
             state = pullState,
             // A pull while searching is a scroll back to the top, not an update of the whole library.
             isEnabled = !state.isSelecting && state.searchQuery.isBlank(),
@@ -275,113 +287,115 @@ fun LibraryContent(
             onEvent = onEvent,
         )
 
-    TachiScaffold(
-        modifier =
-            refreshing
-                .nestedScroll(topBarScroll.nestedScrollConnection)
-                .then(
-                    if (state.display.hopperHiding == HopperHiding.WHILE_SCROLLING) {
-                        Modifier.nestedScroll(hopperScroll)
-                    } else {
-                        Modifier
-                    },
-                ),
-        topBar = {
-            LibraryScreenTopBar(
-                state = state,
-                searchField = searchField,
-                subtitle = named?.run { titles.getOrNull(current) },
-                searchFocusRequest = searchRequest,
-                searchEraser = searchEraser,
-                onSearchBuilderClick = { shownSheet = LibrarySheet.SEARCH_BUILDER },
-                scrollBehavior = topBarScroll,
-                isLargeToolbar = isLargeToolbar,
-                onEvent = onEvent,
-                onImportClick = onImportClick,
-                overflowItems = overflowItems,
-                onFilterClick = {
-                    // As in J2K, the filter button steps the drawer: the chips, the actions, then the display options.
-                    openDrawer(drawer.filterButton())
-                },
-                isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
-            )
-        },
-        snackbarHost = {
-            TachiSnackbarHost(
-                moves.host,
-                modifier = Modifier.offset { IntOffset(x = 0, y = -drawerHeight - tipRoom) }.bottomBarPadding(),
-            )
-        },
-        floatingActionButtonPosition =
-            state.display.copy(hopperGravity = hopperSide).hopperPosition(),
-        floatingActionButton = {
-            LibraryHopperFab(
-                hopper = hopper,
-                isVisible = true,
-                scroller = scroller,
-                scrollBehavior = hopperScroll,
-                onSelectSingle = hopperState.onSelectSingle,
-                onLongPress =
-                    libraryHopperLongPress(
-                        state = state,
-                        onEvent = onEvent,
-                        onSheetChange = { sheet -> shownSheet = sheet },
-                        onOptions = { openDrawer(LibraryDrawerStage.OPTIONS) },
-                        onSearch = { searchRequest++ },
-                        onEntryClick = onEntryClick,
-                    ),
-                modifier =
-                    Modifier
-                        .offset { IntOffset(x = 0, y = -drawerHeight - tipRoom) }
-                        .bottomBarPadding()
-                        .horizontalSwipe(state.display.moveSelectorAction(shownAt = hopperSide, onEvent = onEvent))
-                        .hopperWiggle(state.display.isHopperTipPending),
-            )
-        },
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            LibraryScreenBody(
-                state = state,
-                model = model,
-                scroller = scroller,
-                searchField = searchField,
-                pullState = pullState,
-                bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + gridRoomDp,
-                callbacks =
-                    LibraryBodyCallbacks(
-                        onEvent = onEvent,
-                        onMoveEvent = moves.onEvent,
-                        onEntryClick = onEntryClick,
-                        onBrowseClick = onBrowseClick,
-                        onSortClick = sortSheet::open,
-                        onStageChange = openDrawer,
-                        onSheetChange = { sheet -> shownSheet = sheet },
-                        onDrawerHeightChange = { height ->
-                            drawerHeight = height
-
-                            if (drawer != LibraryDrawerStage.EXPANDED || height == 0) gridRoom = height
+    LibrarySelectionFrame(state = state, onEvent = onEvent, modifier = modifier) {
+        TachiScaffold(
+            modifier =
+                refreshing
+                    .nestedScroll(topBarScroll.nestedScrollConnection)
+                    .then(
+                        if (state.display.hopperHiding == HopperHiding.WHILE_SCROLLING) {
+                            Modifier.nestedScroll(hopperScroll)
+                        } else {
+                            Modifier
                         },
-                        onGlobalSearch = onGlobalSearch,
-                        readingTransitionKey = readingTransitionKey,
                     ),
-                drawer = drawer,
-                drawerBack = drawerBack,
-                isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
-                onFilterTipDismiss = {
-                    isFilterTipOpen = false
-                    onEvent(LibraryEvent.FilterTutorialDismissed)
-                },
-                onFilterTipHeightChange = { height -> tipHeight = height },
-                modifier = Modifier.fillMaxSize(),
-            )
-
-            named?.takeIf { state.display.isCurrentCategoryShown }?.let { found ->
-                LibraryCategoryCardHost(
-                    sections = found,
-                    scroller = scroller,
-                    onSelectSingle = hopperState.onSelectSingle,
-                    modifier = Modifier.align(Alignment.TopCenter),
+            topBar = {
+                LibraryScreenTopBar(
+                    state = state,
+                    searchField = searchField,
+                    subtitle = named?.run { titles.getOrNull(current) },
+                    searchFocusRequest = searchRequest,
+                    searchEraser = searchEraser,
+                    onSearchBuilderClick = { shownSheet = LibrarySheet.SEARCH_BUILDER },
+                    scrollBehavior = topBarScroll,
+                    isLargeToolbar = isLargeToolbar,
+                    onEvent = onEvent,
+                    onImportClick = onImportClick,
+                    overflowItems = overflowItems,
+                    onFilterClick = {
+                        // As in J2K, the button steps the drawer: the chips, the actions, then the display options.
+                        openDrawer(drawer.filterButton())
+                    },
+                    isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
                 )
+            },
+            snackbarHost = {
+                TachiSnackbarHost(
+                    moves.host,
+                    modifier = Modifier.offset { IntOffset(x = 0, y = -drawerHeight - tipRoom) }.bottomBarPadding(),
+                )
+            },
+            floatingActionButtonPosition =
+                state.display.copy(hopperGravity = hopperSide).hopperPosition(),
+            floatingActionButton = {
+                LibraryHopperFab(
+                    hopper = hopper,
+                    isVisible = true,
+                    scroller = scroller,
+                    scrollBehavior = hopperScroll,
+                    onSelectSingle = hopperState.onSelectSingle,
+                    onLongPress =
+                        libraryHopperLongPress(
+                            state = state,
+                            onEvent = onEvent,
+                            onSheetChange = { sheet -> shownSheet = sheet },
+                            onOptions = { openDrawer(LibraryDrawerStage.OPTIONS) },
+                            onSearch = { searchRequest++ },
+                            onEntryClick = onEntryClick,
+                        ),
+                    modifier =
+                        Modifier
+                            .offset { IntOffset(x = 0, y = -drawerHeight - tipRoom) }
+                            .bottomBarPadding()
+                            .horizontalSwipe(state.display.moveSelectorAction(shownAt = hopperSide, onEvent = onEvent))
+                            .hopperWiggle(state.display.isHopperTipPending),
+                )
+            },
+        ) { padding ->
+            Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                LibraryScreenBody(
+                    state = state,
+                    model = model,
+                    scroller = scroller,
+                    searchField = searchField,
+                    pullState = pullState,
+                    bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + gridRoomDp,
+                    callbacks =
+                        LibraryBodyCallbacks(
+                            onEvent = onEvent,
+                            onMoveEvent = moves.onEvent,
+                            onEntryClick = onEntryClick,
+                            onBrowseClick = onBrowseClick,
+                            onSortClick = sortSheet::open,
+                            onStageChange = openDrawer,
+                            onSheetChange = { sheet -> shownSheet = sheet },
+                            onDrawerHeightChange = { height ->
+                                drawerHeight = height
+
+                                if (drawer != LibraryDrawerStage.EXPANDED || height == 0) gridRoom = height
+                            },
+                            onGlobalSearch = onGlobalSearch,
+                            readingTransitionKey = readingTransitionKey,
+                        ),
+                    drawer = drawer,
+                    drawerBack = drawerBack,
+                    isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
+                    onFilterTipDismiss = {
+                        isFilterTipOpen = false
+                        onEvent(LibraryEvent.FilterTutorialDismissed)
+                    },
+                    onFilterTipHeightChange = { height -> tipHeight = height },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                named?.takeIf { state.display.isCurrentCategoryShown }?.let { found ->
+                    LibraryCategoryCardHost(
+                        sections = found,
+                        scroller = scroller,
+                        onSelectSingle = hopperState.onSelectSingle,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                }
             }
         }
     }
@@ -433,19 +447,33 @@ private fun LibraryScreenTopBar(
                 history = state.searchHistory,
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
                 focusRequest = searchFocusRequest,
-                onBuilderClick = onSearchBuilderClick,
                 eraser = searchEraser,
                 searchAll = state.searchAllToggle(onEvent),
             ),
         scrollBehavior = scrollBehavior,
         isLargeToolbar = isLargeToolbar,
-        selectionBar = state.librarySelectionBar(onEvent),
-        actions = {
-            LibraryFilterButton(
-                isActive = isFilterActive,
-                onClick = onFilterClick,
-                onLongClick = resetFilter.takeIf { state.filter.isActive },
-            )
+        selectionBar =
+            if (state.isSelecting) {
+                { LibrarySelectionTopBar(count = state.selectedKeys.size, onEvent = onEvent) }
+            } else {
+                null
+            },
+        actions = { isSearching ->
+            // As in J2K, an open search offers its builder instead of the filters.
+            if (isSearching) {
+                TachiIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.ic_tune_24dp),
+                    contentDescription = stringResource(R.string.library_search_builder),
+                    onClick = onSearchBuilderClick,
+                )
+            } else {
+                LibraryFilterButton(
+                    isActive = isFilterActive,
+                    onClick = onFilterClick,
+                    onLongClick = resetFilter.takeIf { state.filter.isActive },
+                )
+            }
+
             LibraryOverflowMenu(
                 isImportEnabled = state.importStatus != LibraryImportStatus.Running,
                 onImportClick = onImportClick,
@@ -453,24 +481,6 @@ private fun LibraryScreenTopBar(
             )
         },
     )
-}
-
-@Composable
-private fun rememberLibrarySearchField(
-    initialQuery: String,
-    onEvent: (LibraryEvent) -> Unit,
-): TextFieldState {
-    // The field owns the text so typing never waits for the state; the state follows it.
-    val field = rememberTextFieldState(initialQuery)
-    val latestOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }
-            .drop(1)
-            .collect { query -> latestOnEvent(LibraryEvent.SearchQueryChanged(query)) }
-    }
-
-    return field
 }
 
 // The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.

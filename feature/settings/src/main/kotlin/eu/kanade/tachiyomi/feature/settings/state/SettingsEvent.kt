@@ -73,8 +73,6 @@ sealed interface SettingsEvent {
     /** The rows of the Reader page's Novel tab; each writes a `novel_*` key that the novel reader reads. */
     sealed interface NovelReader : SettingsEvent
 
-    sealed interface Search : SettingsEvent
-
     /** The app lock and secure screen rows of the Security page, which [SettingsSecurityState] holds. */
     sealed interface Security : SettingsEvent
 
@@ -508,13 +506,9 @@ sealed interface SettingsEvent {
     /** Opens Edit categories; the screen handles it, the state does not change. */
     data object EditCategories : SettingsEvent
 
-    data object SearchOpened : Search
-
     data class SearchQueryChanged(
         val query: String,
-    ) : Search
-
-    data object SearchClosed : Search
+    ) : SettingsEvent
 
     /** Puts back the default of the row with this [SettingsItem.key]. */
     data class RestoreDefault(

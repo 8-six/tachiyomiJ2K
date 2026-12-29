@@ -477,7 +477,6 @@
     <string name="clear_db_exclude_read">Keep entries with read chapters</string>
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Database clean</string>
-    <string name="clear_database_select_inverse">Select inverse</string>
     <string name="select_uninstalled_sources">Select uninstalled sources</string>
     <string name="clear_database_sort_alphabetically">Alphabetically</string>
     <string name="clear_database_sort_most_entries">Most entries</string>

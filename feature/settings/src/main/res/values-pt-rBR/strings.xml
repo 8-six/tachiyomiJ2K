@@ -485,7 +485,6 @@
     <string name="clear_db_exclude_read">Manter as séries com capítulos lidos</string>
     <string name="clear_database_completed">Séries excluídas</string>
     <string name="database_clean">Banco de dados limpo</string>
-    <string name="clear_database_select_inverse">Inverter a seleção</string>
     <string name="select_uninstalled_sources">Selecionar fontes desinstaladas</string>
     <string name="clear_database_sort_alphabetically">Alfabeticamente</string>
     <string name="clear_database_sort_most_entries">Mais séries</string>

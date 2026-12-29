@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.motion
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MIGRATION_TAG
@@ -35,7 +36,7 @@ internal class MigrationMotionTest : MotionTest() {
 
             step("Migrar todas")
             tap(hasTestTag(MIGRATION_ALL_TAG), then = 1_300)
-            tap(hasText("Iniciar"), then = 2_500)
+            tap(hasContentDescription("Iniciar"), then = 2_500)
             back()
         }
 }

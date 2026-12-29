@@ -3,6 +3,7 @@
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_back">Voltar</string>
     <string name="ui_save">Salvar</string>
+    <string name="ui_more">Mais</string>
     <string name="ui_more_options">Mais opções</string>
     <string name="ui_share">Compartilhar</string>
     <string name="ui_undo">Desfazer</string>
@@ -16,6 +17,8 @@
     <string name="ui_move_down">Mover para baixo</string>
     <string name="ui_drag_to_reorder">Arraste para reordenar</string>
     <string name="ui_select_all">Selecionar tudo</string>
+    <string name="ui_selection_close">Fechar seleção</string>
+    <string name="ui_selection_invert">Inverter seleção</string>
     <string name="ui_copy">Copiar</string>
     <string name="ui_ok">OK</string>
     <string name="ui_reset">Redefinir</string>

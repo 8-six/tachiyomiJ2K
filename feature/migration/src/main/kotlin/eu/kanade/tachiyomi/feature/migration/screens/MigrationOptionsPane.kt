@@ -43,21 +43,25 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val MIGRATION_OPTIONS_TAG = "migration_options"
 
+// The 56 dp button with its 16 dp of space above and below.
+private val ButtonRoom = 88.dp
+
 /** J2K's pre-migration step: which sources to search in which order, what moves and how to pick a destination. */
-@Suppress("LongParameterList") // The options, their two callbacks and where the pane is shown.
 @Composable
 internal fun MigrationOptionsPane(
     options: MigrationOptions,
     onEvent: (MigrationOptionsEvent) -> Unit,
-    onStart: () -> Unit,
     contentPadding: PaddingValues,
-    /** One work asks what moves on its own page, and has no step to skip. */
-    isForBatch: Boolean = true,
+    /** Set for one work, which asks what moves on its own page and has no step to skip. The batch's button floats. */
+    onSearch: (() -> Unit)? = null,
 ) {
+    val isForBatch = onSearch == null
+    val small = LocalTachiSpacing.current.small
+
     Column(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f).testTag(MIGRATION_OPTIONS_TAG),
-            contentPadding = PaddingValues(vertical = LocalTachiSpacing.current.small),
+            contentPadding = PaddingValues(top = small, bottom = if (isForBatch) small + ButtonRoom else small),
         ) {
             if (isForBatch) flagItems(options = options, onEvent = onEvent)
 
@@ -65,16 +69,18 @@ internal fun MigrationOptionsPane(
             sourceItems(options = options, onEvent = onEvent)
         }
 
-        TachiFilledButton(
-            onClick = onStart,
-            enabled = options.isStartAvailable,
-            modifier =
-                Modifier
-                    .padding(LocalTachiSpacing.current.scaled(16.dp))
-                    .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget),
-        ) {
-            Text(stringResource(if (isForBatch) R.string.migration_batch_start else UiR.string.ui_search))
+        if (onSearch != null) {
+            TachiFilledButton(
+                onClick = onSearch,
+                enabled = options.isStartAvailable,
+                modifier =
+                    Modifier
+                        .padding(LocalTachiSpacing.current.scaled(16.dp))
+                        .fillMaxWidth()
+                        .heightIn(min = TachiTokens.TouchTarget),
+            ) {
+                Text(stringResource(UiR.string.ui_search))
+            }
         }
     }
 }
@@ -95,6 +101,7 @@ private fun LazyListScope.flagItems(
             modifier =
                 Modifier
                     .tachiCardRow(isFirst = true, isLast = true)
+                    .fillMaxWidth()
                     .padding(LocalTachiSpacing.current.scaled(16.dp)),
         ) {
             MigrationFlagChips(

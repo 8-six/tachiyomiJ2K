@@ -34,9 +34,10 @@ private val FabSize = 56.dp
 
 /**
  * A floating button with a label that folds away. The label fades out before the button narrows and in after it has
- * widened, so it is never seen cut. [description] is what a screen reader says, folded or not.
+ * widened, so it is never seen cut. [description] is what a screen reader says, folded or not. Beside the main choice,
+ * the other one [isSecondary], in quieter colors.
  */
-@Suppress("LongParameterList") // The button's state, action, two texts and icon.
+@Suppress("LongParameterList") // The button's state, action, two texts, icon and rank.
 @Composable
 fun TachiExtendedFab(
     expanded: Boolean,
@@ -44,8 +45,10 @@ fun TachiExtendedFab(
     label: String,
     description: String,
     modifier: Modifier = Modifier,
+    isSecondary: Boolean = false,
     icon: @Composable () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
     val isReduced = LocalReduceMotion.current
     val speed = MaterialTheme.motionScheme.speed
     val spacing = LocalTachiSpacing.current
@@ -53,8 +56,8 @@ fun TachiExtendedFab(
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier.fadesWithPage(isFirstToGo = true).semantics { contentDescription = description },
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = if (isSecondary) colors.surfaceContainerHighest else colors.primary,
+        contentColor = if (isSecondary) colors.onSurface else colors.onPrimary,
     ) {
         Row(
             modifier =

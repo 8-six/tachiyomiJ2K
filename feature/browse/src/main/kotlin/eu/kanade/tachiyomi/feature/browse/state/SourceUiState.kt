@@ -29,8 +29,11 @@ data class SourceUiState(
     val appliedFilters: List<SourceFilter> = emptyList(),
     /** The filters the open sheet edits; null while it is closed. */
     val draftFilters: List<SourceFilter>? = null,
-    val isSearchOpen: Boolean = false,
+    /** The saved and recent searches take the page while the search field is in use and empty. */
+    val isHistoryOpen: Boolean = false,
     val searchText: String = "",
+    /** Counts the times something else than typing set [searchText], so the field takes each one. */
+    val searchTextSets: Int = 0,
     val display: SourceDisplay = SourceDisplay(),
     val history: SourceSearchLists = SourceSearchLists(),
     /** The search the save dialog names; null while it is closed. */
@@ -71,7 +74,7 @@ data class SourceUiState(
         get() = catalog?.isEndOfList == true
 
     val isHistoryShown: Boolean
-        get() = isSearchOpen && searchText.isBlank() && !history.isEmpty
+        get() = isHistoryOpen && searchText.isBlank() && !history.isEmpty
 
     /** J2K's duplicate badge: the results outside the library whose title is in it from another source. */
     val duplicateKeys: Set<WorkKey>

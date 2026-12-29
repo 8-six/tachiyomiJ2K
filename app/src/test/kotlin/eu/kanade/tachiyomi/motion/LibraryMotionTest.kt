@@ -53,7 +53,7 @@ internal class LibraryMotionTest : MotionTest() {
             tap(hasTitle(ExampleWorks.wind), inside = LIBRARY_GRID_TAG)
             tap(hasContentDescription("Mover para categorias"))
             back()
-            tap(hasContentDescription("Mais ações da seleção"))
+            tap(hasContentDescription("Mais opções"))
             back()
             tap(hasContentDescription("Fechar seleção"))
 

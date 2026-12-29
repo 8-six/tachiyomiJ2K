@@ -109,7 +109,7 @@ class SourceScreenshotTest {
 
     @Test
     fun sourceSearchTyped() {
-        show(SourceContentTest.LOADED.copy(isSearchOpen = true, query = "Drama", searchText = "Drama"))
+        show(SourceContentTest.LOADED.copy(query = "Drama", searchText = "Drama"))
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -142,6 +142,6 @@ class SourceScreenshotTest {
 
     private companion object {
         val SAVED_FILTERS =
-            SourceContentTest.HISTORY.copy(isSearchOpen = false, draftFilters = SourceContentTest.FILTERS)
+            SourceContentTest.HISTORY.copy(isHistoryOpen = false, draftFilters = SourceContentTest.FILTERS)
     }
 }

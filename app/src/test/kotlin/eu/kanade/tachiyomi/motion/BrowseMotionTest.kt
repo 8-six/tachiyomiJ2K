@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_RESULTS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_LANGUAGES_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_LIST_TAG
@@ -71,6 +72,12 @@ internal class BrowseMotionTest : MotionTest() {
             step("Mostrar em lista")
             tap(hasContentDescription("Mostrar em lista"))
             tap(hasContentDescription("Mostrar em grade"))
+
+            step("Pesquisar na fonte")
+            tap(hasTestTag(SOURCE_SEARCH_TAG))
+            type(hasTestTag(SOURCE_SEARCH_TAG), "vento", then = 400)
+            submit(hasTestTag(SOURCE_SEARCH_TAG))
+            tap(hasContentDescription("Limpar pesquisa"), then = 1_300)
 
             step("Adicionar à biblioteca")
             longPress(hasTitle(ExampleWorks.all.first { work -> !work.isFavorite }), inside = SOURCE_RESULTS_TAG)

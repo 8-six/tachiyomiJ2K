@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
@@ -12,11 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,9 +25,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTriStateRow
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryPick
@@ -43,41 +38,29 @@ private val ListMaxHeight = 360.dp
 private val RowSpacing = 8.dp
 private val DepthIndent = 20.dp
 
-/** The selection bar's "Move to categories" button; [picks] is read when the dialog opens. */
+/** "Move to categories" for the picked works. [picks] is read once, so the ticks do not move under the finger. */
 @Composable
-internal fun LibraryMoveToCategoriesAction(
+internal fun LibraryMoveToCategoriesDialog(
     picks: () -> LibraryCategoryPicks,
     onEvent: (LibraryEvent) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val defaultName = stringResource(R.string.library_category_default)
 
-    TachiTooltip(label = stringResource(R.string.library_move_to_categories)) {
-        TachiIconButton(onClick = { isOpen = true }) {
-            Icon(
-                painter = painterResource(R.drawable.ic_label_24dp),
-                contentDescription = stringResource(R.string.library_move_to_categories),
+    LibraryCategoryPickerDialog(
+        picks = remember { picks() },
+        onConfirm = { states, initial ->
+            onDismiss()
+            onEvent(
+                LibraryEvent.SelectionCategoriesSet(
+                    change = categoryChange(initial = initial, states = states),
+                    movedTo = movedTo(states = states, defaultName = defaultName),
+                ),
             )
-        }
-    }
-
-    if (isOpen) {
-        val defaultName = stringResource(R.string.library_category_default)
-
-        LibraryCategoryPickerDialog(
-            picks = remember { picks() },
-            onConfirm = { states, initial ->
-                isOpen = false
-                onEvent(
-                    LibraryEvent.SelectionCategoriesSet(
-                        change = categoryChange(initial = initial, states = states),
-                        movedTo = movedTo(states = states, defaultName = defaultName),
-                    ),
-                )
-            },
-            onDismiss = { isOpen = false },
-            onCreate = { key -> onEvent(LibraryEvent.CategoryCreated(key)) },
-        )
-    }
+        },
+        onDismiss = onDismiss,
+        onCreate = { key -> onEvent(LibraryEvent.CategoryCreated(key)) },
+    )
 }
 
 /**

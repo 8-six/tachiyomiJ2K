@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -14,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -34,12 +34,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
-import eu.kanade.tachiyomi.core.ui.components.TachiButton
+import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
@@ -64,7 +62,8 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 const val REPOS_LIST_TAG = "repos_list"
 const val REPO_ADD_TAG = "repo_add"
 
-private val AddButtonHeight = 56.dp
+// The 56 dp button with its 16 dp of space above and below.
+private val ButtonRoom = 88.dp
 
 @Composable
 fun ReposScreen(
@@ -100,7 +99,7 @@ fun ReposContent(
     TachiScaffold(
         modifier = modifier,
         topBar = { ReposTopBar(state = state, onBack = onBack) },
-        bottomBar = { if (!state.isLoading && !state.isFailed) AddStoreButton(onEvent = onEvent) },
+        floatingActionButton = { if (!state.isLoading && !state.isFailed) AddStoreButton(onEvent = onEvent) },
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         ReposBody(state = state, onEvent = onEvent, contentPadding = padding)
@@ -181,17 +180,15 @@ private fun ReposTopBar(
 
 @Composable
 private fun AddStoreButton(onEvent: (ReposEvent) -> Unit) {
-    TachiButton(
-        text = stringResource(R.string.repos_add),
-        icon = Icons.Default.Add,
+    val label = stringResource(R.string.repos_add)
+
+    TachiExtendedFab(
+        expanded = true,
         onClick = { onEvent(ReposEvent.AddClicked()) },
-        modifier =
-            Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = TachiTokens.CardMargin, vertical = scaled(8.dp))
-                .fillMaxWidth()
-                .heightIn(min = AddButtonHeight)
-                .testTag(REPO_ADD_TAG),
+        label = label,
+        description = label,
+        modifier = Modifier.testTag(REPO_ADD_TAG),
+        icon = { Icon(imageVector = Icons.Default.Add, contentDescription = null) },
     )
 }
 
@@ -206,7 +203,7 @@ private fun ReposList(
     val open: (String) -> Unit = { url -> uriHandler.openUri(url) }
 
     LazyColumn(
-        contentPadding = contentPadding,
+        contentPadding = contentPadding + PaddingValues(bottom = ButtonRoom),
         modifier = modifier.fillMaxSize().testTag(REPOS_LIST_TAG),
     ) {
         if (state.repos.isEmpty()) {

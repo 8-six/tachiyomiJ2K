@@ -3,10 +3,6 @@ package eu.kanade.tachiyomi.feature.browse.state
 import eu.kanade.tachiyomi.domain.browse.SourcesSort
 
 sealed interface SourcesFilterEvent {
-    data object SearchOpened : SourcesFilterEvent
-
-    data object SearchClosed : SourcesFilterEvent
-
     data class QueryChanged(
         val query: String,
     ) : SourcesFilterEvent

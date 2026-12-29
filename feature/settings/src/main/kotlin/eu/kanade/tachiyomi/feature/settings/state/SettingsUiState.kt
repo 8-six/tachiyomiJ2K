@@ -67,7 +67,6 @@ data class SettingsUiState(
     val isDynamicColorAvailable: Boolean = false,
     /** The day the date format choices show as examples, in epoch milliseconds. */
     val dateSampleMillis: Long = 0L,
-    val isSearchOpen: Boolean = false,
     val searchQuery: String = "",
     /** [SettingsItem.key]s whose stored value differs from the default. */
     val modifiedKeys: Set<String> = emptySet(),
@@ -123,7 +122,7 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
 
         is SettingsEvent.AppUpdate -> copy(appUpdate = appUpdate.reduce(event))
 
-        is SettingsEvent.Search -> reduceSearch(event)
+        is SettingsEvent.SearchQueryChanged -> copy(searchQuery = event.query)
 
         is SettingsEvent.Security -> copy(security = security.reduce(event))
 
@@ -272,11 +271,4 @@ private fun SettingsUiState.reduceBrowse(event: SettingsEvent.Browse): SettingsU
         is SettingsEvent.BrowseRow -> {
             copy(browse = browse.reduce(event))
         }
-    }
-
-private fun SettingsUiState.reduceSearch(event: SettingsEvent.Search): SettingsUiState =
-    when (event) {
-        SettingsEvent.SearchOpened -> copy(isSearchOpen = true)
-        is SettingsEvent.SearchQueryChanged -> copy(searchQuery = event.query)
-        SettingsEvent.SearchClosed -> copy(isSearchOpen = false, searchQuery = "")
     }

@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.rememberSearchField
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
@@ -45,7 +46,6 @@ import eu.kanade.tachiyomi.feature.browse.components.BrowseOverflowMenu
 import eu.kanade.tachiyomi.feature.browse.components.BrowseSearchBar
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
 import eu.kanade.tachiyomi.feature.browse.components.WorkOverlays
-import eu.kanade.tachiyomi.feature.browse.components.rememberBrowseSearchField
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
@@ -134,7 +134,7 @@ fun BrowseContent(
         )
 
     val searchField =
-        rememberBrowseSearchField(initialQuery = state.query) { query -> onEvent(BrowseEvent.QueryChanged(query)) }
+        rememberSearchField(initialQuery = state.query) { query -> onEvent(BrowseEvent.QueryChanged(query)) }
 
     TachiScaffold(
         // The pull goes outside the bar's scroll, so the title comes back before the indicator does.

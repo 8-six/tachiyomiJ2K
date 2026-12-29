@@ -53,6 +53,8 @@ fun MainContent(
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
     onTabLongPress: (MainDestination) -> Unit = {},
+    /** Whether the page has a bar of its own in the place of the bottom tabs. */
+    isBottomTaken: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val latestContent = rememberUpdatedState(content)
@@ -84,6 +86,7 @@ fun MainContent(
                 onEvent = onEvent,
                 onDestinationSelect = onDestinationSelect,
                 onTabLongPress = onTabLongPress,
+                isBottomTaken = isBottomTaken,
                 content = movableContent,
             )
         }
@@ -149,6 +152,7 @@ private fun MainBottomScaffold(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     onTabLongPress: (MainDestination) -> Unit,
+    isBottomTaken: Boolean,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -172,7 +176,7 @@ private fun MainBottomScaffold(
     if (bottomBarDestination != null) lastDestination.value = bottomBarDestination
 
     val isReduced = LocalReduceMotion.current
-    val isBarShown = bottomBarDestination != null && state.isBottomNavVisible
+    val isBarShown = bottomBarDestination != null && state.isBottomNavVisible && !isBottomTaken
 
     // The bar's height, kept while it is hidden or gone, and across a restore for a page composed before the bar.
     var barHeight by rememberSaveable { mutableFloatStateOf(0f) }
@@ -206,7 +210,8 @@ private fun MainBottomScaffold(
 
         if (measured > 0f) barHeight = measured
 
-        val barScroll = if (bottomBarDestination != null) Modifier.nestedScroll(scrollConnection) else Modifier
+        val isBarScrolling = bottomBarDestination != null && !isBottomTaken
+        val barScroll = if (isBarScrolling) Modifier.nestedScroll(scrollConnection) else Modifier
 
         // Every page keeps the whole height (`NavigationPage`), so the bar only slides over them.
         Box(modifier = Modifier.fillMaxSize().then(barScroll)) {

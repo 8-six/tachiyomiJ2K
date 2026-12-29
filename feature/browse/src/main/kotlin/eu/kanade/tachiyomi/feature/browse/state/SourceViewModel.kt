@@ -84,9 +84,9 @@ class SourceViewModel(
         when (event) {
             SourceEvent.PopularSelected -> base(isLatest = false)
             SourceEvent.LatestSelected -> base(isLatest = true)
-            SourceEvent.SearchOpened -> _state.update { it.copy(isSearchOpen = true, searchText = it.query) }
-            SourceEvent.SearchClosed -> closeSearch()
-            is SourceEvent.SearchTextChanged -> _state.update { it.copy(searchText = event.text) }
+            SourceEvent.SearchFocused -> _state.update { it.copy(isHistoryOpen = true) }
+            SourceEvent.HistoryClosed -> _state.update { it.copy(isHistoryOpen = false) }
+            is SourceEvent.SearchTextChanged -> changeSearchText(event.text)
             SourceEvent.SearchSubmitted -> submitSearch()
             SourceEvent.NextPageRequested -> page(CatalogEvent.NextPageRequested)
             SourceEvent.RetryRequested -> retry()
@@ -101,7 +101,8 @@ class SourceViewModel(
             }
 
             SourceEvent.SavedSearchesOpened -> {
-                _state.update { it.copy(draftFilters = null, isSearchOpen = true, searchText = "") }
+                _state.update { it.copy(draftFilters = null, isHistoryOpen = true).withSearchText("") }
+                clearQuery()
             }
 
             is SourceEvent.FilterChanged -> {
@@ -194,11 +195,10 @@ class SourceViewModel(
         if (current.isLatest == isLatest && !current.isFiltered) return
 
         _state.update { state ->
-            state.copy(
+            state.withSearchText("").copy(
                 isLatest = isLatest && state.hasLatest,
                 query = "",
-                searchText = "",
-                isSearchOpen = false,
+                isHistoryOpen = false,
                 appliedFilters = state.defaultFilters,
             )
         }
@@ -206,13 +206,18 @@ class SourceViewModel(
         restart()
     }
 
-    // J2K's closing the search runs the list again without the query, and does not record it.
-    private fun closeSearch() {
-        val hasQuery = _state.value.query.isNotBlank()
+    private fun changeSearchText(text: String) {
+        _state.update { it.copy(searchText = text) }
 
-        _state.update { it.copy(isSearchOpen = false, searchText = "", query = "") }
+        if (text.isEmpty()) clearQuery()
+    }
 
-        if (hasQuery) restart()
+    // As J2K's closing the search, an emptied field runs the list again without the query, and does not record it.
+    private fun clearQuery() {
+        if (_state.value.query.isBlank()) return
+
+        _state.update { it.copy(query = "") }
+        restart()
     }
 
     private fun submitSearch() {
@@ -220,7 +225,7 @@ class SourceViewModel(
         val query = current.searchText.trim()
 
         record(query = query, filters = current.appliedFilters.diffFrom(current.defaultFilters))
-        _state.update { it.copy(query = query, searchText = query) }
+        _state.update { it.copy(query = query, isHistoryOpen = false).withSearchText(query) }
 
         if (query != current.query) restart()
     }
@@ -252,10 +257,9 @@ class SourceViewModel(
             if (isRecorded && entry.name == null) record(query = entry.query, filters = entry.filters)
 
             _state.update { state ->
-                state.copy(
+                state.withSearchText(entry.query).copy(
                     query = entry.query,
-                    searchText = entry.query,
-                    isSearchOpen = entry.query.isNotBlank(),
+                    isHistoryOpen = false,
                     appliedFilters = filters,
                     notice = SourceNotice.SOME_FILTERS_NOT_APPLIED.takeIf { result != FilterApplyResult.ALL },
                 )
@@ -481,3 +485,6 @@ class SourceViewModel(
             }
     }
 }
+
+private fun SourceUiState.withSearchText(text: String): SourceUiState =
+    copy(searchText = text, searchTextSets = searchTextSets + 1)

@@ -9,7 +9,7 @@
     <string name="browse_other_sources">Other sources</string>
     <string name="browse_languages">Languages</string>
     <string name="browse_languages_and_sources">Languages and sources</string>
-    <string name="browse_sources_search">Search sources…</string>
+    <string name="browse_sources_search">Search sources</string>
     <string name="browse_pin_hint">Pin a source to see its latest works here. Press and hold a source, then choose Pin.</string>
     <string name="browse_this_device">On this device</string>
     <string name="browse_note_last_used">last used</string>
@@ -62,7 +62,8 @@
     <string name="source_settings_unavailable">The settings of this source could not be loaded</string>
     <string name="source_settings_save_failed">The setting could not be saved</string>
     <string name="source_popular">Popular</string>
-    <string name="source_search_hint">Search…</string>
+    <!-- %1$s: name of the source. -->
+    <string name="source_search_hint">Search %1$s</string>
     <string name="source_display_list">Show as list</string>
     <string name="source_display_grid">Show as grid</string>
     <string name="source_unavailable">This source is not installed</string>

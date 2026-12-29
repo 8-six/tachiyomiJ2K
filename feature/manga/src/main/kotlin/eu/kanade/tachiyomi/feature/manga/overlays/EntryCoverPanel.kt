@@ -29,13 +29,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
+import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
+import eu.kanade.tachiyomi.core.ui.components.ConnectedActions
+import eu.kanade.tachiyomi.core.ui.components.FloatingPanelMaxWidth
+import eu.kanade.tachiyomi.core.ui.components.FloatingPanelPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiHeadingText
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.components.ConnectedAction
-import eu.kanade.tachiyomi.feature.manga.components.ConnectedActions
 import eu.kanade.tachiyomi.feature.manga.components.CoverThumbnail
-import eu.kanade.tachiyomi.feature.manga.components.FloatingPanelMaxWidth
-import eu.kanade.tachiyomi.feature.manga.components.FloatingPanelPadding
 import eu.kanade.tachiyomi.feature.manga.screens.message
 import eu.kanade.tachiyomi.feature.manga.screens.shortCoverLabel
 import eu.kanade.tachiyomi.feature.manga.state.EntryCoverEvent

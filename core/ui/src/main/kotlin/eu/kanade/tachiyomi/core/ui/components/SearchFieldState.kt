@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.browse.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -9,9 +9,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
 
-/** The field owns the text so typing never waits for the state; the state follows it. */
+/** The text of a search. The field owns it, so typing never waits for the state, which follows with [onQueryChange]. */
 @Composable
-internal fun rememberBrowseSearchField(
+fun rememberSearchField(
     initialQuery: String,
     onQueryChange: (String) -> Unit,
 ): TextFieldState {

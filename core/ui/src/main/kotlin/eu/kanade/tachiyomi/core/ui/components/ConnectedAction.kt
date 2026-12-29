@@ -1,11 +1,11 @@
-package eu.kanade.tachiyomi.feature.manga.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.painter.Painter
 
 /** One cell of [ConnectedActions]; [description] says it whole where [label] had to be a single word. */
 @Immutable
-internal data class ConnectedAction(
+data class ConnectedAction(
     val icon: Painter,
     val label: String,
     val description: String = label,

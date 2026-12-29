@@ -205,9 +205,8 @@ private fun MigrationSourcesPage(
         MigrationOptionsPane(
             options = options,
             onEvent = { event -> onEvent(MigrationEvent.Options(event)) },
-            onStart = { onEvent(MigrationEvent.StartClicked) },
+            onSearch = { onEvent(MigrationEvent.StartClicked) },
             contentPadding = PaddingValues(),
-            isForBatch = false,
         )
     }
 }

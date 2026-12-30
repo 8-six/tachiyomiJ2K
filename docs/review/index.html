@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escolha dos designs</title>
+<meta name="claude:search" content="Página para comparar propostas de telas de um leitor de mangá e novel e votar nelas. Mostra as opções lado a lado por tela; a pessoa escolhe, aprova ou pede variações, marca as partes de que gostou, escreve notas e envia as respostas. Votação de design, comparador de mockups.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--w:300px;
+--bg:light-dark(#f2f2f2,#1c1c1d);--card:light-dark(#fff,#2b2b31);--high:light-dark(#dee7f1,#404049);
+--ink:light-dark(#1b1b1e,#e4e2e6);--var:light-dark(#44464f,#c5c6d0);--line:light-dark(#767985,#8f909a);
+--pri:light-dark(#1259c9,#6cb2ff);--onpri:light-dark(#fff,#0d1b2c);--sec:light-dark(#c7d6f0,#21405f);--onsec:light-dark(#001945,#d9e8fa);
+--err:light-dark(#b3261e,#ffb4ab);--unsure:light-dark(#8a5a00,#f0c36a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+main,header{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+h1{font-size:24px;line-height:1.2;font-weight:500;margin:0;flex:1 1 200px}
+h2{font-size:22px;line-height:1.2;font-weight:500;margin:0}
+p{margin:4px 0 0;color:var(--var);max-width:60ch}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:22px;padding:0 18px;background:var(--high);font-weight:500;font-size:15px}
+button:disabled{cursor:default}button:disabled:not([aria-pressed=true]){opacity:.5}
+button.pri{background:var(--pri);color:var(--onpri)}button.txt{background:none;color:var(--pri);padding:0 10px}
+[aria-pressed=true]{background:var(--sec);color:var(--onsec)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--var);margin:14px 0 6px}
+header label{display:flex;gap:8px;align-items:center;margin:0}
+select{min-height:44px;border:0;border-radius:22px;background:var(--high);padding:0 12px;font-size:14px;font-weight:500}
+textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;resize:vertical;display:block;line-height:1.4}
+section{padding-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#nav{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:12px max(16px,3vw);max-width:1240px;margin:auto;scrollbar-width:none}
+#nav button{flex:none;display:flex;gap:8px;align-items:center;font-size:14px;padding:0 14px}
+#nav i{width:9px;height:9px;border-radius:50%;border:2px solid currentColor;flex:none}
+#nav i.done{background:currentColor}#nav i.unsure{border-color:var(--unsure);background:var(--unsure)}
+.two{display:grid;gap:0 32px}
+@media(min-width:900px){.two{grid-template-columns:300px 1fr}.two .ops{margin-top:0}}
+.ops{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -6px 0;padding:6px;align-items:flex-start}
+.op{background:var(--card);border-radius:16px;padding:12px;scroll-snap-align:center;display:flex;flex-direction:column;gap:10px;outline:3px solid transparent;width:calc(var(--w) + 24px);min-width:236px;flex:none}
+.op.on{outline-color:var(--pri)}.op.maybe{outline-color:var(--unsure);outline-style:dashed}
+.op h3{display:inline;margin:0 8px 0 0;font-size:20px;font-weight:700;line-height:1.2}.op h3~span{font-size:14px;color:var(--var)}
+.op .tag{background:var(--sec);color:var(--onsec);border-radius:8px;padding:2px 8px;margin-left:8px;font-size:13px;white-space:nowrap}
+.op p{font-size:14px;margin:0}
+.op img{width:var(--w);max-width:100%;margin:auto;height:auto;display:block;border-radius:10px;background:#141619}
+.seg{display:flex;gap:2px}.seg button{flex:1;padding:0 8px;border-radius:6px;font-size:14px}
+.seg button:first-child{border-radius:22px 6px 6px 22px}.seg button:last-child{border-radius:6px 22px 22px 6px}
+.shots{overflow-x:auto;scrollbar-width:none}.shots button{flex:1 0 auto;padding:0 10px}
+.shots.wrap{flex-wrap:wrap;gap:4px}.shots.wrap button{border-radius:22px;padding:0 14px}
+.two .side>.shots{margin-top:14px;max-width:420px}
+.vote [data-v=pick]{flex:1.5}
+.vote [aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.vote [data-v=maybe][aria-pressed=true],.vote [data-v=adjust][aria-pressed=true],li [data-v="2"][aria-pressed=true]{background:var(--unsure);color:var(--card)}
+.vote [data-v=redo][aria-pressed=true],li [data-v="-1"][aria-pressed=true]{background:var(--err);color:var(--card)}
+li [data-v="1"][aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.vary{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;color:var(--var)}.vary button{font-size:14px;padding:0 12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+li{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;background:var(--bg);border-radius:4px;padding:8px 8px 0 12px;font-size:14px;line-height:1.35}
+li:first-child{border-radius:12px 12px 4px 4px}li:last-child{border-radius:4px 4px 12px 12px}li:only-child{border-radius:12px}
+li span{flex:1 0 100%}li button{background:none;padding:0;width:44px;flex:none}li svg{display:block;margin:auto}
+#decided li{background:var(--card);font-size:16px;padding:12px}
+details{font-size:15px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--pri);font-weight:500}
+summary::before{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px;flex:none}
+details[open]>summary::before{transform:rotate(45deg)}summary::-webkit-details-marker{display:none}
+.op details:not([open]){margin:-6px 0 -8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Roboto,system-ui,sans-serif;background:var(--card);border-radius:12px;padding:16px;margin:14px 0}
+#bar{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -2px 14px #0003;z-index:2}
+#bar div{max-width:1240px;margin:auto;padding:12px max(16px,3vw);display:flex;gap:10px;align-items:center}
+#count{flex:1;font-weight:500;text-align:center;line-height:1.25}
+#status{min-height:24px;margin-top:10px;color:var(--ink)}
+@media(max-width:600px){h1{flex-basis:100%;font-size:20px}header{padding-top:12px}.ops{margin-inline:-16px;padding-inline:16px}#count{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="title">Escolha dos designs</h1>
+<label>Rodada <select id="rounds"></select></label>
+<label>Imagens <select id="size"><option value="0">Cabe na tela</option><option value="1">Médias</option><option value="2">Grandes</option></select></label>
+</header>
+<nav id="nav" aria-label="Telas"></nav>
+<main id="page"><p style="padding-top:40px">Carregando os designs…</p></main>
+<main id="end" hidden><section>
+<h2 id="endTitle"></h2>
+<p id="came"></p>
+<details id="decided"><summary></summary><ul></ul></details>
+<div id="form">
+<div class="row"><button id="fill">Preencher com as sugestões do Claude</button></div>
+<label for="note">Comentário geral (opcional)</label><textarea id="note" rows="2"></textarea>
+</div>
+<pre id="message" tabindex="-1"></pre>
+<div class="row"><button class="pri" id="send" hidden>Enviar ao Claude</button><button id="copy">Copiar mensagem</button><button class="txt" id="clear">Limpar tudo</button><button class="txt" id="undo" hidden>Desfazer</button></div>
+<div id="status" role="status"></div>
+</section></main>
+<div id="bar"><div><button id="prev">Anterior</button><span id="count"></span><button class="pri" id="next">Próxima</button></div></div>
+<script>
+{
+// README.md, beside this file in the repository, has the format of the rounds and of the answers.
+const $=id=>document.getElementById(id);
+const all=(selector,root=document)=>[...root.querySelectorAll(selector)];
+const esc=text=>String(text).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const stored={get(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}},set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}};
+const UP='<path d="M7 21H3V10h4zM7 10l4-7c2 0 3 1 3 3v3h5.500c1 0 1.700 1 1.500 2l-1.500 8c-.2 1.200-1 2-2 2H7"/>';
+const ASK='<path d="M8 9a4 4 0 1 1 6 3.500c-1.300.800-2 1.500-2 3M12 19.500h.01"/>';
+const icon=(path,turn='')=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${turn}>${path}</svg>`;
+const PARTS=[[1,'Gostei',icon(UP)],[2,'Incerto',icon(ASK)],[-1,'Não gostei',icon(UP,' style="transform:rotate(180deg)"')]];
+const CHECKS={ok:'Aprovar',adjust:'Ajustar',redo:'Refazer'};
+const VARY=['Cores','Espaços','Tamanhos','Ordem','Ícones','Texto'];
+
+let rounds=[],round,answers,undone=null,page=0,partsOpen=false,comments=null,db=null;
+const opened={},packed={},packs={};
+const picture=src=>packed[src]||src;
+
+// Answers. A round that is over shows the ones in its answers.json and takes no more.
+const empty=()=>({at:0,note:'',q:{}});
+const of=id=>answers.q[id]??={pick:[],none:false,maybe:{},check:{},parts:{},note:''};
+const answered=(q,a=of(q.id))=>q.kind==='check'?q.options.every(o=>a.check[o.id]):a.none||a.pick.length>0||unsure(q,a);
+const unsure=(q,a=of(q.id))=>Object.keys(a.maybe).length>0||Object.values(a.check).some(v=>v!=='ok');
+const touched=()=>answers.note.trim()||round.questions.some(q=>{const a=of(q.id);return a.pick.length||a.none||a.note.trim()||[a.maybe,a.check,a.parts].some(x=>Object.keys(x).length)});
+const key=id=>'review:'+id;
+function changed(){
+ answers.at=Date.now();stored.set(key(round.id),answers);$('undo').hidden=true;$('status').textContent='';paint();save(round.id,answers);
+}
+
+// The database keeps the answers for another device and for Claude. Nothing is written to a round before it is read,
+// so that this device does not cover what another one saved.
+const read=new Set(),waiting=new Map();let saving=false;
+async function save(id,value){
+ if(value)waiting.set(id,structuredClone(value));
+ if(!db||saving)return;
+ const next=[...waiting.keys()].find(x=>read.has(x));
+ if(!next)return;
+ const data=waiting.get(next);waiting.delete(next);saving=true;
+ try{await db.doc('answers/'+next).set(data)}catch(e){console.warn(e)}
+ saving=false;save();
+}
+async function pull(){
+ if(!db||round.closed||read.has(round.id))return;
+ const id=round.id;
+ try{
+  const snapshot=await db.doc('answers/'+id).get(),theirs=snapshot.exists?snapshot.data():null;
+  if(snapshot.metadata?.fromCache)return;
+  read.add(id);
+  if(round.id!==id)return;
+  if(theirs&&theirs.at>answers.at){answers=structuredClone(theirs);stored.set(key(id),answers);show(page)}
+  else if(answers.at>(theirs?.at||0))save(id,answers);
+ }catch(e){console.warn(e)}
+}
+
+// Rounds.
+const json=async path=>{const x=await fetch(path);if(!x.ok)throw Error(path);return x.json()};
+async function open_(id,question){
+ const at=rounds.find(x=>x.id===id),data=opened[id]??={...await json(id+'/round.json'),closed:at.closed};
+ if(data.closed)data.answers??=await json(id+'/answers.json').catch(empty);
+ await Promise.all((data.packs||[]).map(p=>packs[p]??=json(p).then(x=>Object.assign(packed,x)).catch(e=>{delete packs[p];throw e})));
+ if($('rounds').value!==id)return;
+ round=data;answers={...empty(),...(round.closed?round.answers:stored.get(key(id)))};undone=null;
+ draw();show(Math.max(0,round.questions.findIndex(q=>q.id===question)));pull();
+}
+const go=(id,question)=>{$('rounds').value=id;open_(id,question).catch(e=>{console.error(e);if(round)$('rounds').value=round.id;$('end').hidden=true;$('page').hidden=false;$('page').innerHTML='<p style="padding-top:40px">Não foi possível carregar esta rodada. Escolha a rodada de novo.</p>'})};
+
+function draw(){
+ $('title').textContent=round.title;
+ $('nav').innerHTML=round.questions.map((q,i)=>`<button data-go="${i}"><i></i>${esc(q.title)}</button>`).join('')+`<button data-go="${round.questions.length}">${round.closed?'Resultado':'Revisar e enviar'}</button>`;
+ $('endTitle').textContent=round.closed?'Resultado':'Revisar e enviar';
+ $('came').textContent=round.answers?.came||'';
+ $('status').textContent='';$('form').hidden=$('copy').hidden=$('clear').hidden=!!round.closed;$('send').hidden=$('undo').hidden=true;
+ $('fill').hidden=!round.questions.some(q=>q.options.some(o=>o.best));
+ $('decided').hidden=!round.decided?.length;
+ $('decided').firstChild.textContent=`Já decidido antes desta rodada (${round.decided?.length})`;
+ $('decided').lastChild.innerHTML=(round.decided||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('');
+}
+
+const names=o=>o.shots.map(s=>s.name).join('|');
+const shots=(list,name='')=>`<div class="seg shots${list.length>4?' wrap':''}" role="group" aria-label="Imagem">${list.map((s,i)=>`<button data-shot="${esc(s.name)}" aria-pressed="${!i}">${esc(s.name)}</button>`).join('')}</div>`;
+function card(q,o,together){
+ const votes=q.kind==='check'?Object.entries(CHECKS):[['pick','Escolher '+o.id],['maybe','Incerto']],first=o.shots[0];
+ return `<article class="op" data-option="${esc(o.id)}"><div><h3>${esc(o.id)}</h3><span>${esc(o.title)}</span>${o.now?'<span class="tag">Hoje</span>':''}${o.best?'<span class="tag">Sugestão</span>':''}</div>
+<div class="seg vote" role="group" aria-label="${esc(o.id)}">${votes.map(([v,t])=>`<button data-v="${v}">${esc(t)}</button>`).join('')}</div>
+${q.kind==='check'?'':`<div class="vary" hidden><span>Variar:</span>${(q.vary||VARY).map(x=>`<button data-vary="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+${!together&&o.shots.length>1?shots(o.shots):''}
+<img width="${first.w}" height="${first.h}" src="${esc(picture(first.src))}" alt="${esc(q.title)}, ${esc(o.id)}, ${esc(first.name)}">
+${o.why?`<p>${esc(o.why)}</p>`:''}${o.but?`<p>Contra: ${esc(o.but)}</p>`:''}
+${o.parts?.length?`<details${partsOpen?' open':''}><summary>Avaliar partes (${o.parts.length})</summary><ul>${o.parts.map((t,i)=>`<li data-part="${i}"><span>${esc(t)}</span>${PARTS.map(([v,l,svg])=>`<button data-v="${v}" aria-label="${l}: ${esc(t)}">${svg}</button>`).join('')}</li>`).join('')}</ul></details>`:''}</article>`;
+}
+function show(n,focus){
+ page=n;const q=round.questions[n];
+ $('page').hidden=!q;$('end').hidden=!!q;
+ if(q){
+  const together=q.options[0].shots.length>1&&q.options.every(o=>names(o)===names(q.options[0])),from=q.from&&rounds.find(x=>x.id===q.from.round);
+  $('page').innerHTML=`<section><div class="two"><div class="side"><h2 tabindex="-1">${esc(q.title)}</h2>${(q.ask||'').split('\n').map(x=>`<p>${esc(x)}</p>`).join('')}${q.kind==='many'?'<p>Pode escolher mais de uma.</p>':''}
+${from?`<button class="txt" data-from>Vem de: ${esc(from.label)}</button>`:''}${together?shots(q.options[0].shots):''}</div>
+<div><div class="ops" tabindex="0" role="group" aria-label="Opções">${q.options.map(o=>card(q,o,together)).join('')}</div>
+${q.kind==='check'?'':'<div class="row"><button data-none>Nenhuma, quero outra ideia</button></div>'}
+<label for="say">O que mudar nesta tela (opcional)</label><textarea id="say" rows="1"></textarea></div></div></section>`;
+  $('say').value=of(q.id).note;
+ }
+ $('note').value=answers.note;$('prev').disabled=!n;$('next').hidden=!q;$('next').textContent=n===round.questions.length-1?(round.closed?'Resultado':'Revisar'):'Próxima';
+ for(const b of all('[data-go]')){const on=+b.dataset.go===n;b.setAttribute('aria-pressed',on);if(on)b.scrollIntoView({block:'nearest',inline:'center'})}
+ paint();if(!q)offer();
+ if(focus){scrollTo(0,0);(q?$('page').querySelector('h2'):$('message')).focus({preventScroll:true})}
+ for(const k of[n+1,n-1])for(const o of round.questions[k]?.options||[])new Image().src=picture(o.shots[0].src);
+}
+function paint(){
+ const q=round.questions[page],press=(b,on)=>b.setAttribute('aria-pressed',!!on);
+ if(q){
+  const a=of(q.id);
+  for(const c of all('.op')){
+   const id=c.dataset.option,on=a.pick.includes(id),maybe=a.maybe[id];
+   c.classList.toggle('on',on||a.check[id]==='ok');c.classList.toggle('maybe',!!maybe||a.check[id]==='adjust');
+   for(const b of all('.vote button',c)){const v=b.dataset.v;press(b,v==='pick'?on:v==='maybe'?maybe:a.check[id]===v);if(v==='pick')b.textContent=on?id+' escolhida':'Escolher '+id}
+   for(const b of all('[data-vary]',c)){const chosen=maybe?.includes(b.dataset.vary);press(b,chosen);b.hidden=round.closed&&!chosen}
+   const vary=c.querySelector('.vary');if(vary)vary.hidden=!maybe||(round.closed&&!maybe.length);
+   for(const li of all('li',c))for(const b of all('button',li))press(b,a.parts[id]?.[li.dataset.part]===+b.dataset.v);
+  }
+  const none=$('page').querySelector('[data-none]');if(none)press(none,a.none);
+  if(round.closed)for(const b of all('[data-v],[data-vary],[data-none],textarea',$('page')))b.disabled=true;
+ }
+ round.questions.forEach((x,i)=>{const dot=document.querySelector(`[data-go="${i}"] i`),state=unsure(x)?'unsure':answered(x)?'done':'';dot.className=state;dot.parentNode.title={unsure:'Incerta',done:'Respondida','':'Sem resposta'}[state]});
+ $('count').innerHTML=round.closed?'Rodada encerrada':`${round.questions.filter(x=>answered(x)).length} de ${round.questions.length} respondidas`;
+ const none=!touched();$('message').textContent=none?(round.closed?'As respostas desta rodada não foram guardadas.':'As suas respostas aparecem aqui.'):text();
+ $('copy').disabled=$('send').disabled=$('clear').disabled=none;
+}
+
+function text(){
+ const lines=[`Escolhas de design: ${round.title} (${round.id})`],blank=[];
+ for(const q of round.questions){
+  const a=of(q.id),out=[],parts={1:[],2:[],'-1':[]};
+  for(const o of q.options)(o.parts||[]).forEach((t,i)=>{const v=a.parts[o.id]?.[i];if(v)parts[v].push(`${o.id}: ${t}`)});
+  if(q.kind==='check')for(const o of q.options){if(a.check[o.id])out.push(`${o.id}, ${o.title}: ${{ok:'aprovada',adjust:'ajustar',redo:'refazer'}[a.check[o.id]]}`)}
+  const maybe=Object.entries(a.maybe).map(([id,vary])=>id+(vary.length?` (variar: ${vary.join(', ').toLowerCase()})`:''));
+  if(maybe.length)out.push('Incerto, quero mais variações de: '+maybe.join(', '));
+  if(parts[1].length)out.push('+ '+parts[1].join('; '));if(parts[-1].length)out.push('− '+parts[-1].join('; '));if(parts[2].length)out.push('? '+parts[2].join('; '));
+  if(a.note.trim())out.push('Nota: '+a.note.trim());
+  const pick=a.none?'nenhuma, quero outra ideia':a.pick.join(', ');
+  if(pick||out.length)lines.push('',`${q.title}: ${pick||(q.kind==='check'?'conferida':'sem escolha')}`,...out);else blank.push(q.title);
+ }
+ if(blank.length)lines.push('','Sem resposta: '+blank.join(', '));
+ if(answers.note.trim())lines.push('','Geral: '+answers.note.trim());
+ return lines.join('\n');
+}
+
+const toggle=(list,x)=>list.includes(x)?list.filter(y=>y!==x):[...list,x];
+function vote(q,id,v){
+ const a=of(q.id);
+ if(q.kind==='check'){a.check[id]===v?delete a.check[id]:a.check[id]=v}
+ else if(v==='maybe'){if(a.maybe[id])delete a.maybe[id];else{a.maybe[id]=[];a.pick=a.pick.filter(x=>x!==id);a.none=false}}
+ else{a.pick=q.kind==='many'?toggle(a.pick,id):a.pick.includes(id)?[]:[id];delete a.maybe[id];a.none=false}
+}
+function replace(next,said){undone=answers;answers=next;changed();$('undo').hidden=false;$('status').textContent=said;$('note').value=answers.note}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'),d=b?.dataset,q=round?.questions[page];if(!b)return;
+ if(d.go)return show(+d.go,true);
+ if('from'in d)return go(q.from.round,q.from.question);
+ const c=b.closest('.op'),id=c?.dataset.option;
+ if(d.shot){
+  // The other options go to the same picture, to be compared in it.
+  for(const x of all('.op')){const o=q.options.find(y=>y.id===x.dataset.option),s=o.shots.find(y=>y.name===d.shot);if(!s)continue;const i=x.querySelector('img');i.width=s.w;i.height=s.h;i.src=picture(s.src);i.alt=`${q.title}, ${o.id}, ${s.name}`;for(const y of all('[data-shot]',x))y.setAttribute('aria-pressed',y.dataset.shot===d.shot)}
+  if(!c)for(const y of b.parentNode.children)y.setAttribute('aria-pressed',y===b);
+  return;
+ }
+ if('none'in d){const a=of(q.id);a.none=!a.none;if(a.none){a.pick=[];a.maybe={}}}
+ else if(d.vary){const a=of(q.id);a.maybe[id]=toggle(a.maybe[id],d.vary)}
+ else if(d.v&&b.closest('li')){const p=of(q.id).parts[id]??={},i=b.closest('li').dataset.part;p[i]===+d.v?delete p[i]:p[i]=+d.v;if(!Object.keys(p).length)delete of(q.id).parts[id]}
+ else if(d.v)vote(q,id,d.v);
+ else return;
+ changed();
+});
+document.addEventListener('input',e=>{if(e.target.id==='say')of(round.questions[page].id).note=e.target.value;else if(e.target.id==='note')answers.note=e.target.value;else return;changed()});
+document.addEventListener('toggle',e=>{if(e.target.closest?.('.op')&&e.target.open!==partsOpen){partsOpen=e.target.open;for(const x of all('.op details'))x.open=partsOpen}},true);
+document.addEventListener('keydown',e=>{if(!round||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('textarea,select,.ops'))return;if(e.key==='ArrowRight'&&page<round.questions.length)show(page+1,true);if(e.key==='ArrowLeft'&&page)show(page-1,true)});
+$('rounds').onchange=e=>go(e.target.value);
+$('next').onclick=()=>show(page+1,true);$('prev').onclick=()=>show(page-1,true);
+$('clear').onclick=()=>replace(empty(),'Tudo limpo.');
+$('undo').onclick=()=>{answers=undone;changed();$('note').value=answers.note;$('status').textContent='Respostas de volta.'};
+$('fill').onclick=()=>{
+ const next=structuredClone(answers),was=answers;answers=next;
+ for(const q of round.questions){const best=q.options.filter(o=>o.best).map(o=>o.id);if(!best.length||answered(q))continue;const a=of(q.id);if(q.kind==='check')for(const id of best)a.check[id]='ok';else a.pick=best}
+ answers=was;replace(next,'O que estava sem resposta ficou com a sugestão.');
+};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('message').textContent);$('status').textContent='Copiada. Cole na conversa com o Claude.'}
+ catch{getSelection().selectAllChildren($('message'));$('status').textContent='Não deu para copiar. O texto está selecionado: copie com o menu do aparelho.'}
+};
+
+// A comment takes 4000 bytes. Past that it has only the start, and Claude reads the rest in the database.
+async function offer(){
+ if(!comments||round.closed)return;
+ let can=false;try{can=await comments.canSendToClaude()==='available'}catch{}
+ $('send').hidden=!can||!!round.closed;$('copy').className=can?'':'pri';
+}
+$('copy').className='pri';
+$('send').onclick=async()=>{
+ const bytes=x=>new TextEncoder().encode(x).length;let body=$('message').textContent;
+ if(bytes(body)>4000){
+  if(!db||waiting.size||saving){$('status').textContent='A mensagem ficou longa demais para enviar. Use Copiar mensagem.';return}
+  const tail=`\n… (o resto está no banco do artefato, em answers/${round.id})`;while(bytes(body+tail)>4000)body=body.slice(0,-50);body+=tail;
+ }
+ $('send').disabled=true;$('status').textContent='Enviando…';
+ try{const anchor=await comments.anchorFor($('end').firstElementChild);await comments.sendToClaude({anchor,text:body});$('status').textContent='Enviada. O Claude recebe na conversa.'}
+ catch(e){$('status').textContent=e?.code==='consent_required'?'Não enviada: falta a sua permissão. Toque em Enviar de novo ou copie a mensagem.':'Não deu para enviar. Use Copiar mensagem e cole na conversa.'}
+ $('send').disabled=!touched();
+};
+
+let size=stored.get('review:size')||0;
+function fit(){
+ const room=innerHeight-(innerWidth<900?430:330),width=size===2?412:size===1?300:Math.round(Math.max(190,Math.min(300,room*1272/2772)));
+ document.documentElement.style.setProperty('--w',width+'px');$('size').value=size;
+}
+$('size').onchange=e=>{size=+e.target.value;stored.set('review:size',size);fit()};
+addEventListener('resize',fit);fit();
+
+window.claude?.use?.('comments').then(x=>{comments=x;if(round&&!$('end').hidden)offer()}).catch(()=>{});
+window.claude?.use?.('db').then(x=>{db=x;if(db&&round)pull()}).catch(()=>{});
+json('rounds.json').then(list=>{
+ rounds=list.reverse();$('rounds').innerHTML=rounds.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');
+ return open_(rounds[0].id);
+}).catch(e=>{console.error(e);$('page').innerHTML='<p style="padding-top:40px">Não foi possível carregar os designs. Recarregue a página.</p>'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+{
+  "id": "visual-11",
+  "label": "Visual novo 11",
+  "title": "Visual novo: o destaque volta",
+  "decided": [
+    "Biblioteca: base na home de hoje, com o destaque em cima",
+    "Sem contorno em volta de cartões e listas",
+    "Mangás e novels em uma página só, com a marca M23",
+    "Categorias: K1, fileiras",
+    "Formato por categoria: menu com ícones. Para todas: OC1, nas Configurações",
+    "Obra: título H6 e capítulos V3",
+    "Fundo da obra: S3 em Aparência e S6 na própria obra, com F20 de padrão",
+    "Botões da obra: só contorno, como na L4",
+    "Progresso da obra: P6, linha embaixo do título",
+    "Rastreamento e fonte: R0, sem resumo",
+    "Relacionados e sugestões em uma fileira comum",
+    "Os layouts e as opções de aparência de hoje continuam",
+    "Telas no tamanho do Motorola Edge 70 Fusion, com fonte em 0,85"
+  ],
+  "questions": [
+    {
+      "id": "conjunto",
+      "title": "Tudo junto",
+      "ask": "O destaque voltou, sem contorno em volta dos cartões. Distâncias, cabeçalhos e listas são os do app de hoje.",
+      "options": [
+        {
+          "id": "Z5",
+          "title": "Destaque como antes",
+          "why": "O destaque de antes, com as medidas do app de hoje",
+          "best": true,
+          "parts": [
+            "Biblioteca e Explorar começam com o mesmo destaque",
+            "Listas em blocos, como em Extensões hoje",
+            "Título maior e em negrito"
+          ],
+          "shots": [
+            {
+              "name": "Biblioteca",
+              "pic": "r51-D1"
+            },
+            {
+              "name": "Recentes",
+              "pic": "r51-Y1"
+            },
+            {
+              "name": "Explorar",
+              "pic": "r51-P1"
+            },
+            {
+              "name": "Complementos",
+              "pic": "r51-A1"
+            },
+            {
+              "name": "Obra",
+              "pic": "r51-U1"
+            }
+          ]
+        },
+        {
+          "id": "Z6",
+          "title": "Mais expressivo",
+          "why": "Mais obras à vista e formas mais marcadas",
+          "but": "É a que mais muda em relação a hoje.",
+          "parts": [
+            "Três obras no destaque",
+            "Amanhã também vira destaque",
+            "Fontes em formas, no topo de Explorar"
+          ],
+          "shots": [
+            {
+              "name": "Biblioteca",
+              "pic": "r51-D4"
+            },
+            {
+              "name": "Recentes",
+              "pic": "r51-Y2"
+            },
+            {
+              "name": "Explorar",
+              "pic": "r51-P3"
+            },
+            {
+              "name": "Você",
+              "pic": "r51-A3"
+            },
+            {
+              "name": "Obra",
+              "pic": "r51-U2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "destaque",
+      "title": "Biblioteca: destaque",
+      "ask": "O que você leu por último, entre a pesquisa e Lendo. Desliza para o lado.",
+      "options": [
+        {
+          "id": "DE1",
+          "title": "Uma grande",
+          "why": "Capa grande e nome inteiro, com o progresso",
+          "best": true,
+          "parts": [
+            "O de antes, com as medidas ajustadas"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-D1"
+            }
+          ]
+        },
+        {
+          "id": "DE2",
+          "title": "Duas e o começo da terceira",
+          "why": "Mostra que há mais para o lado",
+          "parts": [
+            "Duas obras com nome e progresso"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-D2"
+            }
+          ]
+        },
+        {
+          "id": "DE3",
+          "title": "Uma na largura toda",
+          "why": "O nome tem mais espaço, uma obra por vez",
+          "parts": [
+            "Uma obra por vez, com pontos embaixo"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-D3"
+            }
+          ]
+        },
+        {
+          "id": "DE4",
+          "title": "Três fixas",
+          "why": "Três obras à vista sem deslizar",
+          "but": "As duas menores não mostram progresso.",
+          "parts": [
+            "Alinhado às duas colunas da grade",
+            "Não desliza"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-D4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titulo",
+      "title": "Título da página",
+      "ask": "Na distância do topo que a next usa, com letra maior ou mais grossa. Ao rolar, sobra só a pesquisa.",
+      "options": [
+        {
+          "id": "TT1",
+          "title": "Maior",
+          "why": "Mais peso sem mudar o desenho de hoje",
+          "parts": [
+            "Um pouco maior e mais grosso que hoje"
+          ],
+          "shots": [
+            {
+              "name": "No topo",
+              "pic": "r51-M1"
+            },
+            {
+              "name": "Rolando",
+              "pic": "r51-K1"
+            }
+          ]
+        },
+        {
+          "id": "TT2",
+          "title": "Negrito",
+          "why": "Se destaca sem ocupar mais altura",
+          "best": true,
+          "parts": [
+            "Bem mais forte"
+          ],
+          "shots": [
+            {
+              "name": "No topo",
+              "pic": "r51-M2"
+            },
+            {
+              "name": "Rolando",
+              "pic": "r51-K1"
+            }
+          ]
+        },
+        {
+          "id": "TT3",
+          "title": "Com resumo",
+          "why": "Diz o que há de novo antes de rolar",
+          "parts": [
+            "Quantas obras e quantas têm capítulo novo"
+          ],
+          "shots": [
+            {
+              "name": "No topo",
+              "pic": "r51-M3"
+            },
+            {
+              "name": "Rolando",
+              "pic": "r51-K1"
+            }
+          ]
+        },
+        {
+          "id": "TT4",
+          "title": "Bem maior, sem negrito",
+          "why": "Tamanho no lugar do peso",
+          "parts": [
+            "Mesma espessura de hoje"
+          ],
+          "shots": [
+            {
+              "name": "No topo",
+              "pic": "r51-M4"
+            },
+            {
+              "name": "Rolando",
+              "pic": "r51-K1"
+            }
+          ]
+        },
+        {
+          "id": "TT5",
+          "title": "Negrito, mais perto do topo",
+          "why": "Sobra mais tela para a grade",
+          "but": "Não segue a distância de hoje.",
+          "parts": [
+            "Igual à TT2, com 59 dp a menos em cima",
+            "Cabe mais da grade"
+          ],
+          "shots": [
+            {
+              "name": "No topo",
+              "pic": "r51-M5"
+            },
+            {
+              "name": "Rolando",
+              "pic": "r51-K1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recentes",
+      "title": "Recentes mais compacto",
+      "ask": "Blocos e títulos como os de hoje, com linhas mais baixas.",
+      "options": [
+        {
+          "id": "RC1",
+          "title": "Capa menor",
+          "why": "Cabe mais e a linha continua a de hoje",
+          "best": true,
+          "parts": [
+            "Mesma linha de hoje, mais baixa"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-Y1"
+            }
+          ]
+        },
+        {
+          "id": "RC2",
+          "title": "Uma linha só",
+          "why": "É a que mostra mais obras por tela",
+          "but": "É a que mostra mais, mas nome comprido corta.",
+          "parts": [
+            "Obra e capítulo na mesma linha",
+            "Amanhã como destaque"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-Y2"
+            }
+          ]
+        },
+        {
+          "id": "RC3",
+          "title": "Duas colunas",
+          "why": "Capas maiores em menos altura",
+          "but": "Não cabe o botão de baixar: fica em segurar ou deslizar.",
+          "parts": [
+            "Duas obras por linha"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-Y3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explorar",
+      "title": "Explorar, de novo",
+      "ask": "Junta o Explorar e o teste de recomendações: populares, atualizados e parecidos com o que você lê.",
+      "options": [
+        {
+          "id": "EX3",
+          "title": "Destaque e fileiras",
+          "why": "Descobrir vem antes de escolher a fonte",
+          "best": true,
+          "parts": [
+            "Populares no destaque",
+            "Atualizados e parecidos em fileiras",
+            "Vem da RE1"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-P1"
+            }
+          ]
+        },
+        {
+          "id": "EX4",
+          "title": "Botões e grade",
+          "why": "Um assunto por vez, na grade da Biblioteca",
+          "parts": [
+            "Troca o assunto em cima",
+            "Primeira obra na largura toda, depois duas colunas",
+            "Vem da RE3"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-P2"
+            }
+          ]
+        },
+        {
+          "id": "EX5",
+          "title": "Por fonte, em cima",
+          "why": "A fonte fica a um toque",
+          "parts": [
+            "Toque em uma fonte para ver só ela",
+            "A escolhida muda de forma"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-P3"
+            }
+          ]
+        },
+        {
+          "id": "EX6",
+          "title": "Um bloco por fonte",
+          "why": "Dá para comparar o que cada fonte tem",
+          "parts": [
+            "Cada fonte com o próprio destaque",
+            "Mais perto do Explorar de hoje"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-P4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aba",
+      "title": "A aba de extensões",
+      "ask": "Outras ideias, agora com os blocos e títulos que Extensões já usa.",
+      "options": [
+        {
+          "id": "AB1",
+          "title": "Complementos",
+          "why": "O nome cobre fontes e rastreadores",
+          "but": "É o nome mais comprido da barra.",
+          "parts": [
+            "Tudo o que se acrescenta ao app",
+            "Fontes de mangá, fontes de novel e rastreadores"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-A1"
+            }
+          ]
+        },
+        {
+          "id": "AB2",
+          "title": "Dentro de Explorar",
+          "why": "A barra fica com três abas",
+          "but": "O aviso de atualização passa para o ícone de Explorar.",
+          "best": true,
+          "parts": [
+            "Some a aba: ficam três",
+            "Obras e Extensões trocam no topo"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-A2"
+            }
+          ]
+        },
+        {
+          "id": "AB3",
+          "title": "Você",
+          "why": "Junta o que é seu em uma aba só",
+          "but": "A lista de extensões fica um toque mais longe.",
+          "parts": [
+            "Leitura no topo",
+            "Extensões, downloads, estatísticas e configurações"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-A3"
+            }
+          ]
+        },
+        {
+          "id": "AB4",
+          "title": "Downloads",
+          "why": "A aba mostra algo que muda todo dia",
+          "but": "Instalar extensão fica no fim da página.",
+          "parts": [
+            "O que está baixando: capítulos e extensões"
+          ],
+          "shots": [
+            {
+              "name": "Tela",
+              "pic": "r51-A4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fundo",
+      "title": "Obra: até onde vai o fundo",
+      "ask": "Para nas marcações. Sugestões e capítulos ficam na cor da página. Já com V3 e H6.",
+      "options": [
+        {
+          "id": "FU1",
+          "title": "Some até as marcações",
+          "why": "A divisão não aparece",
+          "best": true,
+          "parts": [
+            "Vai apagando e termina logo depois delas"
+          ],
+          "shots": [
+            {
+              "name": "Frieren",
+              "pic": "r51-U1"
+            },
+            {
+              "name": "Dandadan",
+              "pic": "r51-U1d"
+            }
+          ]
+        },
+        {
+          "id": "FU2",
+          "title": "Termina com borda",
+          "why": "Fica claro onde o cabeçalho acaba",
+          "but": "A divisão fica mais marcada.",
+          "parts": [
+            "Borda arredondada logo depois das marcações"
+          ],
+          "shots": [
+            {
+              "name": "Frieren",
+              "pic": "r51-U2"
+            },
+            {
+              "name": "Dandadan",
+              "pic": "r51-U2d"
+            }
+          ]
+        },
+        {
+          "id": "FU3",
+          "title": "Some antes",
+          "why": "O texto fica sobre a cor da página",
+          "parts": [
+            "Termina na altura dos botões"
+          ],
+          "shots": [
+            {
+              "name": "Frieren",
+              "pic": "r51-U3"
+            },
+            {
+              "name": "Dandadan",
+              "pic": "r51-U3d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conferir",
+      "title": "Conferir",
+      "ask": "O que você já escolheu, com os ajustes pedidos.",
+      "kind": "check",
+      "options": [
+        {
+          "id": "CF1",
+          "title": "Assim",
+          "why": "Junta os ajustes pedidos na rodada 10",
+          "parts": [
+            "Menu da categoria com ícones",
+            "Painel da S6 com os desenhos da S3"
+          ],
+          "shots": [
+            {
+              "name": "Menu",
+              "pic": "r51-OM"
+            },
+            {
+              "name": "Painel da obra",
+              "pic": "r51-U1p"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

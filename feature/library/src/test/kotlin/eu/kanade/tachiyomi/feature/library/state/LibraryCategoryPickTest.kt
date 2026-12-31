@@ -54,6 +54,25 @@ class LibraryCategoryPickTest {
     }
 
     @Test
+    fun `a hidden category leaves the library until a search`() {
+        val content = checkNotNull(state.content)
+        val hidden = state.copy(hiddenCategoryIds = setOf(reading.id))
+        val built = buildLibraryUiState(current = hidden, content = content)
+        val searched = buildLibraryUiState(current = hidden.copy(searchQuery = "beta"), content = content)
+
+        assertEquals(setOf(alpha, novel), built.shownKeys())
+        assertEquals(3, built.categories.size)
+        assertEquals(setOf(beta), searched.shownKeys())
+    }
+
+    @Test
+    fun `deleting categories strands only the works with no other`() {
+        assertEquals(1, state.strandedBy(setOf(reading.id)))
+        assertEquals(0, state.strandedBy(setOf(later.id)))
+        assertEquals(2, state.strandedBy(setOf(reading.id, later.id)))
+    }
+
+    @Test
     fun `each category is checked, partly checked or unchecked`() {
         val picks = state.copy(selectedKeys = setOf(alpha, beta)).categoryPicks()
 
@@ -110,6 +129,9 @@ class LibraryCategoryPickTest {
         )
         assertTrue(categoryChange(initial = picks, states = picks.associate { it.name to it.state }).isEmpty)
     }
+
+    private fun LibraryUiState.shownKeys(): Set<WorkKey> =
+        sections.flatMap { section -> section.entries }.mapTo(mutableSetOf()) { entry -> entry.key }
 
     private fun entry(
         key: WorkKey,

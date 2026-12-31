@@ -139,7 +139,6 @@ internal fun MainOverflowItems(
         MoreActions(
             onIncognitoChange = viewModel::setIncognito,
             onDownloadsClick = { backStack.add(DownloadsRoute) },
-            onCategoriesClick = { backStack.add(CategoriesRoute()) },
             onStatisticsClick = { backStack.add(StatsRoute) },
             onSettingsClick = { backStack.add(SettingsRoute()) },
             onAboutClick = { backStack.add(AboutRoute) },

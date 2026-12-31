@@ -41,10 +41,13 @@ import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesEditor
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesViewModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryChips
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridActions
+import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingChoice
 import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
@@ -73,14 +76,14 @@ internal val GridEdge = 4.dp
 // Room below the last row so the button of the categories never covers it.
 private val ButtonClearance = 88.dp
 
-@Suppress("LongParameterList") // The view model and the screens the library opens.
+@Suppress("LongParameterList") // The view models and the screens the library opens.
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
+    categoriesViewModel: CategoriesViewModel,
     onEntryClick: (WorkKey) -> Unit,
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onEditCategories: (categoryId: Long?) -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
@@ -116,10 +119,9 @@ fun LibraryScreen(
     val send: (LibraryEvent) -> Unit = viewModel::onEvent
     // Remembered, so a change of the state composes only what shows it.
     val onEvent =
-        remember(send, onEditCategories, onMigrate, onStartReading) {
+        remember(send, onMigrate, onStartReading) {
             libraryNavigation(
                 send = send,
-                onEditCategories = onEditCategories,
                 onMigrate = onMigrate,
                 onStartReading = onStartReading,
             )
@@ -128,6 +130,7 @@ fun LibraryScreen(
     LibraryContent(
         state = state,
         onEvent = onEvent,
+        editor = rememberCategoriesEditor(viewModel = categoriesViewModel, library = viewModel),
         onEntryClick = onEntryClick,
         onImportClick = { context.launchPicker { picker.launch(BACKUP_MIME_TYPES) } },
         onBrowseClick = onBrowseClick,
@@ -148,6 +151,7 @@ fun LibraryContent(
     onEntryClick: (WorkKey) -> Unit,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
+    editor: CategoriesEditor = CategoriesEditor(),
     onBrowseClick: () -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
@@ -231,6 +235,7 @@ fun LibraryContent(
                             onEvent = moves.onEvent,
                             onEntryClick = onEntryClick,
                             onCategories = { key -> workTarget.open(key, LibraryWorkSheet.CATEGORIES) },
+                            onCategoriesEdit = { sheet = LibrarySheet.CATEGORIES },
                             onRemove = { key -> workTarget.open(key, LibraryWorkSheet.REMOVE) },
                             onSwipeToNext = onSwipeToNext,
                         ),
@@ -253,6 +258,7 @@ fun LibraryContent(
     LibrarySheetHost(
         sheet = sheet,
         state = state,
+        editor = editor,
         onEvent = onEvent,
         onDismiss = { sheet = LibrarySheet.NONE },
         onSearchInsert = search::insert,
@@ -331,9 +337,10 @@ private fun LibraryScreenTopBar(
             },
         menu = {
             LibraryOverflowMenu(
+                grouping = state.groupingChoice(onEvent),
+                onAppearance = { onSheetOpen(LibrarySheet.PANEL) },
                 onUpdate = { onEvent(LibraryEvent.UpdateRequested) },
                 onRandom = { state.randomWork()?.let(onEntryClick) },
-                onAppearance = { onSheetOpen(LibrarySheet.PANEL) },
                 overflowItems = overflowItems,
             )
         },
@@ -360,6 +367,14 @@ private fun LibraryScreenTopBar(
 // Among the works on the page, so the filters count.
 private fun LibraryUiState.randomWork(): WorkKey? = sections.flatMap { section -> section.entries }.randomOrNull()?.key
 
+// What the menu groups by, in the library and in the filtered one.
+internal fun LibraryUiState.groupingChoice(onEvent: (LibraryEvent) -> Unit): LibraryGroupingChoice =
+    LibraryGroupingChoice(
+        grouping = grouping,
+        hasCategories = categories.size > 1,
+        onPick = { picked -> onEvent(LibraryEvent.GroupingChanged(picked)) },
+    )
+
 // The one category the running update covers, or null for the whole library.
 private fun LibraryUiState.updatedCategoryName(): String? =
     runningUpdate
@@ -370,21 +385,12 @@ private fun LibraryUiState.updatedCategoryName(): String? =
 // The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.
 internal fun libraryNavigation(
     send: (LibraryEvent) -> Unit,
-    onEditCategories: (categoryId: Long?) -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     onStartReading: (WorkKey) -> Unit,
 ): (LibraryEvent) -> Unit =
     { event ->
         if (event is LibraryEvent.NavigationEvent) {
             when (event) {
-                LibraryEvent.EditCategoriesClicked -> {
-                    onEditCategories(null)
-                }
-
-                is LibraryEvent.EditCategoryClicked -> {
-                    onEditCategories(event.categoryId)
-                }
-
                 is LibraryEvent.StartReadingClicked -> {
                     onStartReading(event.key)
                 }

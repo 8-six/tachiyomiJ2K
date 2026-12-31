@@ -62,6 +62,7 @@ class LibraryViewModel(
     private var preferencesJob: Job? = null
     private var entriesJob: Job? = null
     private var isSearchSuggestionChecked = false
+    private var isOpened = false
     private var updateNoticeId = 0L
     private val loader = LibraryEntriesLoader(library = library, categories = categories)
 
@@ -173,6 +174,7 @@ class LibraryViewModel(
             when (event) {
                 is LibraryEvent.UpdateRunChanged, LibraryEvent.UpdateStopped -> null
                 LibraryEvent.UpdateRequested -> state.pulledUpdate()
+                is LibraryEvent.CategoriesUpdateRequested -> state.categoriesUpdate(event.ids)
                 is LibraryEvent.SectionUpdateRequested -> state.sectionUpdate(key = event.section, name = event.name)
             } ?: return
 
@@ -183,10 +185,15 @@ class LibraryViewModel(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod") // Each action has its own branch.
     private suspend fun processAction(event: LibraryEvent.ActionEvent) {
         when (event) {
             is LibraryEvent.SelectionMarkedRead -> {
                 runBulk(event.keys) { keys -> bulk.markRead(keys = keys, isRead = event.isRead) }
+            }
+
+            is LibraryEvent.CategoriesMarkedRead -> {
+                runBulk(_state.value.keysIn(event.ids)) { keys -> bulk.markRead(keys = keys, isRead = true) }
             }
 
             is LibraryEvent.SelectionCategoriesSet -> {
@@ -669,6 +676,11 @@ class LibraryViewModel(
 
     // The preferences are read now, not with the entries: a choice made while they were being read must stand.
     private suspend fun applyRead(read: LibraryEntriesRead) {
+        // The filtered library is a visit: it neither opens on a category nor remembers one.
+        if (!isOpened && _state.value.scope == null) adapter.openOnChosen(read.categories)
+
+        isOpened = true
+
         val snapshot = readPreferences() ?: return
         val content =
             LibraryContentData(

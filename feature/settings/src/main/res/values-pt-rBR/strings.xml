@@ -87,6 +87,10 @@
     <string name="reset_automatically">Redefinir automaticamente</string>
     <string name="smart_scanlator_merge">Mesclagem inteligente de scanlators</string>
     <string name="smart_scanlator_merge_summary">Mostra um lançamento por número de capítulo, priorizando a ordem de scanlators de cada série</string>
+    <string name="collapsed_dynamic_at_bottom">Dinâmicas recolhidas no final</string>
+    <string name="collapsed_dynamic_at_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
+    <string name="empty_categories_in_filter">Mostrar categorias vazias ao filtrar</string>
+    <string name="search_in_all_categories">Pesquisar em todas as categorias</string>
     <string name="search_suggestions">Sugestões de pesquisa</string>
     <string name="search_tips_show_periodically">Dicas de pesquisa aparecerão periodicamente. Pressione e segure a sugestão para pesquisá-la.</string>
     <string name="pref_mark_duplicate_read_chapter_read">Marcar capítulo lido duplicado como lido</string>

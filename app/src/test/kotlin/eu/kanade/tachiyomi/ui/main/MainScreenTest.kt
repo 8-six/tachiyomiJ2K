@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesViewModel
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
@@ -475,13 +476,22 @@ class MainScreenTest {
         } as AppGraph
     }
 
-    // The view models only a settings page asks for.
+    // The view models only a settings page or the library's panel asks for.
     private fun settingsPageViewModel(name: String): ViewModel? =
         when (name) {
             "getSettingsAdvancedViewModel" -> idleSettingsAdvancedViewModel(preferences)
+            "getCategoriesViewModel" -> categoriesViewModel()
             "getSourceCategorySettingsViewModel" -> testSourceCategorySettingsViewModel(preferences = preferences)
             else -> null
         }
+
+    private fun categoriesViewModel(): CategoriesViewModel =
+        CategoriesViewModel(
+            categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
+            library = repository,
+            editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
+            preferences = preferences,
+        )
 
     private fun libraryViewModel(): LibraryViewModel =
         LibraryViewModel(

@@ -36,13 +36,6 @@ class CategoryRulesTest {
     }
 
     @Test
-    fun `a box moves through not set, included and excluded`() {
-        assertEquals(CategoryFlag.INCLUDED, CategoryFlag.DEFAULT.next())
-        assertEquals(CategoryFlag.EXCLUDED, CategoryFlag.INCLUDED.next())
-        assertEquals(CategoryFlag.DEFAULT, CategoryFlag.EXCLUDED.next())
-    }
-
-    @Test
     fun `including a category turns download new chapters on and dropping the last turns it off`() {
         val before = CategoryFlags(download = CategoryFlag.DEFAULT)
         val included =

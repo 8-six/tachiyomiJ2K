@@ -4,7 +4,6 @@ package eu.kanade.tachiyomi.feature.more.screens
 data class MoreActions(
     val onIncognitoChange: (Boolean) -> Unit,
     val onDownloadsClick: () -> Unit,
-    val onCategoriesClick: () -> Unit,
     val onStatisticsClick: () -> Unit,
     val onSettingsClick: () -> Unit,
     val onAboutClick: () -> Unit,

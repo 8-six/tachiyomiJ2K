@@ -153,6 +153,28 @@ object SettingsItems {
 
     val sideNavExpanded = navigation(PreferenceKeys.SIDE_NAV_EXPANDED, R.string.expand_side_navigation)
 
+    val searchInAllCategories =
+        library(
+            key = "show_all_categories_when_searching_single_category",
+            titleRes = R.string.search_in_all_categories,
+            categoryRes = R.string.categories,
+        )
+
+    val emptyCategoriesInFilter =
+        library(
+            key = PreferenceKeys.SHOW_EMPTY_CATEGORIES_FILTERING,
+            titleRes = R.string.empty_categories_in_filter,
+            categoryRes = R.string.categories,
+        )
+
+    val dynamicCollapsedAtBottom =
+        library(
+            key = "collapsed_dynamic_at_bottom",
+            titleRes = R.string.collapsed_dynamic_at_bottom,
+            summaryRes = R.string.collapsed_dynamic_at_bottom_summary,
+            categoryRes = R.string.categories,
+        )
+
     val removeArticles =
         library(
             key = PreferenceKeys.REMOVE_ARTICLES,
@@ -212,7 +234,7 @@ object SettingsItems {
             categoryRes = R.string.organization,
         )
 
-    // An action, not a preference: it opens Edit categories.
+    // An action, not a preference: it opens the library's panel on its categories.
     val editCategories = library("edit_categories", R.string.edit_categories, categoryRes = R.string.categories)
 
     val includeSubcategories =
@@ -337,6 +359,9 @@ object SettingsItems {
                 editCategories,
                 includeSubcategories,
                 defaultCategory,
+                searchInAllCategories,
+                emptyCategoriesInFilter,
+                dynamicCollapsedAtBottom,
                 removeArticles,
                 searchSuggestions,
                 displayOptions,

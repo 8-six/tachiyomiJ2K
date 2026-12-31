@@ -112,7 +112,7 @@ class DesignKitTest {
         const val COVERS = 5
 
         // Its field takes the focus, and the kit would wait for ever for the cursor to stop blinking.
-        const val ENDLESS = "NewCategoryDialog"
+        const val ENDLESS = "CategoryNameDialog"
         const val FRAME_WAIT_MILLIS = 5L
         const val TESTS = "src/test/kotlin/eu/kanade/tachiyomi/core/ui/screenshots"
         const val MAIN = "src/main/kotlin/eu/kanade/tachiyomi/core/ui"

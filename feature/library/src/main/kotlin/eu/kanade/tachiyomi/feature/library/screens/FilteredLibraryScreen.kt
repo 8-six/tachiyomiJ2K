@@ -14,9 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,8 +27,10 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionReveal
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.library.LibraryScope
-import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesEditor
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesViewModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridActions
+import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionActions
 import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionTopBar
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
@@ -39,18 +39,18 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
-/** J2K's filtered library: the works of [scope] and [query] under [title], with its own [viewModel]. */
-@Suppress("LongParameterList") // The view model, what it shows and the screens it opens.
+/** J2K's filtered library: the works of [scope] and [query] under [title], with view models of its own. */
+@Suppress("LongParameterList") // The view models, what they show and the screens it opens.
 @Composable
 fun FilteredLibraryScreen(
     viewModel: LibraryViewModel,
+    categoriesViewModel: CategoriesViewModel,
     title: String,
     scope: LibraryScope,
     query: String,
     onEntryClick: (WorkKey) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onEditCategories: () -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     onStartReading: (WorkKey) -> Unit = onEntryClick,
 ) {
@@ -71,10 +71,10 @@ fun FilteredLibraryScreen(
         onEvent =
             libraryNavigation(
                 send = viewModel::onEvent,
-                onEditCategories = { onEditCategories() },
                 onMigrate = onMigrate,
                 onStartReading = onStartReading,
             ),
+        editor = rememberCategoriesEditor(viewModel = categoriesViewModel, library = viewModel),
         onEntryClick = onEntryClick,
         onBack = onBack,
         modifier = modifier,
@@ -91,6 +91,7 @@ internal fun FilteredLibraryContent(
     onEntryClick: (WorkKey) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    editor: CategoriesEditor = CategoriesEditor(),
 ) {
     var sheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
     val workTarget = remember { LibraryWorkTarget() }
@@ -130,6 +131,7 @@ internal fun FilteredLibraryContent(
                         onEvent = moves.onEvent,
                         onEntryClick = onEntryClick,
                         onCategories = { key -> workTarget.open(key, LibraryWorkSheet.CATEGORIES) },
+                        onCategoriesEdit = { sheet = LibrarySheet.CATEGORIES },
                         onRemove = { key -> workTarget.open(key, LibraryWorkSheet.REMOVE) },
                     ),
                 searchField = rememberTextFieldState(),
@@ -141,6 +143,7 @@ internal fun FilteredLibraryContent(
     LibrarySheetHost(
         sheet = sheet,
         state = state,
+        editor = editor,
         onEvent = onEvent,
         onDismiss = { sheet = LibrarySheet.NONE },
         gridWidthPx = scroller.gridWidthPx,
@@ -171,11 +174,7 @@ private fun FilteredLibraryTopBar(
                 )
             },
             actions = {
-                TachiIconButton(
-                    icon = ImageVector.vectorResource(R.drawable.ic_tune_24dp),
-                    contentDescription = stringResource(R.string.library_appearance),
-                    onClick = onPanelOpen,
-                )
+                LibraryOverflowMenu(grouping = state.groupingChoice(onEvent), onAppearance = onPanelOpen)
             },
         )
     }

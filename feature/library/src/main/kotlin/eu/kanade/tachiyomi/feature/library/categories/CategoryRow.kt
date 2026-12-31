@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.data.CategoryDetails
 
-/** One user category on the Edit categories screen. */
+/** One user category in the panel. */
 @Immutable
 data class CategoryRow(
     val id: Long,

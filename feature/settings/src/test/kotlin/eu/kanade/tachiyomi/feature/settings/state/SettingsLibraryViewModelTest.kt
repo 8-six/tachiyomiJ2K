@@ -172,6 +172,9 @@ class SettingsLibraryViewModelTest {
         viewModel.onEvent(SettingsEvent.MarkDuplicateReadChanged(setOf("new")))
         viewModel.onEvent(SettingsEvent.SubcategoryIncludedChanged(true))
         viewModel.onEvent(SettingsEvent.DefaultCategoryChanged(5))
+        viewModel.onEvent(SettingsEvent.SearchInAllCategoriesChanged(true))
+        viewModel.onEvent(SettingsEvent.EmptyCategoriesInFilterChanged(true))
+        viewModel.onEvent(SettingsEvent.DynamicCollapsedAtBottomChanged(true))
 
         assertTrue(preferences.removeArticles().get())
         assertEquals(2, preferences.chapterNameFormat().get())
@@ -180,6 +183,12 @@ class SettingsLibraryViewModelTest {
         assertEquals(setOf("new"), preferences.markDuplicateReadChapterAsRead().get())
         assertTrue(preferences.includeSubcategoryManga().get())
         assertEquals(5, preferences.defaultCategory().get())
+        assertTrue(preferences.showAllCategoriesWhenSearchingSingleCategory().get())
+        assertTrue(preferences.showEmptyCategoriesWhileFiltering().get())
+        assertTrue(preferences.collapsedDynamicAtBottom().get())
+        assertTrue(viewModel.state.value.library.isSearchInAllCategories)
+        assertTrue(viewModel.state.value.library.isEmptyCategoryShownInFilter)
+        assertTrue(viewModel.state.value.library.isDynamicCollapsedAtBottom)
     }
 
     @Test

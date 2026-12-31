@@ -115,7 +115,7 @@ class TabsAndChipsTest {
                         TachiTab(
                             selected = selectedIndex == index,
                             onClick = { selectedIndex = index },
-                            text = { Text(title) },
+                            label = title,
                         )
                     }
                 }

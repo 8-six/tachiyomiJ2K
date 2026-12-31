@@ -186,6 +186,11 @@ internal class DefaultLibraryPreferences(
     override fun categoryLayouts(): Preference<String> =
         store.getString(key = "library_category_layouts", defaultValue = "")
 
+    override fun hiddenLibraryCategories(): Preference<Set<String>> =
+        store.getStringSet("hidden_library_categories", emptySet())
+
+    override fun libraryOpeningCategory(): Preference<Int> = store.getInt("library_opening_category", 0)
+
     override fun hideCategoryUpdateButton(): Preference<Boolean> = store.getBoolean("hide_category_update_button", true)
 
     override fun hideStartReadingButton(): Preference<Boolean> = store.getBoolean("hide_reading_button", false)

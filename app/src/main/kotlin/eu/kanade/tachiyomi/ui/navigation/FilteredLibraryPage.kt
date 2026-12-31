@@ -24,6 +24,7 @@ internal fun FilteredLibraryPage(
 
     FilteredLibraryScreen(
         viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
+        categoriesViewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },
         title = route.title,
         scope = remember(route) { route.toScope() },
         query = route.query,
@@ -32,7 +33,6 @@ internal fun FilteredLibraryPage(
         },
         onBack = { backStack.removeLastOrNull() },
         modifier = modifier,
-        onEditCategories = { backStack.add(CategoriesRoute()) },
         onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
         onStartReading = { key ->
             val entry = EntryRoute(sourceId = key.sourceId, path = key.path)

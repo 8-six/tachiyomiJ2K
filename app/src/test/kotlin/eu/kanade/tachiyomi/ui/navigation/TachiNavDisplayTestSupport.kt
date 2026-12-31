@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.downloads.DownloadsGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesViewModel
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloadAmount
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
@@ -217,6 +218,7 @@ internal fun graphWithLibrary(
     return fakeGraph(
         settingsViewModel = settingsViewModel,
         libraryViewModel = libraryViewModel,
+        categoriesViewModel = { categoriesViewModel(database, dispatcher, preferences) },
         entryViewModelFactory = { entryViewModelFactory },
         entrySuggestionsViewModelFactory = { suggestionsViewModelFactory },
         trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
@@ -251,6 +253,18 @@ private fun mergedSources(
 }
 
 // Off, so opening a work asks no tracker.
+private fun categoriesViewModel(
+    database: TachiDatabase,
+    dispatcher: CoroutineDispatcher,
+    preferences: Preferences,
+): CategoriesViewModel =
+    CategoriesViewModel(
+        categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+        library = LibraryRepository(database = database, ioDispatcher = dispatcher),
+        editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
+        preferences = preferences,
+    )
+
 private fun noCoverChoicePrefetch(): CoverChoicePrefetch =
     CoverChoicePrefetch(
         metadata = noEntryMetadata(),
@@ -427,6 +441,7 @@ private fun fakeGraph(
     libraryViewModel: () -> LibraryViewModel = {
         error("Unexpected LibraryGraph.getLibraryViewModel access")
     },
+    categoriesViewModel: () -> CategoriesViewModel = { error("Unexpected getCategoriesViewModel access") },
     entryViewModelFactory: () -> EntryViewModelFactory = {
         error("Unexpected EntryGraph.getEntryViewModelFactory access")
     },
@@ -510,7 +525,7 @@ private fun fakeGraph(
             }
 
             else -> {
-                otherMember(name = method.name, sources = browseSources)
+                otherMember(name = method.name, sources = browseSources, categories = categoriesViewModel)
                     ?: error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
             }
         }
@@ -521,8 +536,10 @@ private val noMigrationReceipts = MigrationReceipts()
 private fun otherMember(
     name: String,
     sources: List<BrowseSource>,
+    categories: () -> CategoriesViewModel,
 ): Any? =
     when (name) {
+        "getCategoriesViewModel" -> categories()
         "getAppUpdateViewModel" -> idleAppUpdateViewModel()
         "getMoreViewModel" -> MoreViewModel(morePreferences())
         "getTrackersViewModel" -> noTrackersViewModel()

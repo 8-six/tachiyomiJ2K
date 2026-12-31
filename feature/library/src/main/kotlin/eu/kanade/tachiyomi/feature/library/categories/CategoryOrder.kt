@@ -45,7 +45,7 @@ internal class CategoryOrder(
 
 /**
  * The row at [from] moved, with its subcategories, to the place of the sibling that holds the row at [to]. A place
- * outside its siblings changes nothing: a category's parent is chosen in Manage category.
+ * outside its siblings changes nothing: a category's parent is chosen in its menu.
  */
 internal fun List<CategoryRow>.moving(
     from: Int,

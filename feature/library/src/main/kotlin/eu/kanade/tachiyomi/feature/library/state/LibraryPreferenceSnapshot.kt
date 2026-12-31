@@ -15,6 +15,7 @@ data class LibraryPreferenceSnapshot(
     val badgeSettings: LibraryBadgeSettings = LibraryBadgeSettings(),
     val display: LibraryDisplaySettings = LibraryDisplaySettings(),
     val collapsedCategoryIds: Set<Long> = emptySet(),
+    val hiddenCategoryIds: Set<Long> = emptySet(),
     val collapsedDynamicGroups: Set<String> = emptySet(),
     val lastUsedCategoryOrder: Int = ALL_CATEGORY_ORDER,
     val isLastUsedCategoryAtTop: Boolean = true,

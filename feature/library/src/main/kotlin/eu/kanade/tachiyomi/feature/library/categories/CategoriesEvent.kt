@@ -3,17 +3,14 @@ package eu.kanade.tachiyomi.feature.library.categories
 import eu.kanade.tachiyomi.core.data.CategoryDetails
 
 sealed interface CategoriesEvent {
-    /** The screen opened. */
+    /** The panel opened. */
     data object Opened : CategoriesEvent
 
-    /** Create a category named [name] with the Manage category boxes set to [flags]. */
     data class Created(
         val name: String,
-        val flags: CategoryFlags = CategoryFlags(),
-        val details: CategoryDetails = CategoryDetails(),
     ) : CategoriesEvent
 
-    /** Save the Manage category dialog: a new [name] and the boxes set to [flags]. */
+    /** Save the category [id] with this [name], these [flags] and [details]. */
     data class Edited(
         val id: Long,
         val name: String,
@@ -22,7 +19,13 @@ sealed interface CategoriesEvent {
     ) : CategoriesEvent
 
     data class Deleted(
-        val id: Long,
+        val ids: Set<Long>,
+    ) : CategoriesEvent
+
+    /** Leaves the categories [ids] out of the library's list, or puts them back. */
+    data class HiddenChanged(
+        val ids: Set<Long>,
+        val isHidden: Boolean,
     ) : CategoriesEvent
 
     /** A drag or a move action left the categories in this order. */
@@ -30,9 +33,14 @@ sealed interface CategoriesEvent {
         val ids: List<Long>,
     ) : CategoriesEvent
 
-    /** Sort the categories once; the result becomes their saved order. */
-    data class SortRequested(
-        val mode: CategorySortMode,
+    /** The category the library opens on, 0 for the last one seen. */
+    data class OpeningPicked(
+        val id: Int,
+    ) : CategoriesEvent
+
+    /** Where a new work goes, as [CategoriesUiState.newWorksId] tells it. */
+    data class NewWorksPicked(
+        val id: Int,
     ) : CategoriesEvent
 
     data class DeleteUndone(

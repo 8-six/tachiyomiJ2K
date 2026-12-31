@@ -19,16 +19,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * J2K's Edit categories: create, rename, reorder and delete the categories, each one for manga and novels alike. A
- * deleted category comes back whole with Undo while its snackbar shows.
+ * The categories of the library's panel: create, change, reorder and delete them, each one for manga and novels alike.
+ * A deleted category comes back whole with Undo while its snackbar shows.
  */
-@Suppress("TooManyFunctions") // One handler per screen event.
+@Suppress("TooManyFunctions") // One handler per event.
 @Inject
 class CategoriesViewModel(
     private val categories: CategoryRepository,
     private val library: LibraryRepository,
     editing: LibraryEditingRepository,
-    preferences: Preferences,
+    private val preferences: Preferences,
 ) : ViewModel() {
     private val editing = editing.shared
     private val rules = CategoryRulesStore(preferences)
@@ -54,11 +54,13 @@ class CategoriesViewModel(
     private suspend fun process(event: CategoriesEvent) {
         when (event) {
             CategoriesEvent.Opened -> {
-                reload()
+                // What was deleted before the panel closed is not offered back when it opens again.
+                removed = null
+                reload(notice = null)
             }
 
             is CategoriesEvent.Created -> {
-                create(event)
+                create(event.name.trim())
             }
 
             is CategoriesEvent.Edited -> {
@@ -66,15 +68,25 @@ class CategoriesViewModel(
             }
 
             is CategoriesEvent.Deleted -> {
-                delete(event.id)
+                delete(event.ids)
             }
 
             is CategoriesEvent.Reordered -> {
                 reorder(event.ids)
             }
 
-            is CategoriesEvent.SortRequested -> {
-                sort(event.mode)
+            is CategoriesEvent.HiddenChanged -> {
+                hide(ids = event.ids, isHidden = event.isHidden)
+            }
+
+            is CategoriesEvent.OpeningPicked -> {
+                preferences.libraryOpeningCategory().set(event.id)
+                _state.update { state -> state.copy(openingId = event.id) }
+            }
+
+            is CategoriesEvent.NewWorksPicked -> {
+                preferences.defaultCategory().set(event.id)
+                _state.update { state -> state.copy(newWorksId = event.id) }
             }
 
             is CategoriesEvent.DeleteUndone -> {
@@ -90,24 +102,28 @@ class CategoriesViewModel(
         }
     }
 
-    private suspend fun create(event: CategoriesEvent.Created) {
-        val name = event.name.trim()
+    private suspend fun create(name: String) {
+        if (!save { editing.create(name) }) return
 
-        val isCreated = save { editing.create(name) }
-        val created =
+        // The database gives a new category the number of a deleted one, which may still be hidden.
+        _state.value.categories.items
+            .firstOrNull { row -> row.name == name }
+            ?.let { created -> hide(ids = setOf(created.id), isHidden = false) }
+    }
+
+    private fun hide(
+        ids: Set<Long>,
+        isHidden: Boolean,
+    ) {
+        val rows =
             _state.value.categories.items
-                .firstOrNull { row -> row.name == name }
+                .filter { row -> row.id in ids }
+                .flatMapTo(mutableSetOf()) { row -> row.ids }
 
-        if (isCreated && created != null && event.details != created.details) {
-            saveDetails(name = name, details = event.details)
-        }
+        val hidden = if (isHidden) _state.value.hiddenIds + rows else _state.value.hiddenIds - rows
 
-        if (isCreated && created != null) {
-            val updated =
-                rules.apply(ids = created.ids, before = _state.value.rules.flagsFor(emptySet()), after = event.flags)
-
-            _state.update { state -> state.copy(rules = updated) }
-        }
+        preferences.hiddenLibraryCategories().set(hidden.mapTo(mutableSetOf()) { id -> id.toString() })
+        _state.update { state -> state.copy(hiddenIds = hidden) }
     }
 
     private suspend fun edit(event: CategoriesEvent.Edited) {
@@ -134,13 +150,17 @@ class CategoriesViewModel(
         reload()
     }
 
-    private suspend fun delete(id: Long) {
-        val row = rowOf(id) ?: return
-        val category = editing.remove(row.name).ifEmpty { return reload() }
+    private suspend fun delete(ids: Set<Long>) {
+        val deleted =
+            ids.mapNotNull { id -> rowOf(id)?.let { row -> editing.remove(row.name).ifEmpty { null } } }
+
+        if (deleted.isEmpty()) return reload()
+
         val noticeId = nextNoticeId++
 
-        removed = noticeId to category
-        reload(notice = CategoriesNotice.Deleted(id = noticeId))
+        // Undo goes backwards, so a parent is there again before the ones it held.
+        removed = noticeId to deleted.asReversed().flatten()
+        reload(notice = CategoriesNotice.Deleted(id = noticeId, count = deleted.size))
     }
 
     private suspend fun reorder(ids: List<Long>) {
@@ -154,17 +174,6 @@ class CategoriesViewModel(
         _state.update { state -> state.copy(categories = CategoryRows(ids.mapNotNull { id -> byId[id] })) }
         editing.reorder(names)
         reload()
-    }
-
-    private suspend fun sort(mode: CategorySortMode) {
-        val records = categories.getCategories().distinctBy { record -> record.name.lowercase() }
-        val orderedNames = CategorySorter.sorted(categories = records, mode = mode).map { record -> record.name }
-
-        if (editing.reorder(orderedNames)) {
-            reload(notice = CategoriesNotice.Sorted(id = nextNoticeId++))
-        } else {
-            reload()
-        }
     }
 
     private suspend fun undo(noticeId: Long) {
@@ -222,6 +231,13 @@ class CategoriesViewModel(
                 categories = CategoryRows(rows).withDepths(),
                 isLoading = false,
                 rules = rules.read(),
+                hiddenIds =
+                    preferences
+                        .hiddenLibraryCategories()
+                        .get()
+                        .mapNotNullTo(mutableSetOf()) { id -> id.toLongOrNull() },
+                openingId = preferences.libraryOpeningCategory().get(),
+                newWorksId = preferences.defaultCategory().get(),
                 notice = notice,
             )
         }

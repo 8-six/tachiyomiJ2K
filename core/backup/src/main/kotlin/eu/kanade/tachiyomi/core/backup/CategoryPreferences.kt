@@ -11,7 +11,7 @@ class CategoryPreferences(
      */
     fun renumber(
         ids: Map<Long, Long>,
-        keys: Set<String> = SET_KEYS + DEFAULT_CATEGORY_KEY + LAYOUTS_KEY,
+        keys: Set<String> = SET_KEYS + CHOICE_KEYS + LAYOUTS_KEY,
     ) {
         val stored = store.getAll().filterKeys { key -> key in keys }
         val sets =
@@ -24,25 +24,27 @@ class CategoryPreferences(
             }
 
         val written =
-            (sets + defaultCategory(stored, ids) + layouts(stored, ids)).filter { (key, value) -> stored[key] != value }
+            (sets + choices(stored, ids) + layouts(stored, ids)).filter { (key, value) -> stored[key] != value }
 
         if (written.isNotEmpty()) store.writeAll(written)
     }
 
-    private fun defaultCategory(
+    // The settings that hold one category.
+    private fun choices(
         stored: Map<String, BackupPreferenceValue>,
         ids: Map<Long, Long>,
-    ): Map<String, BackupPreferenceValue> {
-        val chosen = stored[DEFAULT_CATEGORY_KEY] as? BackupPreferenceValue.IntValue
+    ): Map<String, BackupPreferenceValue> =
+        buildMap {
+            for (key in CHOICE_KEYS) {
+                val chosen = stored[key] as? BackupPreferenceValue.IntValue
 
-        if (chosen == null || chosen.value <= 0) return emptyMap()
+                if (chosen == null || chosen.value <= 0) continue
 
-        val id = ids[chosen.value.toLong()]
+                val id = ids[chosen.value.toLong()]
 
-        if (id == null) store.removeAll(setOf(DEFAULT_CATEGORY_KEY))
-
-        return if (id == null) emptyMap() else mapOf(DEFAULT_CATEGORY_KEY to BackupPreferenceValue.IntValue(id.toInt()))
-    }
+                if (id == null) store.removeAll(setOf(key)) else put(key, BackupPreferenceValue.IntValue(id.toInt()))
+            }
+        }
 
     // One line per category; those of other groups name no category and stay.
     private fun layouts(
@@ -74,11 +76,12 @@ class CategoryPreferences(
         }
 
     private companion object {
-        const val DEFAULT_CATEGORY_KEY = "default_category"
         const val LAYOUTS_KEY = "library_category_layouts"
 
         // The category's number, also alone or in the longer form, as Tachi stored it at first.
         val CategoryLayout = Regex("""^(?:category:|Category\(category=LibraryCategory\(id=|(?=\d+\t))\d+""")
+
+        val CHOICE_KEYS = setOf("default_category", "library_opening_category")
 
         val SET_KEYS =
             setOf(
@@ -88,6 +91,7 @@ class CategoryPreferences(
                 "download_new_categories_exclude",
                 "remove_exclude_categories",
                 "collapsed_categories",
+                "hidden_library_categories",
             )
     }
 }

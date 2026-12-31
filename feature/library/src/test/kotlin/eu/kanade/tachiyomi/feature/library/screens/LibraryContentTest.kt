@@ -48,7 +48,6 @@ import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
-import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -370,7 +369,7 @@ class LibraryContentTest {
         val display = (events.first() as LibraryEvent.DisplaySettingsChanged).settings
 
         assertEquals(LibraryLayout.LIST, display.layoutFor(loaded.sections.first().sectionId()))
-        assertEquals(LibraryEvent.EditCategoryClicked(4L), events.last())
+        composeRule.onNodeWithText("Your categories").assertExists()
     }
 
     @Test
@@ -394,7 +393,7 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `tapping the tab again opens the panel, which changes the layout and the grouping`() {
+    fun `tapping the tab again opens the panel, which changes the layout`() {
         val events = mutableListOf<LibraryEvent>()
         val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -404,10 +403,8 @@ class LibraryContentTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).assertExists()
         composeRule.onNodeWithText("Row").performClick()
-        composeRule.onNodeWithText("Manga or novel").performClick()
 
         assertTrue(events.any { it is LibraryEvent.DisplaySettingsChanged && it.settings.layout == LibraryLayout.ROW })
-        assertTrue(LibraryEvent.GroupingChanged(LibraryGrouping.MEDIA_KIND) in events)
     }
 
     @Test

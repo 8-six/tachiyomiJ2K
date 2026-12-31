@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.compose.runtime.Composable
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesEditor
 import eu.kanade.tachiyomi.feature.library.components.LibraryPanel
+import eu.kanade.tachiyomi.feature.library.components.LibraryPanelPage
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBuilderSheet
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibrarySearchInsert
@@ -13,6 +15,7 @@ import eu.kanade.tachiyomi.feature.library.state.searchBuilderState
 internal fun LibrarySheetHost(
     sheet: LibrarySheet,
     state: LibraryUiState,
+    editor: CategoriesEditor,
     onEvent: (LibraryEvent) -> Unit,
     onDismiss: () -> Unit,
     onSearchInsert: (LibrarySearchInsert) -> Unit = {},
@@ -23,17 +26,15 @@ internal fun LibrarySheetHost(
             // No sheet is open.
         }
 
-        LibrarySheet.PANEL -> {
+        LibrarySheet.PANEL, LibrarySheet.CATEGORIES -> {
             LibraryPanel(
                 state = state,
+                editor = editor,
                 gridWidthPx = gridWidthPx,
-                onEvent = { event ->
-                    // The categories open over the library, so the sheet does not wait behind them.
-                    if (event == LibraryEvent.EditCategoriesClicked) onDismiss()
-
-                    onEvent(event)
-                },
+                onEvent = onEvent,
                 onDismiss = onDismiss,
+                initialPage =
+                    if (sheet == LibrarySheet.CATEGORIES) LibraryPanelPage.CATEGORIES else LibraryPanelPage.DISPLAY,
             )
         }
 

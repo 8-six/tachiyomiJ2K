@@ -92,9 +92,12 @@ private fun EmptyShape() {
     }
 }
 
-/** A search or a filter that no work matches. */
+/** A search or a filter that no work matches, or another list with nothing in it, as [title] says. */
 @Composable
-internal fun LibraryNoResult(modifier: Modifier = Modifier) {
+internal fun LibraryNoResult(
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.library_no_results),
+) {
     EmptyColumn(modifier = modifier) {
         Text(
             text = NO_RESULT_FACE,
@@ -103,7 +106,7 @@ internal fun LibraryNoResult(modifier: Modifier = Modifier) {
             modifier = Modifier.clearAndSetSemantics {},
         )
         Text(
-            text = stringResource(R.string.library_no_results),
+            text = title,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = LocalTachiSpacing.current.small),
         )

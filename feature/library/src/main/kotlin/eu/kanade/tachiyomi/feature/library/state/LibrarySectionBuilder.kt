@@ -53,7 +53,10 @@ private fun withSections(
 ): LibraryUiState {
     val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
     val tabs = tabs(categories = content.categories, matchingEntries = matched, current = current)
-    val selectedCategoryId = current.selectedCategoryId?.takeIf { id -> tabs.holds(id) }
+    val hidden = current.leftOutCategoryIds()
+    val shownTabs = if (hidden.isEmpty()) tabs else tabs.filterNot { tab -> tab.id in hidden }
+    val shown = if (hidden.isEmpty()) matched else matched.filterNot { entry -> entry.categoryId() in hidden }
+    val selectedCategoryId = current.selectedCategoryId?.takeIf { id -> shownTabs.holds(id) }
 
     // J2K narrows to one category only with every category hidden and grouped by category; a search looks in all of
     // them when the reader asked for it.
@@ -61,8 +64,8 @@ private fun withSections(
     val isSearchingAll = isByCategory && current.searchQuery.isNotBlank() && current.display.isSearchAcrossCategories
     val switcher =
         categorySwitcher(
-            tabs = tabs,
-            matching = matched,
+            tabs = shownTabs,
+            matching = shown,
             hasUncategorized = content.entries.any { entry -> entry.details.category == null },
             selectedId = selectedCategoryId,
         ).takeIf { isByCategory && !isSearchingAll }
@@ -70,9 +73,9 @@ private fun withSections(
     val arranged =
         arrangeSections(
             current = current,
-            matchingEntries = matched,
+            matchingEntries = shown,
             selectedCategoryId = switcher?.currentId,
-            visibleTabs = tabs,
+            visibleTabs = shownTabs,
             smartMergeSettings = settings,
         )
     val sections =
@@ -85,7 +88,7 @@ private fun withSections(
             switcher != null -> {
                 shownCategory(
                     current = current,
-                    tabs = tabs,
+                    tabs = shownTabs,
                     switcher = switcher,
                     arranged = arranged,
                 )
@@ -108,6 +111,13 @@ private fun withSections(
 /** J2K's one category at a time: "show all categories" off and grouped by category. */
 internal fun LibraryUiState.isOneCategoryShown(): Boolean =
     scope == null && !display.isAllCategoriesShown && grouping == LibraryGrouping.CATEGORY
+
+// The filtered library and a search in every category show the hidden ones too.
+private fun LibraryUiState.leftOutCategoryIds(): Set<Long> {
+    val isSearchingAll = searchQuery.isNotBlank() && (!isOneCategoryShown() || display.isSearchAcrossCategories)
+
+    return if (scope != null || isSearchingAll) emptySet() else hiddenCategoryIds
+}
 
 private fun List<LibraryCategoryTab>.holds(id: Long): Boolean =
     id == UNCATEGORIZED_CATEGORY_ID || any { tab -> tab.id == id }

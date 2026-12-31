@@ -17,7 +17,7 @@ data class CategoryRules(
 )
 
 /**
- * The boxes J2K's Manage category shows for the category whose rows are [ids] (none while creating one). Download new
+ * What the category whose rows are [ids] can say to each rule, as J2K's Manage category does. Download new
  * chapters is hidden while it already covers every category, and the global update box shows only while automatic
  * updates run and the update is limited to some categories.
  */

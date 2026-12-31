@@ -1,14 +1,19 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+
+private val LabelMinSize = 9.sp
 
 /** The tabs over the pages of a sheet or a screen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,21 +33,30 @@ fun TachiTabRow(
     )
 }
 
-/** One of a [TachiTabRow]'s tabs. */
+/** One of a [TachiTabRow]'s tabs. A [label] too long for its tab gets smaller rather than break. */
 @NonRestartableComposable
 @Composable
 fun TachiTab(
     selected: Boolean,
     onClick: () -> Unit,
-    text: @Composable () -> Unit,
+    label: String,
     modifier: Modifier = Modifier,
-    unselectedContentColor: Color = LocalContentColor.current,
 ) {
     Tab(
         selected = selected,
         onClick = onClick,
         modifier = modifier,
-        text = text,
-        unselectedContentColor = unselectedContentColor,
+        text = {
+            Text(
+                text = label,
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = LabelMinSize,
+                        maxFontSize = MaterialTheme.typography.titleSmall.fontSize,
+                    ),
+                maxLines = 1,
+            )
+        },
+        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

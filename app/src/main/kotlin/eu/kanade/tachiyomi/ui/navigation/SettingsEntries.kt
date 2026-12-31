@@ -22,8 +22,10 @@ import eu.kanade.tachiyomi.feature.library.duplicates.DuplicatesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryDisplayOptions
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
+import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntries
 import eu.kanade.tachiyomi.feature.settings.state.SettingsSourceCategories
+import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackerDetailsScreen
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
@@ -43,7 +45,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         val categoriesViewModel = viewModel { (graph as BrowseGraph).sourceCategorySettingsViewModel }
         val searchCategory by categoriesViewModel.activeCategory.collectAsStateWithLifecycle()
 
-        var isDisplayShown by rememberSaveable { mutableStateOf(false) }
+        // Whether the library's panel opened on its categories, or null while it is closed.
+        var isOnCategories by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
         SettingsScreen(
             section = route.section,
@@ -53,11 +56,11 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
             highlightKey = route.highlightKey,
-            onEditCategories = { backStack.add(CategoriesRoute()) },
+            onEditCategories = { isOnCategories = true },
             onDownloadLocation = { backStack.add(DownloadStorageRoute()) },
             onExtensionRepos = { backStack.add(ReposRoute()) },
             onFindDuplicates = { backStack.add(DuplicatesRoute) },
-            onLibraryDisplay = { isDisplayShown = true },
+            onLibraryDisplay = { isOnCategories = false },
             onMigration = { backStack.add(MigrationSourcesRoute) },
             backup = backup,
             onBackupAction = backupViewModel::onAction,
@@ -89,8 +92,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
         )
         SourceCategorySettingsDialogs(viewModel = categoriesViewModel)
 
-        if (isDisplayShown) {
-            SettingsLibraryDisplay(graph = graph, onDismiss = { isDisplayShown = false })
+        isOnCategories?.let { isOn ->
+            SettingsLibraryPanel(graph = graph, isOnCategories = isOn, onDismiss = { isOnCategories = null })
         }
     }
 
@@ -116,13 +119,21 @@ private fun TrackersPage(
 }
 
 @Composable
-private fun SettingsLibraryDisplay(
+private fun SettingsLibraryPanel(
     graph: AppGraph,
+    isOnCategories: Boolean,
     onDismiss: () -> Unit,
+    settingsViewModel: SettingsViewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
 ) {
     LibraryDisplayOptions(
         viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
-        onDismiss = onDismiss,
+        categoriesViewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },
+        onDismiss = {
+            onDismiss()
+            // The page counts the categories, which the panel may have changed.
+            settingsViewModel.onEvent(SettingsEvent.CategoriesRequested)
+        },
+        isOnCategories = isOnCategories,
     )
 }
 

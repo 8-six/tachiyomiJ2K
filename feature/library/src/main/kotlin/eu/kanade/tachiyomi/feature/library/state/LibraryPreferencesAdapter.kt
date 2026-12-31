@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.preferences.LibraryPreferences
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
@@ -65,7 +66,8 @@ internal class LibraryPreferencesAdapter(
             grouping = groupingFromStored(preferences.groupLibraryBy().get()),
             badgeSettings = readBadgeSettings(),
             display = display,
-            collapsedCategoryIds = parseCollapsedCategories(library.collapsedCategories().get()),
+            collapsedCategoryIds = parseCategoryIds(library.collapsedCategories().get()),
+            hiddenCategoryIds = parseCategoryIds(library.hiddenLibraryCategories().get()),
             collapsedDynamicGroups =
                 library
                     .collapsedDynamicCategories()
@@ -116,6 +118,7 @@ internal class LibraryPreferencesAdapter(
             preferences.librarySearchSuggestion(),
             preferences.collapsedCategories(),
             preferences.collapsedDynamicCategories(),
+            preferences.hiddenLibraryCategories(),
             preferences.collapsedDynamicAtBottom(),
             preferences.coverRatios(),
             preferences.coverColors(),
@@ -135,6 +138,16 @@ internal class LibraryPreferencesAdapter(
             preferences.libraryCategoryJump(),
             preferences.collapsedCategoriesAsRow(),
         ).map { preference -> preference.changes().map { } }
+
+    /** Makes the category that the reader chose to open the library on the one last seen. */
+    fun openOnChosen(categories: List<LibraryCategory>) {
+        val hidden = parseCategoryIds(library.hiddenLibraryCategories().get())
+        val id = library.libraryOpeningCategory().get().toLong()
+        val chosen = categories.firstOrNull { category -> category.id == id && category.id !in hidden } ?: return
+
+        setLastUsedCategory(chosen.order)
+        setLastUsedCategoryAtTop(chosen.id == categories.firstOrNull { category -> category.id !in hidden }?.id)
+    }
 
     fun setLastUsedCategory(order: Int) {
         preferences.lastUsedCategory().set(order)
@@ -355,7 +368,7 @@ private fun mediaKindToStored(kind: MediaKind?): Int =
         MediaKind.NOVEL -> 2
     }
 
-private fun parseCollapsedCategories(values: Set<String>): Set<Long> =
+private fun parseCategoryIds(values: Set<String>): Set<Long> =
     values.mapNotNullTo(mutableSetOf()) { value -> value.toLongOrNull() }
 
 private fun parseCoverRatios(values: Set<String>): Map<Long, Float> =

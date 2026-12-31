@@ -62,7 +62,6 @@ class MoreMenuItemsTest {
             MoreActions(
                 onIncognitoChange = { isEnabled -> calls += "incognito $isEnabled" },
                 onDownloadsClick = { calls += "downloads" },
-                onCategoriesClick = { calls += "categories" },
                 onStatisticsClick = { calls += "statistics" },
                 onSettingsClick = { calls += "settings" },
                 onAboutClick = { calls += "about" },

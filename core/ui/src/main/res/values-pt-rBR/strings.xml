@@ -41,7 +41,8 @@
     <string name="ui_low_contrast">Contraste baixo: pode ser difícil ler o texto</string>
     <string name="ui_incognito_on">O modo anônimo está ativado</string>
     <string name="ui_new_category">Nova categoria</string>
-    <string name="ui_category_name">Categoria</string>
+    <string name="ui_rename_category">Renomear categoria</string>
+    <string name="ui_category_name">Nome</string>
     <string name="ui_category_exists">Já existe uma categoria com esse nome</string>
     <string name="ui_create">Criar</string>
     <string name="ui_no_file_picker">Nenhum app seletor de arquivos encontrado</string>

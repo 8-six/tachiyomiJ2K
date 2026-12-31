@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -78,11 +77,10 @@ private fun WorkItems(
         )
     }
 
-    LibraryMenuItem(
+    LibraryMenuPageItem(
         label = stringResource(UiR.string.ui_download),
         icon = R.drawable.ic_file_download_24dp,
         onClick = onDownload,
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
     )
     LibraryMenuItem(
         label = stringResource(R.string.library_categories),

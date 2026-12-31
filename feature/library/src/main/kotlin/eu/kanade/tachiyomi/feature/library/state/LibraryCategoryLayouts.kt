@@ -15,11 +15,14 @@ internal fun LibrarySection.sectionId(): String {
     val groupKey = key
 
     return if (groupKey is LibraryGroupKey.Category) {
-        "$CATEGORY_PREFIX${groupKey.category?.id ?: UNCATEGORIZED_CATEGORY_ID}"
+        categorySectionId(groupKey.category?.id ?: UNCATEGORIZED_CATEGORY_ID)
     } else {
         collapseKey ?: groupKey.toString()
     }
 }
+
+/** The [sectionId] of the category [id], which has one before it holds a work. */
+internal fun categorySectionId(id: Long): String = "$CATEGORY_PREFIX$id"
 
 /**
  * These settings with [layout] on the category named [sectionId], which gives each category a layout of its own, or

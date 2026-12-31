@@ -46,7 +46,7 @@ fun SettingsDownloadsContent(
     val downloads = state.downloads
     val library = state.library
 
-    // The category rows list the categories, which can change in Edit categories while this page is away.
+    // The category rows list the categories, which can change in the library while this page is away.
     LifecycleResumeEffect(onEvent) {
         onEvent(SettingsEvent.CategoriesRequested)
 

@@ -85,7 +85,7 @@ class CategoriesViewModelTest {
 
                 val later = viewModel.idOf("Later")
 
-                viewModel.onEvent(CategoriesEvent.Deleted(later))
+                viewModel.onEvent(CategoriesEvent.Deleted(setOf(later)))
                 advanceUntilIdle()
 
                 val notice = viewModel.state.value.notice
@@ -108,7 +108,7 @@ class CategoriesViewModelTest {
             withCategories(this) { viewModel ->
                 viewModel.onEvent(CategoriesEvent.Created("Reading"))
                 advanceUntilIdle()
-                viewModel.onEvent(CategoriesEvent.Deleted(viewModel.idOf("Reading")))
+                viewModel.onEvent(CategoriesEvent.Deleted(setOf(viewModel.idOf("Reading"))))
                 advanceUntilIdle()
 
                 val noticeId =
@@ -143,14 +143,19 @@ class CategoriesViewModelTest {
         }
 
     @Test
-    fun `a new category can join download new chapters`() =
+    fun `including a category turns download new chapters on for its rows`() =
         runTest(main.testDispatcher) {
             val store = FakePreferenceStore()
 
             withCategories(this, store) { viewModel ->
-                viewModel.onEvent(CategoriesEvent.Created("Reading"))
+                viewModel.onEvent(CategoriesEvent.Created("Later"))
+                advanceUntilIdle()
                 viewModel.onEvent(
-                    CategoriesEvent.Created("Later", CategoryFlags(download = CategoryFlag.INCLUDED)),
+                    CategoriesEvent.Edited(
+                        id = viewModel.idOf("Later"),
+                        name = "Later",
+                        flags = CategoryFlags(download = CategoryFlag.INCLUDED),
+                    ),
                 )
                 advanceUntilIdle()
 
@@ -162,6 +167,73 @@ class CategoriesViewModelTest {
                     store.raw()["download_new_categories"],
                 )
                 assertEquals(later, viewModel.state.value.rules.downloadIncluded)
+            }
+        }
+
+    @Test
+    fun `undo brings several deleted categories back at once`() =
+        runTest(main.testDispatcher) {
+            withCategories(this) { viewModel ->
+                listOf("Reading", "Later", "Done").forEach { name -> viewModel.onEvent(CategoriesEvent.Created(name)) }
+                advanceUntilIdle()
+                viewModel.onEvent(
+                    CategoriesEvent.Deleted(setOf(viewModel.idOf("Reading"), viewModel.idOf("Done"))),
+                )
+                advanceUntilIdle()
+
+                val notice = assertInstanceOf(CategoriesNotice.Deleted::class.java, viewModel.state.value.notice)
+
+                assertEquals(listOf("Later"), viewModel.names())
+                assertEquals(2, notice.count)
+
+                viewModel.onEvent(CategoriesEvent.DeleteUndone(notice.id))
+                advanceUntilIdle()
+
+                assertEquals(listOf("Reading", "Later", "Done"), viewModel.names())
+            }
+        }
+
+    @Test
+    fun `hiding a category keeps the rows of both kinds, and a new one is never hidden`() =
+        runTest(main.testDispatcher) {
+            val store = FakePreferenceStore()
+
+            withCategories(this, store) { viewModel ->
+                viewModel.onEvent(CategoriesEvent.Created("Later"))
+                advanceUntilIdle()
+
+                val later = viewModel.idOf("Later")
+
+                viewModel.onEvent(CategoriesEvent.HiddenChanged(ids = setOf(later), isHidden = true))
+                advanceUntilIdle()
+
+                assertEquals(
+                    viewModel.rowsOf("Later").mapTo(mutableSetOf()) { id -> id.toString() },
+                    store.raw()["hidden_library_categories"],
+                )
+
+                viewModel.onEvent(CategoriesEvent.Deleted(setOf(later)))
+                viewModel.onEvent(CategoriesEvent.Created("Someday"))
+                advanceUntilIdle()
+
+                assertFalse(viewModel.idOf("Someday") in viewModel.state.value.hiddenIds)
+            }
+        }
+
+    @Test
+    fun `the opening category and the one of new works are saved`() =
+        runTest(main.testDispatcher) {
+            val store = FakePreferenceStore()
+
+            withCategories(this, store) { viewModel ->
+                viewModel.onEvent(CategoriesEvent.OpeningPicked(3))
+                viewModel.onEvent(CategoriesEvent.NewWorksPicked(0))
+                advanceUntilIdle()
+
+                assertEquals(3, store.raw()["library_opening_category"])
+                assertEquals(0, store.raw()["default_category"])
+                assertEquals(3, viewModel.state.value.openingId)
+                assertEquals(0, viewModel.state.value.newWorksId)
             }
         }
 

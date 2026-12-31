@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.ui.components
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +68,7 @@ fun TachiTextField(
     inputTransformation: InputTransformation? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     OutlinedTextField(
         state = state,
@@ -77,6 +79,7 @@ fun TachiTextField(
         inputTransformation = inputTransformation,
         lineLimits = lineLimits,
         keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
         shape = MaterialTheme.shapes.medium,
     )
 }

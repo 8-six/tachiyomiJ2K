@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
@@ -172,6 +173,25 @@ class LibraryPreferencesAdapterTest {
         assertEquals(setOf(5L), snapshot.collapsedCategoryIds)
         assertEquals(mapOf(3L to 1.7f), snapshot.coverRatios)
         assertEquals(mapOf(5L to LibraryCoverColors(dominant = 10, text = 20)), snapshot.coverColors)
+    }
+
+    @Test
+    fun `the library opens on the category chosen for it, unless it is hidden or none is`() {
+        val categories = (1..3).map { id -> LibraryCategory(id = id.toLong(), name = "$id", order = id - 1) }
+        val store = FakePreferenceStore()
+
+        store.put("last_used_category", 1)
+        adapter(store).openOnChosen(categories)
+        assertEquals(1, store.raw()["last_used_category"])
+
+        store.put("library_opening_category", 3)
+        adapter(store).openOnChosen(categories)
+        assertEquals(2, store.raw()["last_used_category"])
+
+        store.put("last_used_category", 1)
+        store.put("hidden_library_categories", setOf("3"))
+        adapter(store).openOnChosen(categories)
+        assertEquals(1, store.raw()["last_used_category"])
     }
 
     @Test

@@ -70,9 +70,11 @@ fun TachiMenuPageItem(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
 ) {
     TachiMenuItem(
         text = { Text(title) },
+        leadingIcon = leadingIcon,
         trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         onClick = onClick,
         modifier = modifier,

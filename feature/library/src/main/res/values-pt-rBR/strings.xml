@@ -88,32 +88,18 @@
         <item quantity="many">%1$d por linha</item>
         <item quantity="other">%1$d por linha</item>
     </plurals>
-    <string name="library_display_uniform_covers">Capas em grade uniformes</string>
-    <string name="library_display_staggered_grid">Usar grade intercalada</string>
+    <string name="library_display_uniform_covers">Capas uniformes</string>
+    <string name="library_display_staggered_grid">Grade intercalada</string>
     <string name="library_display_staggered_needs_non_uniform">Exige capas não uniformes</string>
-    <string name="library_display_cover_outline">Mostrar contorno ao redor da capa</string>
+    <string name="library_display_cover_outline">Contorno nas capas</string>
     <string name="library_display_compact_authors">Mostrar autores na grade compacta</string>
     <string name="library_badge_unread_hidden">Oculto</string>
     <string name="library_badge_unread_dot">Ponto</string>
     <string name="library_badge_unread_count">Número</string>
-    <string name="library_badge_language">Selos de idioma</string>
     <string name="library_badge_source">Ícone da fonte</string>
-    <string name="library_badge_download">Selos de download</string>
-    <string name="library_categories_dynamic_to_bottom">Dinâmicas recolhidas no final</string>
-    <string name="library_categories_dynamic_to_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
-    <string name="library_categories_show_all">Mostrar todas</string>
     <string name="library_categories_search_all">Pesquisar em todas</string>
-    <string name="library_categories_show_all_summary">Desligado mostra uma por vez</string>
+    <string name="library_categories_show_all">Mostrar todas</string>
     <string name="library_swipe_refresh">Atualizar categoria</string>
-    <string name="library_categories_empty_while_filtering">Vazias ao filtrar</string>
-    <string name="library_sort_by">Ordenar por</string>
-    <string name="library_sort_categories">Ordenar categorias</string>
-    <string name="library_category_sort_name_asc">Nome (A–Z)</string>
-    <string name="library_category_sort_name_desc">Nome (Z–A)</string>
-    <string name="library_category_sort_added_newest">Data de adição (mais recentes primeiro)</string>
-    <string name="library_category_sort_added_oldest">Data de adição (mais antigas primeiro)</string>
-    <string name="library_category_sort_modified_newest">Data de modificação (mais recentes primeiro)</string>
-    <string name="library_categories_sorted">Categorias ordenadas</string>
     <string name="library_sort_title">Título</string>
     <string name="library_sort_last_read">Lido por último</string>
     <string name="library_sort_latest_chapter">Último capítulo</string>
@@ -134,7 +120,7 @@
     <string name="library_search_history_clear">Apagar</string>
     <string name="library_move_to_categories">Mover para categorias</string>
     <string name="library_move">Mover</string>
-    <string name="library_no_categories">Nenhuma categoria ainda</string>
+    <string name="library_no_categories">Nenhuma categoria</string>
     <string name="library_kind_manga">Mangás</string>
     <string name="library_categories_updated">Categorias atualizadas</string>
     <string name="library_migrate">Migrar</string>
@@ -148,18 +134,7 @@
         <item quantity="other">Baixando %1$d capítulos</item>
         <item quantity="many">Baixando %1$d capítulos</item>
     </plurals>
-    <string name="library_edit_categories">Editar categorias</string>
-    <string name="library_create_new_category">Criar nova categoria</string>
-    <string name="library_manage_category">Gerenciar categoria</string>
-    <string name="library_category_name">Categoria</string>
-    <string name="library_category_blank">O nome da categoria não pode ficar vazio</string>
     <string name="library_category_exists">Já existe uma categoria com este nome</string>
-    <string name="library_delete_category">Excluir categoria?</string>
-    <string name="library_delete_category_message">As séries nesta categoria serão movidas para a categoria padrão.</string>
-    <string name="library_category_deleted">Categoria excluída</string>
-    <string name="library_no_categories_yet">Nenhuma categoria ainda. Crie uma acima para organizar sua biblioteca em grupos.</string>
-    <string name="library_download_new_chapters">Baixar novos capítulos</string>
-    <string name="library_include_in_global_update">Incluir na atualização global</string>
     <string name="library_category_flag_default">Não definida</string>
     <string name="library_category_flag_included">Incluída</string>
     <string name="library_category_flag_excluded">Excluída</string>
@@ -201,24 +176,23 @@
         <item quantity="many">%d séries com este título</item>
         <item quantity="other">%d séries com este título</item>
     </plurals>
-    <string name="library_badge_unread_title">Selo de não lido</string>
     <string name="library_category_parent">Categoria pai</string>
-    <string name="library_category_parent_none">Nenhuma (nível superior)</string>
-    <string name="library_category_status">Estado no rastreamento</string>
+    <string name="library_category_parent_none">Nenhuma</string>
+    <string name="library_category_status">Estado</string>
     <string name="library_category_status_none">Nenhum</string>
     <string name="library_category_status_reading">Lendo</string>
     <string name="library_category_status_completed">Concluído</string>
     <string name="library_category_status_planning">Planejo ler</string>
     <string name="library_category_status_on_hold">Em espera</string>
     <string name="library_category_status_dropped">Abandonado</string>
-    <string name="library_category_interval">Agenda de atualização</string>
-    <string name="library_category_interval_global">Seguir agenda global</string>
-    <string name="library_category_interval_6h">A cada 6 horas</string>
-    <string name="library_category_interval_12h">A cada 12 horas</string>
-    <string name="library_category_interval_daily">Diariamente</string>
-    <string name="library_category_interval_2d">A cada 2 dias</string>
-    <string name="library_category_interval_3d">A cada 3 dias</string>
-    <string name="library_category_interval_weekly">Semanalmente</string>
+    <string name="library_category_interval">Agenda</string>
+    <string name="library_category_interval_global">Global</string>
+    <string name="library_category_interval_6h">6 horas</string>
+    <string name="library_category_interval_12h">12 horas</string>
+    <string name="library_category_interval_daily">Diária</string>
+    <string name="library_category_interval_2d">2 dias</string>
+    <string name="library_category_interval_3d">3 dias</string>
+    <string name="library_category_interval_weekly">Semanal</string>
     <string name="library_search_filters">Mostrar séries que…</string>
     <string name="library_search_filters_optional">Mostrar séries que opcionalmente…</string>
     <string name="library_search_include">Incluir</string>
@@ -251,19 +225,15 @@
         <item quantity="other">Remover %d séries?</item>
     </plurals>
     <string name="library_appearance">Aparência</string>
-    <string name="library_badges_summary">Não lidos e idioma</string>
     <string name="library_categories_folded_as_row">Recolhidas em fileira</string>
-    <string name="library_categories_summary">Ordem, recolhidas e ir para outra</string>
     <string name="library_category_options">Opções de %1$s</string>
     <string name="library_columns">Colunas</string>
     <string name="library_continue">Continuar</string>
     <string name="library_covers">Capas</string>
-    <string name="library_covers_summary">Título, autor e contorno</string>
     <string name="library_download_all">Todos</string>
     <string name="library_download_next">Próximo</string>
     <string name="library_download_next_five">Próximos 5</string>
     <string name="library_empty_hint">Adicione séries em Explorar ou importe um backup.</string>
-    <string name="library_format_grid">Grade</string>
     <string name="library_format_row">Fileira</string>
     <string name="library_group_by_kind">Mangá ou novel</string>
     <string name="library_import">Importar</string>
@@ -281,9 +251,6 @@
     <string name="library_select">Selecionar</string>
     <string name="library_select_invert">Inverter</string>
     <string name="library_select_unread">Não lidas</string>
-    <string name="library_title_none">Nenhum</string>
-    <string name="library_title_over">Na capa</string>
-    <string name="library_title_under">Abaixo</string>
     <string name="library_update">Atualizar</string>
     <string name="library_update_stop">Parar</string>
     <plurals name="library_manga_count">
@@ -293,5 +260,38 @@
     <plurals name="library_novel_count">
         <item quantity="one">%d novel</item>
         <item quantity="other">%d novels</item>
+    </plurals>
+    <string name="library_ask">Perguntar</string>
+    <string name="library_display_tab">Exibição</string>
+    <string name="library_downloads">Downloads</string>
+    <string name="library_format">Formato</string>
+    <string name="library_format_compact">Compacta</string>
+    <string name="library_format_normal">Normal</string>
+    <string name="library_global_update">Atualização global</string>
+    <string name="library_hidden">Escondida</string>
+    <string name="library_hide">Esconder</string>
+    <string name="library_last_viewed">Última vista</string>
+    <string name="library_new_works_in">Obras novas em</string>
+    <string name="library_open_on">Abrir em</string>
+    <string name="library_rename">Renomear</string>
+    <string name="library_show">Mostrar</string>
+    <string name="library_show_more">Mostrar mais</string>
+    <string name="library_your_categories">Suas categorias</string>
+    <!-- %1$s: the category's name. -->
+    <string name="library_delete_category">Excluir “%1$s”?</string>
+    <plurals name="library_delete_categories">
+        <item quantity="one">Excluir %1$d categoria?</item>
+        <item quantity="other">Excluir %1$d categorias?</item>
+        <item quantity="many">Excluir %1$d categorias?</item>
+    </plurals>
+    <plurals name="library_works_to_default">
+        <item quantity="one">%1$d obra vai para Padrão.</item>
+        <item quantity="other">As %1$d obras vão para Padrão.</item>
+        <item quantity="many">As %1$d obras vão para Padrão.</item>
+    </plurals>
+    <plurals name="library_categories_deleted">
+        <item quantity="one">Categoria excluída</item>
+        <item quantity="other">Categorias excluídas</item>
+        <item quantity="many">Categorias excluídas</item>
     </plurals>
 </resources>

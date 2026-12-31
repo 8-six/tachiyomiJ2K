@@ -91,6 +91,10 @@
     <string name="reset_automatically">Reset automatically</string>
     <string name="smart_scanlator_merge">Smart scanlator merge</string>
     <string name="smart_scanlator_merge_summary">Show one release per chapter number, preferring each manga\'s scanlator priority</string>
+    <string name="collapsed_dynamic_at_bottom">Collapsed dynamic categories last</string>
+    <string name="collapsed_dynamic_at_bottom_summary">When grouping library by sources, status, etc.</string>
+    <string name="empty_categories_in_filter">Show empty categories while filtering</string>
+    <string name="search_in_all_categories">Search in all categories</string>
     <string name="search_suggestions">Search suggestions</string>
     <string name="search_tips_show_periodically">Search tips will show up periodically. Long press the suggestion to search it.</string>
     <string name="pref_mark_duplicate_read_chapter_read">Mark duplicate read chapter as read</string>

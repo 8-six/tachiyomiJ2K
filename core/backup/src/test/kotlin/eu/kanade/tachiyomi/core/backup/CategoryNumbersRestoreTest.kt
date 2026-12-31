@@ -82,6 +82,25 @@ class CategoryNumbersRestoreTest {
     }
 
     @Test
+    fun `the hidden categories and the one the library opens on follow their numbers`() {
+        val store =
+            InMemoryBackupPreferenceStore(
+                mapOf(HIDDEN to setOf("7", DELETED).stored(), OPENING to BackupPreferenceValue.IntValue(7)),
+            )
+
+        CategoryPreferences(store).renumber(ids = mapOf(7L to 8L))
+
+        assertEquals(
+            mapOf(HIDDEN to setOf("8").stored(), OPENING to BackupPreferenceValue.IntValue(8)),
+            store.getAll(),
+        )
+
+        CategoryPreferences(store).renumber(ids = mapOf(1L to 2L))
+
+        assertEquals(mapOf(HIDDEN to emptySet<String>().stored()), store.getAll())
+    }
+
+    @Test
     fun `the layout of each category follows its number`() {
         val described = "Category(category=LibraryCategory(id=8, name=7))"
         val store =
@@ -129,6 +148,8 @@ class CategoryNumbersRestoreTest {
         const val NEW_LINE = '\n'
         const val LAYOUTS = "library_category_layouts"
         const val DEFAULT_CATEGORY = "default_category"
+        const val HIDDEN = "hidden_library_categories"
+        const val OPENING = "library_opening_category"
 
         /** J2K's number for "no category". */
         const val DEFAULT = "0"

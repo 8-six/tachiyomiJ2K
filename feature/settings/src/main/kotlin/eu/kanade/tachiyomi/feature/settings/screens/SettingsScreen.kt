@@ -26,7 +26,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 /**
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
  * that key comes back here as [highlightKey]. The app hands in the tracking page from :feature:tracking and
- * [about] from :feature:more; [onEditCategories] opens the app's Edit categories, [onExtensionRepos] its extension
+ * [about] from :feature:more; [onEditCategories] opens the library's categories, [onExtensionRepos] its extension
  * stores, [onFindDuplicates] the library duplicates page, [onLibraryDisplay] its display options, [onMigration] its
  * migration sources page and
  * [onDownloadLocation] its download storage page, which picks the folder and lists the storage usage.

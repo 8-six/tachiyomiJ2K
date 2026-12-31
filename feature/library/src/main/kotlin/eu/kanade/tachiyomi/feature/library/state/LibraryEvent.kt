@@ -37,14 +37,6 @@ sealed interface LibraryEvent {
     /** Opens another screen; the library screen sends these on and the ViewModel ignores them. */
     sealed interface NavigationEvent : LibraryEvent
 
-    /** J2K's "Add/Edit categories" in the Categories tab of the display options. */
-    data object EditCategoriesClicked : NavigationEvent
-
-    /** J2K's long press or left swipe on a category header: that category's "Manage category" dialog. */
-    data class EditCategoryClicked(
-        val categoryId: Long,
-    ) : NavigationEvent
-
     /** J2K's selection "Migrate"; the screen ends the selection and opens migration for [keys]. */
     data class MigrateClicked(
         val keys: List<WorkKey>,
@@ -57,6 +49,11 @@ sealed interface LibraryEvent {
 
     /** The pull: updates the shown category, or the whole library while every category shows. */
     data object UpdateRequested : UpdateEvent
+
+    /** "Update" on the categories picked in the panel; [ids] holds the row of each kind. */
+    data class CategoriesUpdateRequested(
+        val ids: Set<Long>,
+    ) : UpdateEvent
 
     /** "Stop" on the notice of the update that runs now. */
     data object UpdateStopped : UpdateEvent
@@ -104,6 +101,11 @@ sealed interface LibraryEvent {
     data class SelectionMarkedRead(
         val isRead: Boolean,
         val keys: Set<WorkKey>? = null,
+    ) : ActionEvent
+
+    /** "Mark as read" on the categories picked in the panel. */
+    data class CategoriesMarkedRead(
+        val ids: Set<Long>,
     ) : ActionEvent
 
     /** J2K's "Move to categories"; [movedTo] names the one category the works end in, for the snackbar. */

@@ -58,6 +58,8 @@ and accessibility.
   by eye while it moves, such as brightness, a color channel or the page.
 - **Settings in a sheet**: one list of cards without tabs, the most used first. What few people change waits in a fold
   whose second line says what is set.
+- **More than one action on a row or a header**: a single `⋮` with a menu. What has options opens as a page of that menu
+  (`TachiMenuPages`), with the chosen one checked.
 - **Confirm what cannot be undone**: the confirm button is in `error`, as for deleting downloads or clearing data.
   Marking as read, or a removal that offers Undo, keeps `primary`.
 - **Chapter download button**: `ChapterDownloadButton` everywhere. A tap downloads or retries. In the other states it
@@ -68,6 +70,8 @@ and accessibility.
 - The library's title folds while its search is open, which leaves room for the last searches and the terms below.
 - The library's filters go through on, its opposite and off, so a row that is on stands out with a check or an X instead
   of a checkbox.
+- The library's panel has tabs, because its categories are a page of their own. Every page has the same height, so the
+  sheet stays still.
 - Sort and filter of the chapters are a menu on the filter button, so the list changes in view behind it.
 - The title of a chapter in the list of its work is `bodyMedium`, as in J2K, because that list is long.
 - The covers of the work's header, the grids, the suggestions and the global search keep their own sizes.

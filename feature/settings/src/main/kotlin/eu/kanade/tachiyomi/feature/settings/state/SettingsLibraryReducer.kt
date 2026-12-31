@@ -35,6 +35,18 @@ internal fun SettingsLibraryState.reduce(event: SettingsEvent.Library): Settings
             copy(defaultCategory = event.value)
         }
 
+        is SettingsEvent.SearchInAllCategoriesChanged -> {
+            copy(isSearchInAllCategories = event.isEnabled)
+        }
+
+        is SettingsEvent.EmptyCategoriesInFilterChanged -> {
+            copy(isEmptyCategoryShownInFilter = event.isEnabled)
+        }
+
+        is SettingsEvent.DynamicCollapsedAtBottomChanged -> {
+            copy(isDynamicCollapsedAtBottom = event.isEnabled)
+        }
+
         is SettingsEvent.UpdateIntervalChanged -> {
             copy(updateInterval = event.hours)
         }

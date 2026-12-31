@@ -1,29 +1,34 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
-/** The ways to draw a category that the library offers; where a grid puts the titles is a choice of its own. */
-internal enum class LibraryFormat(
-    @param:StringRes val label: Int,
-    @param:DrawableRes val icon: Int,
-    /** What picking it draws. */
-    val layout: LibraryLayout,
-) {
-    GRID(R.string.library_format_grid, R.drawable.ic_grid_view_24dp, LibraryLayout.COMFORTABLE_GRID),
-    ROW(R.string.library_format_row, R.drawable.ic_view_row_24dp, LibraryLayout.ROW),
-    LIST(R.string.library_display_list, R.drawable.ic_view_list_24dp, LibraryLayout.LIST),
-}
+/** The ways to draw a category, in the order the library offers them. */
+internal val LibraryFormats =
+    listOf(
+        LibraryLayout.COMFORTABLE_GRID,
+        LibraryLayout.COMPACT_GRID,
+        LibraryLayout.COVER_ONLY_GRID,
+        LibraryLayout.ROW,
+        LibraryLayout.LIST,
+    )
 
-internal val LibraryLayout.format: LibraryFormat
+internal val LibraryLayout.label: Int
     get() =
         when (this) {
-            LibraryLayout.ROW -> LibraryFormat.ROW
+            LibraryLayout.COMFORTABLE_GRID -> R.string.library_format_normal
+            LibraryLayout.COMPACT_GRID -> R.string.library_format_compact
+            LibraryLayout.COVER_ONLY_GRID -> R.string.library_covers
+            LibraryLayout.ROW -> R.string.library_format_row
+            LibraryLayout.LIST -> R.string.library_display_list
+        }
 
-            LibraryLayout.LIST -> LibraryFormat.LIST
-
-            LibraryLayout.COMPACT_GRID, LibraryLayout.COMFORTABLE_GRID, LibraryLayout.COVER_ONLY_GRID,
-            -> LibraryFormat.GRID
+internal val LibraryLayout.icon: Int
+    get() =
+        when (this) {
+            LibraryLayout.COMFORTABLE_GRID -> R.drawable.ic_covers_titled_24dp
+            LibraryLayout.COMPACT_GRID -> R.drawable.ic_covers_compact_24dp
+            LibraryLayout.COVER_ONLY_GRID -> R.drawable.ic_covers_24dp
+            LibraryLayout.ROW -> R.drawable.ic_view_row_24dp
+            LibraryLayout.LIST -> R.drawable.ic_view_list_24dp
         }

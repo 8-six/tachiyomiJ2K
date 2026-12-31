@@ -11,6 +11,8 @@ internal data class LibraryGridActions(
     val onEntryClick: (WorkKey) -> Unit = {},
     /** Opens the categories of one work. */
     val onCategories: (WorkKey) -> Unit = {},
+    /** Opens the panel on the categories. */
+    val onCategoriesEdit: () -> Unit = {},
     /** Asks how much of one work goes. */
     val onRemove: (WorkKey) -> Unit = {},
     /** A swipe of the page to what comes after it. */

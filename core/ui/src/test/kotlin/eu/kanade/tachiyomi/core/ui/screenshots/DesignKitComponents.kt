@@ -623,8 +623,8 @@ internal fun TabSection() {
     KitSection("Tabs") {
         Specimen("TachiTabRow with TachiTab") {
             TachiTabRow(selectedTabIndex = 0) {
-                TachiTab(selected = true, onClick = {}, text = { Text("Filter") })
-                TachiTab(selected = false, onClick = {}, text = { Text("Sort") })
+                TachiTab(selected = true, onClick = {}, label = "Filter")
+                TachiTab(selected = false, onClick = {}, label = "Sort")
             }
         }
     }

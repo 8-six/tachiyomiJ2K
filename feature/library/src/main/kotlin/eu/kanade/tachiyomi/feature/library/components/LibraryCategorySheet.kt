@@ -37,7 +37,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.NewCategoryDialog
+import eu.kanade.tachiyomi.core.ui.components.CategoryNameDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
@@ -151,9 +151,9 @@ internal fun LibraryCategoryChoices(
     }
 
     if (isNaming) {
-        NewCategoryDialog(
+        CategoryNameDialog(
             taken = rows.map { pick -> pick.name },
-            onCreate = { name ->
+            onConfirm = { name ->
                 isNaming = false
                 created = created + name
                 states[name] = ToggleableState.On

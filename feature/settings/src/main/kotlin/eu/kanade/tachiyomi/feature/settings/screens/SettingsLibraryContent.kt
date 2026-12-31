@@ -38,7 +38,7 @@ fun SettingsLibraryContent(
     val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
     val library = state.library
 
-    // Categories change in Edit categories, so the page reads them again each time it comes back.
+    // Categories change in the library too, so the page reads them again each time it comes back.
     LifecycleResumeEffect(onEvent) {
         onEvent(SettingsEvent.CategoriesRequested)
 
@@ -153,6 +153,24 @@ private fun CategoriesSection(
     }
 
     DefaultCategoryRow(library = library, onEvent = onEvent, marks = marks)
+    SettingsSwitchRow(
+        item = SettingsItems.searchInAllCategories,
+        checked = library.isSearchInAllCategories,
+        onCheckedChange = { onEvent(SettingsEvent.SearchInAllCategoriesChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.emptyCategoriesInFilter,
+        checked = library.isEmptyCategoryShownInFilter,
+        onCheckedChange = { onEvent(SettingsEvent.EmptyCategoriesInFilterChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.dynamicCollapsedAtBottom,
+        checked = library.isDynamicCollapsedAtBottom,
+        onCheckedChange = { onEvent(SettingsEvent.DynamicCollapsedAtBottomChanged(it)) },
+        marks = marks,
+    )
 }
 
 @Composable

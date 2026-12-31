@@ -118,6 +118,12 @@ interface LibraryPreferences {
     /** Tachi only: the layout of each category, one `key<TAB>layout` line per category. */
     fun categoryLayouts(): Preference<String>
 
+    /** Tachi only: the ids of the categories that the library leaves out. */
+    fun hiddenLibraryCategories(): Preference<Set<String>>
+
+    /** Tachi only: the id of the category the library opens on, 0 for the last one seen. */
+    fun libraryOpeningCategory(): Preference<Int>
+
     /** Tachi only: hides the refresh button on each category header. On by default. */
     fun hideCategoryUpdateButton(): Preference<Boolean>
 

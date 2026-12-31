@@ -18,6 +18,9 @@ internal class SettingsLibraryBindings(
                 markDuplicateReadChapterAsRead(),
                 includeSubcategoryManga(),
                 defaultCategory(),
+                showAllCategoriesWhenSearchingSingleCategory(),
+                showEmptyCategoriesWhileFiltering(),
+                collapsedDynamicAtBottom(),
                 libraryUpdateInterval(),
                 libraryUpdateDeviceRestriction(),
                 libraryUpdateMangaRestriction(),
@@ -46,6 +49,9 @@ internal class SettingsLibraryBindings(
                 markDuplicateRead = markDuplicateReadChapterAsRead().get(),
                 isSubcategoryIncluded = includeSubcategoryManga().get(),
                 defaultCategory = defaultCategory().get(),
+                isSearchInAllCategories = showAllCategoriesWhenSearchingSingleCategory().get(),
+                isEmptyCategoryShownInFilter = showEmptyCategoriesWhileFiltering().get(),
+                isDynamicCollapsedAtBottom = collapsedDynamicAtBottom().get(),
                 updateInterval = libraryUpdateInterval().get(),
                 updateDeviceRestrictions = libraryUpdateDeviceRestriction().get(),
                 updateEntryRestrictions = libraryUpdateMangaRestriction().get(),
@@ -68,7 +74,26 @@ internal class SettingsLibraryBindings(
                 is SettingsEvent.MarkDuplicateReadChanged -> markDuplicateReadChapterAsRead().set(event.values)
                 is SettingsEvent.SubcategoryIncludedChanged -> includeSubcategoryManga().set(event.isEnabled)
                 is SettingsEvent.DefaultCategoryChanged -> defaultCategory().set(event.value)
+                is SettingsEvent.LibraryCategories -> persistCategories(event)
                 is SettingsEvent.LibraryUpdate -> persistUpdate(event)
+            }
+        }
+    }
+
+    private fun persistCategories(event: SettingsEvent.LibraryCategories) {
+        with(preferences) {
+            when (event) {
+                is SettingsEvent.SearchInAllCategoriesChanged -> {
+                    showAllCategoriesWhenSearchingSingleCategory().set(event.isEnabled)
+                }
+
+                is SettingsEvent.EmptyCategoriesInFilterChanged -> {
+                    showEmptyCategoriesWhileFiltering().set(event.isEnabled)
+                }
+
+                is SettingsEvent.DynamicCollapsedAtBottomChanged -> {
+                    collapsedDynamicAtBottom().set(event.isEnabled)
+                }
             }
         }
     }

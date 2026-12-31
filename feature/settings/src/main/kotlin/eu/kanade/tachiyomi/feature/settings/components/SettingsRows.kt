@@ -196,7 +196,7 @@ internal fun SettingsSwitchRow(
 }
 
 /** A row that runs an action, such as opening a system page. It holds no value, so it has no default. */
-@Suppress("LongParameterList") // Edit categories words its title and summary from the category count.
+@Suppress("LongParameterList") // The categories row words its title and summary from the category count.
 @Composable
 internal fun SettingsActionRow(
     item: SettingsItem,

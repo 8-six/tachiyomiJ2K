@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,17 +36,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
+import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
 private const val PREVIEW_ASPECT = 0.8f
 private val PreviewCorner = 16.dp
 private val PreviewInset = 10.dp
 private val PreviewGap = 6.dp
-private val PreviewSpacing = 12.dp
-private val PreviewWidth = 88.dp
+private val PreviewSpacing = 8.dp
 
 /** One choice of [LibraryPreviewPicker]: its name and a small drawing of what it does. */
 @Immutable
@@ -54,6 +54,8 @@ internal data class PreviewOption(
     val label: String,
     val preview: @Composable () -> Unit,
 )
+
+private val LabelMinSize = 9.sp
 
 /** A choice as a row of small pages, each drawn as the library will look, with the picked one framed and checked. */
 @Suppress("UnstableCollections") // The options are built with the page of the panel that shows them.
@@ -77,7 +79,7 @@ internal fun LibraryPreviewPicker(
                 option = option,
                 isSelected = index == selected,
                 onClick = { onSelect(index) },
-                modifier = Modifier.width(PreviewWidth),
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -86,17 +88,17 @@ internal fun LibraryPreviewPicker(
 /** The formats of the library as small pages. */
 @Composable
 internal fun LibraryFormatPicker(
-    selected: LibraryFormat,
-    onSelect: (LibraryFormat) -> Unit,
+    selected: LibraryLayout,
+    onSelect: (LibraryLayout) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LibraryPreviewPicker(
         options =
-            LibraryFormat.entries.map { format ->
+            LibraryFormats.map { format ->
                 PreviewOption(label = stringResource(format.label)) { FormatPreview(format) }
             },
-        selected = selected.ordinal,
-        onSelect = { index -> onSelect(LibraryFormat.entries[index]) },
+        selected = LibraryFormats.indexOf(selected),
+        onSelect = { index -> onSelect(LibraryFormats[index]) },
         modifier = modifier,
     )
 }
@@ -111,7 +113,7 @@ private fun PreviewCard(
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
     val borderWidth by animateDpAsState(
-        targetValue = if (isSelected) 3.dp else 0.dp,
+        targetValue = if (isSelected) 3.dp else 1.dp,
         animationSpec = motion.fastSpatialSpec(),
         label = "preview frame width",
     )
@@ -150,7 +152,11 @@ private fun PreviewCard(
             color = if (isSelected) colors.primary else colors.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = LabelMinSize,
+                    maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                ),
             modifier = Modifier.padding(bottom = PreviewGap),
         )
     }

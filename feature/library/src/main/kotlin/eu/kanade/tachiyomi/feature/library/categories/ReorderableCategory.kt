@@ -2,16 +2,11 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -21,80 +16,55 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
-import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val DragElevation = 6.dp
-private const val EMPTY_KEY = "empty"
+
+/** Where the pointer drags a category to, and the order that comes of it. */
+@Immutable
+internal data class CategoryDrag(
+    val order: CategoryOrder,
+    val reorder: CategoryReorderState,
+)
 
 /**
- * The categories in their order. Dragging a handle reorders them;
- * screen readers get Move up and Move down on each row instead.
+ * The category at [index] of the panel's list. Dragging its handle reorders it; screen readers get Move up and Move
+ * down instead. [content] draws the row with the drag's modifier on its handle.
  */
 @Composable
-internal fun CategoriesList(
-    categories: CategoryRows,
-    onAction: (CategoryAction) -> Unit,
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
-) {
-    val listState = rememberLazyListState()
-    val reorder = remember(listState) { CategoryReorderState(listState) }
-    val order = remember(categories) { CategoryOrder(categories) }
-
-    LazyColumn(modifier = modifier, state = listState, contentPadding = contentPadding) {
-        if (order.rows.isEmpty()) {
-            item(key = EMPTY_KEY) {
-                EmptyState(title = stringResource(R.string.library_no_categories_yet))
-            }
-        }
-
-        itemsIndexed(order.rows, key = { _, row -> row.id }) { index, row ->
-            ReorderableCategoryItem(row = row, index = index, order = order, reorder = reorder, onAction = onAction)
-        }
-    }
-}
-
-@Composable
-private fun LazyItemScope.ReorderableCategoryItem(
-    row: CategoryRow,
+internal fun LazyItemScope.ReorderableCategory(
     index: Int,
-    order: CategoryOrder,
-    reorder: CategoryReorderState,
-    onAction: (CategoryAction) -> Unit,
+    drag: CategoryDrag,
+    onReorder: (List<Long>) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (handleModifier: Modifier) -> Unit,
 ) {
+    val (order, reorder) = drag.order to drag.reorder
+    val row = order.rows[index]
     // The drag outlives recompositions, so it reads the newest order and callback through these.
     val currentOrder by rememberUpdatedState(order)
-    val currentOnAction by rememberUpdatedState(onAction)
-    val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnAction(CategoryAction.Reorder(ids)) }
+    val currentOnReorder by rememberUpdatedState(onReorder)
+    val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnReorder(ids) }
     val isDragged = reorder.draggedId == row.id
     val placement = if (isDragged) Modifier.dragged(reorder) else tachiRowMotion()
-    val card = Modifier.tachiCardRow(isFirst = index == 0, isLast = index == order.rows.lastIndex)
     val moveLabels = stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
 
     Box(
         modifier =
-            placement.moveActions(
+            modifier.then(placement).moveActions(
                 labels = moveLabels,
                 up = order.rows.siblingIndex(index = index, step = -1),
                 down = order.rows.siblingIndex(index = index, step = 1),
             ) { to -> reordered(order.move(index = index, to = to)) },
     ) {
-        CategoryListItem(
-            row = row,
-            onEdit = { onAction(CategoryAction.Edit(row.id)) },
-            onDelete = { onAction(CategoryAction.Delete(row.id)) },
-            modifier = card,
-            handleModifier =
-                Modifier.categoryDrag(
-                    id = row.id,
-                    reorder = reorder,
-                    onMove = { from, to -> currentOrder.trade(from = from, to = to) },
-                    onEnd = { isDropped -> if (isDropped) reordered(currentOrder.drop()) else currentOrder.cancel() },
-                ),
+        content(
+            Modifier.categoryDrag(
+                id = row.id,
+                reorder = reorder,
+                onMove = { from, to -> currentOrder.trade(from = from, to = to) },
+                onEnd = { isDropped -> if (isDropped) reordered(currentOrder.drop()) else currentOrder.cancel() },
+            ),
         )
     }
 }

@@ -1,18 +1,17 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
-import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.UnreadBadgeMode
 import eu.kanade.tachiyomi.feature.library.R
@@ -21,50 +20,69 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
-
-private val TitlePlaces =
-    listOf(LibraryLayout.COMFORTABLE_GRID, LibraryLayout.COMPACT_GRID, LibraryLayout.COVER_ONLY_GRID)
+import eu.kanade.tachiyomi.feature.library.state.withLayout
 
 private val UnreadModes = listOf(UnreadBadgeMode.NONE, UnreadBadgeMode.DOT, UnreadBadgeMode.COUNT)
 
-/** Where a grid puts the titles, and how the covers are cut. */
+/** The format of the library and how its covers are cut. */
 @Composable
-internal fun LibraryCoversPage(
+internal fun LibraryDisplayPage(
     display: LibraryDisplaySettings,
+    gridWidthPx: Int,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    if (display.layout.isGrid) {
-        TachiChoiceButtons(
-            title = stringResource(R.string.library_sort_title),
-            options = TitlePlaces.map { layout -> stringResource(layout.titlePlace()) },
-            selected = TitlePlaces.indexOf(display.layout),
-            onSelect = { index -> onDisplayChange(display.copy(layout = TitlePlaces[index])) },
+    PanelPage(modifier = modifier) {
+        LibraryFormatPicker(
+            selected = display.layout,
+            onSelect = { layout -> onDisplayChange(display.withLayout(layout)) },
+        )
+
+        if (display.layout.isGrid) {
+            LibraryColumnsSlider(
+                gridSize = display.gridSize,
+                gridWidthPx = gridWidthPx,
+                onGridSizeChange = { size -> onDisplayChange(display.copy(gridSize = size)) },
+                modifier = Modifier.padding(top = LocalTachiSpacing.current.small),
+            )
+        }
+
+        TachiSettingsGroup(
+            items = coverSwitches(display = display, onDisplayChange = onDisplayChange),
+            modifier = Modifier.padding(top = LocalTachiSpacing.current.small),
         )
     }
-
-    TachiSettingsGroup(items = coverSwitches(display = display, onDisplayChange = onDisplayChange))
 }
 
+@Composable
+private fun PanelPage(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = spacing.medium),
+        content = content,
+    )
+}
+
+// Rows and lists have covers of one shape, so only a grid asks about it.
 @Composable
 private fun coverSwitches(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
-): List<TachiSettingsItem> =
-    listOfNotNull(
-        if (display.layout == LibraryLayout.COMPACT_GRID) {
-            TachiSettingsItem.Switch(
-                label = stringResource(R.string.library_display_compact_authors),
-                isChecked = display.isCompactGridAuthors,
-                onCheckedChange = { isOn -> onDisplayChange(display.copy(isCompactGridAuthors = isOn)) },
-            )
-        } else {
-            null
-        },
+): List<TachiSettingsItem> {
+    val outline =
         TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_cover_outline),
             isChecked = display.isOutlineOnCovers,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isOutlineOnCovers = isOn)) },
-        ),
+        )
+
+    if (!display.layout.isGrid) return listOf(outline)
+
+    return listOfNotNull(
         TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_uniform_covers),
             isChecked = display.isUniformGrid,
@@ -77,128 +95,91 @@ private fun coverSwitches(
             subtitle = stringResource(R.string.library_display_staggered_needs_non_uniform),
             isEnabled = !display.isUniformGrid,
         ),
+        outline,
+        if (display.layout == LibraryLayout.COMPACT_GRID) {
+            TachiSettingsItem.Switch(
+                label = stringResource(R.string.library_display_compact_authors),
+                isChecked = display.isCompactGridAuthors,
+                onCheckedChange = { isOn -> onDisplayChange(display.copy(isCompactGridAuthors = isOn)) },
+            )
+        } else {
+            null
+        },
     )
+}
 
+/** The badges of the covers, over three covers that wear them. */
 @Composable
 internal fun LibraryBadgesPage(
     state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val badges = state.badgeSettings
     val display = state.display
     val changeBadges = { changed: LibraryBadgeSettings -> onEvent(LibraryEvent.BadgeSettingsChanged(changed)) }
 
+    PanelPage(modifier = modifier) {
+        LibraryBadgesPreview(badges = badges, isSourceShown = display.isSourceBadgeShown)
+        TachiChoiceButtons(
+            title = stringResource(R.string.library_filter_unread),
+            options = UnreadModes.map { mode -> stringResource(mode.labelRes()) },
+            selected = UnreadModes.indexOf(badges.unreadMode),
+            onSelect = { index -> changeBadges(badges.copy(unreadMode = UnreadModes[index])) },
+        )
+        TachiSettingsGroup(
+            items =
+                listOf(
+                    TachiSettingsItem.Switch(
+                        label = stringResource(R.string.library_group_by_language),
+                        isChecked = badges.isLanguageBadgeShown,
+                        onCheckedChange = { isOn -> changeBadges(badges.copy(isLanguageBadgeShown = isOn)) },
+                    ),
+                    TachiSettingsItem.Switch(
+                        label = stringResource(R.string.library_sort_source),
+                        isChecked = display.isSourceBadgeShown,
+                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isSourceBadgeShown = isOn)) },
+                    ),
+                    TachiSettingsItem.Switch(
+                        label = stringResource(R.string.library_downloads),
+                        isChecked = badges.isDownloadBadgeShown,
+                        onCheckedChange = { isOn -> changeBadges(badges.copy(isDownloadBadgeShown = isOn)) },
+                    ),
+                ),
+        )
+    }
+}
+
+/** The way to another category and which ones show, under the categories of the panel. */
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // The list of the panel holds them.
+@Composable
+internal fun LibraryJumpSettings(
+    display: LibraryDisplaySettings,
+    onDisplayChange: (LibraryDisplaySettings) -> Unit,
+) {
     TachiChoiceButtons(
-        title = stringResource(R.string.library_badge_unread_title),
-        options = UnreadModes.map { mode -> stringResource(mode.labelRes()) },
-        selected = UnreadModes.indexOf(badges.unreadMode),
-        onSelect = { index -> changeBadges(badges.copy(unreadMode = UnreadModes[index])) },
+        title = stringResource(R.string.library_jump),
+        options = LibraryCategoryJump.entries.map { jump -> stringResource(jump.labelRes()) },
+        selected = display.categoryJump.ordinal,
+        onSelect = { index -> onDisplayChange(display.copy(categoryJump = LibraryCategoryJump.entries[index])) },
     )
     TachiSettingsGroup(
         items =
             listOf(
                 TachiSettingsItem.Switch(
-                    label = stringResource(R.string.library_badge_language),
-                    isChecked = badges.isLanguageBadgeShown,
-                    onCheckedChange = { isOn -> changeBadges(badges.copy(isLanguageBadgeShown = isOn)) },
+                    label = stringResource(R.string.library_categories_show_all),
+                    isChecked = display.isAllCategoriesShown,
+                    onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
                 ),
                 TachiSettingsItem.Switch(
-                    label = stringResource(R.string.library_badge_source),
-                    isChecked = display.isSourceBadgeShown,
-                    onCheckedChange = { isOn -> onDisplayChange(display.copy(isSourceBadgeShown = isOn)) },
-                ),
-                TachiSettingsItem.Switch(
-                    label = stringResource(R.string.library_badge_download),
-                    isChecked = badges.isDownloadBadgeShown,
-                    onCheckedChange = { isOn -> changeBadges(badges.copy(isDownloadBadgeShown = isOn)) },
+                    label = stringResource(R.string.library_categories_folded_as_row),
+                    isChecked = display.isCollapsedAsRow,
+                    onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedAsRow = isOn)) },
                 ),
             ),
     )
 }
-
-/** The way to another category, which ones show, and the way to edit them. */
-@Composable
-internal fun LibraryCategoriesPage(
-    display: LibraryDisplaySettings,
-    onDisplayChange: (LibraryDisplaySettings) -> Unit,
-    onEdit: (() -> Unit)?,
-) {
-    PanelLabel(text = stringResource(R.string.library_jump))
-    LibraryPreviewPicker(
-        options =
-            LibraryCategoryJump.entries.map { jump ->
-                PreviewOption(label = stringResource(jump.labelRes())) { JumpPreview(jump) }
-            },
-        selected = display.categoryJump.ordinal,
-        onSelect = { index -> onDisplayChange(display.copy(categoryJump = LibraryCategoryJump.entries[index])) },
-    )
-    TachiSettingsGroup(
-        items = categorySwitches(display = display, onDisplayChange = onDisplayChange),
-        modifier = Modifier.padding(vertical = LocalTachiSpacing.current.small),
-    )
-
-    if (onEdit == null) return
-
-    TachiCardGroups {
-        TachiValueRow(
-            label = stringResource(R.string.library_edit_categories),
-            value = null,
-            onClick = onEdit,
-            role = Role.Button,
-            icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-        )
-    }
-}
-
-@Composable
-private fun categorySwitches(
-    display: LibraryDisplaySettings,
-    onDisplayChange: (LibraryDisplaySettings) -> Unit,
-): List<TachiSettingsItem> =
-    listOf(
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_show_all),
-            isChecked = display.isAllCategoriesShown,
-            onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
-            subtitle = stringResource(R.string.library_categories_show_all_summary),
-        ),
-        // With every category on the page a search already looks in all of them.
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_search_all),
-            isChecked = display.isAllCategoriesShown || display.isSearchAcrossCategories,
-            onCheckedChange = { isOn -> onDisplayChange(display.copy(isSearchAcrossCategories = isOn)) },
-            isEnabled = !display.isAllCategoriesShown,
-        ),
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_empty_while_filtering),
-            isChecked = display.isShowingEmptyCategoriesWhileFiltering,
-            onCheckedChange = { isOn ->
-                onDisplayChange(display.copy(isShowingEmptyCategoriesWhileFiltering = isOn))
-            },
-        ),
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_folded_as_row),
-            isChecked = display.isCollapsedAsRow,
-            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedAsRow = isOn)) },
-        ),
-        TachiSettingsItem.Switch(
-            label = stringResource(R.string.library_categories_dynamic_to_bottom),
-            isChecked = display.isCollapsedDynamicAtBottom,
-            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedDynamicAtBottom = isOn)) },
-            subtitle = stringResource(R.string.library_categories_dynamic_to_bottom_summary),
-        ),
-    )
-
-private fun LibraryLayout.titlePlace(): Int =
-    when (this) {
-        LibraryLayout.COMPACT_GRID -> R.string.library_title_over
-
-        LibraryLayout.COVER_ONLY_GRID -> R.string.library_title_none
-
-        LibraryLayout.COMFORTABLE_GRID, LibraryLayout.LIST, LibraryLayout.ROW,
-        -> R.string.library_title_under
-    }
 
 private fun UnreadBadgeMode.labelRes(): Int =
     when (this) {

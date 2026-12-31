@@ -29,6 +29,8 @@ data class LibraryUiState(
     val grouping: LibraryGrouping = LibraryGrouping.CATEGORY,
     val badgeSettings: LibraryBadgeSettings = LibraryBadgeSettings(),
     val collapsedCategoryIds: Set<Long> = emptySet(),
+    /** The categories left out of the list; a search in every category still finds their works. */
+    val hiddenCategoryIds: Set<Long> = emptySet(),
     val collapsedDynamicGroups: Set<String> = emptySet(),
     val coverRatios: Map<Long, Float> = emptyMap(),
     val coverColors: Map<Long, LibraryCoverColors> = emptyMap(),
@@ -92,6 +94,7 @@ private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
 private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): LibraryUiState =
     when (event) {
         is LibraryEvent.SelectionMarkedRead,
+        is LibraryEvent.CategoriesMarkedRead,
         is LibraryEvent.SelectionCategoriesSet,
         is LibraryEvent.CategoryCreated,
         is LibraryEvent.SelectionRemoved,
@@ -194,6 +197,7 @@ private fun LibraryUiState.applySnapshot(
         badgeSettings = snapshot.badgeSettings,
         collapsedCategoryIds = if (scope == null) snapshot.collapsedCategoryIds else emptySet(),
         collapsedDynamicGroups = if (scope == null) snapshot.collapsedDynamicGroups else emptySet(),
+        hiddenCategoryIds = snapshot.hiddenCategoryIds,
         coverRatios = snapshot.coverRatios,
         coverColors = snapshot.coverColors,
         searchSuggestion = snapshot.searchSuggestion,

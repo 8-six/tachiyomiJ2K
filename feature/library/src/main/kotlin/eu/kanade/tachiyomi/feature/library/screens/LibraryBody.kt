@@ -97,7 +97,8 @@ internal fun LibraryBody(
             )
         }
 
-        state.scope != null || state.isFilterActive -> {
+        // With every category hidden the works are only out of sight.
+        state.scope != null || state.isFilterActive || !state.content?.entries.isNullOrEmpty() -> {
             Column(modifier = modifier.fillMaxSize().then(swipe).bottomBarPadding()) {
                 LibraryNoResult(modifier = Modifier.weight(1f))
                 explore?.let { row ->

@@ -61,6 +61,9 @@ sealed interface SettingsEvent {
 
     sealed interface Library : SettingsEvent
 
+    /** The rows that say how the library shows its categories. */
+    sealed interface LibraryCategories : Library
+
     /** The global update rows of the Library page. */
     sealed interface LibraryUpdate : Library
 
@@ -371,6 +374,20 @@ sealed interface SettingsEvent {
         val isEnabled: Boolean,
     ) : Library
 
+    /** A search with one category on screen also looks in the others. */
+    data class SearchInAllCategoriesChanged(
+        val isEnabled: Boolean,
+    ) : LibraryCategories
+
+    data class EmptyCategoriesInFilterChanged(
+        val isEnabled: Boolean,
+    ) : LibraryCategories
+
+    /** The folded groups of a library grouped by source, status and so on go after the open ones. */
+    data class DynamicCollapsedAtBottomChanged(
+        val isEnabled: Boolean,
+    ) : LibraryCategories
+
     /** Holds `MARK_DUPLICATE_CHAPTER_READ_*` values. */
     data class MarkDuplicateReadChanged(
         val values: Set<String>,
@@ -496,10 +513,10 @@ sealed interface SettingsEvent {
         val name: String,
     ) : NovelFontFile
 
-    /** Reads the categories again, as the Library page opens or comes back from Edit categories. */
+    /** Reads the categories again, as the Library page opens or its categories change. */
     data object CategoriesRequested : SettingsEvent
 
-    /** Opens Edit categories; the screen handles it, the state does not change. */
+    /** Opens the library's categories; the screen handles it, the state does not change. */
     data object EditCategories : SettingsEvent
 
     data class SearchQueryChanged(

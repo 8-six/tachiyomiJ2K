@@ -63,21 +63,50 @@ internal class LibraryMotionTest : MotionTest() {
             type(hasSetTextAction(), "vento")
             back()
 
-            step("Painel")
-            tap(hasTestTag(bottomNavItemTag(MainDestination.LIBRARY)))
-            tap(hasText("Lista"), inside = LIBRARY_PANEL_TAG)
-            tap(hasText("Fileira"), inside = LIBRARY_PANEL_TAG)
-            tap(hasText("Grade"), inside = LIBRARY_PANEL_TAG)
-            tap(hasText("Ordem, recolhidas e ir para outra"), inside = LIBRARY_PANEL_TAG)
-            tap(hasText("Fileira"), inside = LIBRARY_PANEL_TAG)
-            back()
-            back()
-
-            step("Menu")
-            tap(hasTestTag(LIBRARY_MORE_TAG))
-            back()
+            panel()
+            menu()
 
             step("Deslizar para Recentes")
             drag(from = Offset(x = 0.8f, y = 0.6f), by = Offset(x = -0.6f, y = 0f), then = 900)
         }
+
+    private fun MotionRecorder.panel() {
+        step("Painel")
+        tap(hasTestTag(bottomNavItemTag(MainDestination.LIBRARY)))
+        tap(hasText("Lista"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Fileira"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Compacta"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Normal"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Selos"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Idioma"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Ponto"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Número"), inside = LIBRARY_PANEL_TAG)
+
+        step("Categorias")
+        tap(hasText("Categorias"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Lendo"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Formato"))
+        tap(hasContentDescription("Voltar") and hasText("Formato"))
+        tap(hasText("Esconder"))
+        tap(hasContentDescription("Opções de Lendo"))
+        tap(hasText("Mostrar"))
+        tap(hasContentDescription("Mais opções"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Abrir em"))
+        back()
+        longPress(hasText("Lendo"), inside = LIBRARY_PANEL_TAG)
+        tap(hasContentDescription("Mais opções"), inside = LIBRARY_PANEL_TAG)
+        back()
+        tap(hasContentDescription("Fechar seleção"))
+        back()
+    }
+
+    private fun MotionRecorder.menu() {
+        step("Menu")
+        tap(hasTestTag(LIBRARY_MORE_TAG))
+        tap(hasText("Agrupar por"))
+        tap(hasText("Mangá ou novel"))
+        tap(hasTestTag(LIBRARY_MORE_TAG))
+        tap(hasText("Agrupar por"))
+        tap(hasText("Categorias"))
+    }
 }

@@ -33,7 +33,6 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.transition.TachiSharedTransitionLayout
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
-import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
@@ -286,6 +285,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
 
         LibraryScreen(
             viewModel = libraryViewModel,
+            categoriesViewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },
             onEntryClick = { key ->
                 val entries =
                     libraryViewModel.state.value.content
@@ -296,7 +296,6 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             },
             onBrowseClick = { onDestinationSelect(MainDestination.BROWSE) },
             modifier = Modifier.fillMaxSize(),
-            onEditCategories = { id -> backStack.add(CategoriesRoute(editId = id)) },
             onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss, isShort = true)
@@ -319,15 +318,6 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
 
     entry<FilteredLibraryRoute> { route ->
         FilteredLibraryPage(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
-    }
-
-    entry<CategoriesRoute> { route ->
-        CategoriesScreen(
-            viewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.fillMaxSize(),
-            editId = route.editId,
-        )
     }
 }
 

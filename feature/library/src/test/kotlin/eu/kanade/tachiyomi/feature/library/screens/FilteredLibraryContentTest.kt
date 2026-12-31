@@ -79,7 +79,9 @@ class FilteredLibraryContentTest {
 
         composeRule.onNodeWithContentDescription("Filter").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Search").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Appearance").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Update").assertDoesNotExist()
+        composeRule.onNodeWithText("Appearance").performClick()
         composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).assertExists()
     }
 

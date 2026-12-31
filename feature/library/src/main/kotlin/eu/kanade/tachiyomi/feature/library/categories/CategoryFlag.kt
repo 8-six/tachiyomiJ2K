@@ -11,11 +11,3 @@ enum class CategoryFlag {
     /** Named in the rule's exclude list. */
     EXCLUDED,
 }
-
-/** The state a tap moves to: not set, then included, then excluded. */
-internal fun CategoryFlag.next(): CategoryFlag =
-    when (this) {
-        CategoryFlag.DEFAULT -> CategoryFlag.INCLUDED
-        CategoryFlag.INCLUDED -> CategoryFlag.EXCLUDED
-        CategoryFlag.EXCLUDED -> CategoryFlag.DEFAULT
-    }

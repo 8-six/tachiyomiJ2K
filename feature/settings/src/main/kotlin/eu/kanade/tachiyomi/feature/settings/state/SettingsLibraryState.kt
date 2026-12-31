@@ -21,6 +21,9 @@ data class SettingsLibraryState(
     val markDuplicateRead: Set<String> = emptySet(),
     val isSubcategoryIncluded: Boolean = false,
     val defaultCategory: Int = DEFAULT_CATEGORY_LAST_USED,
+    val isSearchInAllCategories: Boolean = false,
+    val isEmptyCategoryShownInFilter: Boolean = false,
+    val isDynamicCollapsedAtBottom: Boolean = false,
     /** Hours between automatic updates; 0 is manual. */
     val updateInterval: Int = 24,
     val updateDeviceRestrictions: Set<String> = setOf(DEVICE_ONLY_ON_WIFI),

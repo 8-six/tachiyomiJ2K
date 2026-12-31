@@ -470,7 +470,7 @@ private class LibraryGridItems(
             onSelect =
                 { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
                     .takeIf { section.entries.isNotEmpty() },
-            onEdit = { onEvent(section.manageEvent()) }.takeIf { section.key is LibraryGroupKey.Category },
+            onEdit = actions.onCategoriesEdit.takeIf { section.key is LibraryGroupKey.Category },
             onDismiss = onDismiss,
         )
     }
@@ -669,11 +669,6 @@ private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
             }
         }
     }
-
-// The default category and the dynamic groups have no dialog of their own.
-private fun LibrarySection.manageEvent(): LibraryEvent =
-    (key as? LibraryGroupKey.Category)?.category?.let { category -> LibraryEvent.EditCategoryClicked(category.id) }
-        ?: LibraryEvent.EditCategoriesClicked
 
 // A grid starts closer to the edge than the cards of a list.
 @Composable

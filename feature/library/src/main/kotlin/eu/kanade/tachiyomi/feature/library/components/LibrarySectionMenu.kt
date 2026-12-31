@@ -30,7 +30,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val FormatEdge = 12.dp
-private val FormatGap = 4.dp
+private val FormatGap = 2.dp
 
 /** What a long press on the title of [section] offers. [layout] is the format the category is drawn in. */
 @Suppress("LongParameterList") // One callback per row of the menu.
@@ -55,11 +55,11 @@ internal fun LibrarySectionMenu(
             modifier = Modifier.selectableGroup().padding(horizontal = scaled(FormatEdge)),
             horizontalArrangement = Arrangement.spacedBy(scaled(FormatGap)),
         ) {
-            LibraryFormat.entries.forEach { format ->
+            LibraryFormats.forEach { format ->
                 FormatButton(
                     format = format,
-                    isSelected = format == layout.format,
-                    onClick = { pick { onLayoutPick(format.layout) } },
+                    isSelected = format == layout,
+                    onClick = { pick { onLayoutPick(format) } },
                 )
             }
         }
@@ -94,7 +94,7 @@ internal fun LibrarySectionMenu(
 
 @Composable
 private fun FormatButton(
-    format: LibraryFormat,
+    format: LibraryLayout,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {

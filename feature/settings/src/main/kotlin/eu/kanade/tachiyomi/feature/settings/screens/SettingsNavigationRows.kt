@@ -39,13 +39,6 @@ private fun BottomBarRows(
     marks: SettingsMarks,
 ) {
     SettingsChoiceRow(
-        item = SettingsItems.novelsTab,
-        choice = state.novelsTabChoice(LocalResources.current),
-        onSelect = { index -> onEvent(SettingsEvent.NovelsTabChanged(NOVELS_TAB_VALUES[index])) },
-        marks = marks,
-    )
-
-    SettingsChoiceRow(
         item = SettingsItems.navLabels,
         choice = state.navLabelsChoice(LocalResources.current),
         onSelect = { index -> onEvent(SettingsEvent.NavLabelsChanged(NAV_LABEL_VALUES[index])) },

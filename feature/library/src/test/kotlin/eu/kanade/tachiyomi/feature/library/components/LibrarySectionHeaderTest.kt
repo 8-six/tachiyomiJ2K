@@ -65,7 +65,7 @@ class LibrarySectionHeaderTest {
         var toggles = 0
 
         show {
-            LibrarySectionHeader(section = reading, isItemCountShown = true, onToggleCollapse = { toggles++ })
+            LibrarySectionHeader(section = reading, onToggleCollapse = { toggles++ })
         }
 
         composeRule
@@ -77,22 +77,22 @@ class LibrarySectionHeaderTest {
     }
 
     @Test
-    fun `long pressing the header edits categories without folding the section`() {
+    fun `long pressing the header opens its menu without folding the section`() {
         var toggles = 0
-        var edits = 0
+        var opened = 0
 
         show {
             LibrarySectionHeader(
                 section = reading,
                 onToggleCollapse = { toggles++ },
-                onTitleLongClick = { edits++ },
+                onTitleLongClick = { opened++ },
             )
         }
 
         composeRule.onNode(isHeading()).performTouchInput { longClick() }
 
         assertEquals(0, toggles)
-        assertEquals(1, edits)
+        assertEquals(1, opened)
     }
 
     @Test
@@ -157,7 +157,6 @@ class LibrarySectionHeaderTest {
             Column {
                 LibrarySectionHeader(
                     section = reading,
-                    isItemCountShown = true,
                     onToggleCollapse = {},
                     onSortClick = {},
                 )

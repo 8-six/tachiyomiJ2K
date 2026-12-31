@@ -41,15 +41,13 @@ class LibraryViewModelUpdateTest {
                 advanceUntilIdle()
 
                 assertEquals(listOf(LibraryUpdateRequest()), fixture.updates.started)
-                assertEquals(
-                    LibraryNotice.UpdateStarted(id = 1L, name = null, isQueued = true),
-                    viewModel.state.value.notice,
-                )
+                // The bar over the tabs tells about an update that runs.
+                assertNull(viewModel.state.value.notice)
             }
         }
 
     @Test
-    fun `pulling on one category updates that category and names it`() =
+    fun `pulling on one category updates that category`() =
         runTest(main.testDispatcher) {
             withLibrary { fixture ->
                 fixture.store.put("show_all_categories", false)
@@ -62,8 +60,7 @@ class LibraryViewModelUpdateTest {
                 viewModel.onEvent(LibraryEvent.UpdateRequested)
                 advanceUntilIdle()
 
-                assertEquals(listOf(LibraryUpdateRequest(categoryId = fixture.later)), fixture.updates.started)
-                assertEquals("Later", viewModel.updateNotice().name)
+                assertEquals(listOf(LibraryUpdateRequest(categoryIds = setOf(fixture.later))), fixture.updates.started)
             }
         }
 
@@ -85,12 +82,11 @@ class LibraryViewModelUpdateTest {
 
                 assertEquals(
                     listOf(
-                        LibraryUpdateRequest(categoryId = fixture.reading),
+                        LibraryUpdateRequest(categoryIds = setOf(fixture.reading)),
                         LibraryUpdateRequest(keys = setOf(WorkKey(sourceId = 1L, path = "/loose"))),
                     ),
                     fixture.updates.started,
                 )
-                assertEquals("Default", viewModel.updateNotice().name)
             }
         }
 
@@ -122,7 +118,7 @@ class LibraryViewModelUpdateTest {
         }
 
     @Test
-    fun `a dropped update says it already waits and cancel stops a queued one`() =
+    fun `a dropped update says it already waits, and stop ends the one that runs`() =
         runTest(main.testDispatcher) {
             withLibrary { fixture ->
                 val viewModel = fixture.viewModel()
@@ -134,28 +130,18 @@ class LibraryViewModelUpdateTest {
 
                 val dropped = viewModel.updateNotice()
 
-                assertEquals(false, dropped.isCancellable)
                 assertEquals(false, dropped.isUndoable)
+                assertNull(dropped.name)
 
-                fixture.updates.isQueuing = true
-                viewModel.onEvent(LibraryEvent.UpdateRequested)
-                advanceUntilIdle()
-
-                val queued = viewModel.updateNotice()
-
-                assertEquals(true, queued.isCancellable)
-
-                viewModel.onEvent(LibraryEvent.NoticeUndone(queued))
+                viewModel.onEvent(LibraryEvent.UpdateStopped)
                 advanceUntilIdle()
 
                 assertEquals(1, fixture.updates.stops)
-                assertNull(viewModel.state.value.notice)
-                assertEquals(emptyList<Set<WorkKey>>(), fixture.downloads.deleted)
             }
         }
 
-    private fun LibraryViewModel.updateNotice(): LibraryNotice.UpdateStarted =
-        assertInstanceOf(LibraryNotice.UpdateStarted::class.java, state.value.notice)
+    private fun LibraryViewModel.updateNotice(): LibraryNotice.UpdateQueued =
+        assertInstanceOf(LibraryNotice.UpdateQueued::class.java, state.value.notice)
 
     private fun TestScope.withLibrary(block: TestScope.(UpdateFixture) -> Unit) {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

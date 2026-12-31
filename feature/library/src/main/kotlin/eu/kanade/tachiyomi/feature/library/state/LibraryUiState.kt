@@ -3,7 +3,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import androidx.compose.runtime.Immutable
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -17,20 +16,13 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 data class LibraryUiState(
     val isLoading: Boolean = true,
     val importStatus: LibraryImportStatus = LibraryImportStatus.Idle,
-    val selectedKind: MediaKind = MediaKind.MANGA,
     /** Set on J2K's filtered library: it takes the place of [filter], and nothing about the view is saved. */
     val scope: LibraryScope? = null,
-    /** How many works of each kind the [scope] shows, for the switch between them. */
-    val scopeCounts: Map<MediaKind, Int> = emptyMap(),
-    val mangaCategories: List<LibraryCategoryTab> = emptyList(),
-    val novelCategories: List<LibraryCategoryTab> = emptyList(),
-    val selectedMangaCategoryId: Long? = null,
-    val selectedNovelCategoryId: Long? = null,
+    val categories: List<LibraryCategoryTab> = emptyList(),
+    val selectedCategoryId: Long? = null,
     val isLastUsedCategoryAtTop: Boolean = true,
     val display: LibraryDisplaySettings = LibraryDisplaySettings(),
     val filter: LibraryFilter = LibraryFilter(),
-    val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
-    val isFilterTutorialShown: Boolean = false,
     val sorting: LibrarySorting = LibrarySorting(),
     /** The default category's own sort or dragged order, as J2K stores it. */
     val defaultCategoryOrder: String = "",
@@ -61,20 +53,6 @@ data class LibraryUiState(
 ) {
     val isSelecting: Boolean
         get() = selectedKeys.isNotEmpty()
-
-    val selectedCategoryId: Long?
-        get() =
-            when (selectedKind) {
-                MediaKind.MANGA -> selectedMangaCategoryId
-                MediaKind.NOVEL -> selectedNovelCategoryId
-            }
-
-    val currentCategories: List<LibraryCategoryTab>
-        get() =
-            when (selectedKind) {
-                MediaKind.MANGA -> mangaCategories
-                MediaKind.NOVEL -> novelCategories
-            }
 
     val isFilterActive: Boolean
         get() = scope != null || filter.isActive || searchQuery.isNotBlank()
@@ -117,7 +95,7 @@ private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): Librar
         is LibraryEvent.SelectionCategoriesSet,
         is LibraryEvent.CategoryCreated,
         is LibraryEvent.SelectionRemoved,
-        LibraryEvent.SelectionDownloaded,
+        is LibraryEvent.SelectionDownloaded,
         -> this
 
         is LibraryEvent.EditEvent -> reduceEdit(event)
@@ -171,8 +149,7 @@ private fun LibraryUiState.reduceLoad(event: LibraryEvent.LoadEvent): LibraryUiS
         is LibraryEvent.DataLoaded -> {
             applySnapshot(
                 snapshot = event.snapshot,
-                selectedMangaCategoryId = event.selectedMangaCategoryId,
-                selectedNovelCategoryId = event.selectedNovelCategoryId,
+                selectedCategoryId = event.selectedCategoryId,
             ).copy(
                 isLoading = false,
                 error = null,
@@ -187,29 +164,23 @@ private fun LibraryUiState.reducePreferences(event: LibraryEvent.PreferencesEven
             this
         }
 
-        LibraryEvent.FilterTutorialDismissed -> {
-            copy(isFilterTutorialShown = true)
-        }
-
         is LibraryEvent.PreferencesLoaded -> {
             applySnapshot(
                 snapshot = event.snapshot,
-                selectedMangaCategoryId = event.selectedMangaCategoryId,
-                selectedNovelCategoryId = event.selectedNovelCategoryId,
+                selectedCategoryId = event.selectedCategoryId,
             ).withDerived()
         }
     }
 
 private fun LibraryUiState.applySnapshot(
     snapshot: LibraryPreferenceSnapshot,
-    selectedMangaCategoryId: Long?,
-    selectedNovelCategoryId: Long?,
+    selectedCategoryId: Long?,
 ): LibraryUiState =
     copy(
         display = snapshot.display,
         filter =
             filter.copy(
-                mediaKind = null,
+                mediaKind = snapshot.filter.mediaKind,
                 unread = snapshot.filter.unread,
                 downloaded = snapshot.filter.downloaded,
                 completed = snapshot.filter.completed,
@@ -217,8 +188,6 @@ private fun LibraryUiState.applySnapshot(
                 bookmarked = snapshot.filter.bookmarked,
                 seriesType = snapshot.filter.seriesType,
             ),
-        filterOrder = snapshot.filterOrder,
-        isFilterTutorialShown = snapshot.isFilterTutorialShown,
         sorting = snapshot.sorting,
         defaultCategoryOrder = snapshot.defaultCategoryOrder,
         grouping = if (scope != null && content != null) grouping else snapshot.grouping,
@@ -228,8 +197,7 @@ private fun LibraryUiState.applySnapshot(
         coverRatios = snapshot.coverRatios,
         coverColors = snapshot.coverColors,
         searchSuggestion = snapshot.searchSuggestion,
-        selectedMangaCategoryId = selectedMangaCategoryId,
-        selectedNovelCategoryId = selectedNovelCategoryId,
+        selectedCategoryId = selectedCategoryId,
         isLastUsedCategoryAtTop = snapshot.isLastUsedCategoryAtTop,
     )
 
@@ -248,23 +216,13 @@ private fun LibraryUiState.reduceSelection(event: LibraryEvent.SelectionEvent): 
             }
         }
 
-        is LibraryEvent.KindSelected -> {
-            copy(selectedKind = event.kind).withDerived()
-        }
-
         is LibraryEvent.CategorySelected -> {
-            withCategory(event.categoryId).withDerived()
+            copy(selectedCategoryId = event.categoryId).withDerived()
         }
 
         is LibraryEvent.CategoryReached -> {
-            withCategory(event.categoryId)
+            copy(selectedCategoryId = event.categoryId)
         }
-    }
-
-private fun LibraryUiState.withCategory(categoryId: Long?): LibraryUiState =
-    when (selectedKind) {
-        MediaKind.MANGA -> copy(selectedMangaCategoryId = categoryId)
-        MediaKind.NOVEL -> copy(selectedNovelCategoryId = categoryId)
     }
 
 private fun LibraryUiState.reduceSearch(event: LibraryEvent.SearchEvent): LibraryUiState =
@@ -288,6 +246,10 @@ private fun LibraryUiState.reduceSearch(event: LibraryEvent.SearchEvent): Librar
         LibraryEvent.SearchHistoryCleared -> {
             copy(searchHistory = emptyList())
         }
+
+        is LibraryEvent.SearchHistoryRemoved -> {
+            copy(searchHistory = searchHistory - event.query)
+        }
     }
 
 private fun LibraryUiState.submitSearch(query: String): LibraryUiState {
@@ -305,15 +267,11 @@ private fun LibraryUiState.submitSearch(query: String): LibraryUiState {
 private fun LibraryUiState.reduceQuery(event: LibraryEvent.QueryEvent): LibraryUiState =
     when (event) {
         is LibraryEvent.FilterChanged -> {
-            copy(filter = event.filter.copy(mediaKind = null)).withDerived()
+            copy(filter = event.filter).withDerived()
         }
 
         LibraryEvent.FilterReset -> {
             copy(filter = LibraryFilter()).withDerived()
-        }
-
-        is LibraryEvent.FilterOrderChanged -> {
-            copy(filterOrder = event.order)
         }
 
         is LibraryEvent.SortingChanged -> {
@@ -369,10 +327,6 @@ private fun LibraryUiState.reduceDisplay(event: LibraryEvent.DisplayEvent): Libr
             withDisplay { copy(isCompactGridAuthors = event.isEnabled) }
         }
 
-        is LibraryEvent.CategoryItemCountChanged -> {
-            withDisplay { copy(isCategoryItemCountShown = event.isEnabled) }
-        }
-
         is LibraryEvent.ShowEmptyCategoriesFilteringChanged -> {
             withDisplay { copy(isShowingEmptyCategoriesWhileFiltering = event.isEnabled) }
         }
@@ -420,7 +374,6 @@ private fun LibraryUiState.reduceCollapse(event: LibraryEvent.CollapseEvent): Li
     when (event) {
         is LibraryEvent.CategoryCollapsedToggled -> toggleCategoryCollapsed(event.categoryId)
         is LibraryEvent.DynamicGroupCollapsedToggled -> toggleDynamicGroupCollapsed(event.collapseKey)
-        is LibraryEvent.AllSectionsCollapsedChanged -> setAllSectionsCollapsed(event.isCollapsed)
     }
 
 private const val MAX_SEARCH_HISTORY = 10
@@ -439,8 +392,7 @@ private fun LibraryUiState.toggleCategoryCollapsed(categoryId: Long): LibraryUiS
 
     return copy(
         collapsedCategoryIds = ids,
-        mangaCategories = mangaCategories.map { tab -> tab.copy(isCollapsed = tab.id in ids) },
-        novelCategories = novelCategories.map { tab -> tab.copy(isCollapsed = tab.id in ids) },
+        categories = categories.map { tab -> tab.copy(isCollapsed = tab.id in ids) },
         sections =
             sections.map { section ->
                 val isCategorySection = section.key is LibraryGroupKey.Category
@@ -470,44 +422,5 @@ private fun LibraryUiState.toggleDynamicGroupCollapsed(collapseKey: String): Lib
             },
     ).withDerived()
 }
-
-private fun LibraryUiState.setAllSectionsCollapsed(isCollapsed: Boolean): LibraryUiState =
-    if (grouping == LibraryGrouping.CATEGORY || grouping == LibraryGrouping.UNGROUPED) {
-        val ids =
-            if (isCollapsed) {
-                currentCategories.mapTo(mutableSetOf()) { tab -> tab.id } + UNCATEGORIZED_CATEGORY_ID
-            } else {
-                emptySet()
-            }
-
-        copy(
-            collapsedCategoryIds = ids,
-            mangaCategories = mangaCategories.map { tab -> tab.copy(isCollapsed = tab.id in ids) },
-            novelCategories = novelCategories.map { tab -> tab.copy(isCollapsed = tab.id in ids) },
-            sections =
-                sections.map { section ->
-                    if (section.key is LibraryGroupKey.Category) {
-                        section.copy(isCollapsed = isCollapsed)
-                    } else {
-                        section
-                    }
-                },
-        ).withDerived()
-    } else {
-        val keys =
-            if (isCollapsed) {
-                sections.mapNotNullTo(mutableSetOf()) { section -> section.collapseKey }
-            } else {
-                emptySet()
-            }
-
-        copy(
-            collapsedDynamicGroups = keys,
-            sections =
-                sections.map { section ->
-                    section.copy(isCollapsed = isCollapsed && section.collapseKey != null)
-                },
-        ).withDerived()
-    }
 
 internal const val UNCATEGORIZED_CATEGORY_ID = 0L

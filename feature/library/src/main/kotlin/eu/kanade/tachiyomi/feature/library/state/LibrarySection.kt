@@ -42,10 +42,10 @@ fun LibrarySection.collapseEvent(): LibraryEvent.CollapseEvent? {
 fun LibrarySection.isUpdatedBy(request: LibraryUpdateRequest?): Boolean {
     if (request == null) return false
 
-    val categoryId = (key as? LibraryGroupKey.Category)?.category?.id
-    val isWholeLibrary = request.categoryId == null && request.keys.isEmpty()
+    val categoryIds = (key as? LibraryGroupKey.Category)?.category?.ids.orEmpty()
+    val isWholeLibrary = request.categoryIds.isEmpty() && request.keys.isEmpty()
 
-    val isCategory = request.categoryId != null && request.categoryId == categoryId
+    val isCategory = categoryIds.any { id -> id in request.categoryIds }
 
     return isWholeLibrary || isCategory || entries.any { entry -> entry.key in request.keys }
 }

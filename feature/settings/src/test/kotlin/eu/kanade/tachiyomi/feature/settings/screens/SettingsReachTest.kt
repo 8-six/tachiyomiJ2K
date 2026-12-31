@@ -195,7 +195,7 @@ private const val KEYS_BEFORE = """
     pref_theme_dark_amoled_key ui_color_contrast ui_palette_style ui_color_spec ui_corner_style
     ui_app_font use_large_toolbar ui_density ui_reduce_motion ui_animation_speed ui_display_scale
     ui_floating_nav_bar ui_settings_icons theme_manga_details render_description_images
-    show_chapter_missing_warnings hide_bottom_nav_on_scroll ui_nav_labels novels_tab
+    show_chapter_missing_warnings hide_bottom_nav_on_scroll ui_nav_labels
     pref_side_nav_icon_alignment side_nav_mode side_nav_expanded remove_articles chapter_name_format
     auto_reread smart_scanlator_merge show_library_search_suggestions mark_duplicate_read_chapter_read
     find_duplicates edit_categories include_subcategory_manga default_category

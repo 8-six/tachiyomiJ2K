@@ -108,7 +108,7 @@ class LibrarySearchSuggestionTest {
         store.put("show_library_search_suggestions", true)
         adapter.saveSearchSuggestion(suggestion = "Drama", nowMillis = 1_000L)
 
-        assertEquals("Drama", adapter.read(MediaKind.MANGA).searchSuggestion)
+        assertEquals("Drama", adapter.read().searchSuggestion)
         assertFalse(adapter.isSearchSuggestionDue(nowMillis = 1_000L + SEARCH_SUGGESTION_INTERVAL_MILLIS - 1))
         assertTrue(adapter.isSearchSuggestionDue(nowMillis = 1_000L + SEARCH_SUGGESTION_INTERVAL_MILLIS))
     }

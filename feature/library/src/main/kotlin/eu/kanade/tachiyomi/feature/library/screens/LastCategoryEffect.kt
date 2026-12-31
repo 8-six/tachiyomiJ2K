@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
-import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
+import eu.kanade.tachiyomi.feature.library.components.LibraryJumps
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.filter
 @Composable
 internal fun LastCategoryEffect(
     state: LibraryUiState,
-    sections: LibraryHopperSections?,
+    sections: LibraryJumps?,
     scroller: LibraryScroller,
     onReach: (Long?) -> Unit,
 ) {

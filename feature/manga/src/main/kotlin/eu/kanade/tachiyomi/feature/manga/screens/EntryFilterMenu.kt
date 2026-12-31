@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.feature.manga.R
@@ -136,7 +137,11 @@ private fun FilterMenuContent(
     onScanlators: () -> Unit,
 ) {
     TachiMenuPages(page = page, modifier = Modifier.widthIn(min = MenuMinWidth)) { shownPage ->
-        if (shownPage != FilterPage.ROOT) EntryMenuTitle(title = shownPage.title, onBack = { onPage(FilterPage.ROOT) })
+        if (shownPage !=
+            FilterPage.ROOT
+        ) {
+            TachiMenuTitle(title = stringResource(shownPage.title), onBack = { onPage(FilterPage.ROOT) })
+        }
 
         when (shownPage) {
             FilterPage.ROOT -> {

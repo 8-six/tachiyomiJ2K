@@ -31,8 +31,8 @@ private val AutoScrollEdge = 64.dp
 /**
  * A long press on an entry the [state] knows starts a drag; letting go sends the new order. The
  * drag takes every pointer change first, so the entry's click and the grid's scroll stay out. The
- * same press picks the entry, as in J2K, so a real move ends that selection; while entries are
- * already picked a long press only picks, with no drag.
+ * same press opens the entry's menu, which a real move closes; while entries are picked a long press only picks, with
+ * no drag.
  */
 internal fun Modifier.libraryReorderGestures(
     state: LibraryReorderState,
@@ -47,10 +47,7 @@ internal fun Modifier.libraryReorderGestures(
                 longPress.consume()
 
                 if (followDrag(state = state, pointerId = longPress.id)) {
-                    state.drop()?.let { event ->
-                        onDrop(event)
-                        onDrop(LibraryEvent.SelectionCleared)
-                    }
+                    state.drop()?.let(onDrop)
                 } else {
                     state.cancel()
                 }

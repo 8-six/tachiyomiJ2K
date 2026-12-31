@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -79,7 +80,7 @@ internal fun EntryOverflowMenu(
                 if (shownPage !=
                     MenuPage.ROOT
                 ) {
-                    EntryMenuTitle(title = shownPage.title, onBack = { page = MenuPage.ROOT })
+                    TachiMenuTitle(title = stringResource(shownPage.title), onBack = { page = MenuPage.ROOT })
                 }
 
                 when (shownPage) {

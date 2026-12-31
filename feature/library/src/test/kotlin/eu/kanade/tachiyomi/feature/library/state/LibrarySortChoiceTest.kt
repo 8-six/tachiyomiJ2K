@@ -24,21 +24,6 @@ class LibrarySortChoiceTest {
         )
 
     @Test
-    fun `categories sort themselves, the default one too, and the rest follow the library sort`() {
-        assertEquals(4L, reading.sortTarget())
-        assertEquals(UNCATEGORIZED_CATEGORY_ID, LibrarySection(key = LibraryGroupKey.Category(null)).sortTarget())
-        assertEquals(LIBRARY_SORT_TARGET, LibrarySection(key = LibraryGroupKey.Author("Ishida")).sortTarget())
-        assertEquals(LIBRARY_SORT_TARGET, LibrarySection(key = LibraryGroupKey.All).sortTarget())
-    }
-
-    @Test
-    fun `the sheet shows the sort of its target`() {
-        assertEquals(reading.sorting, state.sortingFor(4L))
-        assertEquals(state.sorting, state.sortingFor(LIBRARY_SORT_TARGET))
-        assertEquals(state.sorting, state.sortingFor(99L))
-    }
-
-    @Test
     fun `picking the current sort flips it and another sort starts ascending`() {
         val lastRead = LibrarySorting(sort = LibrarySort.LAST_READ, isAscending = true)
 
@@ -60,13 +45,13 @@ class LibrarySortChoiceTest {
                 categoryId = 4L,
                 sorting = LibrarySorting(sort = LibrarySort.UNREAD, isAscending = true),
             ),
-            state.sortEvent(target = 4L, sort = LibrarySort.UNREAD),
+            reading.sortEvent(sort = LibrarySort.UNREAD),
         )
         assertEquals(
             LibraryEvent.SortingChanged(
                 LibrarySorting(sort = LibrarySort.TITLE, isAscending = false, isTitleArticlesRemoved = true),
             ),
-            state.sortEvent(target = LIBRARY_SORT_TARGET, sort = LibrarySort.TITLE),
+            LibrarySection(key = LibraryGroupKey.All, sorting = state.sorting).sortEvent(sort = LibrarySort.TITLE),
         )
     }
 

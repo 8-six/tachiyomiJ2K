@@ -60,7 +60,6 @@ import eu.kanade.tachiyomi.ui.main.MainRequest
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.backDecision
 import eu.kanade.tachiyomi.ui.main.destinationOf
-import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
@@ -98,8 +97,6 @@ fun TachiNavDisplay(
     LaunchedEffect(backStack, readerReturns) {
         snapshotFlow { backStack.toList() }.collect(readerReturns::onBackStackChanged)
     }
-
-    NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
     val reselectEvents = rememberReselectEvents()
     val handleDestinationSelect = destinationSelectHandler(backStack, currentDestination, reselectEvents)
@@ -142,7 +139,7 @@ fun TachiNavDisplay(
                     libraryReloadEvents = libraryReloadEvents,
                     libraryReselectEvents = reselectEvents,
                     extensionRequests = extensionRequests,
-                    onBrowseClick = { latestSelect(MainDestination.BROWSE) },
+                    onDestinationSelect = { destination -> latestSelect(destination) },
                     readerReturns = readerReturns,
                     onSelectingChange = { tab, isSelecting ->
                         if (isSelecting) selectingTabs.add(tab) else selectingTabs.remove(tab)
@@ -182,26 +179,6 @@ fun TachiNavDisplay(
                 )
                 KeptTabPages(tabs = tabs, motion = motion)
             }
-        }
-    }
-}
-
-@Composable
-private fun NovelFallbackEffect(
-    backStack: NavBackStack<NavKey>,
-    currentDestination: MainDestination?,
-    state: MainUiState,
-) {
-    val isNovelTabDefinitivelyHidden =
-        novelsTabDefinitivelyHidden(mode = state.novelsTab, availability = state.isNovelAvailable)
-    val isNovelFallbackNeeded =
-        isNovelTabDefinitivelyHidden &&
-            backStack.size == 1 &&
-            currentDestination == MainDestination.NOVELS
-
-    SideEffect {
-        if (isNovelFallbackNeeded) {
-            backStack[0] = routeFor(MainDestination.LIBRARY)
         }
     }
 }
@@ -265,7 +242,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
     extensionRequests: ExtensionRequests,
-    onBrowseClick: () -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
     readerReturns: ReaderReturnState,
     onSelectingChange: (tab: MainDestination, isSelecting: Boolean) -> Unit,
 ) {
@@ -274,7 +251,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         libraryReloadEvents = libraryReloadEvents,
         libraryReselectEvents = libraryReselectEvents,
-        onBrowseClick = onBrowseClick,
+        onDestinationSelect = onDestinationSelect,
         onSelectingChange = onSelectingChange,
     )
     shellEntries(
@@ -294,20 +271,12 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     backStack: NavBackStack<NavKey>,
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
-    onBrowseClick: () -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
     onSelectingChange: (tab: MainDestination, isSelecting: Boolean) -> Unit,
 ) {
-    entry<LibraryRoute>(metadata = TabPageMetadata) { route ->
+    entry<LibraryRoute>(metadata = TabPageMetadata) {
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
         val scope = rememberCoroutineScope()
-        val readingTransitionKey =
-            remember {
-                { key: WorkKey -> libraryChapterTransitionKey(sourceId = key.sourceId, path = key.path) }
-            }
-
-        SideEffect(route.kind) {
-            libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
-        }
 
         LaunchedEffect(libraryReloadEvents, libraryViewModel) {
             libraryReloadEvents.collect {
@@ -325,29 +294,23 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
 
                 backStack.add(entryRoute(key = key, entry = entry))
             },
-            onBrowseClick = onBrowseClick,
+            onBrowseClick = { onDestinationSelect(MainDestination.BROWSE) },
             modifier = Modifier.fillMaxSize(),
-            onEditCategories = { kind, id -> backStack.add(CategoriesRoute(kind = kind, editId = id)) },
-            onLibrarySettings = { backStack.add(SettingsRoute(section = SettingsSection.LIBRARY)) },
+            onEditCategories = { id -> backStack.add(CategoriesRoute(editId = id)) },
             onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
             overflowItems = { onDismiss ->
-                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss, isShort = true)
             },
             reselectEvents = libraryReselectEvents,
             onSelectingChange = { isSelecting ->
-                destinationOf(route)?.let { tab -> onSelectingChange(tab, isSelecting) }
+                onSelectingChange(MainDestination.LIBRARY, isSelecting)
             },
-            readingTransitionKey = readingTransitionKey,
+            onSwipeToNext = { onDestinationSelect(MainDestination.RECENTS) },
             onStartReading = { key ->
                 val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
 
                 scope.launch {
-                    backStack.add(
-                        graph.nextChapterRoutes.routeFor(
-                            entry = entry,
-                            transition = ReaderTransition(isFromLibrary = true),
-                        ) ?: entry,
-                    )
+                    backStack.add(graph.nextChapterRoutes.routeFor(entry = entry) ?: entry)
                 }
             },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
@@ -361,7 +324,6 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     entry<CategoriesRoute> { route ->
         CategoriesScreen(
             viewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },
-            kind = route.kind,
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
             editId = route.editId,

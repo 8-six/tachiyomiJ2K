@@ -108,14 +108,14 @@ class LibrarySingleCategoryStateTest {
         val state = library.derived()
 
         assertEquals("Reading", state.pulledUpdate().name)
-        assertEquals(reading.id, state.pulledUpdate().request.categoryId)
+        assertEquals(setOf(reading.id), state.pulledUpdate().request.categoryIds)
     }
 
     @Test
     fun `a pull updates the whole library while every category shows`() {
         // J2K's `last_used_category` starts as 0, the first category, and follows the scroll.
         val every = library.copy(display = library.display.copy(isAllCategoriesShown = true))
-        val state = every.copy(selectedMangaCategoryId = reading.id).derived()
+        val state = every.copy(selectedCategoryId = reading.id).derived()
 
         assertEquals(LibraryUpdatePick(request = LibraryUpdateRequest(), name = null), state.pulledUpdate())
     }
@@ -130,8 +130,7 @@ class LibrarySingleCategoryStateTest {
                 content =
                     LibraryContentData(
                         entries = entries,
-                        mangaCategories = categories,
-                        novelCategories = emptyList(),
+                        categories = categories,
                     ),
             )
 
@@ -139,7 +138,7 @@ class LibrarySingleCategoryStateTest {
     }
 
     // Any reduce derives the sections from the content.
-    private fun LibraryUiState.derived(): LibraryUiState = reduce(LibraryEvent.KindSelected(MediaKind.MANGA))
+    private fun LibraryUiState.derived(): LibraryUiState = reduce(LibraryEvent.FilterReset)
 
     private fun LibraryUiState.titles(): List<String> =
         sections.flatMap { section -> section.entries }.map { item -> item.title }

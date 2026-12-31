@@ -1,10 +1,8 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.compose.runtime.Composable
-import eu.kanade.tachiyomi.feature.library.components.LibraryDisplaySheet
-import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingSheet
+import eu.kanade.tachiyomi.feature.library.components.LibraryPanel
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBuilderSheet
-import eu.kanade.tachiyomi.feature.library.components.displaySheetState
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibrarySearchInsert
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
@@ -16,7 +14,7 @@ internal fun LibrarySheetHost(
     sheet: LibrarySheet,
     state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
-    onSheetChange: (LibrarySheet) -> Unit,
+    onDismiss: () -> Unit,
     onSearchInsert: (LibrarySearchInsert) -> Unit = {},
     gridWidthPx: Int = 0,
 ) {
@@ -25,20 +23,17 @@ internal fun LibrarySheetHost(
             // No sheet is open.
         }
 
-        LibrarySheet.DISPLAY -> {
-            LibraryDisplaySheet(
-                state = state.displaySheetState(gridWidthPx = gridWidthPx),
-                onDisplayChange = { display -> onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
-                onBadgesChange = { badges -> onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
-                onEditCategories = {
-                    onSheetChange(LibrarySheet.NONE)
-                    onEvent(LibraryEvent.EditCategoriesClicked)
+        LibrarySheet.PANEL -> {
+            LibraryPanel(
+                state = state,
+                gridWidthPx = gridWidthPx,
+                onEvent = { event ->
+                    // The categories open over the library, so the sheet does not wait behind them.
+                    if (event == LibraryEvent.EditCategoriesClicked) onDismiss()
+
+                    onEvent(event)
                 },
-                onDismiss = { onSheetChange(LibrarySheet.NONE) },
-                onOpenSettings = {
-                    onSheetChange(LibrarySheet.NONE)
-                    onEvent(LibraryEvent.LibrarySettingsClicked)
-                },
+                onDismiss = onDismiss,
             )
         }
 
@@ -46,23 +41,11 @@ internal fun LibrarySheetHost(
             LibrarySearchBuilderSheet(
                 state = state.searchBuilderState(),
                 onInsert = { insert ->
-                    onSheetChange(LibrarySheet.NONE)
+                    onDismiss()
                     onSearchInsert(insert)
                 },
-                onDismiss = { onSheetChange(LibrarySheet.NONE) },
-            )
-        }
-
-        LibrarySheet.GROUPING -> {
-            LibraryGroupingSheet(
-                grouping = state.grouping,
-                hasCategories = state.currentCategories.size > 1,
-                onGroupingChange = { grouping -> onEvent(LibraryEvent.GroupingChanged(grouping)) },
-                onDismiss = { onSheetChange(LibrarySheet.NONE) },
+                onDismiss = onDismiss,
             )
         }
     }
 }
-
-/** The library sheet on screen; J2K shows one at a time. */
-internal enum class LibrarySheet { NONE, GROUPING, DISPLAY, SEARCH_BUILDER }

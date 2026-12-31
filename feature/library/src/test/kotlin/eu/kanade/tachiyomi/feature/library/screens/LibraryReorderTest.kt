@@ -30,6 +30,8 @@ import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibrarySort
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
@@ -58,6 +60,9 @@ class LibraryReorderTest {
     private val reading = LibraryCategory(id = 4L, name = "Reading")
     private val titles = listOf("Blue Period", "Frieren", "Dandadan", "Sakamoto Days")
 
+    private val manual = LibrarySorting(sort = LibrarySort.DRAG_AND_DROP)
+
+    // Only a category in manual order can be dragged.
     private val loaded =
         LibraryUiState(
             isLoading = false,
@@ -68,11 +73,13 @@ class LibraryReorderTest {
                         key = LibraryGroupKey.Category(reading),
                         title = reading.name,
                         collapseKey = "4",
+                        sorting = manual,
                         entries = titles.map(::entry),
                     ),
                     LibrarySection(
                         key = LibraryGroupKey.Category(null),
                         collapseKey = "0",
+                        sorting = manual,
                         entries = listOf(entry("Dungeon Meshi")),
                     ),
                 ),
@@ -88,12 +95,10 @@ class LibraryReorderTest {
 
         assertEquals(
             listOf(
-                LibraryEvent.EntrySelectionToggled(key("Blue Period")),
                 LibraryEvent.CategoryRearranged(
                     categoryId = 4L,
                     keys = listOf("Frieren", "Dandadan", "Blue Period", "Sakamoto Days").map(::key),
                 ),
-                LibraryEvent.SelectionCleared,
             ),
             events,
         )
@@ -115,19 +120,20 @@ class LibraryReorderTest {
                     keys = listOf("Blue Period", "Sakamoto Days", "Frieren", "Dandadan").map(::key),
                 ),
             ),
-            events.withoutSelection(),
+            events,
         )
     }
 
     @Test
-    fun `a long press without moving picks the entry and saves no order`() {
+    fun `a long press without moving opens the entry's menu and saves no order`() {
         val events = mutableListOf<LibraryEvent>()
         val opened = mutableListOf<WorkKey>()
 
         show(state = loaded, onEvent = events::add, onEntryClick = opened::add)
         drag(from = "Frieren", to = "Frieren")
 
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Frieren"))), events)
+        composeRule.onNodeWithText("Categories").assertExists()
+        assertEquals(emptyList<LibraryEvent>(), events)
         assertEquals(emptyList<WorkKey>(), opened)
     }
 
@@ -139,10 +145,21 @@ class LibraryReorderTest {
         show(state = loaded, onEvent = events::add)
         drag(from = "Dungeon Meshi", to = "Blue Period")
 
-        val moved = events.withoutSelection().single() as LibraryEvent.EntryMovedToCategory
+        val moved = events.single() as LibraryEvent.EntryMovedToCategory
 
         assertEquals(0L, moved.fromCategoryId)
         assertEquals(4L, moved.toCategoryId)
+    }
+
+    @Test
+    fun `a category sorted by itself keeps its order`() {
+        val events = mutableListOf<LibraryEvent>()
+        val sorted = loaded.sections.map { section -> section.copy(sorting = LibrarySorting()) }
+
+        show(state = loaded.copy(sections = sorted), onEvent = events::add)
+        drag(from = "Blue Period", to = "Dandadan")
+
+        assertEquals(emptyList<LibraryEvent>(), events)
     }
 
     @Test
@@ -152,7 +169,7 @@ class LibraryReorderTest {
         show(state = loaded.copy(filter = LibraryFilter(unread = UnreadFilter.INCLUDE)), onEvent = events::add)
         drag(from = "Blue Period", to = "Dandadan")
 
-        assertEquals(emptyList<LibraryEvent>(), events.withoutSelection())
+        assertEquals(emptyList<LibraryEvent>(), events)
     }
 
     @Test
@@ -168,9 +185,10 @@ class LibraryReorderTest {
                             key = LibraryGroupKey.Category(planned),
                             title = planned.name,
                             collapseKey = "5",
+                            sorting = manual,
                             entries = listOf(entry("Dungeon Meshi"), entry("Kaiju No. 8")),
                         ),
-                mangaCategories =
+                categories =
                     listOf(
                         LibraryCategoryTab(id = 4L, name = "Reading", order = 0),
                         LibraryCategoryTab(id = 5L, name = "Planned", order = 1),
@@ -188,13 +206,13 @@ class LibraryReorderTest {
         show(state = twoCategories, onEvent = events::add)
         drag(from = "Blue Period", to = "Dungeon Meshi")
 
-        assertEquals(listOf<LibraryEvent>(moved), events.withoutSelection())
+        assertEquals(listOf<LibraryEvent>(moved), events)
 
         composeRule.onNodeWithText("Moved to Planned").assertExists()
         composeRule.onNodeWithText("Undo").performClick()
         composeRule.waitForIdle()
 
-        assertEquals(listOf(moved, moved.undone()), events.withoutSelection())
+        assertEquals(listOf(moved, moved.undone()), events)
     }
 
     @Test
@@ -285,10 +303,6 @@ class LibraryReorderTest {
                     languageTag = null,
                 ),
         )
-
-    // The long press that starts a drag also picks the entry; these tests look at the order only.
-    private fun List<LibraryEvent>.withoutSelection(): List<LibraryEvent> =
-        filterNot { event -> event is LibraryEvent.BulkEvent }
 
     private object NoRipple : IndicationNodeFactory {
         override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}

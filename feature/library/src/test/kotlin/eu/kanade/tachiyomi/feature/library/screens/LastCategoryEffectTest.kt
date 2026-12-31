@@ -45,7 +45,7 @@ class LastCategoryEffectTest {
 
     @Test
     fun `the library opens on the category last seen`() {
-        show(state.copy(selectedMangaCategoryId = 2L, isLastUsedCategoryAtTop = false))
+        show(state.copy(selectedCategoryId = 2L, isLastUsedCategoryAtTop = false))
 
         // Its header and the line under the search hint.
         composeRule.onAllNodesWithText("Later", useUnmergedTree = true).assertCountEquals(2)
@@ -55,14 +55,14 @@ class LastCategoryEffectTest {
 
     @Test
     fun `the first category opens at the top, with whatever is over it`() {
-        show(state.copy(selectedMangaCategoryId = 2L, isLastUsedCategoryAtTop = true))
+        show(state.copy(selectedCategoryId = 2L, isLastUsedCategoryAtTop = true))
 
         composeRule.onAllNodesWithText("Reading", useUnmergedTree = true).assertCountEquals(2)
     }
 
     @Test
     fun `the category where the list stops is remembered`() {
-        show(state.copy(selectedMangaCategoryId = 1L))
+        show(state.copy(selectedCategoryId = 1L))
 
         repeat(SWIPES) {
             composeRule.onNodeWithTag(LIBRARY_GRID_TAG).performTouchInput { swipeUp() }
@@ -74,7 +74,7 @@ class LastCategoryEffectTest {
 
     @Test
     fun `a filtered list says nothing of the last category`() {
-        show(state.copy(selectedMangaCategoryId = 2L, isLastUsedCategoryAtTop = false, searchQuery = "0"))
+        show(state.copy(selectedCategoryId = 2L, isLastUsedCategoryAtTop = false, searchQuery = "0"))
 
         composeRule.onNodeWithTag(LIBRARY_GRID_TAG).performTouchInput { swipeUp() }
         composeRule.waitForIdle()

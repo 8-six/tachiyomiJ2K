@@ -17,10 +17,6 @@ private const val HIDE_THRESHOLD_LOW = 31
 private const val HIDE_THRESHOLD_LOWEST = 47
 
 object PreferenceValues {
-    const val NOVELS_TAB_AUTO = 0
-    const val NOVELS_TAB_ALWAYS = 1
-    const val NOVELS_TAB_NEVER = 2
-
     const val RECENTS_TYPE_ALL = 0
     const val RECENTS_TYPE_MANGA = 1
     const val RECENTS_TYPE_NOVEL = 2

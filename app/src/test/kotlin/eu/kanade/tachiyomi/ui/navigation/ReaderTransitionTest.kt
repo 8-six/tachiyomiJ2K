@@ -122,21 +122,6 @@ class ReaderTransitionTest {
     }
 
     @Test
-    fun `the library play button keeps its key for every chapter`() {
-        val route =
-            MangaReaderRoute(
-                sourceId = sourceId,
-                path = workPath,
-                chapterPath = "/c1",
-                transition = ReaderTransition(isFromLibrary = true),
-            )
-        val expected = libraryChapterTransitionKey(sourceId, workPath)
-
-        assertEquals(expected, route.transitionKey("/c1"))
-        assertEquals(expected, route.transitionKey("/c9"))
-    }
-
-    @Test
     fun `a reader opened without a transition has no shared key`() {
         val route = MangaReaderRoute(sourceId = sourceId, path = workPath, chapterPath = "/c1")
 

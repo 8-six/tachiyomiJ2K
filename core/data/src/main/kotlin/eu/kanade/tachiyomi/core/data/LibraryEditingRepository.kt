@@ -22,6 +22,9 @@ class LibraryEditingRepository(
     /** The library selection's bulk edits, each returning what it changed so it can be undone. */
     val bulk = LibraryBulkEditing(queries = queries, ioDispatcher = ioDispatcher)
 
+    /** The categories as the library shows them, manga and novels together. */
+    val shared = SharedCategoryEditing(queries = queries, ioDispatcher = ioDispatcher)
+
     /** The user's edits of a work's metadata and cover over what the source gives. */
     val custom = WorkCustomEditing(queries = queries, ioDispatcher = ioDispatcher, files = workFiles)
 

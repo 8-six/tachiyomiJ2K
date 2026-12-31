@@ -14,9 +14,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
+
+private val ListNovelMarkSize = 18.dp
 
 /** One entry of the library list: a small square cover, the title and author, and the badge. */
 @Suppress("LongParameterList") // Entry, the two clicks and the cover flags are separate stable inputs.
@@ -44,6 +47,7 @@ internal fun LibraryListItem(
                 isBadgeShown = false,
                 isSourceBadgeShown = isSourceBadgeShown,
                 isSelected = isSelected,
+                novelMarkSize = ListNovelMarkSize,
             )
         },
         modifier =

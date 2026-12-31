@@ -42,7 +42,7 @@ class EntryHeaderSpacingTest {
     }
 
     @Test
-    fun `a chapter card is 56 dp tall and 10 dp from the screen's sides`() {
+    fun `a chapter card is 56 dp tall and 16 dp from the screen's sides`() {
         val page = fullPage()
 
         composeRule.setContent { EntryWithCover(state = page.copy(chapters = page.chapters.takeLast(1))) }
@@ -50,7 +50,7 @@ class EntryHeaderSpacingTest {
 
         val row = composeRule.onNodeWithText("Chapter 1").getUnclippedBoundsInRoot()
 
-        assertEquals(10f, row.left.value, TOLERANCE)
+        assertEquals(16f, row.left.value, TOLERANCE)
         assertEquals(56f, (row.bottom - row.top).value, TOLERANCE)
     }
 

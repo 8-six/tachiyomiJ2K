@@ -20,7 +20,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
 /**
  * Scroll state for the library grid that does not change when the layout preference does. The
- * hopper and the search bar subtitle read the first visible item from it.
+ * category chips and the search bar subtitle read the first visible item from it.
  */
 @Stable
 internal class LibraryScroller(
@@ -30,7 +30,7 @@ internal class LibraryScroller(
 ) {
     var kind by mutableStateOf(LibraryScrollKind.GRID)
 
-    /** The width the grid takes on screen, for the display options to say how many columns it has; 0 until measured. */
+    /** The width the grid takes on screen, for the panel to say how many columns it has; 0 until measured. */
     var gridWidthPx by mutableIntStateOf(0)
 
     val firstVisibleItemIndex: Int
@@ -165,14 +165,14 @@ internal fun LibraryGridModel.scrollKind(): LibraryScrollKind =
 
         display.layout == LibraryLayout.LIST -> LibraryScrollKind.LIST
 
-        display.isStaggeredGrid && !display.isUniformGrid -> LibraryScrollKind.STAGGERED
+        display.isStaggeredGrid && !display.isUniformGrid && display.layout.isGrid -> LibraryScrollKind.STAGGERED
 
         else -> LibraryScrollKind.GRID
     }
 
 /**
  * Item index of each section header in the lazy layout, in section order, or an empty list when
- * the headers are hidden. A folded section takes only its header.
+ * the headers are hidden.
  */
 internal fun LibraryGridModel.headerIndexes(): List<Int> {
     if (!isHeaderShown) return emptyList()
@@ -182,7 +182,7 @@ internal fun LibraryGridModel.headerIndexes(): List<Int> {
     return sections.map { section ->
         val headerIndex = index
 
-        index += 1 + if (section.isCollapsed) 0 else section.entries.size
+        index += 1 + itemCount(section)
         headerIndex
     }
 }

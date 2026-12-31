@@ -21,6 +21,22 @@ internal fun LibrarySection.sectionId(): String {
     }
 }
 
+/**
+ * These settings with [layout] on the category named [sectionId], which gives each category a layout of its own, or
+ * on all of them when it is null.
+ */
+internal fun LibraryDisplaySettings.withLayout(
+    layout: LibraryLayout,
+    sectionId: String? = null,
+): LibraryDisplaySettings {
+    if (sectionId == null) return copy(layout = layout, isLayoutPerCategory = false, categoryLayouts = emptyMap())
+
+    // The layouts kept from the last time each category had one do not come back by surprise.
+    val kept = if (isLayoutPerCategory) categoryLayouts else emptyMap()
+
+    return copy(isLayoutPerCategory = true, categoryLayouts = kept + (sectionId to layout))
+}
+
 /** The stored form of the per-category layouts: one `key<TAB>layout` line per category. */
 internal fun decodeCategoryLayouts(stored: String): Map<String, LibraryLayout> {
     val lines = stored.split(ENTRY_SEPARATOR).sortedBy { line -> line.startsWith(CATEGORY_PREFIX) }

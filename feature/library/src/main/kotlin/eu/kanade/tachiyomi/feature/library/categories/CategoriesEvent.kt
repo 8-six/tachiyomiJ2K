@@ -1,13 +1,10 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
 import eu.kanade.tachiyomi.core.data.CategoryDetails
-import eu.kanade.tachiyomi.core.domain.MediaKind
 
 sealed interface CategoriesEvent {
-    /** The screen opened for the library tab of [kind]. */
-    data class Opened(
-        val kind: MediaKind,
-    ) : CategoriesEvent
+    /** The screen opened. */
+    data object Opened : CategoriesEvent
 
     /** Create a category named [name] with the Manage category boxes set to [flags]. */
     data class Created(

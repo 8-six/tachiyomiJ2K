@@ -108,6 +108,13 @@ interface LibraryPreferences {
     /** Tachi only: each category keeps its own layout. Off by default. */
     fun layoutPerCategory(): Preference<Boolean>
 
+    /** 0 shows manga and novels, 1 the manga alone, 2 the novels alone. */
+    fun filterMediaKind(): Preference<Int>
+
+    fun libraryCategoryJump(): Preference<Int>
+
+    fun collapsedCategoriesAsRow(): Preference<Boolean>
+
     /** Tachi only: the layout of each category, one `key<TAB>layout` line per category. */
     fun categoryLayouts(): Preference<String>
 

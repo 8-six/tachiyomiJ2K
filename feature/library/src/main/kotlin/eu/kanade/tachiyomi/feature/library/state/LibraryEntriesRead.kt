@@ -7,6 +7,5 @@ import eu.kanade.tachiyomi.domain.library.LibraryEntry
 data class LibraryEntriesRead(
     val entries: List<LibraryEntry>,
     val shown: List<LibraryEntry>,
-    val mangaCategories: List<LibraryCategory>,
-    val novelCategories: List<LibraryCategory>,
+    val categories: List<LibraryCategory>,
 )

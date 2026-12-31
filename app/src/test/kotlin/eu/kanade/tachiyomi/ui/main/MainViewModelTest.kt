@@ -14,7 +14,6 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -24,7 +23,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -37,7 +35,6 @@ import org.robolectric.RuntimeEnvironment
 class MainViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private lateinit var preferences: Preferences
-    private lateinit var availability: MutableStateFlow<Boolean?>
     private val badges = MutableStateFlow(MainBadges())
 
     @Before
@@ -48,7 +45,6 @@ class MainViewModelTest {
         val shared = context.getSharedPreferences("main-vm-${System.nanoTime()}", Context.MODE_PRIVATE)
 
         preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults())
-        availability = MutableStateFlow(null)
     }
 
     @After
@@ -68,9 +64,6 @@ class MainViewModelTest {
             assertEquals(0, state.startingTab)
             assertEquals(MainDestination.LIBRARY, state.startDestination)
             assertTrue(state.isBackToStart)
-            assertEquals(PreferenceValues.NOVELS_TAB_AUTO, state.novelsTab)
-            assertNull(state.isNovelAvailable)
-            assertFalse(state.isNovelTabVisible)
             assertTrue(state.isBottomNavAutoHideEnabled)
             assertTrue(state.isBottomNavVisible)
             assertEquals(PreferenceValues.SideNavMode.DEFAULT, state.sideNavMode)
@@ -93,7 +86,6 @@ class MainViewModelTest {
         runTest(dispatcher) {
             preferences.startingTab().set(-3)
             preferences.backReturnsToStart().set(false)
-            preferences.novelsTab().set(PreferenceValues.NOVELS_TAB_ALWAYS)
             preferences.hideBottomNavOnScroll().set(false)
             preferences.sideNavMode().set(PreferenceValues.SideNavMode.ALWAYS.prefValue)
             preferences.sideNavIconAlignment().set(2)
@@ -118,8 +110,6 @@ class MainViewModelTest {
             assertEquals(-3, state.startingTab)
             assertEquals(MainDestination.BROWSE, state.startDestination)
             assertFalse(state.isBackToStart)
-            assertEquals(PreferenceValues.NOVELS_TAB_ALWAYS, state.novelsTab)
-            assertTrue(state.isNovelTabVisible)
             assertFalse(state.isBottomNavAutoHideEnabled)
             assertEquals(PreferenceValues.SideNavMode.ALWAYS, state.sideNavMode)
             assertEquals(2, state.sideNavIconAlignment)
@@ -218,48 +208,6 @@ class MainViewModelTest {
         }
 
     @Test
-    fun `novel availability and tab mode events drive visibility from three availability states`() =
-        runTest(dispatcher) {
-            val viewModel = createViewModel()
-
-            advanceUntilIdle()
-
-            assertNull(viewModel.state.value.isNovelAvailable)
-            assertFalse(viewModel.state.value.isNovelTabVisible)
-
-            availability.value = true
-            advanceUntilIdle()
-
-            assertTrue(viewModel.state.value.isNovelAvailable == true)
-            assertTrue(viewModel.state.value.isNovelTabVisible)
-
-            availability.value = false
-            advanceUntilIdle()
-
-            assertFalse(viewModel.state.value.isNovelAvailable == true)
-            assertFalse(viewModel.state.value.isNovelTabVisible)
-
-            preferences.novelsTab().set(PreferenceValues.NOVELS_TAB_ALWAYS)
-            advanceUntilIdle()
-
-            assertEquals(PreferenceValues.NOVELS_TAB_ALWAYS, viewModel.state.value.novelsTab)
-            assertTrue(viewModel.state.value.isNovelTabVisible)
-
-            viewModel.onEvent(MainEvent.NovelsTabChanged(PreferenceValues.NOVELS_TAB_AUTO))
-            availability.value = null
-            advanceUntilIdle()
-
-            assertNull(viewModel.state.value.isNovelAvailable)
-            assertFalse(viewModel.state.value.isNovelTabVisible)
-
-            viewModel.onEvent(MainEvent.NovelsTabChanged(PreferenceValues.NOVELS_TAB_NEVER))
-            availability.value = true
-            advanceUntilIdle()
-
-            assertFalse(viewModel.state.value.isNovelTabVisible)
-        }
-
-    @Test
     fun `preference changes update navigation and theme state while the screen stays open`() =
         runTest(dispatcher) {
             val viewModel = createViewModel()
@@ -267,7 +215,6 @@ class MainViewModelTest {
             advanceUntilIdle()
             preferences.startingTab().set(-1)
             preferences.backReturnsToStart().set(false)
-            preferences.novelsTab().set(PreferenceValues.NOVELS_TAB_AUTO)
             preferences.hideBottomNavOnScroll().set(false)
             preferences.sideNavMode().set(PreferenceValues.SideNavMode.NEVER.prefValue)
             preferences.sideNavIconAlignment().set(0)
@@ -288,7 +235,6 @@ class MainViewModelTest {
 
             assertEquals(-1, state.startingTab)
             assertFalse(state.isBackToStart)
-            assertEquals(PreferenceValues.NOVELS_TAB_AUTO, state.novelsTab)
             assertFalse(state.isBottomNavAutoHideEnabled)
             assertEquals(PreferenceValues.SideNavMode.NEVER, state.sideNavMode)
             assertEquals(0, state.sideNavIconAlignment)
@@ -336,9 +282,5 @@ class MainViewModelTest {
         MainViewModel(
             preferences = preferences,
             navigationBadges = { badges },
-            novelAvailability =
-                object : NovelAvailability {
-                    override val available: Flow<Boolean?> = availability
-                },
         )
 }

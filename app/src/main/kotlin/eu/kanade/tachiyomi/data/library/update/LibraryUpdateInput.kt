@@ -6,12 +6,11 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateTarget
 
 private const val KEY_TARGET = "target"
-private const val KEY_CATEGORY = "category"
+private const val KEY_CATEGORIES = "categories"
 private const val KEY_AUTOMATIC = "automatic"
 private const val KEY_SOURCES = "sources"
 private const val KEY_PATHS = "paths"
 private const val KEY_TICKET = "keys_ticket"
-private const val NO_CATEGORY = -1L
 
 // WorkManager refuses input over 10 KB. Counting 3 bytes a character bounds the UTF-8 size of any path.
 private const val INLINE_KEYS_MAX_BYTES = 8_000
@@ -35,7 +34,7 @@ internal fun LibraryUpdateRequest.toInputData(keysTicket: String? = null): Data 
         Data
             .Builder()
             .putString(KEY_TARGET, target.name)
-            .putLong(KEY_CATEGORY, categoryId ?: NO_CATEGORY)
+            .putLongArray(KEY_CATEGORIES, categoryIds.toLongArray())
             .putBoolean(KEY_AUTOMATIC, isAutomatic)
 
     if (keysTicket != null) {
@@ -64,7 +63,7 @@ internal fun Data.toLibraryUpdateRequest(heldKeys: (String) -> Set<WorkKey>?): L
         target =
             LibraryUpdateTarget.entries.firstOrNull { target -> target.name == getString(KEY_TARGET) }
                 ?: LibraryUpdateTarget.CHAPTERS,
-        categoryId = getLong(KEY_CATEGORY, NO_CATEGORY).takeIf { id -> id != NO_CATEGORY },
+        categoryIds = getLongArray(KEY_CATEGORIES)?.toSet().orEmpty(),
         keys = keys,
         isAutomatic = getBoolean(KEY_AUTOMATIC, false),
     )

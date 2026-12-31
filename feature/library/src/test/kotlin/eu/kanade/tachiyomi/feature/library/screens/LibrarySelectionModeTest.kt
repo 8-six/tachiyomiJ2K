@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
@@ -25,7 +27,6 @@ import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
-import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -36,10 +37,11 @@ import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
-import eu.kanade.tachiyomi.feature.library.components.LibraryMarkReadDialog
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_LARGE_TITLE_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_TOP_BAR_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryChange
 import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
-import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
+import eu.kanade.tachiyomi.feature.library.state.LibraryDownloadAmount
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
@@ -52,6 +54,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+// The library's own menu stays in the tree, folded away over the selection.
+private val picksMenu =
+    hasContentDescription("More options") and !hasAnyAncestor(hasTestTag(LIBRARY_LARGE_TITLE_TAG)) and
+        hasAnyAncestor(hasTestTag(LIBRARY_TOP_BAR_TAG))
+private val actionsMenu =
+    hasContentDescription("More options") and !hasAnyAncestor(hasTestTag(LIBRARY_TOP_BAR_TAG))
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -87,13 +96,17 @@ class LibrarySelectionModeTest {
     private val selecting = loaded.copy(selectedKeys = setOf(key("Frieren")), selectionAnchor = key("Frieren"))
 
     @Test
-    fun `a long press on an entry starts the selection without opening it`() {
+    fun `a long press on a cover offers what can be done with the work, and picks it from there`() {
         val events = mutableListOf<LibraryEvent>()
         val opened = mutableListOf<WorkKey>()
 
         show(state = loaded.copy(grouping = LibraryGrouping.UNGROUPED), onEvent = events::add, onOpen = opened::add)
         composeRule.onNodeWithContentDescription("Dandadan", substring = true).performTouchInput { longClick() }
         composeRule.waitForIdle()
+
+        assertEquals(emptyList<LibraryEvent>(), events)
+
+        composeRule.onNodeWithText("Select").performClick()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Dandadan"))), events)
         assertEquals(emptyList<WorkKey>(), opened)
@@ -127,26 +140,29 @@ class LibrarySelectionModeTest {
         composeRule.onNodeWithText("1 selected").assertExists()
         composeRule.onRoot().captureRoboImage()
 
-        composeRule.onNodeWithContentDescription("Select all").performClick()
-        composeRule.onNodeWithContentDescription("Invert selection").performClick()
-
-        for (item in listOf("Download unread", "Mark as read", "Mark as unread")) {
-            composeRule.onNodeWithContentDescription("More options").performClick()
+        for (item in listOf("All", "Invert", "Unread", "Novels")) {
+            composeRule.onNode(picksMenu).performClick()
             composeRule.onNodeWithText(item).performClick()
-
-            // J2K asks before a read mark; the dialog's button repeats the menu item.
-            if (item.startsWith("Mark")) composeRule.onNode(hasText(item) and hasClickAction()).performClick()
         }
 
+        for (item in listOf("Mark as read", "Mark as unread")) {
+            composeRule.onNode(actionsMenu).performClick()
+            composeRule.onNodeWithText(item).performClick()
+        }
+
+        composeRule.onNodeWithText("Download").performClick()
+        composeRule.onNodeWithText("Next 5").performClick()
         composeRule.onNodeWithContentDescription("Close selection").performClick()
 
         assertEquals(
             listOf(
                 LibraryEvent.AllSelected,
                 LibraryEvent.SelectionInverted,
-                LibraryEvent.SelectionDownloaded,
+                LibraryEvent.UnreadSelected,
+                LibraryEvent.NovelsSelected,
                 LibraryEvent.SelectionMarkedRead(isRead = true),
                 LibraryEvent.SelectionMarkedRead(isRead = false),
+                LibraryEvent.SelectionDownloaded(LibraryDownloadAmount.NEXT_FIVE),
                 LibraryEvent.SelectionCleared,
             ),
             events,
@@ -172,7 +188,7 @@ class LibrarySelectionModeTest {
                             details = LibraryDetails(category = reading),
                         ),
                     ),
-                mangaCategories = listOf(reading, planned),
+                categories = listOf(reading, planned),
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
@@ -188,8 +204,8 @@ class LibrarySelectionModeTest {
                 LibraryEvent.SelectionCategoriesSet(
                     change =
                         LibraryCategoryChange(
-                            added = setOf(CategoryKey(kind = MediaKind.MANGA, name = "Planned")),
-                            removed = setOf(CategoryKey(kind = MediaKind.MANGA, name = "Reading")),
+                            added = setOf("Planned"),
+                            removed = setOf("Reading"),
                         ),
                     movedTo = "Planned",
                 ),
@@ -217,47 +233,6 @@ class LibrarySelectionModeTest {
     }
 
     @Test
-    fun `a read mark asks first over the picked covers and cancel sends nothing`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))), onEvent = events::add)
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Mark as unread").performClick()
-        composeRule.onNodeWithText("Mark 2 series as unread?").assertExists()
-        composeRule.onNodeWithText("Cancel").performClick()
-
-        composeRule.onNodeWithText("Mark 2 series as unread?").assertDoesNotExist()
-        assertEquals(emptyList<LibraryEvent>(), events)
-    }
-
-    // Rendered on its own: over the screen, the overflow button's ripple would make the capture flaky.
-    @OptIn(ExperimentalCoilApi::class)
-    @Test
-    fun `the read mark dialog stacks the picked covers`() {
-        val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
-
-        composeRule.setContent {
-            CompositionLocalProvider(
-                LocalInspectionMode provides true,
-                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
-            ) {
-                TachiTheme(dynamicColor = false) {
-                    LibraryMarkReadDialog(
-                        isRead = true,
-                        covers = LibraryCovers(listOf("Blue Period", "Frieren", "Dandadan").map(::entry)),
-                        count = 3,
-                        onConfirm = {},
-                        onDismiss = {},
-                    )
-                }
-            }
-        }
-
-        composeRule.onNodeWithText("Mark 3 series as read?").assertExists()
-        composeRule.onNode(isDialog()).captureRoboImage()
-    }
-
-    @Test
     fun `migrate sends the one picked online work`() {
         val events = mutableListOf<LibraryEvent>()
         val content =
@@ -279,6 +254,7 @@ class LibrarySelectionModeTest {
             )
 
         show(state = selecting.copy(content = content), onEvent = events::add)
+        composeRule.onNode(actionsMenu).performClick()
         composeRule.onNodeWithText("Migrate").performClick()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(listOf(key("Frieren")))), events)
@@ -304,6 +280,7 @@ class LibrarySelectionModeTest {
             state = selecting.copy(content = content, selectedKeys = picks.mapTo(LinkedHashSet(), ::key)),
             onEvent = events::add,
         )
+        composeRule.onNode(actionsMenu).performClick()
         composeRule.onNodeWithText("Migrate").performClick()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(picks.map(::key))), events)
@@ -313,6 +290,7 @@ class LibrarySelectionModeTest {
     fun `migrate is hidden while no picked work is in an online source`() {
         show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))))
 
+        composeRule.onNode(actionsMenu).performClick()
         composeRule.onNodeWithText("Migrate").assertDoesNotExist()
     }
 

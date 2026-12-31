@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.state.MigrationReceipt
@@ -41,10 +40,10 @@ internal fun NavBackStack<NavKey>.openMigrated(receipt: MigrationReceipt) {
 }
 
 /** Back to the library the migration was started from, or on to it from any other tab. */
-internal fun NavBackStack<NavKey>.openLibrary(kind: MediaKind) {
+internal fun NavBackStack<NavKey>.openLibrary() {
     while (size > 1 && !last().isLibrary()) removeLastOrNull()
 
-    if (lastOrNull()?.isLibrary() != true) this[0] = LibraryRoute(kind = kind)
+    if (lastOrNull()?.isLibrary() != true) this[0] = LibraryRoute
 }
 
 private fun NavKey.isLibrary(): Boolean = this is LibraryRoute || this is FilteredLibraryRoute

@@ -31,6 +31,7 @@ class TachiSwipeRowTest {
     val composeRule = createComposeRule()
 
     private val swipes = mutableListOf<TachiSwipeDirection>()
+    private var otherSwipes = 0
 
     @Test
     fun `nothing is drawn under a row at rest and a short slow drag runs nothing`() {
@@ -67,12 +68,18 @@ class TachiSwipeRowTest {
     }
 
     @Test
-    fun `a way that is off does not move the row`() {
+    fun `a way that is off does not move the row, and goes to the page behind`() {
         show(isStartToEndEnabled = false)
 
         drag(by = 200f)
 
         assertEquals(emptyList<TachiSwipeDirection>(), swipes)
+        assertEquals(1, otherSwipes)
+
+        drag(by = -120f)
+
+        assertEquals(listOf(TachiSwipeDirection.END_TO_START), swipes)
+        assertEquals(1, otherSwipes)
     }
 
     @Test
@@ -108,6 +115,7 @@ class TachiSwipeRowTest {
                     background = { _, _ -> Box(Modifier.fillMaxSize().testTag(UNDER)) },
                     isStartToEndEnabled = isStartToEndEnabled,
                     isSpringingBack = isSpringingBack,
+                    onOtherSwipe = { otherSwipes += 1 },
                 ) {
                     Box(Modifier.fillMaxWidth().height(48.dp).testTag(ROW))
                 }

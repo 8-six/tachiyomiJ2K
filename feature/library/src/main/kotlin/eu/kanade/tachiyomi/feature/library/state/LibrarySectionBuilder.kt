@@ -2,7 +2,6 @@
 
 package eu.kanade.tachiyomi.feature.library.state
 
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadges
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
@@ -28,25 +27,11 @@ import eu.kanade.tachiyomi.domain.library.sorting
 
 private const val DYNAMIC_CATEGORY_SPLITTER = "▄╪\t▄╪\t▄"
 
+/** The state with its sections, categories and filter options worked out from [content]. */
 internal fun buildLibraryUiState(
     current: LibraryUiState,
     content: LibraryContentData,
-): LibraryUiState {
-    val matched = matchedEntries(current, content)
-
-    if (current.scope == null) return withSections(current = current, content = content, matched = matched)
-
-    val counts =
-        matched
-            .distinctBy { entry -> entry.key }
-            .groupingBy { entry -> entry.kind }
-            .eachCount()
-    // A scope can hold only novels, which must not open on an empty manga page.
-    val kind = if (current.selectedKind in counts) current.selectedKind else counts.keys.firstOrNull()
-    val scoped = current.copy(selectedKind = kind ?: current.selectedKind, scopeCounts = counts)
-
-    return withSections(current = scoped, content = content, matched = matched)
-}
+): LibraryUiState = withSections(current = current, content = content, matched = matchedEntries(current, content))
 
 private fun matchedEntries(
     current: LibraryUiState,
@@ -55,7 +40,7 @@ private fun matchedEntries(
     val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
     val scope = current.scope
     val scoped = if (scope == null) content.entries else content.entries.filter { entry -> scope.matches(entry) }
-    val filter = if (scope == null) current.filter.copy(mediaKind = null) else LibraryFilter()
+    val filter = if (scope == null) current.filter else LibraryFilter()
     val search = LibrarySearch.parse(current.searchQuery)
 
     return search.matching(filter.filtered(scoped.map { entry -> entry.applySmartMerge(settings) }))
@@ -67,37 +52,27 @@ private fun withSections(
     matched: List<LibraryEntry>,
 ): LibraryUiState {
     val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
-    val mangaTabs = tabs(content.mangaCategories, matched.filter { entry -> entry.kind == MediaKind.MANGA }, current)
-    val novelTabs = tabs(content.novelCategories, matched.filter { entry -> entry.kind == MediaKind.NOVEL }, current)
-    val currentTabs = if (current.selectedKind == MediaKind.MANGA) mangaTabs else novelTabs
+    val tabs = tabs(categories = content.categories, matchingEntries = matched, current = current)
+    val selectedCategoryId = current.selectedCategoryId?.takeIf { id -> tabs.holds(id) }
 
-    val selectedManga = current.selectedMangaCategoryId?.takeIf { id -> mangaTabs.holds(id) }
-    val selectedNovel = current.selectedNovelCategoryId?.takeIf { id -> novelTabs.holds(id) }
-    val selectedCategoryId =
-        when (current.selectedKind) {
-            MediaKind.MANGA -> selectedManga
-            MediaKind.NOVEL -> selectedNovel
-        }
-
-    val matching = matched.filter { entry -> entry.kind == current.selectedKind }
     // J2K narrows to one category only with every category hidden and grouped by category; a search looks in all of
     // them when the reader asked for it.
     val isByCategory = current.isOneCategoryShown()
     val isSearchingAll = isByCategory && current.searchQuery.isNotBlank() && current.display.isSearchAcrossCategories
     val switcher =
         categorySwitcher(
-            tabs = currentTabs,
-            matching = matching,
-            hasUncategorized = content.hasUncategorized(current),
+            tabs = tabs,
+            matching = matched,
+            hasUncategorized = content.entries.any { entry -> entry.details.category == null },
             selectedId = selectedCategoryId,
         ).takeIf { isByCategory && !isSearchingAll }
 
     val arranged =
         arrangeSections(
             current = current,
-            matchingEntries = matching,
+            matchingEntries = matched,
             selectedCategoryId = switcher?.currentId,
-            visibleTabs = currentTabs,
+            visibleTabs = tabs,
             smartMergeSettings = settings,
         )
     val sections =
@@ -110,7 +85,7 @@ private fun withSections(
             switcher != null -> {
                 shownCategory(
                     current = current,
-                    tabs = currentTabs,
+                    tabs = tabs,
                     switcher = switcher,
                     arranged = arranged,
                 )
@@ -122,13 +97,11 @@ private fun withSections(
         }
 
     return current.copy(
-        mangaCategories = mangaTabs,
-        novelCategories = novelTabs,
-        selectedMangaCategoryId = selectedManga,
-        selectedNovelCategoryId = selectedNovel,
+        categories = tabs,
+        selectedCategoryId = selectedCategoryId,
         sections = sections,
         categorySwitcher = switcher,
-        filterOptions = filterOptions(content.entries.filter { entry -> entry.kind == current.selectedKind }),
+        filterOptions = filterOptions(content.entries),
     )
 }
 
@@ -140,9 +113,6 @@ private fun List<LibraryCategoryTab>.holds(id: Long): Boolean =
     id == UNCATEGORIZED_CATEGORY_ID || any { tab -> tab.id == id }
 
 private fun LibraryEntry.categoryId(): Long = details.category?.id ?: UNCATEGORIZED_CATEGORY_ID
-
-private fun LibraryContentData.hasUncategorized(current: LibraryUiState): Boolean =
-    entries.any { entry -> entry.kind == current.selectedKind && entry.details.category == null }
 
 // J2K keeps the picked category, else the default one, else the first. With one there is nothing to switch.
 private fun categorySwitcher(
@@ -194,6 +164,7 @@ private fun emptyCategorySection(
                 order = shown.order,
                 mangaSort = shown.mangaSort,
                 parentName = shown.parentName,
+                ids = shown.ids,
             )
         }
 
@@ -227,6 +198,8 @@ internal fun dynamicCollapseKey(
             is LibraryGroupKey.Author -> key.name.orEmpty()
 
             is LibraryGroupKey.Language -> key.languageTag.orEmpty()
+
+            is LibraryGroupKey.Kind -> key.kind.name
         }
 
     return prefix.toString() + DYNAMIC_CATEGORY_SPLITTER + value
@@ -307,6 +280,7 @@ private fun withEmptyCategorySections(
                         order = tab.order,
                         mangaSort = tab.mangaSort,
                         parentName = tab.parentName,
+                        ids = tab.ids,
                     )
 
                 LibrarySection(
@@ -372,6 +346,7 @@ private fun tabs(
                     itemCount = matchingEntries.count { entry -> entry.details.category?.id == category.id },
                     isCollapsed = category.id in current.collapsedCategoryIds,
                     parentName = category.parentName,
+                    ids = category.ids,
                 )
             }
 
@@ -486,6 +461,7 @@ private fun LibraryGroupKey.title(): String? =
         is LibraryGroupKey.Tracking -> status?.name
         is LibraryGroupKey.Author -> name
         is LibraryGroupKey.Language -> languageTag
+        is LibraryGroupKey.Kind -> kind.name
         LibraryGroupKey.All -> null
     }
 

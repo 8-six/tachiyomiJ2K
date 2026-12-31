@@ -10,7 +10,7 @@ and accessibility.
 
 - **Every list of a screen sits on cards**, works included: library list, Recents, history, upcoming, duplicates and
   source results. Only grids and carousels of covers lie on the background.
-- **Card**: outer corner 12, inner corner 3, 2 between rows, 10 to the side of the screen. The corners follow the
+- **Card**: outer corner 20, inner corner 3, 2 between rows, 16 to the side of the screen. The corners follow the
   corners setting. The color is `surfaceContainerHigh`, for chapters as well.
 - **Rows that a row opened**: on the same card, and each level goes 39% closer to the background and starts 16 further
   in: `TachiCardDepth`, which `TachiFoldRows` already is. Rows under a title that folds are not inside of a card, so
@@ -30,12 +30,11 @@ and accessibility.
 | Title of a setting                                   | `bodyLarge`   | `onSurface`        |
 | Title of a source, an extension, a store or language | `bodyMedium`  | `onSurface`        |
 | Second line of a row                                 | `bodySmall`   | `onSurfaceVariant` |
-| Section title that only names its group              | `titleSmall`  | `primary`          |
-| Section title that folds its rows: `TachiFoldTitle`  | `titleSmall`  | `primary`          |
+| Section title that only names its group              | `titleSmall`  | `onSurface`        |
+| Section title that folds its rows: `TachiFoldTitle`  | `titleSmall`  | `onSurface`        |
 | Section title with controls: sort or filter          | `titleMedium` | `onSurface`        |
 
-Section titles aside, `primary` is for what is chosen or can be tapped. Information stays in `onSurfaceVariant`, and a
-problem is in `error`.
+`primary` is for what is chosen or can be tapped. Information stays in `onSurfaceVariant`, and a problem is in `error`.
 
 ## Actions
 
@@ -46,9 +45,13 @@ problem is in `error`.
   becomes an arrow that leaves the search (`hasBackArrow`). Other pages have their arrow at the top. The X only clears
   the text.
 - **Menu**: an action has an icon before it. What is on or off has a checkbox at the end, and the menu stays open for
-  the next one. One choice of many shows the chosen one in `primary`.
-- **Selecting works or chapters**: the top bar becomes `TachiSelectionTopBar`, with close, the count, select all and
-  invert. `TachiSelectionActions` takes the bottom, over the tabs, with the rest under "More".
+  the next one. One choice of many shows the chosen one in `primary`. What few people use waits in a page behind "More",
+  which takes the menu's place: `TachiMenuPages`, with `TachiMenuTitle` to go back.
+- **Long press**: on a cover or on the title of a category it opens the menu of that work or category, which starts the
+  selection. On the filter button it clears the filters.
+- **Selecting works or chapters**: the top bar becomes `TachiSelectionTopBar`, with close, the count, and select all and
+  invert, which the library keeps in a menu. `TachiSelectionActions` takes the bottom, over the tabs, with the rest
+  under "More".
 - **One choice of many**: two or three short options are connected buttons in the row. More open a bottom sheet with the
   radio at the end, and a tap picks and closes. Inside a sheet the choice opens a dialog, so sheets never stack.
 - **Number**: a `−`, the value and a `+`, for a reader who wants one step more or less. A slider is for what is judged
@@ -62,6 +65,9 @@ problem is in `error`.
 
 ## Exceptions
 
+- The library's title folds while its search is open, which leaves room for the last searches and the terms below.
+- The library's filters go through on, its opposite and off, so a row that is on stands out with a check or an X instead
+  of a checkbox.
 - Sort and filter of the chapters are a menu on the filter button, so the list changes in view behind it.
 - The title of a chapter in the list of its work is `bodyMedium`, as in J2K, because that list is long.
 - The covers of the work's header, the grids, the suggestions and the global search keep their own sizes.

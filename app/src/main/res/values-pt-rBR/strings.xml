@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="library">Biblioteca</string>
-    <string name="novels">Novels</string>
     <string name="recents">Recentes</string>
     <string name="updates">Atualizações</string>
     <string name="browse">Explorar</string>

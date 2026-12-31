@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Tachi</string>
     <string name="library">Library</string>
-    <string name="novels">Novels</string>
     <string name="recents">Recents</string>
     <string name="updates">Updates</string>
     <string name="browse">Browse</string>

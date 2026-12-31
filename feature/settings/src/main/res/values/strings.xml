@@ -26,8 +26,6 @@
     <string name="navigation">Navigation</string>
     <string name="hide_bottom_nav">Auto-hide bottom navigation</string>
     <string name="hides_on_scroll">Hides when scrolling</string>
-    <string name="novels_tab">Novels tab</string>
-    <string name="novels_tab_summary">Automatic shows it when the library has a novel or a novel plugin is installed</string>
     <string name="automatic">Automatic</string>
     <string name="always">Always</string>
     <string name="never">Never</string>

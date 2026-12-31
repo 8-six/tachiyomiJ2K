@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.core.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOne
 import eu.kanade.tachiyomi.core.database.Chapter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -58,14 +57,6 @@ class LibraryRepository(
             .asFlow()
             .mapToList(ioDispatcher)
             .map { keys -> keys.toSet() }
-            .distinctUntilChanged()
-
-    fun hasFavoriteWorkStream(kind: MediaKind): Flow<Boolean> =
-        queries
-            .libraryCountOfKind(kind.name)
-            .asFlow()
-            .mapToOne(ioDispatcher)
-            .map { count -> count > 0L }
             .distinctUntilChanged()
 
     suspend fun hasFavoriteWorks(): Boolean =

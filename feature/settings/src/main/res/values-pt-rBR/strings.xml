@@ -26,8 +26,6 @@
     <string name="navigation">Navegação</string>
     <string name="hide_bottom_nav">Ocultar navegação inferior automaticamente</string>
     <string name="hides_on_scroll">Ocultar ao deslizar</string>
-    <string name="novels_tab">Aba Novels</string>
-    <string name="novels_tab_summary">Automático mostra a aba quando a biblioteca tem uma novel ou há um plugin de novel instalado</string>
     <string name="automatic">Automático</string>
     <string name="always">Sempre</string>
     <string name="never">Nunca</string>

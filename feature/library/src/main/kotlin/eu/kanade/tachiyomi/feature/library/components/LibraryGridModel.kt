@@ -5,7 +5,10 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
+import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
+import eu.kanade.tachiyomi.feature.library.state.layoutFor
+import eu.kanade.tachiyomi.feature.library.state.sectionId
 
 /** Everything the grid needs to draw the sections; one stable object per state change. */
 @Immutable
@@ -14,7 +17,7 @@ internal data class LibraryGridModel(
     val display: LibraryDisplaySettings,
     val coverRatios: Map<Long, Float>,
     val isHeaderShown: Boolean,
-    /** J2K drags entries only while the library is grouped by category and nothing is filtered. */
+    /** Works can be dragged in the categories sorted by hand, while nothing is filtered. */
     val isReorderable: Boolean = false,
     /** The picked works of J2K's selection mode. */
     val selectedKeys: Set<WorkKey> = emptySet(),
@@ -28,3 +31,19 @@ internal data class LibraryGridModel(
     val isSelecting: Boolean
         get() = selectedKeys.isNotEmpty()
 }
+
+/** Whether [section] is one row of covers: folded, or in the format that is always one. */
+internal fun LibraryGridModel.isRow(section: LibrarySection): Boolean {
+    val isRowLayout = display.layoutFor(section.sectionId()) == LibraryLayout.ROW
+
+    return section.entries.isNotEmpty() &&
+        if (section.isCollapsed) display.isCollapsedAsRow && !isRowLayout else isRowLayout
+}
+
+/** How many items the list holds for the works of [section]. */
+internal fun LibraryGridModel.itemCount(section: LibrarySection): Int =
+    when {
+        isRow(section) -> 1
+        section.isCollapsed -> 0
+        else -> section.entries.size
+    }

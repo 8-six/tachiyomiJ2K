@@ -84,7 +84,7 @@ internal const val LIBRARY_LARGE_TITLE_TAG = "library_large_title"
  * it, as J2K's search-only mode, the card is the whole bar and leaves on scroll down, back on scroll up.
  * The card shows the section on screen under its hint, and [actions] sit at its end, told whether the search is open.
  */
-@Suppress("LongParameterList") // Title, search, scroll, toolbar size, the selection bar and actions are separate slots.
+@Suppress("LongParameterList", "ContentSlotReused") // The bar's slots; the menu keeps nothing across toolbar sizes.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryTopBar(
@@ -94,6 +94,10 @@ internal fun LibraryTopBar(
     modifier: Modifier = Modifier,
     isLargeToolbar: Boolean = true,
     selectionBar: (@Composable () -> Unit)? = null,
+    /** The menu beside the big title, or at the end of the card where there is no title. */
+    menu: @Composable () -> Unit = {},
+    /** What stands under the search while nothing is picked. */
+    below: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.(isSearching: Boolean) -> Unit = {},
 ) {
     val isFloatingAlone by remember(scrollBehavior, isLargeToolbar) {
@@ -106,19 +110,28 @@ internal fun LibraryTopBar(
         label = "libraryCardElevation",
     )
 
-    SelectionFold(
-        isSelecting = selectionBar != null,
+    val isSearchFocused by search.interactionSource.collectIsFocusedAsState()
+
+    TitleFold(
+        isFolded = selectionBar != null || isSearchFocused || search.field.text.isNotEmpty(),
         isLargeToolbar = isLargeToolbar,
         scrollBehavior = scrollBehavior,
     )
 
+    val shownBelow = below.takeIf { selectionBar == null } ?: {}
     val searchRow = @Composable {
         SearchRow(
             search = search,
             selectionBar = selectionBar,
             elevation = cardElevation,
-            actions = actions,
+            actions = { isSearching ->
+                actions(isSearching)
+
+                if (!isLargeToolbar && !isSearching) menu()
+            },
         )
+
+        shownBelow()
     }
 
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
@@ -129,6 +142,7 @@ internal fun LibraryTopBar(
                     scrollBehavior = scrollBehavior,
                     toolbarRowHeight = ToolbarRowHeight,
                     modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
+                    actions = { if (selectionBar == null) menu() },
                 )
 
                 searchRow()
@@ -140,7 +154,7 @@ internal fun LibraryTopBar(
             }
 
             else -> {
-                LibraryScrollAwayBar(scrollBehavior = scrollBehavior) { searchRow() }
+                LibraryScrollAwayBar(scrollBehavior = scrollBehavior) { Column { searchRow() } }
             }
         }
     }
@@ -184,7 +198,7 @@ private fun SearchRow(
 
 /**
  * What the search card needs: the text, an optional subtitle, the submit action, J2K's search hint
- * ([suggestion], filled in by a long press on the search icon) and this session's recent searches.
+ * ([suggestion], filled in by a long press on the search icon) and the search it repeats.
  */
 @Stable
 internal data class LibrarySearchBarState(
@@ -192,15 +206,17 @@ internal data class LibrarySearchBarState(
     val subtitle: String?,
     val onSubmit: (String) -> Unit,
     val suggestion: String? = null,
-    val history: List<String> = emptyList(),
-    val onHistoryClear: () -> Unit = {},
-    // Bumped to move the focus into the field, as the category selector's long press does.
+    /** The last search, which a long press on the search icon repeats while there is no [suggestion]. */
+    val lastQuery: String? = null,
+    // Bumped to move the focus into the field.
     val focusRequest: Int = 0,
     val eraser: LibrarySearchTermEraser = LibrarySearchTermEraser(),
     val searchAll: LibrarySearchAllToggle? = null,
+    /** Tells whether the search is open. */
+    val interactionSource: MutableInteractionSource = MutableInteractionSource(),
 )
 
-// A request above zero moves the focus once, as the category selector's long press asks for.
+// A request above zero moves the focus once.
 @Suppress("UnnecessaryLaunchedEffect") // requestFocus needs the field in the tree, so it waits a frame.
 @Composable
 private fun FocusOnRequest(
@@ -229,7 +245,7 @@ private fun LibrarySearchCard(
 ) {
     val focusManager = LocalFocusManager.current
     val endTyping = rememberTypingEnd()
-    val interactionSource = remember { MutableInteractionSource() }
+    val interactionSource = searchState.interactionSource
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isActive = isFocused || searchState.field.text.isNotEmpty()
     val focusRequester = remember { FocusRequester() }
@@ -255,7 +271,9 @@ private fun LibrarySearchCard(
                     isActive = isActive,
                     onClose = close,
                     onOpen = { focusRequester.requestFocus() },
-                    onLongClick = searchState.suggestion?.let { hint -> { search(hint.removeSuffix("…")) } },
+                    onLongClick =
+                        (searchState.suggestion?.removeSuffix("…") ?: searchState.lastQuery)
+                            ?.let { query -> { search(query) } },
                 )
 
                 SearchField(
@@ -278,12 +296,6 @@ private fun LibrarySearchCard(
                 IncognitoMark()
                 actions(isActive)
             }
-
-            LibrarySearchHistory(
-                searchState = searchState,
-                isVisible = isFocused && searchState.field.text.isEmpty(),
-                onSearch = search,
-            )
         }
     }
 }
@@ -360,24 +372,24 @@ internal fun SearchHint(
     }
 }
 
-// J2K folds the big title and the toolbar row while entries are picked, and brings them back at the top.
+// The big title and the toolbar row fold while entries are picked or searched, and come back at the top.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelectionFold(
-    isSelecting: Boolean,
+private fun TitleFold(
+    isFolded: Boolean,
     isLargeToolbar: Boolean,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val foldSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
 
-    LaunchedEffect(key1 = isSelecting, key2 = isLargeToolbar) {
+    LaunchedEffect(key1 = isFolded, key2 = isLargeToolbar) {
         val state = scrollBehavior.state
-        val target = selectionFoldTarget(isSelecting = isSelecting, isLargeToolbar = isLargeToolbar, state = state)
+        val target = titleFoldTarget(isFolded = isFolded, isLargeToolbar = isLargeToolbar, state = state)
 
         // Opening again it jumps: on the way the folded bar's small centered title would flash before the large one.
-        if (target != null && !isSelecting) state.heightOffset = target
+        if (target != null && !isFolded) state.heightOffset = target
 
-        if (target != null && isSelecting) {
+        if (target != null && isFolded) {
             animate(initialValue = state.heightOffset, targetValue = target, animationSpec = foldSpec) { value, _ ->
                 state.heightOffset = value
             }
@@ -385,16 +397,16 @@ private fun SelectionFold(
     }
 }
 
-// Where the bar folds to: closed while picking, open again at the top, and left alone when scrolled.
+// Where the bar folds to: closed while picking or searching, open again at the top, and left alone when scrolled.
 @OptIn(ExperimentalMaterial3Api::class)
-private fun selectionFoldTarget(
-    isSelecting: Boolean,
+private fun titleFoldTarget(
+    isFolded: Boolean,
     isLargeToolbar: Boolean,
     state: TopAppBarState,
 ): Float? =
     when {
         !isLargeToolbar -> null
-        isSelecting -> state.heightOffsetLimit
+        isFolded -> state.heightOffsetLimit
         state.contentOffset >= 0f -> 0f
         else -> null
     }

@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 @Inject
 class MainViewModel(
     private val preferences: Preferences,
-    novelAvailability: NovelAvailability,
     navigationBadges: NavigationBadges,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(loadState())
@@ -35,11 +34,6 @@ class MainViewModel(
         observePreferences()
         observeTheme()
         observe(navigationBadges.changes()) { badges -> onEvent(MainEvent.BadgesChanged(badges)) }
-        viewModelScope.launch {
-            novelAvailability.available.collect { available ->
-                onEvent(MainEvent.NovelAvailabilityChanged(available))
-            }
-        }
     }
 
     fun onEvent(event: MainEvent) {
@@ -53,13 +47,11 @@ class MainViewModel(
     }
 
     private fun loadState(): MainUiState {
-        val novelsTab = preferences.novelsTab().get()
         val startingTab = preferences.startingTab().get()
 
         return MainUiState(
             startingTab = startingTab,
             isBackToStart = preferences.backReturnsToStart().get(),
-            novelsTab = novelsTab,
             navLabels = preferences.navLabels().get(),
             isBottomNavAutoHideEnabled = preferences.hideBottomNavOnScroll().get(),
             sideNavMode = PreferenceValues.SideNavMode.fromValue(preferences.sideNavMode().get()),
@@ -74,7 +66,6 @@ class MainViewModel(
     private fun observePreferences() {
         observe(preferences.startingTab().changes()) { onEvent(MainEvent.StartingTabChanged(it)) }
         observe(preferences.backReturnsToStart().changes()) { onEvent(MainEvent.BackToStartChanged(it)) }
-        observe(preferences.novelsTab().changes()) { onEvent(MainEvent.NovelsTabChanged(it)) }
         observe(preferences.navLabels().changes()) { onEvent(MainEvent.NavLabelsChanged(it)) }
         observe(preferences.hideBottomNavOnScroll().changes()) {
             onEvent(MainEvent.HideBottomNavOnScrollChanged(it))

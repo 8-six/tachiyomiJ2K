@@ -130,7 +130,7 @@ class LibraryViewModelTest {
             advanceUntilIdle()
 
             val shown = viewModel.state.value.display
-            val chosen = shown.copy(isCurrentCategoryShown = true)
+            val chosen = shown.copy(isCollapsedDynamicAtBottom = true)
 
             viewModel.onEvent(LibraryEvent.DisplaySettingsChanged(chosen))
             addWork("B")
@@ -138,7 +138,7 @@ class LibraryViewModelTest {
             advanceUntilIdle()
             settle(reads)
 
-            assertTrue(viewModel.state.value.display.isCurrentCategoryShown)
+            assertTrue(viewModel.state.value.display.isCollapsedDynamicAtBottom)
             assertEquals(listOf("A", "B"), viewModel.state.value.titles())
         }
 

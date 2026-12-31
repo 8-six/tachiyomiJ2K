@@ -50,7 +50,6 @@ import eu.kanade.tachiyomi.ui.main.MainBadges
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
 import eu.kanade.tachiyomi.ui.main.MainUiState
-import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 const val SIDE_NAV_TAG = "side_nav"
 const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
@@ -121,7 +120,6 @@ internal fun MainSideRail(
                 ) {
                     RailItems(
                         destination = destination,
-                        isNovelTabVisible = state.isNovelTabVisible,
                         style =
                             RailStyle(
                                 isExpanded = isExpanded,
@@ -183,7 +181,6 @@ private data class RailStyle(
 @Composable
 private fun RailItems(
     destination: MainDestination,
-    isNovelTabVisible: Boolean,
     style: RailStyle,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
@@ -197,15 +194,6 @@ private fun RailItems(
             style = style,
             onDestinationSelect = onDestinationSelect,
         )
-
-        if (isNovelTabVisible) {
-            RailDestinationItem(
-                destination = MainDestination.NOVELS,
-                selectedDestination = destination,
-                style = style,
-                onDestinationSelect = onDestinationSelect,
-            )
-        }
 
         TabsAfterLibraries.forEach { item ->
             RailDestinationItem(
@@ -384,7 +372,6 @@ private val MainDestination.railLabelRes: Int
     get() =
         when (this) {
             MainDestination.LIBRARY -> R.string.library
-            MainDestination.NOVELS -> R.string.novels
             MainDestination.RECENTS -> R.string.recents
             MainDestination.BROWSE -> R.string.browse
             MainDestination.EXTENSIONS -> R.string.extensions
@@ -400,14 +387,6 @@ private fun railDrawableRes(
     when (destination) {
         MainDestination.LIBRARY -> {
             if (isSelected) R.drawable.ic_library_filled_24dp else R.drawable.ic_library_outline_24dp
-        }
-
-        MainDestination.NOVELS -> {
-            if (isSelected) {
-                DesignSystemR.drawable.ic_novels_filled_24dp
-            } else {
-                DesignSystemR.drawable.ic_novels_outline_24dp
-            }
         }
 
         MainDestination.RECENTS -> {

@@ -73,7 +73,6 @@ private fun appearanceValues(
         SettingsItems.displayScale.key to resources.percent(state.displayScale),
         SettingsItems.animationSpeed.key to resources.percent(state.animationSpeed),
         SettingsItems.startingTab.key to state.startingTabChoice(resources).selectedLabel,
-        SettingsItems.novelsTab.key to state.novelsTabChoice(resources).selectedLabel,
         SettingsItems.navLabels.key to state.navLabelsChoice(resources).selectedLabel,
         SettingsItems.sideNavMode.key to state.sideNavModeChoice(resources).selectedLabel,
         SettingsItems.sideNavIconAlignment.key to state.sideNavAlignmentChoice(resources).selectedLabel,

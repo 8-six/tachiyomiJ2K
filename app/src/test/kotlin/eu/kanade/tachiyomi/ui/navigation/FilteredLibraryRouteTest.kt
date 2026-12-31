@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.navigation
 
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
@@ -38,7 +37,7 @@ class FilteredLibraryRouteTest {
 
     @Test
     fun `only a work opened right from a filtered library counts as opened from it`() {
-        val library = LibraryRoute(kind = MediaKind.MANGA)
+        val library = LibraryRoute
         val filtered = FilteredLibraryRoute(title = "Drama")
         val first = EntryRoute(sourceId = 1L, path = "/a")
         val second = EntryRoute(sourceId = 1L, path = "/b")

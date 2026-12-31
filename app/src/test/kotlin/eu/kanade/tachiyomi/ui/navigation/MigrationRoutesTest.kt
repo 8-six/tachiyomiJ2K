@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.state.MigrationReceipt
@@ -17,7 +16,7 @@ class MigrationRoutesTest {
     private val frieren = WorkKey(sourceId = 1L, path = "/frieren")
     private val dandadan = WorkKey(sourceId = 2L, path = "/dandadan")
     private val frieren2 = WorkKey(sourceId = 3L, path = "/frieren")
-    private val library = LibraryRoute(kind = MediaKind.MANGA)
+    private val library = LibraryRoute
     private val sheet = MigrationRoute(sourceId = 1L, path = "/frieren")
 
     @Test
@@ -87,11 +86,11 @@ class MigrationRoutesTest {
         val fromLibrary = NavBackStack<NavKey>(library, route(frieren2))
         val fromBrowse = NavBackStack<NavKey>(BrowseRoute, route(frieren2))
 
-        fromLibrary.openLibrary(MediaKind.MANGA)
-        fromBrowse.openLibrary(MediaKind.NOVEL)
+        fromLibrary.openLibrary()
+        fromBrowse.openLibrary()
 
         assertEquals(listOf(library), fromLibrary.toList())
-        assertEquals(listOf(LibraryRoute(kind = MediaKind.NOVEL)), fromBrowse.toList())
+        assertEquals(listOf(LibraryRoute), fromBrowse.toList())
     }
 
     @Test

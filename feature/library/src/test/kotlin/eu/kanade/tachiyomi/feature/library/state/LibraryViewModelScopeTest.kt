@@ -36,7 +36,16 @@ class LibraryViewModelScopeTest {
                 filtered.onEvent(LibraryEvent.ScopeOpened(scope = LibraryScope(), query = ""))
                 advanceUntilIdle()
                 filtered.onEvent(LibraryEvent.GroupingChanged(LibraryGrouping.AUTHOR))
-                filtered.onEvent(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true))
+                filtered.onEvent(
+                    LibraryEvent
+                        .DynamicGroupCollapsedToggled(
+                            checkNotNull(
+                                filtered.state.value.sections
+                                    .first()
+                                    .collapseKey,
+                            ),
+                        ),
+                )
                 filtered.onEvent(LibraryEvent.CategorySelected(fixture.later))
                 advanceUntilIdle()
 

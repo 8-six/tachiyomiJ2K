@@ -7,11 +7,16 @@ internal class FakeLibraryDownloads(
     private val queued: Int = 0,
 ) : LibraryDownloads {
     val downloaded = mutableListOf<Set<WorkKey>>()
+    val amounts = mutableListOf<LibraryDownloadAmount>()
     val deleted = mutableListOf<Set<WorkKey>>()
     val detached = mutableListOf<Set<WorkKey>>()
 
-    override suspend fun downloadUnread(keys: Set<WorkKey>): Int {
+    override suspend fun download(
+        keys: Set<WorkKey>,
+        amount: LibraryDownloadAmount,
+    ): Int {
         downloaded += keys
+        amounts += amount
 
         return queued
     }

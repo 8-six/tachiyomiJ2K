@@ -27,7 +27,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +50,6 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.ui.main.MainDestination
-import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 const val BOTTOM_NAV_TAG = "bottom_nav"
 
@@ -74,13 +72,12 @@ fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${desti
 @Composable
 internal fun MainBottomBar(
     destination: MainDestination,
-    isNovelTabVisible: Boolean,
     style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
     onLongPress: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
+    val items = BottomDestination.entries
 
     val frame =
         if (style.isFloating) {
@@ -116,17 +113,14 @@ internal fun MainBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEach { item ->
-                    // The Novels tab comes and goes, and an item without a key would keep the icon of its place.
-                    key(item) {
-                        BottomBarItem(
-                            item = item,
-                            isSelected = item.isSelected(destination = destination),
-                            style = style,
-                            labelStyle = labelStyle,
-                            onDestinationSelect = onDestinationSelect,
-                            onLongPress = onLongPress,
-                        )
-                    }
+                    BottomBarItem(
+                        item = item,
+                        isSelected = item.isSelected(destination = destination),
+                        style = style,
+                        labelStyle = labelStyle,
+                        onDestinationSelect = onDestinationSelect,
+                        onLongPress = onLongPress,
+                    )
                 }
             }
         }
@@ -134,7 +128,7 @@ internal fun MainBottomBar(
 }
 
 // The one size at which every name fits in its tab, so a large font cuts none and all match.
-@Suppress("UnstableCollections") // The tabs change only when the Novels one comes or goes.
+@Suppress("UnstableCollections") // The tabs never change.
 @Composable
 private fun rememberLabelStyle(
     items: List<BottomDestination>,
@@ -153,23 +147,9 @@ private fun rememberLabelStyle(
     }
 }
 
-private fun bottomBarDestinations(isNovelTabVisible: Boolean): List<BottomDestination> =
-    buildList {
-        add(BottomDestination.LIBRARY)
-
-        if (isNovelTabVisible) {
-            add(BottomDestination.NOVELS)
-        }
-
-        add(BottomDestination.RECENTS)
-        add(BottomDestination.BROWSE)
-        add(BottomDestination.EXTENSIONS)
-    }
-
 private fun BottomDestination.isSelected(destination: MainDestination): Boolean =
     when (this) {
         BottomDestination.LIBRARY -> destination == MainDestination.LIBRARY
-        BottomDestination.NOVELS -> destination == MainDestination.NOVELS
         BottomDestination.RECENTS -> destination == MainDestination.RECENTS
         BottomDestination.BROWSE -> destination == MainDestination.BROWSE
         BottomDestination.EXTENSIONS -> destination == MainDestination.EXTENSIONS
@@ -332,17 +312,6 @@ private enum class BottomDestination(
                 filled = R.drawable.ic_library_filled_24dp,
                 toFilled = R.drawable.anim_lib_outline_to_filled,
                 toOutline = R.drawable.anim_lib_filled_to_outline,
-            ),
-    ),
-    NOVELS(
-        destination = MainDestination.NOVELS,
-        labelRes = R.string.novels,
-        icons =
-            BottomBarIconSet(
-                outline = DesignSystemR.drawable.ic_novels_outline_24dp,
-                filled = DesignSystemR.drawable.ic_novels_filled_24dp,
-                toFilled = R.drawable.anim_novels_outline_to_filled,
-                toOutline = R.drawable.anim_novels_filled_to_outline,
             ),
     ),
     RECENTS(

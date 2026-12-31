@@ -13,17 +13,17 @@ internal const val LIBRARY_PULL_INDICATOR_TAG = "library_pull_indicator"
 
 /**
  * J2K's pull to update. Put it outside the top bar's nested scroll, so a pull down first expands the collapsed
- * bar and only then pulls the indicator. J2K hides the spinner as soon as the pull lets go.
+ * bar and only then pulls the indicator. The spinner leaves as soon as the pull lets go: the notice of the update has
+ * its own.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun Modifier.libraryPullToRefresh(
     state: PullToRefreshState,
     isEnabled: Boolean,
-    isRefreshing: Boolean,
     onEvent: (LibraryEvent) -> Unit,
 ): Modifier =
     pullToRefresh(
-        isRefreshing = isRefreshing,
+        isRefreshing = false,
         state = state,
         enabled = isEnabled,
         onRefresh = { onEvent(LibraryEvent.UpdateRequested) },
@@ -33,12 +33,11 @@ internal fun Modifier.libraryPullToRefresh(
 @Composable
 internal fun LibraryPullIndicator(
     state: PullToRefreshState,
-    isRefreshing: Boolean,
     modifier: Modifier = Modifier,
 ) {
     PullToRefreshDefaults.Indicator(
         state = state,
-        isRefreshing = isRefreshing,
+        isRefreshing = false,
         modifier = modifier.testTag(LIBRARY_PULL_INDICATOR_TAG),
     )
 }

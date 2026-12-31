@@ -5,31 +5,17 @@ import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 
-/** The sort target of the library sort, which dynamic groups follow. */
-const val LIBRARY_SORT_TARGET = -1L
-
 private val InvertedSorts =
     setOf(LibrarySort.LAST_READ, LibrarySort.DATE_ADDED, LibrarySort.LATEST_CHAPTER, LibrarySort.DATE_FETCHED)
 
-/** The sort a header changes: its own category's, the default one's too, or [LIBRARY_SORT_TARGET]. */
-fun LibrarySection.sortTarget(): Long = categoryId() ?: LIBRARY_SORT_TARGET
-
-private fun LibrarySection.categoryId(): Long? {
+// Null for the groups that follow the library's sort.
+internal fun LibrarySection.categoryId(): Long? {
     val category = key as? LibraryGroupKey.Category ?: return null
 
     return category.category?.id ?: UNCATEGORIZED_CATEGORY_ID
 }
 
-/** The sort the header sheet of [target] shows. */
-fun LibraryUiState.sortingFor(target: Long): LibrarySorting {
-    if (target == LIBRARY_SORT_TARGET) return sorting
-
-    val section = sections.firstOrNull { candidate -> candidate.categoryId() == target }
-
-    return section?.sorting ?: sorting
-}
-
-/** Whether the sort sheet names drag and drop "Category", as J2K does for dynamic groups. */
+/** Whether the sort menu names drag and drop "Category", as J2K does for dynamic groups. */
 val LibraryUiState.isSortDynamic: Boolean
     get() = grouping != LibraryGrouping.CATEGORY && grouping != LibraryGrouping.UNGROUPED
 
@@ -41,17 +27,15 @@ fun LibrarySorting.picking(sort: LibrarySort): LibrarySorting =
         copy(sort = sort, isAscending = true)
     }
 
-/** The event a pick in the sheet of [target] sends. */
-fun LibraryUiState.sortEvent(
-    target: Long,
-    sort: LibrarySort,
-): LibraryEvent {
-    val picked = sortingFor(target).picking(sort)
+/** The event that picks [sort] in the menu of this section's header. */
+internal fun LibrarySection.sortEvent(sort: LibrarySort): LibraryEvent {
+    val picked = sorting.picking(sort)
+    val categoryId = categoryId()
 
-    return if (target == LIBRARY_SORT_TARGET) {
-        LibraryEvent.SortingChanged(sorting.copy(sort = picked.sort, isAscending = picked.isAscending))
+    return if (categoryId == null) {
+        LibraryEvent.SortingChanged(picked)
     } else {
-        LibraryEvent.CategorySortChanged(categoryId = target, sorting = picked)
+        LibraryEvent.CategorySortChanged(categoryId = categoryId, sorting = picked)
     }
 }
 

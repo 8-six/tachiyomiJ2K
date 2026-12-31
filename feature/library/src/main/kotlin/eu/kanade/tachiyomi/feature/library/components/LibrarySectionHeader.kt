@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
@@ -38,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -66,28 +65,20 @@ private const val HALF_TURN = 180f
 private const val UNSELECTED_SCALE = 0.85f
 private const val SPIN_MILLIS = 1000
 
-private val StartPadding = 4.dp
 private val HeaderMinHeight = 48.dp
-private val ArrowBox = 40.dp
-private val CountHorizontalPadding = 8.dp
-private val CountVerticalPadding = 2.dp
 private val ArrowSpacing = 6.dp
 private val SortPadding = 8.dp
 
 /**
- * The J2K category header: a collapse arrow, the category title, its item count and, when
- * [onSortClick] is set, the sort at the end. A tap on the row folds the section when
- * [onToggleCollapse] is set; a long press edits categories when [onTitleLongClick] is set. Dynamic
- * "All" sections have neither. While entries are picked, J2K's circle takes the sort's place when
- * [onSelectClick] is set and picks the whole section. J2K's refresh button follows the sort when
- * [onUpdateClick] is set, and updates the section.
+ * The header of a category: a collapse arrow, its title and, at the end, its sort and its refresh button. A tap folds
+ * the category when [onToggleCollapse] is set, and a long press asks for its menu when [onTitleLongClick] is. While
+ * works are picked a circle that picks the whole category takes the place of both buttons.
  */
-@Suppress("LongParameterList") // Section, display flag and the header actions are separate inputs.
+@Suppress("LongParameterList") // The section and the header actions are separate inputs.
 @Composable
 internal fun LibrarySectionHeader(
     section: LibrarySection,
     modifier: Modifier = Modifier,
-    isItemCountShown: Boolean = false,
     onToggleCollapse: (() -> Unit)? = null,
     onTitleLongClick: (() -> Unit)? = null,
     onSortClick: (() -> Unit)? = null,
@@ -97,7 +88,9 @@ internal fun LibrarySectionHeader(
     isUpdating: Boolean = false,
     /** The tap opens a category picker, so the row has no folded state to announce. */
     isPicker: Boolean = false,
-    titleTip: EditCategoryTip? = null,
+    /** The menus that open from the title and from the sort. */
+    titleMenu: @Composable () -> Unit = {},
+    sortMenu: @Composable () -> Unit = {},
 ) {
     val title = librarySectionHeaderTitle(section.key, section.title)
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
@@ -116,30 +109,24 @@ internal fun LibrarySectionHeader(
                 .clip(MaterialTheme.shapes.medium)
                 .then(toggle)
                 .heightIn(min = HeaderMinHeight)
-                .padding(horizontal = scaled(StartPadding))
                 .semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(scaled(ArrowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onToggleCollapse != null) {
-            Box(modifier = Modifier.size(ArrowBox), contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(TachiTokens.Icon).rotate(rotation),
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(TachiTokens.Icon).rotate(rotation),
+            )
         } else {
             Spacer(modifier = Modifier.size(width = 0.dp, height = TachiTokens.Icon))
         }
 
-        LibraryEditCategoryTip(tip = titleTip, modifier = Modifier.weight(1f)) {
-            SectionTitle(
-                title = title,
-                itemCount = section.itemCount.takeIf { isItemCountShown },
-                onClick = onSelectClick,
-            )
+        Box(modifier = Modifier.weight(1f)) {
+            SectionTitle(title = title, onClick = onSelectClick)
+            titleMenu()
         }
 
         if (onSelectClick != null) {
@@ -151,6 +138,7 @@ internal fun LibrarySectionHeader(
                 onSortClick = onSortClick,
                 onUpdateClick = onUpdateClick,
                 isUpdating = isUpdating,
+                sortMenu = sortMenu,
             )
         }
     }
@@ -167,7 +155,7 @@ private fun Modifier.sectionToggle(
 
     val stateText =
         stringResource(if (isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded)
-    val longClickLabel = stringResource(R.string.library_edit_categories)
+    val longClickLabel = stringResource(R.string.library_category_options)
 
     val pickLabel = stringResource(R.string.library_categories)
     val state = if (isPicker) Modifier else Modifier.semantics { stateDescription = stateText }
@@ -182,6 +170,7 @@ private fun Modifier.sectionToggle(
 }
 
 // The sort, then J2K's refresh, both of which give way to the selection circle.
+@Suppress("LongParameterList") // The section, its two actions and the menu.
 @Composable
 private fun SectionEndButtons(
     section: LibrarySection,
@@ -189,9 +178,13 @@ private fun SectionEndButtons(
     onSortClick: (() -> Unit)?,
     onUpdateClick: (() -> Unit)?,
     isUpdating: Boolean,
+    sortMenu: @Composable () -> Unit,
 ) {
     if (onSortClick != null) {
-        SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
+        Box {
+            SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
+            sortMenu()
+        }
     }
 
     if (onUpdateClick != null) {
@@ -269,14 +262,11 @@ private fun SectionSelectButton(
     }
 }
 
-// The title keeps its item count beside it and gives way to the sort label when space runs out.
 @Composable
 private fun SectionTitle(
     title: String,
-    itemCount: Int?,
-    modifier: Modifier = Modifier,
     /** While picking, J2K's title picks the section and the rest of the row still folds it. */
-    onClick: (() -> Unit)? = null,
+    onClick: (() -> Unit)?,
 ) {
     val picks =
         if (onClick == null) {
@@ -285,33 +275,14 @@ private fun SectionTitle(
             Modifier.heightIn(min = TachiTokens.TouchTarget).clickable(onClick = onClick).wrapContentHeight()
         }
 
-    Row(
-        modifier = modifier.then(picks),
-        horizontalArrangement = Arrangement.spacedBy(scaled(ArrowSpacing)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(weight = 1f, fill = false),
-        )
-
-        if (itemCount != null) {
-            Text(
-                text = itemCount.toString(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                maxLines = 1,
-                modifier =
-                    Modifier
-                        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-                        .padding(horizontal = scaled(CountHorizontalPadding), vertical = CountVerticalPadding),
-            )
-        }
-    }
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = picks,
+    )
 }
 
 // J2K's sort label: the sort's name and its direction arrow, which reads as "Title, Ascending".
@@ -366,7 +337,7 @@ private fun SectionSortButton(
 }
 
 // Dynamic groups sort by category where categories sort by hand, as in J2K.
-private fun LibrarySection.isDynamic(): Boolean = key !is LibraryGroupKey.Category && key != LibraryGroupKey.All
+internal fun LibrarySection.isDynamic(): Boolean = key !is LibraryGroupKey.Category && key != LibraryGroupKey.All
 
 @Preview(widthDp = 360)
 @Composable
@@ -379,7 +350,6 @@ private fun LibrarySectionHeaderPreview() {
                     title = "Reading",
                     itemCount = 12,
                 ),
-            isItemCountShown = true,
             onToggleCollapse = {},
             onSortClick = {},
             onUpdateClick = {},

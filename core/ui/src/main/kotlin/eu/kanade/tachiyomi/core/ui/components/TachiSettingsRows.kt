@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -325,16 +324,6 @@ private fun ChoiceButton(
             textAlign = TextAlign.Center,
         )
     }
-}
-
-/** The title of one group of options in the display sheet. */
-@NonRestartableComposable
-@Composable
-fun TachiSettingsSection(
-    title: String,
-    modifier: Modifier = Modifier,
-) {
-    TachiSectionTitle(title = title, modifier = modifier)
 }
 
 // The row padding follows the app density, so the sheets pack tighter in Comfortable and Compact.

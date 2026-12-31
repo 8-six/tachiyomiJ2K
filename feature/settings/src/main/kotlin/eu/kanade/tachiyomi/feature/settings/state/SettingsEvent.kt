@@ -145,10 +145,6 @@ sealed interface SettingsEvent {
         val isEnabled: Boolean,
     ) : General
 
-    data class NovelsTabChanged(
-        val value: Int,
-    ) : Navigation
-
     data class HideBottomNavOnScrollChanged(
         val isEnabled: Boolean,
     ) : Navigation

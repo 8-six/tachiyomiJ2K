@@ -6,9 +6,11 @@ import androidx.activity.ComponentDialog
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -53,7 +55,6 @@ import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
 import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
@@ -88,7 +89,6 @@ class MainScreenTest {
     private lateinit var preferences: Preferences
     private lateinit var graph: AppGraph
     private val ioDispatcher = UnconfinedTestDispatcher()
-    private val novelAvailability = MutableStateFlow<Boolean?>(false)
     private var legacyImportViewModelCreations = 0
 
     @Suppress("MissingUseCall") // Closed in tearDown after each test.
@@ -205,7 +205,9 @@ class MainScreenTest {
         val gate = CompletableDeferred<Unit>()
 
         legacyImport.importGate = gate
-        composeRule.onNodeWithText(string(R.string.legacy_import_action_import)).performClick()
+        composeRule
+            .onNode(hasText(string(R.string.legacy_import_action_import)) and hasAnyAncestor(isDialog()))
+            .performClick()
         composeRule.waitUntilAtLeastOneExists(
             hasText(string(R.string.legacy_import_importing)),
             timeoutMillis = 5_000,
@@ -312,7 +314,9 @@ class MainScreenTest {
             insertWork(sourceId = 1L, path = "/imported", title = "Imported Work")
         }
 
-        composeRule.onNodeWithText(string(R.string.legacy_import_action_import)).performClick()
+        composeRule
+            .onNode(hasText(string(R.string.legacy_import_action_import)) and hasAnyAncestor(isDialog()))
+            .performClick()
         composeRule.waitUntilAtLeastOneExists(
             hasText(string(UiR.string.ui_close)),
             timeoutMillis = 5_000,
@@ -427,10 +431,6 @@ class MainScreenTest {
                     MainViewModel(
                         preferences = preferences,
                         navigationBadges = { emptyFlow() },
-                        novelAvailability =
-                            object : NovelAvailability {
-                                override val available = novelAvailability
-                            },
                     )
                 }
 

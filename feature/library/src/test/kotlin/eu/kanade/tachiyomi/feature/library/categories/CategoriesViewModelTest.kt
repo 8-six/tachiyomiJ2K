@@ -3,8 +3,8 @@ package eu.kanade.tachiyomi.feature.library.categories
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
+import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
@@ -28,22 +28,20 @@ class CategoriesViewModelTest {
     val main = MainDispatcherExtension()
 
     @Test
-    fun `opening a kind lists its categories in their saved order`() =
+    fun `the categories of manga and novels are listed once, in their saved order`() =
         runTest(main.testDispatcher) {
             withCategories(this) { viewModel ->
                 viewModel.onEvent(CategoriesEvent.Created("Reading"))
                 viewModel.onEvent(CategoriesEvent.Created("Later"))
-                viewModel.onEvent(CategoriesEvent.Opened(MediaKind.NOVEL))
-                viewModel.onEvent(CategoriesEvent.Created("Novels"))
-                advanceUntilIdle()
-
-                assertEquals(listOf("Novels"), viewModel.names())
-                assertFalse(viewModel.state.value.isLoading)
-
-                viewModel.onEvent(CategoriesEvent.Opened(MediaKind.MANGA))
                 advanceUntilIdle()
 
                 assertEquals(listOf("Reading", "Later"), viewModel.names())
+                assertEquals(
+                    listOf(2, 2),
+                    viewModel.state.value.categories.items
+                        .map { row -> row.ids.size },
+                )
+                assertFalse(viewModel.state.value.isLoading)
             }
         }
 
@@ -156,11 +154,14 @@ class CategoriesViewModelTest {
                 )
                 advanceUntilIdle()
 
-                val later = viewModel.idOf("Later")
+                val later = viewModel.rowsOf("Later")
 
                 assertEquals(true, store.raw()["download_new"])
-                assertEquals(setOf(later.toString()), store.raw()["download_new_categories"])
-                assertEquals(setOf(later), viewModel.state.value.rules.downloadIncluded)
+                assertEquals(
+                    later.mapTo(mutableSetOf()) { id -> id.toString() },
+                    store.raw()["download_new_categories"],
+                )
+                assertEquals(later, viewModel.state.value.rules.downloadIncluded)
             }
         }
 
@@ -178,7 +179,7 @@ class CategoriesViewModelTest {
                 val reading = viewModel.idOf("Reading")
                 val flags =
                     viewModel.state.value.rules
-                        .flagsFor(reading)
+                        .flagsFor(viewModel.rowsOf("Reading"))
 
                 assertEquals(CategoryFlags(download = CategoryFlag.DEFAULT, update = CategoryFlag.DEFAULT), flags)
 
@@ -188,7 +189,10 @@ class CategoriesViewModelTest {
                 advanceUntilIdle()
 
                 assertEquals(listOf("Reading"), viewModel.names())
-                assertEquals(setOf(reading.toString()), store.raw()["library_update_categories_exclude"])
+                assertEquals(
+                    viewModel.rowsOf("Reading").mapTo(mutableSetOf()) { id -> id.toString() },
+                    store.raw()["library_update_categories_exclude"],
+                )
                 assertEquals(setOf("99"), store.raw()["library_update_categories"])
                 assertEquals(12, store.raw()["pref_library_update_interval_key"])
                 assertNull(store.raw()["download_new_categories"])
@@ -204,6 +208,11 @@ class CategoriesViewModelTest {
             .first { row -> row.name == name }
             .id
 
+    private fun CategoriesViewModel.rowsOf(name: String): Set<Long> =
+        state.value.categories.items
+            .first { row -> row.name == name }
+            .ids
+
     private suspend fun withCategories(
         scope: TestScope,
         store: FakePreferenceStore = FakePreferenceStore(),
@@ -215,12 +224,13 @@ class CategoriesViewModelTest {
             val viewModel =
                 CategoriesViewModel(
                     categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                    library = LibraryRepository(database = database, ioDispatcher = dispatcher),
                     editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                     preferences =
                         Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false)),
                 )
 
-            viewModel.onEvent(CategoriesEvent.Opened(MediaKind.MANGA))
+            viewModel.onEvent(CategoriesEvent.Opened)
             scope.advanceUntilIdle()
             block(viewModel)
         }

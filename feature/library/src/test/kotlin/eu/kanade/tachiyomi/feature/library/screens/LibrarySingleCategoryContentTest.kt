@@ -10,8 +10,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -32,12 +30,10 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
-import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.reduce
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,9 +43,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-private const val LONG_PRESS_TIP = "Press and hold to edit a category"
-
-/** "Show all categories" off, driven through the reducer: the selector swaps the category and a search widens. */
+/** "Show all categories" off, driven through the reducer: the header swaps the category and a search widens. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h720dp-xhdpi")
@@ -62,28 +56,11 @@ class LibrarySingleCategoryContentTest {
     private var state by mutableStateOf(initialState())
 
     @Test
-    fun `the selector swaps the shown category`() {
+    fun `the header picks the shown category, and folds nothing`() {
         show()
         assertTrue(isShown("Vagabond"))
-
-        composeRule.onNodeWithContentDescription("Categories").performClick()
-        composeRule.onAllNodesWithText("Later", substring = true).onLast().performClick()
-        composeRule.waitForIdle()
-
-        assertTrue(isShown("Monster"))
-        assertFalse(isShown("Vagabond"))
-    }
-
-    @Test
-    fun `the header picks a category where the selector is hidden, and folds nothing`() {
-        state = state.copy(display = state.display.copy(hopperHiding = HopperHiding.ALWAYS))
-        show()
-        composeRule.onNodeWithContentDescription("Categories").assertDoesNotExist()
 
         composeRule.onNode(isHeading() and hasText("Reading", substring = true)).performClick()
-        composeRule.waitForIdle()
-        assertTrue(isShown("Vagabond"))
-
         composeRule.onNodeWithText("Later").performClick()
         composeRule.waitForIdle()
 
@@ -105,53 +82,13 @@ class LibrarySingleCategoryContentTest {
     }
 
     @Test
-    fun `dragging the selector moves it to that side`() {
-        show()
-
-        composeRule.onNodeWithContentDescription("Categories").performTouchInput { swipeRight(endX = right * 3) }
-        composeRule.waitForIdle()
-
-        assertEquals(2, state.display.hopperGravity)
-    }
-
-    @Test
-    fun `the first fold tells about the long press, once`() {
-        state =
-            state
-                .copy(display = state.display.copy(isAllCategoriesShown = true, isLongPressTipPending = true))
-                .reduce(LibraryEvent.KindSelected(MediaKind.MANGA))
-        show()
-        composeRule.onNodeWithText(LONG_PRESS_TIP).assertDoesNotExist()
-
-        composeRule.onNode(isHeading() and hasText("Reading", substring = true)).performClick()
-
-        composeRule.onNodeWithText(LONG_PRESS_TIP).assertExists()
-        assertFalse(state.display.isLongPressTipPending)
-
-        composeRule.mainClock.advanceTimeBy(6_000L)
-
-        composeRule.onNodeWithText(LONG_PRESS_TIP).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the first drag ends the selector's tip and keeps the side it was dragged to`() {
-        state = state.copy(display = state.display.copy(isHopperTipPending = true))
-        show()
-
-        composeRule.onNodeWithContentDescription("Categories").performTouchInput { swipeRight(endX = right * 3) }
-        composeRule.waitForIdle()
-
-        assertFalse(state.display.isHopperTipPending)
-    }
-
-    @Test
     fun `the search field's button widens a search to every category`() {
         show()
-        composeRule.onNodeWithContentDescription("Search all categories").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Search in all").assertDoesNotExist()
         composeRule.onNode(hasSetTextAction()).performTextInput("monster")
         assertFalse(isShown("Monster"))
 
-        composeRule.onNodeWithContentDescription("Search all categories").performClick()
+        composeRule.onNodeWithContentDescription("Search in all").performClick()
 
         assertTrue(isShown("Monster"))
     }
@@ -220,14 +157,13 @@ class LibrarySingleCategoryContentTest {
                 content =
                     LibraryContentData(
                         entries = entries,
-                        mangaCategories = listOf(reading, later),
-                        novelCategories = emptyList(),
+                        categories = listOf(reading, later),
                     ),
             )
 
         return library
             .copy(display = library.display.copy(isAllCategoriesShown = false))
-            .reduce(LibraryEvent.KindSelected(MediaKind.MANGA))
+            .reduce(LibraryEvent.FilterReset)
     }
 
     private fun entry(

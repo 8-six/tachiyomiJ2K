@@ -10,11 +10,10 @@ import kotlinx.serialization.Serializable
 
 /**
  * What a reader should smoothly return to, as J2K's activity transition name. Details chapters map back to the row of
- * the chapter being read, when it was in the list's visible range; the library play button has one name per work.
+ * the chapter being read, when it was in the list's visible range.
  */
 @Serializable
 data class ReaderTransition(
-    val isFromLibrary: Boolean = false,
     /** The chapters visible in the details list when the reader opened. */
     val visibleChapterPaths: List<String> = emptyList(),
 )
@@ -24,11 +23,6 @@ internal fun detailsChapterTransitionKey(
     path: String,
     chapterPath: String,
 ): String = "details chapter $sourceId:$path:$chapterPath transition"
-
-internal fun libraryChapterTransitionKey(
-    sourceId: Long,
-    path: String,
-): String = "library chapter $sourceId:$path transition"
 
 internal fun MangaReaderRoute.transitionKey(currentChapterPath: String): String? =
     readerTransitionKey(
@@ -60,7 +54,6 @@ private fun readerTransitionKey(
     // J2K closes without a transition when reading moved to a chapter outside the visible range it opened with.
     return when {
         transition == null -> null
-        transition.isFromLibrary -> libraryChapterTransitionKey(sourceId = sourceId, path = path)
         transition.visibleChapterPaths.isNotEmpty() && chapterPath !in transition.visibleChapterPaths -> null
         else -> detailsChapterTransitionKey(sourceId = sourceId, path = path, chapterPath = chapterPath)
     }

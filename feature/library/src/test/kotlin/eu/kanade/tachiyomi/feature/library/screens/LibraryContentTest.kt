@@ -2,26 +2,24 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -33,6 +31,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -53,13 +53,16 @@ import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_DRAWER_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_TIP_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_CATEGORY_CHIPS_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_COVER_ROW_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_PANEL_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_BUILDER_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_HISTORY_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_START_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_MENU_TAG
+import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryJump
+import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryTab
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -68,6 +71,9 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibraryLoadError
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import eu.kanade.tachiyomi.feature.library.state.layoutFor
+import eu.kanade.tachiyomi.feature.library.state.reduce
+import eu.kanade.tachiyomi.feature.library.state.sectionId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -137,21 +143,14 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `long pressing a category header manages that category`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(loaded, onEvent = { events += it })
-        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
-
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.EditCategoryClicked(4L)), events)
-    }
-
-    @Test
-    fun `a folded section hides its entries`() {
+    fun `a folded section keeps one row of its covers`() {
         show(loaded.copy(sections = listOf(loaded.sections.first().copy(isCollapsed = true))))
 
         composeRule.onNode(isHeading()).assertExists()
-        composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").assertDoesNotExist()
+
+        val inRow = hasAnyAncestor(hasTestTag(LIBRARY_COVER_ROW_TAG))
+
+        composeRule.onNode(hasContentDescription("Blue Period", substring = true) and inRow).assertExists()
     }
 
     @Test
@@ -161,7 +160,7 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false), onBrowseClick = { browseClicks++ })
 
         composeRule
-            .onNodeWithText("Your library is empty. Add series from Browse.")
+            .onNodeWithText("Your library is empty")
             .assertExists()
         composeRule.onNodeWithText("Browse").performClick()
 
@@ -174,43 +173,28 @@ class LibraryContentTest {
         show(LibraryUiState(isLoading = false))
 
         composeRule
-            .onNodeWithText("Sua biblioteca está vazia. Adicione séries pela aba Explorar.")
+            .onNodeWithText("Sua biblioteca está vazia")
             .assertExists()
         composeRule.onNodeWithText("Explorar").assertExists()
     }
 
     @Test
-    fun `search without matches does not blame filters that are off`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(LibraryUiState(isLoading = false, searchQuery = "zzz"), onEvent = { events += it })
-        composeRule.onNodeWithText("No matches found for your current filters").assertDoesNotExist()
-        composeRule.onNodeWithText("No series match your search").assertExists()
-        composeRule.onNodeWithText("Clear search").performClick()
-
-        composeRule.waitForIdle()
-
-        assertTrue(events.containsAll(listOf(LibraryEvent.SearchCleared, LibraryEvent.FilterReset)))
-        composeRule.onNodeWithText("zzz").assertDoesNotExist()
-    }
-
-    @Test
-    fun `search without matches offers the search across all sources`() {
+    fun `search without matches offers the search in Browse`() {
         val queries = mutableListOf<String>()
 
         show(LibraryUiState(isLoading = false, searchQuery = "zzz"), onGlobalSearch = { queries += it })
-        composeRule.onNodeWithText("Search all sources for “zzz”").performClick()
+        composeRule.onNodeWithText("Search “zzz” in Browse").performClick()
 
         assertEquals(listOf("zzz"), queries)
     }
 
     @Test
-    fun `the search across all sources follows the typing without waiting for the results`() {
+    fun `the search in Browse follows the typing without waiting for the results`() {
         // Nothing answers the events here, so the state never learns what was typed.
         show(loaded, onGlobalSearch = {})
         composeRule.onNodeWithText("Search title, tags, source").performTextInput("blue")
 
-        composeRule.onNodeWithText("Search all sources for “blue”").assertExists()
+        composeRule.onNodeWithText("Search “blue” in Browse").assertExists()
     }
 
     @Test
@@ -245,17 +229,17 @@ class LibraryContentTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded.copy(searchHistory = listOf("blue", "frieren")), onEvent = { events += it })
-        composeRule.onNodeWithTag(LIBRARY_SEARCH_HISTORY_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_START_TAG).assertDoesNotExist()
         composeRule.onNodeWithText("Search title, tags, source").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag(LIBRARY_SEARCH_HISTORY_TAG).assertExists()
-        composeRule.onNodeWithText("Clear history").performClick()
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_START_TAG).assertExists()
+        composeRule.onNodeWithText("Clear").performClick()
         composeRule.onNodeWithText("frieren").performClick()
         composeRule.waitForIdle()
 
         assertTrue(LibraryEvent.SearchHistoryCleared in events)
         assertTrue(LibraryEvent.SearchSubmitted("frieren") in events)
-        composeRule.onNodeWithTag(LIBRARY_SEARCH_HISTORY_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_START_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -270,11 +254,11 @@ class LibraryContentTest {
 
     @Test
     fun `search card shows the section on screen`() {
-        show(loaded.copy(display = loaded.display.copy(isCurrentCategoryShown = true)))
+        show(loaded)
 
         composeRule.onNodeWithText("Search title, tags, source").assertExists()
-        // The section's header, the line in the search card and J2K's card over the list.
-        composeRule.onAllNodesWithText("Reading").assertCountEquals(3)
+        // The section's header and the line in the search card.
+        composeRule.onAllNodesWithText("Reading").assertCountEquals(2)
     }
 
     @Test
@@ -306,76 +290,6 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `hopper menu jumps to a section`() {
-        val long =
-            loaded.copy(
-                sections =
-                    loaded.sections.map { section ->
-                        section
-                            .copy(
-                                entries =
-                                    (1..12).map { index ->
-                                        entry(title = "${section.title ?: "Default"} $index", unread = 0)
-                                    },
-                            )
-                    },
-            )
-
-        show(long)
-
-        composeRule.onNodeWithContentDescription("Previous category").assertIsNotEnabled()
-        composeRule.onNodeWithContentDescription("Categories").performClick()
-        composeRule.onAllNodesWithText("Default").onLast().performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithContentDescription("Previous category").assertIsEnabled()
-    }
-
-    @Test
-    fun `a library with one section has no hopper`() {
-        show(loaded.copy(sections = loaded.sections.take(1)))
-
-        composeRule.onNodeWithContentDescription("Categories").assertDoesNotExist()
-    }
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi") // The drawer's steps are measured on this height.
-    fun `the filter button opens the filter drawer`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithContentDescription("Filter").performClick()
-        // The button steps the drawer: the chips first, then the actions.
-        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
-        composeRule.onNodeWithText("Collapse all categories").performSemanticsAction(SemanticsActions.OnClick)
-        composeRule.onNodeWithText("Unread").assertIsDisplayed().performClick()
-
-        assertTrue(LibraryEvent.FilterChanged(LibraryFilter(unread = UnreadFilter.INCLUDE)) in events)
-        assertTrue(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true) in events)
-    }
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi")
-    fun `the category selector stays above the drawer as it opens further`() {
-        show(loaded)
-        composeRule.onNodeWithContentDescription("Filter").performClick()
-        assertSelectorAboveDrawer()
-
-        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
-        assertSelectorAboveDrawer()
-    }
-
-    private fun assertSelectorAboveDrawer() {
-        composeRule.waitForIdle()
-
-        val selector = composeRule.onNodeWithContentDescription("Categories").fetchSemanticsNode().boundsInRoot
-        val drawer = composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).fetchSemanticsNode().boundsInRoot
-
-        assertTrue("$selector over $drawer", selector.bottom <= drawer.top)
-    }
-
-    @Test
     fun `long pressing an active filter button clears the filters`() {
         val events = mutableListOf<LibraryEvent>()
 
@@ -396,100 +310,6 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `tapping the current page icon steps the filter drawer`() {
-        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-
-        show(loaded, reselectEvents = reselects)
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
-
-        reselects.tryEmit(Unit)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
-        composeRule.onNodeWithText("Display options").assertDoesNotExist()
-
-        reselects.tryEmit(Unit)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("Display options").assertExists()
-
-        reselects.tryEmit(Unit)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the filter tip appears once the drawer closes and the cross retires it`() {
-        val events = mutableListOf<LibraryEvent>()
-        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 3)
-
-        show(loaded, onEvent = { events += it }, reselectEvents = reselects)
-        repeat(3) {
-            reselects.tryEmit(Unit)
-            composeRule.waitForIdle()
-        }
-
-        val tip = composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).getUnclippedBoundsInRoot()
-        val hopper = composeRule.onNodeWithContentDescription("Next category").getUnclippedBoundsInRoot()
-
-        assertTrue("The selector ends at ${hopper.bottom}, over the tip at ${tip.top}", hopper.bottom <= tip.top)
-        composeRule.onNodeWithContentDescription("Dismiss").performClick()
-        composeRule.waitForIdle()
-
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.FilterTutorialDismissed), events)
-        composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the filter tip stays away after it was shown`() {
-        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 3)
-
-        show(loaded.copy(isFilterTutorialShown = true), reselectEvents = reselects)
-        repeat(3) {
-            reselects.tryEmit(Unit)
-            composeRule.waitForIdle()
-        }
-
-        composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).assertDoesNotExist()
-    }
-
-    @Test
-    fun `group by swaps the filter drawer for the grouping sheet`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithContentDescription("Filter").performClick()
-        // The button steps the drawer: the chips first, then the actions.
-        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
-        composeRule.onNodeWithText("Group library by…").performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertExists()
-        composeRule.onNodeWithText("Tag").performClick()
-        composeRule.waitForIdle()
-
-        assertTrue(LibraryEvent.GroupingChanged(LibraryGrouping.TAG) in events)
-        composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertDoesNotExist()
-    }
-
-    @Test
-    fun `display options open as a bottom sheet and close the filter drawer`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithContentDescription("Filter").performClick()
-        // The button steps the drawer: the chips first, then the actions.
-        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
-        composeRule.onNodeWithText("Display options").performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
-        composeRule.onNodeWithText("List").performClick()
-
-        assertTrue(events.any { it is LibraryEvent.DisplaySettingsChanged && it.settings.layout == LibraryLayout.LIST })
-    }
-
-    @Test
     fun `a category header sorts that category and the default one sorts the library`() {
         val events = mutableListOf<LibraryEvent>()
         val sorted =
@@ -502,7 +322,8 @@ class LibraryContentTest {
 
         show(sorted, onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Unread, Ascending").performClick()
-        composeRule.onNodeWithTag(LIBRARY_SORT_SHEET_TAG).assertExists()
+        composeRule.onNodeWithTag(LIBRARY_SORT_MENU_TAG).assertExists()
+        composeRule.onNodeWithText("More").performClick()
         composeRule.onNodeWithText("Date added").performClick()
 
         assertTrue(
@@ -537,11 +358,165 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `import is disabled while an import runs`() {
-        show(LibraryUiState(isLoading = false, importStatus = LibraryImportStatus.Running))
+    fun `long pressing a category header opens its menu`() {
+        val events = mutableListOf<LibraryEvent>()
 
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Import backup").assertIsNotEnabled()
+        show(loaded, onEvent = { events += it })
+        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
+        composeRule.onNodeWithContentDescription("List").performClick()
+        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
+        composeRule.onNodeWithText("Edit").performClick()
+
+        val display = (events.first() as LibraryEvent.DisplaySettingsChanged).settings
+
+        assertEquals(LibraryLayout.LIST, display.layoutFor(loaded.sections.first().sectionId()))
+        assertEquals(LibraryEvent.EditCategoryClicked(4L), events.last())
+    }
+
+    @Test
+    fun `a filter turns on with one tap and inverts with the next`() {
+        val events = mutableListOf<LibraryEvent>()
+        var state by mutableStateOf(loaded)
+
+        show({ state }, onEvent = { event ->
+            events += event
+            state = state.reduce(event).copy(sections = loaded.sections)
+        })
+        composeRule.onNodeWithContentDescription("Filter").performClick()
+        composeRule.onNodeWithText("Unread").performClick()
+        composeRule.onNodeWithText("Unread").performClick()
+        composeRule.onNodeWithText("Read").performClick()
+
+        assertEquals(
+            listOf(UnreadFilter.INCLUDE, UnreadFilter.EXCLUDE, UnreadFilter.IGNORE),
+            events.filterIsInstance<LibraryEvent.FilterChanged>().map { event -> event.filter.unread },
+        )
+    }
+
+    @Test
+    fun `tapping the tab again opens the panel, which changes the layout and the grouping`() {
+        val events = mutableListOf<LibraryEvent>()
+        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+        show(loaded, onEvent = { events += it }, reselectEvents = reselects)
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).assertDoesNotExist()
+        reselects.tryEmit(Unit)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).assertExists()
+        composeRule.onNodeWithText("Row").performClick()
+        composeRule.onNodeWithText("Manga or novel").performClick()
+
+        assertTrue(events.any { it is LibraryEvent.DisplaySettingsChanged && it.settings.layout == LibraryLayout.ROW })
+        assertTrue(LibraryEvent.GroupingChanged(LibraryGrouping.MEDIA_KIND) in events)
+    }
+
+    @Test
+    fun `a row of chips and a button go to another category when the panel asks for them`() {
+        val long =
+            loaded.copy(
+                display = loaded.display.copy(categoryJump = LibraryCategoryJump.ROW),
+                sections =
+                    loaded.sections.map { section ->
+                        section.copy(
+                            entries =
+                                (1..12).map { index ->
+                                    entry("${section.title ?: "Default"} $index", unread = 0)
+                                },
+                        )
+                    },
+            )
+        var state by mutableStateOf(long)
+
+        show({ state })
+        composeRule.onNodeWithTag(LIBRARY_CATEGORY_CHIPS_TAG).assertExists()
+        composeRule
+            .onNode(hasText("Default") and hasAnyAncestor(hasTestTag(LIBRARY_CATEGORY_CHIPS_TAG)))
+            .performClick()
+            .assertIsSelected()
+
+        state = long.copy(display = long.display.copy(categoryJump = LibraryCategoryJump.BUTTON))
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(LIBRARY_CATEGORY_CHIPS_TAG).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Categories").assertExists()
+
+        state = loaded
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Categories").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a swipe goes on to the page after the library`() {
+        var swipes = 0
+
+        show(loaded, onSwipeToNext = { swipes++ })
+        composeRule.onNodeWithTag(LIBRARY_GRID_TAG).performTouchInput { swipeRight() }
+        composeRule.onNodeWithTag(LIBRARY_GRID_TAG).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        assertEquals(1, swipes)
+    }
+
+    @Test
+    fun `the update shows its category over the bar and stops there`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(
+            loaded.copy(
+                categories = listOf(LibraryCategoryTab(id = 4L, name = "Reading", order = 0)),
+                runningUpdate = LibraryUpdateRequest(categoryIds = setOf(4L)),
+            ),
+            onEvent = { events += it },
+        )
+        composeRule.onNodeWithText("Updating Reading").assertExists()
+        composeRule.onNodeWithText("Stop").performClick()
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.UpdateStopped), events)
+    }
+
+    @Test
+    fun libraryEmpty() {
+        show(LibraryUiState(isLoading = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryNoResults() {
+        show(LibraryUiState(isLoading = false, searchQuery = "zzz"), onGlobalSearch = {})
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryUpdating() {
+        show(loaded.copy(runningUpdate = LibraryUpdateRequest()))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryRow() {
+        val sections = loaded.sections.map { section -> section.copy(entries = section.entries + manyEntries(section)) }
+
+        show(loaded.copy(sections = sections, display = LibraryDisplaySettings(layout = LibraryLayout.ROW)))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryFoldedAsRow() {
+        val folded = loaded.sections.map { section -> section.copy(isCollapsed = section.collapseKey == "4") }
+
+        show(loaded.copy(sections = folded))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryCategoryChips() {
+        show(loaded.copy(display = LibraryDisplaySettings(categoryJump = LibraryCategoryJump.ROW)))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryCategoryButton() {
+        show(loaded.copy(display = LibraryDisplaySettings(categoryJump = LibraryCategoryJump.BUTTON)))
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test
@@ -603,10 +578,7 @@ class LibraryContentTest {
             loaded
                 .copy(
                     display =
-                        LibraryDisplaySettings(
-                            layout = LibraryLayout.COMPACT_GRID,
-                            isCategoryItemCountShown = true,
-                        ),
+                        LibraryDisplaySettings(layout = LibraryLayout.COMPACT_GRID),
                 ),
         )
         composeRule.onRoot().captureRoboImage()
@@ -637,6 +609,33 @@ class LibraryContentTest {
         reselectEvents: Flow<Unit> = emptyFlow(),
         onGlobalSearch: ((String) -> Unit)? = null,
         density: ThemeDensity = ThemeDensity.COMFORTABLE,
+        onSwipeToNext: () -> Unit = {},
+    ) = show(
+        state = { state },
+        darkTheme = darkTheme,
+        amoled = amoled,
+        onEvent = onEvent,
+        onEntryClick = onEntryClick,
+        onBrowseClick = onBrowseClick,
+        reselectEvents = reselectEvents,
+        onGlobalSearch = onGlobalSearch,
+        density = density,
+        onSwipeToNext = onSwipeToNext,
+    )
+
+    @Suppress("LongParameterList") // The same, with a state that changes.
+    @OptIn(ExperimentalCoilApi::class)
+    private fun show(
+        state: () -> LibraryUiState,
+        darkTheme: Boolean = false,
+        amoled: Boolean = false,
+        onEvent: (LibraryEvent) -> Unit = {},
+        onEntryClick: (WorkKey) -> Unit = {},
+        onBrowseClick: () -> Unit = {},
+        reselectEvents: Flow<Unit> = emptyFlow(),
+        onGlobalSearch: ((String) -> Unit)? = null,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
+        onSwipeToNext: () -> Unit = {},
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -647,18 +646,24 @@ class LibraryContentTest {
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false, amoled = amoled, density = density) {
                     LibraryContent(
-                        state = state,
+                        state = state(),
                         onEvent = onEvent,
                         onEntryClick = onEntryClick,
                         onImportClick = {},
                         onBrowseClick = onBrowseClick,
                         reselectEvents = reselectEvents,
                         onGlobalSearch = onGlobalSearch,
+                        onSwipeToNext = onSwipeToNext,
                     )
                 }
             }
         }
     }
+
+    private fun manyEntries(section: LibrarySection): List<LibraryEntryItem> =
+        (1..4).map { index ->
+            entry(title = "${section.collapseKey.orEmpty()} work $index", unread = index, cover = "cover://$index")
+        }
 
     private fun entry(
         title: String,

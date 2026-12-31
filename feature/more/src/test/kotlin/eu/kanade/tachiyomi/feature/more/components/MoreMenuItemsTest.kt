@@ -44,7 +44,20 @@ class MoreMenuItemsTest {
         assertEquals(listOf("incognito false"), calls)
     }
 
-    private fun show(isIncognito: Boolean) {
+    @Test
+    fun `the short menu has incognito and settings only`() {
+        show(isIncognito = false, isShort = true)
+
+        composeRule.onNodeWithTag(MORE_MENU_INCOGNITO_TAG).assertExists()
+        composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).assertExists()
+        listOf(MORE_MENU_STATISTICS_TAG, MORE_MENU_ABOUT_TAG, MORE_MENU_HELP_TAG)
+            .forEach { tag -> composeRule.onNodeWithTag(tag).assertDoesNotExist() }
+    }
+
+    private fun show(
+        isIncognito: Boolean,
+        isShort: Boolean = false,
+    ) {
         val actions =
             MoreActions(
                 onIncognitoChange = { isEnabled -> calls += "incognito $isEnabled" },
@@ -63,6 +76,7 @@ class MoreMenuItemsTest {
                         state = MoreUiState(isIncognito = isIncognito),
                         actions = actions,
                         onDismiss = { calls += "dismiss" },
+                        isShort = isShort,
                     )
                 }
             }

@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -21,28 +21,25 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val NEW_CATEGORY = -1L
 
-/** J2K's Edit categories for the library tab of [kind]. */
+/** J2K's Edit categories. */
 @Composable
 fun CategoriesScreen(
     viewModel: CategoriesViewModel,
-    kind: MediaKind,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     /** Opens with this category's dialog, and leaves when it closes, as J2K's dialog over the library does. */
@@ -50,7 +47,7 @@ fun CategoriesScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    SideEffect(kind) { viewModel.onEvent(CategoriesEvent.Opened(kind)) }
+    SideEffect(Unit) { viewModel.onEvent(CategoriesEvent.Opened) }
 
     CategoriesContent(
         state = state,
@@ -78,26 +75,26 @@ internal fun CategoriesContent(
 
     TachiScaffold(
         modifier = modifier,
-        topBar = { CategoriesTopBar(state.kind, onBack) { isSortDialogShown = true } },
+        topBar = {
+            CategoriesTopBar(
+                onBack = onBack,
+                onSortClick = { isSortDialogShown = true },
+                onAddClick = { editingId = NEW_CATEGORY },
+            )
+        },
         snackbarHost = { TachiSnackbarHost(hostState = host) },
     ) { padding ->
-        if (state.isLoading) {
-            DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
-        } else {
-            CategoriesList(
-                categories = state.categories,
-                onAction = { action ->
-                    when (action) {
-                        CategoryAction.Create -> editingId = NEW_CATEGORY
-                        is CategoryAction.Edit -> editingId = action.id
-                        is CategoryAction.Delete -> deletingId = action.id
-                        is CategoryAction.Reorder -> onEvent(CategoriesEvent.Reordered(action.ids))
-                    }
-                },
-                contentPadding = padding,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        CategoriesBody(
+            state = state,
+            contentPadding = padding,
+            onAction = { action ->
+                when (action) {
+                    is CategoryAction.Edit -> editingId = action.id
+                    is CategoryAction.Delete -> deletingId = action.id
+                    is CategoryAction.Reorder -> onEvent(CategoriesEvent.Reordered(action.ids))
+                }
+            },
+        )
     }
 
     // Until its row has loaded, a category asked for has no dialog, which would read as a new one.
@@ -147,7 +144,7 @@ private fun CategoryEditHost(
     CategoryEditDialog(
         editing = editing,
         categories = state.categories,
-        flags = state.rules.flagsFor(editing?.id),
+        flags = state.rules.flagsFor(editing?.ids.orEmpty()),
         onConfirm = { name, flags, details ->
             onClose()
             onEvent(
@@ -165,41 +162,30 @@ private fun CategoryEditHost(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CategoriesTopBar(
-    kind: MediaKind,
     onBack: () -> Unit,
     onSortClick: () -> Unit,
+    onAddClick: () -> Unit,
 ) {
     TachiTopBar(
-        // J2K names the novel library's categories apart.
-        title = {
-            val title =
-                if (kind == MediaKind.NOVEL) {
-                    R.string.library_edit_novel_categories
-                } else {
-                    R.string.library_edit_categories
-                }
-
-            Text(text = stringResource(title))
-        },
+        title = { Text(text = stringResource(R.string.library_categories)) },
         navigationIcon = {
-            TachiTooltip(label = stringResource(UiR.string.ui_back)) {
-                TachiIconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(UiR.string.ui_back),
-                    )
-                }
-            }
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(UiR.string.ui_back),
+                onClick = onBack,
+            )
         },
         actions = {
-            TachiTooltip(label = stringResource(R.string.library_sort_categories)) {
-                TachiIconButton(onClick = onSortClick, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_sort_24dp),
-                        contentDescription = stringResource(R.string.library_sort_categories),
-                    )
-                }
-            }
+            TachiIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_sort_24dp),
+                contentDescription = stringResource(R.string.library_sort_categories),
+                onClick = onSortClick,
+            )
+            TachiIconButton(
+                icon = Icons.Default.Add,
+                contentDescription = stringResource(UiR.string.ui_new_category),
+                onClick = onAddClick,
+            )
         },
     )
 }
@@ -249,5 +235,23 @@ private fun CategoriesNoticeEffect(
             }
 
         currentOnEvent(event)
+    }
+}
+
+@Composable
+private fun CategoriesBody(
+    state: CategoriesUiState,
+    contentPadding: PaddingValues,
+    onAction: (CategoryAction) -> Unit,
+) {
+    if (state.isLoading) {
+        DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(contentPadding))
+    } else {
+        CategoriesList(
+            categories = state.categories,
+            onAction = onAction,
+            contentPadding = contentPadding,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }

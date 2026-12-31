@@ -30,8 +30,8 @@ internal const val TACHI_GROUP_TITLE = "tachi_group_title"
 internal val CardGap = 2.dp
 private val TitleTop = 20.dp
 
-// J2K's container corners, scaled by the theme's corner style.
-private val OuterCorner = 12.dp
+// Scaled by the theme's corner style.
+private val OuterCorner = 20.dp
 private val InnerCorner = 3.dp
 
 /**

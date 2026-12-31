@@ -42,6 +42,8 @@ fun TachiSelectionActions(
     actions: List<ConnectedAction>,
     modifier: Modifier = Modifier,
     system: WindowInsets = WindowInsets.navigationBars,
+    /** The menu of the first of the [actions], over its end of the bar. */
+    firstMenu: @Composable () -> Unit = {},
     /** What "More" opens, over its end of the bar; null leaves the button out. */
     menu: (@Composable (isOpen: Boolean, onDismiss: () -> Unit) -> Unit)? = null,
 ) {
@@ -62,6 +64,7 @@ fun TachiSelectionActions(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
 
+                Box(modifier = Modifier.align(Alignment.TopStart).offset(y = -scaled(MenuGap))) { firstMenu() }
                 // Clear of the bar, which has the color of the menu.
                 Box(modifier = Modifier.align(Alignment.TopEnd).offset(y = -scaled(MenuGap))) {
                     menu?.invoke(isMenuOpen) { isMenuOpen = false }

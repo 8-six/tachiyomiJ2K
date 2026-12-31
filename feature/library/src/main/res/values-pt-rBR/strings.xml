@@ -2,7 +2,7 @@
 <resources>
     <string name="library_title">Biblioteca</string>
     <string name="library_import_backup">Importar backup</string>
-    <string name="library_empty">Sua biblioteca está vazia. Adicione séries pela aba Explorar.</string>
+    <string name="library_empty">Sua biblioteca está vazia</string>
     <!-- %1$s: número de entradas. %2$s: número de capítulos. %3$d: número de itens ignorados. -->
     <string name="library_import_done">Restaurado %1$s e %2$s. Itens ignorados: %3$d.</string>
     <!-- %1$s: o motivo da falha na importação. -->
@@ -54,40 +54,25 @@
     <string name="library_tracking_completed">Completo</string>
     <string name="library_tracking_dropped">Abandonado</string>
     <string name="library_error">Não foi possível carregar a biblioteca</string>
-    <string name="library_no_matches">Nenhum resultado corresponde aos seus filtros atuais</string>
-    <string name="library_search_no_matches">Nenhuma série corresponde à sua pesquisa</string>
     <string name="library_clear_filters">Limpar filtros</string>
     <string name="library_browse">Explorar</string>
     <string name="library_search_hint">Pesquisar título, marcações, fonte</string>
     <string name="library_moved_to">Movido para %1$s</string>
-    <string name="library_previous_category">Categoria anterior</string>
-    <string name="library_next_category">Próxima categoria</string>
     <string name="library_categories">Categorias</string>
     <string name="library_title_novels">Novels</string>
-    <string name="library_filter_handle">Redimensionar filtros</string>
     <string name="library_filter_not_started">Não iniciado</string>
     <string name="library_filter_in_progress">Em progresso</string>
-    <string name="library_filter_unread">Não lido</string>
+    <string name="library_filter_unread">Não lidos</string>
     <string name="library_filter_read">Lido</string>
-    <string name="library_filter_downloaded">Baixado</string>
+    <string name="library_filter_downloaded">Baixados</string>
     <string name="library_filter_not_downloaded">Não baixado</string>
-    <string name="library_filter_completed">Concluído</string>
+    <string name="library_filter_completed">Concluídos</string>
     <string name="library_filter_ongoing">Em andamento</string>
-    <string name="library_filter_bookmarked">Com marcador</string>
+    <string name="library_filter_bookmarked">Marcadores</string>
     <string name="library_filter_not_bookmarked">Sem marcador</string>
-    <string name="library_filter_tracked">Rastreado</string>
+    <string name="library_filter_tracked">Rastreados</string>
     <string name="library_filter_not_tracked">Não rastreado</string>
-    <string name="library_filter_read_progress">Progresso de leitura</string>
-    <string name="library_filter_status">Estado</string>
-    <string name="library_filter_bookmarked_title">Favorito</string>
-    <string name="library_filter_tracking">Rastreamento</string>
-    <string name="library_reorder_filters">Reordenar filtros</string>
-    <string name="library_reorder">Reordenar</string>
-    <string name="library_filter_tip">Toque no ícone da Biblioteca para mostrar os filtros</string>
-    <string name="library_filter_tip_novels">Toque no ícone de Novels para mostrar os filtros</string>
-    <string name="library_expand_all">Expandir todas as categorias</string>
-    <string name="library_collapse_all">Recolher todas as categorias</string>
-    <string name="library_group_by">Agrupar biblioteca por…</string>
+    <string name="library_group_by">Agrupar por</string>
     <string name="library_group_by_tag">Tag</string>
     <string name="library_group_by_source">Fontes</string>
     <string name="library_group_by_status">Estado</string>
@@ -95,14 +80,8 @@
     <string name="library_group_by_author">Autor</string>
     <string name="library_group_by_language">Idioma</string>
     <string name="library_group_by_none">Desagrupado</string>
-    <string name="library_display_options">Opções de exibição</string>
-    <string name="library_display_tab">Exibir</string>
     <string name="library_badges_tab">Selos</string>
     <string name="library_display_list">Lista</string>
-    <string name="library_display_compact_grid">Compacta</string>
-    <string name="library_display_comfortable_grid">Confortável</string>
-    <string name="library_display_cover_only_grid">Só capas</string>
-    <string name="library_display_grid_size">Tamanho da grade</string>
     <!-- %1$d: number of covers in a grid row. -->
     <plurals name="library_display_per_row">
         <item quantity="one">%1$d por linha</item>
@@ -120,26 +99,13 @@
     <string name="library_badge_language">Selos de idioma</string>
     <string name="library_badge_source">Ícone da fonte</string>
     <string name="library_badge_download">Selos de download</string>
-    <string name="library_badge_item_count">Mostrar o número de séries</string>
     <string name="library_categories_dynamic_to_bottom">Dinâmicas recolhidas no final</string>
     <string name="library_categories_dynamic_to_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
-    <string name="library_display_layout_per_category">Aparência por categoria</string>
-    <string name="library_display_layout_per_category_summary">Cada categoria guarda a sua própria aparência.</string>
-    <string name="library_display_layout_for">Aparência de</string>
-    <string name="library_categories_show_all">Mostrar todas as categorias</string>
-    <string name="library_categories_search_all">Pesquisar em todas as categorias</string>
-    <string name="library_categories_search_all_summary">Com uma categoria à mostra, a pesquisa olha todas elas.</string>
-    <string name="library_categories_show_all_summary">Desligado mostra uma categoria por vez. Escolha pelo seletor de categorias.</string>
-    <string name="library_categories_show_current">Sempre mostrar a categoria atual</string>
-    <string name="library_categories_show_current_summary">Mostra a categoria em vista sob a dica da pesquisa.</string>
-    <string name="library_display_hide_start_reading">Ocultar o botão de iniciar leitura</string>
+    <string name="library_categories_show_all">Mostrar todas</string>
+    <string name="library_categories_search_all">Pesquisar em todas</string>
+    <string name="library_categories_show_all_summary">Desligado mostra uma por vez</string>
     <string name="library_swipe_refresh">Atualizar categoria</string>
-    <string name="library_hopper_to_start">Ir ao início</string>
-    <string name="library_hopper_to_end">Ir ao fim</string>
-    <string name="library_hopper_action">Executar a ação do seletor de categorias</string>
-    <string name="library_start_reading">Iniciar leitura</string>
-    <string name="library_categories_hide_update_button">Ocultar o botão de atualizar categoria</string>
-    <string name="library_categories_empty_while_filtering">Mostrar categorias vazias enquanto filtra</string>
+    <string name="library_categories_empty_while_filtering">Vazias ao filtrar</string>
     <string name="library_sort_by">Ordenar por</string>
     <string name="library_sort_categories">Ordenar categorias</string>
     <string name="library_category_sort_name_asc">Nome (A–Z)</string>
@@ -151,11 +117,11 @@
     <string name="library_sort_title">Título</string>
     <string name="library_sort_last_read">Lido por último</string>
     <string name="library_sort_latest_chapter">Último capítulo</string>
-    <string name="library_sort_unread">Não lido</string>
+    <string name="library_sort_unread">Não lidos</string>
     <string name="library_sort_total_chapters">Total de capítulos</string>
     <string name="library_sort_date_added">Data de inclusão</string>
     <string name="library_sort_date_fetched">Data da atualização local</string>
-    <string name="library_sort_drag_and_drop">Arraste &amp; solte</string>
+    <string name="library_sort_drag_and_drop">Manual</string>
     <string name="library_sort_category">Categoria</string>
     <string name="library_sort_author">Autor</string>
     <string name="library_sort_artist">Artista</string>
@@ -164,8 +130,8 @@
     <string name="library_sort_ascending">Crescente</string>
     <string name="library_sort_descending">Decrescente</string>
     <string name="library_search_suggestion_hint">Pesquisar “%1$s”</string>
-    <string name="library_search_recent">Pesquisas recentes</string>
-    <string name="library_search_history_clear">Limpar histórico</string>
+    <string name="library_search_recent">Recentes</string>
+    <string name="library_search_history_clear">Apagar</string>
     <string name="library_move_to_categories">Mover para categorias</string>
     <string name="library_move">Mover</string>
     <string name="library_no_categories">Nenhuma categoria ainda</string>
@@ -176,15 +142,13 @@
     <string name="library_remove_from_library">Remover da biblioteca</string>
     <string name="library_removed_from_library">Removido da biblioteca</string>
     <string name="library_downloads_removed">Downloads excluídos</string>
-    <string name="library_download_unread">Baixar não lidos</string>
-    <string name="library_no_unread_to_download">Nenhum capítulo não lido para baixar</string>
+    <string name="library_download_unread">Não lidos</string>
     <plurals name="library_downloading_chapters">
         <item quantity="one">Baixando %1$d capítulo</item>
         <item quantity="other">Baixando %1$d capítulos</item>
         <item quantity="many">Baixando %1$d capítulos</item>
     </plurals>
     <string name="library_edit_categories">Editar categorias</string>
-    <string name="library_add_edit_categories">Adicionar/Editar categorias</string>
     <string name="library_create_new_category">Criar nova categoria</string>
     <string name="library_manage_category">Gerenciar categoria</string>
     <string name="library_category_name">Categoria</string>
@@ -237,13 +201,6 @@
         <item quantity="many">%d séries com este título</item>
         <item quantity="other">%d séries com este título</item>
     </plurals>
-    <string name="library_categories_hide_selector">Ocultar seletor de categoria</string>
-    <string name="library_categories_hide_never">Nunca</string>
-    <string name="library_categories_hide_while_scrolling">Ao rolar</string>
-    <string name="library_categories_hide_always">Sempre</string>
-    <string name="library_categories_long_press">Ação ao segurar o seletor de categoria</string>
-    <string name="library_categories_long_press_expand">Expandir ou recolher todas as categorias</string>
-    <string name="library_categories_long_press_random">Abrir série aleatória</string>
     <string name="library_badge_unread_title">Selo de não lido</string>
     <string name="library_category_parent">Categoria pai</string>
     <string name="library_category_parent_none">Nenhuma (nível superior)</string>
@@ -262,10 +219,6 @@
     <string name="library_category_interval_2d">A cada 2 dias</string>
     <string name="library_category_interval_3d">A cada 3 dias</string>
     <string name="library_category_interval_weekly">Semanalmente</string>
-    <string name="library_more_settings">Mais configurações da biblioteca</string>
-    <string name="library_filtered_empty">Nenhuma série da biblioteca corresponde</string>
-    <!-- The switch between manga and novels in a filtered library: the kind and how many series it has. -->
-    <string name="library_filtered_kind">%1$s (%2$d)</string>
     <string name="library_search_filters">Mostrar séries que…</string>
     <string name="library_search_filters_optional">Mostrar séries que opcionalmente…</string>
     <string name="library_search_include">Incluir</string>
@@ -292,21 +245,53 @@
     <string name="library_search_color_purple">Roxo</string>
     <string name="library_search_color_pink">Rosa</string>
     <string name="library_edit_novel_categories">Editar categorias de novels</string>
-    <string name="library_long_press_category_tip">Pressione e segure para editar uma categoria</string>
-    <string name="library_display_beta">Beta</string>
-    <plurals name="library_mark_read_title">
-        <item quantity="one">Marcar %d série como lida?</item>
-        <item quantity="many">Marcar %d séries como lidas?</item>
-        <item quantity="other">Marcar %d séries como lidas?</item>
-    </plurals>
-    <plurals name="library_mark_unread_title">
-        <item quantity="one">Marcar %d série como não lida?</item>
-        <item quantity="many">Marcar %d séries como não lidas?</item>
-        <item quantity="other">Marcar %d séries como não lidas?</item>
-    </plurals>
     <plurals name="library_remove_title">
         <item quantity="one">Remover %d série?</item>
         <item quantity="many">Remover %d séries?</item>
         <item quantity="other">Remover %d séries?</item>
+    </plurals>
+    <string name="library_appearance">Aparência</string>
+    <string name="library_badges_summary">Não lidos e idioma</string>
+    <string name="library_categories_folded_as_row">Recolhidas em fileira</string>
+    <string name="library_categories_summary">Ordem, recolhidas e ir para outra</string>
+    <string name="library_category_options">Opções de %1$s</string>
+    <string name="library_columns">Colunas</string>
+    <string name="library_continue">Continuar</string>
+    <string name="library_covers">Capas</string>
+    <string name="library_covers_summary">Título, autor e contorno</string>
+    <string name="library_download_all">Todos</string>
+    <string name="library_download_next">Próximo</string>
+    <string name="library_download_next_five">Próximos 5</string>
+    <string name="library_empty_hint">Adicione séries em Explorar ou importe um backup.</string>
+    <string name="library_format_grid">Grade</string>
+    <string name="library_format_row">Fileira</string>
+    <string name="library_group_by_kind">Mangá ou novel</string>
+    <string name="library_import">Importar</string>
+    <string name="library_jump">Ir para outra</string>
+    <string name="library_jump_button">Botão</string>
+    <string name="library_jump_none">Nada</string>
+    <string name="library_new">Nova</string>
+    <string name="library_no_chapters_to_download">Nenhum capítulo para baixar</string>
+    <string name="library_no_results">Nenhuma obra</string>
+    <string name="library_novel">Novel</string>
+    <string name="library_random">Aleatória</string>
+    <string name="library_search_by">Procurar por</string>
+    <string name="library_search_in_browse">Procurar “%1$s” em Explorar</string>
+    <string name="library_search_type">Tipo</string>
+    <string name="library_select">Selecionar</string>
+    <string name="library_select_invert">Inverter</string>
+    <string name="library_select_unread">Não lidas</string>
+    <string name="library_title_none">Nenhum</string>
+    <string name="library_title_over">Na capa</string>
+    <string name="library_title_under">Abaixo</string>
+    <string name="library_update">Atualizar</string>
+    <string name="library_update_stop">Parar</string>
+    <plurals name="library_manga_count">
+        <item quantity="one">%d mangá</item>
+        <item quantity="other">%d mangás</item>
+    </plurals>
+    <plurals name="library_novel_count">
+        <item quantity="one">%d novel</item>
+        <item quantity="other">%d novels</item>
     </plurals>
 </resources>

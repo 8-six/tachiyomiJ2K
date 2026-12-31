@@ -25,7 +25,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
-import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
@@ -95,17 +94,8 @@ class LibraryGridSizeTest {
 
                 val grid = scrollerHolder.last().grid
                 val columns = grid.layoutInfo.maxSpan
-                val label =
-                    RuntimeEnvironment
-                        .getApplication()
-                        .resources
-                        .getQuantityString(
-                            R.plurals.library_display_per_row,
-                            columns,
-                            columns,
-                        )
 
-                composeRule.onNodeWithText(label).assertExists("$next dp, step $step")
+                composeRule.onNodeWithText(columns.toString()).assertExists("$next dp, step $step")
             }
         }
     }
@@ -201,16 +191,15 @@ class LibraryGridSizeTest {
                                 coverRatios = emptyMap(),
                                 isHeaderShown = false,
                             ),
-                        onEntryClick = {},
-                        onEvent = {},
+                        actions = LibraryGridActions(),
                         scroller = scroller,
                         modifier = Modifier.height(900.dp),
                     )
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        LibraryDisplayTab(
-                            display = display,
-                            onDisplayChange = {},
+                        LibraryColumnsSlider(
+                            gridSize = gridSize,
                             gridWidthPx = scroller.gridWidthPx,
+                            onGridSizeChange = {},
                         )
                     }
                 }

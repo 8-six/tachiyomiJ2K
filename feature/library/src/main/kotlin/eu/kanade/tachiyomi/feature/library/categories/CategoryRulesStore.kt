@@ -17,14 +17,14 @@ internal class CategoryRulesStore(
             updateExcluded = preferences.libraryUpdateCategoriesExclude().ids(),
         )
 
-    /** Saves [id]'s boxes moving from [before] to [after] and returns the rules as they now stand. */
+    /** Saves the boxes of the category of [ids], which go from [before] to [after], and returns the rules after it. */
     fun apply(
-        id: Long,
+        ids: Set<Long>,
         before: CategoryFlags,
         after: CategoryFlags,
     ): CategoryRules {
         val current = read()
-        val updated = current.applied(id = id, before = before, after = after)
+        val updated = current.applied(ids = ids, before = before, after = after)
 
         write(before = current, after = updated)
 

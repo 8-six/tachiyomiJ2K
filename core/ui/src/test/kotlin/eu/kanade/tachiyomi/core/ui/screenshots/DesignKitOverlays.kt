@@ -5,12 +5,10 @@
 package eu.kanade.tachiyomi.core.ui.screenshots
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,17 +21,18 @@ import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuLabel
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.TachiTip
-import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 
 private val SheetEdge = 16.dp
-private val TipRoom = 80.dp
 
 // The date picker needs the tall one. The short one leaves less of the empty screen over a sheet.
 private const val TALL_SCREEN = 620
@@ -124,24 +123,23 @@ internal val kitOverlays: List<KitOverlay> =
                 }
             }
         },
-        KitOverlay("TachiMenuPages") {
+        KitOverlay("TachiMenuPages with TachiMenuTitle") {
             Box {
                 TachiDropdownMenu(expanded = true, onDismissRequest = {}) {
                     TachiMenuPages(page = "Show") { page ->
-                        TachiMenuItem(text = { Text(page) }, onClick = {})
+                        TachiMenuTitle(title = page, onBack = {})
                         TachiMenuItem(text = { Text("Chapters already read") }, onClick = {})
                     }
                 }
             }
         },
-        KitOverlay("TachiTooltip and TachiTip") {
-            TachiTooltip(label = "Shown on a long press") {
-                TachiTip(
-                    label = "Name of an icon button",
-                    state = rememberTooltipState(initialIsVisible = true, isPersistent = true),
-                    modifier = Modifier.padding(TipRoom),
-                ) {
-                    Text("Anchor")
+        KitOverlay("TachiMenuLabel, TachiMenuDivider, TachiMenuPageItem") {
+            Box {
+                TachiDropdownMenu(expanded = true, onDismissRequest = {}) {
+                    TachiMenuLabel(text = "Reading")
+                    TachiMenuItem(text = { Text("Update") }, onClick = {})
+                    TachiMenuDivider()
+                    TachiMenuPageItem(title = "More", onClick = {})
                 }
             }
         },

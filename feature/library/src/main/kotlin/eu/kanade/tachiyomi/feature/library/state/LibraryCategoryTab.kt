@@ -11,6 +11,8 @@ data class LibraryCategoryTab(
     val itemCount: Int = 0,
     val isCollapsed: Boolean = false,
     val parentName: String? = null,
+    /** Its rows in the database, one for each kind of work it holds. */
+    val ids: Set<Long> = setOf(id),
 ) {
     /** "Parent › Child", as a header names a subcategory. */
     val displayName: String

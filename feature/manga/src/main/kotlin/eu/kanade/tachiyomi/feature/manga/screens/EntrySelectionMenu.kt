@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
@@ -89,7 +90,7 @@ internal fun EntrySelectionMenu(
 
     TachiDropdownMenu(expanded = isOpen, onDismissRequest = close) {
         if (chapter != null && isPickingColor) {
-            EntryMenuTitle(title = R.string.entry_bookmark_color, onBack = { isPickingColor = false })
+            TachiMenuTitle(title = stringResource(R.string.entry_bookmark_color), onBack = { isPickingColor = false })
             BookmarkColorItems(
                 onPick = { color -> send(EntryChapterEvent.BookmarkColorSet(path = chapter.path, color = color)) },
             )

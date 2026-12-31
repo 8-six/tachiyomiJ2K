@@ -17,7 +17,7 @@ class LibraryUpdateInputTest {
         val request =
             LibraryUpdateRequest(
                 target = LibraryUpdateTarget.DETAILS,
-                categoryId = 4L,
+                categoryIds = setOf(4L, 9L),
                 keys = keys,
                 isAutomatic = false,
             )

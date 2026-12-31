@@ -1,29 +1,22 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
-import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 
-/** J2K with one category shown: the list swiped towards the start brings the next category in. */
-internal fun LibraryCategorySwitcher.swipeAction(onEvent: (LibraryEvent) -> Unit): (Int) -> Unit =
-    { step ->
-        choices.getOrNull(current - step)?.let { choice -> onEvent(LibraryEvent.CategorySelected(choice.id)) }
-    }
-
 /**
- * J2K moves the category selector by dragging it: one place from [shownAt] towards the side it was dragged to. The
- * first drag also ends J2K's tip, even against the edge.
+ * A swipe over the list towards the start: with one category shown it brings the next one in, as in J2K, and past the
+ * last one, or with every category shown, it goes on to the page after the library.
  */
-internal fun LibraryDisplaySettings.moveSelectorAction(
-    shownAt: Int,
+internal fun LibraryCategorySwitcher?.swipeAction(
     onEvent: (LibraryEvent) -> Unit,
+    onSwipeToNext: () -> Unit,
 ): (Int) -> Unit =
     { step ->
-        val gravity = (shownAt + step).coerceIn(minimumValue = 0, maximumValue = 2)
+        val choice = this?.run { choices.getOrNull(current - step) }
 
-        if (gravity != shownAt || isHopperTipPending) {
-            val moved = copy(hopperGravity = gravity, isHopperTipPending = false)
-
-            onEvent(LibraryEvent.DisplaySettingsChanged(moved))
+        if (choice != null) {
+            onEvent(LibraryEvent.CategorySelected(choice.id))
+        } else if (step < 0) {
+            onSwipeToNext()
         }
     }

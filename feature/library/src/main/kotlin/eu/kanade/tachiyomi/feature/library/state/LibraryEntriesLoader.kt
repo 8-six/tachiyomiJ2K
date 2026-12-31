@@ -40,11 +40,17 @@ internal class LibraryEntriesLoader(
         }
     }
 
-    private suspend fun read(entries: List<LibraryEntry>): LibraryEntriesRead =
-        LibraryEntriesRead(
-            entries = entries,
-            shown = library.enrichDisplayMetadata(entries),
-            mangaCategories = categories.getLibraryCategories(MediaKind.MANGA),
-            novelCategories = categories.getLibraryCategories(MediaKind.NOVEL),
+    private suspend fun read(entries: List<LibraryEntry>): LibraryEntriesRead {
+        val shared =
+            sharedCategories(
+                manga = categories.getLibraryCategories(MediaKind.MANGA),
+                novels = categories.getLibraryCategories(MediaKind.NOVEL),
+            )
+
+        return LibraryEntriesRead(
+            entries = entries.inShared(shared),
+            shown = library.enrichDisplayMetadata(entries).inShared(shared),
+            categories = shared,
         )
+    }
 }

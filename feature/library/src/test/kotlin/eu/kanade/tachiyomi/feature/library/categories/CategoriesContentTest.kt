@@ -22,7 +22,6 @@ import androidx.compose.ui.test.performTextReplacement
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.data.CategoryDetails
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -46,8 +45,8 @@ class CategoriesContentTest {
             categories =
                 CategoryRows(
                     listOf(
-                        CategoryRow(id = 1L, name = "Reading"),
-                        CategoryRow(id = 2L, name = "Later"),
+                        CategoryRow(id = 1L, name = "Reading", mangaCount = 58, novelCount = 4),
+                        CategoryRow(id = 2L, name = "Later", mangaCount = 1),
                         CategoryRow(id = 3L, name = "Done"),
                     ),
                 ),
@@ -58,7 +57,7 @@ class CategoriesContentTest {
     fun `create opens an empty name dialog that refuses a taken name`() {
         show(loaded)
 
-        composeRule.onNodeWithText("Create new category").performClick()
+        composeRule.onNodeWithContentDescription("New category").performClick()
         composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).assertIsNotEnabled()
         composeRule.onNode(nameField).performTextReplacement("later")
         composeRule.onNodeWithText("A category with that name already exists").assertExists()
@@ -76,7 +75,7 @@ class CategoriesContentTest {
     fun `edit renames the row it belongs to`() {
         show(loaded)
 
-        composeRule.onAllNodesWithContentDescription("Manage category")[1].performClick()
+        pick(category = "Later", item = "Edit")
         composeRule.onNode(nameField).assertTextContains("Later").performTextReplacement("Someday")
         composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
 
@@ -90,7 +89,7 @@ class CategoriesContentTest {
     fun `delete asks before it removes the category`() {
         show(loaded)
 
-        composeRule.onAllNodesWithContentDescription("Delete")[0].performClick()
+        pick(category = "Reading", item = "Delete")
         composeRule.onNodeWithText("Delete category?").assertExists()
         composeRule.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
 
@@ -136,13 +135,6 @@ class CategoriesContentTest {
         show(CategoriesUiState(), editId = 2L)
 
         composeRule.onNode(isDialog()).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the novel library's categories are named apart, as in J2K`() {
-        show(loaded.copy(kind = MediaKind.NOVEL))
-
-        composeRule.onNodeWithText("Edit novel categories").assertExists()
     }
 
     @Test
@@ -209,7 +201,7 @@ class CategoriesContentTest {
     fun `manage category cycles a box and saves it with the name unchanged`() {
         show(loaded.copy(rules = CategoryRules(updateInterval = 12, updateExcluded = setOf(9L))))
 
-        composeRule.onAllNodesWithContentDescription("Manage category")[0].performClick()
+        pick(category = "Reading", item = "Edit")
         composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).assertIsNotEnabled()
         composeRule.onNodeWithText("Include in global update").performClick()
         composeRule.onNodeWithText("Include in global update").performClick()
@@ -282,8 +274,15 @@ class CategoriesContentTest {
     fun categoriesScreenEmptyDark() {
         show(CategoriesUiState(isLoading = false))
 
-        composeRule.onNodeWithText("Create new category").assertExists()
         composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun pick(
+        category: String,
+        item: String,
+    ) {
+        composeRule.onNodeWithContentDescription("Options of $category").performClick()
+        composeRule.onNodeWithText(item).performClick()
     }
 
     private fun hasCustomAction(label: String): SemanticsMatcher =

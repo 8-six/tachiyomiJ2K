@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TabLongPressTest {
-    private val backStack = NavBackStack<NavKey>(LibraryRoute())
+    private val backStack = NavBackStack<NavKey>(LibraryRoute)
     private var updates = 0
 
     @Test
@@ -29,7 +29,7 @@ class TabLongPressTest {
     fun `the library updates and stays where it is`() {
         press(tab = MainDestination.LIBRARY, current = MainDestination.LIBRARY)
 
-        assertEquals(listOf<NavKey>(LibraryRoute()), backStack.toList())
+        assertEquals(listOf<NavKey>(LibraryRoute), backStack.toList())
         assertEquals(1, updates)
     }
 

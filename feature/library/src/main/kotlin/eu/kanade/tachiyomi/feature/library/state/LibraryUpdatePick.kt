@@ -13,7 +13,7 @@ internal data class LibraryUpdatePick(
 /** J2K's pull: the shown category, or the whole library while every category shows. */
 internal fun LibraryUiState.pulledUpdate(): LibraryUpdatePick {
     val categoryId = if (isOneCategoryShown()) categorySwitcher?.currentId ?: selectedCategoryId else null
-    val tab = currentCategories.firstOrNull { category -> category.id == categoryId }
+    val tab = categories.firstOrNull { category -> category.id == categoryId }
 
     val section = sections.singleOrNull()?.takeIf { categorySwitcher?.currentId == UNCATEGORIZED_CATEGORY_ID }
 
@@ -25,7 +25,7 @@ internal fun LibraryUiState.pulledUpdate(): LibraryUpdatePick {
     return if (tab == null) {
         LibraryUpdatePick(request = LibraryUpdateRequest(), name = null)
     } else {
-        categoryUpdate(categoryId = tab.id, name = tab.name, keys = sections.flatMap { section -> section.keys() })
+        categoryUpdate(ids = tab.ids, name = tab.name, keys = sections.flatMap { section -> section.keys() })
     }
 }
 
@@ -45,7 +45,7 @@ internal fun LibraryUiState.sectionUpdate(
         }
 
         is LibraryGroupKey.Category -> {
-            categoryUpdate(categoryId = key.category?.id, name = name, keys = section.keys())
+            categoryUpdate(ids = key.category?.ids.orEmpty(), name = name, keys = section.keys())
         }
 
         is LibraryGroupKey.Tag,
@@ -54,24 +54,21 @@ internal fun LibraryUiState.sectionUpdate(
         is LibraryGroupKey.Tracking,
         is LibraryGroupKey.Author,
         is LibraryGroupKey.Language,
+        is LibraryGroupKey.Kind,
         -> {
             LibraryUpdatePick(request = LibraryUpdateRequest(keys = section.keys().toSet()), name = name)
         }
     }
 }
 
-// The default category's id also holds the other kind's works without a category, so it goes by its works.
+// The default category has no row, so it goes by its works.
 private fun categoryUpdate(
-    categoryId: Long?,
+    ids: Set<Long>,
     name: String,
     keys: List<WorkKey>,
 ): LibraryUpdatePick {
     val request =
-        if (categoryId == null || categoryId == UNCATEGORIZED_CATEGORY_ID) {
-            LibraryUpdateRequest(keys = keys.toSet())
-        } else {
-            LibraryUpdateRequest(categoryId = categoryId)
-        }
+        if (ids.isEmpty()) LibraryUpdateRequest(keys = keys.toSet()) else LibraryUpdateRequest(categoryIds = ids)
 
     return LibraryUpdatePick(request = request, name = name)
 }

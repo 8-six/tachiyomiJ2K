@@ -6,7 +6,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.navigation.BrowseRoute
@@ -40,8 +39,7 @@ class MainNavigationTest {
         val destinations = MainDestination.entries
         val expectedRoutes =
             mapOf(
-                MainDestination.LIBRARY to LibraryRoute(kind = MediaKind.MANGA),
-                MainDestination.NOVELS to LibraryRoute(kind = MediaKind.NOVEL),
+                MainDestination.LIBRARY to LibraryRoute,
                 MainDestination.RECENTS to RecentsRoute,
                 MainDestination.BROWSE to BrowseRoute,
                 MainDestination.EXTENSIONS to ExtensionsRoute,
@@ -74,42 +72,6 @@ class MainNavigationTest {
     }
 
     @Test
-    fun `novel tab visibility follows automatic always and never`() {
-        assertFalse(novelsTabVisible(PreferenceValues.NOVELS_TAB_AUTO, availability = null))
-        assertFalse(novelsTabVisible(PreferenceValues.NOVELS_TAB_AUTO, availability = false))
-        assertTrue(novelsTabVisible(PreferenceValues.NOVELS_TAB_AUTO, availability = true))
-        assertTrue(novelsTabVisible(PreferenceValues.NOVELS_TAB_ALWAYS, availability = null))
-        assertTrue(novelsTabVisible(PreferenceValues.NOVELS_TAB_ALWAYS, availability = false))
-        assertFalse(novelsTabVisible(PreferenceValues.NOVELS_TAB_NEVER, availability = null))
-        assertFalse(novelsTabVisible(PreferenceValues.NOVELS_TAB_NEVER, availability = true))
-    }
-
-    @Test
-    fun `novel tab is definitively hidden only for never or automatic without novels`() {
-        assertFalse(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_AUTO, availability = null))
-        assertTrue(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_AUTO, availability = false))
-        assertFalse(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_AUTO, availability = true))
-        assertFalse(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_ALWAYS, availability = null))
-        assertFalse(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_ALWAYS, availability = false))
-        assertTrue(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_NEVER, availability = null))
-        assertTrue(novelsTabDefinitivelyHidden(PreferenceValues.NOVELS_TAB_NEVER, availability = true))
-    }
-
-    @Test
-    fun `main ui state derives novel visibility from mode and availability`() {
-        assertFalse(MainUiState().isNovelTabVisible)
-        assertFalse(MainUiState(isNovelAvailable = false).isNovelTabVisible)
-        assertTrue(MainUiState(isNovelAvailable = true).isNovelTabVisible)
-        assertTrue(MainUiState(novelsTab = PreferenceValues.NOVELS_TAB_ALWAYS).isNovelTabVisible)
-        assertFalse(
-            MainUiState(
-                novelsTab = PreferenceValues.NOVELS_TAB_NEVER,
-                isNovelAvailable = true,
-            ).isNovelTabVisible,
-        )
-    }
-
-    @Test
     fun `back returns to the starting destination only when enabled and away from it`() {
         val state =
             MainUiState(
@@ -123,7 +85,7 @@ class MainNavigationTest {
 
         val libraryStart = state.copy(startingTab = -1)
 
-        assertEquals(MainBackDecision.GoTo(MainDestination.LIBRARY), libraryStart.backDecision(MainDestination.NOVELS))
+        assertEquals(MainBackDecision.GoTo(MainDestination.LIBRARY), libraryStart.backDecision(MainDestination.BROWSE))
         assertEquals(MainBackDecision.Exit, libraryStart.backDecision(MainDestination.LIBRARY))
     }
 
@@ -136,32 +98,6 @@ class MainNavigationTest {
         assertTrue(shown.isBottomNavVisible)
         assertEquals(hidden.copy(isBottomNavVisible = true), shown)
         assertTrue(hidden.reduce(MainEvent.DestinationShown(null)).isBottomNavVisible)
-    }
-
-    @Test
-    fun `novel availability and tab mode events update the tri-state state`() {
-        val unknown = MainUiState(novelsTab = PreferenceValues.NOVELS_TAB_AUTO)
-
-        assertNull(unknown.isNovelAvailable)
-        assertFalse(unknown.isNovelTabVisible)
-
-        val available = unknown.reduce(MainEvent.NovelAvailabilityChanged(true))
-
-        assertTrue(available.isNovelAvailable == true)
-        assertTrue(available.isNovelTabVisible)
-
-        val unavailable = available.reduce(MainEvent.NovelAvailabilityChanged(false))
-
-        assertFalse(unavailable.isNovelAvailable == true)
-        assertFalse(unavailable.isNovelTabVisible)
-
-        val always = unknown.reduce(MainEvent.NovelsTabChanged(PreferenceValues.NOVELS_TAB_ALWAYS))
-
-        assertTrue(always.isNovelTabVisible)
-
-        val never = always.reduce(MainEvent.NovelsTabChanged(PreferenceValues.NOVELS_TAB_NEVER))
-
-        assertFalse(never.isNovelTabVisible)
     }
 
     @Test
@@ -195,7 +131,6 @@ class MainNavigationTest {
 
         assertEquals(-2, state.reduce(MainEvent.StartingTabChanged(-2)).startingTab)
         assertFalse(state.reduce(MainEvent.BackToStartChanged(false)).isBackToStart)
-        assertEquals(PreferenceValues.NOVELS_TAB_NEVER, state.reduce(MainEvent.NovelsTabChanged(2)).novelsTab)
         assertFalse(state.reduce(MainEvent.HideBottomNavOnScrollChanged(false)).isBottomNavAutoHideEnabled)
         assertEquals(
             PreferenceValues.SideNavMode.ALWAYS,

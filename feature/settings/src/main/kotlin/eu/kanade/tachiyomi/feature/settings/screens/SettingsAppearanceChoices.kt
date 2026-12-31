@@ -23,7 +23,6 @@ import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 private val DEFAULTS = SettingsUiState()
 internal val STARTING_TAB_VALUES = listOf(0, -1, -2, -3)
-internal val NOVELS_TAB_VALUES = listOf(0, 1, 2)
 internal val ALIGNMENT_VALUES = listOf(0, 1, 2)
 internal val NAV_LABEL_VALUES = listOf(0, 1, 2)
 
@@ -56,22 +55,6 @@ internal fun SettingsUiState.appFontChoice(resources: Resources): SettingsChoice
             },
         )
     }
-
-internal fun SettingsUiState.novelsTabChoice(resources: Resources): SettingsChoice =
-    SettingsChoice(
-        options =
-            NOVELS_TAB_VALUES.map { value ->
-                resources.getString(
-                    when (value) {
-                        PreferenceValues.NOVELS_TAB_ALWAYS -> R.string.always
-                        PreferenceValues.NOVELS_TAB_NEVER -> R.string.never
-                        else -> R.string.automatic
-                    },
-                )
-            },
-        selectedIndex = NOVELS_TAB_VALUES.indexOf(novelsTab).coerceAtLeast(0),
-        defaultIndex = NOVELS_TAB_VALUES.indexOf(DEFAULTS.novelsTab),
-    )
 
 internal fun SettingsUiState.navLabelsChoice(resources: Resources): SettingsChoice =
     SettingsChoice(

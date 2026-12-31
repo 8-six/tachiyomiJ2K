@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -26,7 +27,6 @@ import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
-import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadBadgeMode
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,26 +50,22 @@ class LibraryViewModelLibraryTest {
     val main = MainDispatcherExtension()
 
     @Test
-    fun `category selection is persisted per kind and filters the displayed entries`() =
+    fun `categories of manga and novels with one name are one, and the selected one is kept`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
                 // J2K narrows the list to the selected category only with every category hidden.
                 fixture.store.put("show_all_categories", false)
                 fixture.store.put("last_used_category", -1)
-                fixture.store.put("novel_last_used_category", -1)
                 val reading = fixture.createCategory("Reading", MediaKind.MANGA, order = 0)
                 val later = fixture.createCategory("Later", MediaKind.MANGA, order = 1)
-                val novelsA = fixture.createCategory("Novels A", MediaKind.NOVEL, order = 0)
-                val novelsB = fixture.createCategory("Novels B", MediaKind.NOVEL, order = 1)
+                val readingNovels = fixture.createCategory("Reading", MediaKind.NOVEL, order = 0)
                 val m1 = fixture.insertWork(path = "/m1", title = "Manga One", kind = MediaKind.MANGA)
                 val m2 = fixture.insertWork(path = "/m2", title = "Manga Two", kind = MediaKind.MANGA)
                 val n1 = fixture.insertWork(path = "/n1", title = "Novel One", kind = MediaKind.NOVEL)
-                val n2 = fixture.insertWork(path = "/n2", title = "Novel Two", kind = MediaKind.NOVEL)
 
                 fixture.attach(workId = m1, categoryId = reading)
                 fixture.attach(workId = m2, categoryId = later)
-                fixture.attach(workId = n1, categoryId = novelsA)
-                fixture.attach(workId = n2, categoryId = novelsB)
+                fixture.attach(workId = n1, categoryId = readingNovels)
 
                 val viewModel = fixture.viewModel()
 
@@ -77,10 +73,10 @@ class LibraryViewModelLibraryTest {
 
                 val initial = viewModel.state.value
 
-                assertEquals(listOf("Reading", "Later"), initial.mangaCategories.map { it.name })
-                assertEquals(listOf(1, 1), initial.mangaCategories.map { it.itemCount })
-                assertEquals(listOf("Novels A", "Novels B"), initial.novelCategories.map { it.name })
-                assertEquals(listOf("Manga One"), initial.titles())
+                assertEquals(listOf("Reading", "Later"), initial.categories.map { it.name })
+                assertEquals(listOf(2, 1), initial.categories.map { it.itemCount })
+                assertEquals(setOf(reading, readingNovels), initial.categories.first().ids)
+                assertEquals(listOf("Manga One", "Novel One"), initial.titles())
                 assertNull(initial.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(later))
@@ -88,40 +84,11 @@ class LibraryViewModelLibraryTest {
 
                 val laterState = viewModel.state.value
 
-                assertEquals(later, laterState.selectedMangaCategoryId)
+                assertEquals(later, laterState.selectedCategoryId)
                 assertEquals(listOf("Manga Two"), laterState.titles())
                 assertFalse(laterState.isLastUsedCategoryAtTop)
                 assertEquals(1, fixture.store.raw()["last_used_category"])
                 assertEquals(false, fixture.store.raw()["last_used_category_at_top"])
-
-                viewModel.onEvent(LibraryEvent.KindSelected(MediaKind.NOVEL))
-                advanceUntilIdle()
-
-                val novelState = viewModel.state.value
-
-                assertEquals(MediaKind.NOVEL, novelState.selectedKind)
-                assertEquals(listOf("Novel One"), novelState.titles())
-                assertNull(novelState.selectedCategoryId)
-
-                viewModel.onEvent(LibraryEvent.CategorySelected(novelsB))
-                advanceUntilIdle()
-
-                val novelSelected = viewModel.state.value
-
-                assertEquals(novelsB, novelSelected.selectedNovelCategoryId)
-                assertEquals(listOf("Novel Two"), novelSelected.titles())
-                assertEquals(1, fixture.store.raw()["novel_last_used_category"])
-                assertEquals(1, fixture.store.raw()["last_used_category"])
-                assertEquals(false, fixture.store.raw()["novel_last_used_category_at_top"])
-
-                viewModel.onEvent(LibraryEvent.KindSelected(MediaKind.MANGA))
-                advanceUntilIdle()
-
-                assertEquals(later, viewModel.state.value.selectedMangaCategoryId)
-                assertEquals(
-                    listOf("Manga Two"),
-                    viewModel.state.value.titles(),
-                )
             }
         }
 
@@ -130,7 +97,6 @@ class LibraryViewModelLibraryTest {
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
                 fixture.store.put("last_used_category", -1)
-                fixture.store.put("novel_last_used_category", -1)
                 val blue = fixture.insertWork(path = "/blue", title = "Blue Period", kind = MediaKind.MANGA)
                 val alpha =
                     fixture.insertWork(
@@ -140,7 +106,7 @@ class LibraryViewModelLibraryTest {
                         sourceId = 2L,
                     )
 
-                fixture.insertWork(path = "/novel", title = "Blue Novel", kind = MediaKind.NOVEL)
+                fixture.insertWork(path = "/novel", title = "Overlord", kind = MediaKind.NOVEL)
                 fixture.insertChapter(blue, "/blue/1", read = true)
                 fixture.insertChapter(blue, "/blue/2", read = false)
                 fixture.insertChapter(alpha, "/alpha/1", read = true)
@@ -157,7 +123,7 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
 
                 assertEquals(
-                    listOf("Alpha", "Blue Period"),
+                    listOf("Alpha", "Blue Period", "Overlord"),
                     viewModel.state.value.titles(),
                 )
                 assertEquals(listOf("Action", "Drama"), viewModel.state.value.filterOptions.tags)
@@ -190,7 +156,7 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
 
                 assertEquals(
-                    listOf("Alpha", "Blue Period"),
+                    listOf("Alpha", "Blue Period", "Overlord"),
                     viewModel.state.value.titles(),
                 )
 
@@ -219,7 +185,7 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
 
                 assertEquals(
-                    listOf("Blue Period", "Alpha"),
+                    listOf("Overlord", "Blue Period", "Alpha"),
                     viewModel.state.value.titles(),
                 )
                 assertEquals(0, fixture.store.raw()["library_sorting_mode"])
@@ -229,16 +195,16 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
 
                 assertEquals(
-                    listOf("Blue Period"),
+                    listOf("Overlord", "Blue Period"),
                     viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.FilterReset)
-                viewModel.onEvent(LibraryEvent.KindSelected(MediaKind.NOVEL))
+                viewModel.onEvent(LibraryEvent.FilterChanged(LibraryFilter(mediaKind = MediaKind.NOVEL)))
                 advanceUntilIdle()
 
                 assertEquals(
-                    listOf("Blue Novel"),
+                    listOf("Overlord"),
                     viewModel.state.value.titles(),
                 )
             }
@@ -249,7 +215,6 @@ class LibraryViewModelLibraryTest {
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
                 fixture.store.put("last_used_category", -1)
-                fixture.store.put("novel_last_used_category", -1)
                 val first = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
                 val second =
                     fixture.insertWork(
@@ -338,7 +303,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(setOf(category.toString()), fixture.store.raw()["collapsed_categories"])
                 assertTrue(
-                    viewModel.state.value.mangaCategories
+                    viewModel.state.value.categories
                         .single()
                         .isCollapsed,
                 )
@@ -355,14 +320,6 @@ class LibraryViewModelLibraryTest {
                 assertTrue(categorySection.isCollapsed)
                 assertFalse(uncategorizedSection.isCollapsed)
 
-                viewModel.onEvent(LibraryEvent.KindSelected(MediaKind.NOVEL))
-                advanceUntilIdle()
-
-                assertEquals(LibraryGrouping.CATEGORY, viewModel.state.value.grouping)
-                viewModel.onEvent(LibraryEvent.GroupingChanged(LibraryGrouping.LANGUAGE))
-                advanceUntilIdle()
-
-                assertEquals(7, fixture.store.raw()["novel_group_library_by"])
                 assertEquals(0, fixture.store.raw()["group_library_by"])
             }
         }
@@ -680,16 +637,16 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
                 viewModel.onEvent(LibraryEvent.CategorySelected(later))
                 advanceUntilIdle()
-                assertEquals(later, viewModel.state.value.selectedMangaCategoryId)
+                assertEquals(later, viewModel.state.value.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.FilterChanged(LibraryFilter(tags = listOf("Action"))))
                 advanceUntilIdle()
 
                 val filtered = viewModel.state.value
 
-                assertNull(filtered.selectedMangaCategoryId)
-                assertEquals(listOf("Reading"), filtered.mangaCategories.map { tab -> tab.name })
-                assertEquals(listOf(1), filtered.mangaCategories.map { tab -> tab.itemCount })
+                assertNull(filtered.selectedCategoryId)
+                assertEquals(listOf("Reading"), filtered.categories.map { tab -> tab.name })
+                assertEquals(listOf(1), filtered.categories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Reading"), filtered.sections.map { section -> section.title })
                 assertEquals(listOf("Blue Period"), filtered.titles())
 
@@ -699,8 +656,8 @@ class LibraryViewModelLibraryTest {
 
                 val shown = viewModel.state.value
 
-                assertEquals(listOf("Reading", "Later"), shown.mangaCategories.map { tab -> tab.name })
-                assertEquals(listOf(1, 0), shown.mangaCategories.map { tab -> tab.itemCount })
+                assertEquals(listOf("Reading", "Later"), shown.categories.map { tab -> tab.name })
+                assertEquals(listOf(1, 0), shown.categories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Reading", "Later"), shown.sections.map { section -> section.title })
                 assertTrue(
                     shown.sections
@@ -716,7 +673,7 @@ class LibraryViewModelLibraryTest {
 
                 val searched = viewModel.state.value
 
-                assertEquals(listOf(0, 1), searched.mangaCategories.map { tab -> tab.itemCount })
+                assertEquals(listOf(0, 1), searched.categories.map { tab -> tab.itemCount })
                 // The option is about filters: a search lists only the categories with a match.
                 assertEquals(listOf("Later"), searched.sections.map { section -> section.title })
                 assertEquals(listOf("Alpha"), searched.titles())
@@ -726,8 +683,8 @@ class LibraryViewModelLibraryTest {
 
                 val hidden = viewModel.state.value
 
-                assertEquals(listOf("Later"), hidden.mangaCategories.map { tab -> tab.name })
-                assertEquals(listOf(1), hidden.mangaCategories.map { tab -> tab.itemCount })
+                assertEquals(listOf("Later"), hidden.categories.map { tab -> tab.name })
+                assertEquals(listOf(1), hidden.categories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Later"), hidden.sections.map { section -> section.title })
             }
         }
@@ -1259,7 +1216,7 @@ class LibraryViewModelLibraryTest {
 
                 advanceUntilIdle()
 
-                assertEquals(reading, viewModel.state.value.selectedMangaCategoryId)
+                assertEquals(reading, viewModel.state.value.selectedCategoryId)
                 assertEquals(
                     listOf("Inside"),
                     viewModel.state.value.titles(),
@@ -1277,7 +1234,7 @@ class LibraryViewModelLibraryTest {
 
                 advanceUntilIdle()
 
-                assertNull(viewModel.state.value.selectedMangaCategoryId)
+                assertNull(viewModel.state.value.selectedCategoryId)
                 assertEquals(
                     listOf("Alpha"),
                     viewModel.state.value.titles(),
@@ -1365,13 +1322,13 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf(ToggleableState.On, ToggleableState.Off),
-                    picks.items.map { pick -> pick.state },
+                    picks.map { pick -> pick.state },
                 )
 
-                val laterKey = picks.items[1].key
-                val change = LibraryCategoryChange(added = setOf(laterKey), removed = setOf(picks.items[0].key))
+                val laterName = picks[1].name
+                val change = LibraryCategoryChange(added = setOf(laterName), removed = setOf(picks[0].name))
 
-                viewModel.onEvent(LibraryEvent.SelectionCategoriesSet(change = change, movedTo = laterKey.name))
+                viewModel.onEvent(LibraryEvent.SelectionCategoriesSet(change = change, movedTo = laterName))
                 advanceUntilIdle()
 
                 val moved = viewModel.state.value
@@ -1379,19 +1336,19 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(LibraryNotice.CategoriesSet(id = notice.id, movedTo = "Later"), notice)
                 assertFalse(moved.isSelecting)
-                assertEquals(listOf(1, 1), moved.mangaCategories.map { category -> category.itemCount })
+                assertEquals(listOf(1, 1), moved.categories.map { category -> category.itemCount })
 
                 viewModel.onEvent(LibraryEvent.NoticeUndone(notice))
                 advanceUntilIdle()
 
                 assertEquals(
                     listOf(2, 0),
-                    viewModel.state.value.mangaCategories
+                    viewModel.state.value.categories
                         .map { category -> category.itemCount },
                 )
                 assertEquals(
                     later,
-                    viewModel.state.value.mangaCategories[1]
+                    viewModel.state.value.categories[1]
                         .id,
                 )
             }
@@ -1465,7 +1422,7 @@ class LibraryViewModelLibraryTest {
         }
 
     @Test
-    fun `removing only the downloads keeps the works and download unread queues their chapters`() =
+    fun `removing only the downloads keeps the works and a download queues their chapters`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
                 fixture.store.put("last_used_category", -1)
@@ -1489,74 +1446,15 @@ class LibraryViewModelLibraryTest {
                 assertEquals(listOf("Alpha"), viewModel.state.value.libraryTitles())
 
                 viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
-                viewModel.onEvent(LibraryEvent.SelectionDownloaded)
+                viewModel.onEvent(LibraryEvent.SelectionDownloaded(LibraryDownloadAmount.NEXT_FIVE))
                 advanceUntilIdle()
 
                 val queued = checkNotNull(viewModel.state.value.notice)
 
                 assertEquals(LibraryNotice.DownloadsQueued(id = queued.id, count = 2), queued)
                 assertEquals(listOf(setOf(alpha.key)), fixture.downloads.downloaded)
+                assertEquals(listOf(LibraryDownloadAmount.NEXT_FIVE), fixture.downloads.amounts)
                 assertFalse(viewModel.state.value.isSelecting)
-            }
-        }
-
-    @Test
-    fun `filter order is persisted and restored through the j2k key`() =
-        runTest(main.testDispatcher) {
-            withLibrary(testScheduler) { fixture ->
-                val viewModel = fixture.viewModel()
-
-                advanceUntilIdle()
-
-                assertEquals(LibraryFilterItem.DEFAULT_ORDER, viewModel.state.value.filterOrder)
-
-                val order =
-                    listOf(
-                        LibraryFilterItem.TRACKED,
-                        LibraryFilterItem.BOOKMARKED,
-                        LibraryFilterItem.SERIES_TYPE,
-                        LibraryFilterItem.COMPLETED,
-                        LibraryFilterItem.DOWNLOADED,
-                        LibraryFilterItem.UNREAD,
-                        LibraryFilterItem.UNREAD_PROGRESS,
-                    )
-
-                viewModel.onEvent(LibraryEvent.FilterOrderChanged(order))
-                advanceUntilIdle()
-
-                assertEquals("tbmcdru", fixture.store.raw()["filter_order"])
-                assertEquals(order, viewModel.state.value.filterOrder)
-
-                val restored = fixture.viewModel()
-
-                advanceUntilIdle()
-
-                assertEquals(order, restored.state.value.filterOrder)
-                assertEquals(listOf(SeriesType.MANGA), restored.state.value.filterOptions.seriesTypes)
-            }
-        }
-
-    @Test
-    fun `filter tutorial dismissal is persisted and restored through the j2k key`() =
-        runTest(main.testDispatcher) {
-            withLibrary(testScheduler) { fixture ->
-                val viewModel = fixture.viewModel()
-
-                advanceUntilIdle()
-
-                assertFalse(viewModel.state.value.isFilterTutorialShown)
-
-                viewModel.onEvent(LibraryEvent.FilterTutorialDismissed)
-                advanceUntilIdle()
-
-                assertEquals(true, fixture.store.raw()["shown_filter_tutorial"])
-                assertTrue(viewModel.state.value.isFilterTutorialShown)
-
-                val restored = fixture.viewModel()
-
-                advanceUntilIdle()
-
-                assertTrue(restored.state.value.isFilterTutorialShown)
             }
         }
 

@@ -117,7 +117,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
-import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
@@ -139,9 +138,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTipCard
 import eu.kanade.tachiyomi.core.ui.components.TachiToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTonalIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTriStateCheckbox
-import eu.kanade.tachiyomi.core.ui.components.TachiTriStateRow
 import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalSlider
@@ -162,6 +161,7 @@ private val CardPadding = 12.dp
 private val RowGap = 12.dp
 private const val PROGRESS = 0.6f
 
+@Suppress("LongMethod") // One specimen after the other.
 @Composable
 internal fun ButtonSection() {
     KitSection("Buttons") {
@@ -186,6 +186,8 @@ internal fun ButtonSection() {
             TachiIconToggleButton(checked = false, onCheckedChange = {}) { KitIcon() }
             TachiIconToggleButton(checked = true, onCheckedChange = {}) { KitIcon() }
         }
+
+        SpecimenRow("TachiTooltip, on a long press") { TachiTooltip(label = "Refresh") { KitIcon() } }
 
         SpecimenRow("TachiToggleButton, TachiOutlinedToggleButton") {
             listOf(true, false).forEach { isOn ->
@@ -392,14 +394,12 @@ internal fun RowSection() {
             TachiTipCard(text = "What the page does not show", onDismiss = {})
         }
 
-        Specimen("TachiCheckRow, TachiRadioRow, TachiSwitchRow, TachiTriStateRow") {
+        Specimen("TachiCheckRow, TachiRadioRow, TachiSwitchRow") {
             TachiCheckRow(isChecked = true, onCheckedChange = {}) { Text("Check") }
             TachiRadioRow(isSelected = true, onClick = {}) { Text("Radio") }
             TachiSwitchRow(isChecked = true, onCheckedChange = {}) {
                 Text(text = "Switch", modifier = Modifier.weight(1f))
             }
-
-            TachiTriStateRow(state = ToggleableState.Indeterminate, onClick = {}) { Text("Three states") }
         }
 
         Specimen("TachiHeadingText") { TachiHeadingText(text = "A heading") }
@@ -413,8 +413,7 @@ internal fun RowSection() {
 @Composable
 internal fun SettingsSection() {
     KitSection("Settings") {
-        Specimen("TachiSettingsSection, TachiSettingsGroup") {
-            TachiSettingsSection(title = "Reading")
+        Specimen("TachiSettingsGroup") {
             TachiSettingsGroup(
                 items =
                     listOf(

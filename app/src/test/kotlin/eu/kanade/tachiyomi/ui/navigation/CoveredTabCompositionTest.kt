@@ -105,35 +105,6 @@ class CoveredTabCompositionTest {
         }
     }
 
-    @Test
-    fun `the closed filter drawer waits until the library has arrived`() {
-        withDatabase { database ->
-            val graph = graphWithLibrary(database)
-
-            composeRule.setContent {
-                var state by remember { mutableStateOf(MainUiState(startingTab = 0)) }
-
-                TachiTheme(dynamicColor = false) {
-                    TachiNavDisplay(graph = graph, state = state, onEvent = { event -> state = state.reduce(event) })
-                }
-            }
-
-            composeRule.waitUntilAtLeastOneExists(entry, timeoutMillis = 5_000)
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
-
-            val arriving =
-                composedBy { composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).performClick() }
-
-            assertTrue("library", arriving.any { info -> ".LibraryContent " in info })
-            assertFalse("arriving", arriving.any(::isDrawerContent))
-
-            // Then it is made ready, so the first open does not wait for it.
-            assertTrue("at rest", composedBy { composeRule.mainClock.advanceTimeBy(1_000) }.any(::isDrawerContent))
-        }
-    }
-
-    private fun isDrawerContent(info: String): Boolean = ".DrawerContent " in info
-
     private fun isLibraryComposedBy(action: () -> Unit): Boolean =
         composedBy(action).any { info -> ".LibraryContent " in info }
 

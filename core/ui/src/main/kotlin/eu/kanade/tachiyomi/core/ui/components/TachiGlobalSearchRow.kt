@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.R
 
@@ -33,7 +34,7 @@ fun TachiGlobalSearchRow(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().padding(horizontal = scaled(RowEdge) / 2, vertical = scaled(RowEdge) / 4),
+        modifier = modifier.fillMaxWidth().padding(horizontal = TachiTokens.CardMargin, vertical = scaled(RowEdge) / 4),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,

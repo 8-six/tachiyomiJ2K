@@ -62,8 +62,7 @@ class LibraryFoldMotionTest {
                                 coverRatios = emptyMap(),
                                 isHeaderShown = true,
                             ),
-                        onEntryClick = {},
-                        onEvent = {},
+                        actions = LibraryGridActions(),
                     )
                 }
             }

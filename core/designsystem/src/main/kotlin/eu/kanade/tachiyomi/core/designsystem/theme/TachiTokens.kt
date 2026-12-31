@@ -7,7 +7,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
 private val BaseMargin = 16.dp
-private val BaseCardMargin = 10.dp
 
 object TachiTokens {
     val TouchTarget = 48.dp
@@ -20,11 +19,11 @@ object TachiTokens {
         @ReadOnlyComposable
         get() = scaled(BaseMargin)
 
-    /** The room beside a card of a list, smaller than that of the text around it, as in J2K. */
+    /** The room beside a card of a list, in line with the titles and covers around it. */
     val CardMargin: Dp
         @Composable
         @ReadOnlyComposable
-        get() = scaled(BaseCardMargin)
+        get() = ListHorizontalMargin
 
     /** Where the text of a card starts, for a title or a note that stands over or under one. */
     val CardTextMargin: Dp

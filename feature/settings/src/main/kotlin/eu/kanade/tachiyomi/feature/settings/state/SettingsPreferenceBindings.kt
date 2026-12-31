@@ -49,7 +49,6 @@ internal class SettingsPreferenceBindings(
                 showSourcesInShortcuts(),
                 openChapterInShortcuts(),
                 hideNotificationContent(),
-                novelsTab(),
                 hideBottomNavOnScroll(),
                 navLabels(),
                 sideNavMode(),
@@ -105,7 +104,6 @@ internal class SettingsPreferenceBindings(
                 isSourcesInShortcuts = showSourcesInShortcuts().get(),
                 isChapterOpenedFromShortcuts = openChapterInShortcuts().get(),
                 isNotificationContentHidden = hideNotificationContent().get(),
-                novelsTab = novelsTab().get(),
                 isBottomNavAutoHideEnabled = hideBottomNavOnScroll().get(),
                 navLabels = navLabels().get(),
                 sideNavMode = PreferenceValues.SideNavMode.fromValue(sideNavMode().get()),
@@ -261,7 +259,6 @@ internal class SettingsPreferenceBindings(
 
     private fun persistNavigation(event: SettingsEvent.Navigation) {
         when (event) {
-            is SettingsEvent.NovelsTabChanged -> preferences.novelsTab().set(event.value)
             is SettingsEvent.HideBottomNavOnScrollChanged -> preferences.hideBottomNavOnScroll().set(event.isEnabled)
             is SettingsEvent.SideNavModeChanged -> preferences.sideNavMode().set(event.mode.prefValue)
             is SettingsEvent.SideNavIconAlignmentChanged -> preferences.sideNavIconAlignment().set(event.alignment)

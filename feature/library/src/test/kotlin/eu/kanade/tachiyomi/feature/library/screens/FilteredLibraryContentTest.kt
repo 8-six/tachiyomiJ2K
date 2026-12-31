@@ -26,9 +26,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryScope
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_PANEL_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
@@ -56,7 +55,6 @@ class FilteredLibraryContentTest {
         LibraryUiState(
             isLoading = false,
             scope = LibraryScope(tags = listOf("Drama")),
-            scopeCounts = mapOf(MediaKind.MANGA to 3, MediaKind.NOVEL to 1),
             sections =
                 listOf(
                     section(id = 4L, name = "Reading", titles = listOf("Blue Period", "Frieren")),
@@ -76,21 +74,13 @@ class FilteredLibraryContentTest {
     }
 
     @Test
-    fun `the bar has group and display options but no filter or search`() {
+    fun `the bar has the panel but no filter or search`() {
         show(filtered)
 
         composeRule.onNodeWithContentDescription("Filter").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Search").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Group library by…").performClick()
-        composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertExists()
-    }
-
-    @Test
-    fun `display options open their sheet`() {
-        show(filtered)
-        composeRule.onNodeWithContentDescription("Display options").performClick()
-
-        composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
+        composeRule.onNodeWithContentDescription("Appearance").performClick()
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).assertExists()
     }
 
     @Test
@@ -105,25 +95,10 @@ class FilteredLibraryContentTest {
     }
 
     @Test
-    fun `the switch changes between manga and novels`() {
-        show(filtered)
-        composeRule.onNodeWithText("Novels (1)").performClick()
-
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.KindSelected(MediaKind.NOVEL)), events)
-    }
-
-    @Test
-    fun `one kind needs no switch`() {
-        show(filtered.copy(scopeCounts = mapOf(MediaKind.MANGA to 3)))
-
-        composeRule.onNodeWithText("Manga (3)").assertDoesNotExist()
-    }
-
-    @Test
     fun `a scope without works says so and offers nothing to clear`() {
-        show(filtered.copy(sections = emptyList(), scopeCounts = emptyMap()))
+        show(filtered.copy(sections = emptyList()))
 
-        composeRule.onNodeWithText("Nothing in your library matches").assertIsDisplayed()
+        composeRule.onNodeWithText("No works").assertIsDisplayed()
         composeRule.onNodeWithText("Clear filters").assertDoesNotExist()
     }
 
@@ -156,7 +131,7 @@ class FilteredLibraryContentTest {
 
     @Test
     fun filteredEmpty() {
-        show(filtered.copy(sections = emptyList(), scopeCounts = emptyMap()))
+        show(filtered.copy(sections = emptyList()))
         composeRule.onRoot().captureRoboImage()
     }
 

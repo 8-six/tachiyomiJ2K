@@ -85,12 +85,14 @@ fun NewCategoryButton(
     }
 }
 
+/** Names a new category; a name in [taken] cannot be used again. */
 @Suppress("UnstableCollections") // The names come from the dialog's rows and change with them.
 @Composable
-private fun NewCategoryDialog(
+fun NewCategoryDialog(
     taken: List<String>,
     onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
@@ -99,6 +101,7 @@ private fun NewCategoryDialog(
 
     TachiAlertDialog(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         title = { Text(text = stringResource(R.string.ui_new_category)) },
         text = {
             TachiTextField(

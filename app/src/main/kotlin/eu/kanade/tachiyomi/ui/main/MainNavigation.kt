@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.ui.navigation.BrowseRoute
 import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
@@ -19,8 +18,8 @@ const val ACTION_OPEN_UPDATES = "eu.kanade.tachiyomi.action.OPEN_UPDATES"
 
 fun destinationOf(route: NavKey?): MainDestination? =
     when (route) {
-        is LibraryRoute -> {
-            if (route.kind == MediaKind.NOVEL) MainDestination.NOVELS else MainDestination.LIBRARY
+        LibraryRoute -> {
+            MainDestination.LIBRARY
         }
 
         RecentsRoute -> {
@@ -46,8 +45,7 @@ fun destinationOf(route: NavKey?): MainDestination? =
 
 fun routeFor(destination: MainDestination): NavKey =
     when (destination) {
-        MainDestination.LIBRARY -> LibraryRoute(kind = MediaKind.MANGA)
-        MainDestination.NOVELS -> LibraryRoute(kind = MediaKind.NOVEL)
+        MainDestination.LIBRARY -> LibraryRoute
         MainDestination.RECENTS -> RecentsRoute
         MainDestination.BROWSE -> BrowseRoute
         MainDestination.EXTENSIONS -> ExtensionsRoute

@@ -12,7 +12,7 @@ import eu.kanade.tachiyomi.domain.track.TrackProgressSync
  * read mark reaches the trackers.
  */
 internal class LibraryBulkActions(
-    editing: LibraryEditingRepository,
+    private val editing: LibraryEditingRepository,
     private val downloads: LibraryDownloads,
     private val tracking: TrackProgressSync,
 ) {
@@ -42,7 +42,7 @@ internal class LibraryBulkActions(
         movedTo: String?,
     ): LibraryNotice {
         settle()
-        val snapshot = bulk.setWorksCategories(keys = keys, added = change.added, removed = change.removed)
+        val snapshot = editing.shared.assign(keys = keys, added = change.added, removed = change.removed)
 
         return post(LibraryNotice.CategoriesSet(id = ++noticeId, movedTo = movedTo)) {
             bulk.restoreMemberships(snapshot)
@@ -83,10 +83,13 @@ internal class LibraryBulkActions(
         return post(LibraryNotice.WorksEdited(id = ++noticeId)) { bulk.restoreWorkEdits(snapshot) }
     }
 
-    suspend fun downloadUnread(keys: Set<WorkKey>): LibraryNotice {
+    suspend fun download(
+        keys: Set<WorkKey>,
+        amount: LibraryDownloadAmount,
+    ): LibraryNotice {
         settle()
 
-        return LibraryNotice.DownloadsQueued(id = ++noticeId, count = downloads.downloadUnread(keys))
+        return LibraryNotice.DownloadsQueued(id = ++noticeId, count = downloads.download(keys = keys, amount = amount))
     }
 
     suspend fun undo(notice: LibraryNotice) {

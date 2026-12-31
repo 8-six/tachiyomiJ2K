@@ -28,11 +28,10 @@ import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val DragElevation = 6.dp
-private const val CREATE_KEY = "create"
 private const val EMPTY_KEY = "empty"
 
 /**
- * "Create new category" and then the categories in their order. Dragging a handle reorders them;
+ * The categories in their order. Dragging a handle reorders them;
  * screen readers get Move up and Move down on each row instead.
  */
 @Composable
@@ -47,13 +46,6 @@ internal fun CategoriesList(
     val order = remember(categories) { CategoryOrder(categories) }
 
     LazyColumn(modifier = modifier, state = listState, contentPadding = contentPadding) {
-        item(key = CREATE_KEY) {
-            CreateCategoryItem(
-                onClick = { onAction(CategoryAction.Create) },
-                modifier = Modifier.tachiCardRow(isFirst = true, isLast = order.rows.isEmpty()),
-            )
-        }
-
         if (order.rows.isEmpty()) {
             item(key = EMPTY_KEY) {
                 EmptyState(title = stringResource(R.string.library_no_categories_yet))
@@ -80,7 +72,7 @@ private fun LazyItemScope.ReorderableCategoryItem(
     val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnAction(CategoryAction.Reorder(ids)) }
     val isDragged = reorder.draggedId == row.id
     val placement = if (isDragged) Modifier.dragged(reorder) else tachiRowMotion()
-    val card = Modifier.tachiCardRow(isFirst = false, isLast = index == order.rows.lastIndex)
+    val card = Modifier.tachiCardRow(isFirst = index == 0, isLast = index == order.rows.lastIndex)
     val moveLabels = stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
 
     Box(

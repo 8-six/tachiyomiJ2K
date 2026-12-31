@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.library.state
 
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.FilterState
@@ -29,7 +28,7 @@ class LibraryPreferencesAdapterTest {
     fun `defaults use comfortable grid category grouping and count badges`() {
         val adapter = adapter(FakePreferenceStore())
 
-        val snapshot = adapter.read(MediaKind.MANGA)
+        val snapshot = adapter.read()
 
         assertEquals(LibraryLayout.COMFORTABLE_GRID, snapshot.display.layout)
         assertEquals(1f, snapshot.display.gridSize)
@@ -39,24 +38,6 @@ class LibraryPreferencesAdapterTest {
         assertEquals(UnreadBadgeMode.COUNT, snapshot.badgeSettings.unreadMode)
         assertNull(snapshot.searchSuggestion)
         assertTrue(snapshot.isSmartMergeEnabled)
-        assertEquals(LibraryFilterItem.DEFAULT_ORDER, snapshot.filterOrder)
-        assertFalse(snapshot.isFilterTutorialShown)
-    }
-
-    @Test
-    fun `the first-use tips are pending until j2k's keys say they were shown`() {
-        val store = FakePreferenceStore()
-        val adapter = adapter(store)
-        val before = adapter.read(MediaKind.MANGA).display
-
-        adapter.setDisplay(before.copy(hopperGravity = 2, isHopperTipPending = false, isLongPressTipPending = false))
-        val after = adapter.read(MediaKind.MANGA).display
-
-        assertTrue(before.isHopperTipPending)
-        assertTrue(before.isLongPressTipPending)
-        assertFalse(after.isHopperTipPending)
-        assertFalse(after.isLongPressTipPending)
-        assertEquals(2, after.hopperGravity)
     }
 
     @Test
@@ -69,7 +50,7 @@ class LibraryPreferencesAdapterTest {
             runCurrent()
             val atStart = reloads
 
-            adapter(store).setFilterTutorialShown(true)
+            adapter(store).setGrouping(LibraryGrouping.TAG)
             runCurrent()
 
             assertEquals(1, atStart)
@@ -77,15 +58,12 @@ class LibraryPreferencesAdapterTest {
         }
 
     @Test
-    fun `reads existing j2k keys including per kind category grouping and selection`() {
+    fun `reads existing j2k keys`() {
         val store = FakePreferenceStore()
 
         store.put("last_used_category", 3)
-        store.put("novel_last_used_category", 7)
         store.put("last_used_category_at_top", false)
-        store.put("novel_last_used_category_at_top", true)
         store.put("group_library_by", 2)
-        store.put("novel_group_library_by", 6)
         store.put("pref_display_library_layout", 3)
         store.put("grid_size_float", 1.25f)
         store.put("uniform_grid", false)
@@ -93,7 +71,6 @@ class LibraryPreferencesAdapterTest {
         store.put("outline_on_covers", false)
         store.put("compact_grid_authors", true)
         store.put("display_source_badge", true)
-        store.put("display_number_of_items", true)
         store.put("show_empty_categories_filtering", true)
         store.put("show_library_search_suggestions", true)
         store.put("collapsed_dynamic_at_bottom", true)
@@ -117,15 +94,11 @@ class LibraryPreferencesAdapterTest {
         store.put(key = "library_search_suggestion", value = "Blue Period")
         val adapter = adapter(store)
 
-        val manga = adapter.read(MediaKind.MANGA)
-        val novel = adapter.read(MediaKind.NOVEL)
+        val manga = adapter.read()
 
         assertEquals(3, manga.lastUsedCategoryOrder)
         assertFalse(manga.isLastUsedCategoryAtTop)
-        assertEquals(7, novel.lastUsedCategoryOrder)
-        assertTrue(novel.isLastUsedCategoryAtTop)
         assertEquals(LibraryGrouping.SOURCE, manga.grouping)
-        assertEquals(LibraryGrouping.AUTHOR, novel.grouping)
         assertEquals(LibraryLayout.COVER_ONLY_GRID, manga.display.layout)
         assertEquals(1.25f, manga.display.gridSize)
         assertFalse(manga.display.isUniformGrid)
@@ -133,7 +106,6 @@ class LibraryPreferencesAdapterTest {
         assertFalse(manga.display.isOutlineOnCovers)
         assertTrue(manga.display.isCompactGridAuthors)
         assertTrue(manga.display.isSourceBadgeShown)
-        assertTrue(manga.display.isCategoryItemCountShown)
         assertTrue(manga.display.isShowingEmptyCategoriesWhileFiltering)
         assertTrue(manga.display.isShowingSearchSuggestions)
         assertTrue(manga.display.isCollapsedDynamicAtBottom)
@@ -188,7 +160,7 @@ class LibraryPreferencesAdapterTest {
         store.put("cover_colors", setOf("bad", "4|not-int", "5|10|20"))
         val adapter = adapter(store)
 
-        val snapshot = adapter.read(MediaKind.MANGA)
+        val snapshot = adapter.read()
 
         assertEquals(LibraryLayout.COMFORTABLE_GRID, snapshot.display.layout)
         assertEquals(LibrarySort.TITLE, snapshot.sorting.sort)
@@ -203,16 +175,13 @@ class LibraryPreferencesAdapterTest {
     }
 
     @Test
-    fun `writes use the existing j2k keys per kind`() {
+    fun `writes use the existing j2k keys`() {
         val store = FakePreferenceStore()
         val adapter = adapter(store)
 
-        adapter.setLastUsedCategory(MediaKind.MANGA, 2)
-        adapter.setLastUsedCategory(MediaKind.NOVEL, 5)
-        adapter.setLastUsedCategoryAtTop(MediaKind.MANGA, false)
-        adapter.setLastUsedCategoryAtTop(MediaKind.NOVEL, true)
-        adapter.setGrouping(MediaKind.MANGA, LibraryGrouping.TAG)
-        adapter.setGrouping(MediaKind.NOVEL, LibraryGrouping.LANGUAGE)
+        adapter.setLastUsedCategory(2)
+        adapter.setLastUsedCategoryAtTop(false)
+        adapter.setGrouping(LibraryGrouping.TAG)
         adapter.setFilter(
             LibraryFilter(
                 unread = UnreadFilter.EXCLUDE,
@@ -239,7 +208,6 @@ class LibraryPreferencesAdapterTest {
                 isStaggeredGrid = true,
                 isOutlineOnCovers = false,
                 isCompactGridAuthors = true,
-                isCategoryItemCountShown = true,
                 isSourceBadgeShown = true,
                 isShowingEmptyCategoriesWhileFiltering = true,
                 isShowingSearchSuggestions = true,
@@ -250,11 +218,8 @@ class LibraryPreferencesAdapterTest {
         adapter.setCollapsedDynamicGroups(setOf("1▄╪\t▄╪\t▄Action"))
 
         assertEquals(2, store.raw()["last_used_category"])
-        assertEquals(5, store.raw()["novel_last_used_category"])
         assertEquals(false, store.raw()["last_used_category_at_top"])
-        assertEquals(true, store.raw()["novel_last_used_category_at_top"])
         assertEquals(1, store.raw()["group_library_by"])
-        assertEquals(7, store.raw()["novel_group_library_by"])
         assertEquals(2, store.raw()["pref_filter_unread_key"])
         assertEquals(1, store.raw()["pref_filter_downloaded_key"])
         assertEquals(0, store.raw()["pref_filter_completed_key"])
@@ -290,7 +255,7 @@ class LibraryPreferencesAdapterTest {
 
                     adapter.setSorting(sorting)
 
-                    assertEquals(sorting, adapter.read(MediaKind.MANGA).sorting)
+                    assertEquals(sorting, adapter.read().sorting)
                 }
             }
         }
@@ -318,12 +283,12 @@ class LibraryPreferencesAdapterTest {
         adapter.setSearchSuggestion("Blue Period")
 
         assertEquals("Blue Period", store.raw()["library_search_suggestion"])
-        assertEquals("Blue Period", adapter.read(MediaKind.MANGA).searchSuggestion)
+        assertEquals("Blue Period", adapter.read().searchSuggestion)
 
         adapter.setSearchSuggestion(null)
 
         assertEquals("", store.raw()["library_search_suggestion"])
-        assertNull(adapter.read(MediaKind.MANGA).searchSuggestion)
+        assertNull(adapter.read().searchSuggestion)
     }
 
     @Test
@@ -337,78 +302,42 @@ class LibraryPreferencesAdapterTest {
 
         assertEquals(setOf("1|1.5"), store.raw()["cover_ratio"])
         assertEquals(setOf("1|10|20"), store.raw()["cover_colors"])
-        assertEquals(mapOf(1L to 1.5f), adapter(store).read(MediaKind.MANGA).coverRatios)
-        assertEquals(mapOf(1L to colors), adapter(store).read(MediaKind.MANGA).coverColors)
+        assertEquals(mapOf(1L to 1.5f), adapter(store).read().coverRatios)
+        assertEquals(mapOf(1L to colors), adapter(store).read().coverColors)
 
         adapter.setCoverRatios(mapOf(1L to 2.0f))
         adapter.setCoverColors(mapOf(1L to LibraryCoverColors(dominant = 30, text = 40)))
 
         assertEquals(setOf("1|2.0"), store.raw()["cover_ratio"])
         assertEquals(setOf("1|30|40"), store.raw()["cover_colors"])
-        assertEquals(mapOf(1L to 2.0f), adapter(store).read(MediaKind.MANGA).coverRatios)
+        assertEquals(mapOf(1L to 2.0f), adapter(store).read().coverRatios)
         assertEquals(
             mapOf(1L to LibraryCoverColors(dominant = 30, text = 40)),
-            adapter(store).read(MediaKind.MANGA).coverColors,
+            adapter(store).read().coverColors,
         )
 
         adapter.setCoverRatios(emptyMap())
         adapter.setCoverColors(emptyMap())
 
-        assertTrue(adapter(store).read(MediaKind.MANGA).coverRatios.isEmpty())
-        assertTrue(adapter(store).read(MediaKind.MANGA).coverColors.isEmpty())
+        assertTrue(adapter(store).read().coverRatios.isEmpty())
+        assertTrue(adapter(store).read().coverColors.isEmpty())
     }
 
     @Test
-    fun `filter order reads and writes the j2k letters and completes missing groups`() {
-        val store = FakePreferenceStore()
-
-        store.put(key = "filter_order", value = "trud")
-        val adapter = adapter(store)
-
-        assertEquals(
-            listOf(
-                LibraryFilterItem.TRACKED,
-                LibraryFilterItem.UNREAD,
-                LibraryFilterItem.UNREAD_PROGRESS,
-                LibraryFilterItem.DOWNLOADED,
-                LibraryFilterItem.COMPLETED,
-                LibraryFilterItem.SERIES_TYPE,
-                LibraryFilterItem.BOOKMARKED,
-            ),
-            adapter.read(MediaKind.MANGA).filterOrder,
-        )
-
-        val custom =
-            listOf(
-                LibraryFilterItem.BOOKMARKED,
-                LibraryFilterItem.SERIES_TYPE,
-                LibraryFilterItem.TRACKED,
-                LibraryFilterItem.COMPLETED,
-                LibraryFilterItem.DOWNLOADED,
-                LibraryFilterItem.UNREAD,
-                LibraryFilterItem.UNREAD_PROGRESS,
-            )
-
-        adapter.setFilterOrder(custom)
-
-        assertEquals("bmtcdru", store.raw()["filter_order"])
-        assertEquals(custom, adapter.read(MediaKind.MANGA).filterOrder)
-    }
-
-    @Test
-    fun `filter tutorial flag persists through the j2k key`() {
+    fun `the way to another category and the folded row have keys of their own`() {
         val store = FakePreferenceStore()
         val adapter = adapter(store)
+        val before = adapter.read().display
 
-        assertFalse(adapter.read(MediaKind.MANGA).isFilterTutorialShown)
+        adapter.setDisplay(before.copy(categoryJump = LibraryCategoryJump.BUTTON, isCollapsedAsRow = false))
+        val after = adapter.read().display
 
-        adapter.setFilterTutorialShown(true)
-
-        assertEquals(true, store.raw()["shown_filter_tutorial"])
-        assertTrue(adapter.read(MediaKind.MANGA).isFilterTutorialShown)
-        val stored = FakePreferenceStore().apply { put(key = "shown_filter_tutorial", value = true) }
-
-        assertTrue(adapter(stored).read(MediaKind.MANGA).isFilterTutorialShown)
+        assertEquals(LibraryCategoryJump.NONE, before.categoryJump)
+        assertTrue(before.isCollapsedAsRow)
+        assertEquals(LibraryCategoryJump.BUTTON, after.categoryJump)
+        assertFalse(after.isCollapsedAsRow)
+        assertEquals(2, store.raw()["library_category_jump"])
+        assertEquals(false, store.raw()["library_collapsed_categories_as_row"])
     }
 
     private fun adapter(store: FakePreferenceStore): LibraryPreferencesAdapter =

@@ -16,7 +16,6 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
-import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
@@ -43,7 +42,6 @@ class LibraryUpdateTest {
     private val loaded =
         LibraryUiState(
             isLoading = false,
-            display = LibraryDisplaySettings(isCategoryUpdateButtonHidden = false),
             sections =
                 listOf(
                     LibrarySection(
@@ -102,13 +100,6 @@ class LibraryUpdateTest {
     }
 
     @Test
-    fun `the refresh buttons are hidden by default`() {
-        show(loaded.copy(display = LibraryDisplaySettings()))
-
-        composeRule.onNodeWithContentDescription("Update Reading").assertDoesNotExist()
-    }
-
-    @Test
     fun `a lone section has no refresh button`() {
         show(loaded.copy(sections = loaded.sections.take(1)))
 
@@ -116,24 +107,10 @@ class LibraryUpdateTest {
     }
 
     @Test
-    fun `the update snackbar names the category and cancel stops the update`() {
-        val events = mutableListOf<LibraryEvent>()
-        val notice = LibraryNotice.UpdateStarted(id = 1L, name = "Reading", isQueued = true)
-
-        show(loaded.copy(notice = notice), onEvent = { events += it })
-        composeRule.onNodeWithText("Updating Reading").assertExists()
-        composeRule.onNodeWithText("Cancel").performClick()
-        composeRule.waitForIdle()
-
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.NoticeUndone(notice)), events)
-    }
-
-    @Test
-    fun `an update that already waits says so without cancel`() {
-        show(loaded.copy(notice = LibraryNotice.UpdateStarted(id = 1L, name = null, isQueued = false)))
+    fun `an update that already waits says so`() {
+        show(loaded.copy(notice = LibraryNotice.UpdateQueued(id = 1L, name = null)))
 
         composeRule.onNodeWithText("The library update is already in queue").assertExists()
-        composeRule.onNodeWithText("Cancel").assertDoesNotExist()
     }
 
     @Test

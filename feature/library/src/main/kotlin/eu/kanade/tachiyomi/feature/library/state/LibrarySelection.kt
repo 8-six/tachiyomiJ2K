@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibrarySource
@@ -38,6 +39,14 @@ internal fun LibraryUiState.reduceBulk(event: LibraryEvent.BulkEvent): LibraryUi
 
         LibraryEvent.SelectionInverted -> {
             copy(selectedKeys = visibleKeys().toSet() - selectedKeys, selectionAnchor = null)
+        }
+
+        LibraryEvent.UnreadSelected -> {
+            picking { entry -> entry.unreadCount > 0 }
+        }
+
+        LibraryEvent.NovelsSelected -> {
+            picking { entry -> entry.kind == MediaKind.NOVEL }
         }
 
         LibraryEvent.SelectionCleared -> {
@@ -99,6 +108,18 @@ private fun LibraryUiState.selectRange(key: WorkKey): LibraryUiState {
 
         copy(selectedKeys = selectedKeys + range, selectionAnchor = key)
     }
+}
+
+// With none to pick the picks stay, or the selection would end.
+private fun LibraryUiState.picking(isPicked: (LibraryEntryItem) -> Boolean): LibraryUiState {
+    val keys =
+        sections
+            .asSequence()
+            .flatMap { section -> section.entries }
+            .filter(isPicked)
+            .mapTo(LinkedHashSet()) { entry -> entry.key }
+
+    return if (keys.isEmpty()) this else copy(selectedKeys = keys, selectionAnchor = null)
 }
 
 private fun LibraryUiState.visibleKeys(): List<WorkKey> =

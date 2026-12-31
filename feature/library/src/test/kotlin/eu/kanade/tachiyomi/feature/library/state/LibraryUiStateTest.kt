@@ -68,22 +68,11 @@ class LibraryUiStateTest {
     }
 
     @Test
-    fun `kind and category selections are kept per media kind`() {
-        val state =
-            LibraryUiState()
-                .reduce(LibraryEvent.CategorySelected(10L))
-                .reduce(LibraryEvent.KindSelected(MediaKind.NOVEL))
-                .reduce(LibraryEvent.CategorySelected(20L))
+    fun `a category stays selected until none is`() {
+        val state = LibraryUiState().reduce(LibraryEvent.CategorySelected(10L))
 
-        assertEquals(MediaKind.NOVEL, state.selectedKind)
-        assertEquals(10L, state.selectedMangaCategoryId)
-        assertEquals(20L, state.selectedNovelCategoryId)
-        assertEquals(20L, state.selectedCategoryId)
-
-        val cleared = state.reduce(LibraryEvent.CategorySelected(null))
-
-        assertNull(cleared.selectedNovelCategoryId)
-        assertEquals(10L, cleared.selectedMangaCategoryId)
+        assertEquals(10L, state.selectedCategoryId)
+        assertNull(state.reduce(LibraryEvent.CategorySelected(null)).selectedCategoryId)
     }
 
     @Test
@@ -158,7 +147,6 @@ class LibraryUiStateTest {
                 .reduce(LibraryEvent.GridSizeChanged(9f))
                 .reduce(LibraryEvent.UniformGridChanged(false))
                 .reduce(LibraryEvent.OutlineOnCoversChanged(false))
-                .reduce(LibraryEvent.CategoryItemCountChanged(true))
                 .reduce(LibraryEvent.ShowEmptyCategoriesFilteringChanged(true))
                 .reduce(LibraryEvent.SearchSuggestionsChanged(true))
                 .reduce(LibraryEvent.CollapsedDynamicAtBottomChanged(true))
@@ -167,7 +155,6 @@ class LibraryUiStateTest {
         assertEquals(2f, state.display.gridSize)
         assertFalse(state.display.isUniformGrid)
         assertFalse(state.display.isOutlineOnCovers)
-        assertTrue(state.display.isCategoryItemCountShown)
         assertTrue(state.display.isShowingEmptyCategoriesWhileFiltering)
         assertTrue(state.display.isShowingSearchSuggestions)
         assertTrue(state.display.isCollapsedDynamicAtBottom)
@@ -183,18 +170,18 @@ class LibraryUiStateTest {
             )
         val state =
             LibraryUiState(
-                mangaCategories = listOf(tab),
+                categories = listOf(tab),
                 sections = listOf(section),
             ).reduce(LibraryEvent.CategoryCollapsedToggled(4L))
 
         assertEquals(setOf(4L), state.collapsedCategoryIds)
-        assertTrue(state.mangaCategories.single().isCollapsed)
+        assertTrue(state.categories.single().isCollapsed)
         assertTrue(state.sections.single().isCollapsed)
 
         val expanded = state.reduce(LibraryEvent.CategoryCollapsedToggled(4L))
 
         assertTrue(expanded.collapsedCategoryIds.isEmpty())
-        assertFalse(expanded.mangaCategories.single().isCollapsed)
+        assertFalse(expanded.categories.single().isCollapsed)
         assertFalse(expanded.sections.single().isCollapsed)
     }
 
@@ -227,41 +214,6 @@ class LibraryUiStateTest {
     }
 
     @Test
-    fun `collapse all updates category and dynamic groups according to grouping`() {
-        val tab = LibraryCategoryTab(id = 4L, name = "Reading", order = 1)
-        val categorySection =
-            LibrarySection(
-                key = LibraryGroupKey.Category(category = null),
-                collapseKey = "4",
-            )
-        val categories =
-            LibraryUiState(
-                mangaCategories = listOf(tab),
-                sections = listOf(categorySection),
-            ).reduce(LibraryEvent.AllSectionsCollapsedChanged(true))
-        val dynamicSection =
-            LibrarySection(
-                key = LibraryGroupKey.Source(sourceId = 1L, name = "Source"),
-                collapseKey = "2▄╪\t▄╪\t▄1",
-            )
-        val dynamics =
-            LibraryUiState(
-                grouping = LibraryGrouping.SOURCE,
-                sections = listOf(dynamicSection),
-            ).reduce(LibraryEvent.AllSectionsCollapsedChanged(true))
-
-        assertTrue(categories.mangaCategories.single().isCollapsed)
-        assertTrue(categories.sections.single().isCollapsed)
-        assertEquals(setOf("2▄╪\t▄╪\t▄1"), dynamics.collapsedDynamicGroups)
-        assertTrue(dynamics.sections.single().isCollapsed)
-
-        val expanded = dynamics.reduce(LibraryEvent.AllSectionsCollapsedChanged(false))
-
-        assertTrue(expanded.collapsedDynamicGroups.isEmpty())
-        assertFalse(expanded.sections.single().isCollapsed)
-    }
-
-    @Test
     fun `load failure clears loading and retry restores it`() {
         val failed =
             loadedState
@@ -279,16 +231,16 @@ class LibraryUiStateTest {
 
     @Test
     fun `preference changes do not clear loading or errors`() {
-        val snapshot = LibraryPreferenceSnapshot(kind = MediaKind.MANGA)
+        val snapshot = LibraryPreferenceSnapshot()
         val loading = LibraryUiState()
-        val loadingAfterPreference = loading.reduce(LibraryEvent.PreferencesLoaded(snapshot, null, null))
+        val loadingAfterPreference = loading.reduce(LibraryEvent.PreferencesLoaded(snapshot, null))
 
         assertTrue(loadingAfterPreference.isLoading)
         assertNull(loadingAfterPreference.error)
 
         val failed =
             LibraryUiState(isLoading = false, error = LibraryLoadError.LIBRARY)
-                .reduce(LibraryEvent.PreferencesLoaded(snapshot, null, null))
+                .reduce(LibraryEvent.PreferencesLoaded(snapshot, null))
                 .reduce(LibraryEvent.FilterChanged(LibraryFilter(tags = listOf("Action"))))
                 .reduce(LibraryEvent.SearchQueryChanged("blue"))
                 .reduce(LibraryEvent.CategoryCollapsedToggled(4L))
@@ -301,8 +253,7 @@ class LibraryUiStateTest {
                 LibraryEvent.DataLoaded(
                     content = LibraryContentData(),
                     snapshot = snapshot,
-                    selectedMangaCategoryId = null,
-                    selectedNovelCategoryId = null,
+                    selectedCategoryId = null,
                 ),
             )
 
@@ -315,11 +266,10 @@ class LibraryUiStateTest {
     fun `preference snapshot exposes last used category position`() {
         val snapshot =
             LibraryPreferenceSnapshot(
-                kind = MediaKind.MANGA,
                 isLastUsedCategoryAtTop = false,
             )
 
-        val loaded = LibraryUiState().reduce(LibraryEvent.PreferencesLoaded(snapshot, null, null))
+        val loaded = LibraryUiState().reduce(LibraryEvent.PreferencesLoaded(snapshot, null))
 
         assertFalse(loaded.isLastUsedCategoryAtTop)
     }

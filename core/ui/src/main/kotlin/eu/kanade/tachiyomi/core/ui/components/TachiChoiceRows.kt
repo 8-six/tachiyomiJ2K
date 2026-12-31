@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -86,24 +84,6 @@ fun TachiSwitchRow(
     ChoiceRowLayout(edge = edge, modifier = modifier, clickModifier = toggle) {
         content()
         TachiSwitch(checked = isChecked, enabled = isEnabled)
-    }
-}
-
-/** A row whose box goes through three states before its [content]; [onClick] picks the next one. */
-@Suppress("LongParameterList") // The state, its change, the row's room and the label slot.
-@Composable
-fun TachiTriStateRow(
-    state: ToggleableState,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    edge: Dp = 0.dp,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val toggle = Modifier.triStateToggleable(state = state, role = Role.Checkbox, onClick = onClick)
-
-    ChoiceRowLayout(edge = edge, modifier = modifier, clickModifier = toggle) {
-        TachiTriStateCheckbox(state = state)
-        content()
     }
 }
 

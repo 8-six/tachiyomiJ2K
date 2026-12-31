@@ -8,6 +8,7 @@ enum class LibraryGrouping {
     TRACKING_STATUS,
     AUTHOR,
     LANGUAGE,
+    MEDIA_KIND,
     UNGROUPED,
     ;
 

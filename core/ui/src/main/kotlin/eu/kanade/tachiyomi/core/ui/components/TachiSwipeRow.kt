@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -38,6 +40,25 @@ private class SwipePosition {
     var isGone by mutableStateOf(false)
     var width = 0
 
+    // How far a drag went to a side that has no action, while the row stayed in its place.
+    var stopped = 0f
+
+    fun dragBy(
+        delta: Float,
+        isStartToEndEnabled: Boolean,
+        isEndToStartEnabled: Boolean,
+    ) {
+        val target = offset + delta
+        val stop =
+            target.coerceIn(
+                minimumValue = if (isEndToStartEnabled) -width.toFloat() else 0f,
+                maximumValue = if (isStartToEndEnabled) width.toFloat() else 0f,
+            )
+
+        stopped += target - stop
+        moveTo(stop)
+    }
+
     fun moveTo(value: Float) {
         offset = value
         isAside = value != 0f
@@ -46,6 +67,8 @@ private class SwipePosition {
             direction = if (value > 0f) TachiSwipeDirection.START_TO_END else TachiSwipeDirection.END_TO_START
         }
     }
+
+    fun isStopped(threshold: Float): Boolean = abs(stopped) >= threshold && offset == 0f
 
     // A flick goes to the next rest its way; a slow release goes on once past the threshold.
     fun target(
@@ -76,16 +99,20 @@ fun TachiSwipeRow(
     isStartToEndEnabled: Boolean = true,
     isEndToStartEnabled: Boolean = true,
     isSpringingBack: Boolean = false,
+    /** A swipe to the side that has no action, for the page behind; the row does not move. */
+    onOtherSwipe: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val position = remember { SwipePosition() }
     val density = LocalDensity.current
+    val currentOther by rememberUpdatedState(onOtherSwipe)
     val drag =
         rememberDraggableState { delta ->
-            val lowest = if (isEndToStartEnabled) -position.width.toFloat() else 0f
-            val highest = if (isStartToEndEnabled) position.width.toFloat() else 0f
-
-            position.moveTo((position.offset + delta).coerceIn(minimumValue = lowest, maximumValue = highest))
+            position.dragBy(
+                delta = delta,
+                isStartToEndEnabled = isStartToEndEnabled,
+                isEndToStartEnabled = isEndToStartEnabled,
+            )
         }
 
     Box(
@@ -97,9 +124,13 @@ fun TachiSwipeRow(
                     orientation = Orientation.Horizontal,
                     enabled = isEnabled && !position.isGone,
                     reverseDirection = LocalLayoutDirection.current == LayoutDirection.Rtl,
+                    onDragStarted = { position.stopped = 0f },
                     onDragStopped = { velocity ->
                         val (threshold, fling) = with(density) { SwipeThreshold.toPx() to FlingThreshold.toPx() }
                         val target = position.target(velocity = velocity, threshold = threshold, fling = fling)
+                        val isOneSided = !isStartToEndEnabled || !isEndToStartEnabled
+
+                        if (isOneSided && position.isStopped(threshold)) currentOther()
 
                         drag.release(
                             position = position,

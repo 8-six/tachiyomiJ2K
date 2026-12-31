@@ -20,7 +20,7 @@ internal object LibraryUpdateSelector {
             if (request.keys.isNotEmpty()) {
                 candidates.filter { candidate -> candidate.work.key in request.keys }
             } else {
-                byCategory(candidates, request.categoryId, settings)
+                byCategory(candidates, request.categoryIds, settings)
             }
 
         // J2K only filters chapter updates; a manual pick of works skips the filters too.
@@ -48,11 +48,11 @@ internal object LibraryUpdateSelector {
 
     private fun byCategory(
         candidates: List<LibraryUpdateCandidate>,
-        categoryId: Long?,
+        categoryIds: Set<Long>,
         settings: LibraryUpdateSettings,
     ): List<LibraryUpdateCandidate> {
-        if (categoryId != null) {
-            return candidates.filter { candidate -> categoryId in candidate.categoryIds }
+        if (categoryIds.isNotEmpty()) {
+            return candidates.filter { candidate -> candidate.categoryIds.any { id -> id in categoryIds } }
         }
 
         val included =

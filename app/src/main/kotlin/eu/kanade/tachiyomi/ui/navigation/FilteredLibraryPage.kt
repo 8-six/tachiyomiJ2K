@@ -7,11 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.screens.FilteredLibraryScreen
-import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import kotlinx.coroutines.launch
 
 /** The filtered library with a ViewModel of its own, so the library's tab keeps its state. */
@@ -23,10 +21,6 @@ internal fun FilteredLibraryPage(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val readingTransitionKey =
-        remember {
-            { key: WorkKey -> libraryChapterTransitionKey(sourceId = key.sourceId, path = key.path) }
-        }
 
     FilteredLibraryScreen(
         viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
@@ -38,21 +32,14 @@ internal fun FilteredLibraryPage(
         },
         onBack = { backStack.removeLastOrNull() },
         modifier = modifier,
-        onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
-        onLibrarySettings = { backStack.add(SettingsRoute(section = SettingsSection.LIBRARY)) },
+        onEditCategories = { backStack.add(CategoriesRoute()) },
         onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
         onStartReading = { key ->
             val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
 
             coroutineScope.launch {
-                backStack.add(
-                    graph.nextChapterRoutes.routeFor(
-                        entry = entry,
-                        transition = ReaderTransition(isFromLibrary = true),
-                    ) ?: entry,
-                )
+                backStack.add(graph.nextChapterRoutes.routeFor(entry = entry) ?: entry)
             }
         },
-        readingTransitionKey = readingTransitionKey,
     )
 }

@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import android.content.res.Resources
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 
-/** What a screen reader says for one entry: title, author and unread count, as SPEC §4.2 asks. */
+/** What a screen reader says for one entry: the title, whether it is a novel, the author and the unread count. */
 internal fun libraryEntryDescription(
     entry: LibraryEntryItem,
     resources: Resources,
@@ -16,7 +17,9 @@ internal fun libraryEntryDescription(
             null
         }
 
-    return listOfNotNull(entry.title, entry.authorText(), unread).joinToString(separator = ", ")
+    val kind = if (entry.kind == MediaKind.NOVEL) resources.getString(R.string.library_novel) else null
+
+    return listOfNotNull(entry.title, kind, entry.authorText(), unread).joinToString(separator = ", ")
 }
 
 /** Author and artist as one line, without repeating a creator who is both. */

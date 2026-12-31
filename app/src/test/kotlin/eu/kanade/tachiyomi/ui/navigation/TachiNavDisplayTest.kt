@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
@@ -43,7 +42,6 @@ import eu.kanade.tachiyomi.ui.browse.TEST_BROWSE_SOURCE
 import eu.kanade.tachiyomi.ui.browse.TEST_CONFIGURABLE_SOURCE
 import eu.kanade.tachiyomi.ui.browse.TEST_SOURCE_SETTING
 import eu.kanade.tachiyomi.ui.main.MainDestination
-import eu.kanade.tachiyomi.ui.main.MainEvent
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
@@ -135,11 +133,7 @@ class TachiNavDisplayTest {
             composeRule.setContent {
                 var state by remember {
                     mutableStateOf(
-                        MainUiState(
-                            startingTab = 0,
-                            novelsTab = PreferenceValues.NOVELS_TAB_AUTO,
-                            isNovelAvailable = true,
-                        ),
+                        MainUiState(startingTab = 0),
                     )
                 }
 
@@ -158,16 +152,6 @@ class TachiNavDisplayTest {
             )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
 
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsNotSelected()
-
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsSelected()
@@ -179,54 +163,6 @@ class TachiNavDisplayTest {
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertIsNotSelected()
             composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
-        }
-    }
-
-    @Test
-    fun `disabling the novel tab falls back to the library root`() {
-        withDatabase { database ->
-            val graph = graphWithLibrary(database)
-            lateinit var dispatch: (MainEvent) -> Unit
-
-            composeRule.setContent {
-                var state by remember {
-                    mutableStateOf(
-                        MainUiState(
-                            startingTab = 0,
-                            novelsTab = PreferenceValues.NOVELS_TAB_AUTO,
-                            isNovelAvailable = true,
-                        ),
-                    )
-                }
-
-                dispatch = { event -> state = state.reduce(event) }
-
-                TachiTheme(dynamicColor = false) {
-                    TachiNavDisplay(
-                        graph = graph,
-                        state = state,
-                        onEvent = { event -> dispatch(event) },
-                    )
-                }
-            }
-
-            composeRule.waitUntilAtLeastOneExists(
-                hasContentDescription("Blue Period", substring = true),
-                timeoutMillis = 5_000,
-            )
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
-
-            composeRule.runOnIdle { dispatch(MainEvent.NovelAvailabilityChanged(isAvailable = false)) }
-            composeRule.waitForIdle()
-
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
-            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.waitUntilAtLeastOneExists(
-                hasContentDescription(BLUE_PERIOD, substring = true),
-                timeoutMillis = 5_000,
-            )
         }
     }
 

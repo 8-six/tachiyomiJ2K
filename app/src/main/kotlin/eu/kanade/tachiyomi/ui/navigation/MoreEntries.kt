@@ -129,6 +129,7 @@ internal fun MainOverflowItems(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     onDismiss: () -> Unit,
+    isShort: Boolean = false,
     // Created when the menu first opens, so the library tab does not build it up front.
     viewModel: MoreViewModel = viewModel { (graph as MoreGraph).moreViewModel },
 ) {
@@ -145,5 +146,5 @@ internal fun MainOverflowItems(
             onHelpClick = { uriHandler.openUri(MoreLinks.HELP) },
         )
 
-    MoreMenuItems(state = state, actions = actions, onDismiss = onDismiss)
+    MoreMenuItems(state = state, actions = actions, onDismiss = onDismiss, isShort = isShort)
 }

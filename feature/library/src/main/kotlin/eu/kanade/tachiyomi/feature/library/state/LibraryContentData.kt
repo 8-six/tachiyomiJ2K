@@ -7,7 +7,6 @@ import eu.kanade.tachiyomi.domain.library.LibraryEntry
 @Immutable
 data class LibraryContentData(
     val entries: List<LibraryEntry> = emptyList(),
-    val mangaCategories: List<LibraryCategory> = emptyList(),
-    val novelCategories: List<LibraryCategory> = emptyList(),
+    val categories: List<LibraryCategory> = emptyList(),
     val isSmartMergeEnabled: Boolean = true,
 )

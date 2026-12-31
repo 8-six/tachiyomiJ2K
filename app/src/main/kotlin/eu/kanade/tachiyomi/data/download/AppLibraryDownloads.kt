@@ -12,13 +12,16 @@ import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.feature.library.state.LibraryDownloadAmount
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+private const val NEXT_FEW = 5
+
 /**
- * J2K's library "Download unread" and the download cleanup of "Remove". Local works keep their files,
+ * The library's downloads and the download cleanup of "Remove". Local works keep their files,
  * and filtered-out chapters are not downloaded.
  */
 @Inject
@@ -29,8 +32,11 @@ class AppLibraryDownloads(
     private val downloads: DownloadCoordinator,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) : LibraryDownloads {
-    override suspend fun downloadUnread(keys: Set<WorkKey>): Int {
-        val targets = keys.flatMap { key -> unreadTargets(key) }
+    override suspend fun download(
+        keys: Set<WorkKey>,
+        amount: LibraryDownloadAmount,
+    ): Int {
+        val targets = keys.flatMap { key -> targets(key = key, amount = amount) }
 
         return if (targets.isEmpty()) 0 else downloads.enqueue(targets).size
     }
@@ -43,13 +49,17 @@ class AppLibraryDownloads(
     }
 
     // Oldest first, as J2K queues them: a source lists its newest chapter at order 0.
-    private suspend fun unreadTargets(key: WorkKey): List<DownloadTarget> {
+    private suspend fun targets(
+        key: WorkKey,
+        amount: LibraryDownloadAmount,
+    ): List<DownloadTarget> {
         val (work, entry) = downloadable(key) ?: return emptyList()
 
         return entry.chapters
             .asSequence()
-            .filter { chapter -> !chapter.isRead && !chapter.isBlacklisted }
+            .filter { chapter -> (amount == LibraryDownloadAmount.ALL || !chapter.isRead) && !chapter.isBlacklisted }
             .sortedByDescending { chapter -> chapter.sourceOrder }
+            .take(amount.limit())
             .mapTo(ArrayList()) { chapter ->
                 DownloadTarget(
                     work = work,
@@ -82,3 +92,10 @@ class AppLibraryDownloads(
         }
     }
 }
+
+private fun LibraryDownloadAmount.limit(): Int =
+    when (this) {
+        LibraryDownloadAmount.NEXT -> 1
+        LibraryDownloadAmount.NEXT_FIVE -> NEXT_FEW
+        LibraryDownloadAmount.UNREAD, LibraryDownloadAmount.ALL -> Int.MAX_VALUE
+    }

@@ -38,14 +38,6 @@ sealed interface MainEvent {
         val value: Int,
     ) : Preferences
 
-    data class NovelsTabChanged(
-        val value: Int,
-    ) : Preferences
-
-    data class NovelAvailabilityChanged(
-        val isAvailable: Boolean?,
-    ) : Preferences
-
     data class HideBottomNavOnScrollChanged(
         val isEnabled: Boolean,
     ) : Preferences

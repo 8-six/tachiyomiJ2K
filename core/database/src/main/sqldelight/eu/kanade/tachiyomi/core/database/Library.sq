@@ -181,12 +181,9 @@ library:
 SELECT source_id, path, title, kind, favorite FROM work
 WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 
--- For what only needs to know which works are in the library, or whether one of a kind is.
+-- For what only needs to know which works are in the library.
 libraryKeys:
 SELECT source_id, path FROM work WHERE favorite = 1;
-
-libraryCountOfKind:
-SELECT count(*) FROM work WHERE favorite = 1 AND kind = :kind;
 
 libraryEntriesTrigger:
 SELECT 1
@@ -364,6 +361,9 @@ UPDATE work_category SET position = ? WHERE work_id = ? AND category_id = ?;
 
 clearCategoryPositions:
 UPDATE work_category SET position = NULL WHERE category_id = ?;
+
+updateCategoryMangaSort:
+UPDATE category SET manga_sort = ? WHERE id = ?;
 
 clearCategoryMangaSort:
 UPDATE category SET manga_sort = NULL WHERE id = ?;

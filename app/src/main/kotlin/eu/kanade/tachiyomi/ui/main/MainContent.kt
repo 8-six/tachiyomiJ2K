@@ -197,7 +197,6 @@ private fun MainBottomScaffold(
                 lastDestination.value?.let { shownDestination ->
                     MainBottomBar(
                         destination = shownDestination,
-                        isNovelTabVisible = state.isNovelTabVisible,
                         style = state.bottomBarStyle(),
                         onDestinationSelect = onDestinationSelect,
                         onLongPress = onTabLongPress,
@@ -244,7 +243,6 @@ private fun MainUiState.bottomBarStyle(): BottomBarStyle =
 private fun MainDestination.isBottomBarDestination(): Boolean =
     when (this) {
         MainDestination.LIBRARY,
-        MainDestination.NOVELS,
         MainDestination.RECENTS,
         MainDestination.BROWSE,
         MainDestination.EXTENSIONS,
@@ -258,7 +256,7 @@ private fun MainDestination.isBottomBarDestination(): Boolean =
 private fun MainContentPreview() {
     TachiTheme(dynamicColor = false) {
         MainContent(
-            state = MainUiState(isNovelAvailable = true),
+            state = MainUiState(),
             destination = MainDestination.LIBRARY,
             onEvent = {},
             onDestinationSelect = {},

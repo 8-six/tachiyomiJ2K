@@ -62,7 +62,6 @@ class SettingsViewModelTest {
         assertEquals(0, state.startingTab)
         assertTrue(state.isBackToStart)
         assertEquals(AppLanguage.SYSTEM, state.appLanguage)
-        assertEquals(PreferenceValues.NOVELS_TAB_AUTO, state.novelsTab)
         assertTrue(state.isBottomNavAutoHideEnabled)
         assertEquals(PreferenceValues.SideNavMode.DEFAULT, state.sideNavMode)
         assertEquals(1, state.sideNavIconAlignment)
@@ -83,7 +82,6 @@ class SettingsViewModelTest {
         preferences.startingTab().set(-2)
         preferences.backReturnsToStart().set(false)
         preferences.appLanguage().set(AppLanguage.ENGLISH.tag)
-        preferences.novelsTab().set(PreferenceValues.NOVELS_TAB_NEVER)
         preferences.hideBottomNavOnScroll().set(false)
         preferences.sideNavMode().set(PreferenceValues.SideNavMode.ALWAYS.prefValue)
         preferences.sideNavIconAlignment().set(0)
@@ -103,7 +101,6 @@ class SettingsViewModelTest {
         assertEquals(-2, state.startingTab)
         assertFalse(state.isBackToStart)
         assertEquals(AppLanguage.ENGLISH, state.appLanguage)
-        assertEquals(PreferenceValues.NOVELS_TAB_NEVER, state.novelsTab)
         assertFalse(state.isBottomNavAutoHideEnabled)
         assertEquals(PreferenceValues.SideNavMode.ALWAYS, state.sideNavMode)
         assertEquals(0, state.sideNavIconAlignment)
@@ -216,10 +213,6 @@ class SettingsViewModelTest {
     @Test
     fun `navigation events update state and persist preferences`() {
         val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
-
-        viewModel.onEvent(SettingsEvent.NovelsTabChanged(PreferenceValues.NOVELS_TAB_NEVER))
-        assertEquals(PreferenceValues.NOVELS_TAB_NEVER, viewModel.state.value.novelsTab)
-        assertEquals(PreferenceValues.NOVELS_TAB_NEVER, preferences.novelsTab().get())
 
         viewModel.onEvent(SettingsEvent.HideBottomNavOnScrollChanged(false))
         assertFalse(viewModel.state.value.isBottomNavAutoHideEnabled)

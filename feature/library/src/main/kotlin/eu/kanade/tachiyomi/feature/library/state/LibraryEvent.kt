@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
-import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.WorkBulkEdit
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -47,21 +45,21 @@ sealed interface LibraryEvent {
         val categoryId: Long,
     ) : NavigationEvent
 
-    /** J2K's settings button in the display options: opens Settings > Library. */
-    data object LibrarySettingsClicked : NavigationEvent
-
     /** J2K's selection "Migrate"; the screen ends the selection and opens migration for [keys]. */
     data class MigrateClicked(
         val keys: List<WorkKey>,
     ) : NavigationEvent
 
-    /** J2K's play button on a cover: the screen opens the reader at the work's next unread chapter. */
+    /** "Continue" on a work: the screen opens the reader at its next unread chapter. */
     data class StartReadingClicked(
         val key: WorkKey,
     ) : NavigationEvent
 
     /** The pull: updates the shown category, or the whole library while every category shows. */
     data object UpdateRequested : UpdateEvent
+
+    /** "Stop" on the notice of the update that runs now. */
+    data object UpdateStopped : UpdateEvent
 
     /** The update that runs now changed, or ended when [request] is null; the headers show it. */
     data class UpdateRunChanged(
@@ -92,32 +90,44 @@ sealed interface LibraryEvent {
 
     data object SelectionInverted : BulkEvent
 
+    /** Picks only the works on screen that have something left to read. */
+    data object UnreadSelected : BulkEvent
+
+    /** Picks only the novels on screen. */
+    data object NovelsSelected : BulkEvent
+
     data object SelectionCleared : BulkEvent
 
-    /** What the selection does to the picked works, and its snackbar. */
+    /** What is done to the picked works, or to the given ones when it names them, and its snackbar. */
     sealed interface ActionEvent : LibraryEvent
 
     data class SelectionMarkedRead(
         val isRead: Boolean,
+        val keys: Set<WorkKey>? = null,
     ) : ActionEvent
 
     /** J2K's "Move to categories"; [movedTo] names the one category the works end in, for the snackbar. */
     data class SelectionCategoriesSet(
         val change: LibraryCategoryChange,
         val movedTo: String?,
+        val keys: Set<WorkKey>? = null,
     ) : ActionEvent
 
     /** J2K's "New category" on its category sheet; it is saved at once, whatever the sheet does after. */
     data class CategoryCreated(
-        val key: CategoryKey,
+        val name: String,
     ) : ActionEvent
 
     /** J2K's "Remove": the downloads always, and the works too when [isFromLibrary]. */
     data class SelectionRemoved(
         val isFromLibrary: Boolean,
+        val keys: Set<WorkKey>? = null,
     ) : ActionEvent
 
-    data object SelectionDownloaded : ActionEvent
+    data class SelectionDownloaded(
+        val amount: LibraryDownloadAmount,
+        val keys: Set<WorkKey>? = null,
+    ) : ActionEvent
 
     /** J2K's selection "Edit" and "Share", and the bulk edit dialog they open. */
     sealed interface EditEvent : ActionEvent
@@ -186,8 +196,7 @@ sealed interface LibraryEvent {
     data class DataLoaded(
         val content: LibraryContentData,
         val snapshot: LibraryPreferenceSnapshot,
-        val selectedMangaCategoryId: Long?,
-        val selectedNovelCategoryId: Long?,
+        val selectedCategoryId: Long?,
     ) : LoadEvent
 
     /** A read the loader finished; the preferences that go with it are read when it is applied. */
@@ -201,22 +210,15 @@ sealed interface LibraryEvent {
 
     data object PreferencesChanged : PreferencesEvent
 
-    data object FilterTutorialDismissed : PreferencesEvent
-
     data class PreferencesLoaded(
         val snapshot: LibraryPreferenceSnapshot,
-        val selectedMangaCategoryId: Long?,
-        val selectedNovelCategoryId: Long?,
+        val selectedCategoryId: Long?,
     ) : PreferencesEvent
 
     /** Opens J2K's filtered library on [scope], with [query] in the search. */
     data class ScopeOpened(
         val scope: LibraryScope,
         val query: String,
-    ) : SelectionEvent
-
-    data class KindSelected(
-        val kind: MediaKind,
     ) : SelectionEvent
 
     data class CategorySelected(
@@ -244,15 +246,15 @@ sealed interface LibraryEvent {
 
     data object SearchHistoryCleared : SearchEvent
 
+    data class SearchHistoryRemoved(
+        val query: String,
+    ) : SearchEvent
+
     data class FilterChanged(
         val filter: LibraryFilter,
     ) : QueryEvent
 
     data object FilterReset : QueryEvent
-
-    data class FilterOrderChanged(
-        val order: List<LibraryFilterItem>,
-    ) : QueryEvent
 
     data class SortingChanged(
         val sorting: LibrarySorting,
@@ -318,10 +320,6 @@ sealed interface LibraryEvent {
         val isEnabled: Boolean,
     ) : DisplayEvent
 
-    data class CategoryItemCountChanged(
-        val isEnabled: Boolean,
-    ) : DisplayEvent
-
     data class ShowEmptyCategoriesFilteringChanged(
         val isEnabled: Boolean,
     ) : DisplayEvent
@@ -350,10 +348,6 @@ sealed interface LibraryEvent {
 
     data class DynamicGroupCollapsedToggled(
         val collapseKey: String,
-    ) : CollapseEvent
-
-    data class AllSectionsCollapsedChanged(
-        val isCollapsed: Boolean,
     ) : CollapseEvent
 }
 

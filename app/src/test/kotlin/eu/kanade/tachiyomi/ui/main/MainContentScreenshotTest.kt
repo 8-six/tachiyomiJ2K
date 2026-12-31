@@ -118,7 +118,7 @@ class MainContentScreenshotTest {
                     amoled = amoled,
                 ) {
                     MainContent(
-                        state = MainUiState(isNovelAvailable = true, badges = badges),
+                        state = MainUiState(badges = badges),
                         destination = MainDestination.LIBRARY,
                         onEvent = {},
                         onDestinationSelect = {},

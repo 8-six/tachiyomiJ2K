@@ -119,8 +119,7 @@ class LibraryCoverLoadingTest {
                             coverRatios = emptyMap(),
                             isHeaderShown = false,
                         ),
-                    onEntryClick = {},
-                    onEvent = {},
+                    actions = LibraryGridActions(),
                     modifier = Modifier.height(480.dp),
                 )
             }

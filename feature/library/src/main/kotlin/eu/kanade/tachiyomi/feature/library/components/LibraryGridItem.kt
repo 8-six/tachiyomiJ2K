@@ -8,14 +8,13 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,16 +23,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -45,7 +44,6 @@ import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
-import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
@@ -81,9 +79,6 @@ internal fun LibraryGridItem(
     isSourceBadgeShown: Boolean = false,
     isAuthorShown: Boolean = false,
     isSelected: Boolean = false,
-    isStartReadingShown: Boolean = false,
-    onStartReading: () -> Unit = {},
-    startReadingTransitionKey: String? = null,
 ) {
     val resources = LocalResources.current
     val corner = MaterialTheme.shapes.medium
@@ -95,8 +90,6 @@ internal fun LibraryGridItem(
             color = MaterialTheme.colorScheme.secondaryContainer,
             shape = MaterialTheme.shapes.large,
         )
-    val isPlayShown = isStartReadingShown && entry.unreadCount > 0 && !isSelected
-    val startLabel = stringResource(R.string.library_start_reading)
 
     // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
@@ -110,11 +103,6 @@ internal fun LibraryGridItem(
                     contentDescription = libraryEntryDescription(entry, resources)
                     role = Role.Button
                     selected = isSelected
-
-                    // The cover clears its children's semantics, so the play button is offered as an action.
-                    if (isPlayShown) {
-                        customActions = listOf(startReadingAction(startLabel, onStartReading))
-                    }
                 },
     ) {
         LibraryCover(
@@ -124,6 +112,7 @@ internal fun LibraryGridItem(
             isSelected = isSelected,
             isSourceBadgeShown = isSourceBadgeShown,
             isBehindTitleShown = layout != LibraryLayout.COMPACT_GRID,
+            novelMarkSize = if (layout == LibraryLayout.ROW) SmallNovelMarkSize else NovelMarkSize,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -136,35 +125,27 @@ internal fun LibraryGridItem(
                 layout = layout,
                 author = author.takeIf { isAuthorShown },
                 isSelected = isSelected,
-                isPlayShown = isPlayShown,
-                onStartReading = onStartReading,
-                startReadingTransitionKey = startReadingTransitionKey,
             )
         }
 
-        if (layout == LibraryLayout.COMFORTABLE_GRID) {
-            ComfortableText(title = entry.title, author = author)
-        }
+        if (layout == LibraryLayout.COMFORTABLE_GRID) ComfortableText(title = entry.title, author = author)
+        if (layout == LibraryLayout.ROW) LibraryRowTitle(title = entry.title)
     }
 }
 
-// What sits over the cover: the compact title, the selection check and the start reading button.
-@Suppress("LongParameterList") // Each part of the overlay has its own input.
+// What sits over the cover: the compact title and the selection check.
 @Composable
 private fun BoxScope.GridCoverOverlay(
     entry: LibraryEntryItem,
     layout: LibraryLayout,
     author: String?,
     isSelected: Boolean,
-    isPlayShown: Boolean,
-    onStartReading: () -> Unit,
-    startReadingTransitionKey: String?,
 ) {
     if (layout == LibraryLayout.COMPACT_GRID) {
         CompactTitle(
             title = entry.title,
             author = author,
-            endClearance = if (isPlayShown) StartReadingClearance else 0.dp,
+            endClearance = if (entry.kind == MediaKind.NOVEL) NovelMarkSize else 0.dp,
             modifier = Modifier.align(Alignment.BottomStart),
         )
     }
@@ -183,12 +164,6 @@ private fun BoxScope.GridCoverOverlay(
             LibrarySelectedCheck()
         }
     }
-
-    StartReadingButton(
-        isVisible = isPlayShown,
-        onClick = onStartReading,
-        transitionKey = startReadingTransitionKey,
-    )
 }
 
 @Composable
@@ -248,6 +223,7 @@ internal fun LibraryCover(
     isBadgeShown: Boolean = true,
     isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
+    novelMarkSize: Dp = NovelMarkSize,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val ground = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -281,6 +257,13 @@ internal fun LibraryCover(
             LibraryCoverBadge(
                 badge = entry.badge,
                 modifier = Modifier.align(Alignment.TopStart).coverBadgeOverhang(),
+            )
+        }
+
+        if (entry.kind == MediaKind.NOVEL) {
+            LibraryNovelMark(
+                size = novelMarkSize,
+                modifier = Modifier.align(Alignment.BottomEnd).offset(x = NovelMarkOverhang, y = NovelMarkOverhang),
             )
         }
 

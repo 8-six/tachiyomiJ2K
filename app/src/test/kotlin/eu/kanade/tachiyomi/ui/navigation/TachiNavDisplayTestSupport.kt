@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.downloads.DownloadsGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
+import eu.kanade.tachiyomi.feature.library.state.LibraryDownloadAmount
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
@@ -642,7 +643,10 @@ private fun browsePreferences(): Preferences {
 }
 
 private object UnusedLibraryDownloads : LibraryDownloads {
-    override suspend fun downloadUnread(keys: Set<WorkKey>): Int = 0
+    override suspend fun download(
+        keys: Set<WorkKey>,
+        amount: LibraryDownloadAmount,
+    ): Int = 0
 
     override suspend fun deleteDownloads(keys: Set<WorkKey>): Int = 0
 

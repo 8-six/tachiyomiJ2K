@@ -436,9 +436,6 @@ class SettingsScreenTest {
         choose(titleRes = R.string.nav_labels, optionRes = R.string.never)
         assertEquals(2, preferences.navLabels().get())
 
-        choose(titleRes = R.string.novels_tab, optionRes = R.string.never)
-        assertEquals(PreferenceValues.NOVELS_TAB_NEVER, preferences.novelsTab().get())
-
         choose(titleRes = R.string.use_side_navigation, optionRes = R.string.always)
         assertEquals(PreferenceValues.SideNavMode.ALWAYS.prefValue, preferences.sideNavMode().get())
 

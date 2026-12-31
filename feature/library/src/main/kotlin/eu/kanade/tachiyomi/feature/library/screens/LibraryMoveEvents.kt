@@ -49,7 +49,7 @@ internal fun rememberLibraryMoveEvents(
             currentOnEvent(event)
 
             if (event is LibraryEvent.EntryMovedToCategory) {
-                val categories = currentState.currentCategories
+                val categories = currentState.categories
                 val name =
                     categories.firstOrNull { tab -> tab.id == event.toCategoryId }?.name
                         ?: resources.getString(R.string.library_category_default)
@@ -83,12 +83,7 @@ private fun LibraryNoticeEffect(
 
     LaunchedEffect(notice, host) {
         val message = noticeMessage(resources = resources, notice = notice)
-        val actionLabel =
-            when {
-                notice.isUndoable -> resources.getString(UiR.string.ui_undo)
-                notice.isCancellable -> resources.getString(UiR.string.ui_cancel)
-                else -> null
-            }
+        val actionLabel = if (notice.isUndoable) resources.getString(UiR.string.ui_undo) else null
 
         host.currentSnackbarData?.dismiss()
 
@@ -139,28 +134,14 @@ private fun noticeMessage(
 
         is LibraryNotice.DownloadsQueued -> {
             if (notice.count == 0) {
-                resources.getString(R.string.library_no_unread_to_download)
+                resources.getString(R.string.library_no_chapters_to_download)
             } else {
                 resources.getQuantityString(R.plurals.library_downloading_chapters, notice.count, notice.count)
             }
         }
 
-        is LibraryNotice.UpdateStarted -> {
-            updateMessage(resources = resources, notice = notice)
+        is LibraryNotice.UpdateQueued -> {
+            notice.name?.let { name -> resources.getString(R.string.library_update_named_already_queued, name) }
+                ?: resources.getString(R.string.library_update_already_queued)
         }
     }
-
-// J2K's "Updating library" and "Updating <category>"; an update that already waits is named as in the queue.
-private fun updateMessage(
-    resources: Resources,
-    notice: LibraryNotice.UpdateStarted,
-): String {
-    val name = notice.name
-
-    return when {
-        name == null && notice.isQueued -> resources.getString(R.string.library_updating)
-        name == null -> resources.getString(R.string.library_update_already_queued)
-        notice.isQueued -> resources.getString(R.string.library_updating_named, name)
-        else -> resources.getString(R.string.library_update_named_already_queued, name)
-    }
-}

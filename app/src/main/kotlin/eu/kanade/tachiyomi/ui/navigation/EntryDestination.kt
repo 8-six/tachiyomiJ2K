@@ -190,7 +190,7 @@ internal fun EntryDestination(
                 route = route,
                 onLibraryOpen = {
                     isReceiptOpen = false
-                    backStack.openLibrary(kind = entryViewModel.state.value.kind)
+                    backStack.openLibrary()
                 },
                 onDismiss = { isReceiptOpen = false },
             )

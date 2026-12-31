@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.domain.library
 
+import eu.kanade.tachiyomi.core.domain.MediaKind
+
 sealed interface LibraryGroupKey {
     data class Category(
         val category: LibraryCategory?,
@@ -28,6 +30,10 @@ sealed interface LibraryGroupKey {
 
     data class Language(
         val languageTag: String?,
+    ) : LibraryGroupKey
+
+    data class Kind(
+        val kind: MediaKind,
     ) : LibraryGroupKey
 
     data object All : LibraryGroupKey

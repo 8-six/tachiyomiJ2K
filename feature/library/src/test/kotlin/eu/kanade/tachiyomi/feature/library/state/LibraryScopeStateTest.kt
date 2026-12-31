@@ -27,8 +27,7 @@ class LibraryScopeStateTest {
                     entry(title = "Gintama", tag = "Comedy", category = reading),
                     entry(title = "Overlord", tag = "Fantasy", kind = MediaKind.NOVEL),
                 ),
-            mangaCategories = listOf(reading, later),
-            novelCategories = emptyList(),
+            categories = listOf(reading, later),
         )
     private val library = LibraryUiState(isLoading = false, content = content)
 
@@ -39,7 +38,7 @@ class LibraryScopeStateTest {
                 filter = LibraryFilter(unread = UnreadFilter.INCLUDE),
                 collapsedCategoryIds = setOf(1L),
                 display = library.display.copy(isAllCategoriesShown = false),
-                selectedMangaCategoryId = 2L,
+                selectedCategoryId = 2L,
             )
         val state = saved.reduce(LibraryEvent.ScopeOpened(scope = drama(), query = ""))
 
@@ -56,23 +55,18 @@ class LibraryScopeStateTest {
     }
 
     @Test
-    fun `a scope with novels only opens on them`() {
+    fun `a scope finds novels too`() {
         val state =
             library.reduce(LibraryEvent.ScopeOpened(scope = LibraryScope(tags = listOf("Fantasy")), query = ""))
 
-        assertEquals(MediaKind.NOVEL, state.selectedKind)
-        assertEquals(mapOf(MediaKind.NOVEL to 1), state.scopeCounts)
         assertEquals(listOf("Overlord"), state.titles())
     }
 
     @Test
-    fun `a scope with both kinds counts each and switches between them`() {
+    fun `a scope with both kinds lists them together`() {
         val both = library.reduce(LibraryEvent.ScopeOpened(scope = LibraryScope(), query = ""))
-        val novels = both.reduce(LibraryEvent.KindSelected(MediaKind.NOVEL))
 
-        assertEquals(mapOf(MediaKind.MANGA to 3, MediaKind.NOVEL to 1), both.scopeCounts)
-        assertEquals(MediaKind.MANGA, both.selectedKind)
-        assertEquals(listOf("Overlord"), novels.titles())
+        assertEquals(setOf("Gintama", "Monster", "Overlord", "Vagabond"), both.titles().toSet())
     }
 
     @Test

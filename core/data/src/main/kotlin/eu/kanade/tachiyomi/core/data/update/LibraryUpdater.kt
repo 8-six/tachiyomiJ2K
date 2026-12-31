@@ -80,7 +80,7 @@ class LibraryUpdater(
         onProgress: suspend (LibraryUpdateProgress) -> Unit,
     ) {
         val candidates = candidateReader.candidates()
-        val isLibraryWide = request.keys.isEmpty() && request.categoryId == null
+        val isLibraryWide = request.keys.isEmpty() && request.categoryIds.isEmpty()
         val scheduled = if (isLibraryWide) candidateReader.dueCandidates(candidates, clock()) else candidates
         val plan = LibraryUpdateSelector.select(scheduled, request, settings)
 

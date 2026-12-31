@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -43,11 +44,13 @@ fun TachiCompactRow(
     modifier: Modifier = Modifier,
     isProblem: Boolean = false,
     isOff: Boolean = false,
+    /** Where the icon starts. A row on the background starts at the cards' own margin. */
+    iconEdge: Dp = scaled(IconEdge),
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val spacing = LocalTachiSpacing.current
     val dim = Modifier.alpha(if (isOff) OFF_ALPHA else 1f)
-    val start = if (icon == null) TachiTokens.ListHorizontalMargin - scaled(TextGap) else scaled(IconEdge)
+    val start = if (icon == null) TachiTokens.ListHorizontalMargin - scaled(TextGap) else iconEdge
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

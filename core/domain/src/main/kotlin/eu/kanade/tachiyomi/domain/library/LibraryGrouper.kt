@@ -16,6 +16,7 @@ object LibraryGrouper {
             LibraryGrouping.TRACKING_STATUS -> groupsByTracking(entries)
             LibraryGrouping.AUTHOR -> groupsByAuthor(entries)
             LibraryGrouping.LANGUAGE -> groupsByLanguage(entries)
+            LibraryGrouping.MEDIA_KIND -> groupsByKind(entries)
         }
     }
 
@@ -182,6 +183,10 @@ object LibraryGrouper {
             compareByName { key -> (key as LibraryGroupKey.Language).languageTag },
         )
     }
+
+    private fun groupsByKind(entries: List<LibraryEntry>): List<LibraryGroup> =
+        groupedBy(entries) { entry -> listOf(LibraryGroupKey.Kind(entry.kind)) }
+            .sortedBy { group -> (group.key as LibraryGroupKey.Kind).kind }
 
     private fun compareByName(nameOf: (LibraryGroupKey) -> String?): Comparator<LibraryGroup> =
         Comparator { first, second ->

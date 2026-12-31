@@ -11,4 +11,8 @@ data class CategoryRow(
     val details: CategoryDetails = CategoryDetails(),
     /** How many parents up it sits, which J2K shows as an indent. */
     val depth: Int = 0,
+    val mangaCount: Int = 0,
+    val novelCount: Int = 0,
+    /** Its rows in the database, one for each kind of work it can hold. */
+    val ids: Set<Long> = setOf(id),
 )

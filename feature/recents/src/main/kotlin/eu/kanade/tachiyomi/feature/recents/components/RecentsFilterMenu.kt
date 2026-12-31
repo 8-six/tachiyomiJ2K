@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,15 +27,14 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsShown
 import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
-import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val RECENTS_FILTER_SHOW_TAG = "recents_filter_show"
 const val RECENTS_FILTER_KIND_TAG = "recents_filter_kind"
@@ -75,7 +73,10 @@ internal fun RecentsFilterMenu(
                     }
 
                     FilterPage.SHOW -> {
-                        MenuTitle(title = R.string.recents_show, onBack = { page = FilterPage.ROOT })
+                        TachiMenuTitle(
+                            title = stringResource(R.string.recents_show),
+                            onBack = { page = FilterPage.ROOT },
+                        )
                         RecentsShown.entries.forEach { shown ->
                             CheckItem(
                                 label = shown.label(),
@@ -86,7 +87,10 @@ internal fun RecentsFilterMenu(
                     }
 
                     FilterPage.KIND -> {
-                        MenuTitle(title = R.string.recents_kind, onBack = { page = FilterPage.ROOT })
+                        TachiMenuTitle(
+                            title = stringResource(R.string.recents_kind),
+                            onBack = { page = FilterPage.ROOT },
+                        )
                         RecentsKindItems(
                             selected = state.kindFilter,
                             onPick = { kind -> onEvent(RecentsEvent.KindPicked(kind)) },
@@ -151,27 +155,6 @@ private fun PageItem(
         onClick = onClick,
         modifier = modifier,
     )
-}
-
-// The first line of a submenu that took the menu's place: its title, which goes back.
-@Composable
-private fun MenuTitle(
-    @StringRes title: Int,
-    onBack: () -> Unit,
-) {
-    Column {
-        TachiMenuItem(
-            text = { Text(text = stringResource(title), style = MaterialTheme.typography.titleSmall) },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(UiR.string.ui_back),
-                )
-            },
-            onClick = onBack,
-        )
-        TachiDivider()
-    }
 }
 
 @Composable

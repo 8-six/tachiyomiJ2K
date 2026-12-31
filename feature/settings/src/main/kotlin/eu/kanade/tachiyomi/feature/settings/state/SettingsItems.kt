@@ -142,13 +142,6 @@ object SettingsItems {
 
     val navLabels = navigation("ui_nav_labels", R.string.nav_labels)
 
-    val novelsTab =
-        navigation(
-            key = "novels_tab",
-            titleRes = R.string.novels_tab,
-            summaryRes = R.string.novels_tab_summary,
-        )
-
     val sideNavIconAlignment = navigation(PreferenceKeys.SIDE_NAV_ICON_ALIGNMENT, R.string.side_nav_icon_alignment)
 
     val sideNavMode =
@@ -325,7 +318,6 @@ object SettingsItems {
             reduceMotion,
             startingTab,
             backToStart,
-            novelsTab,
             navLabels,
             floatingNavBar,
             hideBottomNav,

@@ -95,7 +95,7 @@ class LibraryUpdateSelectionTest {
 
             val plan =
                 library.plan(
-                    request = LibraryUpdateRequest(categoryId = reading),
+                    request = LibraryUpdateRequest(categoryIds = setOf(reading)),
                     settings = LibraryUpdateSettings(excludedCategories = setOf(paused)),
                 )
 

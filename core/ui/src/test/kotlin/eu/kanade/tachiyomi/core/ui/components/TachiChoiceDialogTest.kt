@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -96,13 +95,12 @@ class TachiChoiceDialogTest {
                     Column {
                         TachiCheckRow(isChecked = true, onCheckedChange = {}, edge = edge) { Label("Check") }
                         TachiRadioRow(isSelected = true, onClick = {}, edge = edge) { Label("Radio") }
-                        TachiTriStateRow(state = ToggleableState.Off, onClick = {}, edge = edge) { Label("State") }
                     }
                 }
             }
         }
 
-        for (label in listOf("Check", "Radio", "State")) {
+        for (label in listOf("Check", "Radio")) {
             composeRule
                 .onNodeWithTag(label, useUnmergedTree = true)
                 .assertLeftPositionInRootIsEqualTo(compact.scaled(16.dp) + BoxWidth + compact.scaled(16.dp))

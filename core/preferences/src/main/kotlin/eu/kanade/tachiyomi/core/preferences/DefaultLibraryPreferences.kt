@@ -174,6 +174,13 @@ internal class DefaultLibraryPreferences(
             false,
         )
 
+    override fun filterMediaKind(): Preference<Int> = store.getInt("pref_filter_library_media_kind_key", 0)
+
+    override fun libraryCategoryJump(): Preference<Int> = store.getInt("library_category_jump", 0)
+
+    override fun collapsedCategoriesAsRow(): Preference<Boolean> =
+        store.getBoolean("library_collapsed_categories_as_row", true)
+
     override fun layoutPerCategory(): Preference<Boolean> = store.getBoolean("library_layout_per_category", false)
 
     override fun categoryLayouts(): Preference<String> =

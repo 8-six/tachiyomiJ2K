@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
@@ -15,7 +13,6 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
 internal fun LibraryCategoryMenu(
     switcher: LibraryCategorySwitcher,
     isExpanded: Boolean,
-    isItemCountShown: Boolean,
     onPick: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -24,13 +21,8 @@ internal fun LibraryCategoryMenu(
             val name = choice.name ?: stringResource(R.string.library_category_default)
 
             TachiMenuItem(
-                text = { Text(text = if (isItemCountShown) "$name (${choice.count})" else name) },
-                trailingIcon =
-                    if (index == switcher.current) {
-                        { Icon(painter = painterResource(R.drawable.ic_check_24dp), contentDescription = null) }
-                    } else {
-                        null
-                    },
+                text = { Text(text = name) },
+                isSelected = index == switcher.current,
                 onClick = {
                     onDismiss()
                     onPick(choice.id)

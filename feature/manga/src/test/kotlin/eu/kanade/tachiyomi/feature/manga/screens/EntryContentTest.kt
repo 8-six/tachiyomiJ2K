@@ -319,7 +319,7 @@ class EntryContentTest {
         composeRule.onAllNodesWithText("Tracking").onLast().performClick()
         composeRule.onNodeWithText("Edit all services").assertExists()
         composeRule.onNodeWithText("Migrate").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Back to the menu").performClick()
+        composeRule.onAllNodesWithContentDescription("Back").onLast().performClick()
         composeRule.onNodeWithText("Migrate").assertExists()
         composeRule.onNodeWithText("Refresh tracking").performClick()
 

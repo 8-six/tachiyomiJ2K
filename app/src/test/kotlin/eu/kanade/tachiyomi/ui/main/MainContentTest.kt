@@ -71,30 +71,14 @@ class MainContentTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `bottom bar shows the main destinations and hides novels when unavailable`() {
-        show(MainUiState(isNovelAvailable = false), destination = MainDestination.LIBRARY)
+    fun `bottom bar shows the main destinations`() {
+        show(MainUiState(), destination = MainDestination.LIBRARY)
 
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS)).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertExists()
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertDoesNotExist()
-    }
-
-    @Test
-    fun `bottom bar hides novels while availability is unknown`() {
-        show(MainUiState(), destination = MainDestination.LIBRARY)
-
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-    }
-
-    @Test
-    fun `bottom bar shows novels when the tab is visible`() {
-        show(MainUiState(isNovelAvailable = true), destination = MainDestination.LIBRARY)
-
-        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertExists()
-        composeRule.onNodeWithText(string(R.string.novels)).assertExists()
     }
 
     @Test
@@ -102,7 +86,7 @@ class MainContentTest {
         val selected = mutableListOf<MainDestination>()
 
         show(
-            state = MainUiState(isNovelAvailable = true),
+            state = MainUiState(),
             destination = MainDestination.LIBRARY,
             onDestinationSelect = { selected += it },
         )
@@ -140,7 +124,7 @@ class MainContentTest {
 
             TachiTheme(dynamicColor = false) {
                 MainContent(
-                    state = MainUiState(isNovelAvailable = true),
+                    state = MainUiState(),
                     destination = destination,
                     onEvent = {},
                     onDestinationSelect = { destination = it },
@@ -245,14 +229,13 @@ class MainContentTest {
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `bottom bar labels are complete in Portuguese at font scale 2`() {
         show(
-            MainUiState(isNovelAvailable = true),
+            MainUiState(),
             destination = MainDestination.LIBRARY,
             fontScale = 2f,
         )
 
         listOf(
             R.string.library,
-            R.string.novels,
             R.string.recents,
             R.string.browse,
             R.string.extensions,
@@ -412,10 +395,7 @@ class MainContentTest {
     @Test
     fun `routes without a shell destination show no bottom bar`() {
         show(
-            MainUiState(
-                isNovelAvailable = true,
-                isBottomNavVisible = true,
-            ),
+            MainUiState(isBottomNavVisible = true),
             destination = null,
         )
 

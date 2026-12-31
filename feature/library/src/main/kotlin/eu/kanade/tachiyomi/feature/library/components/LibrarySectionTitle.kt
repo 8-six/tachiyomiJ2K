@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.feature.library.R
 import java.util.Locale
 
 /** The name a section header shows, with J2K names for the default and unknown groups. */
+@Suppress("CyclomaticComplexMethod") // One name per kind of group.
 @Composable
 internal fun librarySectionTitle(
     key: LibraryGroupKey,
@@ -42,6 +43,10 @@ internal fun librarySectionTitle(
         is LibraryGroupKey.Language -> {
             languageName(key.languageTag)
                 ?: stringResource(R.string.library_group_unknown_language)
+        }
+
+        is LibraryGroupKey.Kind -> {
+            stringResource(key.kind.pluralLabel())
         }
 
         LibraryGroupKey.All -> {

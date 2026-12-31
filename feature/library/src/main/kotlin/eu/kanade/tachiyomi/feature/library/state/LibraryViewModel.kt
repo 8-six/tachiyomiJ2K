@@ -1,13 +1,12 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -42,7 +41,7 @@ import java.util.logging.Logger
 class LibraryViewModel(
     preferences: Preferences,
     private val library: LibraryRepository,
-    private val categories: CategoryRepository,
+    categories: CategoryRepository,
     private val editing: LibraryEditingRepository,
     private val importer: LibraryBackupImporter,
     downloads: LibraryDownloads,
@@ -165,48 +164,51 @@ class LibraryViewModel(
         }
     }
 
-    // J2K hides the pull's spinner at once and tells what the update covers in a snackbar.
+    // The notice of the update that runs shows what starts now; only one that already waited has a snackbar.
     private suspend fun processUpdate(event: LibraryEvent.UpdateEvent) {
+        if (event == LibraryEvent.UpdateStopped) updates.stop()
+
         val state = _state.value
         val pick =
             when (event) {
-                is LibraryEvent.UpdateRunChanged -> null
+                is LibraryEvent.UpdateRunChanged, LibraryEvent.UpdateStopped -> null
                 LibraryEvent.UpdateRequested -> state.pulledUpdate()
                 is LibraryEvent.SectionUpdateRequested -> state.sectionUpdate(key = event.section, name = event.name)
             } ?: return
-        val isQueued = updates.start(pick.request)
 
-        reduceState(
-            LibraryEvent.NoticePosted(
-                LibraryNotice.UpdateStarted(id = ++updateNoticeId, name = pick.name, isQueued = isQueued),
-            ),
-        )
+        if (!updates.start(pick.request)) {
+            reduceState(
+                LibraryEvent.NoticePosted(LibraryNotice.UpdateQueued(id = ++updateNoticeId, name = pick.name)),
+            )
+        }
     }
 
     private suspend fun processAction(event: LibraryEvent.ActionEvent) {
         when (event) {
             is LibraryEvent.SelectionMarkedRead -> {
-                runBulk { keys -> bulk.markRead(keys = keys, isRead = event.isRead) }
+                runBulk(event.keys) { keys -> bulk.markRead(keys = keys, isRead = event.isRead) }
             }
 
             is LibraryEvent.SelectionCategoriesSet -> {
                 if (!event.change.isEmpty) {
-                    runBulk { keys -> bulk.setCategories(keys = keys, change = event.change, movedTo = event.movedTo) }
+                    runBulk(event.keys) { keys ->
+                        bulk.setCategories(keys = keys, change = event.change, movedTo = event.movedTo)
+                    }
                 }
             }
 
             is LibraryEvent.CategoryCreated -> {
                 runAction {
-                    if (editing.createCategory(name = event.key.name, kind = event.key.kind)) refreshEntries()
+                    if (editing.shared.create(event.name)) refreshEntries()
                 }
             }
 
             is LibraryEvent.SelectionRemoved -> {
-                runBulk { keys -> bulk.remove(keys = keys, isFromLibrary = event.isFromLibrary) }
+                runBulk(event.keys) { keys -> bulk.remove(keys = keys, isFromLibrary = event.isFromLibrary) }
             }
 
-            LibraryEvent.SelectionDownloaded -> {
-                runBulk { keys -> bulk.downloadUnread(keys) }
+            is LibraryEvent.SelectionDownloaded -> {
+                runBulk(event.keys) { keys -> bulk.download(keys = keys, amount = event.amount) }
             }
 
             is LibraryEvent.EditEvent -> {
@@ -217,17 +219,13 @@ class LibraryViewModel(
             is LibraryEvent.NoticeUndone -> {
                 reduceState(event)
 
-                if (event.notice is LibraryNotice.UpdateStarted) {
-                    updates.stop()
-                } else {
-                    runAction { bulk.undo(event.notice) }
-                }
+                if (event.notice !is LibraryNotice.UpdateQueued) runAction { bulk.undo(event.notice) }
             }
 
             is LibraryEvent.NoticeDismissed -> {
                 reduceState(event)
 
-                if (event.notice !is LibraryNotice.UpdateStarted) runAction { bulk.dismiss(event.notice) }
+                if (event.notice !is LibraryNotice.UpdateQueued) runAction { bulk.dismiss(event.notice) }
             }
 
             is LibraryEvent.NoticePosted -> {
@@ -288,8 +286,11 @@ class LibraryViewModel(
         if (urls.isNotEmpty()) reduceState(LibraryEvent.ShareReady(urls.joinToString(separator = "\n")))
     }
 
-    private suspend fun runBulk(action: suspend (Set<WorkKey>) -> LibraryNotice) {
-        val keys = _state.value.selectedKeys
+    private suspend fun runBulk(
+        given: Set<WorkKey>? = null,
+        action: suspend (Set<WorkKey>) -> LibraryNotice,
+    ) {
+        val keys = given ?: _state.value.selectedKeys
 
         if (keys.isNotEmpty()) {
             runAction { reduceState(LibraryEvent.NoticePosted(action(keys))) }
@@ -376,12 +377,6 @@ class LibraryViewModel(
                 reloadPreferences()
             }
 
-            LibraryEvent.FilterTutorialDismissed -> {
-                val state = reduceState(event)
-
-                adapter.setFilterTutorialShown(state.isFilterTutorialShown)
-            }
-
             is LibraryEvent.PreferencesLoaded -> {
                 reduceState(event)
             }
@@ -390,11 +385,6 @@ class LibraryViewModel(
 
     private suspend fun processSelection(event: LibraryEvent.SelectionEvent) {
         when (event) {
-            is LibraryEvent.KindSelected -> {
-                reduceState(event)
-                reloadPreferences()
-            }
-
             is LibraryEvent.CategorySelected, is LibraryEvent.CategoryReached -> {
                 val state = reduceState(event)
 
@@ -421,7 +411,7 @@ class LibraryViewModel(
                 reduceState(event)
             }
 
-            LibraryEvent.SearchHistoryCleared -> {
+            LibraryEvent.SearchHistoryCleared, is LibraryEvent.SearchHistoryRemoved -> {
                 reduceState(event)
             }
 
@@ -441,12 +431,6 @@ class LibraryViewModel(
                 val state = reduceState(event)
 
                 adapter.setFilter(state.filter)
-            }
-
-            is LibraryEvent.FilterOrderChanged -> {
-                val state = reduceState(event)
-
-                adapter.setFilterOrder(state.filterOrder)
             }
 
             is LibraryEvent.SortingChanged -> {
@@ -471,7 +455,7 @@ class LibraryViewModel(
                 val state = reduceState(event)
 
                 // J2K groups the filtered library for the visit only.
-                if (state.scope == null) adapter.setGrouping(kind = state.selectedKind, grouping = state.grouping)
+                if (state.scope == null) adapter.setGrouping(state.grouping)
             }
 
             is LibraryEvent.BadgeSettingsChanged -> {
@@ -497,7 +481,6 @@ class LibraryViewModel(
             is LibraryEvent.StaggeredGridChanged,
             is LibraryEvent.OutlineOnCoversChanged,
             is LibraryEvent.CompactGridAuthorsChanged,
-            is LibraryEvent.CategoryItemCountChanged,
             is LibraryEvent.ShowEmptyCategoriesFilteringChanged,
             is LibraryEvent.SearchSuggestionsChanged,
             is LibraryEvent.CollapsedDynamicAtBottomChanged,
@@ -519,10 +502,6 @@ class LibraryViewModel(
             is LibraryEvent.DynamicGroupCollapsedToggled -> {
                 adapter.setCollapsedDynamicGroups(state.collapsedDynamicGroups)
             }
-
-            is LibraryEvent.AllSectionsCollapsedChanged -> {
-                adapter.persistCollapsedSections(state)
-            }
         }
     }
 
@@ -535,17 +514,16 @@ class LibraryViewModel(
         }
 
     private suspend fun reloadPreferences() {
-        val current = _state.value
-        val read = readPreferences(current.selectedKind) ?: return
-        val content = current.content
-        val mangaSelected = resolveSelection(read.mangaCategoryOrder, content?.mangaCategories.orEmpty())
-        val novelSelected = resolveSelection(read.novelCategoryOrder, content?.novelCategories.orEmpty())
+        val snapshot = readPreferences() ?: return
+        val categories =
+            _state.value.content
+                ?.categories
+                .orEmpty()
 
         reduceState(
             LibraryEvent.PreferencesLoaded(
-                snapshot = read.snapshot,
-                selectedMangaCategoryId = mangaSelected,
-                selectedNovelCategoryId = novelSelected,
+                snapshot = snapshot,
+                selectedCategoryId = resolveSelection(snapshot.lastUsedCategoryOrder, categories),
             ),
         )
     }
@@ -574,23 +552,19 @@ class LibraryViewModel(
     }
 
     private suspend fun saveCategorySort(event: LibraryEvent.CategorySortChanged) {
-        val state = _state.value
+        val name = categoryName(event.categoryId)
 
-        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId }
-
-        if (tab == null) {
+        if (name == null) {
             if (event.categoryId == UNCATEGORIZED_CATEGORY_ID) saveDefaultCategorySort(event.sorting)
 
             return
         }
 
-        val key = CategoryKey(kind = state.selectedKind, name = tab.name)
-        val sortValue = event.sorting.sort.categoryValue(event.sorting.isAscending)
-
         try {
-            val record = categories.getCategory(key) ?: return
-
-            categories.saveCategory(key, record.copy(mangaSort = sortValue))
+            editing.shared.setSort(
+                name = name,
+                mangaSort = event.sorting.sort.categoryValue(event.sorting.isAscending),
+            )
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
@@ -603,7 +577,7 @@ class LibraryViewModel(
         val state = _state.value
         val stored =
             if (sorting.sort == LibrarySort.DRAG_AND_DROP) {
-                val shown = state.sections.firstOrNull { section -> section.sortTarget() == UNCATEGORIZED_CATEGORY_ID }
+                val shown = state.sections.firstOrNull { section -> section.categoryId() == UNCATEGORIZED_CATEGORY_ID }
 
                 state.storedDefaultOrder(shown?.entries.orEmpty().map { entry -> entry.key })
             } else {
@@ -620,11 +594,11 @@ class LibraryViewModel(
             return
         }
 
-        val key = categoryKey(event.categoryId) ?: return
+        val name = categoryName(event.categoryId) ?: return
 
         try {
             // Only positions may change, which the entries stream does not see, so reload here.
-            if (categories.rearrangeCategory(key = key, orderedWorkKeys = event.keys)) refreshEntries()
+            if (editing.shared.rearrange(name = name, orderedKeys = event.keys)) refreshEntries()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
@@ -635,16 +609,16 @@ class LibraryViewModel(
     // J2K keeps the dragged order only in a category that is already in manual order. The default category is no
     // category row: a move to or from it only adds or removes the other one.
     private suspend fun moveToCategory(event: LibraryEvent.EntryMovedToCategory) {
-        val from = categoryKey(event.fromCategoryId)
-        val to = categoryKey(event.toCategoryId)
+        val from = categoryName(event.fromCategoryId)
+        val to = categoryName(event.toCategoryId)
         val isFromMissing = from == null && event.fromCategoryId != UNCATEGORIZED_CATEGORY_ID
         val isToMissing = to == null && event.toCategoryId != UNCATEGORIZED_CATEGORY_ID
 
         if (isFromMissing || isToMissing) return
 
         try {
-            if (editing.moveWork(key = event.key, from = from, to = to)) {
-                keepMovedOrder(to = to, keys = event.keys)
+            if (editing.shared.moveWork(key = event.key, from = from, to = to)) {
+                keepMovedOrder(event)
                 refreshEntries()
             }
         } catch (cancellation: CancellationException) {
@@ -654,39 +628,28 @@ class LibraryViewModel(
         }
     }
 
-    private suspend fun keepMovedOrder(
-        to: CategoryKey?,
-        keys: List<WorkKey>,
-    ) {
-        if (to == null) {
-            val isManual =
-                _state.value.defaultCategoryOrder
-                    .firstOrNull()
-                    ?.isLetter() != true
+    private suspend fun keepMovedOrder(event: LibraryEvent.EntryMovedToCategory) {
+        val state = _state.value
+        val to = state.categories.firstOrNull { category -> category.id == event.toCategoryId }
 
-            if (isManual) adapter.setDefaultCategoryOrder(_state.value.storedDefaultOrder(keys))
-        } else if (categories.getCategory(to)?.mangaSort == null) {
-            categories.rearrangeCategory(key = to, orderedWorkKeys = keys)
+        if (to == null) {
+            if (state.defaultCategoryOrder.firstOrNull()?.isLetter() != true) {
+                adapter.setDefaultCategoryOrder(state.storedDefaultOrder(event.keys))
+            }
+        } else if (to.mangaSort == null) {
+            editing.shared.rearrange(name = to.name, orderedKeys = event.keys)
         }
     }
 
-    private fun categoryKey(categoryId: Long): CategoryKey? {
-        val state = _state.value
-        val tab = state.currentCategories.firstOrNull { category -> category.id == categoryId } ?: return null
+    private fun categoryName(categoryId: Long): String? =
+        _state.value.categories
+            .firstOrNull { category -> category.id == categoryId }
+            ?.name
 
-        return CategoryKey(kind = state.selectedKind, name = tab.name)
-    }
-
-    private suspend fun readPreferences(kind: MediaKind): PreferenceRead? =
+    private suspend fun readPreferences(): LibraryPreferenceSnapshot? =
         try {
             // Off the main thread: the stored sets are parsed here on every reload.
-            withContext(defaultDispatcher) {
-                PreferenceRead(
-                    snapshot = adapter.read(kind),
-                    mangaCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.MANGA),
-                    novelCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.NOVEL),
-                )
-            }
+            withContext(defaultDispatcher) { adapter.read() }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
@@ -706,21 +669,19 @@ class LibraryViewModel(
 
     // The preferences are read now, not with the entries: a choice made while they were being read must stand.
     private suspend fun applyRead(read: LibraryEntriesRead) {
-        val preferences = readPreferences(_state.value.selectedKind) ?: return
+        val snapshot = readPreferences() ?: return
         val content =
             LibraryContentData(
                 entries = read.shown,
-                mangaCategories = read.mangaCategories,
-                novelCategories = read.novelCategories,
-                isSmartMergeEnabled = preferences.snapshot.isSmartMergeEnabled,
+                categories = read.categories,
+                isSmartMergeEnabled = snapshot.isSmartMergeEnabled,
             )
 
         reduceState(
             LibraryEvent.DataLoaded(
                 content = content,
-                snapshot = preferences.snapshot,
-                selectedMangaCategoryId = resolveSelection(preferences.mangaCategoryOrder, read.mangaCategories),
-                selectedNovelCategoryId = resolveSelection(preferences.novelCategoryOrder, read.novelCategories),
+                snapshot = snapshot,
+                selectedCategoryId = resolveSelection(snapshot.lastUsedCategoryOrder, read.categories),
             ),
         )
     }
@@ -753,12 +714,6 @@ class LibraryViewModel(
     ) {
         logger.log(Level.WARNING, "Library ${type.name.lowercase()} operation failed", throwable)
     }
-
-    private data class PreferenceRead(
-        val snapshot: LibraryPreferenceSnapshot,
-        val mangaCategoryOrder: Int,
-        val novelCategoryOrder: Int,
-    )
 
     override fun onCleared() {
         bulk.close()

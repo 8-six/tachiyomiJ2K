@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
@@ -60,6 +61,7 @@ internal fun BrowseShelfItem(
                         if (source.isLatestSupported) R.string.browse_latest else R.string.source_popular,
                     ),
                 icon = { SourceRowIcon(source = source, url = iconUrl) },
+                iconEdge = TachiTokens.CardMargin,
                 modifier =
                     Modifier
                         .testTag(browseSourceTag(source.id))

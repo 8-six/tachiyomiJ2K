@@ -8,8 +8,6 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 data class MainUiState(
     val startingTab: Int = 0,
     val isBackToStart: Boolean = true,
-    val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
-    val isNovelAvailable: Boolean? = null,
     val isBottomNavAutoHideEnabled: Boolean = true,
     val isBottomNavVisible: Boolean = true,
     /** J2K's `ui_nav_labels`: 0 always, 1 selected only, 2 never. */
@@ -21,10 +19,7 @@ data class MainUiState(
     val isIncognito: Boolean = false,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val theme: MainThemeState = MainThemeState(),
-) {
-    val isNovelTabVisible: Boolean
-        get() = novelsTabVisible(mode = novelsTab, availability = isNovelAvailable)
-}
+)
 
 val MainUiState.startDestination: MainDestination
     get() = startDestinationFor(startingTab)
@@ -34,26 +29,6 @@ fun MainUiState.backDecision(current: MainDestination): MainBackDecision =
         MainBackDecision.GoTo(startDestination)
     } else {
         MainBackDecision.Exit
-    }
-
-fun novelsTabVisible(
-    mode: Int,
-    availability: Boolean?,
-): Boolean =
-    when (mode) {
-        PreferenceValues.NOVELS_TAB_ALWAYS -> true
-        PreferenceValues.NOVELS_TAB_NEVER -> false
-        else -> availability == true
-    }
-
-fun novelsTabDefinitivelyHidden(
-    mode: Int,
-    availability: Boolean?,
-): Boolean =
-    when (mode) {
-        PreferenceValues.NOVELS_TAB_ALWAYS -> false
-        PreferenceValues.NOVELS_TAB_NEVER -> true
-        else -> availability == false
     }
 
 fun MainUiState.reduce(event: MainEvent): MainUiState =
@@ -94,14 +69,6 @@ private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiS
 
         is MainEvent.NavLabelsChanged -> {
             copy(navLabels = event.value)
-        }
-
-        is MainEvent.NovelsTabChanged -> {
-            copy(novelsTab = event.value)
-        }
-
-        is MainEvent.NovelAvailabilityChanged -> {
-            copy(isNovelAvailable = event.isAvailable)
         }
 
         is MainEvent.HideBottomNavOnScrollChanged -> {

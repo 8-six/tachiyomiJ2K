@@ -6,6 +6,8 @@ data class LibraryCategory(
     val order: Int = 0,
     val mangaSort: Char? = null,
     val parentName: String? = null,
+    /** Its rows in the database: one for manga, one for novels, or [id] alone. */
+    val ids: Set<Long> = setOf(id),
 ) {
     /** J2K's name for a header: a subcategory is shown as "Parent › Child". */
     val displayName: String

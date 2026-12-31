@@ -1,4 +1,5 @@
-@file:Suppress("MagicNumber") // J2K stores these integer codes; the mapping tables mirror the legacy values.
+// J2K stores these integer codes; the mapping tables mirror the legacy values.
+@file:Suppress("MagicNumber", "TooManyFunctions")
 
 package eu.kanade.tachiyomi.feature.library.state
 
@@ -25,17 +26,17 @@ import kotlinx.coroutines.flow.onStart
 /**
  * Reads and writes the existing J2K preference keys for the Library screen.
  *
- * J2K stores the active category as category order instead of id, and keeps grouping and category
- * selection per media kind. Sorting, filters, layout and badges stay shared.
+ * J2K stores the active category as category order instead of id. It kept a grouping and a category for the novels
+ * apart; the library that holds both follows the manga ones.
  */
-@Suppress("TooManyFunctions") // One accessor per J2K preference key and media kind.
+@Suppress("TooManyFunctions") // One accessor per J2K preference key.
 internal class LibraryPreferencesAdapter(
     private val preferences: Preferences,
 ) {
     private val library: LibraryPreferences
         get() = preferences
 
-    fun read(kind: MediaKind): LibraryPreferenceSnapshot {
+    fun read(): LibraryPreferenceSnapshot {
         val display =
             LibraryDisplaySettings(
                 layout = LibraryLayout.fromStored(library.libraryLayout().get()),
@@ -44,35 +45,24 @@ internal class LibraryPreferencesAdapter(
                 isStaggeredGrid = preferences.useStaggeredGrid().get(),
                 isOutlineOnCovers = library.outlineOnCovers().get(),
                 isCompactGridAuthors = library.compactGridAuthors().get(),
-                isCategoryItemCountShown = library.categoryNumberOfItems().get(),
-                isCategoryUpdateButtonHidden = library.hideCategoryUpdateButton().get(),
                 isLayoutPerCategory = library.layoutPerCategory().get(),
                 isAllCategoriesShown = preferences.showAllCategories().get(),
                 isSearchAcrossCategories = preferences.showAllCategoriesWhenSearchingSingleCategory().get(),
-                isCurrentCategoryShown = preferences.showCategoryInTitle().get(),
-                isStartReadingHidden = library.hideStartReadingButton().get(),
-                hopperGravity = preferences.hopperGravity().get(),
-                isHopperTipPending = !preferences.shownHopperSwipeTutorial().get(),
-                isLongPressTipPending = !preferences.shownLongPressCategoryTutorial().get(),
                 categoryLayouts = decodeCategoryLayouts(library.categoryLayouts().get()),
                 isSourceBadgeShown = library.sourceBadge().get(),
                 isShowingEmptyCategoriesWhileFiltering = library.showEmptyCategoriesWhileFiltering().get(),
                 isShowingSearchSuggestions = library.showLibrarySearchSuggestions().get(),
                 isCollapsedDynamicAtBottom = library.collapsedDynamicAtBottom().get(),
                 isLargeToolbar = preferences.useLargeToolbar().get(),
-                hopperHiding = readHopperHiding(),
-                hopperLongPress =
-                    HopperLongPress.entries.getOrElse(preferences.hopperLongPressAction().get()) {
-                        HopperLongPress.SEARCH
-                    },
+                categoryJump = LibraryCategoryJump.fromStored(library.libraryCategoryJump().get()),
+                isCollapsedAsRow = library.collapsedCategoriesAsRow().get(),
             )
 
         return LibraryPreferenceSnapshot(
-            kind = kind,
             filter = readFilter(),
             sorting = readSorting(),
             defaultCategoryOrder = preferences.defaultMangaOrder().get(),
-            grouping = groupingFromStored(groupingPreference(kind).get()),
+            grouping = groupingFromStored(preferences.groupLibraryBy().get()),
             badgeSettings = readBadgeSettings(),
             display = display,
             collapsedCategoryIds = parseCollapsedCategories(library.collapsedCategories().get()),
@@ -82,14 +72,12 @@ internal class LibraryPreferencesAdapter(
                     .get()
                     .filter { it.isNotBlank() }
                     .toSet(),
-            lastUsedCategoryOrder = lastCategoryPreference(kind).get(),
-            isLastUsedCategoryAtTop = lastCategoryAtTopPreference(kind).get(),
+            lastUsedCategoryOrder = preferences.lastUsedCategory().get(),
+            isLastUsedCategoryAtTop = preferences.lastUsedCategoryAtTop().get(),
             coverRatios = parseCoverRatios(library.coverRatios().get()),
             coverColors = parseCoverColors(library.coverColors().get()),
             searchSuggestion = library.librarySearchSuggestion().get().takeIf { it.isNotBlank() },
             isSmartMergeEnabled = library.smartScanlatorMerge().get(),
-            filterOrder = filterOrderFromStored(preferences.filterOrder().get()),
-            isFilterTutorialShown = preferences.shownFilterTutorial().get(),
         )
     }
 
@@ -107,11 +95,8 @@ internal class LibraryPreferencesAdapter(
     private fun preferenceFlows(): List<Flow<Unit>> =
         listOf(
             preferences.groupLibraryBy(),
-            preferences.novelGroupLibraryBy(),
             preferences.lastUsedCategory(),
-            preferences.novelLastUsedCategory(),
             preferences.lastUsedCategoryAtTop(),
-            preferences.novelLastUsedCategoryAtTop(),
             preferences.libraryLayout(),
             preferences.gridSize(),
             preferences.uniformGrid(),
@@ -122,13 +107,9 @@ internal class LibraryPreferencesAdapter(
             preferences.downloadBadge(),
             preferences.languageBadge(),
             preferences.unreadBadgeType(),
-            preferences.categoryNumberOfItems(),
-            preferences.hideCategoryUpdateButton(),
             preferences.layoutPerCategory(),
             preferences.showAllCategories(),
             preferences.showAllCategoriesWhenSearchingSingleCategory(),
-            preferences.showCategoryInTitle(),
-            preferences.hideStartReadingButton(),
             preferences.categoryLayouts(),
             preferences.showEmptyCategoriesWhileFiltering(),
             preferences.showLibrarySearchSuggestions(),
@@ -144,43 +125,27 @@ internal class LibraryPreferencesAdapter(
             preferences.filterBookmarked(),
             preferences.filterTracked(),
             preferences.filterMangaType(),
-            preferences.filterOrder(),
-            preferences.shownFilterTutorial(),
+            preferences.filterMediaKind(),
             preferences.librarySortingMode(),
             preferences.librarySortingAscending(),
             preferences.removeArticles(),
             preferences.defaultMangaOrder(),
             preferences.smartScanlatorMerge(),
             preferences.useLargeToolbar(),
-            preferences.hideHopper(),
-            preferences.autohideHopper(),
-            preferences.hopperLongPressAction(),
-            preferences.hopperGravity(),
-            preferences.shownHopperSwipeTutorial(),
-            preferences.shownLongPressCategoryTutorial(),
+            preferences.libraryCategoryJump(),
+            preferences.collapsedCategoriesAsRow(),
         ).map { preference -> preference.changes().map { } }
 
-    fun lastUsedCategoryOrder(kind: MediaKind): Int = lastCategoryPreference(kind).get()
-
-    fun setLastUsedCategory(
-        kind: MediaKind,
-        order: Int,
-    ) {
-        lastCategoryPreference(kind).set(order)
+    fun setLastUsedCategory(order: Int) {
+        preferences.lastUsedCategory().set(order)
     }
 
-    fun setLastUsedCategoryAtTop(
-        kind: MediaKind,
-        isAtTop: Boolean,
-    ) {
-        lastCategoryAtTopPreference(kind).set(isAtTop)
+    fun setLastUsedCategoryAtTop(isAtTop: Boolean) {
+        preferences.lastUsedCategoryAtTop().set(isAtTop)
     }
 
-    fun setGrouping(
-        kind: MediaKind,
-        grouping: LibraryGrouping,
-    ) {
-        groupingPreference(kind).set(groupingToStored(grouping))
+    fun setGrouping(grouping: LibraryGrouping) {
+        preferences.groupLibraryBy().set(groupingToStored(grouping))
     }
 
     fun setFilter(filter: LibraryFilter) {
@@ -190,14 +155,7 @@ internal class LibraryPreferencesAdapter(
         library.filterTracked().set(filter.tracked.ordinal)
         library.filterBookmarked().set(filter.bookmarked.ordinal)
         library.filterMangaType().set(seriesTypeToStored(filter.seriesType))
-    }
-
-    fun setFilterOrder(order: List<LibraryFilterItem>) {
-        preferences.filterOrder().set(filterOrderToStored(order))
-    }
-
-    fun setFilterTutorialShown(isShown: Boolean) {
-        preferences.shownFilterTutorial().set(isShown)
+        library.filterMediaKind().set(mediaKindToStored(filter.mediaKind))
     }
 
     fun setSorting(sorting: LibrarySorting) {
@@ -241,33 +199,17 @@ internal class LibraryPreferencesAdapter(
         preferences.useStaggeredGrid().set(settings.isStaggeredGrid)
         library.outlineOnCovers().set(settings.isOutlineOnCovers)
         library.compactGridAuthors().set(settings.isCompactGridAuthors)
-        library.categoryNumberOfItems().set(settings.isCategoryItemCountShown)
-        library.hideCategoryUpdateButton().set(settings.isCategoryUpdateButtonHidden)
         library.layoutPerCategory().set(settings.isLayoutPerCategory)
         preferences.showAllCategories().set(settings.isAllCategoriesShown)
         preferences.showAllCategoriesWhenSearchingSingleCategory().set(settings.isSearchAcrossCategories)
-        preferences.showCategoryInTitle().set(settings.isCurrentCategoryShown)
-        library.hideStartReadingButton().set(settings.isStartReadingHidden)
         library.categoryLayouts().set(encodeCategoryLayouts(settings.categoryLayouts))
         library.sourceBadge().set(settings.isSourceBadgeShown)
         library.showEmptyCategoriesWhileFiltering().set(settings.isShowingEmptyCategoriesWhileFiltering)
         library.showLibrarySearchSuggestions().set(settings.isShowingSearchSuggestions)
         library.collapsedDynamicAtBottom().set(settings.isCollapsedDynamicAtBottom)
-        preferences.hideHopper().set(settings.hopperHiding == HopperHiding.ALWAYS)
-        preferences.autohideHopper().set(settings.hopperHiding == HopperHiding.WHILE_SCROLLING)
-        preferences.hopperLongPressAction().set(settings.hopperLongPress.ordinal)
-        preferences.hopperGravity().set(settings.hopperGravity)
-        preferences.shownHopperSwipeTutorial().set(!settings.isHopperTipPending)
-        preferences.shownLongPressCategoryTutorial().set(!settings.isLongPressTipPending)
+        library.libraryCategoryJump().set(settings.categoryJump.ordinal)
+        library.collapsedCategoriesAsRow().set(settings.isCollapsedAsRow)
     }
-
-    // J2K stores it as two flags: hidden for good wins, then hidden while scrolling, else never hidden.
-    private fun readHopperHiding(): HopperHiding =
-        when {
-            preferences.hideHopper().get() -> HopperHiding.ALWAYS
-            preferences.autohideHopper().get() -> HopperHiding.WHILE_SCROLLING
-            else -> HopperHiding.NEVER
-        }
 
     fun setCollapsedCategories(ids: Set<Long>) {
         library.collapsedCategories().set(ids.mapTo(mutableSetOf()) { id -> id.toString() })
@@ -299,6 +241,7 @@ internal class LibraryPreferencesAdapter(
             tracked = filterState(library.filterTracked().get()),
             bookmarked = filterState(library.filterBookmarked().get()),
             seriesType = seriesTypeFromStored(library.filterMangaType().get()),
+            mediaKind = mediaKindFromStored(library.filterMediaKind().get()),
         )
 
     private fun readSorting(): LibrarySorting =
@@ -314,27 +257,6 @@ internal class LibraryPreferencesAdapter(
             isDownloadBadgeShown = library.downloadBadge().get(),
             isLanguageBadgeShown = library.languageBadge().get(),
         )
-
-    private fun groupingPreference(kind: MediaKind) =
-        if (kind == MediaKind.NOVEL) {
-            preferences.novelGroupLibraryBy()
-        } else {
-            preferences.groupLibraryBy()
-        }
-
-    private fun lastCategoryPreference(kind: MediaKind) =
-        if (kind == MediaKind.NOVEL) {
-            preferences.novelLastUsedCategory()
-        } else {
-            preferences.lastUsedCategory()
-        }
-
-    private fun lastCategoryAtTopPreference(kind: MediaKind) =
-        if (kind == MediaKind.NOVEL) {
-            preferences.novelLastUsedCategoryAtTop()
-        } else {
-            preferences.lastUsedCategoryAtTop()
-        }
 }
 
 internal fun groupingFromStored(value: Int): LibraryGrouping =
@@ -347,6 +269,7 @@ internal fun groupingFromStored(value: Int): LibraryGrouping =
         5 -> LibraryGrouping.UNGROUPED
         6 -> LibraryGrouping.AUTHOR
         7 -> LibraryGrouping.LANGUAGE
+        8 -> LibraryGrouping.MEDIA_KIND
         else -> LibraryGrouping.CATEGORY
     }
 
@@ -360,6 +283,7 @@ internal fun groupingToStored(grouping: LibraryGrouping): Int =
         LibraryGrouping.UNGROUPED -> 5
         LibraryGrouping.AUTHOR -> 6
         LibraryGrouping.LANGUAGE -> 7
+        LibraryGrouping.MEDIA_KIND -> 8
     }
 
 private fun sortFromStored(value: Int): LibrarySort =
@@ -415,6 +339,20 @@ private fun seriesTypeToStored(seriesType: SeriesType?): Int =
         SeriesType.MANHUA -> 3
         SeriesType.COMIC -> 4
         SeriesType.WEBTOON -> 5
+    }
+
+private fun mediaKindFromStored(value: Int): MediaKind? =
+    when (value) {
+        1 -> MediaKind.MANGA
+        2 -> MediaKind.NOVEL
+        else -> null
+    }
+
+private fun mediaKindToStored(kind: MediaKind?): Int =
+    when (kind) {
+        null -> 0
+        MediaKind.MANGA -> 1
+        MediaKind.NOVEL -> 2
     }
 
 private fun parseCollapsedCategories(values: Set<String>): Set<Long> =

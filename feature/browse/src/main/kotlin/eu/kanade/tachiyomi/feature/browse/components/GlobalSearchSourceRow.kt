@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.feature.browse.R
@@ -126,6 +127,7 @@ private fun RowTitle(
         title = source.name,
         summary = listOfNotNull(language, filterNote).joinToString(separator = NOTE_SEPARATOR),
         icon = { SourceRowIcon(source = source, url = iconUrl) },
+        iconEdge = TachiTokens.CardMargin,
         modifier =
             Modifier
                 .testTag(globalSearchOpenTag(source.id))

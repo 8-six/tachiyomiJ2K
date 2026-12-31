@@ -47,6 +47,7 @@ internal object ExampleWorks {
             chapters = 24,
             read = 11,
             lastRelease = 1,
+            category = "Lendo",
             kind = MediaKind.NOVEL,
         )
 

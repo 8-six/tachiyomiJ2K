@@ -23,7 +23,6 @@ data class SettingsUiState(
     val isSourcesInShortcuts: Boolean = true,
     val isChapterOpenedFromShortcuts: Boolean = true,
     val isNotificationContentHidden: Boolean = false,
-    val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isBottomNavAutoHideEnabled: Boolean = true,
     val navLabels: Int = 0,
     val sideNavMode: PreferenceValues.SideNavMode = PreferenceValues.SideNavMode.DEFAULT,
@@ -156,10 +155,6 @@ private fun SettingsUiState.reduceGeneral(event: SettingsEvent.General): Setting
 
 private fun SettingsUiState.reduceNavigation(event: SettingsEvent.Navigation): SettingsUiState =
     when (event) {
-        is SettingsEvent.NovelsTabChanged -> {
-            copy(novelsTab = event.value)
-        }
-
         is SettingsEvent.HideBottomNavOnScrollChanged -> {
             copy(isBottomNavAutoHideEnabled = event.isEnabled)
         }

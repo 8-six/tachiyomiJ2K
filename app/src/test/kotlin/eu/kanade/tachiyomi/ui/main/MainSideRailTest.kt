@@ -59,7 +59,7 @@ class MainSideRailTest {
     @Config(qualifiers = "w1280dp-h800dp-mdpi", fontScale = 0.85f)
     fun `expanded side rail replaces the bottom bar and shows every destination`() {
         show(
-            MainUiState(isNovelAvailable = true),
+            MainUiState(),
             destination = MainDestination.BROWSE,
         )
 
@@ -67,7 +67,6 @@ class MainSideRailTest {
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
         listOf(
             MainDestination.LIBRARY,
-            MainDestination.NOVELS,
             MainDestination.RECENTS,
             MainDestination.BROWSE,
             MainDestination.SETTINGS,
@@ -79,23 +78,12 @@ class MainSideRailTest {
     }
 
     @Test
-    fun `side rail hides the novels item when the tab is hidden`() {
-        show(
-            MainUiState(isNovelAvailable = false),
-            destination = MainDestination.LIBRARY,
-        )
-
-        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-        composeRule.onNodeWithText(string(R.string.novels)).assertDoesNotExist()
-    }
-
-    @Test
     @Config(qualifiers = "w1280dp-h800dp-mdpi", fontScale = 0.85f)
     fun `clicking side items emits their destinations`() {
         val selected = mutableListOf<MainDestination>()
 
         show(
-            MainUiState(isNovelAvailable = true),
+            MainUiState(),
             destination = MainDestination.LIBRARY,
             onDestinationSelect = { selected += it },
         )
@@ -120,7 +108,7 @@ class MainSideRailTest {
 
             TachiTheme(dynamicColor = false) {
                 MainContent(
-                    state = MainUiState(isNovelAvailable = true),
+                    state = MainUiState(),
                     destination = destination,
                     onEvent = {},
                     onDestinationSelect = { destination = it },
@@ -140,7 +128,7 @@ class MainSideRailTest {
     @Config(qualifiers = "w1280dp-h600dp-mdpi", fontScale = 0.85f)
     fun `side rail toggle collapses and expands the rail`() {
         composeRule.setContent {
-            var state by remember { mutableStateOf(MainUiState(isNovelAvailable = true)) }
+            var state by remember { mutableStateOf(MainUiState()) }
 
             TachiTheme(dynamicColor = false) {
                 MainContent(
@@ -172,7 +160,7 @@ class MainSideRailTest {
     @Test
     @Config(qualifiers = "w1280dp-h600dp-mdpi", fontScale = 0.85f)
     fun `side rail toggle follows the compact density and keeps a 48 dp touch target`() {
-        show(MainUiState(isNovelAvailable = true), themeDensity = ThemeDensity.COMPACT)
+        show(MainUiState(), themeDensity = ThemeDensity.COMPACT)
         val control = TachiSpacing.forDensity(ThemeDensity.COMPACT).control
 
         composeRule
@@ -185,12 +173,11 @@ class MainSideRailTest {
     @Test
     @Config(qualifiers = "w800dp-h360dp-land-xhdpi", fontScale = 1f)
     fun `a phone in landscape shows every item of the narrow rail without scrolling`() {
-        show(MainUiState(isNovelAvailable = true, isSideNavExpanded = true))
+        show(MainUiState(isSideNavExpanded = true))
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(96.dp)
         listOf(
             MainDestination.LIBRARY,
-            MainDestination.NOVELS,
             MainDestination.RECENTS,
             MainDestination.BROWSE,
             MainDestination.SETTINGS,
@@ -232,10 +219,7 @@ class MainSideRailTest {
     @Test
     fun `labels stay visible for the selected item when collapsed`() {
         show(
-            MainUiState(
-                isNovelAvailable = true,
-                isSideNavExpanded = false,
-            ),
+            MainUiState(isSideNavExpanded = false),
             destination = MainDestination.BROWSE,
         )
 
@@ -245,10 +229,7 @@ class MainSideRailTest {
     @Test
     fun `collapsed side rail items meet the minimum touch target height`() {
         show(
-            MainUiState(
-                isNovelAvailable = true,
-                isSideNavExpanded = false,
-            ),
+            MainUiState(isSideNavExpanded = false),
             destination = MainDestination.LIBRARY,
         )
 
@@ -264,10 +245,7 @@ class MainSideRailTest {
     @Config(qualifiers = "pt-rBR-w1280dp-h600dp-mdpi", fontScale = 0.85f)
     fun `wide side rail shows full Portuguese labels at font scale 2`() {
         show(
-            MainUiState(
-                isNovelAvailable = true,
-                isSideNavExpanded = true,
-            ),
+            MainUiState(isSideNavExpanded = true),
             destination = MainDestination.LIBRARY,
             fontScale = 2f,
         )
@@ -275,7 +253,6 @@ class MainSideRailTest {
         listOf(
             R.string.recents,
             R.string.library,
-            R.string.novels,
             R.string.browse,
             R.string.settings,
         ).forEach { label ->
@@ -289,10 +266,7 @@ class MainSideRailTest {
 
         composeRule.setContent {
             val state =
-                MainUiState(
-                    isNovelAvailable = true,
-                    sideNavIconAlignment = alignment.intValue,
-                )
+                MainUiState(sideNavIconAlignment = alignment.intValue)
 
             TachiTheme(dynamicColor = false) {
                 MainContent(
@@ -317,7 +291,7 @@ class MainSideRailTest {
     @Test
     fun `side rail is hidden when there is no shell destination`() {
         show(
-            MainUiState(isNovelAvailable = true),
+            MainUiState(),
             destination = null,
         )
 

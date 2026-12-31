@@ -60,7 +60,7 @@ internal class ReaderReturnState {
         current: NavKey?,
     ): ReaderReturnTarget? {
         val open = reader ?: return null
-        val transition = open.transition?.takeUnless { it.isFromLibrary }
+        val transition = open.transition
         val chapterPath = open.currentChapterPath.ifBlank { open.startChapterPath }
         val isReturning = previous?.readerWork() == open.key && current?.isEntryFor(open.key) == true
         val isOutsideVisible = transition != null && chapterPath !in transition.visibleChapterPaths

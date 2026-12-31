@@ -7,8 +7,6 @@ import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
 import eu.kanade.tachiyomi.feature.manga.screens.ENTRY_READ_BUTTON_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NOVEL_READER_ROOT_TAG
-import eu.kanade.tachiyomi.ui.main.MainDestination
-import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import org.junit.Test
 
 internal class NovelReaderMotionTest : MotionTest() {
@@ -16,7 +14,6 @@ internal class NovelReaderMotionTest : MotionTest() {
     fun reader() =
         record("leitor-de-novel") {
             step("Começar a ler")
-            tap(hasTestTag(bottomNavItemTag(MainDestination.NOVELS)))
             tap(hasTitle(ExampleWorks.letters), inside = LIBRARY_GRID_TAG, then = 1_000)
             tap(hasTestTag(ENTRY_READ_BUTTON_TAG))
             waitFor(hasTestTag(NOVEL_READER_ROOT_TAG))

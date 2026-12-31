@@ -130,10 +130,14 @@ private fun ColumnScope.CategoriesMenuContent(
     }
 }
 
-/** The header while [count] categories are selected; [isHidden] says that all of them are out of the library. */
+/**
+ * The header while [count] categories with [workCount] works are selected; [isHidden] says that all of them are out of
+ * the library.
+ */
 @Composable
 internal fun CategorySelectionHeader(
     count: Int,
+    workCount: Int,
     isHidden: Boolean,
     actions: CategorySelectionActions,
 ) {
@@ -156,11 +160,11 @@ internal fun CategorySelectionHeader(
 
                 LibraryMenuItem(
                     label = stringResource(R.string.library_update),
-                    icon = R.drawable.ic_sync_24dp,
+                    icon = R.drawable.ic_refresh_24dp,
                     onClick = { pick(actions.onUpdate) },
                 )
                 LibraryMenuItem(
-                    label = stringResource(R.string.library_mark_as_read),
+                    label = pluralStringResource(id = R.plurals.library_mark_as_read, count = workCount),
                     icon = R.drawable.ic_done_all_24dp,
                     onClick = { pick(actions.onMarkRead) },
                 )

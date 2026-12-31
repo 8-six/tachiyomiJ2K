@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -15,9 +16,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.domain.library.LibrarySort
@@ -27,6 +29,9 @@ import eu.kanade.tachiyomi.feature.library.state.isArrowDown
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val LIBRARY_SORT_MENU_TAG = "library_sort_menu"
+
+// Room for the longest sort of both pages, so the menu does not move when the other opens.
+private val MenuWidth = 248.dp
 
 private val MainSorts =
     listOf(
@@ -72,7 +77,7 @@ internal fun LibrarySortMenu(
     TachiDropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag(LIBRARY_SORT_MENU_TAG),
+        modifier = Modifier.widthIn(min = scaled(MenuWidth)).testTag(LIBRARY_SORT_MENU_TAG),
     ) {
         TachiMenuPages(page = isOnOthers) { isShowingOthers ->
             if (isShowingOthers) {
@@ -81,7 +86,11 @@ internal fun LibrarySortMenu(
             } else {
                 MainSorts.forEach { option -> row(option) }
                 TachiMenuDivider()
-                TachiMenuPageItem(title = stringResource(UiR.string.ui_more), onClick = { isOnOthers = true })
+                LibraryMenuPageItem(
+                    label = stringResource(UiR.string.ui_more),
+                    icon = R.drawable.ic_sort_24dp,
+                    onClick = { isOnOthers = true },
+                )
             }
         }
     }

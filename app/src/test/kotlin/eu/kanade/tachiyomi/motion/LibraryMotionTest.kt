@@ -29,6 +29,8 @@ internal class LibraryMotionTest : MotionTest() {
 
             step("Segurar no título")
             longPress(hasText("Lendo"), inside = LIBRARY_GRID_TAG)
+            tap(hasText("Editar"))
+            back()
             back()
 
             step("Ordenar")
@@ -59,7 +61,7 @@ internal class LibraryMotionTest : MotionTest() {
             tap(hasContentDescription("Fechar seleção"))
 
             step("Pesquisar")
-            tap(hasText("Pesquisar título, marcações, fonte"))
+            tap(hasText("Pesquisar título, tags, fonte"))
             type(hasSetTextAction(), "vento")
             back()
 

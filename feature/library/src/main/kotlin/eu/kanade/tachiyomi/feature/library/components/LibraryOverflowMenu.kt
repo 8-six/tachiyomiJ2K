@@ -99,7 +99,7 @@ private fun ColumnScope.LibraryActions(
     onUpdate?.let { update ->
         LibraryMenuItem(
             label = stringResource(R.string.library_update),
-            icon = R.drawable.ic_sync_24dp,
+            icon = R.drawable.ic_refresh_24dp,
             onClick = update,
         )
     }
@@ -114,7 +114,7 @@ private fun ColumnScope.LibraryActions(
 
     LibraryMenuPageItem(
         label = stringResource(R.string.library_group_by),
-        icon = R.drawable.ic_label_outline_24dp,
+        icon = R.drawable.ic_group_by_24dp,
         onClick = onGrouping,
     )
     LibraryMenuItem(

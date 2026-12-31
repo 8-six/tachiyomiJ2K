@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
+import eu.kanade.tachiyomi.feature.library.components.LibraryScrollKind
+import eu.kanade.tachiyomi.feature.library.components.scrollKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -67,4 +70,20 @@ class LibraryCategoryLayoutsTest {
         assertEquals(LibraryLayout.LIST, on.layoutFor("4"))
         assertEquals(LibraryLayout.COMPACT_GRID, on.layoutFor("9"))
     }
+
+    @Test
+    fun `categories with layouts of their own still share a staggered grid`() {
+        val display =
+            LibraryDisplaySettings(isUniformGrid = false, isStaggeredGrid = true, isLayoutPerCategory = true)
+
+        assertEquals(LibraryScrollKind.STAGGERED, model(display).scrollKind())
+        assertEquals(LibraryScrollKind.GRID, model(display.copy(isUniformGrid = true)).scrollKind())
+        assertEquals(
+            LibraryScrollKind.LIST,
+            model(display.copy(layout = LibraryLayout.LIST, isLayoutPerCategory = false)).scrollKind(),
+        )
+    }
+
+    private fun model(display: LibraryDisplaySettings) =
+        LibraryGridModel(sections = emptyList(), display = display, coverRatios = emptyMap(), isHeaderShown = true)
 }

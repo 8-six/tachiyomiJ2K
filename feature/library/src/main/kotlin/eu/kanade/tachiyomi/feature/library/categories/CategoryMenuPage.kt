@@ -8,7 +8,7 @@ internal enum class CategoryMenuPage(
     val icon: Int,
 ) {
     FORMAT(R.string.library_format, R.drawable.ic_grid_view_24dp),
-    SCHEDULE(R.string.library_category_interval, R.drawable.ic_sync_24dp),
+    SCHEDULE(R.string.library_category_interval, R.drawable.ic_refresh_24dp),
     DOWNLOADS(R.string.library_downloads, R.drawable.ic_file_download_24dp),
     GLOBAL_UPDATE(R.string.library_global_update, R.drawable.ic_library_books_24dp),
     STATUS(R.string.library_category_status, R.drawable.ic_progress_clock_24dp),

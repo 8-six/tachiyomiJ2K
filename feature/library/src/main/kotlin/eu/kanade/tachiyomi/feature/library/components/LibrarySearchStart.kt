@@ -187,7 +187,7 @@ private val Shortcuts =
     mapOf(
         LibrarySearchOption.AUTHOR to R.drawable.ic_author_24dp,
         LibrarySearchOption.ARTIST to R.drawable.ic_brush_24dp,
-        LibrarySearchOption.TAG to R.drawable.ic_label_outline_24dp,
+        LibrarySearchOption.TAG to R.drawable.ic_style_24dp,
         LibrarySearchOption.SOURCE to R.drawable.ic_browse_24dp,
         LibrarySearchOption.LANGUAGE to R.drawable.ic_translate_24dp,
         LibrarySearchOption.SERIES_TYPE to R.drawable.ic_library_books_24dp,

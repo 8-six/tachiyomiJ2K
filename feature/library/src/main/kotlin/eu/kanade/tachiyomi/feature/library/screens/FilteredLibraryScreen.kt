@@ -94,6 +94,7 @@ internal fun FilteredLibraryContent(
     editor: CategoriesEditor = CategoriesEditor(),
 ) {
     var sheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
+    var editedId by rememberSaveable { mutableStateOf<Long?>(null) }
     val workTarget = remember { LibraryWorkTarget() }
     val scroller = rememberLibraryScroller()
     val jumpState = rememberLibraryJumpState(state = state, scroller = scroller)
@@ -131,7 +132,10 @@ internal fun FilteredLibraryContent(
                         onEvent = moves.onEvent,
                         onEntryClick = onEntryClick,
                         onCategories = { key -> workTarget.open(key, LibraryWorkSheet.CATEGORIES) },
-                        onCategoriesEdit = { sheet = LibrarySheet.CATEGORIES },
+                        onCategoryEdit = { id ->
+                            editedId = id
+                            sheet = LibrarySheet.CATEGORIES
+                        },
                         onRemove = { key -> workTarget.open(key, LibraryWorkSheet.REMOVE) },
                     ),
                 searchField = rememberTextFieldState(),
@@ -143,7 +147,7 @@ internal fun FilteredLibraryContent(
     LibrarySheetHost(
         sheet = sheet,
         state = state,
-        editor = editor,
+        editor = editor.copy(editedId = editedId),
         onEvent = onEvent,
         onDismiss = { sheet = LibrarySheet.NONE },
         gridWidthPx = scroller.gridWidthPx,

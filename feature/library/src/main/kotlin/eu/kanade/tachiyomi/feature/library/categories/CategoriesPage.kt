@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,7 +86,7 @@ internal fun CategoriesPage(
                 onClose = { picked = emptySet() },
             )
             CategoriesList(
-                state = state,
+                editor = editor,
                 picked = picked,
                 onToggle = { id -> picked = if (id in picked) picked - id else picked + id },
                 onReorder = { ids -> editor.onEvent(CategoriesEvent.Reordered(ids)) },
@@ -143,6 +144,7 @@ private fun CategoriesPageHeader(
 
     CategorySelectionHeader(
         count = selected.size,
+        workCount = selected.sumOf { row -> row.mangaCount + row.novelCount },
         isHidden = isHidden,
         actions =
             CategorySelectionActions(
@@ -196,7 +198,7 @@ private fun CategoryRow.menuActions(
 @Suppress("LongParameterList", "UnstableCollections") // The rows, their picks and what comes under them.
 @Composable
 private fun CategoriesList(
-    state: CategoriesUiState,
+    editor: CategoriesEditor,
     picked: Set<Long>,
     onToggle: (Long) -> Unit,
     onReorder: (List<Long>) -> Unit,
@@ -205,6 +207,7 @@ private fun CategoriesList(
     footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val state = editor.state
     val listState = rememberLazyListState()
     val reorder = remember(listState) { CategoryReorderState(listState) }
     val order = remember(state.categories) { CategoryOrder(state.categories) }
@@ -213,6 +216,17 @@ private fun CategoriesList(
     // One more than a short list is no longer than the row that would open it.
     val isCut = !isWhole && order.rows.size > SHORT_LIST + 1
     val shown = if (isCut) order.rows.take(SHORT_LIST) else order.rows
+    var menuId by remember { mutableStateOf<Long?>(null) }
+    val editedIndex = state.categories.items.indexOfFirst { row -> editor.editedId in row.ids }
+
+    LaunchedEffect(editedIndex) {
+        if (editedIndex >= 0) {
+            isWhole = isWhole || editedIndex >= SHORT_LIST
+            listState.scrollToItem(editedIndex)
+            menuId = state.categories.items[editedIndex].id
+            editor.onEdited()
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -230,6 +244,8 @@ private fun CategoriesList(
                     settings = settingsOf(row),
                     actions = actionsOf(row),
                     onToggle = { onToggle(row.id) },
+                    isMenuOpen = row.id == menuId,
+                    onMenuChange = { isOpen -> menuId = row.id.takeIf { isOpen } },
                     modifier = Modifier.tachiCardRow(isFirst = index == 0, isLast = index == shown.lastIndex && !isCut),
                     isSelecting = picked.isNotEmpty(),
                     isSelected = row.id in picked,

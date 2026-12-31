@@ -160,12 +160,12 @@ internal fun rememberLibraryScroller(): LibraryScroller {
 
 internal fun LibraryGridModel.scrollKind(): LibraryScrollKind =
     when {
+        display.layout == LibraryLayout.LIST && !display.isLayoutPerCategory -> LibraryScrollKind.LIST
+
         // Each category keeps its own layout, so one grid holds them all: a list category spans the row.
-        display.isLayoutPerCategory -> LibraryScrollKind.GRID
+        !display.isStaggeredGrid || display.isUniformGrid -> LibraryScrollKind.GRID
 
-        display.layout == LibraryLayout.LIST -> LibraryScrollKind.LIST
-
-        display.isStaggeredGrid && !display.isUniformGrid && display.layout.isGrid -> LibraryScrollKind.STAGGERED
+        display.isLayoutPerCategory || display.layout.isGrid -> LibraryScrollKind.STAGGERED
 
         else -> LibraryScrollKind.GRID
     }

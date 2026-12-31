@@ -12,10 +12,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,12 +52,13 @@ internal fun CategoryListItem(
     settings: CategorySettings,
     actions: CategoryMenuActions,
     onToggle: () -> Unit,
+    isMenuOpen: Boolean,
+    onMenuChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     handleModifier: Modifier = Modifier,
     isSelecting: Boolean = false,
     isSelected: Boolean = false,
 ) {
-    var isMenuOpen by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
 
     TachiListItem(
@@ -71,7 +68,7 @@ internal fun CategoryListItem(
                 .combinedClickable(
                     onLongClickLabel = stringResource(R.string.library_select),
                     onLongClick = onToggle,
-                    onClick = { if (isSelecting) onToggle() else isMenuOpen = true },
+                    onClick = { if (isSelecting) onToggle() else onMenuChange(true) },
                 ),
         colors =
             if (isSelected) ListItemDefaults.colors(containerColor = colors.secondaryContainer) else tachiItemColors(),
@@ -93,7 +90,7 @@ internal fun CategoryListItem(
                         settings = settings,
                         actions = actions,
                         isMenuOpen = isMenuOpen,
-                        onMenuChange = { isOpen -> isMenuOpen = isOpen },
+                        onMenuChange = onMenuChange,
                     )
                 }
             },

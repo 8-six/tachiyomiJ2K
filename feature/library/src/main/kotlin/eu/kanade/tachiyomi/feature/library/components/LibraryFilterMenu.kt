@@ -40,7 +40,6 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -178,7 +177,11 @@ private fun FilterItems(
             StateFilters(choices = choices, onFilterChange = onFilterChange)
 
             if (choices.hasOthers) {
-                TachiMenuPageItem(title = stringResource(UiR.string.ui_more), onClick = { isOnOthers = true })
+                LibraryMenuPageItem(
+                    label = stringResource(UiR.string.ui_more),
+                    icon = R.drawable.ic_filter_list_24dp,
+                    onClick = { isOnOthers = true },
+                )
             }
 
             if (choices.filter.isActive) {

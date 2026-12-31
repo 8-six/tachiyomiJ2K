@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -229,6 +232,21 @@ class CategoriesPageTest {
         assertEquals(listOf(CategoriesEvent.DeleteUndone(7L)), events)
     }
 
+    @Test
+    fun `the category to edit opens its menu once, wherever it is in the list`() {
+        val rows = (1L..12L).map { id -> CategoryRow(id = id, name = "Category $id", ids = setOf(id, id + 100L)) }
+        var editor by mutableStateOf(CategoriesEditor(state = loaded.copy(categories = CategoryRows(rows))))
+
+        show { editor }
+        editor = editor.copy(editedId = 111L, onEdited = { editor = editor.copy(editedId = null) })
+        composeRule.onNode(hasText("Hide") and inMenu).assertExists()
+        composeRule.onNodeWithText("Category 11").assertExists()
+        composeRule.onNodeWithText("Show more").assertDoesNotExist()
+        composeRule.onNode(hasText("Hide") and inMenu).performClick()
+        composeRule.onNode(hasText("Hide") and inMenu).assertDoesNotExist()
+        assertEquals(null, editor.editedId)
+    }
+
     private fun pickInHeader(item: String) {
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNode(hasText(item) and inMenu).performClick()
@@ -258,13 +276,16 @@ class CategoriesPageTest {
                 .any { action -> action.label == label }
         }
 
-    private fun show(state: CategoriesUiState) {
+    private fun show(state: CategoriesUiState) =
+        show { CategoriesEditor(state = state, onEvent = { event -> events += event }) }
+
+    private fun show(editor: () -> CategoriesEditor) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 Surface {
                     CategoriesPage(
                         library = LibraryUiState(isLoading = false),
-                        editor = CategoriesEditor(state = state, onEvent = { event -> events += event }),
+                        editor = editor(),
                         onLibraryEvent = { event -> libraryEvents += event },
                         onLibraryAction = { event -> libraryActions += event },
                         settings = {},

@@ -29,7 +29,8 @@ internal fun LibrarySheetHost(
         LibrarySheet.PANEL, LibrarySheet.CATEGORIES -> {
             LibraryPanel(
                 state = state,
-                editor = editor,
+                // Only the panel that opened to edit a category goes to it.
+                editor = if (sheet == LibrarySheet.CATEGORIES) editor else editor.copy(editedId = null),
                 gridWidthPx = gridWidthPx,
                 onEvent = onEvent,
                 onDismiss = onDismiss,

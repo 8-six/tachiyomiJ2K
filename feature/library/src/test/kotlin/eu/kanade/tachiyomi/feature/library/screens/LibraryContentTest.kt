@@ -9,6 +9,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
@@ -19,7 +20,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -48,6 +52,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -442,6 +447,33 @@ class LibraryContentTest {
     }
 
     @Test
+    fun `a list at its top stays there when a category comes back over it`() {
+        val reading = loaded.sections.first()
+        val others = loaded.sections.drop(1).map { section -> section.copy(entries = titled("Default")) }
+        var state by mutableStateOf(loaded.copy(sections = others))
+
+        show({ state })
+        state = loaded.copy(sections = listOf(reading) + others)
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasText("Reading") and isHeading()).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a list of other sections starts at its top`() {
+        val sections = loaded.sections.map { section -> section.copy(entries = titled(section.title ?: "D")) }
+        val works = LibrarySection(key = LibraryGroupKey.Kind(MediaKind.MANGA), entries = titled("Work"))
+        var state by mutableStateOf(loaded.copy(sections = sections))
+
+        show({ state })
+        composeRule.onNodeWithTag(LIBRARY_GRID_TAG).performScrollToIndex(14)
+        state = loaded.copy(sections = listOf(works), grouping = LibraryGrouping.MEDIA_KIND)
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodesWithContentDescription("Work 1", substring = true).onFirst().assertIsDisplayed()
+    }
+
+    @Test
     fun `a swipe goes on to the page after the library`() {
         var swipes = 0
 
@@ -661,6 +693,8 @@ class LibraryContentTest {
         (1..4).map { index ->
             entry(title = "${section.collapseKey.orEmpty()} work $index", unread = index, cover = "cover://$index")
         }
+
+    private fun titled(name: String) = (1..24).map { index -> entry("$name $index", unread = 0) }
 
     private fun entry(
         title: String,

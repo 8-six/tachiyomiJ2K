@@ -64,12 +64,16 @@ internal fun LibraryPanel(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
 
+    var isEdited by rememberSaveable { mutableStateOf(false) }
+    // A menu that opened while the sheet still rises would rise with it.
+    val editedId = editor.editedId.takeIf { !isEdited && sheet.currentValue == SheetValue.Expanded }
+
     SideEffect(Unit) { editor.onEvent(CategoriesEvent.Opened) }
 
     TachiModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         LibraryPanelContent(
             state = state,
-            editor = editor,
+            editor = editor.copy(editedId = editedId, onEdited = { isEdited = true }),
             gridWidthPx = gridWidthPx,
             onEvent = onEvent,
             onDismiss = onDismiss,

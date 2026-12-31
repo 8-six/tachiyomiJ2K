@@ -26,8 +26,14 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
-    <string name="library_mark_as_read">Mark as read</string>
-    <string name="library_mark_as_unread">Mark as unread</string>
+    <plurals name="library_mark_as_read">
+        <item quantity="one">Mark as read</item>
+        <item quantity="other">Mark as read</item>
+    </plurals>
+    <plurals name="library_mark_as_unread">
+        <item quantity="one">Mark as unread</item>
+        <item quantity="other">Mark as unread</item>
+    </plurals>
     <string name="library_marked_as_read">Marked as read</string>
     <string name="library_marked_as_unread">Marked as unread</string>
     <string name="library_category_default">Default</string>
@@ -70,7 +76,7 @@
     <string name="library_filter_not_tracked">Not tracked</string>
     <string name="library_group_by">Group by</string>
     <string name="library_group_by_tag">Tag</string>
-    <string name="library_group_by_source">Sources</string>
+    <string name="library_group_by_source">Source</string>
     <string name="library_group_by_status">Status</string>
     <string name="library_group_by_tracking">Tracking status</string>
     <string name="library_group_by_author">Author</string>
@@ -229,6 +235,7 @@
     <string name="library_import">Import</string>
     <string name="library_jump">Go to another</string>
     <string name="library_jump_button">Button</string>
+    <string name="library_jump_chips">Chips</string>
     <string name="library_jump_none">Nothing</string>
     <string name="library_new">New</string>
     <string name="library_no_chapters_to_download">No chapters to download</string>

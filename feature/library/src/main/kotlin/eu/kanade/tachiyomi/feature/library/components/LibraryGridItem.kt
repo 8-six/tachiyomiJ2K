@@ -60,7 +60,6 @@ private val ItemPadding = 4.dp
 internal val CoverGap = 12.dp
 private val OutlineWidth = 1.dp
 private val SourceBadgeInset = 4.dp
-private val SubtitleSpacing = 2.dp
 
 /**
  * One entry of the library grid in the J2K compact, comfortable or cover-only style. The title
@@ -191,7 +190,7 @@ private fun ComfortableText(
                 )
             }
         },
-        modifier = Modifier.padding(top = scaled(ItemPadding), start = SubtitleSpacing, end = SubtitleSpacing),
+        modifier = Modifier.padding(top = scaled(ItemPadding)),
     ) { measurables, constraints ->
         // As in J2K, the author shows only when the title fits on one line; the baselines tell
         // that without a second composition.

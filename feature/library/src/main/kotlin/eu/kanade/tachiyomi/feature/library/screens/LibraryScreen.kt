@@ -159,6 +159,7 @@ fun LibraryContent(
     onSwipeToNext: () -> Unit = {},
 ) {
     var sheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
+    var editedId by rememberSaveable { mutableStateOf<Long?>(null) }
     val workTarget = remember { LibraryWorkTarget() }
     val scope = rememberCoroutineScope()
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
@@ -235,7 +236,10 @@ fun LibraryContent(
                             onEvent = moves.onEvent,
                             onEntryClick = onEntryClick,
                             onCategories = { key -> workTarget.open(key, LibraryWorkSheet.CATEGORIES) },
-                            onCategoriesEdit = { sheet = LibrarySheet.CATEGORIES },
+                            onCategoryEdit = { id ->
+                                editedId = id
+                                sheet = LibrarySheet.CATEGORIES
+                            },
                             onRemove = { key -> workTarget.open(key, LibraryWorkSheet.REMOVE) },
                             onSwipeToNext = onSwipeToNext,
                         ),
@@ -258,7 +262,7 @@ fun LibraryContent(
     LibrarySheetHost(
         sheet = sheet,
         state = state,
-        editor = editor,
+        editor = editor.copy(editedId = editedId),
         onEvent = onEvent,
         onDismiss = { sheet = LibrarySheet.NONE },
         onSearchInsert = search::insert,

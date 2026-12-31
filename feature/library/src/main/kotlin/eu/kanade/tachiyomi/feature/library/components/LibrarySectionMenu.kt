@@ -39,7 +39,6 @@ internal fun LibrarySectionMenu(
     section: LibrarySection,
     layout: LibraryLayout,
     onLayoutPick: (LibraryLayout) -> Unit,
-    onUpdate: (() -> Unit)?,
     onSelect: (() -> Unit)?,
     onEdit: (() -> Unit)?,
     onDismiss: () -> Unit,
@@ -64,20 +63,12 @@ internal fun LibrarySectionMenu(
             }
         }
 
-        if (onUpdate != null || onSelect != null || onEdit != null) TachiMenuDivider()
-
-        onUpdate?.let { update ->
-            LibraryMenuItem(
-                label = stringResource(R.string.library_update),
-                icon = R.drawable.ic_sync_24dp,
-                onClick = { pick(update) },
-            )
-        }
+        if (onSelect != null || onEdit != null) TachiMenuDivider()
 
         onSelect?.let { select ->
             LibraryMenuItem(
                 label = stringResource(R.string.library_select),
-                icon = UiR.drawable.ic_select_all_24dp,
+                icon = R.drawable.ic_check_circle_24dp,
                 onClick = { pick(select) },
             )
         }

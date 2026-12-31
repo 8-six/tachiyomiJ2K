@@ -191,6 +191,6 @@ private fun UnreadBadgeMode.labelRes(): Int =
 private fun LibraryCategoryJump.labelRes(): Int =
     when (this) {
         LibraryCategoryJump.NONE -> R.string.library_jump_none
-        LibraryCategoryJump.ROW -> R.string.library_format_row
+        LibraryCategoryJump.ROW -> R.string.library_jump_chips
         LibraryCategoryJump.BUTTON -> R.string.library_jump_button
     }

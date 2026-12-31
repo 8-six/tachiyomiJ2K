@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
@@ -91,14 +92,18 @@ private fun WorkItems(
         },
     )
     LibraryMenuItem(
-        label = stringResource(if (isUnread) R.string.library_mark_as_read else R.string.library_mark_as_unread),
+        label =
+            pluralStringResource(
+                id = if (isUnread) R.plurals.library_mark_as_read else R.plurals.library_mark_as_unread,
+                count = 1,
+            ),
         icon = if (isUnread) R.drawable.ic_done_all_24dp else R.drawable.ic_eye_off_outline_24dp,
         onClick = { send(LibraryEvent.SelectionMarkedRead(isRead = isUnread, keys = setOf(entry.key))) },
     )
     TachiMenuDivider()
     LibraryMenuItem(
         label = stringResource(R.string.library_select),
-        icon = UiR.drawable.ic_select_all_24dp,
+        icon = R.drawable.ic_check_circle_24dp,
         onClick = { send(LibraryEvent.EntrySelectionToggled(entry.key)) },
     )
     LibraryMenuItem(

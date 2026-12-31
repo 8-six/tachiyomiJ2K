@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -100,10 +100,10 @@ internal fun LibrarySectionsGrid(
     val isRearranging =
         isGridRearranging(
             gridSize = model.display.gridSize,
-            folded =
-                model.sections
-                    .filter { section -> section.isCollapsed }
-                    .joinToString { section -> section.sectionId() },
+            sections =
+                model.sections.joinToString { section ->
+                    "${section.sectionId()} ${section.isCollapsed} ${section.entries.size}"
+                },
         )
     val items =
         remember(model, actions, reorder, isRearranging, footer) {
@@ -125,6 +125,7 @@ internal fun LibrarySectionsGrid(
     }
 
     LibraryReorderAutoScroll(state = reorder, scroller = scroller)
+    LibraryTopEffect(sections = model.sections.map { section -> section.sectionId() }, scroller = scroller)
 
     val isReduced = LocalReduceMotion.current
 
@@ -137,13 +138,14 @@ internal fun LibrarySectionsGrid(
     }
 }
 
-// True from the composition that changes the columns or the folded categories until the grid has laid them out.
+// True from the composition that changes the columns, the categories or how many works they show until the grid has
+// laid them out.
 @Composable
 private fun isGridRearranging(
     gridSize: Float,
-    folded: String,
+    sections: String,
 ): Boolean {
-    val arrangement = gridSize to folded
+    val arrangement = gridSize to sections
     var settled by remember { mutableStateOf(arrangement) }
 
     LaunchedEffect(arrangement) {
@@ -166,8 +168,9 @@ private class LibraryGridItems(
     private val model: LibraryGridModel,
     private val actions: LibraryGridActions,
     private val reorder: LibraryReorderState,
-    // While the grid changes its columns or a category folds, everything jumps to its place at once, as J2K's
-    // list does: covers that slide would fly over each other, or under a header that does not slide with them.
+    // While the grid changes its columns, a category folds or a filter leaves works out, everything jumps to its place
+    // at once, as J2K's list does: covers that slide would fly over each other, or under a header that does not slide
+    // with them.
     private val isRearranging: Boolean,
     private val footer: (@Composable () -> Unit)?,
 ) {
@@ -370,24 +373,38 @@ private class LibraryGridItems(
                     span = StaggeredGridItemSpan.FullLine,
                 ) { CoverRow(section = section, margin = gridMargin()) }
             } else if (!section.isCollapsed) {
-                scope.items(
-                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
-                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
-                    contentType = { display.layout },
-                ) { entry ->
-                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
+                val layout = display.layoutFor(sectionId)
+                val isList = layout == LibraryLayout.LIST
+                val entries = reorder.entriesOf(sectionId = sectionId, entries = section.entries)
 
-                    GridEntry(
-                        entry = entry,
-                        itemKey = itemKey,
-                        modifier =
-                            Modifier.animateItem(
-                                fadeInSpec = fadeIn(),
-                                // A removed cover leaves at once: fading, it would lie under what takes its place.
-                                fadeOutSpec = null,
-                                placementSpec = placement(itemKey),
-                            ),
-                    )
+                scope.itemsIndexed(
+                    items = entries,
+                    key = { _, entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
+                    contentType = { _, _ -> layout },
+                    span = { _, _ ->
+                        if (isList) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane
+                    },
+                ) { index, entry ->
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
+                    val placed =
+                        Modifier.animateItem(
+                            fadeInSpec = fadeIn(),
+                            // A removed cover leaves at once: fading, it would lie under what takes its place.
+                            fadeOutSpec = null,
+                            placementSpec = placement(itemKey),
+                        )
+
+                    if (isList) {
+                        ListEntry(
+                            entry = entry,
+                            itemKey = itemKey,
+                            isFirst = index == 0,
+                            isLast = index == entries.lastIndex,
+                            modifier = placed,
+                        )
+                    } else {
+                        GridEntry(entry = entry, itemKey = itemKey, layout = layout, modifier = placed)
+                    }
                 }
             }
         }
@@ -433,7 +450,7 @@ private class LibraryGridItems(
                     if (opened ==
                         LibraryHeaderMenu.SECTION
                     ) {
-                        SectionMenu(section, onUpdate = onUpdate, onDismiss = close)
+                        SectionMenu(section, onDismiss = close)
                     }
 
                     if (switcher != null) {
@@ -455,7 +472,6 @@ private class LibraryGridItems(
     @Composable
     private fun SectionMenu(
         section: LibrarySection,
-        onUpdate: (() -> Unit)?,
         onDismiss: () -> Unit,
     ) {
         val sectionId = section.sectionId()
@@ -466,11 +482,13 @@ private class LibraryGridItems(
             onLayoutPick = { layout ->
                 onEvent(LibraryEvent.DisplaySettingsChanged(display.withLayout(layout = layout, sectionId = sectionId)))
             },
-            onUpdate = onUpdate,
             onSelect =
                 { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
                     .takeIf { section.entries.isNotEmpty() },
-            onEdit = actions.onCategoriesEdit.takeIf { section.key is LibraryGroupKey.Category },
+            onEdit =
+                (section.key as? LibraryGroupKey.Category)?.let { key ->
+                    { actions.onCategoryEdit(key.category?.id) }
+                },
             onDismiss = onDismiss,
         )
     }

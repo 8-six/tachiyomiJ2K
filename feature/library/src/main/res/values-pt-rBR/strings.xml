@@ -30,8 +30,14 @@
         <item quantity="other">%1$d selecionadas</item>
         <item quantity="many">%1$d selecionadas</item>
     </plurals>
-    <string name="library_mark_as_read">Marcar como lida</string>
-    <string name="library_mark_as_unread">Marcar como não lida</string>
+    <plurals name="library_mark_as_read">
+        <item quantity="one">Marcar como lida</item>
+        <item quantity="other">Marcar como lidas</item>
+    </plurals>
+    <plurals name="library_mark_as_unread">
+        <item quantity="one">Marcar como não lida</item>
+        <item quantity="other">Marcar como não lidas</item>
+    </plurals>
     <string name="library_marked_as_read">Marcadas como lidas</string>
     <string name="library_marked_as_unread">Marcadas como não lidas</string>
     <string name="library_category_default">Padrão</string>
@@ -56,27 +62,27 @@
     <string name="library_error">Não foi possível carregar a biblioteca</string>
     <string name="library_clear_filters">Limpar filtros</string>
     <string name="library_browse">Explorar</string>
-    <string name="library_search_hint">Pesquisar título, marcações, fonte</string>
+    <string name="library_search_hint">Pesquisar título, tags, fonte</string>
     <string name="library_moved_to">Movido para %1$s</string>
     <string name="library_categories">Categorias</string>
     <string name="library_title_novels">Novels</string>
-    <string name="library_filter_not_started">Não iniciado</string>
+    <string name="library_filter_not_started">Não iniciados</string>
     <string name="library_filter_in_progress">Em progresso</string>
     <string name="library_filter_unread">Não lidos</string>
-    <string name="library_filter_read">Lido</string>
+    <string name="library_filter_read">Lidos</string>
     <string name="library_filter_downloaded">Baixados</string>
-    <string name="library_filter_not_downloaded">Não baixado</string>
+    <string name="library_filter_not_downloaded">Não baixados</string>
     <string name="library_filter_completed">Concluídos</string>
     <string name="library_filter_ongoing">Em andamento</string>
     <string name="library_filter_bookmarked">Marcadores</string>
-    <string name="library_filter_not_bookmarked">Sem marcador</string>
+    <string name="library_filter_not_bookmarked">Sem marcadores</string>
     <string name="library_filter_tracked">Rastreados</string>
-    <string name="library_filter_not_tracked">Não rastreado</string>
+    <string name="library_filter_not_tracked">Não rastreados</string>
     <string name="library_group_by">Agrupar por</string>
     <string name="library_group_by_tag">Tag</string>
-    <string name="library_group_by_source">Fontes</string>
-    <string name="library_group_by_status">Estado</string>
-    <string name="library_group_by_tracking">Estado de rastreamento</string>
+    <string name="library_group_by_source">Fonte</string>
+    <string name="library_group_by_status">Status</string>
+    <string name="library_group_by_tracking">Status de rastreamento</string>
     <string name="library_group_by_author">Autor</string>
     <string name="library_group_by_language">Idioma</string>
     <string name="library_group_by_none">Desagrupado</string>
@@ -178,7 +184,7 @@
     </plurals>
     <string name="library_category_parent">Categoria pai</string>
     <string name="library_category_parent_none">Nenhuma</string>
-    <string name="library_category_status">Estado</string>
+    <string name="library_category_status">Status</string>
     <string name="library_category_status_none">Nenhum</string>
     <string name="library_category_status_reading">Lendo</string>
     <string name="library_category_status_completed">Concluído</string>
@@ -239,6 +245,7 @@
     <string name="library_import">Importar</string>
     <string name="library_jump">Ir para outra</string>
     <string name="library_jump_button">Botão</string>
+    <string name="library_jump_chips">Chips</string>
     <string name="library_jump_none">Nada</string>
     <string name="library_new">Nova</string>
     <string name="library_no_chapters_to_download">Nenhum capítulo para baixar</string>

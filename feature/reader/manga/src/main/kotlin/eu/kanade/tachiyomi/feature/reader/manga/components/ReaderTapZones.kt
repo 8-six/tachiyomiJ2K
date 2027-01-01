@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
@@ -33,6 +35,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.inverted
 
 const val MANGA_READER_TAP_ZONES_TAG = "manga_reader_tap_zones"
 private const val ZONE_ALPHA = 0.8f
+
+// A zone beside the vertical bar is narrower than its name at full size.
+private val LabelMinSize = 12.sp
 
 /**
  * J2K's navigation overlay: each tap zone tinted and named. It takes no touches. The names keep clear of what stands
@@ -122,6 +127,13 @@ private fun ZoneLabel(
             text = stringResource(label),
             modifier = Modifier.padding(room),
             color = content,
+            maxLines = 1,
+            softWrap = false,
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = LabelMinSize,
+                    maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                ),
             style = MaterialTheme.typography.titleLarge,
         )
     }

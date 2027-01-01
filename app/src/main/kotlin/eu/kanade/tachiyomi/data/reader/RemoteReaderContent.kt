@@ -11,8 +11,9 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.model.Page
-import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.Response
 import org.jsoup.Jsoup
 import java.io.ByteArrayOutputStream
@@ -21,8 +22,14 @@ import java.io.ByteArrayOutputStream
 internal class RemoteReaderContent(
     private val sources: SourceRegistry,
     private val cache: ReaderCache,
+    private val stored: ReaderDiskCache,
     private val entries: SourceEntries,
 ) {
+    private val renewal = Mutex()
+
+    // The chapters whose page list came from disk, where the addresses a site signs for a while may have expired.
+    private val restoredLists = mutableSetOf<ReaderCache.ChapterKey>()
+
     // A merged work's chapter is read through its member's source, as J2K's MergedSource forwards it.
     suspend fun pageNames(
         key: WorkKey,
@@ -121,7 +128,7 @@ internal class RemoteReaderContent(
                 failed(ChapterContentFailure.UNSUPPORTED_SOURCE)
             }
         } else {
-            loadText(source = source, chapter = entries.chapter(key = key, chapterPath = chapterPath))
+            loadText(key = key, source = source, chapterPath = chapterPath)
         }
     }
 
@@ -130,42 +137,85 @@ internal class RemoteReaderContent(
         source: HttpSource,
         chapterPath: String,
     ): ChapterContentResult<List<Page>> {
-        val cacheKey =
-            ReaderCache.ChapterKey(
-                sourceId = key.sourceId,
-                chapterPath = chapterPath,
-                origin = ContentOrigin.NETWORK,
-            )
+        val cacheKey = networkChapterKey(key = key, chapterPath = chapterPath)
         val cached = cache.pageList(cacheKey)
 
-        return if (cached != null) {
-            ChapterContentResult.Ready(cached)
+        if (cached != null) return ChapterContentResult.Ready(cached)
+
+        val restored = stored.pageList(sourceId = key.sourceId, chapterPath = chapterPath)
+
+        return if (restored == null) {
+            fetchPageList(key = key, source = source, chapterPath = chapterPath)
         } else {
-            val chapter = entries.chapter(key = key, chapterPath = chapterPath)
-
-            callSource { source.getPageList(chapter) }.fold(
-                onFailure = ::failedBySource,
-                onSuccess = { pages ->
-                    when {
-                        pages.isEmpty() -> {
-                            failed(ChapterContentFailure.EMPTY)
-                        }
-
-                        pages.size > MAX_PAGES_PER_CHAPTER -> {
-                            failed(ChapterContentFailure.TOO_LARGE)
-                        }
-
-                        else -> {
-                            val stored = pages.toList()
-
-                            cache.putPageList(cacheKey, stored)
-                            ChapterContentResult.Ready(stored)
-                        }
-                    }
-                },
-            )
+            renewal.withLock { restoredLists += cacheKey }
+            cache.putPageList(cacheKey, restored)
+            ChapterContentResult.Ready(restored)
         }
     }
+
+    private suspend fun fetchPageList(
+        key: WorkKey,
+        source: HttpSource,
+        chapterPath: String,
+    ): ChapterContentResult<List<Page>> {
+        val chapter = entries.chapter(key = key, chapterPath = chapterPath)
+
+        return callSource { source.getPageList(chapter) }.fold(
+            onFailure = ::failedBySource,
+            onSuccess = { pages ->
+                when {
+                    pages.isEmpty() -> {
+                        failed(ChapterContentFailure.EMPTY)
+                    }
+
+                    pages.size > MAX_PAGES_PER_CHAPTER -> {
+                        failed(ChapterContentFailure.TOO_LARGE)
+                    }
+
+                    else -> {
+                        val fetched = pages.toList()
+
+                        cache.putPageList(networkChapterKey(key = key, chapterPath = chapterPath), fetched)
+                        stored.putPageList(sourceId = key.sourceId, chapterPath = chapterPath, pages = fetched)
+                        ChapterContentResult.Ready(fetched)
+                    }
+                }
+            },
+        )
+    }
+
+    // Null when no list can replace the one used: only a list from disk is fetched again.
+    private suspend fun renewedPageList(
+        key: WorkKey,
+        source: HttpSource,
+        chapterPath: String,
+        used: List<Page>,
+    ): List<Page>? =
+        renewal.withLock {
+            val cacheKey = networkChapterKey(key = key, chapterPath = chapterPath)
+            val current = cache.pageList(cacheKey)
+
+            when {
+                current != null && current !== used -> {
+                    current
+                }
+
+                cacheKey in restoredLists -> {
+                    val fetched = fetchPageList(key = key, source = source, chapterPath = chapterPath)
+
+                    if (fetched is ChapterContentResult.Ready) {
+                        restoredLists -= cacheKey
+                        fetched.content
+                    } else {
+                        null
+                    }
+                }
+
+                else -> {
+                    null
+                }
+            }
+        }
 
     private suspend fun loadPage(
         key: WorkKey,
@@ -184,12 +234,24 @@ internal class RemoteReaderContent(
                 }
 
                 is ChapterContentResult.Ready -> {
-                    val page = loaded.content.getOrNull(index)
+                    val load: suspend (List<Page>) -> ChapterContentResult<ByteArray> = { pages ->
+                        loadPageBytes(
+                            key = key,
+                            source = source,
+                            chapterPath = chapterPath,
+                            name = name,
+                            page = pages.getOrNull(index),
+                        )
+                    }
 
-                    if (page == null) {
-                        failed(ChapterContentFailure.PAGE_MISSING)
+                    val result = load(loaded.content)
+
+                    if (result is ChapterContentResult.Failed) {
+                        renewedPageList(key = key, source = source, chapterPath = chapterPath, used = loaded.content)
+                            ?.let { renewed -> load(renewed) }
+                            ?: result
                     } else {
-                        loadPageBytes(key = key, source = source, chapterPath = chapterPath, name = name, page = page)
+                        result
                     }
                 }
             }
@@ -201,38 +263,67 @@ internal class RemoteReaderContent(
         source: HttpSource,
         chapterPath: String,
         name: String,
-        page: Page,
+        page: Page?,
     ): ChapterContentResult<ByteArray> {
+        if (page == null) return failed(ChapterContentFailure.PAGE_MISSING)
+
         val cacheKey =
-            ReaderCache.PageKey(
-                chapter =
-                    ReaderCache.ChapterKey(
-                        sourceId = key.sourceId,
-                        chapterPath = chapterPath,
-                        origin = ContentOrigin.NETWORK,
-                    ),
-                name = name,
-            )
-        val cached = cache.pageBytes(cacheKey)
+            ReaderCache.PageKey(chapter = networkChapterKey(key = key, chapterPath = chapterPath), name = name)
+        val kept = keptPageBytes(cacheKey = cacheKey, page = page)
 
-        if (cached != null) return ChapterContentResult.Ready(cached)
+        return if (kept == null) {
+            val downloaded = downloadImage(source = source, page = page)
 
-        return when (val downloaded = downloadImage(source = source, page = page)) {
-            is ChapterContentResult.Failed -> {
-                downloaded
-            }
+            when {
+                downloaded !is ChapterContentResult.Ready -> {
+                    downloaded
+                }
 
-            is ChapterContentResult.Ready -> {
-                val bytes = downloaded.content
-
-                if (bytes.isEmpty()) {
+                downloaded.content.isEmpty() -> {
                     failed(ChapterContentFailure.UNREADABLE)
-                } else {
-                    cache.putPageBytes(cacheKey, bytes)
-                    ChapterContentResult.Ready(bytes)
+                }
+
+                else -> {
+                    keepPageBytes(cacheKey = cacheKey, page = page, bytes = downloaded.content)
+                    downloaded
                 }
             }
+        } else {
+            ChapterContentResult.Ready(kept)
         }
+    }
+
+    private fun keptPageBytes(
+        cacheKey: ReaderCache.PageKey,
+        page: Page,
+    ): ByteArray? {
+        val inMemory = cache.pageBytes(cacheKey)
+
+        if (inMemory != null) return inMemory
+
+        val chapter = cacheKey.chapter
+        val onDisk = stored.pageBytes(sourceId = chapter.sourceId, chapterPath = chapter.chapterPath, page = page)
+
+        if (onDisk != null) cache.putPageBytes(cacheKey, onDisk)
+
+        return onDisk
+    }
+
+    private fun keepPageBytes(
+        cacheKey: ReaderCache.PageKey,
+        page: Page,
+        bytes: ByteArray,
+    ) {
+        // An answer that is no image, such as a site's error page, is not kept, so that trying again asks again.
+        if (!isPageImage(bytes)) return
+
+        cache.putPageBytes(cacheKey, bytes)
+        stored.putPageBytes(
+            sourceId = cacheKey.chapter.sourceId,
+            chapterPath = cacheKey.chapter.chapterPath,
+            page = page,
+            bytes = bytes,
+        )
     }
 
     private suspend fun memberPrefetchPage(
@@ -241,33 +332,8 @@ internal class RemoteReaderContent(
         name: String,
     ) {
         val source = sources.get(key.sourceId)
-        val index = name.toIntOrNull()
 
-        if (source is HttpSource && index != null) {
-            when (val loaded = pageList(key = key, source = source, chapterPath = chapterPath)) {
-                is ChapterContentResult.Failed -> {
-                }
-
-                is ChapterContentResult.Ready -> {
-                    val page = loaded.content.getOrNull(index)
-
-                    if (page != null) {
-                        when (
-                            loadPageBytes(
-                                key = key,
-                                source = source,
-                                chapterPath = chapterPath,
-                                name = name,
-                                page = page,
-                            )
-                        ) {
-                            is ChapterContentResult.Failed -> {}
-                            is ChapterContentResult.Ready -> {}
-                        }
-                    }
-                }
-            }
-        }
+        if (source is HttpSource) loadPage(key = key, source = source, chapterPath = chapterPath, name = name)
     }
 
     private suspend fun downloadImage(
@@ -344,29 +410,38 @@ internal class RemoteReaderContent(
     }
 
     private suspend fun loadText(
+        key: WorkKey,
         source: NovelTextSource,
-        chapter: SChapter,
-    ): ChapterContentResult<NovelChapterContent> =
-        callSource {
-            source.getChapterText(chapter)
-        }.fold(
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> {
+        val chapter = entries.chapter(key = key, chapterPath = chapterPath)
+        val restored = stored.novelHtml(sourceId = key.sourceId, chapterPath = chapterPath)
+        val html =
+            if (restored == null) callSource { source.getChapterText(chapter) } else Result.success(restored)
+
+        return html.fold(
             onFailure = ::failedBySource,
-            onSuccess = { html ->
-                val text = chapterText(Jsoup.parse(html))
+            onSuccess = { content ->
+                val text = chapterText(Jsoup.parse(content))
 
                 if (text == null) {
                     failed(ChapterContentFailure.EMPTY)
                 } else {
+                    if (restored == null) {
+                        stored.putNovelHtml(sourceId = key.sourceId, chapterPath = chapterPath, html = content)
+                    }
+
                     ChapterContentResult.Ready(
                         NovelChapterContent(
                             text = text,
-                            html = html,
+                            html = content,
                             baseUrl = chapterBaseUrl(source = source, chapter = chapter),
                         ),
                     )
                 }
             },
         )
+    }
 
     internal companion object {
         internal const val MAX_PAGES_PER_CHAPTER = 1_000
@@ -374,3 +449,13 @@ internal class RemoteReaderContent(
         private const val READ_BUFFER_BYTES = 8 * 1024
     }
 }
+
+private fun networkChapterKey(
+    key: WorkKey,
+    chapterPath: String,
+): ReaderCache.ChapterKey =
+    ReaderCache.ChapterKey(
+        sourceId = key.sourceId,
+        chapterPath = chapterPath,
+        origin = ContentOrigin.NETWORK,
+    )

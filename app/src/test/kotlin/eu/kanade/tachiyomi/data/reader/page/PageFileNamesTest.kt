@@ -20,6 +20,13 @@ class PageFileNamesTest {
     }
 
     @Test
+    fun `a novel illustration has no chapter in its name`() {
+        val name = fileName(workTitle = "Overlord", chapterTitle = "", pageNumbers = listOf(1))
+
+        assertEquals("Overlord - 1.jpg", name)
+    }
+
+    @Test
     fun `characters a file name cannot hold become underscores`() {
         val name = fileName(workTitle = "Re:Zero?", chapterTitle = "Vol. 1 / Ch. 2", pageNumbers = listOf(1))
 

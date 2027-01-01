@@ -19,6 +19,14 @@ internal fun decodePageBitmap(bytes: ByteArray): ChapterContentResult<ImageBitma
     return if (bitmap == null) failed(ChapterContentFailure.UNREADABLE) else readyPage(bitmap)
 }
 
+internal fun isPageImage(bytes: ByteArray): Boolean {
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+
+    return options.outWidth > 0 && options.outHeight > 0
+}
+
 // Android throws while it draws a larger bitmap, which closes the app. Android 16 allows 150 MiB, older ones this.
 private const val MAX_DRAWN_BYTES = 100L * 1024 * 1024
 private const val BYTES_PER_PIXEL = 4

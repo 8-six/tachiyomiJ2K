@@ -14,7 +14,10 @@ internal object PageFileNames {
         pageNumbers: List<Int>,
         extension: String,
     ): String =
-        validFilename(original = "$workTitle - $chapterTitle", maxBytes = TITLE_BYTES) +
+        validFilename(
+            original = listOf(workTitle, chapterTitle).filter(String::isNotBlank).joinToString(" - "),
+            maxBytes = TITLE_BYTES,
+        ) +
             " - ${pageNumbers.joinToString("-")}.$extension"
 
     /** Pictures/<app>, or Pictures/<app>/<work> when `create_folder_per_manga` is on, as MediaStore's RELATIVE_PATH. */

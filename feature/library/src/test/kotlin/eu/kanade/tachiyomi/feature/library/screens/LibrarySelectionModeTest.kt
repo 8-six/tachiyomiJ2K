@@ -2,10 +2,15 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -109,19 +114,35 @@ class LibrarySelectionModeTest {
     }
 
     @Test
+    fun `picking a work leaves the grid where it was`() {
+        var state by mutableStateOf(loaded)
+        val cover = composeRule.onNodeWithContentDescription("Blue Period", substring = true)
+
+        show(state = { state })
+
+        val before = cover.getUnclippedBoundsInRoot().top
+
+        state = selecting
+        composeRule.waitForIdle()
+
+        // The heights above the grid round to whole pixels apart, which leaves up to one of difference.
+        cover.assertTopPositionInRootIsEqualTo(before)
+    }
+
+    @Test
     fun `while selecting a tap picks an entry and a long press picks the range`() {
         val events = mutableListOf<LibraryEvent>()
         val opened = mutableListOf<WorkKey>()
 
         show(state = selecting, onEvent = events::add, onOpen = opened::add)
         composeRule.onNodeWithContentDescription("Blue Period", substring = true).performClick()
-        composeRule.onNodeWithContentDescription("Dungeon Meshi", substring = true).performTouchInput { longClick() }
+        composeRule.onNodeWithContentDescription("Dandadan", substring = true).performTouchInput { longClick() }
         composeRule.waitForIdle()
 
         assertEquals(
             listOf(
                 LibraryEvent.EntrySelectionToggled(key("Blue Period")),
-                LibraryEvent.EntryRangeSelected(key("Dungeon Meshi")),
+                LibraryEvent.EntryRangeSelected(key("Dandadan")),
             ),
             events,
         )
@@ -358,9 +379,17 @@ class LibrarySelectionModeTest {
         composeRule.onRoot().captureRoboImage()
     }
 
-    @OptIn(ExperimentalCoilApi::class)
     private fun show(
         state: LibraryUiState,
+        onEvent: (LibraryEvent) -> Unit = {},
+        onOpen: (WorkKey) -> Unit = {},
+        isDark: Boolean = false,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
+    ) = show(state = { state }, onEvent = onEvent, onOpen = onOpen, isDark = isDark, density = density)
+
+    @OptIn(ExperimentalCoilApi::class)
+    private fun show(
+        state: () -> LibraryUiState,
         onEvent: (LibraryEvent) -> Unit = {},
         onOpen: (WorkKey) -> Unit = {},
         isDark: Boolean = false,
@@ -374,7 +403,7 @@ class LibrarySelectionModeTest {
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = isDark, dynamicColor = false, density = density) {
-                    LibraryContent(state = state, onEvent = onEvent, onEntryClick = onOpen, onImportClick = {})
+                    LibraryContent(state = state(), onEvent = onEvent, onEntryClick = onOpen, onImportClick = {})
                 }
             }
         }

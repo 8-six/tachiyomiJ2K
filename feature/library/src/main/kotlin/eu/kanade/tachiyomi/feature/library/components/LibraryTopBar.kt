@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
@@ -96,7 +99,7 @@ internal fun LibraryTopBar(
     selectionBar: (@Composable () -> Unit)? = null,
     /** The menu beside the big title, or at the end of the card where there is no title. */
     menu: @Composable () -> Unit = {},
-    /** What stands under the search while nothing is picked. */
+    /** What stands under the search; it stays while works are picked, so the list keeps its place. */
     below: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.(isSearching: Boolean) -> Unit = {},
 ) {
@@ -113,13 +116,12 @@ internal fun LibraryTopBar(
     val isSearchFocused by search.interactionSource.collectIsFocusedAsState()
 
     TitleFold(
-        isFolded = selectionBar != null || isSearchFocused || search.field.text.isNotEmpty(),
+        isFolded = isSearchFocused || search.field.text.isNotEmpty(),
         isLargeToolbar = isLargeToolbar,
         scrollBehavior = scrollBehavior,
     )
 
-    val shownBelow = below.takeIf { selectionBar == null } ?: {}
-    val searchRow = @Composable {
+    val searchRow: @Composable () -> Unit = {
         SearchRow(
             search = search,
             selectionBar = selectionBar,
@@ -131,7 +133,7 @@ internal fun LibraryTopBar(
             },
         )
 
-        shownBelow()
+        below?.invoke()
     }
 
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
@@ -142,7 +144,14 @@ internal fun LibraryTopBar(
                     scrollBehavior = scrollBehavior,
                     toolbarRowHeight = ToolbarRowHeight,
                     modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
-                    actions = { if (selectionBar == null) menu() },
+                    actions = {
+                        if (selectionBar == null) {
+                            menu()
+                        } else {
+                            // The menu leaves its height, which is the title's, so the list under it stays still.
+                            Spacer(modifier = Modifier.height(LocalTachiSpacing.current.control))
+                        }
+                    },
                 )
 
                 searchRow()
@@ -372,7 +381,8 @@ internal fun SearchHint(
     }
 }
 
-// The big title and the toolbar row fold while entries are picked or searched, and come back at the top.
+// The big title and the toolbar row fold while searching, and come back at the top. Picking leaves them alone, so the
+// work under the finger keeps its place.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TitleFold(
@@ -397,7 +407,7 @@ private fun TitleFold(
     }
 }
 
-// Where the bar folds to: closed while picking or searching, open again at the top, and left alone when scrolled.
+// Where the bar folds to: closed while searching, open again at the top, and left alone when scrolled.
 @OptIn(ExperimentalMaterial3Api::class)
 private fun titleFoldTarget(
     isFolded: Boolean,

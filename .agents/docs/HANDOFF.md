@@ -33,6 +33,29 @@ Os seis lotes do redesenho, um de cada vez:
 
 O banco passou da versão 5 para a 6 no lote 2: quem instala não volta a um nightly antigo sem apagar os dados.
 
+## O que falta, na ordem
+
+Parado em 01/01/2027 a pedido do dono. Nada disto foi começado no código.
+
+1. **Busca em todas as fontes e novidades das fixadas na busca da Library.** Com texto, os resultados das fontes vêm
+   depois dos da Library, no lugar da linha `LibraryExploreRow`, que hoje só leva à `GlobalSearchRoute`. Sem texto,
+   `LibrarySearchStart` mostra também as capas das fontes fixadas. Reaproveitar `SourceShelves`, `BrowseShelfItem`,
+   `GlobalSearchViewModel` e `GlobalSearchSourceRow`, da `:feature:browse`. Quem liga os dois módulos é a `:app`, em
+   `TachiNavDisplay`, por um espaço que a `LibraryScreen` recebe.
+2. **Tirar a aba Explorar**, só depois do item 1. Precisam de outro lugar: fixar, esconder e agrupar fontes, idiomas,
+   pastas locais, categorias e configurações de cada fonte, última usada e o filtro por tipo. Mudam também
+   `MainDestination.BROWSE`, `BrowseRoute`, a aba inicial -3, o toque longo que abre Extensões, o `onBrowseClick` da
+   Library vazia e o `BrowseMotionTest`.
+3. **Desenhos à espera da escolha do dono.** As imagens foram entregues na conversa e não ficam no repositório:
+   - linha de Extensões: quatro alternativas;
+   - Recentes: três modelos, com Próximos dentro do Resumo;
+   - gaveta de Recentes: só os downloads em andamento, e só a alça quando não há nenhum;
+   - gaveta da Library: três jeitos, com o desenho do layout e o card de obra mais compacto.
+4. **Notificações e widgets:** há propostas guardadas; só começam quando o dono voltar ao assunto.
+
+O gosto do dono, para qualquer tela: simples e parecida com o resto do app, sem "•" como separador, sem subtítulo que
+repete o óbvio, sem contagem que não ajuda, títulos de seção fora dos cards e nenhum filtro nas gavetas.
+
 ## Falta provar num celular
 
 - TalkBack, alvos de toque de 48 dp e contraste nas telas principais.

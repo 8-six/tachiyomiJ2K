@@ -54,7 +54,7 @@ fun TachiMenuTitle(
 ) {
     Column(modifier = modifier) {
         TachiMenuItem(
-            text = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
+            text = { Text(text = title, style = MaterialTheme.typography.titleSmall) },
             leadingIcon = {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
             },

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -24,8 +23,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 private val EntryInset = 6.dp
 
 /**
- * An entry of the app's menus, at the height of a touch target and with J2K's text size. Every entry keeps the room
- * around the tinted block that [isSelected] gives it, so the icons and the texts of a menu stay in one line.
+ * An entry of the app's menus, at the height of a touch target. Every entry keeps the room around the tinted block
+ * that [isSelected] gives it, so the icons and the texts of a menu stay in one line.
  */
 @Suppress("LongParameterList") // The slots of Material's entry that the menus use.
 @NonRestartableComposable
@@ -41,7 +40,7 @@ fun TachiMenuItem(
     contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
 ) {
     DropdownMenuItem(
-        text = { ProvideTextStyle(value = MaterialTheme.typography.bodyLarge, content = text) },
+        text = text,
         onClick = onClick,
         modifier = modifier.menuBlock(isSelected),
         leadingIcon = leadingIcon,

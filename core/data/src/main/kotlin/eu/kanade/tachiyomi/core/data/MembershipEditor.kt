@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.database.Work as WorkRow
 
 internal class MembershipEditor(
     private val queries: LibraryQueries,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     fun moveWork(
         key: WorkKey,
@@ -118,13 +119,17 @@ internal class MembershipEditor(
                 description = null,
                 status = 0,
                 thumbnail_url = null,
-                date_added = 0,
+                date_added = now(),
                 chapter_flags = 0,
                 viewer_flags = 0,
             )
             queries.workByKey(source_id = work.key.sourceId, path = work.key.path).executeAsOne().id
         } else {
-            queries.updateWorkFavorite(favorite = true, id = existing.id)
+            if (!existing.favorite) {
+                queries.updateWorkFavorite(favorite = true, id = existing.id)
+                queries.updateWorkDateAdded(date_added = now(), id = existing.id)
+            }
+
             existing.id
         }
 

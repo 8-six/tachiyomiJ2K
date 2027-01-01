@@ -23,7 +23,7 @@ WHERE favorite = 0
   AND source_id IN :source_ids
   AND id NOT IN (SELECT work_id FROM merged_member)
   AND id NOT IN (SELECT merge_id FROM merged_member)
-  AND id NOT IN (SELECT work_id FROM chapter WHERE read = 1)
+  AND id NOT IN (SELECT work_id FROM chapter WHERE read = 1 OR position > 0)
   AND id NOT IN (SELECT work_id FROM history WHERE last_read > 0);
 
 deleteHistoryWithoutLastRead:

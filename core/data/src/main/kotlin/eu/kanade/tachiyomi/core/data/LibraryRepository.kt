@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibrarySource
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -122,6 +123,12 @@ class LibraryRepository(
     suspend fun getWorkMetadata(key: WorkKey): WorkMetadata? =
         withContext(ioDispatcher) {
             snapshotReader.metadata(key)
+        }
+
+    /** The details of [key] as its source last sent them, without the person's own info. */
+    suspend fun getSourceDetails(key: WorkKey): SourceWorkDetails? =
+        withContext(ioDispatcher) {
+            queries.sourceDetails(key)
         }
 
     /** What names one chapter's download, or null when the work or chapter is not stored. */

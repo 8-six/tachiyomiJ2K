@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.data.MergeRepository
 import eu.kanade.tachiyomi.core.data.merge.MergedCovers
 import eu.kanade.tachiyomi.core.data.merge.MergedLibraryUpdateSource
 import eu.kanade.tachiyomi.core.data.merge.MergedSource
+import eu.kanade.tachiyomi.core.data.update.DownloadRenames
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
 import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
@@ -52,12 +53,14 @@ object LibraryUpdateBindings {
         database: TachiDatabase,
         sources: SourceLibraryUpdateSource,
         preferences: Preferences,
+        downloads: DownloadRenames,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): MergedSource =
         MergedSource(
             database = database,
             sources = sources,
             ioDispatcher = ioDispatcher,
+            downloads = downloads,
             isDuplicateReadMarked = { preferences.isNewDuplicateReadMarked() },
         )
 
@@ -79,11 +82,13 @@ object LibraryUpdateBindings {
     fun provideLibraryChapterSync(
         database: TachiDatabase,
         preferences: Preferences,
+        downloads: DownloadRenames,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryChapterSync =
         SourceChapterSync(
             database = database,
             ioDispatcher = ioDispatcher,
+            downloads = downloads,
             isDuplicateReadMarked = { preferences.isNewDuplicateReadMarked() },
         )
 

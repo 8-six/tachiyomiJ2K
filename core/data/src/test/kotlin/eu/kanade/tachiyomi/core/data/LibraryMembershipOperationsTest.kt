@@ -233,6 +233,47 @@ class LibraryMembershipOperationsTest {
         }
 
     @Test
+    fun `adding a work dates it, and adding it again keeps the first date`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val editor = LibraryEditingRepository(database, dispatcher)
+                val browsed =
+                    Work(
+                        key = WorkKey(sourceId = 3L, path = "/browsed"),
+                        title = "Browsed",
+                        kind = MediaKind.MANGA,
+                        isFavorite = false,
+                    )
+
+                fun dateOf(work: Work) =
+                    queries.workByKey(source_id = work.key.sourceId, path = work.key.path).executeAsOne().date_added
+
+                queries.insertWorkRow(WorkSeed(sourceId = 3L, path = "/browsed", isFavorite = false))
+                val start = System.currentTimeMillis()
+
+                editor.addToLibrary(browsed)
+                val added = dateOf(browsed)
+
+                queries.updateWorkDateAdded(
+                    date_added = 7L,
+                    id = queries.workByKey(source_id = 3L, path = "/browsed").executeAsOne().id,
+                )
+                editor.addToLibrary(browsed)
+                val unseen = browsed.copy(key = WorkKey(sourceId = 3L, path = "/unseen"))
+
+                editor.addToLibrary(unseen)
+
+                assertTrue(added >= start)
+                assertEquals(7L, dateOf(browsed))
+                assertTrue(dateOf(unseen) >= start)
+            }
+        }
+
+    @Test
     fun `adding rejects kind conflicts and unknown categories without changing rows`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

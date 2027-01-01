@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -42,13 +46,35 @@ internal fun ExtensionsList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val page = rememberLazyListState()
+    // Each text typed shows its matches from the first one, and leaving the search goes back to where the page was.
+    val matches = remember(state.query) { LazyListState() }
+
+    KeepAtTop(list = page, groups = state.groups)
+
     LazyColumn(
+        state = if (state.isSearching) matches else page,
         contentPadding = contentPadding,
         modifier = modifier.fillMaxSize().testTag(EXTENSIONS_LIST_TAG),
     ) {
         if (state.groups.pendingCount > 0) pending(state = state, actions = actions)
         if (state.groups.installed.isNotEmpty()) installed(state = state, actions = actions)
         if (state.groups.available.isNotEmpty()) available(state = state, actions = actions)
+    }
+}
+
+// Without this, a list at its top follows its first row down when a group comes in above it: after a trust or once the
+// repositories were read, what waits for the user would be out of sight.
+@Composable
+private fun KeepAtTop(
+    list: LazyListState,
+    groups: ExtensionGroups,
+) {
+    // Not a LaunchedEffect: that would run after the list was already laid out on the moved row.
+    DisposableEffect(groups) {
+        if (list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0) list.requestScrollToItem(0)
+
+        onDispose {}
     }
 }
 

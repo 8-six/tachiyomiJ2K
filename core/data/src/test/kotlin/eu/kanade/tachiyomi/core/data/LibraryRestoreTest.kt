@@ -66,6 +66,87 @@ class LibraryRestoreTest {
         }
 
     @Test
+    fun `a work only seen while browsing takes what the backup knows of it`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, dispatcher)
+                val work = Work(key = mergeKey, title = "Merge", kind = MediaKind.MANGA, isFavorite = true)
+                val backup = localV4Metadata()
+
+                database.libraryQueries.insertWorkRow(WorkSeed(path = "/merge", isFavorite = false))
+                library.restore(LibraryState(works = listOf(WorkRecord(work = work, metadata = backup))))
+
+                val stored = checkNotNull(library.getWorkMetadata(mergeKey))
+
+                assertEquals(backup.status, stored.status)
+                assertEquals(backup.memo, stored.memo)
+                assertEquals(backup.updateStrategy, stored.updateStrategy)
+                assertEquals(backup.lastUpdate, stored.lastUpdate)
+                assertTrue(stored.isInitialized)
+            }
+        }
+
+    @Test
+    fun `a chapter takes the pages left of the side that read further, and the backup's memo when it has none`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val workId = database.libraryQueries.insertWorkRow(WorkSeed(path = "/merge"))
+                val memo = """{"slug":"a"}"""
+
+                database.libraryQueries.insertChapterRow(workId, ChapterSeed(path = "/ch1", title = "Chapter 1"))
+                LibraryRepository(database, dispatcher).restore(
+                    LibraryState(
+                        works =
+                            listOf(
+                                WorkRecord(
+                                    work =
+                                        Work(
+                                            key = mergeKey,
+                                            title = "Merge",
+                                            kind = MediaKind.MANGA,
+                                            isFavorite = true,
+                                        ),
+                                    chapters =
+                                        listOf(
+                                            Chapter(
+                                                path = "/ch1",
+                                                title = "Chapter 1",
+                                                sourceOrder = 1L,
+                                                position = ReadingPosition.Page(12),
+                                                isRead = false,
+                                                isBookmarked = false,
+                                            ),
+                                        ),
+                                    chapterDetails =
+                                        listOf(
+                                            ChapterRecord(
+                                                path = "/ch1",
+                                                title = "Chapter 1",
+                                                position = 12L,
+                                                pagesLeft = 8L,
+                                                memo = memo,
+                                            ),
+                                        ),
+                                ),
+                            ),
+                    ),
+                )
+
+                val stored = database.libraryQueries.chapterByKey(work_id = workId, path = "/ch1").executeAsOne()
+
+                assertEquals(12L, stored.position)
+                assertEquals(8L, stored.pages_left)
+                assertEquals(memo, stored.memo)
+            }
+        }
+
+    @Test
     fun `an existing unlocked novel keeps its kind when the backup is an unlocked manga`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

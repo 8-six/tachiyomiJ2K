@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#
+# commit-msg - Accept a conventional commit with only a subject.
+#
+
+set -euo pipefail
+IFS=$'\n\t'
+
+readonly TYPES='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+
+main() {
+    local message
+
+    # git writes the message of a merge.
+    if git rev-parse --quiet --verify MERGE_HEAD >/dev/null; then
+        return 0
+    fi
+
+    message="$(git stripspace --strip-comments <"$1")"
+
+    if [[ ${message} == *$'\n'* ]]; then
+        echo "commit-msg: only a subject, without a body or trailers" >&2
+        exit 1
+    fi
+
+    if ! [[ ${message} =~ ^(${TYPES})(\([a-z0-9-]+\))?!?:\ [^\ ] ]]; then
+        echo "commit-msg: \"${message}\" is not \"type(scope): subject\" with one of ${TYPES}" >&2
+        exit 1
+    fi
+}
+
+main "$@"

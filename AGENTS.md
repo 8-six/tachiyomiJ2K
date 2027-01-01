@@ -3,6 +3,9 @@
 An Android manga and novel reader: TachiyomiJ2K rebuilt with Compose, Material 3 and Metro. The original, on `master`,
 is the reference for behavior and layout. Port what it does, not how it is built: `git show origin/master:<path>`.
 
+Read [the handoff](.agents/docs/HANDOFF.md) first, and update it before you stop: it holds the state and what is
+missing.
+
 Skills live in `.agents/skills`. Load `kotlin` before touching Kotlin, Gradle scripts included, `compose` as well before
 touching a screen, `device-qa` before running the app on a device, and `anti-slop` before writing anything, this file
 included. Ask before adding a dependency.
@@ -19,15 +22,25 @@ Run one test while you work. The task depends on the module: `test` in those wit
 ./gradlew :feature:webview:testDebugUnitTest --tests '*WebViewHostTest'
 ```
 
-Before a commit, name every module you changed. The script tests and lints them, compiles `:app`, and prints only the
-failures:
+While you work, name the modules you changed. The script tests and lints them, compiles `:app`, and prints only the
+failures. `dprint fmt` and `./gradlew ktlintFormat` fix formatting.
 
 ```sh
-tools/check.sh :feature:library :core:ui && dprint check
+tools/check.sh :feature:library :core:ui
 ```
 
-`dprint fmt` and `./gradlew ktlintFormat` fix formatting. CI adds Android Lint, Compose stability, the release build and
-the APK size.
+The hooks of `scripts/hooks` check what is staged, in a copy in `build/check/copy`, so a commit cannot lean on a file
+you left out of it. `tools/cloud/setup.sh --accept-licenses` prepares a cloud container and turns them on. Anywhere
+else, `git config core.hooksPath scripts/hooks` does.
+
+| When             | Mode    | What runs                                                                                  |
+| ---------------- | ------- | ------------------------------------------------------------------------------------------ |
+| Commit of text   | `text`  | Docs, formatting, shell scripts, secrets                                                   |
+| Any other commit | `quick` | `text`, then tests, detekt, ktlint and Android Lint of every module that the change hits   |
+| Push to `next`   | `full`  | `quick`, then Compose stability, the release build, the APK size, the names extensions use |
+
+A failure is yours to fix, even in a file you did not touch: a new parameter in `:source-api` breaks the tests of the
+reader. Never go around it with `--no-verify`. `tools/check-commit.sh full` runs the last one by hand.
 
 The tests compare each screen with the images in `src/test/screenshots`. After an intended change, run
 `tools/screenshots/record.sh :feature:library` and look at the new ones. A change in `:core:ui` or `:core:designsystem`
@@ -76,5 +89,7 @@ Every new string goes in `values` and `values-pt-rBR` together.
 
 ## Commits
 
-Commit to `next` once the check passes. Conventional commit with only a subject, unsigned, without trailers. A push that
-touches more than Markdown publishes the `tachi-nightly` prerelease.
+Work on a branch of your own. Whoever integrates reviews it and puts about three reviewed commits at a time in `next`,
+and waits for its CI before the next batch. A change to the CI, the release or a lint rule needs the owner's yes first.
+Conventional commit with only a subject, unsigned, without trailers; `scripts/hooks/commit-msg` refuses any other. A
+push to `next` that touches more than Markdown publishes the `tachi-nightly` prerelease.

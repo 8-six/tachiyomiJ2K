@@ -433,6 +433,75 @@ class DownloadManager(
             count
         }
 
+    /** Moves the downloads of [work] to the folder of its new [title]. */
+    suspend fun renameWork(
+        work: DownloadWork,
+        title: String,
+    ) {
+        val renamed = work.copy(title = title)
+
+        rename(work = work, retarget = { target -> target.copy(work = renamed) }) { renamer ->
+            renamer.renameWork(source = work, destination = renamed)
+        }
+    }
+
+    /** Gives the downloads of [work] the names their chapters have now. */
+    suspend fun renameChapters(
+        work: DownloadWork,
+        chapters: List<DownloadChapterMove>,
+    ) {
+        val destinations = chapters.associate { move -> move.source.path to move.destination }
+        val retarget = { target: DownloadTarget ->
+            target.copy(chapter = destinations[target.chapter.path] ?: target.chapter)
+        }
+
+        rename(work = work, retarget = retarget) { renamer -> renamer.renameChapters(work = work, chapters = chapters) }
+    }
+
+    // The queue follows too: a downloaded chapter not found under its old name on the next start leaves the index.
+    private suspend fun rename(
+        work: DownloadWork,
+        retarget: (DownloadTarget) -> DownloadTarget,
+        moveFiles: (DownloadRenamer) -> Unit,
+    ) {
+        withActionLock {
+            var isQueueChanged = false
+
+            for (task in queue.tasks.filter { queued -> queued.target.work.key == work.key }) {
+                if (queue.retarget(key = task.key, target = retarget(task.target))) {
+                    activeJobs[task.key]?.cancel()
+                    isQueueChanged = true
+                }
+            }
+
+            withContext(ioDispatcher) { renameFiles(moveFiles) }
+
+            if (isQueueChanged) {
+                publishLocked()
+                persistQueueLocked()
+            }
+        }
+    }
+
+    // On a copy of the index: moving files in a picked folder is slow and the library reads the index meanwhile.
+    private fun renameFiles(moveFiles: (DownloadRenamer) -> Unit) {
+        val before = indexStore.withLockedIndex { index -> index.snapshot() }
+        val working = DownloadIndex().apply { restore(before) }
+
+        try {
+            moveFiles(DownloadRenamer(storage = storage, layout = layout, index = working))
+        } catch (error: IOException) {
+            logError("Cannot rename the downloads", error)
+        }
+
+        val after = working.snapshot()
+
+        if (after != before) {
+            indexStore.applySnapshotChanges(before = before, after = after, save = false)
+            saveIndexLocked()
+        }
+    }
+
     /** Queues again what failed on the download folder, once it answers. Returns how many chapters it did. */
     suspend fun retryFolderFailures(): Int =
         withActionLock {
@@ -746,7 +815,9 @@ class DownloadManager(
         } else {
             val isArtifactPresent =
                 withContext(ioDispatcher) {
-                    val isPresent = storage.exists(artifact.path)
+                    // Not at the path of the artifact: a rename may have moved it.
+                    val isPresent =
+                        layout.findChapterArtifact(task.target.work, task.target.chapter, storage) != null
 
                     indexStore.withLockedIndex { index ->
                         val before = index.snapshot()

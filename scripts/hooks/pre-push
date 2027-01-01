@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#
+# pre-push - Check in full what goes to next: the release build, the APK size and everything else.
+#
+
+set -euo pipefail
+
+main() {
+    local commit remote_ref
+
+    while read -r _ commit remote_ref _; do
+        if [[ ${remote_ref} == refs/heads/next && ! ${commit} =~ ^0+$ ]]; then
+            tools/check-commit.sh full "${commit}" </dev/null
+        fi
+    done
+}
+
+main "$@"

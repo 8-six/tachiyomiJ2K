@@ -100,6 +100,7 @@ internal object MigrationChapterMapper {
             position = positionFor(kind, maxOf(a = destinationChapter.position.index, b = mappedPosition)),
             isRead = destinationChapter.isRead || isMappedRead,
             isBookmarked = destinationChapter.isBookmarked || isMappedBookmarked,
+            sourcePaths = matched.map { it.path },
         )
     }
 

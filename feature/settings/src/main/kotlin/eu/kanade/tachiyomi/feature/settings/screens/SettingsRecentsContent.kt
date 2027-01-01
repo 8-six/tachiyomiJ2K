@@ -1,11 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
 import android.content.res.Resources
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +21,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -73,10 +70,7 @@ fun SettingsRecentsContent(
     SettingsScaffold(titleRes = R.string.recents, onBack = onBack, modifier = modifier) { padding ->
         TachiCardGroups(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
+                Modifier.tachiPageScroll(padding),
         ) {
             SettingsCategory(titleRes = R.string.recents_list)
             RecentsListRows(state = state, onEvent = onEvent, marks = marks)

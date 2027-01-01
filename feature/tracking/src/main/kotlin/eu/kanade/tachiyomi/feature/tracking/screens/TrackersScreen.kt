@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.tracking.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,16 +31,16 @@ import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.onlyBottom
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
+import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsSwitchRow
-import eu.kanade.tachiyomi.feature.tracking.components.SettingsValueRow
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerAccountRow
 import eu.kanade.tachiyomi.feature.tracking.components.errorText
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackersDialogs
@@ -132,7 +131,10 @@ fun TrackersContent(
         modifier = modifier,
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+        LazyColumn(
+            modifier = Modifier.padding(padding.withoutBottom()).fillMaxSize(),
+            contentPadding = padding.onlyBottom(),
+        ) {
             item {
                 TachiCardGroups {
                     ProgressItems(state = state, onEvent = onEvent)
@@ -193,12 +195,16 @@ private fun ServiceItems(
 
     SettingsInfoText(R.string.tracking_info)
     SettingsCategory(R.string.tracker_details)
-    SettingsValueRow(
-        titleRes = R.string.tracker_details,
-        value = stringResource(R.string.tracker_details_settings_summary),
-        onClick = onDetailsClick,
-        modifier = Modifier.testTag(TRACKERS_DETAILS_TAG),
-    )
+    TachiSettingRow(
+        supportingContent = { Text(text = stringResource(R.string.tracker_details_settings_summary)) },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onDetailsClick)
+                .testTag(TRACKERS_DETAILS_TAG),
+    ) {
+        Text(text = stringResource(R.string.tracker_details))
+    }
 }
 
 @Composable
@@ -231,8 +237,7 @@ private fun ScoringRow(
     isUpdating: Boolean,
     onEvent: (TrackersEvent) -> Unit,
 ) {
-    TachiListItem(
-        colors = tachiItemColors(),
+    TachiSettingRow(
         trailingContent =
             if (isUpdating) {
                 { TachiLoadingIndicator(modifier = Modifier.size(TachiTokens.Icon)) }
@@ -242,7 +247,6 @@ private fun ScoringRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
                 .clickable(role = Role.Button, enabled = !isUpdating) { onEvent(TrackersEvent.ScoringUpdateClicked) }
                 .testTag(TRACKERS_SCORING_TAG),
     ) {

@@ -32,7 +32,7 @@ private val TitleTop = 20.dp
 
 // Scaled by the theme's corner style.
 private val OuterCorner = 20.dp
-private val InnerCorner = 3.dp
+internal val CardInnerCorner = 3.dp
 
 /**
  * M3 Expressive grouped rows: every run of rows between two group breaks reads as one card, with
@@ -148,8 +148,8 @@ internal fun cardShape(
     isLast: Boolean,
     corners: ThemeCorners,
 ): RoundedCornerShape {
-    val top = (if (isFirst) OuterCorner else InnerCorner) * corners.scale
-    val bottom = (if (isLast) OuterCorner else InnerCorner) * corners.scale
+    val top = (if (isFirst) OuterCorner else CardInnerCorner) * corners.scale
+    val bottom = (if (isLast) OuterCorner else CardInnerCorner) * corners.scale
 
     return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
 }

@@ -3,12 +3,8 @@ package eu.kanade.tachiyomi.feature.settings.screens
 import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,8 +14,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.DebugInfo
@@ -41,10 +38,7 @@ fun DebugInfoScreen(
     ) { padding ->
         TachiCardGroups(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
+                Modifier.tachiPageScroll(padding),
         ) {
             SettingsSectionRow(
                 titleRes = R.string.worker_info,
@@ -109,7 +103,7 @@ private fun DebugInfoRow(
     value: String,
     modifier: Modifier = Modifier,
 ) {
-    SettingsListItem(
+    TachiSettingRow(
         supportingContent = { Text(text = value) },
         modifier = modifier.fillMaxWidth(),
     ) {

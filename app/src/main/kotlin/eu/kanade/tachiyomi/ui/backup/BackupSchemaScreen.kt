@@ -2,11 +2,8 @@ package eu.kanade.tachiyomi.ui.backup
 
 import android.content.ClipData
 import android.os.Build
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +30,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import kotlinx.coroutines.launch
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -87,7 +85,7 @@ fun BackupSchemaScreen(
         snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
         SelectionContainer(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
+            modifier = Modifier.tachiPageScroll(padding),
         ) {
             Text(
                 text = schema,

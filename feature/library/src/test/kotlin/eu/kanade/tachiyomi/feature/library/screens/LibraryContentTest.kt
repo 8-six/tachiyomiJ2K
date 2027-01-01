@@ -326,10 +326,10 @@ class LibraryContentTest {
         composeRule.onNodeWithContentDescription("Unread, Ascending").performClick()
         composeRule.onNodeWithTag(LIBRARY_SORT_MENU_TAG).assertExists()
         composeRule.onNodeWithText("More").performClick()
-        composeRule.onNodeWithText("Date added").performClick()
+        composeRule.onNodeWithText("Date fetched").performClick()
 
         assertTrue(
-            LibraryEvent.CategorySortChanged(categoryId = 4L, sorting = LibrarySorting(sort = LibrarySort.DATE_ADDED))
+            LibraryEvent.CategorySortChanged(categoryId = 4L, sorting = LibrarySorting(sort = LibrarySort.DATE_FETCHED))
                 in events,
         )
     }

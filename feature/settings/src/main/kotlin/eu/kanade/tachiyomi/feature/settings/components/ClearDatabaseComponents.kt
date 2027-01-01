@@ -26,11 +26,10 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseEvent
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSort
@@ -59,8 +58,7 @@ internal fun ClearDatabaseSourceRow(
     val supporting =
         if (source.isInstalled) count else "$count · ${stringResource(R.string.clear_database_uninstalled)}"
 
-    TachiListItem(
-        colors = tachiItemColors(),
+    TachiSettingRow(
         supportingContent = { Text(text = supporting) },
         trailingContent = { TachiCheckbox(checked = isSelected) },
         modifier =
@@ -68,6 +66,7 @@ internal fun ClearDatabaseSourceRow(
                 .fillMaxWidth()
                 .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onToggle() })
                 .testTag("clear_database_source_${source.id}"),
+        isOnCard = true,
     ) {
         Text(text = source.name)
     }

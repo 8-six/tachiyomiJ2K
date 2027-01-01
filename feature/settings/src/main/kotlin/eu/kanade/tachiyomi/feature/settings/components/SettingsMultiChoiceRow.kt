@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import android.R as AndroidR
@@ -36,11 +37,10 @@ internal fun SettingsMultiChoiceRow(
     val isModified = item.key in marks.modifiedKeys
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent = {
                 Text(
                     text = choice.label(choice.selectedIndices),
-                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
             },

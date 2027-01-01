@@ -99,7 +99,7 @@ class TrackersContentTest {
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-280dpi", fontScale = 1f)
-    fun `a tracker logo has the same room on every side and the row is 48 dp tall`() {
+    fun `a tracker logo has the same room on every side and the row is 64 dp tall`() {
         show(trackersState)
 
         val row = composeRule.onNodeWithTag(TRACKER_ACCOUNT_TAG + TrackerIds.MYANIMELIST).getUnclippedBoundsInRoot()
@@ -110,10 +110,10 @@ class TrackersContentTest {
 
         assertEquals(TrackerLogoSize.value, logo.width.value, 0.5f)
         assertEquals(TrackerLogoSize.value, logo.height.value, 0.5f)
-        assertEquals(48f, row.height.value, 0.5f)
-        assertEquals(8f, (logo.left - row.left).value, 0.5f)
-        assertEquals(8f, (logo.top - row.top).value, 0.5f)
-        assertEquals(8f, (row.bottom - logo.bottom).value, 0.5f)
+        assertEquals(64f, row.height.value, 0.5f)
+        assertEquals(16f, (logo.left - row.left).value, 0.5f)
+        assertEquals(16f, (logo.top - row.top).value, 0.5f)
+        assertEquals(16f, (row.bottom - logo.bottom).value, 0.5f)
     }
 
     private fun show(state: TrackersUiState) {

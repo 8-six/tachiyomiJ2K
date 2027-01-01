@@ -18,12 +18,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
-import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTitle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -46,7 +46,7 @@ internal fun WebhookUrlRow(
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent =
                 if (library.webhookUrl.isNotBlank()) {
                     { Text(text = library.webhookUrl) }

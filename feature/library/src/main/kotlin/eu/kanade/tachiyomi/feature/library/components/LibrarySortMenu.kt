@@ -33,6 +33,7 @@ const val LIBRARY_SORT_MENU_TAG = "library_sort_menu"
 // Room for the longest sort of both pages, so the menu does not move when the other opens.
 private val MenuWidth = 248.dp
 
+// Both pages have as many lines, so the menu stays in its place when the other opens.
 private val MainSorts =
     listOf(
         LibrarySort.TITLE,
@@ -40,12 +41,12 @@ private val MainSorts =
         LibrarySort.LATEST_CHAPTER,
         LibrarySort.UNREAD,
         LibrarySort.TOTAL_CHAPTERS,
+        LibrarySort.DATE_ADDED,
     )
 
 private val OtherSorts =
     listOf(
         LibrarySort.DRAG_AND_DROP,
-        LibrarySort.DATE_ADDED,
         LibrarySort.DATE_FETCHED,
         LibrarySort.AUTHOR,
         LibrarySort.ARTIST,

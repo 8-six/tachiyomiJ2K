@@ -19,6 +19,8 @@ import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
+import eu.kanade.tachiyomi.core.ui.components.onlyBottom
+import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
 import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverModes
@@ -76,7 +78,10 @@ fun TrackerDetailsContent(
         },
         modifier = modifier,
     ) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+        LazyColumn(
+            modifier = Modifier.padding(padding.withoutBottom()).fillMaxSize(),
+            contentPadding = padding.onlyBottom(),
+        ) {
             item {
                 TachiCardGroups {
                     SyncItems(state = state, onEvent = onEvent)
@@ -212,9 +217,8 @@ private fun TagItems(
     )
     SettingsValueRow(
         titleRes = R.string.anilist_min_tag_rank,
-        value =
-            stringResource(R.string.anilist_min_tag_rank_summary) + "\n" +
-                stringResource(R.string.tracker_details_percent, state.settings.minTagRank),
+        summaryRes = R.string.anilist_min_tag_rank_summary,
+        value = stringResource(R.string.tracker_details_percent, state.settings.minTagRank),
         onClick = { onEvent(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.MIN_TAG_RANK)) },
         modifier = Modifier.testTag(TRACKER_DETAILS_ROW_TAG + "min_tag_rank"),
     )

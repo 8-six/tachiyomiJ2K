@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
@@ -58,7 +59,7 @@ internal fun SettingsSliderRow(
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth().tachiCard()) {
-            SettingsListItem(
+            TachiSettingRow(
                 supportingContent =
                     item.summaryRes?.let { summary ->
                         { Text(text = stringResource(summary)) }

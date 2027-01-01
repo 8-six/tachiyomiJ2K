@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.settingRow
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
@@ -104,27 +106,9 @@ private fun SettingsChoiceHeader(
     val isModified = item.key in marks.modifiedKeys
     val value = choice.options.getOrElse(choice.selectedIndex) { "" }.takeIf { isValueShown }
 
-    SettingsListItem(
+    TachiSettingRow(
         supportingContent =
-            if (item.summaryRes == null && value == null) {
-                null
-            } else {
-                {
-                    Column {
-                        item.summaryRes?.let { summary ->
-                            Text(text = stringResource(summary))
-                        }
-
-                        value?.let { selected ->
-                            Text(
-                                text = selected,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-            },
+            summaryThenColoredValue(summary = item.summaryRes?.let { res -> stringResource(res) }, value = value),
         trailingContent =
             if (isModified) {
                 {
@@ -139,7 +123,7 @@ private fun SettingsChoiceHeader(
             },
         modifier = modifier.fillMaxWidth(),
         // Only the row that opens a sheet is a button; the options below the other one are.
-        minHeight = if (isValueShown) LocalTachiSpacing.current.rowHeight else 0.dp,
+        minHeight = if (isValueShown) LocalTachiSpacing.current.settingRow else 0.dp,
     ) {
         SettingsTitle(item = item, isModified = isModified)
     }
@@ -160,7 +144,7 @@ internal fun SettingsSwitchRow(
     val isModified = item.key in marks.modifiedKeys
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent =
                 item.summaryRes?.let { summary ->
                     { Text(text = stringResource(summary)) }
@@ -195,7 +179,25 @@ internal fun SettingsSwitchRow(
     }
 }
 
-/** A row that runs an action, such as opening a system page. It holds no value, so it has no default. */
+private fun summaryThenColoredValue(
+    summary: String?,
+    value: String?,
+): (@Composable () -> Unit)? =
+    if (summary == null && value == null) {
+        null
+    } else {
+        {
+            Column {
+                summary?.let { text -> Text(text = text) }
+                value?.let { text -> Text(text = text, color = MaterialTheme.colorScheme.primary) }
+            }
+        }
+    }
+
+/**
+ * A row that runs an action, such as opening a system page. A [value] is what the page behind it holds now, which
+ * has no default to go back to.
+ */
 @Suppress("LongParameterList") // The categories row words its title and summary from the category count.
 @Composable
 internal fun SettingsActionRow(
@@ -205,10 +207,11 @@ internal fun SettingsActionRow(
     modifier: Modifier = Modifier,
     summary: String? = item.summaryRes?.let { res -> stringResource(res) },
     title: String = stringResource(item.titleRes),
+    value: String? = null,
 ) {
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        SettingsListItem(
-            supportingContent = summary?.let { text -> { Text(text = text) } },
+        TachiSettingRow(
+            supportingContent = summaryThenColoredValue(summary = summary, value = value),
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -232,7 +235,7 @@ internal fun SettingsLabelRow(
     val isModified = item.key in marks.modifiedKeys
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent =
                 value?.let { text -> { Text(text = text, color = MaterialTheme.colorScheme.primary) } },
             trailingContent =

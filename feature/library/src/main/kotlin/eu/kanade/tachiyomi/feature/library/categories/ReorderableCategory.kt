@@ -8,6 +8,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -16,6 +17,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import eu.kanade.tachiyomi.core.ui.components.liftedCardShape
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -47,7 +49,7 @@ internal fun LazyItemScope.ReorderableCategory(
     val currentOnReorder by rememberUpdatedState(onReorder)
     val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnReorder(ids) }
     val isDragged = reorder.draggedId == row.id
-    val placement = if (isDragged) Modifier.dragged(reorder) else tachiRowMotion()
+    val placement = if (isDragged) Modifier.dragged(reorder = reorder, card = liftedCardShape()) else tachiRowMotion()
     val moveLabels = stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
 
     Box(
@@ -69,9 +71,13 @@ internal fun LazyItemScope.ReorderableCategory(
     }
 }
 
-private fun Modifier.dragged(reorder: CategoryReorderState): Modifier =
+private fun Modifier.dragged(
+    reorder: CategoryReorderState,
+    card: Shape,
+): Modifier =
     zIndex(1f).graphicsLayer {
         translationY = reorder.offset
+        shape = card
         shadowElevation = DragElevation.toPx()
     }
 

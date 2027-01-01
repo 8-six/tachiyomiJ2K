@@ -52,6 +52,7 @@ private val SmallTitleStart = 52.dp
 private const val SMALL_FADE_FROM = 0.5f
 
 /** The header of a page with a way back: the toolbar row stays, and the big title under it folds into it. */
+@Suppress("LongParameterList") // The slots of the M3 top bar.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TachiPageHeader(
@@ -60,10 +61,11 @@ internal fun TachiPageHeader(
     navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
+    isTinted: Boolean = true,
 ) {
     val state = scrollBehavior.state
     val resting = MaterialTheme.colorScheme.surface
-    val scrolled = MaterialTheme.colorScheme.surfaceContainer
+    val scrolled = if (isTinted) MaterialTheme.colorScheme.surfaceContainer else resting
     // Composed only once the fold is under way, so the page holds one title at rest.
     val isSmallTitleShown by remember(state) { derivedStateOf { state.collapsedFraction > SMALL_FADE_FROM } }
 

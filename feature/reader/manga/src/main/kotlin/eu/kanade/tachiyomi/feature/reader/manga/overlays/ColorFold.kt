@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
@@ -94,7 +95,9 @@ internal fun colorFold(
             onCheckedChange = { isChecked -> onChange(ColorSettingChange.ColorFilterEnabled(isChecked)) },
         )
 
-        if (settings.isColorFilterEnabled) CustomFilterRows(settings = settings, onChange = onChange)
+        TachiOptionalRows(isVisible = settings.isColorFilterEnabled) {
+            CustomFilterRows(settings = settings, onChange = onChange)
+        }
 
         if (isHdrSupported()) {
             ReaderSwitchRow(
@@ -209,9 +212,9 @@ private fun LutRows(
             uri?.let { chosen -> currentOnFilePick(chosen.toString()) }
         }
 
-    if (settings.lutName.isNotBlank()) {
+    TachiOptionalRows(value = settings.lutName.ifBlank { null }) { name ->
         ReaderSwitchRow(
-            label = stringResource(R.string.manga_reader_color_lut_named, settings.lutName),
+            label = stringResource(R.string.manga_reader_color_lut_named, name),
             isChecked = settings.isLutEnabled,
             onCheckedChange = { isChecked -> onChange(ColorSettingChange.LutEnabled(isChecked)) },
         )

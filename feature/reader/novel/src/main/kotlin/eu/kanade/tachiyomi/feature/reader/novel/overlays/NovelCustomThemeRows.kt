@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,11 +31,14 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.NovelColorDialog
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
 import eu.kanade.tachiyomi.core.ui.components.TachiColorSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.fadesAtEdges
@@ -66,9 +70,13 @@ internal fun NovelCustomThemeRows(
     BackgroundColors(settings = settings, onChange = onChange)
     TextColors(settings = settings, onChange = onChange)
 
-    if (settings.savedThemes.isNotEmpty()) SavedThemes(settings = settings, onChange = onChange)
+    TachiOptionalRows(value = settings.takeIf { it.savedThemes.isNotEmpty() }) { shown ->
+        SavedThemes(settings = shown, onChange = onChange)
+    }
 
-    SavedThemeActions(settings = settings, onChange = onChange)
+    TachiOptionalRows(value = settings.takeIf { it.isThemeSavable || it.shownSavedTheme() != null }) { shown ->
+        SavedThemeActions(settings = shown, onChange = onChange)
+    }
 }
 
 @Composable
@@ -131,7 +139,11 @@ private fun TextColors(
     SwatchCard(
         label = stringResource(R.string.novel_reader_text_color),
         note = {
-            if (isShown && !settings.customPaper().isReadable) {
+            AnimatedVisibility(
+                visible = isShown && !settings.customPaper().isReadable,
+                enter = tachiUnfoldEnter(),
+                exit = tachiFoldExit(),
+            ) {
                 NovelLowContrastText(modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin))
             }
         },
@@ -199,9 +211,7 @@ private fun SavedThemeActions(
     settings: NovelReaderSettings,
     onChange: (NovelReaderSettings) -> Unit,
 ) {
-    val shown = settings.savedThemes.firstOrNull(settings::isShowing)
-
-    if (shown == null && !settings.isThemeSavable) return
+    val shown = settings.shownSavedTheme()
 
     // The label of the first button starts where the text of the other rows does.
     val inset = ButtonDefaults.TextButtonContentPadding.calculateLeftPadding(LocalLayoutDirection.current)
@@ -233,6 +243,8 @@ private fun SavedThemeActions(
         }
     }
 }
+
+private fun NovelReaderSettings.shownSavedTheme(): NovelSavedTheme? = savedThemes.firstOrNull(::isShowing)
 
 // Colors under the [label] of what they paint. They scroll sideways, fading where there are more.
 @Composable

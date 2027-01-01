@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
@@ -35,7 +36,7 @@ internal fun NovelScreenRows(
     )
 
     // One chapter at a time always ends in the transition.
-    if (settings.readingMode != NovelReadingMode.CHAPTER) {
+    TachiOptionalRows(isVisible = settings.readingMode != NovelReadingMode.CHAPTER) {
         ReaderSwitchRow(
             label = stringResource(SharedR.string.reader_always_show_transition),
             isChecked = settings.isTransitionAlwaysShown,
@@ -44,7 +45,7 @@ internal fun NovelScreenRows(
     }
 
     // The other modes scroll, with no page to turn.
-    if (settings.readingMode == NovelReadingMode.PAGED) {
+    TachiOptionalRows(isVisible = settings.readingMode == NovelReadingMode.PAGED) {
         ReaderSwitchRow(
             label = stringResource(SharedR.string.reader_page_transitions),
             isChecked = settings.isPageAnimated,

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.overlays
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.DisplaySettingChange
@@ -58,8 +59,11 @@ internal fun ScreenRows(
     )
 
     // The cutout only matters while the system bars are hidden, and upright only to the paged viewer.
-    if (settings.isFullscreen) {
-        if (isPaged) CutoutRow(settings = settings, onChange = onChange)
+    TachiOptionalRows(isVisible = settings.isFullscreen && isPaged) {
+        CutoutRow(settings = settings, onChange = onChange)
+    }
+
+    TachiOptionalRows(isVisible = settings.isFullscreen) {
         LandscapeCutoutRow(settings = settings, onChange = onChange)
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.preferences.FlashColor
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.AUTOMATION_DURATION_RANGE
@@ -72,7 +73,9 @@ internal fun automationFold(
         )
 
         // As in J2K, the flash's own settings show only while it is on.
-        if (settings.isFlashOnPageChange) FlashRows(settings = settings, onChange = onChange)
+        TachiOptionalRows(isVisible = settings.isFlashOnPageChange) {
+            FlashRows(settings = settings, onChange = onChange)
+        }
     }
 }
 

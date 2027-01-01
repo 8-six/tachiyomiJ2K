@@ -97,6 +97,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedButton
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedCard
 import eu.kanade.tachiyomi.core.ui.components.TachiOutlinedToggleButton
@@ -458,7 +459,7 @@ internal fun SettingsSection() {
 
         FoldSpecimen()
 
-        Specimen("TachiStepperRow, TachiChoiceRow, TachiValueRow, TachiFoldRow with TachiFoldRows") {
+        Specimen("TachiStepperRow, TachiChoiceRow, TachiValueRow, TachiOptionalRows, TachiFoldRow with TachiFoldRows") {
             TachiCardGroups(margin = 0.dp) {
                 TachiStepperRow(
                     label = "Text size",
@@ -468,6 +469,10 @@ internal fun SettingsSection() {
                     onValueChange = {},
                 )
                 TachiChoiceRow(label = "Font", options = listOf("Serif"), selected = 0, onSelect = {})
+                TachiOptionalRows(isVisible = true) {
+                    TachiValueRow(label = "Font file", value = "Serif.ttf", onClick = {})
+                }
+
                 TachiGroupBreak()
                 TachiFoldRow(label = "Auto-scroll", summary = "Speed 1", isExpanded = true, onExpandedChange = {})
                 TachiFoldRows(isExpanded = true) {

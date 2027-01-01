@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.manga.state.DisplaySettingChange
@@ -56,7 +57,7 @@ internal fun PagedMoreRows(
     )
 
     // J2K offers it only where a wide page is shown whole.
-    if (settings.pageScale == PageScale.FIT_SCREEN) {
+    TachiOptionalRows(isVisible = settings.pageScale == PageScale.FIT_SCREEN) {
         ReaderSwitchRow(
             label = stringResource(R.string.manga_reader_landscape_zoom),
             isChecked = settings.isLandscapeZoomed,

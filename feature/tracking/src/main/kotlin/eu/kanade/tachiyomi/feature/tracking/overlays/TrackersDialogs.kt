@@ -109,6 +109,7 @@ internal fun CredentialsDialog(
                     enabled = !isBusy,
                     keyboardOptions =
                         KeyboardOptions(
+                            autoCorrectEnabled = false,
                             keyboardType = if (isEmail) KeyboardType.Email else KeyboardType.Text,
                             imeAction = ImeAction.Next,
                         ),

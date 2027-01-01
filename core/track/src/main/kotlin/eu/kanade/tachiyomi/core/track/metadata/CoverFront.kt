@@ -6,7 +6,8 @@ package eu.kanade.tachiyomi.core.track.metadata
  */
 internal object CoverFront {
     private val FrontTypes = setOf("front", "cover", "volume", "season", "chapter")
-    private val OtherSide = Regex("""\b(back|rear|reverse|spine|obi|slipcase|dust ?jacket)\b""", RegexOption.IGNORE_CASE)
+    private val OtherSide =
+        Regex("""\b(back|rear|reverse|spine|obi|slipcase|dust ?jacket)\b""", RegexOption.IGNORE_CASE)
 
     fun isShownBy(
         type: String?,

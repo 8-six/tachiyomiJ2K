@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.track.metadata
 
+import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.data.WorkCustomEditing
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -41,11 +42,15 @@ internal class SyncedDetails(
         custom.setSynced(key = key, values = values.toMap())
     }
 
-    /** Whether the work's custom cover is this same picture. */
-    suspend fun hasCover(
+    /** The [cover], or [CoverChange.Keep] when the work's custom cover is that same picture already. */
+    suspend fun newCover(
         key: WorkKey,
-        bytes: ByteArray,
-    ): Boolean = custom.cover(key)?.contentEquals(bytes) == true
+        cover: CoverChange,
+    ): CoverChange {
+        val isKept = cover is CoverChange.Replace && custom.cover(key)?.contentEquals(cover.bytes) == true
+
+        return if (isKept) CoverChange.Keep else cover
+    }
 
     private fun WorkCustomInfo.valueOf(field: Field): String? =
         when (field) {

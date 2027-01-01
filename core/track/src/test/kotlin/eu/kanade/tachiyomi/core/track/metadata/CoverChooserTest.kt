@@ -12,8 +12,7 @@ class CoverChooserTest {
     private suspend fun choose(
         vararg candidates: CoverCandidate,
         sizes: Map<String, Pair<Int, Int>> = emptyMap(),
-    ): CoverCandidate? =
-        rank(*candidates, sizes = sizes).firstOrNull()
+    ): CoverCandidate? = rank(*candidates, sizes = sizes).firstOrNull()
 
     private suspend fun rank(
         vararg candidates: CoverCandidate,

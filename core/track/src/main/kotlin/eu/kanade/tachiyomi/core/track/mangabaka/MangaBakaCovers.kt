@@ -11,8 +11,8 @@ import eu.kanade.tachiyomi.core.track.metadata.CoverQuality
 internal object MangaBakaCovers {
     /**
      * The cover [options] ask for: with [MangaBakaMetadataOptions.coverMode] [COVER_LATEST] the highest numbered one,
-     * with [COVER_FIRST] the lowest, of the type the options name, or any front cover, and, unless they allow any, rated safe. A cover that
-     * is too small to be sharp is only taken when every other one is.
+     * with [COVER_FIRST] the lowest, of the type the options name, or any front cover, and, unless they allow any,
+     * rated safe. A cover that is too small to be sharp is only taken when every other one is.
      *
      * @param images the extra covers of the series.
      * @param language only covers in this language, [LANGUAGE_ANY] for all of them. "zh" also matches "zh-Hant".

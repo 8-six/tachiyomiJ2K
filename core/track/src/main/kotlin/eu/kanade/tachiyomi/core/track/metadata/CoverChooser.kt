@@ -3,8 +3,9 @@ package eu.kanade.tachiyomi.core.track.metadata
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
 
 /**
- * Orders the covers the trackers of a series offer, the one to use first: the newest of the sharpest [CoverQuality] there is.
- * A cover with a volume or season number is newer than one without, which is mostly the cover of the first volume.
+ * Orders the covers the trackers of a series offer, the one to use first: the newest of the sharpest [CoverQuality]
+ * there is. A cover with a volume or season number is newer than one without, which is mostly the cover of the first
+ * volume.
  */
 object CoverChooser {
     /**

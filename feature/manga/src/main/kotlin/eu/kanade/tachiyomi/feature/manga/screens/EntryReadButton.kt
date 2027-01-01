@@ -126,6 +126,7 @@ internal fun ReadButtonSlot(
  * The [ReadButton] in its [ReadButtonSlot] at the bottom of the page. It takes no height while it is gone, and grows
  * and shrinks in place whatever else comes up at the bottom.
  */
+@Suppress("LongParameterList") // What it reads, how it shows and where it ends up.
 @Composable
 internal fun FloatingReadButton(
     state: EntryUiState,

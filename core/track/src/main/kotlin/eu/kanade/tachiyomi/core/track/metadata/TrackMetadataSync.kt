@@ -144,12 +144,10 @@ class TrackMetadataSync(
         val isCoverWanted =
             metadata.coverUrl != null && stored.work.isFavorite && (!edits.hasCover || Field.COVER in untouched)
         val (cover, warnings) = if (isCoverWanted) covers.loadBest(metadata) else CoverChange.Keep to emptyList()
-        val isNewCover = cover is CoverChange.Replace && !synced.hasCover(key, cover.bytes)
-        val all = if (isNewCover) changed + Field.COVER else changed
+        val newCover = synced.newCover(key = key, cover = cover)
+        val all = if (newCover is CoverChange.Replace) changed + Field.COVER else changed
 
-        if (all.isNotEmpty()) {
-            custom.edit(key = key, info = info, cover = if (isNewCover) cover else CoverChange.Keep)
-        }
+        if (all.isNotEmpty()) custom.edit(key = key, info = info, cover = newCover)
 
         // What the trackers say and the work already had is theirs too, or a work synced before would never follow.
         val written = if (cover is CoverChange.Replace) all + Field.COVER else all

@@ -34,10 +34,11 @@ internal class TrackCovers(
      * [CoverChange.Keep] with why each failed when none could.
      */
     suspend fun loadBest(metadata: TrackWorkMetadata): Pair<CoverChange, List<String>> {
-        val others = metadata.covers.filter { it.isFront }.map { it.url }
+        val others = metadata.covers.asSequence().filter { it.isFront }.map { it.url }
+        val urls = sequenceOf(metadata.coverUrl).filterNotNull() + others
         val warnings = mutableListOf<String>()
 
-        listOfNotNull(metadata.coverUrl).plus(others).distinct().take(MAX_TRIES).forEach { url ->
+        urls.distinct().take(MAX_TRIES).forEach { url ->
             val (cover, warning) = load(url)
 
             if (cover is CoverChange.Replace) return cover to warnings

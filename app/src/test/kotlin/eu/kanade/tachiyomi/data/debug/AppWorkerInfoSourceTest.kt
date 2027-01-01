@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorker
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorker
+import eu.kanade.tachiyomi.feature.settings.state.WorkerInfo
 import eu.kanade.tachiyomi.feature.settings.state.WorkerKind
 import eu.kanade.tachiyomi.feature.settings.state.WorkerState
 import kotlinx.coroutines.flow.first
@@ -67,9 +68,11 @@ class AppWorkerInfoSourceTest {
     @Test
     fun `a scheduled backup is listed by its job with its next run`() =
         runBlocking {
-            workManager.enqueue(BackupScheduler.periodicRequest(intervalHours = 12))
+            val request = BackupScheduler.periodicRequest(intervalHours = 12)
 
-            val worker = source.workers().first().single()
+            workManager.enqueue(request)
+
+            val worker = worker(request.id)
 
             assertEquals(WorkerKind.BACKUP, worker.kind)
             assertEquals(WorkerState.ENQUEUED, worker.state)
@@ -87,7 +90,7 @@ class AppWorkerInfoSourceTest {
             workManager.enqueue(request)
             source.cancel(request.id.toString())
 
-            val worker = source.workers().first().single()
+            val worker = worker(request.id)
 
             assertEquals(WorkerState.CANCELLED, worker.state)
             assertNull(worker.nextRunMillis)
@@ -161,4 +164,7 @@ class AppWorkerInfoSourceTest {
         assertNull(info.nextRunMillis)
         assertFalse(info.isRunnable)
     }
+
+    // Found by its id: work that another test class left running in the background can still land in the list.
+    private suspend fun worker(id: UUID): WorkerInfo = source.workers().first().single { it.id == id.toString() }
 }

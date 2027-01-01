@@ -55,7 +55,8 @@ internal object RecentsDaysBuilder {
             .map { (date, ofDay) -> RecentsDay(date = date, items = items(date = date, activities = ofDay)) }
     }
 
-    // A kind that was cut at the limit is missing its older rows, and loading them later would push rows in between.
+    // A kind that was cut at the limit is missing older rows, some of them of the day it was cut at, and loading them
+    // later would push rows in between. The day before the cut is the first whole one.
     private fun RecentsSources.completeFrom(dates: Dates): LocalDate {
         val oldest =
             listOf(
@@ -64,7 +65,7 @@ internal object RecentsDaysBuilder {
                 additions.map { addition -> addition.dateAdded },
             ).filter { times -> times.size >= limit }.map { times -> dates.dayOf(times.last()) }
 
-        return oldest.maxOrNull() ?: LocalDate.MIN
+        return oldest.maxOrNull()?.plusDays(1) ?: LocalDate.MIN
     }
 
     // The last chapter read on each day. Without the read ones, the work stands once, at the chapter to go on with.

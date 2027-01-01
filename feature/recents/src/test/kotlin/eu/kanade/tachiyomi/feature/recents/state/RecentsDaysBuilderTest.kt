@@ -127,7 +127,7 @@ class RecentsDaysBuilderTest {
     }
 
     @Test
-    fun `days that a kind cut at the limit does not reach wait for more`() {
+    fun `the day a kind is cut at and the ones before it wait for more`() {
         val sources =
             RecentsSources(
                 limit = 2,
@@ -139,7 +139,7 @@ class RecentsDaysBuilderTest {
                     ),
             )
 
-        assertEquals(listOf(TODAY, TODAY.minusDays(1)), build(sources).map { (date, _) -> date })
+        assertEquals(listOf(TODAY), build(sources).map { (date, _) -> date })
     }
 
     private fun needingNext(

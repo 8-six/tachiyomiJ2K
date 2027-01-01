@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.IncognitoScope
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.NavigationBarStripEffect
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
 import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
@@ -570,6 +571,9 @@ internal fun BarSection() {
         }
 
         Specimen("TachiSelectionBar") {
+            // It draws nothing: it is the bar on the page that keeps Android from drawing a strip under its buttons.
+            NavigationBarStripEffect()
+
             TachiSelectionBar(
                 count = 3,
                 label = { count -> "$count selected" },

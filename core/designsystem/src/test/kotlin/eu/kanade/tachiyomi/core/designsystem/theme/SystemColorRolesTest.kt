@@ -18,6 +18,7 @@ class SystemColorRolesTest {
             surfaceContainer = Color(0xFF3A3A3D),
             surfaceContainerHigh = Color(0xFF4D4D52),
             surfaceContainerHighest = Color(0xFF23262E),
+            outlineVariant = Color(0xFF4D4D52),
             onSurface = Color(0xFFFCFCFF),
             onSurfaceVariant = Color(0xFFFCFCFF),
         )
@@ -27,6 +28,7 @@ class SystemColorRolesTest {
             surface = Color(0xFFFCFCFF),
             surfaceContainerHigh = Color(0xFFCCCCCE),
             surfaceContainerHighest = Color(0xFFE1E2ED),
+            outlineVariant = Color(0xFFCCCCCE),
             onSurface = Color(0xFF010102),
             onSurfaceVariant = Color(0xFF010102),
         )
@@ -51,6 +53,15 @@ class SystemColorRolesTest {
     }
 
     @Test
+    fun `a thin line of One UI shows on a dialog`() {
+        listOf(samsungDark, samsungLight).forEach { scheme ->
+            val fixed = scheme.withDistinctRoles(quietText = Color.Gray)
+
+            assertTrue(contrastRatio(first = fixed.outlineVariant, second = fixed.surfaceContainerHigh) >= 1.25f)
+        }
+    }
+
+    @Test
     fun `a system palette with its roles in order stays as it is`() {
         listOf(darkColorScheme(), lightColorScheme()).forEach { scheme ->
             assertEquals(scheme.roles(), scheme.withDistinctRoles(quietText = Color.Gray).roles())
@@ -58,5 +69,13 @@ class SystemColorRolesTest {
     }
 
     private fun ColorScheme.roles(): List<Color> =
-        listOf(background, surface, onSurface, onSurfaceVariant, surfaceContainerHigh, surfaceContainerHighest)
+        listOf(
+            background,
+            surface,
+            onSurface,
+            onSurfaceVariant,
+            surfaceContainerHigh,
+            surfaceContainerHighest,
+            outlineVariant,
+        )
 }

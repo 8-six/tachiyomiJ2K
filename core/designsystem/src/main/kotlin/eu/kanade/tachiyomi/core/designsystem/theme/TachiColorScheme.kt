@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 private const val HIGHEST_STEP = 0.08f
+private const val VISIBLE_LINE = 1.25f
+private const val LINE_STEP = 0.2f
 
 /** The colors [theme] ships with, or the system's with dynamic color. */
 @Composable
@@ -54,12 +56,14 @@ private fun systemColorScheme(
 
 /**
  * One UI fills some of Material's roles with its own colors, and there secondary text is as strong as the main one, a
- * bar stands out from its page and the highest container sits below the high one. This puts those roles back in order.
+ * bar stands out from its page, the highest container sits below the high one and a thin line is lost on a dialog. This
+ * puts those roles back in order.
  */
 internal fun ColorScheme.withDistinctRoles(quietText: Color): ColorScheme {
     val isHighestInOrder =
         (surfaceContainerHighest.luminance() - surfaceContainerHigh.luminance()) *
             (surfaceContainerHigh.luminance() - background.luminance()) >= 0f
+    val isLineVisible = contrastRatio(first = outlineVariant, second = surfaceContainerHigh) >= VISIBLE_LINE
 
     return copy(
         surface = background,
@@ -69,6 +73,12 @@ internal fun ColorScheme.withDistinctRoles(quietText: Color): ColorScheme {
                 surfaceContainerHighest
             } else {
                 lerp(start = surfaceContainerHigh, stop = onSurface, fraction = HIGHEST_STEP)
+            },
+        outlineVariant =
+            if (isLineVisible) {
+                outlineVariant
+            } else {
+                lerp(start = surfaceContainerHigh, stop = onSurface, fraction = LINE_STEP)
             },
     )
 }

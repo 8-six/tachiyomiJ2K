@@ -32,6 +32,7 @@ class SourceEntrySuggestionSearch(
                     title = item.title,
                     target = EntrySuggestionTarget.Work(key = item.key, kind = item.kind),
                     thumbnailUrl = item.thumbnailUrl,
+                    memo = item.memo,
                 )
             }
     }

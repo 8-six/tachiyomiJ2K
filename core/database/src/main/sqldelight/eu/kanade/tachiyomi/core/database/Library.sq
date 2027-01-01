@@ -542,6 +542,10 @@ UPDATE work SET thumbnail_url = :thumbnail_url WHERE source_id = :source_id AND 
 updateBrowsedWork:
 UPDATE work SET title = :title, thumbnail_url = coalesce(:thumbnail_url, thumbnail_url) WHERE id = :id AND favorite = 0;
 
+-- What the extension keeps with the work, such as an address that changes.
+updateWorkMemo:
+UPDATE work SET memo = :memo WHERE source_id = :source_id AND path = :path;
+
 updateWorkLastUpdate:
 UPDATE work SET last_update = ? WHERE id = ?;
 
@@ -594,10 +598,10 @@ UPDATE chapter SET
     date_upload = ?, pages_left = ?, chapter_number = ?, memo = ?
 WHERE work_id = ? AND path = ?;
 
--- Reading state (read, bookmark, pages left, blacklist, memo) belongs to the user and stays.
+-- Reading state (read, bookmark, pages left, blacklist) belongs to the user and stays; the memo is the extension's.
 updateChapterFromSource:
 UPDATE chapter SET
-    title = ?, scanlator = ?, chapter_number = ?, date_upload = ?, source_order = ?
+    title = ?, scanlator = ?, chapter_number = ?, date_upload = ?, source_order = ?, memo = ?
 WHERE work_id = ? AND path = ?;
 
 setChapterBookmark:

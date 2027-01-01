@@ -12,6 +12,8 @@ data class EntrySuggestion(
     val relation: WorkRelation? = null,
     /** Set from the library as the row shows, so the card can say the work is already there. */
     val isInLibrary: Boolean = false,
+    /** The JSON object the work's extension keeps with it, if it sent one. */
+    val memo: String? = null,
 ) {
     /** A key that tells cards apart in a row. */
     val id: String

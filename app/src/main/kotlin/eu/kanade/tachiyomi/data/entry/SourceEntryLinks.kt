@@ -7,13 +7,13 @@ import eu.kanade.tachiyomi.core.data.MergeRepository
 import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.source.SourceEntries
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.extensionCall
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
 import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,12 +31,17 @@ import java.util.logging.Logger
 class SourceEntryLinks(
     private val registry: SourceRegistry,
     private val merges: MergeRepository,
+    private val entries: SourceEntries,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : EntryLinks {
     private val logger = Logger.getLogger(SourceEntryLinks::class.java.name)
 
     override suspend fun workUrl(key: WorkKey): String? =
-        detailsKey(key)?.let { owner -> withSource(owner) { source -> source.getMangaUrl(owner.toSManga()) } }
+        detailsKey(key)?.let { owner ->
+            val manga = entries.work(owner)
+
+            withSource(owner) { source -> source.getMangaUrl(manga) }
+        }
 
     private suspend fun detailsKey(key: WorkKey): WorkKey? =
         if (key.sourceId == MERGED_SOURCE_ID) {
@@ -53,12 +58,14 @@ class SourceEntryLinks(
         chapter: EntryLinkChapter,
     ): String? {
         val origin = MergedChapterPath.resolve(workKey = key, chapterPath = chapter.path)
+        val manga = entries.work(origin.memberKey)
+        val stored = entries.chapter(key = origin.memberKey, chapterPath = origin.chapterPath)
+        val sChapter = stored.namedAs(chapter)
 
         return withSource(origin.memberKey) { source ->
-            val sChapter = chapter.copy(path = origin.chapterPath).toSChapter()
             val own = source.getChapterUrl(sChapter)
 
-            own.ifBlank { source.getChapterUrl(origin.memberKey.toSManga(), sChapter) }
+            own.ifBlank { source.getChapterUrl(manga, sChapter) }
         }
     }
 
@@ -82,14 +89,11 @@ class SourceEntryLinks(
     }
 }
 
-private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
-
 // Older extensions read chapter_number, with -1 for no number, so both fields are filled.
 @Suppress("DEPRECATION")
-private fun EntryLinkChapter.toSChapter(): SChapter =
-    SChapter.create().also { sChapter ->
-        sChapter.url = path
-        sChapter.name = title
-        sChapter.number = chapterNumber?.toString()
-        sChapter.chapter_number = chapterNumber?.toFloat() ?: -1f
+private fun SChapter.namedAs(chapter: EntryLinkChapter): SChapter =
+    also { sChapter ->
+        sChapter.name = chapter.title
+        sChapter.number = chapter.chapterNumber?.toString()
+        sChapter.chapter_number = chapter.chapterNumber?.toFloat() ?: -1f
     }

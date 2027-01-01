@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadWork
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -33,6 +34,7 @@ class DownloadSourceFirstLoadTest {
             val registry = SourceRegistry()
             val downloads =
                 AppChapterDownloadSource(
+                    entries = UnstoredSourceEntries,
                     application = application,
                     sources = registry,
                     networkHelper = NetworkHelper(application),

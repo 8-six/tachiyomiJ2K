@@ -17,10 +17,19 @@ internal class BrowsedWorkWriter(
 
                 if (existing == null) {
                     insert(work)
+                    storeMemo(work)
                 } else if (existing.kind == work.kind.name && work.title.isNotBlank()) {
                     queries.updateBrowsedWork(title = work.title, thumbnail_url = work.thumbnailUrl, id = existing.id)
+
+                    if (!existing.favorite) storeMemo(work)
                 }
             }
+        }
+    }
+
+    private fun storeMemo(work: BrowsedWork) {
+        work.memo?.let { memo ->
+            queries.updateWorkMemo(memo = memo, source_id = work.key.sourceId, path = work.key.path)
         }
     }
 

@@ -9,4 +9,6 @@ data class MigrationOnlineDestination(
     val thumbnailUrl: String?,
     val genres: List<String>,
     val chapters: List<MigrationOnlineChapter>,
+    /** The JSON object the extension keeps with the work, if it sent one. */
+    val memo: String? = null,
 )

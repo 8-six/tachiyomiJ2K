@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.RemoteFile
 import eu.kanade.tachiyomi.data.extension.SourcesReady
 import eu.kanade.tachiyomi.data.reader.NovelLocalImages
+import eu.kanade.tachiyomi.data.source.SourceEntries
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.extensionCall
@@ -55,6 +56,7 @@ class AppChapterDownloadSource(
     private val sources: SourceRegistry,
     private val networkHelper: NetworkHelper,
     private val sourcesReady: SourcesReady,
+    private val entries: SourceEntries,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ChapterDownloadSource {
     private val prefetchRoot = File(application.cacheDir, PREFETCH_DIR)
@@ -78,8 +80,8 @@ class AppChapterDownloadSource(
             val origin = memberOrigin(target)
 
             when (val source = sources.get(origin.memberKey.sourceId)) {
-                is NovelTextSource -> resolveNovel(source = source, target = target, chapterPath = origin.chapterPath)
-                is HttpSource -> resolveManga(source = source, target = target, chapterPath = origin.chapterPath)
+                is NovelTextSource -> resolveNovel(source = source, target = target, origin = origin)
+                is HttpSource -> resolveManga(source = source, target = target, origin = origin)
                 else -> null
             }
         }
@@ -109,11 +111,12 @@ class AppChapterDownloadSource(
     private suspend fun resolveManga(
         source: HttpSource,
         target: DownloadTarget,
-        chapterPath: String,
+        origin: MergedChapterPath.Origin,
     ): ChapterContentSource.Manga {
+        val chapter = sChapter(target = target, origin = origin)
         val pages =
             sourceCall("Cannot load the page list for ${target.chapter.title}") {
-                source.getPageList(sChapter(target = target, chapterPath = chapterPath))
+                source.getPageList(chapter)
             }
 
         val urls =
@@ -138,11 +141,12 @@ class AppChapterDownloadSource(
     private suspend fun resolveNovel(
         source: NovelTextSource,
         target: DownloadTarget,
-        chapterPath: String,
+        origin: MergedChapterPath.Origin,
     ): ChapterContentSource.Novel {
+        val chapter = sChapter(target = target, origin = origin)
         val html =
             sourceCall("Cannot load the chapter text for ${target.chapter.title}") {
-                source.getChapterText(sChapter(target = target, chapterPath = chapterPath))
+                source.getChapterText(chapter)
             }
 
         val htmlBytes = html.toByteArray(Charsets.UTF_8)
@@ -160,7 +164,7 @@ class AppChapterDownloadSource(
                     source = source,
                     html = String(htmlBytes, Charsets.UTF_8),
                     directory = directory,
-                    baseUrl = novelBaseUrl(source = source, chapterPath = chapterPath),
+                    baseUrl = novelBaseUrl(source = source, chapterPath = origin.chapterPath),
                 )
 
             isResolved = true
@@ -424,12 +428,11 @@ class AppChapterDownloadSource(
     }
 
     @Suppress("DEPRECATION") // Installed extensions still read the deprecated SChapter.scanlator field.
-    private fun sChapter(
+    private suspend fun sChapter(
         target: DownloadTarget,
-        chapterPath: String,
+        origin: MergedChapterPath.Origin,
     ): SChapter =
-        SChapter.create().apply {
-            url = chapterPath
+        entries.chapter(key = origin.memberKey, chapterPath = origin.chapterPath).apply {
             name = target.chapter.title
             scanlator = target.chapter.scanlator
             scanlators = listOfNotNull(target.chapter.scanlator)

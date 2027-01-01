@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.reader
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.source.SourceEntries
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -10,6 +11,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Response
 import org.jsoup.Jsoup
@@ -19,6 +21,7 @@ import java.io.ByteArrayOutputStream
 internal class RemoteReaderContent(
     private val sources: SourceRegistry,
     private val cache: ReaderCache,
+    private val entries: SourceEntries,
 ) {
     // A merged work's chapter is read through its member's source, as J2K's MergedSource forwards it.
     suspend fun pageNames(
@@ -118,7 +121,7 @@ internal class RemoteReaderContent(
                 failed(ChapterContentFailure.UNSUPPORTED_SOURCE)
             }
         } else {
-            loadText(source = source, chapterPath = chapterPath)
+            loadText(source = source, chapter = entries.chapter(key = key, chapterPath = chapterPath))
         }
     }
 
@@ -138,7 +141,9 @@ internal class RemoteReaderContent(
         return if (cached != null) {
             ChapterContentResult.Ready(cached)
         } else {
-            callSource { source.getPageList(readerChapter(chapterPath)) }.fold(
+            val chapter = entries.chapter(key = key, chapterPath = chapterPath)
+
+            callSource { source.getPageList(chapter) }.fold(
                 onFailure = ::failedBySource,
                 onSuccess = { pages ->
                     when {
@@ -340,10 +345,10 @@ internal class RemoteReaderContent(
 
     private suspend fun loadText(
         source: NovelTextSource,
-        chapterPath: String,
+        chapter: SChapter,
     ): ChapterContentResult<NovelChapterContent> =
         callSource {
-            source.getChapterText(readerChapter(chapterPath))
+            source.getChapterText(chapter)
         }.fold(
             onFailure = ::failedBySource,
             onSuccess = { html ->
@@ -356,7 +361,7 @@ internal class RemoteReaderContent(
                         NovelChapterContent(
                             text = text,
                             html = html,
-                            baseUrl = chapterBaseUrl(source = source, chapterPath = chapterPath),
+                            baseUrl = chapterBaseUrl(source = source, chapter = chapter),
                         ),
                     )
                 }

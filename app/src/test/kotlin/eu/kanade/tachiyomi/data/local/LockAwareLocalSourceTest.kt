@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.novel.NovelChapterFiles
 import eu.kanade.tachiyomi.core.novel.epub.NovelEpubExporter
 import eu.kanade.tachiyomi.data.browse.SourceCatalogAdapter
 import eu.kanade.tachiyomi.data.library.update.SourceLibraryUpdateSource
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -51,6 +52,7 @@ class LockAwareLocalSourceTest {
             writeBook(File(folder.root, "Novel/book.epub"))
             val update =
                 SourceLibraryUpdateSource(
+                    entries = UnstoredSourceEntries,
                     registry = SourceRegistry(),
                     localRoots = LocalRoots { listOf(folder.root) },
                     locks = { found -> locks[found] },

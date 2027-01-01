@@ -10,4 +10,6 @@ data class MigrationOnlineCandidate(
     val author: String?,
     val kind: MediaKind,
     val coverUrl: String? = null,
+    /** The JSON object the extension keeps with the work, if it sent one. */
+    val memo: String? = null,
 )

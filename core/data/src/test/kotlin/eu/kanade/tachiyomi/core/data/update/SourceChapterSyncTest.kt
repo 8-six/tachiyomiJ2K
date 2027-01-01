@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.ChapterSyncResult
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -84,6 +85,7 @@ class SourceChapterSyncTest {
                                     chapterNumber = 1.0,
                                     dateUpload = 10L,
                                     scanlator = "Scan",
+                                    memo = """{"b":2}""",
                                 ),
                             ),
                         fetchedAt = 1_000L,
@@ -107,9 +109,52 @@ class SourceChapterSyncTest {
                         date_upload = 10L,
                         pages_left = 3L,
                         chapter_number = 1.0,
-                        memo = """{"a":1}""",
+                        memo = """{"b":2}""",
                     ),
                     row,
+                )
+            }
+        }
+
+    @Test
+    fun `a chapter stored without its memo gets it on the next refresh`() =
+        runTest {
+            withDatabase { database ->
+                val queries = database.libraryQueries
+                val workId = queries.insertWorkRow(WorkSeed())
+                val sync = SourceChapterSync(database, StandardTestDispatcher(testScheduler))
+                val stored = SourceChapter(path = "/c1", title = "One")
+                val fresh = SourceChapter(path = "/c2", title = "Two", memo = """{"slug":"b"}""")
+
+                sync.syncChapters(key = key, chapters = listOf(stored), fetchedAt = 1_000L)
+                sync.syncChapters(
+                    key = key,
+                    chapters = listOf(fresh, stored.copy(memo = """{"slug":"a"}""")),
+                    fetchedAt = 2_000L,
+                )
+
+                assertEquals(
+                    mapOf("/c2" to """{"slug":"b"}""", "/c1" to """{"slug":"a"}"""),
+                    queries.chapters(workId).executeAsList().associate { row -> row.path to row.memo },
+                )
+            }
+        }
+
+    @Test
+    fun `details replace the memo of the work and keep it when the source sends none`() =
+        runTest {
+            withDatabase { database ->
+                val queries = database.libraryQueries
+
+                queries.insertWorkRow(WorkSeed())
+                val sync = SourceChapterSync(database, StandardTestDispatcher(testScheduler))
+
+                sync.updateDetails(key, SourceWorkDetails(title = "A", memo = """{"slug":"a"}"""), refreshCover = false)
+                sync.updateDetails(key, SourceWorkDetails(title = "A"), refreshCover = false)
+
+                assertEquals(
+                    """{"slug":"a"}""",
+                    queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne().memo,
                 )
             }
         }

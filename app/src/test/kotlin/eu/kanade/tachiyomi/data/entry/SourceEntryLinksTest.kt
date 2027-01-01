@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.MergeRepository
 import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -27,6 +28,7 @@ class SourceEntryLinksTest {
     private val second = WorkKey(sourceId = 2L, path = "/second")
     private val links =
         SourceEntryLinks(
+            entries = UnstoredSourceEntries,
             registry =
                 SourceRegistry().apply {
                     replace(owner = "pkg", sources = listOf(SiteSource(id = 1L), SiteSource(id = 2L)))

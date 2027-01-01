@@ -9,4 +9,6 @@ data class MigrationOnlineChapter(
     /** The number the source sent, if any. */
     val chapterNumber: Double? = null,
     val scanlator: String? = null,
+    /** The JSON object the extension keeps with the chapter. */
+    val memo: String = "{}",
 )

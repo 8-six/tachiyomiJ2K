@@ -101,5 +101,5 @@ class SourceLibrary(
     }
 
     private fun CatalogItem.toBrowsedWork(): BrowsedWork =
-        BrowsedWork(key = key, title = title, kind = kind, thumbnailUrl = thumbnailUrl)
+        BrowsedWork(key = key, title = title, kind = kind, thumbnailUrl = thumbnailUrl, memo = memo)
 }

@@ -13,6 +13,7 @@ import org.jsoup.nodes.Document
 internal fun failed(reason: ChapterContentFailure): ChapterContentResult.Failed =
     ChapterContentResult.Failed(reason = reason)
 
+/** A chapter of the local source, which needs only its path. */
 internal fun readerChapter(chapterPath: String): SChapter = SChapter.create().apply { url = chapterPath }
 
 @Suppress("TooGenericExceptionCaught") // Extension code may throw any runtime exception on malformed pages.
@@ -63,18 +64,18 @@ private const val BLOCK_SELECTOR = "h1, h2, h3, h4, h5, h6, p, li, blockquote, p
  */
 internal fun chapterBaseUrl(
     source: Any,
-    chapterPath: String,
+    chapter: SChapter,
 ): String? {
-    val absolute = chapterPath.toHttpUrlOrNull()?.toString()
+    val absolute = chapter.url.toHttpUrlOrNull()?.toString()
     val http = source as? HttpSource
     val sourceUrl =
         http?.let { site ->
-            runCatching { site.getChapterUrl(readerChapter(chapterPath)) }
+            runCatching { site.getChapterUrl(chapter) }
                 .getOrNull()
                 ?.takeIf { url -> url.toHttpUrlOrNull() != null }
                 ?: site.baseUrl
                     .toHttpUrlOrNull()
-                    ?.resolve(chapterPath)
+                    ?.resolve(chapter.url)
                     ?.toString()
         }
 

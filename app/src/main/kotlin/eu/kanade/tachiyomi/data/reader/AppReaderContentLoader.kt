@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.data.download.downloadSourceName
 import eu.kanade.tachiyomi.data.extension.SourcesReady
+import eu.kanade.tachiyomi.data.source.SourceEntries
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -33,6 +34,7 @@ class AppReaderContentLoader(
     private val sources: SourceRegistry,
     private val sourcesReady: SourcesReady,
     library: LibraryRepository,
+    entries: SourceEntries,
     offlineReader: OfflineChapterReader,
     private val networkStatus: ReaderNetworkStatus,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -40,7 +42,7 @@ class AppReaderContentLoader(
     private val cache = ReaderCache()
     private val images = NovelLocalImages(root = File(application.cacheDir, NOVEL_IMAGES_DIR))
     private val local = LocalReaderContent(roots = localRoots, ioDispatcher = ioDispatcher, images = images)
-    private val remote = RemoteReaderContent(sources = sources, cache = cache)
+    private val remote = RemoteReaderContent(sources = sources, cache = cache, entries = entries)
     private val offline =
         OfflineReaderContent(
             reader = offlineReader,

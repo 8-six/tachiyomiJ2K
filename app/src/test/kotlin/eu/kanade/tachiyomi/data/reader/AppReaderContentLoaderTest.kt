@@ -19,6 +19,8 @@ import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.data.local.AppLocalRoots
+import eu.kanade.tachiyomi.data.source.SourceEntries
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -39,6 +41,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -133,6 +137,26 @@ class AppReaderContentLoaderTest {
                 loader.novelText(key = key, chapterPath = "/chapter"),
             )
             assertEquals(1, novel.textCalls)
+        }
+
+    @Test
+    fun `a source gets the chapter as it was stored, not only its path`() =
+        runTest {
+            val stored =
+                object : SourceEntries by UnstoredSourceEntries {
+                    override suspend fun chapter(
+                        key: WorkKey,
+                        chapterPath: String,
+                    ): SChapter =
+                        SChapter.create().apply { memo = buildJsonObject { put(key = "slug", value = "work-1a2b") } }
+                }
+
+            val novel = TestNovelSource { chapter -> "<p>${chapter.memo["slug"]}</p>" }
+            val result =
+                loader(sources = registry(novel), entries = stored)
+                    .novelText(key = WorkKey(novel.id, "work"), chapterPath = "/chapter")
+
+            assertEquals(ChapterContentResult.Ready("\"work-1a2b\""), result)
         }
 
     @Test
@@ -902,10 +926,12 @@ class AppReaderContentLoaderTest {
     private fun loader(
         sources: SourceRegistry = SourceRegistry(),
         isNetworkAvailable: Boolean = true,
+        entries: SourceEntries = UnstoredSourceEntries,
     ): AppReaderContentLoader {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
+            entries = entries,
             sourcesReady = {},
             application = application,
             localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },

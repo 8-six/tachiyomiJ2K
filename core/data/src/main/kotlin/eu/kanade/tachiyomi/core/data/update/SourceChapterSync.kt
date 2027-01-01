@@ -105,6 +105,7 @@ class SourceChapterSync(
             thumbnail_url = cover,
             id = work.id,
         )
+        details.memo?.let { memo -> queries.updateWorkMemo(memo = memo, source_id = work.source_id, path = work.path) }
 
         // The contract has no null genre list; an empty one is read as "the source sent none".
         if (details.genres.isNotEmpty()) {

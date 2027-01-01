@@ -20,6 +20,10 @@ internal class MigrationDestinationImporter(
 
         val workId = writeWork(candidate = candidate, destination = destination, existing = existing)
 
+        (destination.memo ?: candidate.memo)?.let { memo ->
+            queries.updateWorkMemo(memo = memo, source_id = candidate.key.sourceId, path = candidate.key.path)
+        }
+
         writeGenres(workId = workId, genres = destination.genres)
         writeChapters(
             workId = workId,
@@ -131,7 +135,7 @@ internal class MigrationDestinationImporter(
                     chapter_number =
                         chapter.chapterNumber
                             ?: ChapterNumberRecognition.recognize(chapterName = chapter.title, workTitle = workTitle),
-                    memo = "{}",
+                    memo = chapter.memo,
                 )
             }
         }

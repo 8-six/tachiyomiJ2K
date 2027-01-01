@@ -73,7 +73,8 @@ internal class ChapterListWriter(
                 row.scanlator != chapter.scanlator ||
                 row.chapter_number != chapter.chapterNumber ||
                 row.date_upload != chapter.dateUpload ||
-                row.source_order != sourceOrder.toLong()
+                row.source_order != sourceOrder.toLong() ||
+                row.memo != chapter.memo
 
         if (isChanged) {
             queries.updateChapterFromSource(
@@ -82,6 +83,7 @@ internal class ChapterListWriter(
                 chapter_number = chapter.chapterNumber,
                 date_upload = chapter.dateUpload,
                 source_order = sourceOrder.toLong(),
+                memo = chapter.memo,
                 work_id = row.work_id,
                 path = row.path,
             )
@@ -131,7 +133,7 @@ internal class ChapterListWriter(
                 date_upload = chapter.dateUpload,
                 pages_left = 0,
                 chapter_number = chapter.chapterNumber,
-                memo = "{}",
+                memo = chapter.memo,
             )
         }
 

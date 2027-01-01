@@ -11,7 +11,9 @@ import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.extensionCall
+import eu.kanade.tachiyomi.extension.memoOf
 import eu.kanade.tachiyomi.extension.novel.NovelPluginSource
+import eu.kanade.tachiyomi.extension.textOrNull
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
@@ -142,6 +144,7 @@ class ExtensionMigrationSource(
                         manga.url = candidate.key.path
                         manga.title = candidate.title
                         manga.author = candidate.author
+                        manga.memo = memoOf(candidate.memo)
                     }
 
                 val update =
@@ -166,6 +169,7 @@ class ExtensionMigrationSource(
                     thumbnailUrl = details.thumbnail_url.trimmedOrNull(),
                     genres = genresOf(details),
                     chapters = chaptersOf(chapters),
+                    memo = details.memo.textOrNull(),
                 )
             }
         } catch (error: CancellationException) {
@@ -191,6 +195,7 @@ class ExtensionMigrationSource(
             author = manga.author.trimmedOrNull(),
             kind = kind,
             coverUrl = manga.thumbnail_url.trimmedOrNull(),
+            memo = manga.memo.textOrNull(),
         )
     }
 
@@ -223,6 +228,7 @@ class ExtensionMigrationSource(
                     chapterNumber = chapter.sourceNumber(),
                     scanlator =
                         chapter.scanlator.trimmedOrNull() ?: chapter.scanlators.joinToString(", ").ifEmpty { null },
+                    memo = chapter.memo.toString(),
                 )
             }
         }

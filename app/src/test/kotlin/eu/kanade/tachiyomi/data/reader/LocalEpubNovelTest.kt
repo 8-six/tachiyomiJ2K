@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.data.browse.SourceCatalogAdapter
 import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
@@ -300,6 +301,7 @@ class LocalEpubNovelTest {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
+            entries = UnstoredSourceEntries,
             sourcesReady = {},
             application = application,
             localRoots = roots,

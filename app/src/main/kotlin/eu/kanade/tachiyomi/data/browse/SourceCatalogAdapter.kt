@@ -104,6 +104,7 @@ internal class SourceCatalogAdapter(
             description = details.description,
             genres = details.genres,
             thumbnailUrl = details.thumbnailUrl,
+            memo = details.memo,
         )
     }
 

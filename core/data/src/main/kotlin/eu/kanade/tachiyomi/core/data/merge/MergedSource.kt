@@ -217,6 +217,7 @@ class MergedSource(
                 chapterNumber = row.chapter_number,
                 dateUpload = row.date_upload,
                 scanlator = row.scanlator,
+                memo = row.memo,
             )
         }
 

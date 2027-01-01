@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.library.update
 
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -31,6 +32,7 @@ class SourceLibraryUpdateSourceTest {
     private val registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(source)) }
     private val updateSource =
         SourceLibraryUpdateSource(
+            entries = UnstoredSourceEntries,
             registry = registry,
             localRoots = LocalRoots { emptyList() },
             locks = { null },
@@ -84,6 +86,7 @@ class SourceLibraryUpdateSourceTest {
             val updateOnly = UpdateOnlySource()
             val updateOnlySource =
                 SourceLibraryUpdateSource(
+                    entries = UnstoredSourceEntries,
                     registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(updateOnly)) },
                     localRoots = LocalRoots { emptyList() },
                     locks = { null },
@@ -104,6 +107,7 @@ class SourceLibraryUpdateSourceTest {
             val updateOnly = UpdateOnlySource()
             val updateOnlySource =
                 SourceLibraryUpdateSource(
+                    entries = UnstoredSourceEntries,
                     registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(updateOnly)) },
                     localRoots = LocalRoots { emptyList() },
                     locks = { null },
@@ -122,6 +126,7 @@ class SourceLibraryUpdateSourceTest {
         runTest {
             val correcting =
                 SourceLibraryUpdateSource(
+                    entries = UnstoredSourceEntries,
                     registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(PreparingSource())) },
                     localRoots = LocalRoots { emptyList() },
                     locks = { null },

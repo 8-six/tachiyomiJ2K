@@ -15,6 +15,7 @@ internal suspend fun LibraryEditingRepository.storeSuggestion(
                 title = suggestion.title,
                 kind = target.kind,
                 thumbnailUrl = suggestion.thumbnailUrl,
+                memo = suggestion.memo,
             ),
         ),
     )

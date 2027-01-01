@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.download.child
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.network.GET
@@ -271,11 +272,6 @@ class AppChapterDownloadSourceTest {
             textRoute(path = "/chapter/c1", text = "/img/1.png")
             bytesRoute(path = "/img/1.png", bytes = "one".encodeToByteArray())
             val target = target(sourceId = source.id, workPath = "/manga/1", chapterPath = "/chapter/c1", key = "saf")
-            val helper =
-                object : NetworkHelper(application) {
-                    override val client: OkHttpClient = this@AppChapterDownloadSourceTest.client
-                }
-
             val downloader =
                 Downloader(
                     storage = selected,
@@ -283,13 +279,7 @@ class AppChapterDownloadSourceTest {
                     indexStore = DownloadIndexStore(),
                     queue = DownloadQueue(),
                     source =
-                        AppChapterDownloadSource(
-                            application = application,
-                            sources = registry(source),
-                            networkHelper = helper,
-                            sourcesReady = {},
-                            ioDispatcher = dispatcher,
-                        ),
+                        downloadSource(registry(source)),
                 )
 
             val outcome = downloader.download(target)
@@ -516,11 +506,6 @@ class AppChapterDownloadSourceTest {
             bytesRoute(path = "/img/a.png", bytes = "image".encodeToByteArray())
             val target =
                 target(sourceId = source.id, workPath = "/novel/1", chapterPath = "/chapter/n1", key = "safnovel")
-            val helper =
-                object : NetworkHelper(application) {
-                    override val client: OkHttpClient = this@AppChapterDownloadSourceTest.client
-                }
-
             val downloader =
                 Downloader(
                     storage = selected,
@@ -528,13 +513,7 @@ class AppChapterDownloadSourceTest {
                     indexStore = DownloadIndexStore(),
                     queue = DownloadQueue(),
                     source =
-                        AppChapterDownloadSource(
-                            application = application,
-                            sources = registry(source),
-                            networkHelper = helper,
-                            sourcesReady = {},
-                            ioDispatcher = dispatcher,
-                        ),
+                        downloadSource(registry(source)),
                 )
 
             val outcome = downloader.download(target)
@@ -637,19 +616,8 @@ class AppChapterDownloadSourceTest {
                     html = "",
                     chapterText = { chapter -> "Chapter ${chapter.url}" },
                 )
-            val helper =
-                object : NetworkHelper(application) {
-                    override val client: OkHttpClient = this@AppChapterDownloadSourceTest.client
-                }
-
             val appSource =
-                AppChapterDownloadSource(
-                    application = application,
-                    sources = registry(source),
-                    networkHelper = helper,
-                    sourcesReady = {},
-                    ioDispatcher = dispatcher,
-                )
+                downloadSource(registry(source))
             val first = target(sourceId = source.id, workPath = "/novel/1", chapterPath = "/Aa", key = "collideA")
             val second = target(sourceId = source.id, workPath = "/novel/1", chapterPath = "/BB", key = "collideB")
 
@@ -689,19 +657,8 @@ class AppChapterDownloadSourceTest {
 
             val target =
                 target(sourceId = source.id, workPath = "/novel/cancel", chapterPath = "/chapter/n1", key = "cancel")
-            val helper =
-                object : NetworkHelper(application) {
-                    override val client: OkHttpClient = this@AppChapterDownloadSourceTest.client
-                }
-
             val appSource =
-                AppChapterDownloadSource(
-                    application = application,
-                    sources = registry(source),
-                    networkHelper = helper,
-                    sourcesReady = {},
-                    ioDispatcher = dispatcher,
-                )
+                downloadSource(registry(source))
             val prefetchRoot = File(application.cacheDir, "download-prefetch")
             val job = launch(dispatcher) { appSource.resolveContent(target) }
 
@@ -721,23 +678,25 @@ class AppChapterDownloadSourceTest {
         return prefetchRoot.walkTopDown().any { file -> file.isFile }
     }
 
+    private fun downloadSource(registry: SourceRegistry): AppChapterDownloadSource =
+        AppChapterDownloadSource(
+            application = application,
+            sources = registry,
+            networkHelper =
+                object : NetworkHelper(application) {
+                    override val client: OkHttpClient = this@AppChapterDownloadSourceTest.client
+                },
+            sourcesReady = {},
+            entries = UnstoredSourceEntries,
+            ioDispatcher = dispatcher,
+        )
+
     private fun downloader(
         registry: SourceRegistry,
         format: DownloadFormat = DownloadFormat.DIRECTORY,
     ): Downloader {
-        val helper =
-            object : NetworkHelper(application) {
-                override val client: OkHttpClient = this@AppChapterDownloadSourceTest.client
-            }
-
         val source: ChapterDownloadSource =
-            AppChapterDownloadSource(
-                application = application,
-                sources = registry,
-                networkHelper = helper,
-                sourcesReady = {},
-                ioDispatcher = dispatcher,
-            )
+            downloadSource(registry)
 
         return Downloader(
             storage = storage,

@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.core.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.data.local.AppLocalRoots
+import eu.kanade.tachiyomi.data.source.UnstoredSourceEntries
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
@@ -573,6 +574,7 @@ class OfflineReaderContentTest {
         val layout = DownloadLayout()
 
         return AppReaderContentLoader(
+            entries = UnstoredSourceEntries,
             sourcesReady = {},
             application = application,
             localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },

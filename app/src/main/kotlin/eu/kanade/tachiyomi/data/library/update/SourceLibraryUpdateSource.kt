@@ -6,6 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.data.local.LocalKindLocks
 import eu.kanade.tachiyomi.data.local.lockAwareLocalSource
+import eu.kanade.tachiyomi.data.source.SourceEntries
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
@@ -13,6 +14,7 @@ import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkUpdate
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.extensionCall
+import eu.kanade.tachiyomi.extension.textOrNull
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.local.LocalRoots
@@ -38,6 +40,7 @@ class SourceLibraryUpdateSource(
     private val registry: SourceRegistry,
     localRoots: LocalRoots,
     locks: LocalKindLocks,
+    private val entries: SourceEntries,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val localStrings: LocalSourceStrings = LocalSourceStrings(),
 ) : LibraryUpdateSource {
@@ -73,7 +76,7 @@ class SourceLibraryUpdateSource(
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> =
         withContext(ioDispatcher) {
-            update(key = key, isDetails = false).preparedChapters(source = source(key), manga = key.toSManga())
+            update(key = key, isDetails = false).preparedChapters(source = source(key), manga = entries.work(key))
         }
 
     override suspend fun together(key: WorkKey): SourceWorkUpdate? =
@@ -109,15 +112,18 @@ class SourceLibraryUpdateSource(
         key: WorkKey,
         isDetails: Boolean,
         isChapters: Boolean,
-    ): SMangaUpdate =
-        extensionCall {
+    ): SMangaUpdate {
+        val manga = entries.work(key)
+
+        return extensionCall {
             getMangaUpdate(
-                manga = key.toSManga(),
+                manga = manga,
                 chapters = emptyList(),
                 fetchDetails = isDetails,
                 fetchChapters = isChapters,
             )
         }
+    }
 
     // Older HTTP sources take two requests either way, so the chapters can show before the details arrive.
     private fun Source.answersTogether(): Boolean = this !is HttpSource || overridesGetMangaUpdate
@@ -149,8 +155,6 @@ private suspend fun SMangaUpdate.preparedChapters(
         }
     }
 
-private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
-
 @Suppress("DEPRECATION") // Older extensions fill genre and scanlator instead of genres and scanlators.
 internal fun SManga.toUpdateDetails(): SourceWorkDetails {
     val splitGenres =
@@ -168,6 +172,7 @@ internal fun SManga.toUpdateDetails(): SourceWorkDetails {
         genres = genres.ifEmpty { splitGenres }.distinct(),
         status = status,
         thumbnailUrl = thumbnail_url.trimmedOrNull(),
+        memo = memo.textOrNull(),
     )
 }
 
@@ -179,6 +184,7 @@ internal fun SChapter.toSourceChapter(): SourceChapter =
         chapterNumber = sourceNumber(),
         dateUpload = date_upload,
         scanlator = scanlator.trimmedOrNull() ?: scanlators.joinToString(", ").ifEmpty { null },
+        memo = memo.toString(),
     )
 
 // Older extensions fill chapter_number, with -1 for no number and -2 for a chapter that has none, whatever its name

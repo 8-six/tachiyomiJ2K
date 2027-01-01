@@ -390,26 +390,7 @@ internal fun RowSection() {
             }
         }
 
-        Specimen("TachiSettingRow, TachiSettingTitle, TachiRestoreButton, TachiSettingInfo") {
-            TachiCardGroups {
-                TachiSettingRow(
-                    leadingContent = { Icon(imageVector = Icons.Default.Star, contentDescription = null) },
-                    supportingContent = { Text("What it does") },
-                    trailingContent = { TachiSwitch(checked = true) },
-                ) {
-                    Text("A setting")
-                }
-
-                TachiSettingRow(
-                    supportingContent = { Text("The value in use", color = MaterialTheme.colorScheme.primary) },
-                    trailingContent = { TachiRestoreButton(defaultLabel = "On", onRestore = {}) },
-                ) {
-                    TachiSettingTitle(title = "A changed setting", isModified = true)
-                }
-
-                TachiSettingInfo(text = "A note about the settings over it")
-            }
-        }
+        SettingRows()
 
         Specimen("TachiSwipeRow") {
             TachiSwipeRow(onSwipe = {}, background = { _, _ -> }) {
@@ -434,6 +415,30 @@ internal fun RowSection() {
         Specimen("TachiDivider") { TachiDivider() }
         Specimen("TachiVerticalDivider") {
             Row(modifier = Modifier.height(TachiTokens.Icon)) { TachiVerticalDivider() }
+        }
+    }
+}
+
+@Composable
+private fun SettingRows() {
+    Specimen("TachiSettingRow, TachiSettingTitle, TachiRestoreButton, TachiSettingInfo") {
+        TachiCardGroups {
+            TachiSettingRow(
+                leadingContent = { Icon(imageVector = Icons.Default.Star, contentDescription = null) },
+                supportingContent = { Text("What it does") },
+                trailingContent = { TachiSwitch(checked = true) },
+            ) {
+                Text("A setting")
+            }
+
+            TachiSettingRow(
+                supportingContent = { Text("The value in use", color = MaterialTheme.colorScheme.primary) },
+                trailingContent = { TachiRestoreButton(defaultLabel = "On", onRestore = {}) },
+            ) {
+                TachiSettingTitle(title = "A changed setting", isModified = true)
+            }
+
+            TachiSettingInfo(text = "A note about the settings over it")
         }
     }
 }

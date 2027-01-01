@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -25,7 +24,8 @@ import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoCheck
@@ -105,6 +105,12 @@ private fun RepoMenu(
         )
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            RepoMenuItem(
+                label = UiR.string.ui_edit,
+                icon = R.drawable.ic_edit_24dp,
+                onClick = { pick { onEvent(ReposEvent.EditClicked(repo)) } },
+            )
+
             if (repo.isSwitchable) {
                 RepoMenuItem(
                     label = if (repo.isEnabled) R.string.repos_disable else R.string.repos_enable,
@@ -113,11 +119,7 @@ private fun RepoMenu(
                 )
             }
 
-            RepoMenuItem(
-                label = UiR.string.ui_edit,
-                icon = R.drawable.ic_edit_24dp,
-                onClick = { pick { onEvent(ReposEvent.EditClicked(repo)) } },
-            )
+            TachiMenuDivider()
             RepoMenuItem(
                 label = R.string.repos_website,
                 icon = R.drawable.ic_open_in_webview_24dp,
@@ -132,9 +134,11 @@ private fun RepoMenu(
                 )
             }
 
-            RepoMenuItem(
-                label = UiR.string.ui_remove,
-                icon = R.drawable.ic_delete_24dp,
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(UiR.string.ui_remove),
+                icon = painterResource(R.drawable.ic_delete_24dp),
+                isDestructive = true,
                 onClick = { pick { onEvent(ReposEvent.RemoveClicked(repo)) } },
             )
         }
@@ -147,9 +151,5 @@ private fun RepoMenuItem(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(text = stringResource(label)) },
-        leadingIcon = { Icon(painter = painterResource(icon), contentDescription = null) },
-        onClick = onClick,
-    )
+    TachiMenuAction(label = stringResource(label), icon = painterResource(icon), onClick = onClick)
 }

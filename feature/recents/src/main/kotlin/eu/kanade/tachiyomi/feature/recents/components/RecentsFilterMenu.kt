@@ -20,14 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
@@ -78,10 +73,10 @@ internal fun RecentsFilterMenu(
                             onBack = { page = FilterPage.ROOT },
                         )
                         RecentsShown.entries.forEach { shown ->
-                            CheckItem(
-                                label = shown.label(),
+                            TachiMenuCheck(
+                                label = stringResource(shown.label()),
                                 isChecked = shown in state.shown,
-                                onClick = { onEvent(RecentsEvent.ShownToggled(shown)) },
+                                onChange = { onEvent(RecentsEvent.ShownToggled(shown)) },
                             )
                         }
                     }
@@ -125,10 +120,10 @@ private fun RootItems(
             )
         }
 
-        CheckItem(
-            label = R.string.recents_show_read_chapters,
+        TachiMenuCheck(
+            label = stringResource(R.string.recents_show_read_chapters),
             isChecked = state.isReadShown,
-            onClick = { onEvent(RecentsEvent.ReadToggled) },
+            onChange = { onEvent(RecentsEvent.ReadToggled) },
         )
     }
 }
@@ -154,24 +149,6 @@ private fun PageItem(
         },
         onClick = onClick,
         modifier = modifier,
-    )
-}
-
-@Composable
-private fun CheckItem(
-    @StringRes label: Int,
-    isChecked: Boolean,
-    onClick: () -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(text = stringResource(label)) },
-        trailingIcon = { TachiCheckbox(checked = isChecked) },
-        onClick = onClick,
-        modifier =
-            Modifier.semantics {
-                role = Role.Checkbox
-                toggleableState = ToggleableState(isChecked)
-            },
     )
 }
 

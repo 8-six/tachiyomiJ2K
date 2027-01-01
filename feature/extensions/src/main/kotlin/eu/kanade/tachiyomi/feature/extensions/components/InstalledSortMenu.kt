@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,8 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.InstalledOrder
 
@@ -37,9 +35,9 @@ internal fun InstalledSortMenu(
         )
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             InstalledOrder.entries.forEach { entry ->
-                TachiMenuItem(
-                    text = { Text(text = stringResource(entry.label())) },
-                    leadingIcon = { TachiRadioButton(selected = entry == order) },
+                TachiMenuChoice(
+                    label = stringResource(entry.label()),
+                    isSelected = entry == order,
                     onClick = {
                         isOpen = false
                         onOrderPick(entry)

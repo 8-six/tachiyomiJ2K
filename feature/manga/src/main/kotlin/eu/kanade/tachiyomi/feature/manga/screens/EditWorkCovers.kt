@@ -34,14 +34,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
@@ -130,25 +129,9 @@ internal fun SortButton(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             CoverSort.entries.forEach { option ->
-                val isSelected = option == sort
-
-                TachiMenuItem(
-                    text = {
-                        Text(
-                            text = stringResource(option.label),
-                            color =
-                                if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                        )
-                    },
-                    modifier =
-                        Modifier.semantics {
-                            role = Role.RadioButton
-                            selected = isSelected
-                        },
+                TachiMenuChoice(
+                    label = stringResource(option.label),
+                    isSelected = option == sort,
                     onClick = {
                         isOpen = false
                         onSort(option)

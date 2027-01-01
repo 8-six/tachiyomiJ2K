@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +33,8 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
@@ -182,52 +184,42 @@ private fun DetailsMenu(
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            val pick = { event: ExtensionDetailsEvent ->
+                isExpanded = false
+                onEvent(event)
+            }
+
+            TachiMenuAction(
+                label = stringResource(R.string.extensions_enable_all),
+                icon = painterResource(R.drawable.ic_check_box_24dp),
+                onClick = { pick(ExtensionDetailsEvent.EnableAllClicked) },
+                modifier = Modifier.testTag(EXTENSION_ENABLE_ALL_TAG),
+            )
+            TachiMenuAction(
+                label = stringResource(R.string.extensions_disable_all),
+                icon = painterResource(R.drawable.ic_check_box_blank_24dp),
+                onClick = { pick(ExtensionDetailsEvent.DisableAllClicked) },
+                modifier = Modifier.testTag(EXTENSION_DISABLE_ALL_TAG),
+            )
+            TachiMenuDivider()
+
             if (hasRepo) {
-                MenuAction(
-                    label = R.string.extensions_open_repo,
-                    tag = EXTENSION_OPEN_REPO_TAG,
-                    onClick = { onEvent(ExtensionDetailsEvent.OpenRepoClicked) },
-                    onClose = { isExpanded = false },
+                TachiMenuAction(
+                    label = stringResource(R.string.extensions_open_repo),
+                    icon = painterResource(R.drawable.ic_store_24dp),
+                    onClick = { pick(ExtensionDetailsEvent.OpenRepoClicked) },
+                    modifier = Modifier.testTag(EXTENSION_OPEN_REPO_TAG),
                 )
             }
 
-            MenuAction(
-                label = R.string.extensions_enable_all,
-                tag = EXTENSION_ENABLE_ALL_TAG,
-                onClick = { onEvent(ExtensionDetailsEvent.EnableAllClicked) },
-                onClose = { isExpanded = false },
-            )
-            MenuAction(
-                label = R.string.extensions_disable_all,
-                tag = EXTENSION_DISABLE_ALL_TAG,
-                onClick = { onEvent(ExtensionDetailsEvent.DisableAllClicked) },
-                onClose = { isExpanded = false },
-            )
-            MenuAction(
-                label = R.string.extensions_clear_cookies,
-                tag = EXTENSION_CLEAR_COOKIES_TAG,
-                onClick = { onEvent(ExtensionDetailsEvent.ClearCookiesClicked) },
-                onClose = { isExpanded = false },
+            TachiMenuAction(
+                label = stringResource(R.string.extensions_clear_cookies),
+                icon = painterResource(R.drawable.ic_delete_24dp),
+                onClick = { pick(ExtensionDetailsEvent.ClearCookiesClicked) },
+                modifier = Modifier.testTag(EXTENSION_CLEAR_COOKIES_TAG),
             )
         }
     }
-}
-
-@Composable
-private fun MenuAction(
-    label: Int,
-    tag: String,
-    onClick: () -> Unit,
-    onClose: () -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(text = stringResource(label)) },
-        onClick = {
-            onClose()
-            onClick()
-        },
-        modifier = Modifier.testTag(tag),
-    )
 }
 
 @Composable

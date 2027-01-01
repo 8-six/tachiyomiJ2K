@@ -38,6 +38,7 @@ internal fun RecentsTopBar(
                 onHistoryClick = links.onHistory,
                 onDownloadsClick = links.onDownloads,
                 onLibraryUpdate = { onEvent(RecentsEvent.LibraryUpdateRequested) },
+                overflowItems = links.overflowItems,
             )
         },
     ) { place ->

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +22,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackedEntry
@@ -69,9 +68,11 @@ internal fun TrackerMenu(
                 )
             }
 
-            TrackingMenuItem(
-                label = R.string.tracking_remove,
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(R.string.tracking_remove),
                 icon = rememberVectorPainter(Icons.Filled.Delete),
+                isDestructive = true,
                 onClick = {
                     isOpen = false
                     onEvent(TrackingSheetEvent.RemoveClicked(item.syncId))
@@ -137,12 +138,7 @@ internal fun TrackingMenuItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TachiMenuItem(
-        text = { Text(text = stringResource(label)) },
-        onClick = onClick,
-        modifier = modifier,
-        leadingIcon = { Icon(painter = icon, contentDescription = null) },
-    )
+    TachiMenuAction(label = stringResource(label), icon = icon, onClick = onClick, modifier = modifier)
 }
 
 @Composable

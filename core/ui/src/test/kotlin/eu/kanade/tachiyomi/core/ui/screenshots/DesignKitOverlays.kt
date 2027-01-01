@@ -5,12 +5,15 @@
 package eu.kanade.tachiyomi.core.ui.screenshots
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
@@ -24,6 +27,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuLabel
@@ -144,6 +150,23 @@ internal val kitOverlays: List<KitOverlay> =
                         TachiMenuTitle(title = page, onBack = {})
                         TachiMenuItem(text = { Text("Chapters already read") }, onClick = {})
                     }
+                }
+            }
+        },
+        KitOverlay("TachiMenuAction, TachiMenuChoice, TachiMenuCheck") {
+            val icon = rememberVectorPainter(Icons.Default.Add)
+
+            Box {
+                TachiDropdownMenu(expanded = true, onDismissRequest = {}) {
+                    TachiMenuAction(label = "Update", icon = icon, onClick = {})
+                    TachiMenuAction(label = "Unavailable", icon = icon, onClick = {}, isEnabled = false)
+                    TachiMenuDivider()
+                    TachiMenuChoice(label = "Newest first", isSelected = true, onClick = {})
+                    TachiMenuChoice(label = "Oldest first", isSelected = false, onClick = {})
+                    TachiMenuDivider()
+                    TachiMenuCheck(label = "Show read", isChecked = true, onChange = {})
+                    TachiMenuDivider()
+                    TachiMenuAction(label = "Remove", icon = icon, onClick = {}, isDestructive = true)
                 }
             }
         },

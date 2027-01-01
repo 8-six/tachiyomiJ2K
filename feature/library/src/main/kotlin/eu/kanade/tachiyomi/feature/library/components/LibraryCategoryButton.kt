@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +12,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.feature.library.R
 
 /** A button over the list that opens the categories, to go to one. */
@@ -33,8 +32,8 @@ internal fun LibraryCategoryButton(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             jumps.titles.forEachIndexed { index, title ->
-                TachiMenuItem(
-                    text = { Text(text = title) },
+                TachiMenuChoice(
+                    label = title,
                     isSelected = index == jumps.current,
                     onClick = {
                         isOpen = false

@@ -261,7 +261,10 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         onImportLegacy = onImportLegacy,
         extensionRequests = extensionRequests,
     )
-    recentsEntries(graph = graph as RecentsGraph, backStack = backStack, onBack = onBack)
+    recentsEntries(graph = graph as RecentsGraph, backStack = backStack, onBack = onBack) { onDismiss ->
+        MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+    }
+
     detailEntries(graph = graph, backStack = backStack, readerReturns = readerReturns)
 }
 
@@ -298,7 +301,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             modifier = Modifier.fillMaxSize(),
             onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
             overflowItems = { onDismiss ->
-                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss, isShort = true)
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
             reselectEvents = libraryReselectEvents,
             onSelectingChange = { isSelecting ->

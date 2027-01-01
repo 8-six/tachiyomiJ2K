@@ -5,21 +5,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -56,31 +55,30 @@ internal fun ExtensionsOverflowMenu(
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            TachiMenuItem(
-                text = { Text(text = stringResource(R.string.extensions_refresh)) },
-                leadingIcon = { Icon(imageVector = Icons.Default.Refresh, contentDescription = null) },
-                enabled = !isRefreshing,
+            TachiMenuAction(
+                label = stringResource(R.string.extensions_refresh),
+                icon = rememberVectorPainter(Icons.Default.Refresh),
+                isEnabled = !isRefreshing,
                 onClick = { pick(onRefresh) },
                 modifier = Modifier.testTag(EXTENSIONS_REFRESH_TAG),
             )
-            TachiMenuItem(
-                text = { Text(text = stringResource(R.string.extensions_migrate_works)) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_swap_horiz_24dp),
-                        contentDescription = null,
-                    )
-                },
+            TachiMenuAction(
+                label = stringResource(R.string.extensions_migrate_works),
+                icon = painterResource(R.drawable.ic_swap_horiz_24dp),
                 onClick = { pick(onMigrationClick) },
                 modifier = Modifier.testTag(EXTENSIONS_MIGRATION_TAG),
             )
-            TachiMenuItem(
-                text = { Text(text = stringResource(R.string.extensions_settings)) },
-                leadingIcon = { Icon(imageVector = Icons.Default.Settings, contentDescription = null) },
+            TachiMenuAction(
+                label = stringResource(R.string.extensions_settings),
+                icon = rememberVectorPainter(Icons.Default.Settings),
                 onClick = { pick(onSettingsClick) },
                 modifier = Modifier.testTag(EXTENSIONS_SETTINGS_TAG),
             )
-            overflowItems?.invoke { isExpanded = false }
+
+            if (overflowItems != null) {
+                TachiMenuDivider()
+                overflowItems { isExpanded = false }
+            }
         }
     }
 }

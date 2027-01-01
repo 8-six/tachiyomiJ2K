@@ -199,6 +199,7 @@ private fun CustomFilterRows(
 }
 
 // The sliders start at one place, after the longest name in the app's language.
+@Suppress("UnstableCollections") // Lists are allowlisted as stable in config/compose-stability.conf.
 @Composable
 private fun widestOf(labels: List<String>): TextUnit {
     val measurer = rememberTextMeasurer()

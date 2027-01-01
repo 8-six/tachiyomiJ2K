@@ -209,8 +209,7 @@ class BatchMigrationContentTest {
         val events = mutableListOf<BatchMigrationEvent>()
 
         show(review, onEvent = { event -> events += event })
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Search options").performClick()
+        composeRule.onNodeWithContentDescription("Search options").performClick()
 
         assertEquals(listOf<BatchMigrationEvent>(BatchMigrationEvent.OptionsRequested), events)
     }

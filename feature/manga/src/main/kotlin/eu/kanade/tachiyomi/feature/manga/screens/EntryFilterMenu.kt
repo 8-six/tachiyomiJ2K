@@ -2,13 +2,10 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -24,10 +21,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -146,9 +143,9 @@ private fun FilterMenuContent(
         when (shownPage) {
             FilterPage.ROOT -> {
                 SortItems(settings = state.listSettings, onEvent = actions.onListEvent)
-                TachiDivider()
+                TachiMenuDivider()
                 FilterItems(settings = state.listSettings, onEvent = actions.onListEvent)
-                TachiDivider()
+                TachiMenuDivider()
                 PageItem(page = FilterPage.LIST, onPage = onPage)
 
                 if (state.scanlators.order.size > 1) PageItem(page = FilterPage.SCANLATORS, onPage = onPage)
@@ -182,11 +179,7 @@ private fun PageItem(
     page: FilterPage,
     onPage: (FilterPage) -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(stringResource(page.title)) },
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-        onClick = { onPage(page) },
-    )
+    TachiMenuPageItem(title = stringResource(page.title), onClick = { onPage(page) })
 }
 
 // J2K's currentFilters(), which the button says and its dot stands for.

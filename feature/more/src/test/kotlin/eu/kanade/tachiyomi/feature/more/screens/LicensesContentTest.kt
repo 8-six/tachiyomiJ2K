@@ -123,7 +123,7 @@ class LicensesContentTest {
             name = name,
             description = null,
             website = null,
-            developers = listOfNotNull(author?.let { name -> Developer(name = name, organisationUrl = null) }),
+            developers = listOfNotNull(author?.let { Developer(name = it, organisationUrl = null) }),
             organization = null,
             scm = null,
             licenses = setOf(license),

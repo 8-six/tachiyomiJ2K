@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -16,6 +17,7 @@ internal fun EntryProviderScope<NavKey>.recentsEntries(
     graph: RecentsGraph,
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
 ) {
     val links =
         RecentsLinks(
@@ -28,6 +30,7 @@ internal fun EntryProviderScope<NavKey>.recentsEntries(
             onUpcoming = { backStack.add(UpcomingRoute) },
             onHistory = { backStack.add(HistoryRoute) },
             onDownloads = { backStack.add(DownloadsRoute) },
+            overflowItems = overflowItems,
         )
 
     entry<RecentsRoute>(metadata = TabPageMetadata) {

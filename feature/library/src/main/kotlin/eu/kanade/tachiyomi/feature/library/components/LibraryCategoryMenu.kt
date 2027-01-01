@@ -1,10 +1,9 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategorySwitcher
 
@@ -20,8 +19,8 @@ internal fun LibraryCategoryMenu(
         switcher.choices.forEachIndexed { index, choice ->
             val name = choice.name ?: stringResource(R.string.library_category_default)
 
-            TachiMenuItem(
-                text = { Text(text = name) },
+            TachiMenuChoice(
+                label = name,
                 isSelected = index == switcher.current,
                 onClick = {
                     onDismiss()

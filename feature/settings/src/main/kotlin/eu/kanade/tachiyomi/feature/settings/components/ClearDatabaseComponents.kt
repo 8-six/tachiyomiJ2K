@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -24,10 +25,10 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckRow
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
@@ -85,9 +86,9 @@ internal fun ClearDatabaseMenu(
         anchor { isExpanded = true }
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ClearDatabaseSort.entries.forEach { sort ->
-                TachiMenuItem(
-                    text = { Text(text = stringResource(sort.labelRes())) },
-                    leadingIcon = { TachiRadioButton(selected = state.sort == sort) },
+                TachiMenuChoice(
+                    label = stringResource(sort.labelRes()),
+                    isSelected = state.sort == sort,
                     onClick = {
                         isExpanded = false
                         onEvent(ClearDatabaseEvent.Sort(sort))
@@ -96,9 +97,10 @@ internal fun ClearDatabaseMenu(
             }
 
             if (state.hasUninstalled) {
-                TachiDivider()
-                TachiMenuItem(
-                    text = { Text(text = stringResource(R.string.select_uninstalled_sources)) },
+                TachiMenuDivider()
+                TachiMenuAction(
+                    label = stringResource(R.string.select_uninstalled_sources),
+                    icon = painterResource(UiR.drawable.ic_select_all_24dp),
                     onClick = {
                         isExpanded = false
                         onEvent(ClearDatabaseEvent.SelectUninstalled)

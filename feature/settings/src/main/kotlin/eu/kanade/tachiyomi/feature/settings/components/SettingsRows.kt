@@ -153,9 +153,9 @@ internal fun SettingsSwitchRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isModified) {
                         // A changed switch is off its default, so the default is the other position.
-                        val defaultLabel = stringResource(if (checked) UiR.string.ui_switch_off else UiR.string.ui_switch_on)
+                        val defaultLabel = if (checked) UiR.string.ui_switch_off else UiR.string.ui_switch_on
 
-                        RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks)
+                        RestoreButton(item = item, defaultLabel = stringResource(defaultLabel), marks = marks)
                     } else if (keepsRestoreRoom) {
                         Spacer(modifier = Modifier.size(LocalTachiSpacing.current.control))
                     }

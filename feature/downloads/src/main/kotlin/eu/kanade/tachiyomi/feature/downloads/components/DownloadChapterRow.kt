@@ -86,7 +86,7 @@ internal fun DownloadChapterRow(
 
         DownloadOverflowMenu(
             count = actions.size,
-            label = { index -> actions[index].label },
+            item = { index -> actions[index].item },
             contentDescription = stringResource(R.string.downloads_chapter_actions, item.chapterTitle),
             onSelect = { index -> onEvent(actions[index].event(item.key)) },
         )

@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -23,13 +22,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.components.MenuCheckItem
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterFilter
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
@@ -84,18 +84,13 @@ private fun SortItem(
     )
 
     TachiMenuItem(
-        text = {
-            Text(
-                text = label,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            )
-        },
+        text = { Text(text = label) },
+        isSelected = isSelected,
         trailingIcon = {
             if (isSelected) {
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_downward_24dp),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.rotate(rotation),
                 )
             }
@@ -121,7 +116,7 @@ internal fun ColumnScope.FilterItems(
     EntryChapterFilter.entries.forEach { filter ->
         val state = settings.stateOf(filter)
 
-        MenuCheckItem(
+        TachiMenuCheck(
             label = stringResource(filter.label(state)),
             isChecked = state != ChapterTriState.ANY,
             onChange = { onEvent(EntryListEvent.FilterChanged(filter = filter, state = state.next)) },
@@ -135,19 +130,19 @@ internal fun ColumnScope.ListItems(
     suggestions: EntrySuggestions,
     actions: EntryActions,
 ) {
-    MenuCheckItem(
+    TachiMenuCheck(
         label = stringResource(R.string.entry_hide_titles),
         isChecked = settings.shown.isTitleHidden,
         onChange = { isHidden -> actions.onListEvent(EntryListEvent.TitlesHidden(isHidden)) },
     )
-    MenuCheckItem(
+    TachiMenuCheck(
         label = stringResource(R.string.entry_show_hidden_chapters),
         isChecked = settings.isHiddenShown,
         onChange = { isShown -> actions.onListEvent(EntryListEvent.HiddenShown(isShown)) },
     )
 
     if (suggestions.isRowToggleable) {
-        MenuCheckItem(
+        TachiMenuCheck(
             label = stringResource(R.string.entry_suggestions_switch),
             isChecked = suggestions.isRowEnabled,
             onChange = { isEnabled -> actions.onSuggestionsEvent(EntrySuggestionsEvent.RowToggled(isEnabled)) },
@@ -161,15 +156,15 @@ internal fun ColumnScope.ScanlatorItems(
     onEvent: (EntryListEvent) -> Unit,
     onOrder: () -> Unit,
 ) {
-    ActionItem(
-        label = R.string.entry_scanlators_order,
+    TachiMenuAction(
+        label = stringResource(R.string.entry_scanlators_order),
         icon = painterResource(R.drawable.ic_sort_24dp),
         onClick = onOrder,
     )
-    TachiDivider()
+    TachiMenuDivider()
 
     scanlators.order.forEach { name ->
-        MenuCheckItem(
+        TachiMenuCheck(
             label = name,
             isChecked = name !in scanlators.hidden,
             onChange = { isShown ->
@@ -197,7 +192,7 @@ internal fun ColumnScope.DefaultItems(
         ResetItem(onClick = { onPick(EntryListEvent.SortReset) })
     }
 
-    if (settings.isLocalSort && settings.isLocalFilter) TachiDivider()
+    if (settings.isLocalSort && settings.isLocalFilter) TachiMenuDivider()
 
     if (settings.isLocalFilter) {
         MenuHeading(text = R.string.entry_default_filters)
@@ -208,8 +203,8 @@ internal fun ColumnScope.DefaultItems(
 
 @Composable
 private fun SetAsDefaultItem(onClick: () -> Unit) {
-    ActionItem(
-        label = R.string.entry_set_as_default,
+    TachiMenuAction(
+        label = stringResource(R.string.entry_set_as_default),
         icon = rememberVectorPainter(Icons.Filled.Check),
         onClick = onClick,
     )
@@ -217,8 +212,8 @@ private fun SetAsDefaultItem(onClick: () -> Unit) {
 
 @Composable
 private fun ResetItem(onClick: () -> Unit) {
-    ActionItem(
-        label = R.string.entry_reset,
+    TachiMenuAction(
+        label = stringResource(R.string.entry_reset),
         icon = painterResource(R.drawable.ic_history_24dp),
         onClick = onClick,
     )
@@ -236,19 +231,6 @@ private fun MenuHeading(text: Int) {
             Modifier
                 .padding(start = spacing.medium, top = spacing.small, end = spacing.medium)
                 .semantics { heading() },
-    )
-}
-
-@Composable
-private fun ActionItem(
-    label: Int,
-    icon: Painter,
-    onClick: () -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(stringResource(label)) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        onClick = onClick,
     )
 }
 

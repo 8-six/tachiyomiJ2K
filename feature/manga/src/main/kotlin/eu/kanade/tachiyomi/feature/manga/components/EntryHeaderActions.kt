@@ -47,7 +47,8 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -153,23 +154,27 @@ private fun FavoriteAction(
         )
 
         TachiDropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_remove_from_library)) },
-                onClick = {
-                    isMenuOpen = false
-                    onWorkEvent(EntryWorkEvent.FavoriteToggled)
-                },
-            )
-
             if (hasCategories) {
-                TachiMenuItem(
-                    text = { Text(stringResource(R.string.entry_edit_categories)) },
+                TachiMenuAction(
+                    label = stringResource(R.string.entry_edit_categories),
+                    icon = painterResource(R.drawable.ic_label_24dp),
                     onClick = {
                         isMenuOpen = false
                         onWorkEvent(EntryWorkEvent.CategoriesEditOpened)
                     },
                 )
+                TachiMenuDivider()
             }
+
+            TachiMenuAction(
+                label = stringResource(R.string.entry_remove_from_library),
+                icon = painterResource(R.drawable.ic_heart_off_24dp),
+                isDestructive = true,
+                onClick = {
+                    isMenuOpen = false
+                    onWorkEvent(EntryWorkEvent.FavoriteToggled)
+                },
+            )
         }
     }
 }

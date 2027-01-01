@@ -51,11 +51,10 @@ internal fun DownloadsTopBar(
             if (menu.isNotEmpty()) {
                 DownloadOverflowMenu(
                     count = menu.size,
-                    label = { index -> menu[index].label },
+                    item = { index -> menu[index].item },
                     contentDescription = stringResource(UiR.string.ui_more_options),
                     onSelect = { index -> menu[index].event?.let(onEvent) },
                     modifier = Modifier.testTag(DOWNLOADS_MORE_TAG),
-                    isHeading = { index -> menu[index].event == null },
                 )
             }
         },

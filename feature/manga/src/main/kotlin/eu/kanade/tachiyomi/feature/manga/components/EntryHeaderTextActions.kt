@@ -6,7 +6,8 @@ import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,12 +16,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.feature.manga.R
 import kotlinx.coroutines.launch
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -52,16 +55,18 @@ internal fun EntryTextActions(
         )
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_text_global_search)) },
+            TachiMenuAction(
+                label = stringResource(R.string.entry_text_global_search),
+                icon = rememberVectorPainter(Icons.Filled.Search),
                 onClick = {
                     isOpen = false
                     onGlobalSearch(text)
                 },
             )
             onLibrarySearch?.let { search ->
-                TachiMenuItem(
-                    text = { Text(stringResource(R.string.entry_text_library_search)) },
+                TachiMenuAction(
+                    label = stringResource(R.string.entry_text_library_search),
+                    icon = painterResource(R.drawable.ic_local_library_24dp),
                     onClick = {
                         isOpen = false
                         search(text)
@@ -69,8 +74,9 @@ internal fun EntryTextActions(
                 )
             }
 
-            TachiMenuItem(
-                text = { Text(stringResource(UiR.string.ui_copy)) },
+            TachiMenuAction(
+                label = stringResource(UiR.string.ui_copy),
+                icon = painterResource(R.drawable.ic_content_copy_24dp),
                 onClick = {
                     isOpen = false
                     copy(text)

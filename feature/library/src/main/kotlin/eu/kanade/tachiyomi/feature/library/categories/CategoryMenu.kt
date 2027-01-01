@@ -12,8 +12,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.feature.library.R
@@ -96,9 +98,11 @@ private fun ColumnScope.CategoryActions(
         icon = if (isHidden) R.drawable.ic_eye_outline_24dp else R.drawable.ic_eye_off_outline_24dp,
         onClick = { onPick(actions.onHide) },
     )
-    LibraryMenuItem(
+    TachiMenuDivider()
+    TachiMenuAction(
         label = stringResource(UiR.string.ui_delete),
-        icon = R.drawable.ic_delete_outline_24dp,
+        icon = painterResource(R.drawable.ic_delete_outline_24dp),
+        isDestructive = true,
         onClick = { onPick(actions.onDelete) },
     )
 }

@@ -10,16 +10,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -27,7 +30,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
@@ -119,25 +123,31 @@ private fun RowMenu(
         }
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.migration_choose_destination)) },
-                enabled = item.status != BatchMigrationStatus.MISSING,
-                onClick = { pick(BatchMigrationEvent.ManualSearchOpened(item.key)) },
-            )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.migration_dont_migrate)) },
-                enabled = item.status != BatchMigrationStatus.SKIPPED,
-                onClick = { pick(BatchMigrationEvent.SkipClicked(item.key)) },
-            )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.migration_migrate_now)) },
-                enabled = isFound,
+            TachiMenuAction(
+                label = stringResource(R.string.migration_migrate_now),
+                icon = painterResource(R.drawable.ic_swap_horiz_24dp),
+                isEnabled = isFound,
                 onClick = { pick(BatchMigrationEvent.MigrateNowClicked(key = item.key, mode = MigrationMode.MOVE)) },
             )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.migration_copy_now)) },
-                enabled = isFound,
+            TachiMenuAction(
+                label = stringResource(R.string.migration_copy_now),
+                icon = painterResource(R.drawable.ic_content_copy_24dp),
+                isEnabled = isFound,
                 onClick = { pick(BatchMigrationEvent.MigrateNowClicked(key = item.key, mode = MigrationMode.COPY)) },
+            )
+            TachiMenuAction(
+                label = stringResource(R.string.migration_choose_destination),
+                icon = rememberVectorPainter(Icons.Default.Search),
+                isEnabled = item.status != BatchMigrationStatus.MISSING,
+                onClick = { pick(BatchMigrationEvent.ManualSearchOpened(item.key)) },
+            )
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(R.string.migration_dont_migrate),
+                icon = rememberVectorPainter(Icons.Default.Close),
+                isEnabled = item.status != BatchMigrationStatus.SKIPPED,
+                isDestructive = true,
+                onClick = { pick(BatchMigrationEvent.SkipClicked(item.key)) },
             )
         }
     }

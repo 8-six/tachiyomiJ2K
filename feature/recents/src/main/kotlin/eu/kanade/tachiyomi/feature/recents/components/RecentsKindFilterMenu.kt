@@ -2,21 +2,15 @@ package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsKindFilter
 
@@ -51,17 +45,10 @@ internal fun RecentsKindItems(
     onPick: (RecentsKindFilter) -> Unit,
 ) {
     RecentsKindFilter.entries.forEach { kind ->
-        val isSelected = kind == selected
-
-        TachiMenuItem(
-            text = { Text(text = stringResource(kind.label())) },
-            leadingIcon = { TachiRadioButton(selected = isSelected) },
+        TachiMenuChoice(
+            label = stringResource(kind.label()),
+            isSelected = kind == selected,
             onClick = { onPick(kind) },
-            modifier =
-                Modifier.semantics {
-                    role = Role.RadioButton
-                    this.selected = isSelected
-                },
         )
     }
 }

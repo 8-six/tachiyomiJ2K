@@ -53,7 +53,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
@@ -223,9 +223,9 @@ internal fun CoverMenu(
     val hasPicture = remember(isOpen) { isOpen && EntryCoverClipboard.hasPicture(context) }
 
     TachiDropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
-        TachiMenuItem(
-            text = { Text(stringResource(R.string.entry_cover_copy)) },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_content_copy_24dp), contentDescription = null) },
+        TachiMenuAction(
+            label = stringResource(R.string.entry_cover_copy),
+            icon = painterResource(R.drawable.ic_content_copy_24dp),
             onClick = {
                 onDismiss()
                 actions.onCopy()
@@ -233,9 +233,9 @@ internal fun CoverMenu(
         )
 
         if (hasPicture && actions.onPaste != null) {
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_cover_paste)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_content_paste_24dp), contentDescription = null) },
+            TachiMenuAction(
+                label = stringResource(R.string.entry_cover_paste),
+                icon = painterResource(R.drawable.ic_content_paste_24dp),
                 onClick = {
                     onDismiss()
                     EntryCoverClipboard.picture(context)?.let(actions.onPaste)

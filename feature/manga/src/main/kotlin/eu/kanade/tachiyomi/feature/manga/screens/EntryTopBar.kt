@@ -45,7 +45,6 @@ internal fun EntryTopBar(
     opacity: () -> Float,
     isTitleShown: Boolean,
     actions: EntryActions,
-    onScanlators: () -> Unit,
 ) {
     var pending by remember { mutableStateOf<EntryMassAction?>(null) }
     // J2K asks before removing downloads or marking every chapter; downloads start at once.
@@ -84,7 +83,6 @@ internal fun EntryTopBar(
                 opacity = opacity,
                 isTitleShown = isTitleShown,
                 actions = actions,
-                onScanlators = onScanlators,
                 onMassAction = request,
             )
         }
@@ -99,7 +97,6 @@ private fun DetailsBar(
     opacity: () -> Float,
     isTitleShown: Boolean,
     actions: EntryActions,
-    onScanlators: () -> Unit,
     onMassAction: (EntryMassAction) -> Unit,
 ) {
     TachiTopBar(
@@ -112,7 +109,7 @@ private fun DetailsBar(
             )
         },
         actions = {
-            BarActions(state = state, actions = actions, onScanlators = onScanlators, onMassAction = onMassAction)
+            BarActions(state = state, actions = actions, onMassAction = onMassAction)
         },
         expandedHeight = EntryBarHeight,
         isTransparent = true,
@@ -123,7 +120,6 @@ private fun DetailsBar(
 private fun RowScope.BarActions(
     state: EntryUiState,
     actions: EntryActions,
-    onScanlators: () -> Unit,
     onMassAction: (EntryMassAction) -> Unit,
 ) {
     val isLoaded = !state.isLoading && !state.isMissing
@@ -141,7 +137,6 @@ private fun RowScope.BarActions(
     EntryOverflowMenu(
         state = state.takeIf { isLoaded },
         actions = actions,
-        onScanlators = onScanlators,
         onMassAction = onMassAction,
     )
 }

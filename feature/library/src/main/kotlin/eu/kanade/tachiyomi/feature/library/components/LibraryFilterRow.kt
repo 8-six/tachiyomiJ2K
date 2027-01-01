@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.FilterChipDefaults
@@ -43,7 +42,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -128,33 +127,18 @@ private fun FilterMenuChip(
             onDismissRequest = { isOpen = false },
             modifier = Modifier.testTag(LIBRARY_FILTER_MENU_TAG),
         ) {
-            FilterOption(
+            TachiMenuChoice(
                 label = stringResource(R.string.library_filter_any),
-                isPicked = picked == null,
+                isSelected = picked == null,
                 onClick = { pick(menu.cleared) },
             )
             menu.options.forEach { option ->
-                FilterOption(label = option.label, isPicked = option.isPicked, onClick = { pick(option.filter) })
+                TachiMenuChoice(
+                    label = option.label,
+                    isSelected = option.isPicked,
+                    onClick = { pick(option.filter) },
+                )
             }
         }
     }
-}
-
-@Composable
-private fun FilterOption(
-    label: String,
-    isPicked: Boolean,
-    onClick: () -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(text = label) },
-        isSelected = isPicked,
-        trailingIcon =
-            if (isPicked) {
-                { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
-            } else {
-                null
-            },
-        onClick = onClick,
-    )
 }

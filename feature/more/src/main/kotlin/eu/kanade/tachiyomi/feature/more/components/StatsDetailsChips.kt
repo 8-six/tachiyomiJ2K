@@ -8,22 +8,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
@@ -60,10 +59,14 @@ internal fun StatsDetailsChips(
             iconRes = R.drawable.ic_more_query_stats_24dp,
         ) { close ->
             StatsStat.entries.forEach { stat ->
-                ChoiceItem(text = stringResource(statName(stat)), isChosen = stat == state.stat) {
-                    close()
-                    onEvent(StatsDetailsEvent.StatSelected(stat))
-                }
+                TachiMenuChoice(
+                    label = stringResource(statName(stat)),
+                    isSelected = stat == state.stat,
+                    onClick = {
+                        close()
+                        onEvent(StatsDetailsEvent.StatSelected(stat))
+                    },
+                )
             }
         }
 
@@ -109,17 +112,18 @@ private fun FilterChip(
     ) { close ->
         group.choices.forEach { choice ->
             // The menu stays open, so several values can be picked in a row.
-            TachiMenuItem(
-                text = { Text(text = choice.label.text()) },
-                onClick = { onEvent(StatsDetailsEvent.FilterToggled(choice.key)) },
-                leadingIcon = { TachiCheckbox(checked = choice.isSelected) },
+            TachiMenuCheck(
+                label = choice.label.text(),
+                isChecked = choice.isSelected,
+                onChange = { onEvent(StatsDetailsEvent.FilterToggled(choice.key)) },
             )
         }
 
         if (group.isActive) {
-            TachiDivider()
-            TachiMenuItem(
-                text = { Text(text = stringResource(UiR.string.ui_clear)) },
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(UiR.string.ui_clear),
+                icon = rememberVectorPainter(Icons.Filled.Close),
                 onClick = {
                     close()
                     onEvent(StatsDetailsEvent.FilterCleared(group.kind))
@@ -138,19 +142,3 @@ private fun filterIcon(kind: StatsFilterKind): Int? =
         StatsFilterKind.CATEGORY -> R.drawable.ic_more_label_outline_24dp
         StatsFilterKind.SOURCE -> null
     }
-
-@Composable
-private fun ChoiceItem(
-    text: String,
-    isChosen: Boolean,
-    onClick: () -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(text = text) },
-        onClick = onClick,
-        modifier = Modifier.semantics { selected = isChosen },
-        leadingIcon = {
-            if (isChosen) Icon(imageVector = Icons.Filled.Check, contentDescription = null)
-        },
-    )
-}

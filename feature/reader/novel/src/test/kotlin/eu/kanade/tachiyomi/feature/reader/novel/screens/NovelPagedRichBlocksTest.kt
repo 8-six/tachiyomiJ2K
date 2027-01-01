@@ -310,6 +310,7 @@ class NovelPagedRichBlocksTest {
                 NovelReaderContent(state = state, onEvent = {}, onBack = {})
             }
         }
+
         composeRule.onNodeWithTag(NOVEL_RULE_TAG).assertExists()
         composeRule.onRoot().captureRoboImage()
 

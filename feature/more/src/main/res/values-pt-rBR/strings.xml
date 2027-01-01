@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="more_incognito">Modo anônimo</string>
-    <string name="more_incognito_summary">Pausa o histórico de leitura</string>
     <string name="more_statistics">Estatísticas</string>
     <string name="more_settings">Configurações</string>
     <string name="more_about">Sobre</string>
-    <string name="more_help">Ajuda</string>
 
     <string name="about_whats_new">Novidades</string>
     <string name="about_check_updates">Verificar atualizações</string>

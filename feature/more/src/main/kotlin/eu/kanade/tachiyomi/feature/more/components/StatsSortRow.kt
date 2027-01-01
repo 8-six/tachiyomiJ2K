@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,14 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.feature.more.R
 
 /** J2K's sort control: the chosen sort and its icon at the right above the chart. */
@@ -69,17 +65,12 @@ internal fun StatsSortRow(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             StatsSort.entries.forEach { choice ->
-                TachiMenuItem(
-                    text = { Text(text = stringResource(sortName(choice))) },
+                TachiMenuChoice(
+                    label = stringResource(sortName(choice)),
+                    isSelected = choice == sort,
                     onClick = {
                         isOpen = false
                         onSortSelect(choice)
-                    },
-                    modifier = Modifier.semantics { selected = choice == sort },
-                    leadingIcon = {
-                        if (choice == sort) {
-                            Icon(imageVector = Icons.Filled.Check, contentDescription = null)
-                        }
                     },
                 )
             }

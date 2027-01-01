@@ -5,26 +5,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourceRow
 import eu.kanade.tachiyomi.feature.manga.state.MergedSourcesEvent
@@ -51,18 +45,18 @@ internal fun MergedSourceMenu(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = close) {
             // One source always gives the details: picking another is what takes the mark off this one.
-            MenuCheckItem(
+            TachiMenuCheck(
                 label = stringResource(R.string.entry_merged_info),
                 isChecked = row.isInfo,
                 onChange = { onEvent(MergedSourcesEvent.InfoPicked(row.key)) },
             )
-            MenuCheckItem(
+            TachiMenuCheck(
                 label = stringResource(R.string.entry_merged_updates),
                 isChecked = row.hasChapterUpdates,
                 onChange = { onEvent(MergedSourcesEvent.UpdatesToggled(row.key)) },
             )
-            TachiDivider()
-            ActionItem(
+            TachiMenuDivider()
+            TachiMenuAction(
                 label = stringResource(R.string.entry_merged_open, row.sourceName),
                 icon = painterResource(R.drawable.ic_open_in_webview_24dp),
                 onClick = {
@@ -73,11 +67,11 @@ internal fun MergedSourceMenu(
 
             if (!place.isAlone) {
                 MoveItems(row = row, place = place, onEvent = onEvent, onClose = close)
-                TachiDivider()
-                ActionItem(
+                TachiMenuDivider()
+                TachiMenuAction(
                     label = stringResource(UiR.string.ui_remove),
                     icon = painterResource(R.drawable.ic_delete_24dp),
-                    color = MaterialTheme.colorScheme.error,
+                    isDestructive = true,
                     onClick = {
                         close()
                         onEvent(MergedSourcesEvent.RemoveAsked(row.key))
@@ -102,7 +96,7 @@ private fun MoveItems(
     }
 
     if (!place.isFirst) {
-        ActionItem(
+        TachiMenuAction(
             label = stringResource(UiR.string.ui_move_up),
             icon = rememberVectorPainter(Icons.Filled.KeyboardArrowUp),
             onClick = { move(-1) },
@@ -110,26 +104,10 @@ private fun MoveItems(
     }
 
     if (!place.isLast) {
-        ActionItem(
+        TachiMenuAction(
             label = stringResource(UiR.string.ui_move_down),
             icon = rememberVectorPainter(Icons.Filled.KeyboardArrowDown),
             onClick = { move(1) },
         )
     }
-}
-
-@Composable
-private fun ActionItem(
-    label: String,
-    icon: Painter,
-    onClick: () -> Unit,
-    color: Color = Color.Unspecified,
-) {
-    TachiMenuItem(
-        text = { Text(text = label, color = color) },
-        leadingIcon = {
-            Icon(painter = icon, contentDescription = null, tint = color.takeOrElse { LocalContentColor.current })
-        },
-        onClick = onClick,
-    )
 }

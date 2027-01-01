@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionActions
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionCount
@@ -273,9 +274,10 @@ private fun LibrarySelectionMenu(
             onClick = { pick(LibraryEvent.NovelsSelected) },
         )
         TachiMenuDivider()
-        LibraryMenuItem(
+        TachiMenuAction(
             label = stringResource(R.string.library_remove_from_library),
-            icon = R.drawable.ic_heart_off_24dp,
+            icon = painterResource(R.drawable.ic_heart_off_24dp),
+            isDestructive = true,
             onClick = { open(SelectionDialog.REMOVE) },
         )
     }

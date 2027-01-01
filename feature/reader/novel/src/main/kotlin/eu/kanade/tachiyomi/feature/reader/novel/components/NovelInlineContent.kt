@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.reader.novel.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,6 +26,7 @@ import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
 import eu.kanade.tachiyomi.core.novel.text.NovelSpan
 import eu.kanade.tachiyomi.core.novel.text.NovelStyle
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImageSize
 import eu.kanade.tachiyomi.feature.reader.novel.state.chapterSpans
@@ -113,7 +113,7 @@ internal fun rememberInlineRules(
             ruleContentId(offset) to
                 InlineTextContent(placeholder = placeholder) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        HorizontalDivider(
+                        TachiDivider(
                             modifier = Modifier.testTag(NOVEL_RULE_TAG),
                             color = color.copy(alpha = RULE_ALPHA),
                         )

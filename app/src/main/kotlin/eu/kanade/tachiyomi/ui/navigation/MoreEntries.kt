@@ -16,7 +16,6 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.more.MoreGraph
-import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.components.MoreMenuItems
 import eu.kanade.tachiyomi.feature.more.screens.AboutContent
 import eu.kanade.tachiyomi.feature.more.screens.LicensesContent
@@ -129,21 +128,16 @@ internal fun MainOverflowItems(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     onDismiss: () -> Unit,
-    isShort: Boolean = false,
     // Created when the menu first opens, so the library tab does not build it up front.
     viewModel: MoreViewModel = viewModel { (graph as MoreGraph).moreViewModel },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val uriHandler = rememberLinkHandler()
     val actions =
         MoreActions(
             onIncognitoChange = viewModel::setIncognito,
-            onDownloadsClick = { backStack.add(DownloadsRoute) },
             onStatisticsClick = { backStack.add(StatsRoute) },
             onSettingsClick = { backStack.add(SettingsRoute()) },
-            onAboutClick = { backStack.add(AboutRoute) },
-            onHelpClick = { uriHandler.openUri(MoreLinks.HELP) },
         )
 
-    MoreMenuItems(state = state, actions = actions, onDismiss = onDismiss, isShort = isShort)
+    MoreMenuItems(state = state, actions = actions, onDismiss = onDismiss)
 }

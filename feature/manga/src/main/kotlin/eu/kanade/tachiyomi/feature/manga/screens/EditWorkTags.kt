@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChipDefaults
@@ -30,9 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -46,7 +51,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiInputChip
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.focusOnOpen
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
@@ -208,23 +214,29 @@ private fun TagChip(
             },
         )
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_edit_tag_first)) },
-                enabled = place.index > 0,
+            TachiMenuAction(
+                label = stringResource(R.string.entry_edit_tag_first),
+                icon = rememberVectorPainter(Icons.Filled.KeyboardArrowUp),
+                isEnabled = place.index > 0,
                 onClick = { move(0) },
             )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_edit_tag_earlier)) },
-                enabled = place.index > 0,
+            TachiMenuAction(
+                label = stringResource(R.string.entry_edit_tag_earlier),
+                icon = rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowLeft),
+                isEnabled = place.index > 0,
                 onClick = { move(place.index - 1) },
             )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_edit_tag_later)) },
-                enabled = place.index < place.lastIndex,
+            TachiMenuAction(
+                label = stringResource(R.string.entry_edit_tag_later),
+                icon = rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowRight),
+                isEnabled = place.index < place.lastIndex,
                 onClick = { move(place.index + 1) },
             )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.entry_edit_remove_genre, tag)) },
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(R.string.entry_edit_remove_genre, tag),
+                icon = painterResource(R.drawable.ic_delete_24dp),
+                isDestructive = true,
                 onClick = {
                     isOpen = false
                     onRemove()

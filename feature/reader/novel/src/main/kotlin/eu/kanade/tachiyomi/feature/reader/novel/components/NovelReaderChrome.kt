@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
@@ -32,7 +33,6 @@ import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderAutoScrollShortcut
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersShortcut
-import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceItem
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderMenu
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderMenuAction
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderPositionPill
@@ -259,7 +259,7 @@ private fun ReadingModeShortcut(
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             (listOf(null) + NovelReadingMode.entries).forEach { mode ->
-                ReaderChoiceItem(
+                TachiMenuChoice(
                     label = stringResource(mode.labelRes()),
                     isSelected = mode == settings.seriesReadingMode,
                     onClick = {

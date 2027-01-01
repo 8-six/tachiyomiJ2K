@@ -20,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -36,7 +38,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.components.counted
-import eu.kanade.tachiyomi.feature.migration.overlays.BatchMigrationMenu
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationPhase
@@ -128,7 +129,11 @@ private fun BatchMigrationActions(
     }
 
     if (state.phase == BatchMigrationPhase.REVIEW) {
-        BatchMigrationMenu(onOptionsOpen = { onEvent(BatchMigrationEvent.OptionsRequested) })
+        TachiIconButton(
+            icon = ImageVector.vectorResource(R.drawable.ic_tune_24dp),
+            contentDescription = stringResource(R.string.migration_batch_options),
+            onClick = { onEvent(BatchMigrationEvent.OptionsRequested) },
+        )
     }
 }
 

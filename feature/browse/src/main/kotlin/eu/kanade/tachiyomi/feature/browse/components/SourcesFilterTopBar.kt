@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,16 +12,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.rememberSearchField
@@ -89,29 +85,22 @@ private fun FilterMenu(
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             SourcesSort.entries.forEach { option ->
-                val isSelected = option == sort
-
-                TachiMenuItem(
-                    text = { Text(text = stringResource(option.labelRes())) },
-                    leadingIcon = { TachiRadioButton(selected = isSelected) },
+                TachiMenuChoice(
+                    label = stringResource(option.labelRes()),
+                    isSelected = option == sort,
                     onClick = { pick(SourcesFilterEvent.SortSelected(option)) },
-                    modifier =
-                        Modifier.semantics {
-                            role = Role.RadioButton
-                            selected = isSelected
-                        },
                 )
             }
 
-            TachiDivider()
-            TachiMenuItem(
-                text = { Text(text = stringResource(R.string.browse_enable_all)) },
-                leadingIcon = { MenuIcon(R.drawable.ic_check_box_24dp) },
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(R.string.browse_enable_all),
+                icon = painterResource(R.drawable.ic_check_box_24dp),
                 onClick = { pick(SourcesFilterEvent.AllToggled(isEnabled = true)) },
             )
-            TachiMenuItem(
-                text = { Text(text = stringResource(R.string.browse_disable_all)) },
-                leadingIcon = { MenuIcon(R.drawable.ic_check_box_blank_24dp) },
+            TachiMenuAction(
+                label = stringResource(R.string.browse_disable_all),
+                icon = painterResource(R.drawable.ic_check_box_blank_24dp),
                 onClick = { pick(SourcesFilterEvent.AllToggled(isEnabled = false)) },
             )
         }

@@ -3,13 +3,11 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +18,11 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.feature.manga.R
@@ -54,7 +53,6 @@ private enum class MenuPage(
 internal fun EntryOverflowMenu(
     state: EntryUiState?,
     actions: EntryActions,
-    onScanlators: () -> Unit,
     onMassAction: (EntryMassAction) -> Unit,
 ) {
     var isOpen by remember { mutableStateOf(false) }
@@ -89,7 +87,6 @@ internal fun EntryOverflowMenu(
                             actions = actions,
                             onPick = pick,
                             onPage = { page = it },
-                            onScanlators = onScanlators,
                             onMassAction = onMassAction,
                         )
                     }
@@ -114,20 +111,13 @@ private fun ColumnScope.RootEntries(
     actions: EntryActions,
     onPick: (() -> Unit) -> Unit,
     onPage: (MenuPage) -> Unit,
-    onScanlators: () -> Unit,
     onMassAction: (EntryMassAction) -> Unit,
 ) {
     if (state != null) {
         MarkEntries(choices = state.massChoices, onPick = onPick, onMassAction = onMassAction)
-        TachiDivider()
-        DetailEntries(
-            state = state,
-            actions = actions,
-            onPick = onPick,
-            onPage = onPage,
-            onScanlators = onScanlators,
-        )
-        TachiDivider()
+        TachiMenuDivider()
+        DetailEntries(actions = actions, onPick = onPick, onPage = onPage)
+        TachiMenuDivider()
         Entry(UiR.string.ui_refresh, rememberVectorPainter(Icons.Filled.Refresh), isEnabled = !state.isRefreshing) {
             onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) }
         }
@@ -136,7 +126,7 @@ private fun ColumnScope.RootEntries(
     SourceEntries(state = state, actions = actions, onPick = onPick)
 
     if (state != null && (state.readAsTarget != null || state.isEpubExportable)) {
-        TachiDivider()
+        TachiMenuDivider()
         FileEntries(state = state, actions = actions, onPick = onPick)
     }
 }
@@ -158,20 +148,12 @@ private fun ColumnScope.MarkEntries(
 
 @Composable
 private fun ColumnScope.DetailEntries(
-    state: EntryUiState,
     actions: EntryActions,
     onPick: (() -> Unit) -> Unit,
     onPage: (MenuPage) -> Unit,
-    onScanlators: () -> Unit,
 ) {
     Entry(UiR.string.ui_edit, rememberVectorPainter(Icons.Filled.Edit)) {
         onPick { actions.onEditEvent(EntryEditEvent.Opened) }
-    }
-
-    if (state.scanlators.order.size > 1) {
-        Entry(R.string.entry_scanlators, painterResource(R.drawable.ic_person_outline_24dp)) {
-            onPick(onScanlators)
-        }
     }
 
     if (actions.tracking != null) {
@@ -259,16 +241,13 @@ private fun Entry(
     isEnabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(stringResource(label)) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        trailingIcon =
-            if (hasMore) {
-                { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-            } else {
-                null
-            },
-        enabled = isEnabled,
-        onClick = onClick,
-    )
+    if (hasMore) {
+        TachiMenuPageItem(
+            title = stringResource(label),
+            onClick = onClick,
+            leadingIcon = { Icon(icon, contentDescription = null) },
+        )
+    } else {
+        TachiMenuAction(label = stringResource(label), icon = icon, isEnabled = isEnabled, onClick = onClick)
+    }
 }

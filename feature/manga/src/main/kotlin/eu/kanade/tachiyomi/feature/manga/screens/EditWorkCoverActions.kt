@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +12,7 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
 import eu.kanade.tachiyomi.core.ui.components.ConnectedActions
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
@@ -106,9 +104,5 @@ private fun CoverMenuItem(
     icon: Int,
     onClick: () -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(stringResource(text)) },
-        onClick = onClick,
-        leadingIcon = { Icon(painter = painterResource(icon), contentDescription = null) },
-    )
+    TachiMenuAction(label = stringResource(text), icon = painterResource(icon), onClick = onClick)
 }

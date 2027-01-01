@@ -12,7 +12,7 @@ arquivo e dos planos saíram em `d318ce3bc`; `git show d318ce3bc^:HANDOFF.md` mo
 | Ambiente na nuvem (`tools/cloud/setup.sh`)    | feito                                                              |
 | Verificação no commit e no push para a `next` | feito                                                              |
 | Trocar o CI pela verificação local            | pronto em `ci/manual-only`, espera o sim do dono                   |
-| Redesenho pedido pelo dono, em seis lotes      | 1, 2 e 3 em `feat/motion-and-menus`, à espera da revisão no celular |
+| Redesenho pedido pelo dono, em seis lotes      | todos menos o 4 em `feat/motion-and-menus`, à espera da revisão no celular |
 
 Os seis lotes do redesenho, um de cada vez:
 
@@ -20,8 +20,8 @@ Os seis lotes do redesenho, um de cada vez:
 2. Página da obra: botão + do tracking, editar detalhes, capa que segue o tracker, menus. Feito.
 3. Capa automática: a mais nova entre as nítidas (`CoverQuality`, `CoverChooser`). Feito.
 4. Extensões com o Browse dentro e a página de obras da fonte. Falta: imagens de proposta e o sim do dono antes de ligar.
-5. Configurações de tracking. Falta, também com proposta antes.
-6. Menus do app inteiro com a mesma ordem e sem itens repetidos. Falta.
+5. Configurações de tracking com as linhas e os cartões das outras páginas de configurações. Feito.
+6. Menus do app inteiro com a mesma ordem e sem itens repetidos; a regra está na skill `compose`, em `design.md`. Feito.
 
 O banco passou da versão 5 para a 6 no lote 2: quem instala não volta a um nightly antigo sem apagar os dados.
 

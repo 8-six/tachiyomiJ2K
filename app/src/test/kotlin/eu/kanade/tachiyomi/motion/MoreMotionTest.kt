@@ -4,8 +4,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_MORE_TAG
-import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_ABOUT_TAG
 import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_INCOGNITO_TAG
+import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_STATISTICS_TAG
 import org.junit.Test
 
@@ -38,11 +38,14 @@ internal class MoreMotionTest : MotionTest() {
             tap(hasTestTag(MORE_MENU_INCOGNITO_TAG))
 
             step("Sobre")
-            tap(hasTestTag(MORE_MENU_ABOUT_TAG))
+            tap(hasTestTag(MORE_MENU_SETTINGS_TAG))
+            scroll(from = 0.75f, by = -0.4f)
+            tap(hasText("Sobre"))
 
             step("Licenças")
             tap(hasText("Licenças de código aberto"))
             scroll(from = 0.75f, by = -0.4f)
+            back()
             back()
             back()
         }

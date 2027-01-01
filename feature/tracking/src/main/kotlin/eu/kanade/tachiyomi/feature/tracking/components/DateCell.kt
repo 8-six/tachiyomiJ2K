@@ -23,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
@@ -83,9 +85,11 @@ internal fun DateCell(
                 )
             }
 
-            TrackingMenuItem(
-                label = R.string.tracking_remove,
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(R.string.tracking_remove),
                 icon = rememberVectorPainter(Icons.Filled.Delete),
+                isDestructive = true,
                 onClick = {
                     isMenuOpen = false
                     onEvent(TrackingSheetEvent.DateRemoved(syncId, date))

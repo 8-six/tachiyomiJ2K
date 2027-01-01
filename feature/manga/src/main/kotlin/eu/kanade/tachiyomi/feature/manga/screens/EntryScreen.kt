@@ -411,7 +411,6 @@ private fun EntryScaffold(
                         opacity = barOpacity,
                         isTitleShown = isTitleShown,
                         actions = actions,
-                        onScanlators = { isScanlatorDialogOpen = true },
                     )
 
                     EntryProgress(state = state)

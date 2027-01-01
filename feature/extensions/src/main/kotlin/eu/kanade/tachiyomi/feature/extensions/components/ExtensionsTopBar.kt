@@ -6,7 +6,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,19 +18,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
@@ -116,34 +109,21 @@ private fun FilterMenu(
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             KindFilter.entries.forEach { kind ->
-                val isSelected = kind == state.kind
-
-                TachiMenuItem(
-                    text = { Text(text = stringResource(kind.label())) },
-                    leadingIcon = { TachiRadioButton(selected = isSelected) },
+                TachiMenuChoice(
+                    label = stringResource(kind.label()),
+                    isSelected = kind == state.kind,
                     onClick = {
                         isOpen = false
                         onEvent(ExtensionsEvent.KindPicked(kind))
                     },
-                    modifier =
-                        Modifier.semantics {
-                            role = Role.RadioButton
-                            selected = isSelected
-                        },
                 )
             }
 
-            TachiDivider()
-            // The menu stays, so the list is seen changing behind it.
-            TachiMenuItem(
-                text = { Text(text = stringResource(R.string.extensions_show_nsfw)) },
-                leadingIcon = { TachiCheckbox(checked = state.isShowingNsfw) },
-                onClick = { onEvent(ExtensionsEvent.NsfwToggled) },
-                modifier =
-                    Modifier.semantics {
-                        role = Role.Checkbox
-                        toggleableState = ToggleableState(state.isShowingNsfw)
-                    },
+            TachiMenuDivider()
+            TachiMenuCheck(
+                label = stringResource(R.string.extensions_show_nsfw),
+                isChecked = state.isShowingNsfw,
+                onChange = { onEvent(ExtensionsEvent.NsfwToggled) },
             )
         }
     }

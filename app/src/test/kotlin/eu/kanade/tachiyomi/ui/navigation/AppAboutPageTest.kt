@@ -107,7 +107,7 @@ class AppAboutPageTest {
         composeRule.onNode(hasSetTextAction() and isFocused()).performTextInput(title)
 
         composeRule.onNode(hasText(title) and !hasSetTextAction()).assertIsDisplayed()
-        composeRule.onNodeWithText("Tracking > Tracker details > Syncing").assertIsDisplayed()
+        composeRule.onNodeWithText("Tracking > Tracker details > When to sync").assertIsDisplayed()
     }
 
     private fun capture(

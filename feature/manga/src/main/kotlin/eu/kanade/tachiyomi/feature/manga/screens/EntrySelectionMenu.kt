@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,14 +16,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
@@ -122,7 +124,7 @@ internal fun EntrySelectionMenu(
             }
 
             if (chapter != null) {
-                TachiDivider()
+                TachiMenuDivider()
                 LinkItems(path = chapter.path, onEvent = send)
             }
         }
@@ -147,10 +149,9 @@ private fun ColumnScope.ChapterItems(
         icon = R.drawable.ic_eye_off_24dp,
         onClick = { onEvent(EntryChapterEvent.PreviousMarked(path = path, isRead = false)) },
     )
-    TachiMenuItem(
-        text = { Text(stringResource(R.string.entry_bookmark_color)) },
+    TachiMenuPageItem(
+        title = stringResource(R.string.entry_bookmark_color),
         leadingIcon = { Icon(painterResource(R.drawable.ic_bookmark_24dp), contentDescription = null) },
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         onClick = onPickColor,
     )
 
@@ -170,9 +171,9 @@ private fun ColumnScope.LinkItems(
     path: String,
     onEvent: (EntryChapterEvent) -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(stringResource(UiR.string.ui_share)) },
-        leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+    TachiMenuAction(
+        label = stringResource(UiR.string.ui_share),
+        icon = rememberVectorPainter(Icons.Filled.Share),
         onClick = { onEvent(EntryChapterEvent.Shared(path)) },
     )
     MenuItem(
@@ -221,7 +222,7 @@ private fun ChapterMenuHeader(
             }
         }
 
-        TachiDivider()
+        TachiMenuDivider()
     }
 }
 
@@ -246,9 +247,5 @@ private fun MenuItem(
     icon: Int,
     onClick: () -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(stringResource(label)) },
-        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-        onClick = onClick,
-    )
+    TachiMenuAction(label = stringResource(label), icon = painterResource(icon), onClick = onClick)
 }

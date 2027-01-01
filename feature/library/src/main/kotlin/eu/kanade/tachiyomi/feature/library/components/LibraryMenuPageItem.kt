@@ -2,14 +2,11 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 
@@ -45,22 +42,11 @@ internal fun ColumnScope.LibraryMenuChoice(
 ) {
     TachiMenuTitle(title = title, onBack = onBack)
     options.forEachIndexed { index, option ->
-        val isSelected = index == selected
-
-        TachiMenuItem(
-            text = { Text(text = option) },
-            leadingIcon =
-                icons.getOrNull(index)?.let { icon ->
-                    { Icon(painter = painterResource(icon), contentDescription = null) }
-                },
-            trailingIcon =
-                if (isSelected) {
-                    { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
-                } else {
-                    null
-                },
-            isSelected = isSelected,
+        TachiMenuChoice(
+            label = option,
+            isSelected = index == selected,
             onClick = { onSelect(index) },
+            icon = icons.getOrNull(index)?.let { icon -> painterResource(icon) },
         )
     }
 }

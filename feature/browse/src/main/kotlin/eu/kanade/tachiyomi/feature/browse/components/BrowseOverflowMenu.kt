@@ -1,13 +1,9 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,15 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
-import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuCheck
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPageItem
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
@@ -39,11 +33,9 @@ const val BROWSE_CATEGORY_TAG = "browse_category_action"
 const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
 
 /**
- * The ⋮ of Browse: J2K's All, Manga and Novel once both kinds are listed, grouping, its source category and local
- * folders, then the app's [overflowItems] (J2K's incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮
- * opens the same main menu as Library and Recents.
+ * The ⋮ of Browse: J2K's All, Manga and Novel once both kinds are listed, how the sources are shown, the local folders
+ * and then the app's [overflowItems], the same as in every other tab.
  */
-@Suppress("LongMethod") // One flat entry after another.
 @Composable
 internal fun BrowseOverflowMenu(
     state: BrowseUiState,
@@ -63,108 +55,65 @@ internal fun BrowseOverflowMenu(
         )
 
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = close) {
-            if (state.isShowingContentTypeFilter) {
-                ContentTypeItems(
-                    selected = state.contentType,
-                    onSelect = { type ->
-                        isExpanded = false
-                        onEvent(BrowseEvent.ContentTypeSelected(type))
-                    },
-                )
-                TachiDivider()
+            val pick = { action: () -> Unit ->
+                isExpanded = false
+                action()
             }
 
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.browse_group_by_repository)) },
-                leadingIcon = { MenuIcon(R.drawable.ic_view_list_24dp) },
-                trailingIcon =
-                    if (state.isGroupedByRepository) {
-                        { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                onClick = {
-                    isExpanded = false
-                    onEvent(BrowseEvent.GroupingToggled)
-                },
-                modifier = Modifier.testTag(BROWSE_GROUPING_TAG),
-            )
-            TachiMenuItem(
-                text = { Text(stringResource(R.string.source_categories)) },
-                leadingIcon = { MenuIcon(R.drawable.ic_rule_24dp) },
-                trailingIcon =
-                    if (state.category.active.isNotEmpty()) {
-                        { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                onClick = {
-                    isExpanded = false
-                    onEvent(BrowseEvent.Category(SourceCategoryEvent.PickerOpened))
-                },
-                modifier = Modifier.testTag(BROWSE_CATEGORY_TAG),
+            if (state.isShowingContentTypeFilter) {
+                SourceContentType.entries.forEach { type ->
+                    TachiMenuChoice(
+                        label = stringResource(type.labelRes()),
+                        isSelected = type == state.contentType,
+                        onClick = { pick { onEvent(BrowseEvent.ContentTypeSelected(type)) } },
+                    )
+                }
+
+                TachiMenuDivider()
+            }
+
+            SourceListItems(
+                isGrouped = state.isGroupedByRepository,
+                onGroupingToggle = { onEvent(BrowseEvent.GroupingToggled) },
+                onCategories = { pick { onEvent(BrowseEvent.Category(SourceCategoryEvent.PickerOpened)) } },
             )
 
             if (onLocalFoldersClick != null) {
-                ClosingMenuItem(
-                    label = R.string.browse_local_folders,
-                    icon = R.drawable.ic_folder_24dp,
-                    tag = BROWSE_LOCAL_FOLDERS_TAG,
-                    onClick = onLocalFoldersClick,
-                    onClose = close,
+                TachiMenuAction(
+                    label = stringResource(R.string.browse_local_folders),
+                    icon = painterResource(R.drawable.ic_folder_24dp),
+                    onClick = { pick(onLocalFoldersClick) },
+                    modifier = Modifier.testTag(BROWSE_LOCAL_FOLDERS_TAG),
                 )
             }
 
-            overflowItems?.invoke(close)
+            if (overflowItems != null) {
+                TachiMenuDivider()
+                overflowItems(close)
+            }
         }
     }
 }
 
+// How the list of sources is laid out, and the sources it keeps.
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // The column of the menu holds them.
 @Composable
-private fun ContentTypeItems(
-    selected: SourceContentType,
-    onSelect: (SourceContentType) -> Unit,
+private fun SourceListItems(
+    isGrouped: Boolean,
+    onGroupingToggle: () -> Unit,
+    onCategories: () -> Unit,
 ) {
-    SourceContentType.entries.forEach { type ->
-        val isSelected = type == selected
-
-        TachiMenuItem(
-            text = { Text(text = stringResource(type.labelRes())) },
-            leadingIcon = { TachiRadioButton(selected = isSelected) },
-            onClick = { onSelect(type) },
-            modifier =
-                Modifier.semantics {
-                    role = Role.RadioButton
-                    this.selected = isSelected
-                },
-        )
-    }
-}
-
-// The main menu's entries below have icons, so these have them too and the texts line up.
-@Composable
-internal fun MenuIcon(
-    @DrawableRes icon: Int,
-) {
-    Icon(painter = painterResource(icon), contentDescription = null)
-}
-
-// The menu closes before the entry acts, so a screen it opens does not come back to an open menu.
-@Composable
-private fun ClosingMenuItem(
-    @StringRes label: Int,
-    @DrawableRes icon: Int,
-    tag: String,
-    onClick: () -> Unit,
-    onClose: () -> Unit,
-) {
-    TachiMenuItem(
-        text = { Text(stringResource(label)) },
-        leadingIcon = { MenuIcon(icon) },
-        onClick = {
-            onClose()
-            onClick()
-        },
-        modifier = Modifier.testTag(tag),
+    TachiMenuCheck(
+        label = stringResource(R.string.browse_group_by_repository),
+        isChecked = isGrouped,
+        icon = painterResource(R.drawable.ic_view_list_24dp),
+        onChange = { onGroupingToggle() },
+        modifier = Modifier.testTag(BROWSE_GROUPING_TAG),
+    )
+    TachiMenuPageItem(
+        title = stringResource(R.string.source_categories),
+        leadingIcon = { Icon(painterResource(R.drawable.ic_rule_24dp), contentDescription = null) },
+        onClick = onCategories,
+        modifier = Modifier.testTag(BROWSE_CATEGORY_TAG),
     )
 }

@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuChoice
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -21,7 +22,6 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderAutoScrollShortcut
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersShortcut
-import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChoiceItem
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderSettingsShortcut
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutBar
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderShortcutButton
@@ -180,7 +180,7 @@ private fun PageLayoutShortcut(
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             PageLayout.entries.forEach { layout ->
-                ReaderChoiceItem(
+                TachiMenuChoice(
                     label = stringResource(layout.labelRes()),
                     isSelected = layout == current,
                     onClick = {
@@ -210,7 +210,7 @@ private fun ReadingModeShortcut(
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ReadingMode.entries.forEach { mode ->
-                ReaderChoiceItem(
+                TachiMenuChoice(
                     label = stringResource(mode.labelRes()),
                     isSelected = mode == current,
                     onClick = {
@@ -240,7 +240,7 @@ private fun RotationShortcut(
         )
         TachiDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             ReaderOrientation.entries.forEach { orientation ->
-                ReaderChoiceItem(
+                TachiMenuChoice(
                     label = stringResource(orientation.labelRes()),
                     isSelected = orientation == current,
                     onClick = {

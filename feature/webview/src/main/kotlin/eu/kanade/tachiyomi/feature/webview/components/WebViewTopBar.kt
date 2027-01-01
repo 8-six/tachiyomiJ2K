@@ -6,7 +6,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,15 +19,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.webview.R
@@ -145,40 +150,43 @@ private fun WebViewOverflow(
         }
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            MenuItem(UiR.string.ui_refresh) {
+            val pick = { action: () -> Unit ->
                 isOpen = false
-                onEvent(WebViewEvent.Refreshed)
+                action()
             }
 
-            MenuItem(R.string.webview_open_in_browser) {
-                isOpen = false
-                actions.onOpenInBrowser()
-            }
+            TachiMenuAction(
+                label = stringResource(UiR.string.ui_refresh),
+                icon = rememberVectorPainter(Icons.Filled.Refresh),
+                onClick = { pick { onEvent(WebViewEvent.Refreshed) } },
+            )
+            TachiMenuDivider()
 
             actions.onOpenInApp?.let { openInApp ->
-                MenuItem(R.string.webview_open_in_app) {
-                    isOpen = false
-                    openInApp()
-                }
+                TachiMenuAction(
+                    label = stringResource(R.string.webview_open_in_app),
+                    icon = painterResource(R.drawable.ic_open_in_app_24dp),
+                    onClick = { pick { openInApp() } },
+                )
             }
 
-            MenuItem(R.string.webview_copy_link) {
-                isOpen = false
-                actions.onCopyLink()
-            }
-
-            MenuItem(R.string.webview_clear_data) {
-                isOpen = false
-                onEvent(WebViewEvent.ClearDataRequested)
-            }
+            TachiMenuAction(
+                label = stringResource(R.string.webview_open_in_browser),
+                icon = painterResource(UiR.drawable.ic_language_24dp),
+                onClick = { pick { actions.onOpenInBrowser() } },
+            )
+            TachiMenuAction(
+                label = stringResource(R.string.webview_copy_link),
+                icon = painterResource(R.drawable.ic_content_copy_24dp),
+                onClick = { pick { actions.onCopyLink() } },
+            )
+            TachiMenuDivider()
+            TachiMenuAction(
+                label = stringResource(R.string.webview_clear_data),
+                icon = rememberVectorPainter(Icons.Filled.Delete),
+                isDestructive = true,
+                onClick = { pick { onEvent(WebViewEvent.ClearDataRequested) } },
+            )
         }
     }
-}
-
-@Composable
-private fun MenuItem(
-    label: Int,
-    onClick: () -> Unit,
-) {
-    TachiMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
 }

@@ -3,8 +3,6 @@ package eu.kanade.tachiyomi.feature.browse.components
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -13,7 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.feature.browse.R
 
 const val SOURCE_MENU_LATEST_TAG = "source_menu_latest"
@@ -58,12 +56,6 @@ internal fun SourceRowMenu(
             tag = SOURCE_MENU_PIN_TAG,
             onClick = { pick(onPinClick) },
         )
-        SourceMenuItem(
-            label = R.string.browse_hide,
-            icon = painterResource(R.drawable.ic_visibility_off_24dp),
-            tag = SOURCE_MENU_HIDE_TAG,
-            onClick = { pick(onHideClick) },
-        )
 
         if (onSettingsClick != null) {
             SourceMenuItem(
@@ -73,6 +65,13 @@ internal fun SourceRowMenu(
                 onClick = { pick(onSettingsClick) },
             )
         }
+
+        SourceMenuItem(
+            label = R.string.browse_hide,
+            icon = painterResource(R.drawable.ic_visibility_off_24dp),
+            tag = SOURCE_MENU_HIDE_TAG,
+            onClick = { pick(onHideClick) },
+        )
     }
 }
 
@@ -83,9 +82,9 @@ private fun SourceMenuItem(
     tag: String,
     onClick: () -> Unit,
 ) {
-    TachiMenuItem(
-        text = { Text(text = stringResource(label)) },
-        leadingIcon = { Icon(painter = icon, contentDescription = null) },
+    TachiMenuAction(
+        label = stringResource(label),
+        icon = icon,
         onClick = onClick,
         modifier = Modifier.testTag(tag),
     )

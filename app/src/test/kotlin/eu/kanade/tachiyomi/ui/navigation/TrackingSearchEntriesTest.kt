@@ -44,7 +44,7 @@ class TrackingSearchEntriesTest {
     fun `a tracker details row opens that page`() {
         val hit = entries.search("keep details in sync").first()
 
-        assertEquals("Tracking > Tracker details > Syncing", hit.breadcrumb)
+        assertEquals("Tracking > Tracker details > When to sync", hit.breadcrumb)
         assertEquals(TrackerDetailsRoute, settingsSearchRoute(hit.section, hit.key))
     }
 

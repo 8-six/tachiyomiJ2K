@@ -1,11 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import android.net.Uri
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,8 +17,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -237,6 +230,8 @@ private fun EntryScaffold(
     val titleState = if (isTwoPane) headerState else listState
     // Where the header's title ends, from the header's top; unknown until it is placed.
     var titleBottom by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    // Zero while the button is gone; a message stays above it.
+    var readButtonHeight by remember { mutableIntStateOf(0) }
     val isHeaderGone by remember(titleState) { derivedStateOf { titleState.firstVisibleItemIndex > 0 } }
     // A short list never scrolls the header away, so its end also brings the read button back.
     val isListEndShown by remember { derivedStateOf { listState.canScrollBackward && !listState.canScrollForward } }
@@ -333,30 +328,13 @@ private fun EntryScaffold(
         },
     ) {
         TachiScaffold(
-            snackbarHost = { TachiSnackbarHost(snackbar) },
-            // The slot is as wide as the page, and places the button in it.
-            floatingActionButtonPosition = FabPosition.Center,
-            floatingActionButton = {
-                ReadButtonSlot(
-                    side = state.readButtonSide,
-                    onMove = { side -> actions.onListEvent(EntryListEvent.ReadButtonMoved(side)) },
-                ) {
-                    val motion = MaterialTheme.motionScheme
+            snackbarHost = {
+                val margin = if (readButtonHeight > 0) scaled(ReadButtonMargin) else 0.dp
 
-                    AnimatedVisibility(
-                        visible = isReadButtonShown && !state.selection.isActive,
-                        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-                        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
-                    ) {
-                        state.readingTarget?.let { target ->
-                            ReadButton(
-                                target = target,
-                                actions = actions,
-                                isExpanded = isReadButtonExpanded && hasRoomForLabel,
-                            )
-                        }
-                    }
-                }
+                TachiSnackbarHost(
+                    hostState = snackbar,
+                    modifier = Modifier.padding(bottom = with(density) { readButtonHeight.toDp() } + margin),
+                )
             },
             bottomBar = { SelectionModeBar(state = state, actions = actions) },
             contentWindowInsets = pageInsets,
@@ -415,6 +393,16 @@ private fun EntryScaffold(
 
                     EntryProgress(state = state)
                 }
+
+                // Not in the scaffold's slot for it, which would lift it by the selection bar's height at once.
+                FloatingReadButton(
+                    state = state,
+                    actions = actions,
+                    isShown = isReadButtonShown && !state.selection.isActive,
+                    isExpanded = isReadButtonExpanded && hasRoomForLabel,
+                    onPlace = { size -> readButtonHeight = size.height },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
             }
         }
     }

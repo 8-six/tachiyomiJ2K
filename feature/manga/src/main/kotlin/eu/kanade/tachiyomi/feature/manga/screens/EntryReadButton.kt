@@ -1,6 +1,11 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -26,10 +31,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -38,15 +45,17 @@ import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryReread
+import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.ReadButtonSide
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 // Material's own margin for a floating button.
-private val SlotMargin = 16.dp
+internal val ReadButtonMargin = 16.dp
 private val SideRange = 0f..ReadButtonSide.entries.lastIndex.toFloat()
 
 // How far ahead a flick looks for the side it was aimed at.
@@ -101,7 +110,7 @@ internal fun ReadButtonSlot(
             Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal))
-                .padding(horizontal = scaled(SlotMargin)),
+                .padding(horizontal = scaled(ReadButtonMargin)),
     ) { measurables, constraints ->
         val placeable = measurables.single().measure(constraints.copy(minWidth = 0))
         val room = (constraints.maxWidth - placeable.width).coerceAtLeast(0)
@@ -113,11 +122,50 @@ internal fun ReadButtonSlot(
     }
 }
 
+/**
+ * The [ReadButton] in its [ReadButtonSlot] at the bottom of the page. It takes no height while it is gone, and grows
+ * and shrinks in place whatever else comes up at the bottom.
+ */
+@Composable
+internal fun FloatingReadButton(
+    state: EntryUiState,
+    actions: EntryActions,
+    isShown: Boolean,
+    isExpanded: Boolean,
+    /** The size it takes of the page, without its margin. */
+    onPlace: (IntSize) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val motion = MaterialTheme.motionScheme
+
+    Box(modifier = modifier.padding(bottom = scaled(ReadButtonMargin)).onSizeChanged(onPlace)) {
+        ReadButtonSlot(
+            side = state.readButtonSide,
+            onMove = { side -> actions.onListEvent(EntryListEvent.ReadButtonMoved(side)) },
+        ) {
+            AnimatedVisibility(
+                visible = isShown,
+                enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+                exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+            ) {
+                state.readingTarget?.let { target ->
+                    ReadButton(
+                        target = target,
+                        actions = actions,
+                        isExpanded = isExpanded,
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** It floats over the last chapters, with no room kept under them: [ReadButtonSlot] lets it be dragged off them. */
 @Composable
 internal fun ReadButton(
     target: EntryReadingTarget,
     actions: EntryActions,
+    modifier: Modifier = Modifier,
     isExpanded: Boolean = true,
 ) {
     ReadAction(target = target, actions = actions) { label, onClick ->
@@ -131,7 +179,7 @@ internal fun ReadButton(
             label = shown,
             description = label,
             icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
+            modifier = modifier.testTag(ENTRY_READ_BUTTON_TAG),
         )
     }
 }

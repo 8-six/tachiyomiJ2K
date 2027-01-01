@@ -35,17 +35,3 @@ internal fun LibraryUiState.categoryPicks(keys: Set<WorkKey> = selectedKeys): Li
         )
     }
 }
-
-/** Only the rows the user changed; a partly checked row left alone keeps each work as it was. */
-internal fun categoryChange(
-    initial: List<CategoryPick>,
-    states: Map<String, ToggleableState>,
-): LibraryCategoryChange {
-    val opening = initial.associate { pick -> pick.name to pick.state }
-    val changed = states.filter { (name, state) -> state != opening[name] ?: ToggleableState.Off }
-
-    return LibraryCategoryChange(
-        added = changed.filterValues { state -> state == ToggleableState.On }.keys,
-        removed = changed.filterValues { state -> state == ToggleableState.Off }.keys,
-    )
-}

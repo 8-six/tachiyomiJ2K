@@ -109,6 +109,22 @@
     <string name="source_save_all_sources">Mostrar em todas as fontes</string>
     <string name="source_add_to_library">Adicionar à biblioteca</string>
     <string name="source_remove_from_library">Remover da biblioteca</string>
+    <string name="source_select">Selecionar</string>
+    <plurals name="source_selected_count">
+        <item quantity="one">%1$d selecionada</item>
+        <item quantity="many">%1$d selecionadas</item>
+        <item quantity="other">%1$d selecionadas</item>
+    </plurals>
+    <string name="source_select_new">Selecionar as que não estão na biblioteca</string>
+    <string name="source_add">Adicionar</string>
+    <string name="source_move_to_categories">Mover para categorias</string>
+    <string name="source_categories_set">Categorias atualizadas</string>
+    <plurals name="source_remove_many_title">
+        <item quantity="one">Remover %d série?</item>
+        <item quantity="many">Remover %d séries?</item>
+        <item quantity="other">Remover %d séries?</item>
+    </plurals>
+    <string name="source_remove_many_message">Os downloads também são excluídos.</string>
     <string name="global_search_merged">Mesclada</string>
     <string name="global_search_merge_base">Esta série</string>
     <string name="global_search_title">Pesquisar em todas as fontes</string>

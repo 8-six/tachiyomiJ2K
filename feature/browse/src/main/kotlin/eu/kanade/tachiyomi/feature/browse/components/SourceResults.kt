@@ -128,13 +128,14 @@ private fun ResultsGrid(
     onEvent: (SourceEvent) -> Unit,
     contentPadding: PaddingValues,
 ) {
+    val entries = state.entries
+    val pickedKeys = state.selection.keys
     val duplicateKeys = state.duplicateKeys
     val onClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryClicked(item)) } }
     val onLongClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryLongClicked(item)) } }
 
     BoxWithConstraints {
-        val columns =
-            if (display.isList) 1 else sourceGridColumns(widthDp = maxWidth.value, gridSize = display.gridSize)
+        val columns = display.columns(maxWidth)
 
         LazyVerticalGrid(
             columns = TachiGridCells(columns),
@@ -146,7 +147,8 @@ private fun ResultsGrid(
                     .padding(horizontal = if (display.isList) 0.dp else gridMargin())
                     .testTag(SOURCE_RESULTS_TAG),
         ) {
-            itemsIndexed(items = state.entries, key = { _, entry -> entry.item.key.path }) { index, entry ->
+            itemsIndexed(items = entries, key = { _, entry -> entry.item.key.path }) { index, entry ->
+                val pick = if (entry.item.key in pickedKeys) EntryPick.ON else EntryPick.OFF
                 val itemModifier = tileMotion().testTag(sourceEntryTag(entry.item.key.path))
 
                 if (display.isList) {
@@ -157,9 +159,10 @@ private fun ResultsGrid(
                         onLongClick = onLongClick,
                         modifier =
                             Modifier
-                                .tachiCardRow(isFirst = index == 0, isLast = index == state.entries.lastIndex)
+                                .tachiCardRow(isFirst = index == 0, isLast = index == entries.lastIndex)
                                 .then(itemModifier),
                         isDuplicate = entry.item.key in duplicateKeys,
+                        pick = pick,
                     )
                 } else {
                     SourceGridItem(
@@ -169,6 +172,7 @@ private fun ResultsGrid(
                         onLongClick = onLongClick,
                         modifier = itemModifier,
                         isDuplicate = entry.item.key in duplicateKeys,
+                        pick = pick,
                     )
                 }
             }
@@ -179,6 +183,9 @@ private fun ResultsGrid(
         }
     }
 }
+
+private fun SourceDisplay.columns(width: Dp): Int =
+    if (isList) 1 else sourceGridColumns(widthDp = width.value, gridSize = gridSize)
 
 // The works glide to their places when the number of columns changes, or one of them comes or goes.
 @SuppressLint("ModifierFactoryExtensionFunction") // The animation belongs to the scope of the item.

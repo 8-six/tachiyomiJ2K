@@ -309,15 +309,15 @@ class GlobalSearchViewModel(
             _state.update { it.copy(removal = event.item) }
         } else {
             launchSafely {
-                val names = services.library.add(event.item)
+                val picks = services.library.add(listOf(event.item))
 
-                if (names == null) removal.forget(event.item.key)
+                if (picks == null) removal.forget(setOf(event.item.key))
 
                 _state.update { state ->
-                    if (names == null) {
+                    if (picks == null) {
                         state.copy(notice = SourceNotice.ADDED)
                     } else {
-                        state.copy(categoryPick = SourceCategoryPick(item = event.item, names = names))
+                        state.copy(categoryPick = SourceCategoryPick(items = listOf(event.item), picks = picks))
                     }
                 }
             }
@@ -329,7 +329,7 @@ class GlobalSearchViewModel(
 
         _state.update { it.copy(removal = null) }
         launchSafely {
-            removal.remove(item.key)
+            removal.remove(setOf(item.key))
             _state.update { it.copy(notice = SourceNotice.REMOVED, removals = it.removals + 1) }
         }
     }
@@ -339,8 +339,8 @@ class GlobalSearchViewModel(
 
         _state.update { it.copy(categoryPick = null) }
         launchSafely {
-            services.library.addTo(item = pick.item, names = names)
-            removal.forget(pick.item.key)
+            services.library.addTo(items = pick.items, names = names)
+            removal.forget(pick.items.mapTo(mutableSetOf()) { item -> item.key })
             _state.update { it.copy(notice = SourceNotice.ADDED) }
         }
     }

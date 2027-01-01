@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
+import eu.kanade.tachiyomi.feature.browse.state.picks
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_SEARCH_TAG = "source_search"
@@ -67,6 +68,7 @@ internal fun SourceSearch(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    val picked = state.picks.size
     val endTyping = rememberTypingEnd()
     val field = rememberSearchField(state.searchText) { text -> onEvent(SourceEvent.SearchTextChanged(text)) }
 
@@ -96,6 +98,12 @@ internal fun SourceSearch(
             onEvent(SourceEvent.SearchSubmitted)
         },
         modifier = modifier,
+        selectionRow =
+            if (picked > 0) {
+                { SourceSelectionRow(count = picked, onEvent = onEvent) }
+            } else {
+                null
+            },
         fieldModifier =
             Modifier
                 .testTag(SOURCE_SEARCH_TAG)

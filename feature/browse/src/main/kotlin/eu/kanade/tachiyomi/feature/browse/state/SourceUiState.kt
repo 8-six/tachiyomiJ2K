@@ -39,8 +39,13 @@ data class SourceUiState(
     /** The search the save dialog names; null while it is closed. */
     val saveDraft: SearchHistoryEntry? = null,
     val categoryPick: SourceCategoryPick? = null,
-    /** The library work whose removal waits for a confirmation. */
-    val removal: CatalogItem? = null,
+    /** The library works whose removal waits for a confirmation. */
+    val removal: List<CatalogItem> = emptyList(),
+    val selection: SourceSelection = SourceSelection(),
+    /** The source can give the web address of a work, to share it. */
+    val hasWorkUrls: Boolean = false,
+    /** The addresses for the system's share sheet; null while there is nothing to send. */
+    val shareText: String? = null,
     val notice: SourceNotice? = null,
     /** Counts the removals, so each one gets a message of its own with its own time to undo. */
     val removals: Int = 0,

@@ -114,6 +114,26 @@ class SourceScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun sourceSelectionGridLight() {
+        show(SourceContentTest.SELECTED)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun sourceSelectionListDark() {
+        show(SourceContentTest.SELECTED.copy(display = SourceDisplay(layout = SourceLayout.LIST)), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun sourceSelectionPortuguese() {
+        show(SourceContentTest.SELECTED)
+        composeRule.onRoot().captureRoboImage()
+    }
+
     // The sheet is a window of its own, so the whole screen is captured.
     @OptIn(ExperimentalRoborazziApi::class)
     @Test

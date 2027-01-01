@@ -85,13 +85,13 @@ internal class WorkEditor(
     }
 
     private suspend fun add(item: CatalogItem) {
-        val names = library.add(item)
+        val picks = library.add(listOf(item))
 
-        if (names == null) {
-            removal.forget(item.key)
+        if (picks == null) {
+            removal.forget(setOf(item.key))
             _state.update { it.copy(notice = SourceNotice.ADDED) }
         } else {
-            _state.update { it.copy(categoryPick = SourceCategoryPick(item = item, names = names)) }
+            _state.update { it.copy(categoryPick = SourceCategoryPick(items = listOf(item), picks = picks)) }
         }
     }
 
@@ -100,7 +100,7 @@ internal class WorkEditor(
 
         _state.update { it.copy(removal = null) }
         launchSafely {
-            removal.remove(item.key)
+            removal.remove(setOf(item.key))
             _state.update { it.copy(notice = SourceNotice.REMOVED, removals = it.removals + 1) }
         }
     }
@@ -110,8 +110,8 @@ internal class WorkEditor(
 
         _state.update { it.copy(categoryPick = null) }
         launchSafely {
-            library.addTo(item = pick.item, names = names)
-            removal.forget(pick.item.key)
+            library.addTo(items = pick.items, names = names)
+            removal.forget(pick.items.mapTo(mutableSetOf()) { item -> item.key })
             _state.update { it.copy(notice = SourceNotice.ADDED) }
         }
     }

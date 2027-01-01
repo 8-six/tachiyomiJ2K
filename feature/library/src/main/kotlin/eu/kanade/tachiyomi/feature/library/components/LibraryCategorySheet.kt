@@ -7,10 +7,10 @@ import androidx.compose.ui.state.ToggleableState
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.CategoryPick
 import eu.kanade.tachiyomi.core.ui.components.TachiCategorySheet
+import eu.kanade.tachiyomi.core.ui.components.changeTo
 import eu.kanade.tachiyomi.core.ui.components.checkedNames
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
-import eu.kanade.tachiyomi.feature.library.state.categoryChange
 
 /**
  * The categories of [keys], or of the picked works when it is null. [picks] is read once, so the ticks do not move
@@ -32,7 +32,7 @@ internal fun LibraryCategorySheet(
         onConfirm = { states ->
             onEvent(
                 LibraryEvent.SelectionCategoriesSet(
-                    change = categoryChange(initial = opening, states = states),
+                    change = opening.changeTo(states),
                     movedTo = movedTo(states = states, defaultName = defaultName),
                     keys = keys,
                 ),

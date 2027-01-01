@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.core.data.WorkBulkEdit
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.CategoryChange
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -105,7 +106,7 @@ sealed interface LibraryEvent {
 
     /** J2K's "Move to categories"; [movedTo] names the one category the works end in, for the snackbar. */
     data class SelectionCategoriesSet(
-        val change: LibraryCategoryChange,
+        val change: CategoryChange,
         val movedTo: String?,
         val keys: Set<WorkKey>? = null,
     ) : ActionEvent

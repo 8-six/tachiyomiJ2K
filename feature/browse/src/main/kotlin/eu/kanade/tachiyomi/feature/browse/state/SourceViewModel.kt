@@ -35,7 +35,13 @@ class SourceViewModel(
     private val _state = MutableStateFlow(opened(sourceId = sourceId, catalog = catalog, isLatest = isLatest))
     private val logger = Logger.getLogger(SourceViewModel::class.java.name)
     private var loadJob: Job? = null
-    private val removal = LibraryRemoval(services.library)
+    private val works =
+        SourceWorksEditor(
+            library = services.library,
+            catalog = catalog,
+            state = _state,
+            launchSafely = ::launchSafely,
+        )
     private val webViewRetry = WebViewReturnRetry()
 
     val state: StateFlow<SourceUiState> = _state.asStateFlow()
@@ -61,14 +67,16 @@ class SourceViewModel(
     }
 
     override fun onCleared() {
-        removal.settle()
+        works.settle()
     }
 
     fun onEvent(event: SourceEvent) {
         when (event) {
             is SourceEvent.Results -> onResultsEvent(event)
             is SourceEvent.Filters -> onFiltersEvent(event)
-            is SourceEvent.Entries -> onEntriesEvent(event)
+            is SourceEvent.Entries -> works.onEvent(event)
+            is SourceEvent.Picks -> _state.update { state -> state.reducePicks(event) }
+            is SourceEvent.Selection -> works.onEvent(event)
             is SourceEvent.WebView -> onWebViewEvent(event)
         }
     }
@@ -141,50 +149,6 @@ class SourceViewModel(
 
             SourceEvent.SaveSearchDismissed -> {
                 _state.update { it.copy(saveDraft = null) }
-            }
-        }
-    }
-
-    private fun onEntriesEvent(event: SourceEvent.Entries) {
-        when (event) {
-            is SourceEvent.EntryClicked -> {
-                launchSafely {
-                    services.library.remember(event.item)
-                    _state.update { it.copy(openedEntry = event.item.key) }
-                }
-            }
-
-            SourceEvent.EntryOpened -> {
-                _state.update { it.copy(openedEntry = null) }
-            }
-
-            is SourceEvent.EntryLongClicked -> {
-                longClick(event)
-            }
-
-            SourceEvent.RemovalConfirmed -> {
-                confirmRemoval()
-            }
-
-            SourceEvent.RemovalDismissed -> {
-                _state.update { it.copy(removal = null) }
-            }
-
-            SourceEvent.RemovalUndone -> {
-                removal.taken()?.let { snapshot -> launchSafely { services.library.restore(snapshot) } }
-            }
-
-            is SourceEvent.CategoriesPicked -> {
-                pickCategories(event.names)
-            }
-
-            SourceEvent.CategoryPickDismissed -> {
-                _state.update { it.copy(categoryPick = null) }
-            }
-
-            SourceEvent.NoticeShown -> {
-                removal.settle()
-                _state.update { it.copy(notice = null) }
             }
         }
     }
@@ -303,60 +267,19 @@ class SourceViewModel(
         if (!isIncognito) services.history.record(query = query, filters = filters, sourceId = sourceId)
     }
 
-    private fun longClick(event: SourceEvent.EntryLongClicked) {
-        val isInLibrary =
-            _state.value.catalog
-                ?.libraryKeys
-                .orEmpty()
-                .contains(event.item.key)
-
-        if (isInLibrary) {
-            _state.update { it.copy(removal = event.item) }
-        } else {
-            launchSafely {
-                val names = services.library.add(event.item)
-
-                if (names == null) removal.forget(event.item.key)
-
-                _state.update { state ->
-                    if (names == null) {
-                        state.copy(notice = SourceNotice.ADDED)
-                    } else {
-                        state.copy(categoryPick = SourceCategoryPick(item = event.item, names = names))
-                    }
-                }
-            }
-        }
-    }
-
-    private fun confirmRemoval() {
-        val item = _state.value.removal ?: return
-
-        _state.update { it.copy(removal = null) }
-        launchSafely {
-            removal.remove(item.key)
-            _state.update { it.copy(notice = SourceNotice.REMOVED, removals = it.removals + 1) }
-        }
-    }
-
-    private fun pickCategories(names: Set<String>) {
-        val pick = _state.value.categoryPick ?: return
-
-        _state.update { it.copy(categoryPick = null) }
-        launchSafely {
-            services.library.addTo(item = pick.item, names = names)
-            removal.forget(pick.item.key)
-            _state.update { it.copy(notice = SourceNotice.ADDED) }
-        }
-    }
-
     private fun restart() {
         val current = _state.value
         val source = catalog ?: return
         val request = CatalogRequest(sourceId = sourceId, kind = source.kind, section = current.section)
 
         loadJob?.cancel()
-        _state.update { state -> state.copy(catalog = state.catalog?.reduce(CatalogEvent.RequestChanged(request))) }
+        _state.update { state ->
+            state.copy(
+                catalog = state.catalog?.reduce(CatalogEvent.RequestChanged(request)),
+                selection = SourceSelection(),
+            )
+        }
+
         loadPending()
     }
 
@@ -487,6 +410,7 @@ class SourceViewModel(
                     isConfigurable = catalog.isConfigurable,
                     isLocal = catalog.isLocal,
                     webUrl = catalog.webUrl,
+                    hasWorkUrls = catalog.workUrls != null,
                     isLatest = isLatest && catalog.hasLatest,
                     catalog = CatalogState(request = CatalogRequest(sourceId = sourceId, kind = catalog.kind)),
                 )

@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
@@ -35,8 +34,10 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
 import eu.kanade.tachiyomi.core.ui.cover.CoverCaption
+import eu.kanade.tachiyomi.core.ui.cover.CoverSelectedMark
 import eu.kanade.tachiyomi.core.ui.cover.CoverTitle
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+import eu.kanade.tachiyomi.core.ui.cover.coverSelectionFrame
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -76,19 +77,12 @@ internal fun LibraryGridItem(
     val resources = LocalResources.current
     val corner = MaterialTheme.shapes.medium
     val author = remember(entry) { entry.authorText() }
-    // A picked tile sits in a soft secondary container frame, as in J2K.
-    val frame =
-        Modifier.selectionFrame(
-            progress = selectionProgress(isSelected, MaterialTheme.motionScheme.fastEffectsSpec()),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = MaterialTheme.shapes.large,
-        )
 
     // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
         modifier =
             modifier
-                .then(frame)
+                .coverSelectionFrame(isSelected)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(scaled(CoverGap) / 2)
                 .clearAndSetSemantics {
@@ -143,20 +137,7 @@ private fun BoxScope.GridCoverOverlay(
         )
     }
 
-    val checkProgress = selectionProgress(isSelected, MaterialTheme.motionScheme.fastSpatialSpec())?.value ?: 0f
-
-    if (checkProgress > 0f) {
-        Box(
-            modifier =
-                Modifier.matchParentSize().graphicsLayer {
-                    alpha = checkProgress.coerceIn(minimumValue = 0f, maximumValue = 1f)
-                    scaleX = checkProgress
-                    scaleY = checkProgress
-                },
-        ) {
-            LibrarySelectedCheck()
-        }
-    }
+    CoverSelectedMark(isSelected = isSelected)
 }
 
 /** Changes when the grid's cells change size, so covers are decoded again for the new one. */

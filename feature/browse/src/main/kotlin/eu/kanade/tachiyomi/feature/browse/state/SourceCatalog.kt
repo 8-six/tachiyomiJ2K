@@ -24,6 +24,10 @@ interface SourceCatalog {
     val webUrl: String?
         get() = null
 
+    /** Null while the source's works have no address, as those of Local. */
+    val workUrls: SourceWorkUrls?
+        get() = null
+
     /** Why the site did not answer, read from [error] thrown by [page]; null when only its own message tells. */
     fun webIssue(error: Throwable): CatalogWebIssue? = null
 

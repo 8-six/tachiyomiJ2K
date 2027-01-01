@@ -4,6 +4,7 @@ package eu.kanade.tachiyomi.feature.browse.state
 enum class SourceNotice {
     ADDED,
     REMOVED,
+    CATEGORIES_SET,
     SOME_FILTERS_NOT_APPLIED,
     NO_FILTERS_APPLIED,
 }

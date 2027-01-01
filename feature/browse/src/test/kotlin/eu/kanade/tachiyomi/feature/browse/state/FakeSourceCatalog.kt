@@ -35,6 +35,8 @@ internal class FakeSourceCatalog(
 
     var pages: (CatalogSection, Int) -> CatalogPage = { section, page -> defaultPage(section, page) }
 
+    override val workUrls: SourceWorkUrls? = webUrl?.let { url -> SourceWorkUrls { item -> url + item.key.path } }
+
     override fun webIssue(error: Throwable): CatalogWebIssue? = failureIssue
 
     override suspend fun defaultFilters(): List<SourceFilter> = filters

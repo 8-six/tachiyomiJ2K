@@ -10,10 +10,12 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.extension.extensionCall
+import eu.kanade.tachiyomi.extension.memoOf
 import eu.kanade.tachiyomi.extension.novel.NovelPluginSource
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.browse.state.SourceCatalog
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
+import eu.kanade.tachiyomi.feature.browse.state.SourceWorkUrls
 import eu.kanade.tachiyomi.network.WebAccessIssue
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import eu.kanade.tachiyomi.source.Source
@@ -42,6 +44,19 @@ internal class SourceCatalogAdapter(
     override val isLocal: Boolean = source.id == LocalSource.ID
 
     override val webUrl: String? = sourceWebUrl(source)
+
+    // As the details screen asks for them; an extension can throw anything while it builds an address.
+    override val workUrls: SourceWorkUrls? =
+        (source as? HttpSource)?.let { online ->
+            SourceWorkUrls { item ->
+                withContext(ioDispatcher) {
+                    callSource { online.getMangaUrl(item.toSourceEntry()) }
+                        .onFailure { error -> Log.w(TAG, "No web address from source ${source.id}", error) }
+                        .getOrNull()
+                        ?.takeIf { url -> url.isNotBlank() }
+                }
+            }
+        }
 
     override fun webIssue(error: Throwable): CatalogWebIssue? = catalogWebIssue(error)
 
@@ -116,6 +131,21 @@ internal class SourceCatalogAdapter(
     private companion object {
         const val TAG = "SourceCatalog"
     }
+}
+
+// Sources read the title or the cover to build an address, and some find it only in their memo.
+private fun CatalogItem.toSourceEntry(): SManga {
+    val manga = SManga.create()
+
+    manga.url = key.path
+    manga.title = title
+    manga.author = author
+    manga.artist = artist
+    manga.description = description
+    manga.thumbnail_url = thumbnailUrl
+    manga.memo = memoOf(memo)
+
+    return manga
 }
 
 /** J2K's Open in WebView address: an extension's base URL or a plugin's site; Local has none. */

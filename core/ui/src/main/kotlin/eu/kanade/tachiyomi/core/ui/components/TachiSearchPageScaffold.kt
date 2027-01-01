@@ -65,6 +65,7 @@ fun TachiSearchPageScaffold(
     card: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -84,6 +85,7 @@ fun TachiSearchPageScaffold(
                 card(Modifier.tachiSearchCardPlace())
             }
         },
+        bottomBar = bottomBar,
         snackbarHost = snackbarHost,
         content = content,
     )

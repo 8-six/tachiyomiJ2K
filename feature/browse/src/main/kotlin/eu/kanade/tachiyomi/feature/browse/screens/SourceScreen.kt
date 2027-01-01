@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -10,6 +11,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,10 +22,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -44,9 +46,13 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.ShareTextEffect
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchPageScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionReveal
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.changeTo
+import eu.kanade.tachiyomi.core.ui.components.rememberSelectionRoom
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
@@ -60,14 +66,16 @@ import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryList
 import eu.kanade.tachiyomi.feature.browse.components.SourceLoadError
 import eu.kanade.tachiyomi.feature.browse.components.SourceModeToolbar
 import eu.kanade.tachiyomi.feature.browse.components.SourceNoticeEffect
-import eu.kanade.tachiyomi.feature.browse.components.SourceRemoveDialog
+import eu.kanade.tachiyomi.feature.browse.components.SourceRemovePicksDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceResults
 import eu.kanade.tachiyomi.feature.browse.components.SourceSaveSearchDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceSearch
+import eu.kanade.tachiyomi.feature.browse.components.SourceSelectionActions
 import eu.kanade.tachiyomi.feature.browse.components.SourceTitleActions
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceViewModel
+import eu.kanade.tachiyomi.feature.browse.state.isSelecting
 import kotlinx.coroutines.flow.mapNotNull
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -146,6 +154,8 @@ fun SourceContent(
         )
     }
 
+    ShareTextEffect(text = state.shareText, onDone = { onEvent(SourceEvent.ShareHandled) })
+
     TachiSearchPageScaffold(
         title = state.title,
         navigationIcon = {
@@ -160,6 +170,11 @@ fun SourceContent(
         },
         modifier = modifier.testTag(SOURCE_SCREEN_TAG),
         actions = { SourceTitleActions(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick) },
+        bottomBar = {
+            TachiSelectionReveal(selection = state.takeIf { it.isSelecting }) { shown ->
+                SourceSelectionActions(state = shown, onEvent = onEvent)
+            }
+        },
         snackbarHost = {
             TachiSnackbarHost(
                 hostState = snackbar,
@@ -168,17 +183,39 @@ fun SourceContent(
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            SourceBody(state = state, onEvent = onEvent, padding = padding)
+            SourceBody(state = state, onEvent = onEvent, padding = listPadding(state = state, scaffold = padding))
             ModeToolbar(state = state, onEvent = onEvent)
         }
     }
 
+    BackHandler(enabled = state.isSelecting) { onEvent(SourceEvent.SelectionCleared) }
     SourceOverlays(state = state, onEvent = onEvent)
+}
+
+// What floats over the end of the list: the switch of lists, or the bar of a selection, which covers the page, so the
+// results do not move as it comes and goes.
+@Composable
+private fun listPadding(
+    state: SourceUiState,
+    scaffold: PaddingValues,
+): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    val room by rememberSelectionRoom(state.isSelecting, scaffoldBottom = scaffold.calculateBottomPadding())
+    val toolbar = if (state.hasLatest && state.entries.isNotEmpty()) ToolbarRoom else 0.dp
+
+    return PaddingValues(
+        start = scaffold.calculateStartPadding(direction),
+        top = scaffold.calculateTopPadding(),
+        end = scaffold.calculateEndPadding(direction),
+        bottom =
+            ScaffoldDefaults.contentWindowInsets.asPaddingValues().calculateBottomPadding() +
+                maxOf(a = room, b = toolbar),
+    )
 }
 
 // A source with one list has nothing to switch.
 private val SourceUiState.hasToolbar: Boolean
-    get() = hasLatest && !isOpening && !isUnavailable && !isHistoryShown
+    get() = hasLatest && !isOpening && !isUnavailable && !isHistoryShown && !isSelecting
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -250,7 +287,7 @@ private fun SourceBody(
             SourceResults(
                 state = state,
                 onEvent = onEvent,
-                contentPadding = if (state.hasLatest) padding.withToolbarRoom() else padding,
+                contentPadding = padding,
             )
         }
 
@@ -286,9 +323,9 @@ private fun SourceOverlays(
 
     if (state.saveDraft != null) SourceSaveSearchDialog(onEvent = onEvent)
 
-    state.removal?.let { item ->
-        SourceRemoveDialog(
-            item = item,
+    if (state.removal.isNotEmpty()) {
+        SourceRemovePicksDialog(
+            count = state.removal.size,
             onConfirm = { onEvent(SourceEvent.RemovalConfirmed) },
             onDismiss = { onEvent(SourceEvent.RemovalDismissed) },
         )
@@ -297,23 +334,10 @@ private fun SourceOverlays(
     state.categoryPick?.let { pick ->
         SourceCategorySheet(
             pick = pick,
-            onPick = { names -> onEvent(SourceEvent.CategoriesPicked(names)) },
+            onPick = { states -> onEvent(SourceEvent.CategoriesPicked(pick.picks.changeTo(states))) },
             onDismiss = { onEvent(SourceEvent.CategoryPickDismissed) },
         )
     }
-}
-
-@Composable
-@ReadOnlyComposable
-private fun PaddingValues.withToolbarRoom(): PaddingValues {
-    val direction = LocalLayoutDirection.current
-
-    return PaddingValues(
-        start = calculateStartPadding(direction),
-        top = calculateTopPadding(),
-        end = calculateEndPadding(direction),
-        bottom = calculateBottomPadding() + ToolbarRoom,
-    )
 }
 
 @Preview

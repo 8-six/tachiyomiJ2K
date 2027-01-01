@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.data.ChapterReadMark
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.WorkBulkEdit
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.CategoryChange
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 
 /**
@@ -38,7 +39,7 @@ internal class LibraryBulkActions(
 
     suspend fun setCategories(
         keys: Set<WorkKey>,
-        change: LibraryCategoryChange,
+        change: CategoryChange,
         movedTo: String?,
     ): LibraryNotice {
         settle()

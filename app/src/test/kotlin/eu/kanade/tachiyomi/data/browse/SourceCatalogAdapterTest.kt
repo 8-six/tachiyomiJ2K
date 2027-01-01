@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -154,6 +155,46 @@ class SourceCatalogAdapterTest {
             assertEquals("offline", failure?.message)
         }
 
+    @Test
+    fun `a work's address comes from the source, which may build it from the title`() =
+        runTest {
+            val url = urlFrom { manga -> "https://example.org${manga.url}-${manga.title}" }
+
+            assertEquals("https://example.org/w/1-One", url)
+            assertNull(catalog.workUrls)
+        }
+
+    @Test
+    fun `a source that fails to build an address, or has none, gives no address`() =
+        runTest {
+            assertNull(urlFrom { "" })
+            assertNull(urlFrom { throw NoSuchMethodError("toUri") })
+        }
+
+    private suspend fun urlFrom(address: (SManga) -> String): String? {
+        val online =
+            SourceCatalogAdapter(
+                source = OnlineSource(address),
+                isConfigurable = false,
+                ioDispatcher = UnconfinedTestDispatcher(),
+            )
+
+        return checkNotNull(online.workUrls).urlOf(WORK)
+    }
+
+    private class OnlineSource(
+        private val address: (SManga) -> String,
+    ) : HttpSource() {
+        override val name: String = "Online"
+
+        @Suppress("OVERRIDE_DEPRECATION") // Source.lang stays abstract in the extension ABI.
+        override val lang: String = "en"
+        override val supportsLatest: Boolean = false
+        override val baseUrl: String = "https://example.org"
+
+        override fun getMangaUrl(manga: SManga): String = address(manga)
+    }
+
     @Suppress("DEPRECATION") // The fake fills the legacy genre string older extensions still use.
     private class FakeSource : Source {
         val calls = mutableListOf<String>()
@@ -220,5 +261,11 @@ class SourceCatalogAdapterTest {
 
     private companion object {
         const val SOURCE_ID = 42L
+        val WORK =
+            CatalogItem(
+                key = WorkKey(sourceId = SOURCE_ID, path = "/w/1"),
+                title = "One",
+                kind = MediaKind.MANGA,
+            )
     }
 }

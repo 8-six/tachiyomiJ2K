@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -24,7 +24,7 @@ private const val FRAMES = 8
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LibrarySelectionProgressTest {
+class CoverSelectionTest {
     @get:Rule
     val composeRule = createComposeRule()
 

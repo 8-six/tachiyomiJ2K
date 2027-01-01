@@ -1,8 +1,9 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -33,8 +34,16 @@ internal fun selectionProgress(
     return progress
 }
 
-/** J2K's soft frame behind a picked tile, faded by [progress] in the draw phase alone. */
-internal fun Modifier.selectionFrame(
+/** J2K's soft frame behind a tile of covers, which comes in as it is picked. It is drawn, so nothing else moves. */
+@Composable
+fun Modifier.coverSelectionFrame(isSelected: Boolean): Modifier =
+    selectionFrame(
+        progress = selectionProgress(isSelected, MaterialTheme.motionScheme.fastEffectsSpec()),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.large,
+    )
+
+private fun Modifier.selectionFrame(
     progress: Animatable<Float, AnimationVector1D>?,
     color: Color,
     shape: Shape,

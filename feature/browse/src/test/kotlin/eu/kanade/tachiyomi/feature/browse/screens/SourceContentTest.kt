@@ -11,10 +11,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -45,9 +48,13 @@ import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LAYOUT_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_PAGE_RETRY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_POPULAR_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_REMOVE_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SAVED_SEARCHES_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SAVE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SELECTION_REMOVE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SELECTION_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SELECT_NEW_TAG
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceHistoryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceLayoutTag
@@ -58,6 +65,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilterPath
 import eu.kanade.tachiyomi.feature.browse.state.SourceLayout
 import eu.kanade.tachiyomi.feature.browse.state.SourceSearchLists
+import eu.kanade.tachiyomi.feature.browse.state.SourceSelection
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import eu.kanade.tachiyomi.feature.browse.state.TriStateValue
 import org.junit.Assert.assertEquals
@@ -85,7 +93,7 @@ class SourceContentTest {
     }
 
     @Test
-    fun `a tap opens a result and a long press adds or removes it`() {
+    fun `a tap opens a result and a long press picks it`() {
         val events = mutableListOf<SourceEvent>()
 
         show(LOADED, onEvent = { events += it })
@@ -375,6 +383,73 @@ class SourceContentTest {
         composeRule.onNodeWithContentDescription("Loading").assertExists()
     }
 
+    @Test
+    fun `picks are marked and counted in the search's place, and the lists' buttons make room for the actions`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(SELECTED, onEvent = { events += it })
+
+        composeRule.onNodeWithText("2 selected").assertIsDisplayed()
+        composeRule.onNodeWithTag(sourceEntryTag("/Blue Period")).assertIsSelected()
+        composeRule.onNodeWithTag(sourceEntryTag("/Dandadan")).assertIsNotSelected()
+        composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(SOURCE_LATEST_TAG).assertDoesNotExist()
+
+        composeRule.onNodeWithContentDescription("Add to library").performClick()
+        composeRule.onNodeWithContentDescription("Move to categories").performClick()
+        composeRule.onNodeWithText("Share").performClick()
+
+        assertEquals(
+            listOf<SourceEvent>(
+                SourceEvent.SelectionAdded,
+                SourceEvent.SelectionCategoriesOpened,
+                SourceEvent.SelectionShared,
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `picks that are all in the library trade the first action for the removal`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(
+            LOADED.copy(selection = SourceSelection(keys = setOf(ENTRIES[1].item.key)), hasWorkUrls = false),
+            onEvent = { events += it },
+        )
+        composeRule.onNodeWithText("Share").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Remove from library").performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.SelectionRemovalAsked), events)
+    }
+
+    @Test
+    fun `the selection's menu picks the new results and removes the library ones of a mixed selection`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(SELECTED, onEvent = { events += it })
+
+        listOf(SOURCE_SELECT_NEW_TAG, SOURCE_SELECTION_REMOVE_TAG).forEach { action ->
+            composeRule
+                .onNode(hasContentDescription("More options") and hasAnyAncestor(hasTestTag(SOURCE_SELECTION_TAG)))
+                .performClick()
+            composeRule.onNodeWithTag(action).performClick()
+        }
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.NewSelected, SourceEvent.SelectionRemovalAsked), events)
+    }
+
+    @Test
+    fun `removing several works asks once for all of them`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(SELECTED.copy(removal = ENTRIES.take(2).map { entry -> entry.item }), onEvent = { events += it })
+        composeRule.onNodeWithText("Remove 2 series?").assertIsDisplayed()
+        composeRule.onNodeWithTag(SOURCE_REMOVE_CONFIRM_TAG).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.RemovalConfirmed), events)
+    }
+
     private fun show(
         state: SourceUiState,
         onEvent: (SourceEvent) -> Unit = {},
@@ -424,6 +499,13 @@ class SourceContentTest {
                 appliedFilters = FILTERS,
                 // The last page, so the short list asks for no more.
                 catalog = CatalogState(request = REQUEST, entries = ENTRIES, loadedPage = 1, hasMore = false),
+            )
+
+        /** One new result and one of the library. */
+        val SELECTED =
+            LOADED.copy(
+                selection = SourceSelection(keys = ENTRIES.take(2).mapTo(mutableSetOf()) { entry -> entry.item.key }),
+                hasWorkUrls = true,
             )
 
         val EMPTY =

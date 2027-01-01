@@ -60,6 +60,7 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.NavigationBarStripEffect
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
 import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
+import eu.kanade.tachiyomi.core.ui.components.ShareTextEffect
 import eu.kanade.tachiyomi.core.ui.components.TachiActivityStrip
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiBarField
@@ -126,6 +127,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionCount
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionPicks
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionRow
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionSwap
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
@@ -169,7 +172,9 @@ import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.core.ui.cover.CoverCaption
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.CoverSelectedMark
 import eu.kanade.tachiyomi.core.ui.cover.CoverTitle
+import eu.kanade.tachiyomi.core.ui.cover.coverSelectionFrame
 import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
@@ -178,6 +183,7 @@ private val FabRoom = 180.dp
 private val VerticalSliderHeight = 120.dp
 private val CoverWidth = 96.dp
 private val CoverHeight = 136.dp
+private val PickedFrame = 6.dp
 private val CardPadding = 12.dp
 private val RowGap = 12.dp
 private const val PROGRESS = 0.6f
@@ -375,6 +381,8 @@ internal fun CoverSection() {
                 CoverCaption(title = "A title that takes two lines", author = "Left out")
             }
         }
+
+        SpecimenRow("coverSelectionFrame with CoverSelectedMark") { PickedCover() }
 
         SpecimenRow("TachiCoverLabel, TachiCoverBadge with TachiCoverBadgeText") {
             TachiCoverLabel(text = "In library")
@@ -598,12 +606,21 @@ internal fun CardSection() {
 }
 
 @Composable
-internal fun BarSection() {
-    KitSection("Bars and pages") {
-        Specimen("TachiTopBar") {
-            TachiTopBar(title = "Title", navigationIcon = { BackButton() }, actions = { RefreshButton() })
-        }
+private fun PickedCover() {
+    Box(modifier = Modifier.coverSelectionFrame(isSelected = true).padding(PickedFrame)) {
+        CoverImage(
+            model = remember { showcaseBitmap() },
+            contentDescription = null,
+            modifier = Modifier.size(width = CoverWidth, height = CoverHeight),
+            crossfadeMillis = 0,
+        )
+        CoverSelectedMark(isSelected = true)
+    }
+}
 
+@Composable
+internal fun SelectionSection() {
+    KitSection("Selection") {
         Specimen("TachiSelectionBar") {
             // It draws nothing: it is the bar on the page that keeps Android from drawing a strip under its buttons.
             NavigationBarStripEffect()
@@ -626,8 +643,34 @@ internal fun BarSection() {
             )
         }
 
+        Specimen("TachiSelectionSwap with TachiSelectionRow") {
+            TachiSelectionSwap(
+                selectionRow = {
+                    TachiSelectionRow(
+                        count = 3,
+                        label = { count -> "$count selected" },
+                        onClose = {},
+                        onSelectAll = {},
+                        onInvert = {},
+                    )
+                },
+            ) {}
+
+            // It draws nothing: it opens the system's share sheet.
+            ShareTextEffect(text = null, onDone = {})
+        }
+
         SpecimenRow("TachiSelectionPicks") { TachiSelectionPicks(onSelectAll = {}, onInvert = {}) }
         Specimen("TachiSelectionActions") { TachiSelectionActions(actions = kitActions(), menu = { _, _ -> }) }
+    }
+}
+
+@Composable
+internal fun BarSection() {
+    KitSection("Bars and pages") {
+        Specimen("TachiTopBar") {
+            TachiTopBar(title = "Title", navigationIcon = { BackButton() }, actions = { RefreshButton() })
+        }
 
         Specimen("TachiSheetHeader") { TachiSheetHeader(title = "Sheet title", actions = { RefreshButton() }) }
         Specimen("TachiCollapsingTitle") {

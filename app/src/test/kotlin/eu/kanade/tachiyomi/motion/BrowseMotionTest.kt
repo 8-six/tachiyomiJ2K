@@ -88,9 +88,12 @@ internal class BrowseMotionTest : MotionTest() {
             tap(hasContentDescription("Limpar pesquisa"), then = 1_300)
 
             step("Adicionar à biblioteca")
-            scroll(from = 0.75f, by = -0.4f)
+            // A touch while the list still glides only stops it.
+            scroll(from = 0.75f, by = -0.4f, then = 1_300)
             longPress(hasTitle(ExampleWorks.all.first { work -> !work.isFavorite }), inside = SOURCE_RESULTS_TAG)
-            back()
+            hold(600)
+            tap(hasContentDescription("Adicionar à biblioteca"), then = 1_300)
+            tap(hasText("Salvar"), then = 1_300)
 
             step("Voltar")
             back()

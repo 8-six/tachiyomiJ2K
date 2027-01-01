@@ -25,7 +25,8 @@ Os seis lotes do redesenho, um de cada vez:
    `ExtensionSheet`; a linha abre a fonte). Falta o dono escolher o desenho da linha. Página de obras da fonte: topo
    igual ao das abas, com a busca e o filtro juntos, e a barra Populares/Novidades (feito, `TachiSearchPageScaffold` e
    `TachiFloatingSwitch`), e o layout da Library com opção por fonte (feito, `SourceLayout`; título e legenda das capas
-   em `CoverTitle` e `CoverCaption`, na `core:ui`). Falta a seleção.
+   em `CoverTitle` e `CoverCaption`, na `core:ui`). Seleção ao segurar com as peças da Library (feito,
+   `SourceSelection`, `SourceWorksEditor`, `TachiSelectionSwap`); a busca em todas as fontes segue uma obra por vez.
 5. Configurações de tracking: só os serviços numa página; na outra, os serviços numa lista que se arrasta, como em
    Categorias (`LazyReorder`), e um só botão que restaura os padrões. Feito.
 6. Menus do app inteiro com a mesma ordem e sem itens repetidos; a regra está na skill `compose`, em `design.md`. Feito.

@@ -1,37 +1,26 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.ConnectedAction
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuAction
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionActions
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionCount
-import eu.kanade.tachiyomi.core.ui.components.TachiSelectionPicks
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
@@ -59,31 +48,21 @@ internal fun LibrarySelectionTopBar(
     )
 }
 
-/** [LibrarySelectionTopBar] inside the search card: each button stands where the search has its own. */
+/** [LibrarySelectionTopBar] inside the search card. */
 @Composable
 internal fun LibrarySelectionRow(
     count: Int,
     onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {
-            TachiIconButton(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(UiR.string.ui_selection_close),
-                onClick = { onEvent(LibraryEvent.SelectionCleared) },
-            )
-        }
-
-        ProvideTextStyle(MaterialTheme.typography.titleMedium) {
-            SelectedCount(count = count, modifier = Modifier.weight(1f))
-        }
-
-        TachiSelectionPicks(
-            onSelectAll = { onEvent(LibraryEvent.AllSelected) },
-            onInvert = { onEvent(LibraryEvent.SelectionInverted) },
-        )
-    }
+    TachiSelectionRow(
+        count = count,
+        label = { picked -> pluralStringResource(id = R.plurals.library_selected_count, count = picked, picked) },
+        onClose = { onEvent(LibraryEvent.SelectionCleared) },
+        onSelectAll = { onEvent(LibraryEvent.AllSelected) },
+        onInvert = { onEvent(LibraryEvent.SelectionInverted) },
+        modifier = modifier,
+    )
 }
 
 @Composable

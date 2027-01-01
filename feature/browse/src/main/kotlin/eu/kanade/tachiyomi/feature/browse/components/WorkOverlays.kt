@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import eu.kanade.tachiyomi.core.ui.components.checkedNames
 import eu.kanade.tachiyomi.feature.browse.state.WorkEvent
 import eu.kanade.tachiyomi.feature.browse.state.WorkState
 
@@ -33,7 +34,7 @@ internal fun WorkOverlays(
     state.categoryPick?.let { pick ->
         SourceCategorySheet(
             pick = pick,
-            onPick = { names -> onEvent(WorkEvent.CategoriesPicked(names)) },
+            onPick = { states -> onEvent(WorkEvent.CategoriesPicked(states.checkedNames())) },
             onDismiss = { onEvent(WorkEvent.CategoryPickDismissed) },
         )
     }

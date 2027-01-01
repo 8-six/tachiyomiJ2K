@@ -106,6 +106,20 @@
     <string name="source_save_all_sources">Show on all sources</string>
     <string name="source_add_to_library">Add to library</string>
     <string name="source_remove_from_library">Remove from library</string>
+    <string name="source_select">Select</string>
+    <plurals name="source_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="source_select_new">Select those not in the library</string>
+    <string name="source_add">Add</string>
+    <string name="source_move_to_categories">Move to categories</string>
+    <string name="source_categories_set">Categories updated</string>
+    <plurals name="source_remove_many_title">
+        <item quantity="one">Remove %d series?</item>
+        <item quantity="other">Remove %d series?</item>
+    </plurals>
+    <string name="source_remove_many_message">The downloads are deleted too.</string>
     <string name="global_search_merged">Merged</string>
     <string name="global_search_merge_base">This title</string>
     <string name="global_search_title">Search all sources</string>

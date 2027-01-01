@@ -33,6 +33,7 @@ internal fun SourceNoticeEffect(
             when (notice) {
                 SourceNotice.ADDED -> R.string.source_added
                 SourceNotice.REMOVED -> R.string.source_removed
+                SourceNotice.CATEGORIES_SET -> R.string.source_categories_set
                 SourceNotice.SOME_FILTERS_NOT_APPLIED -> R.string.source_some_filters
                 SourceNotice.NO_FILTERS_APPLIED -> R.string.source_no_filters
             }

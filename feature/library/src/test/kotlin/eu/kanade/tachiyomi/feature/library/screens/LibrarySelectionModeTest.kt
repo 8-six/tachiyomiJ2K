@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.CategoryChange
 import eu.kanade.tachiyomi.domain.library.LibraryActivity
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
@@ -44,7 +45,6 @@ import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_TOP_BAR_TAG
-import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryChange
 import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloadAmount
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
@@ -235,7 +235,7 @@ class LibrarySelectionModeTest {
             listOf(
                 LibraryEvent.SelectionCategoriesSet(
                     change =
-                        LibraryCategoryChange(
+                        CategoryChange(
                             added = setOf("Planned"),
                             removed = setOf("Reading"),
                         ),

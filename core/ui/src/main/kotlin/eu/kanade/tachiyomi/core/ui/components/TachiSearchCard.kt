@@ -65,7 +65,7 @@ fun TachiSearchCard(
  * clears the text before it leaves the page.
  *
  * With [hasBackArrow], as on the main tabs, the icon becomes an arrow that leaves the search. A page with its own way
- * back at the top keeps the icon.
+ * back at the top keeps the icon. A [selectionRow] takes the search's place while the page has a selection.
  */
 @Suppress("LongParameterList") // The field, its texts and the card's slots.
 @Composable
@@ -77,6 +77,7 @@ fun TachiSearchBar(
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
     hasBackArrow: Boolean = false,
+    selectionRow: (@Composable () -> Unit)? = null,
     typedActions: @Composable RowScope.() -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -92,36 +93,45 @@ fun TachiSearchBar(
         if (hasBackArrow) focusManager.clearFocus()
     }
 
-    BackHandler(enabled = isActive, onBack = leave)
+    BackHandler(enabled = isActive && selectionRow == null, onBack = leave)
 
     TachiSearchCard(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (hasBackArrow) {
-                SearchLeadingIcon(isActive = isActive, onClose = leave, onOpen = focusRequester::requestFocus)
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = LocalTachiSpacing.current.medium).size(TachiTokens.Icon),
+        TachiSelectionSwap(selectionRow = selectionRow) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (hasBackArrow) {
+                    SearchLeadingIcon(isActive = isActive, onClose = leave, onOpen = focusRequester::requestFocus)
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = LocalTachiSpacing.current.medium)
+                                .size(TachiTokens.Icon),
+                    )
+                }
+
+                TachiBarSearchInput(
+                    state = field,
+                    onSearch = onSearch,
+                    hint = { SearchHint(hint) },
+                    modifier = fieldModifier.weight(1f).focusRequester(focusRequester),
+                    interactionSource = interactionSource,
                 )
+
+                if (field.text.isNotEmpty()) {
+                    TachiIconButton(
+                        icon = Icons.Default.Close,
+                        contentDescription = clearLabel,
+                        onClick = field::clearText,
+                    )
+                    typedActions()
+                }
+
+                IncognitoMark()
+                actions()
             }
-
-            TachiBarSearchInput(
-                state = field,
-                onSearch = onSearch,
-                hint = { SearchHint(hint) },
-                modifier = fieldModifier.weight(1f).focusRequester(focusRequester),
-                interactionSource = interactionSource,
-            )
-
-            if (field.text.isNotEmpty()) {
-                TachiIconButton(icon = Icons.Default.Close, contentDescription = clearLabel, onClick = field::clearText)
-                typedActions()
-            }
-
-            IncognitoMark()
-            actions()
         }
     }
 }

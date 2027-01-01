@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,7 +42,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
 import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
 import eu.kanade.tachiyomi.core.ui.cover.CoverCaption
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.CoverSelectedMark
 import eu.kanade.tachiyomi.core.ui.cover.CoverTitle
+import eu.kanade.tachiyomi.core.ui.cover.coverSelectionFrame
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.cover.underCover
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
@@ -71,19 +75,29 @@ internal fun SourceGridItem(
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
     titleLines: Int = TITLE_LINES,
+    pick: EntryPick = EntryPick.UNAVAILABLE,
 ) {
+    val isSelected = pick == EntryPick.ON
+
+    val clicks =
+        Modifier.entryClicks(
+            entry = entry,
+            isDuplicate = isDuplicate,
+            pick = pick,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+
     // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
-        modifier =
-            modifier
-                .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
-                .padding(scaled(TilePadding)),
+        modifier = modifier.coverSelectionFrame(isSelected).then(clicks).padding(scaled(TilePadding)),
     ) {
         SourceCover(
             entry = entry,
             isDuplicate = isDuplicate,
             shape = MaterialTheme.shapes.medium,
             isOutlined = display.isOutlined,
+            isSelected = isSelected,
             isTitleBehind = display.layout != SourceLayout.COMPACT,
             modifier = Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT),
         ) {
@@ -94,6 +108,8 @@ internal fun SourceGridItem(
                     modifier = Modifier.align(Alignment.BottomStart),
                 )
             }
+
+            CoverSelectedMark(isSelected = isSelected)
         }
 
         if (display.layout == SourceLayout.COMFORTABLE) {
@@ -120,7 +136,10 @@ internal fun SourceListItem(
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
+    pick: EntryPick = EntryPick.UNAVAILABLE,
 ) {
+    val isSelected = pick == EntryPick.ON
+
     TachiWorkRow(
         title = entry.item.title,
         cover = {
@@ -129,6 +148,7 @@ internal fun SourceListItem(
                 isDuplicate = isDuplicate,
                 shape = MaterialTheme.shapes.small,
                 isOutlined = display.isOutlined,
+                isSelected = isSelected,
                 isBadgeShown = false,
                 isTitleBehind = false,
             )
@@ -137,6 +157,7 @@ internal fun SourceListItem(
             modifier.entryClicks(
                 entry = entry,
                 isDuplicate = isDuplicate,
+                pick = pick,
                 onClick = onClick,
                 onLongClick = onLongClick,
             ),
@@ -158,15 +179,17 @@ internal fun SourceListItem(
                     null
                 }
             },
+        containerColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
     )
 }
 
-// The long press adds or removes, as in J2K; TalkBack offers it as a named action.
+// The long press picks the result, or adds or removes it, as in J2K; TalkBack offers it as a named action.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Modifier.entryClicks(
     entry: CatalogEntry,
     isDuplicate: Boolean,
+    pick: EntryPick,
     onClick: (CatalogItem) -> Unit,
     onLongClick: (CatalogItem) -> Unit,
 ): Modifier {
@@ -178,21 +201,30 @@ private fun Modifier.entryClicks(
         }
 
     val longClickLabel =
-        stringResource(if (entry.isInLibrary) R.string.source_remove_from_library else R.string.source_add_to_library)
+        stringResource(
+            when {
+                pick != EntryPick.UNAVAILABLE -> R.string.source_select
+                entry.isInLibrary -> R.string.source_remove_from_library
+                else -> R.string.source_add_to_library
+            },
+        )
     val open = { onClick(entry.item) }
-    val toggleLibrary = { onLongClick(entry.item) }
+    val hold = { onLongClick(entry.item) }
 
-    return combinedClickable(onClick = open, onLongClick = toggleLibrary)
+    return combinedClickable(onClick = open, onLongClick = hold)
         .clearAndSetSemantics {
             contentDescription = description
             role = Role.Button
+
+            if (pick != EntryPick.UNAVAILABLE) selected = pick == EntryPick.ON
+
             onClick {
                 open()
                 true
             }
 
             onLongClick(label = longClickLabel) {
-                toggleLibrary()
+                hold()
                 true
             }
         }
@@ -205,6 +237,7 @@ private fun SourceCover(
     isDuplicate: Boolean,
     shape: Shape,
     isOutlined: Boolean,
+    isSelected: Boolean,
     isTitleBehind: Boolean,
     modifier: Modifier = Modifier,
     isBadgeShown: Boolean = true,
@@ -219,7 +252,7 @@ private fun SourceCover(
                     .fillMaxSize()
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .coverOutline(isShown = isOutlined, shape = shape),
+                    .coverOutline(isShown = isOutlined || isSelected, isSelected = isSelected, shape = shape),
         ) {
             CoverPicture(
                 entry = entry,
@@ -294,5 +327,10 @@ private fun BoxScope.CoverStateBadge(
 @Composable
 private fun Modifier.coverOutline(
     isShown: Boolean,
+    isSelected: Boolean,
     shape: Shape,
-): Modifier = if (isShown) border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else this
+): Modifier {
+    val color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+
+    return if (isShown) border(OutlineWidth, color, shape) else this
+}

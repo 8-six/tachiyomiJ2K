@@ -37,7 +37,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +61,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionSwap
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
 import eu.kanade.tachiyomi.feature.library.R
@@ -256,7 +256,7 @@ private fun LibrarySearchCard(
     }
 
     TachiSearchCard(modifier = modifier, elevation = elevation) {
-        SelectionSwap(selectionBar = selectionBar) {
+        TachiSelectionSwap(selectionRow = selectionBar) {
             Row(
                 modifier = Modifier.heightIn(min = SearchCardHeight),
                 verticalAlignment = Alignment.CenterVertically,
@@ -291,27 +291,6 @@ private fun LibrarySearchCard(
                 actions(isActive)
             }
         }
-    }
-}
-
-// The picks are gone while the bar fades out, so it leaves with the last ones.
-@Composable
-private fun SelectionSwap(
-    selectionBar: (@Composable () -> Unit)?,
-    search: @Composable () -> Unit,
-) {
-    val isReduced = LocalReduceMotion.current
-    var lastSelectionBar by remember { mutableStateOf(selectionBar) }
-
-    if (selectionBar != null) lastSelectionBar = selectionBar
-
-    AnimatedContent(
-        targetState = selectionBar != null,
-        transitionSpec = { tachiFadeThrough(isReduced) },
-        contentAlignment = Alignment.Center,
-        label = "search or selection",
-    ) { isSelecting ->
-        if (isSelecting) lastSelectionBar?.invoke() else search()
     }
 }
 

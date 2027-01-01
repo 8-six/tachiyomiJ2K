@@ -4,7 +4,9 @@ import androidx.compose.ui.state.ToggleableState
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.CategoryChange
 import eu.kanade.tachiyomi.core.ui.components.CategoryPick
+import eu.kanade.tachiyomi.core.ui.components.changeTo
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -99,8 +101,7 @@ class LibraryCategoryPickTest {
     fun `only the rows that changed become additions or removals`() {
         val picks = state.copy(selectedKeys = setOf(alpha, beta)).categoryPicks()
         val change =
-            categoryChange(
-                initial = picks,
+            picks.changeTo(
                 states =
                     mapOf(
                         picks[0].name to ToggleableState.Off,
@@ -110,10 +111,10 @@ class LibraryCategoryPickTest {
             )
 
         assertEquals(
-            LibraryCategoryChange(added = setOf(picks[2].name), removed = setOf(picks[0].name)),
+            CategoryChange(added = setOf(picks[2].name), removed = setOf(picks[0].name)),
             change,
         )
-        assertTrue(categoryChange(initial = picks, states = picks.associate { it.name to it.state }).isEmpty)
+        assertTrue(picks.changeTo(picks.associate { it.name to it.state }).isEmpty)
     }
 
     private fun LibraryUiState.shownKeys(): Set<WorkKey> =

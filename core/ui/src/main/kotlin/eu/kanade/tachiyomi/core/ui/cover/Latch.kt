@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.cover
 
 /** Remembers that something happened once, without being state: what sets it recomposes anyway. */
 internal class Latch {

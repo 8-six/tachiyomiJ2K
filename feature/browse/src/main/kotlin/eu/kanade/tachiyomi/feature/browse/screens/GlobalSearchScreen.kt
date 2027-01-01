@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.checkedNames
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
@@ -327,7 +328,7 @@ private fun GlobalSearchOverlays(
     state.categoryPick?.let { pick ->
         SourceCategorySheet(
             pick = pick,
-            onPick = { names -> onEvent(GlobalSearchEvent.CategoriesPicked(names)) },
+            onPick = { states -> onEvent(GlobalSearchEvent.CategoriesPicked(states.checkedNames())) },
             onDismiss = { onEvent(GlobalSearchEvent.CategoryPickDismissed) },
         )
     }

@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-xxhdpi")
-class LibrarySelectedCheckTest {
+class CoverSelectedMarkTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -44,7 +44,7 @@ class LibrarySelectedCheckTest {
                                     .background(Color.Black)
                                     .testTag(density.name),
                         ) {
-                            LibrarySelectedCheck()
+                            CoverSelectedMark(isSelected = true)
                         }
                     }
                 }

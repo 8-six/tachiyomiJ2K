@@ -24,6 +24,7 @@ internal class SourceTestFixture(
     val database = TachiDatabase(driver)
     val editing = LibraryEditingRepository(database, dispatcher)
     val library = LibraryRepository(database, dispatcher)
+    val categories = CategoryRepository(database, dispatcher)
     val preferences =
         Preferences(store = FakePreferenceStore(), defaults = PreferenceDefaults(isDynamicColorAvailable = false))
     private var now = 0L
@@ -42,7 +43,7 @@ internal class SourceTestFixture(
                 SourceLibrary(
                     library = library,
                     editing = editing,
-                    categories = CategoryRepository(database, dispatcher),
+                    categories = categories,
                     preferences = preferences,
                     downloads = { key -> deletedDownloads += key },
                 ),

@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.core.ui.components.CategoryChange
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -1326,7 +1327,7 @@ class LibraryViewModelLibraryTest {
                 )
 
                 val laterName = picks[1].name
-                val change = LibraryCategoryChange(added = setOf(laterName), removed = setOf(picks[0].name))
+                val change = CategoryChange(added = setOf(laterName), removed = setOf(picks[0].name))
 
                 viewModel.onEvent(LibraryEvent.SelectionCategoriesSet(change = change, movedTo = laterName))
                 advanceUntilIdle()

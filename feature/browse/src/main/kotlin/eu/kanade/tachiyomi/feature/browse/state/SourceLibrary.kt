@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.state
 
+import androidx.compose.ui.state.ToggleableState
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.BrowsedWork
 import eu.kanade.tachiyomi.core.data.CategoryKey
@@ -10,10 +11,14 @@ import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.ui.components.CategoryChange
+import eu.kanade.tachiyomi.core.ui.components.CategoryPick
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryTitles
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
@@ -51,59 +56,102 @@ class SourceLibrary(
     }
 
     /**
-     * Adds [item] to the default category; returns the kind's category names instead when the setting asks for them.
+     * Adds [items] to the default category; returns their kinds' categories instead when the setting asks for them.
      * The setting holds a category id, 0 for the default category, or a negative value to ask. J2K's "last used"
      * choice remembers categories only within one run, so here it asks as "always ask" does.
      */
-    suspend fun add(item: CatalogItem): List<String>? {
-        val available = categories.getLibraryCategories(item.kind)
+    suspend fun add(items: List<CatalogItem>): List<CategoryPick>? {
+        val available = categories.holding(items)
         val defaultId = preferences.defaultCategory().get()
         val default = available.find { category -> category.id == defaultId.toLong() }
 
         return when {
             default != null -> {
-                addTo(item = item, names = setOf(default.name))
+                addTo(items = items, names = setOf(default.name))
                 null
             }
 
             defaultId == 0 || available.isEmpty() -> {
-                addTo(item = item, names = emptySet())
+                addTo(items = items, names = emptySet())
                 null
             }
 
             else -> {
-                available.map { category -> category.name }
+                available.map { category -> CategoryPick(category.name) }.distinct()
             }
         }
     }
 
-    /** Adds [item] to the categories called [names]; one that the user has just named is made first. */
+    /** Adds [items] to the categories called [names]; one that the user has just named is made first. */
     suspend fun addTo(
-        item: CatalogItem,
+        items: List<CatalogItem>,
         names: Set<String>,
     ) {
-        val existing = categories.getLibraryCategories(item.kind).mapTo(mutableSetOf()) { category -> category.name }
+        items.groupBy { item -> item.kind }.forEach { (kind, works) ->
+            val existing = categories.getLibraryCategories(kind).mapTo(mutableSetOf()) { category -> category.name }
 
-        (names - existing).forEach { name -> editing.createCategory(name = name, kind = item.kind) }
-        remember(item)
-        editing.addToLibrary(
-            work = Work(key = item.key, title = item.title, kind = item.kind, isFavorite = false),
-            categories = names.map { name -> CategoryKey(kind = item.kind, name = name) },
-        )
+            (names - existing).forEach { name -> editing.createCategory(name = name, kind = kind) }
+            editing.storeBrowsedWorks(works.map { item -> item.toBrowsedWork() })
+            works.forEach { item ->
+                editing.addToLibrary(
+                    work = Work(key = item.key, title = item.title, kind = kind, isFavorite = false),
+                    categories = names.map { name -> CategoryKey(kind = kind, name = name) },
+                )
+            }
+        }
     }
 
-    /** Removes [key] from the library; the snapshot puts it back with its categories. */
-    suspend fun remove(key: WorkKey): MembershipSnapshot = editing.bulk.removeWorks(setOf(key))
+    /** The categories of the kinds of [items], each checked by how many of them it holds. */
+    suspend fun categoryPicks(items: List<CatalogItem>): List<CategoryPick> {
+        val held = items.map { item -> categories.getWorkCategoryNames(item.key).toSet() }
 
-    /** J2K's `confirmDeletion`: the files of a removed work go with it. */
-    fun deleteRemovedDownloads(key: WorkKey) {
-        downloads.deleteRemoved(key)
+        return categories.holding(items).mapTo(mutableSetOf()) { category -> category.name }.map { name ->
+            CategoryPick(
+                name = name,
+                state =
+                    when (held.count { names -> name in names }) {
+                        0 -> ToggleableState.Off
+                        items.size -> ToggleableState.On
+                        else -> ToggleableState.Indeterminate
+                    },
+            )
+        }
+    }
+
+    /** Puts [change] on the library works of [items]; the others come into the library when they get a category. */
+    suspend fun setCategories(
+        items: List<CatalogItem>,
+        change: CategoryChange,
+    ) {
+        val inLibrary = keys().first()
+        val (held, new) = items.partition { item -> item.key in inLibrary }
+
+        if (held.isNotEmpty()) {
+            editing.shared.assign(
+                keys = held.map { item -> item.key },
+                added = change.added,
+                removed = change.removed,
+            )
+        }
+
+        if (new.isNotEmpty() && change.added.isNotEmpty()) addTo(items = new, names = change.added)
+    }
+
+    /** Removes [keys] from the library; the snapshot puts them back with their categories. */
+    suspend fun remove(keys: Set<WorkKey>): MembershipSnapshot = editing.bulk.removeWorks(keys)
+
+    /** J2K's `confirmDeletion`: the files of the removed works go with them. */
+    fun deleteRemovedDownloads(keys: Set<WorkKey>) {
+        keys.forEach { key -> downloads.deleteRemoved(key) }
     }
 
     suspend fun restore(snapshot: MembershipSnapshot) {
         editing.bulk.restoreWorks(snapshot)
     }
-
-    private fun CatalogItem.toBrowsedWork(): BrowsedWork =
-        BrowsedWork(key = key, title = title, kind = kind, thumbnailUrl = thumbnailUrl, memo = memo)
 }
+
+private suspend fun CategoryRepository.holding(items: List<CatalogItem>): List<LibraryCategory> =
+    items.mapTo(mutableSetOf()) { item -> item.kind }.flatMap { kind -> getLibraryCategories(kind) }
+
+private fun CatalogItem.toBrowsedWork(): BrowsedWork =
+    BrowsedWork(key = key, title = title, kind = kind, thumbnailUrl = thumbnailUrl, memo = memo)

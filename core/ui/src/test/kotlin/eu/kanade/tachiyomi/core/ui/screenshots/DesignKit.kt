@@ -83,6 +83,7 @@ internal fun DesignKit(overlays: KitPictures) {
             }
 
             KitColumn {
+                SelectionSection()
                 BarSection()
                 FieldSection()
                 TabSection()

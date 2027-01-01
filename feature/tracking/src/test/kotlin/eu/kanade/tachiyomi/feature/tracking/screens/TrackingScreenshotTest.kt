@@ -380,7 +380,11 @@ class TrackingScreenshotTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                TrackerDetailsContent(state = trackerDetailsState.copy(dialog = dialog, openTracker = TrackerIds.MYANIMELIST), onEvent = {}, onBack = {})
+                TrackerDetailsContent(
+                    state = trackerDetailsState.copy(dialog = dialog, openTracker = TrackerIds.MYANIMELIST),
+                    onEvent = {},
+                    onBack = {},
+                )
             }
         }
 

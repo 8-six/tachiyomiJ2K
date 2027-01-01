@@ -62,6 +62,7 @@ class LazyReorder(
         val current = visible.firstOrNull { item -> item.key == draggedKey } ?: return
 
         travelled += delta
+
         if (current.index == tradedIndex) return
 
         val middle = start + travelled + current.size / 2f
@@ -79,7 +80,7 @@ class LazyReorder(
         }
     }
 
-    /** The list follows its first visible row by key, so it would scroll along when that row trades places. */
+    // The list follows its first visible row by key, so it would scroll along when that row trades places.
     private fun keepPlace(
         from: Int,
         to: Int,

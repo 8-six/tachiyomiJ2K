@@ -72,13 +72,14 @@ internal fun TrackersDialogs(
     }
 }
 
-/** J2K's logout question. AniList's account also reads its scoring type again from here. */
+// J2K's logout question. AniList's account also reads its scoring type again from here.
 @Composable
 private fun LogoutDialog(
     account: TrackerAccount,
     onEvent: (TrackersEvent) -> Unit,
 ) {
     val hasScoring = account.syncId == TrackerIds.ANILIST
+    val scoring = @Composable { ScoringRow(onEvent = onEvent) }
     val dismiss = { onEvent(TrackersEvent.DialogDismissed) }
 
     TachiAlertDialog(
@@ -86,7 +87,7 @@ private fun LogoutDialog(
         title = {
             Text(text = if (hasScoring) account.name else stringResource(R.string.tracking_log_out_from, account.name))
         },
-        text = if (hasScoring) ({ ScoringRow(onEvent = onEvent) }) else null,
+        text = scoring.takeIf { hasScoring },
         confirmButton = {
             TachiTextButton(
                 onClick = { onEvent(TrackersEvent.LogoutConfirmed) },

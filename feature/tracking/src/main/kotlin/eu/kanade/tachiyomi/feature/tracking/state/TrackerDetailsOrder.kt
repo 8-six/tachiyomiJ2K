@@ -4,7 +4,8 @@ import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 
 /**
  * The ordered lists of J2K's tracker details, each stored as an `OrderedSelection` under its J2K [key].
- * The [dialog] reorders it, unless the page itself does. [minEnabled] is how many entries must stay on: the trackers and cover languages may all be off.
+ * The [dialog] reorders it, unless the page itself does. [minEnabled] is how many entries must stay on: the trackers
+ * and cover languages may all be off.
  */
 enum class TrackerDetailsOrder(
     val key: String,

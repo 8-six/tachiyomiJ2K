@@ -83,6 +83,7 @@ internal fun providedSummary(keys: Set<String>): String {
     }
 }
 
+@Suppress("UnstableCollections") // Read once for a label; nothing skips on it.
 @Composable
 @ReadOnlyComposable
 private fun fieldNames(fields: Set<TrackWorkMetadata.Field>): String =

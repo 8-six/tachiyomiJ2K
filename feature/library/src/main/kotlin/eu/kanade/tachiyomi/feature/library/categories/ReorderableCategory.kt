@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -11,19 +10,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import eu.kanade.tachiyomi.core.ui.components.LazyReorder
 import eu.kanade.tachiyomi.core.ui.components.lazyDraggedRow
 import eu.kanade.tachiyomi.core.ui.components.lazyReorderHandle
 import eu.kanade.tachiyomi.core.ui.components.liftedCardShape
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.core.ui.R as UiR
-
-/** Where the pointer drags a category to, and the order that comes of it. */
-@Immutable
-internal data class CategoryDrag(
-    val order: CategoryOrder,
-    val reorder: LazyReorder,
-)
 
 /**
  * The category at [index] of the panel's list. Dragging its handle reorders it; screen readers get Move up and Move

@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.tracking.R
@@ -58,7 +59,7 @@ internal fun TrackerPriorityRow(
         startEdge = HandleEdge,
         leadingContent = {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(LogoGap),
+                horizontalArrangement = Arrangement.spacedBy(scaled(LogoGap)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(modifier = Modifier.size(HandleSlot), contentAlignment = Alignment.Center) {

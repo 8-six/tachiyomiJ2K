@@ -60,6 +60,7 @@ private fun LazyItemScope.ReorderableTracker(
     val save = {
         currentOnEvent(TrackerDetailsEvent.OrderSaved(TrackerDetailsOrder.TRACKERS, currentOrder.rows.toOrder()))
     }
+
     val placement =
         if (reorder.draggedKey == tracker.key) {
             Modifier.lazyDraggedRow(reorder = reorder, card = liftedCardShape())

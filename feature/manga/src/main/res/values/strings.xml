@@ -77,7 +77,6 @@
     <string name="entry_scanlator_move_up">Move %1$s up</string>
     <string name="entry_scanlator_priority_reset">Reset priority</string>
     <string name="entry_scanlators_order">Priority and merging</string>
-    <string name="entry_categories">Add to categories</string>
     <string name="entry_source_unavailable">The source of this entry isn\'t installed.</string>
     <string name="entry_link_unavailable">This source has no web page for it.</string>
     <string name="entry_refresh_failed">Could not refresh this entry.</string>
@@ -250,7 +249,6 @@
     <string name="entry_show_hidden_chapters">Show hidden chapters</string>
     <string name="entry_chapter_hidden">Hidden</string>
     <string name="entry_text_library_search">Search library</string>
-    <string name="entry_tracking_edit_all">Edit all services</string>
     <string name="entry_tracking_preferred">Preferred service for details</string>
     <string name="entry_tracking_sync">Sync details from trackers</string>
     <string name="entry_tracking_refresh">Refresh tracking</string>
@@ -271,7 +269,7 @@
     <string name="entry_edit_compare_all_current">All current</string>
     <string name="entry_edit_empty">Empty</string>
     <string name="entry_edit_back">Back to the details</string>
-    <string name="entry_edit_auto_fill">Fill in empty</string>
+    <string name="entry_edit_sync">Sync details</string>
     <string name="entry_edit_original">Original: %1$s</string>
     <string name="entry_edit_reset_field">Reset %1$s</string>
     <string name="entry_edit_cover_from_gallery">Choose a picture</string>

@@ -501,7 +501,7 @@ private fun EntryDialogs(
     }
 
     state.categoryPick?.let { pick ->
-        EntryCategoryDialog(
+        EntryCategorySheet(
             pick = pick,
             onPick = { names -> actions.onWorkEvent(EntryWorkEvent.CategoriesPicked(names)) },
             onDismiss = { actions.onWorkEvent(EntryWorkEvent.CategoryPickDismissed) },

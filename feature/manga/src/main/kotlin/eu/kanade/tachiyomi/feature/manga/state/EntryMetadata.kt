@@ -23,6 +23,15 @@ interface EntryMetadata {
     /** J2K's "Sync details from trackers": saves what they say as the user's edits. */
     suspend fun sync(key: WorkKey): EntrySyncResult
 
+    /**
+     * The sync that goes with the user's refresh of the work: what an earlier sync wrote, its cover too, follows the
+     * tracker it came from. [onAsked] runs once there is something to ask. True when a detail changed.
+     */
+    suspend fun follow(
+        key: WorkKey,
+        onAsked: () -> Unit,
+    ): Boolean
+
     /** J2K's "Refresh tracking"; false when it could not run. */
     suspend fun refreshTracking(key: WorkKey): Boolean
 }

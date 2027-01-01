@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -46,8 +47,11 @@ import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
+import eu.kanade.tachiyomi.domain.download.ChapterDownload
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
+import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
@@ -58,6 +62,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryScanlators
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryServicePick
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
@@ -317,10 +322,11 @@ class EntryContentTest {
         show(loaded, actions = EntryActions(onWorkEvent = { work += it }, tracking = EntryTracking(linkedCount = 1)))
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onAllNodesWithText("Tracking").onLast().performClick()
-        composeRule.onNodeWithText("Edit all services").assertExists()
+        composeRule.onNodeWithText("Refresh tracking").assertExists()
         composeRule.onNodeWithText("Migrate").assertDoesNotExist()
         composeRule.onAllNodesWithContentDescription("Back").onLast().performClick()
         composeRule.onNodeWithText("Migrate").assertExists()
+        composeRule.onAllNodesWithText("Tracking").onLast().performClick()
         composeRule.onNodeWithText("Refresh tracking").performClick()
 
         assertEquals(listOf<EntryWorkEvent>(EntryTrackingEvent.Refreshed), work)
@@ -329,19 +335,14 @@ class EntryContentTest {
     @Test
     fun theTrackingSubmenuSendsEachAction() {
         val work = mutableListOf<EntryWorkEvent>()
-        var opened = 0
 
-        show(
-            loaded,
-            actions = EntryActions(onWorkEvent = { work += it }, tracking = EntryTracking(onClick = { opened++ })),
-        )
-        listOf("Edit all services", "Preferred service for details", "Sync details from trackers").forEach { label ->
+        show(loaded, actions = EntryActions(onWorkEvent = { work += it }, tracking = EntryTracking()))
+        listOf("Preferred service for details", "Sync details from trackers").forEach { label ->
             composeRule.onNodeWithContentDescription("More options").performClick()
             composeRule.onAllNodesWithText("Tracking").onLast().performClick()
             composeRule.onNodeWithText(label).performClick()
         }
 
-        assertEquals(1, opened)
         assertEquals(
             listOf<EntryWorkEvent>(
                 EntryTrackingEvent.PreferredServiceRequested,
@@ -367,8 +368,35 @@ class EntryContentTest {
     fun trackingIsNotRefreshedWithoutALinkedTracker() {
         show(loaded, actions = EntryActions(tracking = EntryTracking()))
         composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onAllNodesWithText("Tracking").onLast().performClick()
 
-        composeRule.onNodeWithText("Refresh tracking").assertDoesNotExist()
+        composeRule.onNodeWithText("Refresh tracking").assertIsNotEnabled()
+    }
+
+    @Test
+    fun theDownloadMenuRemovesDownloadsInItsPlace() {
+        val downloaded = loaded.copy(downloads = mapOf("/3" to ChapterDownload(ChapterDownloadStatus.DOWNLOADED)))
+        val ranges = mutableListOf<EntrySelectionEvent>()
+
+        show(downloaded, actions = EntryActions(onSelectionEvent = { ranges += it }))
+        composeRule.onAllNodesWithContentDescription("Download").onLast().performClick()
+        composeRule.onNodeWithText("All unread chapters").assertExists()
+        composeRule.onNodeWithText("Remove downloads").performClick()
+        composeRule.onNodeWithText("All unread chapters").assertDoesNotExist()
+        composeRule.onNodeWithText("Custom range").performClick()
+
+        assertEquals(
+            listOf<EntrySelectionEvent>(EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)),
+            ranges,
+        )
+    }
+
+    @Test
+    fun withoutDownloadsThereIsNothingToRemove() {
+        show(loaded)
+        composeRule.onAllNodesWithContentDescription("Download").onLast().performClick()
+
+        composeRule.onNodeWithText("Remove downloads").assertIsNotEnabled()
     }
 
     @Test

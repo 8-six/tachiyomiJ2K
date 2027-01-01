@@ -18,6 +18,7 @@ internal data class HeaderInputs(
     val isCoverThemed: Boolean,
     val isShowingImages: Boolean,
     val isLocalEpub: Boolean = false,
+    val sourceCoverRevision: Int = 0,
 )
 
 /** J2K's header with the user's edits over the source's values, as its `Manga` getters apply custom info. */
@@ -32,7 +33,13 @@ internal fun buildHeader(
     val status = custom?.status ?: metadata.status
 
     return EntryHeader(
-        cover = EntryCover(key = key, url = metadata.thumbnailUrl, customRevision = inputs.coverRevision),
+        cover =
+            EntryCover(
+                key = key,
+                url = metadata.thumbnailUrl,
+                customRevision = inputs.coverRevision,
+                sourceRevision = inputs.sourceCoverRevision,
+            ),
         author = listOfNotNull(author, artist).distinct().joinToString(", ").ifEmpty { null },
         status = PublicationStatus.entries.getOrNull(status) ?: PublicationStatus.UNKNOWN,
         sourceName = inputs.sourceName,

@@ -75,4 +75,33 @@ class WorkCustomEditing internal constructor(
 
             result
         }
+
+    /** What the last sync wrote in each detail of the work, keyed by the detail; see [setSynced]. */
+    suspend fun synced(key: WorkKey): Map<String, String> =
+        withContext(ioDispatcher) {
+            queries
+                .syncedDetailsByWorkKey(source_id = key.sourceId, path = key.path)
+                .executeAsList()
+                .associate { row -> row.detail to row.value_ }
+        }
+
+    /**
+     * Keeps the [values] a sync from the trackers just saved, so a later one can tell them from what the user typed.
+     * Details missing from [values] keep what they had.
+     */
+    suspend fun setSynced(
+        key: WorkKey,
+        values: Map<String, String>,
+    ): Unit =
+        withContext(ioDispatcher) {
+            queries.transaction {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+                if (work != null) {
+                    values.forEach { (detail, value) ->
+                        queries.setWorkSyncedDetail(work_id = work.id, detail = detail, value_ = value)
+                    }
+                }
+            }
+        }
 }

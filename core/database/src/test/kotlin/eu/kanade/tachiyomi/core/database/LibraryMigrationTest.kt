@@ -169,13 +169,13 @@ class LibraryMigrationTest {
     }
 
     @Test
-    fun `migrated v4 schema matches fresh v4 schema`() {
+    fun `a migrated schema matches a fresh one`() {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { migrated ->
             createVersionThree(migrated)
             TachiDatabase.Schema.migrate(
                 driver = migrated,
                 oldVersion = 3,
-                newVersion = 4,
+                newVersion = TachiDatabase.Schema.version,
             )
 
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { fresh ->

@@ -20,4 +20,5 @@ data class EntryServices(
     val epub: EntryEpubExport,
     val localFiles: EntryLocalFiles,
     val metadata: EntryMetadata,
+    val pictures: EntryPictures,
 )

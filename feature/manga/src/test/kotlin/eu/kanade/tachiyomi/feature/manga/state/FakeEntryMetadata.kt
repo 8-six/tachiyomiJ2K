@@ -10,6 +10,8 @@ class FakeEntryMetadata : EntryMetadata {
     var services = emptyList<EntryDetailsService>()
     var isRefreshing = true
     val refreshed = mutableListOf<WorkKey>()
+    var isFollowed = false
+    var follows = 0
     var lookups = 0
     var coversAnswered = 0
 
@@ -39,6 +41,17 @@ class FakeEntryMetadata : EntryMetadata {
     override suspend fun services(key: WorkKey): List<EntryDetailsService> = services
 
     override suspend fun sync(key: WorkKey): EntrySyncResult = EntrySyncResult.SYNCED
+
+    override suspend fun follow(
+        key: WorkKey,
+        onAsked: () -> Unit,
+    ): Boolean {
+        follows++
+
+        if (isFollowed) onAsked()
+
+        return isFollowed
+    }
 
     override suspend fun refreshTracking(key: WorkKey): Boolean {
         refreshed += key

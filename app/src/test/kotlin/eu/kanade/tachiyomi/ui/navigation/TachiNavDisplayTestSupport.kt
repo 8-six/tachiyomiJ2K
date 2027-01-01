@@ -206,6 +206,7 @@ internal fun graphWithLibrary(
                     epub = { _, _, _ -> EntryEpubResult.NothingToExport },
                     localFiles = { false },
                     metadata = noEntryMetadata(),
+                    pictures = { false },
                 ),
             defaultDispatcher = dispatcher,
             accents = CoverAccents(),
@@ -282,6 +283,11 @@ private fun noEntryMetadata(): EntryMetadata =
         override suspend fun services(key: WorkKey): List<EntryDetailsService> = emptyList()
 
         override suspend fun sync(key: WorkKey): EntrySyncResult = EntrySyncResult.NO_SOURCES
+
+        override suspend fun follow(
+            key: WorkKey,
+            onAsked: () -> Unit,
+        ): Boolean = false
 
         override suspend fun refreshTracking(key: WorkKey): Boolean = true
     }

@@ -1,0 +1,8 @@
+-- What the last sync from the trackers wrote in each of a work's edited details. An edit that still has that value was
+-- not touched by the user since, so the next sync may replace it.
+CREATE TABLE work_synced_detail (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    detail TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY(work_id, detail)
+);

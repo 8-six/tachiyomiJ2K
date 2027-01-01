@@ -85,6 +85,7 @@ class EntryViewModel(
 
     // Read once per open and after each edit: the cover's bytes stay out of the reload after every chapter action.
     private var coverRevision: CoverRevision? = null
+    private var sourceCoverRevision = 0
     private val webViewRetry = WebViewReturnRetry()
 
     val state: StateFlow<EntryUiState> = _state.asStateFlow()
@@ -369,6 +370,7 @@ class EntryViewModel(
             isCoverThemed = preferences.themeMangaDetails().get(),
             isShowingImages = preferences.renderDescriptionImages().get(),
             isLocalEpub = localEpub(),
+            sourceCoverRevision = sourceCoverRevision,
         )
     }
 
@@ -460,6 +462,31 @@ class EntryViewModel(
             removedDownloadsRule.onRemoved(downloadedAmong(shown, removed))?.let { question ->
                 onEvent(EntryEvent.RemovedDownloadsAsked(question))
             }
+
+            if (isAsked && message == null) refreshLooks()
+        }
+    }
+
+    // What a refresh the user asked for brings besides the source's answer: the picture again, for a source that
+    // replaces it at the same address, and the details an earlier sync took from the trackers.
+    private suspend fun refreshLooks() {
+        val cover = _state.value.header.cover
+
+        if (cover != null && cover.customRevision == null && services.pictures.reload(cover)) {
+            sourceCoverRevision++
+            read()
+        }
+
+        if (_state.value.isAskingTrackers) return
+
+        val isChanged =
+            services.metadata.follow(key = key, onAsked = { _state.update { it.copy(isAskingTrackers = true) } })
+
+        _state.update { it.copy(isAskingTrackers = false) }
+
+        if (isChanged) {
+            coverRevision = null
+            read()
         }
     }
 

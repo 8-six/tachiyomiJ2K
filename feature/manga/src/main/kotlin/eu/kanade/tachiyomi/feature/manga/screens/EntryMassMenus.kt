@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,46 +15,37 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
+import eu.kanade.tachiyomi.core.ui.components.TachiDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
+import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
-import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val NEXT_FIVE = 5
 
-/** What J2K's toolbar offers for many chapters at once, from what the list holds now. */
-internal data class EntryMassChoices(
-    val hasDownloads: Boolean,
-    val hasBookmarks: Boolean,
-    val hasUnread: Boolean,
-    val hasRead: Boolean,
-)
+private enum class DownloadPage { DOWNLOAD, REMOVE }
 
-internal val EntryUiState.massChoices: EntryMassChoices
-    get() =
-        EntryMassChoices(
-            hasDownloads = !header.isLocal && downloads.values.any { it.status == ChapterDownloadStatus.DOWNLOADED },
-            hasBookmarks = chapters.any { row -> row.isBookmarked },
-            hasUnread = chapters.any { row -> !row.isRead },
-            hasRead = chapters.any { row -> row.isRead },
-        )
-
-/** J2K's download icon: next, next 5, a custom range, every unread chapter or every chapter. */
+/**
+ * J2K's download icon: the next chapters, the unread ones, every one or a range, and under them what removes downloads,
+ * in place of the same menu.
+ */
 @Composable
 internal fun EntryDownloadMenuButton(
     isEnabled: Boolean,
+    choices: EntryMassChoices,
     onAction: (EntryMassAction) -> Unit,
     onSelectionEvent: (EntrySelectionEvent) -> Unit,
 ) {
     var isOpen by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(DownloadPage.DOWNLOAD) }
     val pick = { action: () -> Unit ->
         isOpen = false
         action()
@@ -60,7 +53,13 @@ internal fun EntryDownloadMenuButton(
 
     Box {
         TachiTooltip(label = stringResource(UiR.string.ui_download)) {
-            TachiIconButton(onClick = { isOpen = true }, enabled = isEnabled) {
+            TachiIconButton(
+                onClick = {
+                    page = DownloadPage.DOWNLOAD
+                    isOpen = true
+                },
+                enabled = isEnabled,
+            ) {
                 Icon(
                     painter = painterResource(UiR.drawable.ic_file_download_24dp),
                     contentDescription = stringResource(UiR.string.ui_download),
@@ -69,30 +68,119 @@ internal fun EntryDownloadMenuButton(
         }
 
         TachiDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            MassEntry(stringResource(R.string.entry_download_next), R.drawable.ic_arrow_downward_24dp) {
-                pick { onAction(EntryMassAction.DOWNLOAD_NEXT) }
-            }
+            TachiMenuPages(page = page) { shown ->
+                when (shown) {
+                    DownloadPage.DOWNLOAD -> {
+                        DownloadEntries(
+                            choices = choices,
+                            onAction = { action -> pick { onAction(action) } },
+                            onRange = { pick { onSelectionEvent(downloadRange) } },
+                            onRemove = { page = DownloadPage.REMOVE },
+                        )
+                    }
 
-            MassEntry(
-                label = pluralStringResource(id = R.plurals.entry_download_next_count, count = NEXT_FIVE, NEXT_FIVE),
-                icon = R.drawable.ic_arrow_downward_24dp,
-            ) {
-                pick { onAction(EntryMassAction.DOWNLOAD_NEXT_5) }
-            }
-
-            MassEntry(stringResource(R.string.entry_download_custom_range), UiR.drawable.ic_select_all_24dp) {
-                pick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DOWNLOAD)) }
-            }
-
-            MassEntry(stringResource(R.string.entry_download_unread), R.drawable.ic_eye_down_24dp) {
-                pick { onAction(EntryMassAction.DOWNLOAD_UNREAD) }
-            }
-
-            MassEntry(stringResource(R.string.entry_download_all), R.drawable.ic_file_download_24dp) {
-                pick { onAction(EntryMassAction.DOWNLOAD_ALL) }
+                    DownloadPage.REMOVE -> {
+                        TachiMenuTitle(
+                            title = stringResource(R.string.entry_remove_downloads),
+                            onBack = { page = DownloadPage.DOWNLOAD },
+                        )
+                        RemoveEntries(
+                            choices = choices,
+                            onAction = { action -> pick { onAction(action) } },
+                            onRange = { pick { onSelectionEvent(removalRange) } },
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+private val downloadRange = EntrySelectionEvent.RangeStarted(EntryBulkAction.DOWNLOAD)
+private val removalRange = EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)
+
+@Composable
+private fun DownloadEntries(
+    choices: EntryMassChoices,
+    onAction: (EntryMassAction) -> Unit,
+    onRange: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    MassEntry(
+        label = stringResource(R.string.entry_download_next),
+        icon = R.drawable.ic_arrow_downward_24dp,
+        isEnabled = choices.hasUnread,
+    ) {
+        onAction(EntryMassAction.DOWNLOAD_NEXT)
+    }
+
+    MassEntry(
+        label = pluralStringResource(id = R.plurals.entry_download_next_count, count = NEXT_FIVE, NEXT_FIVE),
+        icon = R.drawable.ic_chevron_double_down_24dp,
+        isEnabled = choices.hasUnread,
+    ) {
+        onAction(EntryMassAction.DOWNLOAD_NEXT_5)
+    }
+
+    MassEntry(
+        label = stringResource(R.string.entry_download_unread),
+        icon = R.drawable.ic_eye_down_24dp,
+        isEnabled = choices.hasUnread,
+    ) {
+        onAction(EntryMassAction.DOWNLOAD_UNREAD)
+    }
+
+    MassEntry(label = stringResource(R.string.entry_download_all), icon = UiR.drawable.ic_file_download_24dp) {
+        onAction(EntryMassAction.DOWNLOAD_ALL)
+    }
+
+    MassEntry(
+        label = stringResource(R.string.entry_download_custom_range),
+        icon = UiR.drawable.ic_select_all_24dp,
+        onClick = onRange,
+    )
+
+    TachiDivider()
+    MassEntry(
+        label = stringResource(R.string.entry_remove_downloads),
+        icon = R.drawable.ic_download_off_24dp,
+        isEnabled = choices.hasDownloads,
+        hasMore = true,
+        onClick = onRemove,
+    )
+}
+
+@Composable
+private fun RemoveEntries(
+    choices: EntryMassChoices,
+    onAction: (EntryMassAction) -> Unit,
+    onRange: () -> Unit,
+) {
+    MassEntry(
+        label = stringResource(R.string.entry_remove_read),
+        icon = R.drawable.ic_done_all_24dp,
+        isEnabled = choices.hasRead,
+    ) {
+        onAction(EntryMassAction.REMOVE_READ)
+    }
+
+    MassEntry(
+        label = stringResource(R.string.entry_remove_non_bookmarked),
+        icon = R.drawable.ic_bookmark_outline_24dp,
+        isEnabled = choices.hasBookmarks,
+    ) {
+        onAction(EntryMassAction.REMOVE_NON_BOOKMARKED)
+    }
+
+    MassEntry(label = stringResource(R.string.entry_remove_all), icon = R.drawable.ic_delete_24dp) {
+        onAction(EntryMassAction.REMOVE_ALL)
+    }
+
+    MassEntry(
+        label = stringResource(R.string.entry_download_custom_range),
+        icon = UiR.drawable.ic_select_all_24dp,
+        onClick = onRange,
+    )
 }
 
 /** J2K asks before it removes downloads or marks every chapter. */
@@ -149,11 +237,20 @@ internal fun EntryMassConfirmDialog(
 private fun MassEntry(
     label: String,
     icon: Int,
+    isEnabled: Boolean = true,
+    hasMore: Boolean = false,
     onClick: () -> Unit,
 ) {
     TachiMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+        trailingIcon =
+            if (hasMore) {
+                { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+            } else {
+                null
+            },
+        enabled = isEnabled,
         onClick = onClick,
     )
 }

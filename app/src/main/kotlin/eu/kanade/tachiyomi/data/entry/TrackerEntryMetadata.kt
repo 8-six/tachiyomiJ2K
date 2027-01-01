@@ -81,6 +81,15 @@ internal class TrackerEntryMetadata(
             }
         }
 
+    override suspend fun follow(
+        key: WorkKey,
+        onAsked: () -> Unit,
+    ): Boolean {
+        val result = attempt("follow the trackers") { metadata.syncOnPull(key = key, onAsked = onAsked) }
+
+        return result is MetadataSyncResult.Synced && result.changed.isNotEmpty()
+    }
+
     override suspend fun refreshTracking(key: WorkKey): Boolean =
         attempt("refresh tracking") { tracking.refresh(key) } != null
 
@@ -117,6 +126,7 @@ private fun MetadataLookup.toEntryLookup(): EntryLookup =
                     note = cover.note,
                 )
             },
+        bestCoverUrl = bestCoverUrl,
         offers =
             offers.map { (id, details) ->
                 EntryLookupOffer(service = names[id].orEmpty(), fields = details.toFields())

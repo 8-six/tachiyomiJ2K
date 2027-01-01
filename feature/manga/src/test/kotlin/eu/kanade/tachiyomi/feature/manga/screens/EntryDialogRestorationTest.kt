@@ -24,7 +24,7 @@ class EntryDialogRestorationTest {
 
         restoration.setContent {
             TachiTheme(dynamicColor = false) {
-                EntryCategoryDialog(
+                EntryCategorySheet(
                     pick = EntryCategoryPick(names = listOf("Reading"), selected = setOf("Reading")),
                     onPick = { picked = it },
                     onDismiss = {},
@@ -34,7 +34,8 @@ class EntryDialogRestorationTest {
 
         composeRule.onNodeWithText("Reading").performClick()
         restoration.emulateSavedInstanceStateRestore()
-        composeRule.onNodeWithText("OK").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(emptySet<String>(), picked)
     }

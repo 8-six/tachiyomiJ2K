@@ -12,10 +12,12 @@ data class EntryCover(
     val url: String? = null,
     /** Set when the user picked a cover; changes when they pick another, so the image cache reloads it. */
     val customRevision: Long? = null,
+    /** Goes up when the user's refresh got the source's picture again, which may have changed at the same [url]. */
+    val sourceRevision: Int = 0,
 ) {
     /** The source's thumbnail, whatever the user picked. */
     val sourceModel: Any?
-        get() = sourceCover(sourceId = key.sourceId, url = url)
+        get() = sourceCover(sourceId = key.sourceId, url = url, revision = sourceRevision)
 
     /** What Coil loads; null when there is nothing to show. */
     val model: Any?

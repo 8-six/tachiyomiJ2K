@@ -70,7 +70,6 @@
     <string name="entry_scanlator_move_up">Subir %1$s</string>
     <string name="entry_scanlator_priority_reset">Redefinir prioridade</string>
     <string name="entry_scanlators_order">Prioridade e mescla</string>
-    <string name="entry_categories">Adicionar às categorias</string>
     <string name="entry_source_unavailable">A fonte desta série não está instalada.</string>
     <string name="entry_link_unavailable">Esta fonte não tem uma página web para isso.</string>
     <string name="entry_refresh_failed">Não foi possível atualizar esta série.</string>
@@ -252,7 +251,6 @@
     <string name="entry_show_hidden_chapters">Mostrar capítulos ocultos</string>
     <string name="entry_chapter_hidden">Oculto</string>
     <string name="entry_text_library_search">Pesquisar na biblioteca</string>
-    <string name="entry_tracking_edit_all">Editar todos os serviços</string>
     <string name="entry_tracking_preferred">Serviço preferido para detalhes</string>
     <string name="entry_tracking_sync">Sincronizar detalhes do rastreamento</string>
     <string name="entry_tracking_refresh">Atualizar rastreamento</string>
@@ -273,7 +271,7 @@
     <string name="entry_edit_compare_all_current">Tudo atual</string>
     <string name="entry_edit_empty">Vazio</string>
     <string name="entry_edit_back">Voltar aos detalhes</string>
-    <string name="entry_edit_auto_fill">Preencher vazios</string>
+    <string name="entry_edit_sync">Sincronizar</string>
     <string name="entry_edit_original">Original: %1$s</string>
     <string name="entry_edit_reset_field">Restaurar %1$s</string>
     <string name="entry_edit_cover_from_gallery">Escolher imagem</string>

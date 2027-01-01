@@ -84,6 +84,39 @@ class EntryViewModelTest {
         }
 
     @Test
+    fun `a refresh the user asked for gets the picture again and follows the trackers`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                seeded()
+                metadata.isFollowed = true
+
+                val viewModel = viewModel()
+
+                assertEquals(0, metadata.follows)
+                assertTrue(reloadedCovers.isEmpty())
+
+                source.chapters = listOf(SourceChapter(path = "/3", title = "Chapter 3", chapterNumber = 3.0))
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertEquals(1, metadata.follows)
+                assertEquals(1, reloadedCovers.size)
+                assertEquals(
+                    1,
+                    viewModel.state.value.header.cover
+                        ?.sourceRevision,
+                )
+                assertFalse(viewModel.state.value.isAskingTrackers)
+
+                source.failure = IllegalStateException("HTTP error 503: Service unavailable")
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertEquals(1, metadata.follows)
+            }
+        }
+
+    @Test
     fun `a refresh that drops a downloaded chapter asks, and the remembered answer is used next time`() =
         runTest(main.testDispatcher) {
             withFixture(this) {

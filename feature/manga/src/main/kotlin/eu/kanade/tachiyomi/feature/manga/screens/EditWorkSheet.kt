@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.coverModel
 import eu.kanade.tachiyomi.feature.manga.state.isCoverChanged
+import eu.kanade.tachiyomi.feature.manga.state.offeredCoverUrl
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EDIT_WORK_SHEET_TAG = "edit_work_sheet"
@@ -227,6 +228,8 @@ private fun EditFields(
                 EditWorkServiceActions(
                     lookup = lookup,
                     form = form,
+                    coverUrl = state.offeredCoverUrl,
+                    onCover = { url -> onEvent(EntryEditEvent.CoverChosen(url)) },
                     onCompare = { sheet.page = EditSheetPage.COMPARE },
                 )
             }

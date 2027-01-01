@@ -30,6 +30,7 @@ class TrackMetadataSync(
 ) {
     private val covers = TrackCovers(client)
     private val anonymous = AnonymousTrackerSearch()
+    private val synced = SyncedDetails(custom)
 
     /**
      * The tracks of the work whose tracker can provide details, in the order they are asked in: the work's own
@@ -84,8 +85,13 @@ class TrackMetadataSync(
     suspend fun sync(
         key: WorkKey,
         overwrite: Boolean,
+    ): MetadataSyncResult = sync(key = key, overwrite = overwrite, current = settings())
+
+    private suspend fun sync(
+        key: WorkKey,
+        overwrite: Boolean,
+        current: TrackMetadataSettings,
     ): MetadataSyncResult {
-        val current = settings()
         val sources = sources(key)
         val (metadata, failures) = if (sources.isEmpty()) null to emptyList() else fetch(sources, current)
 
@@ -104,7 +110,7 @@ class TrackMetadataSync(
             }
 
             else -> {
-                val applied = apply(key = key, metadata = metadata, overwrite = overwrite)
+                val applied = apply(key = key, metadata = metadata, overwrite = overwrite, current = current)
 
                 applied.copy(warnings = metadata.warnings + failures + applied.warnings)
             }
@@ -119,6 +125,7 @@ class TrackMetadataSync(
         key: WorkKey,
         metadata: TrackWorkMetadata,
         overwrite: Boolean,
+        current: TrackMetadataSettings = settings(),
     ): MetadataSyncResult.Synced {
         val stored = library.getWork(key)
         val source = library.getWorkMetadata(key)
@@ -128,14 +135,26 @@ class TrackMetadataSync(
         }
 
         val edits = custom.info(key = key, withCover = false) ?: WorkCustomInfo()
+        val rules = MetadataEdits(settings = current, isOverwriting = overwrite, synced = synced.untouched(key))
         val (info, changed) =
-            MetadataEdits(settings = settings(), isOverwriting = overwrite)
-                .edit(metadata = metadata, edits = edits, title = stored.work.title, source = source)
-        val coverUrl = metadata.coverUrl?.takeIf { stored.work.isFavorite && (overwrite || !edits.hasCover) }
-        val (cover, warning) = coverUrl?.let { covers.load(it) } ?: CoverChange.Keep to null
-        val all = if (cover == CoverChange.Keep) changed else changed + Field.COVER
+            rules.edit(metadata = metadata, edits = edits, title = stored.work.title, source = source)
+        val coverUrl =
+            metadata.coverUrl?.takeIf {
+                stored.work.isFavorite && rules.isReplacing(field = Field.COVER, isEdited = edits.hasCover)
+            }
 
-        if (all.isNotEmpty()) custom.edit(key = key, info = info, cover = cover)
+        val (cover, warning) = coverUrl?.let { covers.load(it) } ?: CoverChange.Keep to null
+        val isNewCover = cover is CoverChange.Replace && !synced.hasCover(key, cover.bytes)
+        val all = if (isNewCover) changed + Field.COVER else changed
+
+        if (all.isNotEmpty()) {
+            custom.edit(key = key, info = info, cover = if (isNewCover) cover else CoverChange.Keep)
+        }
+
+        // What the trackers say and the work already had is theirs too, or a work synced before would never follow.
+        val written = if (cover is CoverChange.Replace) all + Field.COVER else all
+
+        synced.remember(key = key, fields = written + rules.agreed(metadata = metadata, edits = info))
 
         return MetadataSyncResult.Synced(changed = all, warnings = listOfNotNull(warning))
     }
@@ -162,6 +181,31 @@ class TrackMetadataSync(
     }
 
     /**
+     * The sync when the user refreshes the work itself. With the settings' sync on refresh it is that one; without it,
+     * only the details that an earlier sync wrote, and the user left as they were, follow their tracker. [onAsked]
+     * runs when there is something to sync. Null when nothing was.
+     */
+    suspend fun syncOnPull(
+        key: WorkKey,
+        onAsked: () -> Unit = {},
+    ): MetadataSyncResult? {
+        val current = settings()
+        val followed =
+            if (current.isSyncingOnRefresh) current.fields else current.fields intersect synced.untouched(key)
+
+        return if (followed.isEmpty()) {
+            null
+        } else {
+            onAsked()
+            sync(
+                key = key,
+                overwrite = current.isSyncingOnRefresh && current.isOverwritingEdits,
+                current = current.copy(fields = followed),
+            )
+        }
+    }
+
+    /**
      * What the work's trackers say of it and every cover they have, without saving anything: what the editor offers to
      * pick from. A tracker that fails is named in [MetadataLookup.failures] and never stops the others.
      */
@@ -181,9 +225,12 @@ class TrackMetadataSync(
                 fetch = { (_, found) -> found },
             )
 
+        val offered = answers.flatMap { answer -> answer.covers }.distinctBy { cover -> cover.url }
+
         return MetadataLookup(
             metadata = combined.metadata,
-            covers = answers.flatMap { answer -> answer.covers }.distinctBy { cover -> cover.url },
+            covers = offered,
+            bestCoverUrl = covers.best(TrackWorkMetadata(covers = offered)).coverUrl,
             names = trackers.associate { it.id to it.name },
             offers = details.map { (service, found) -> service.id to found },
             failures = answers.filter { answer -> answer.isFailed }.map { answer -> answer.service.name },

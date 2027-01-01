@@ -100,6 +100,11 @@ class CoverChoicePrefetchTest {
 
         override suspend fun sync(key: WorkKey) = EntrySyncResult.UNCHANGED
 
+        override suspend fun follow(
+            key: WorkKey,
+            onAsked: () -> Unit,
+        ) = false
+
         override suspend fun refreshTracking(key: WorkKey) = true
     }
 }

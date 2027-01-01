@@ -42,6 +42,8 @@ internal class EntryFixture(
     val files = mutableMapOf<String, CoverFile>()
     val epub = FakeEntryEpubExport()
     val metadata = FakeEntryMetadata()
+    val reloadedCovers = mutableListOf<EntryCover>()
+    var isCoverReloaded = true
     var isLocalEpub = false
 
     /** What the app would classify a refresh failure as. */
@@ -163,6 +165,10 @@ internal class EntryFixture(
                         epub = epub,
                         localFiles = { isLocalEpub },
                         metadata = metadata,
+                        pictures = { cover ->
+                            reloadedCovers += cover
+                            isCoverReloaded
+                        },
                     ),
                 preview = preview,
                 defaultDispatcher = buildDispatcher ?: dispatcher,

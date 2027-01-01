@@ -53,6 +53,15 @@ CREATE TABLE work_custom_genre (
     PRIMARY KEY(work_id, position)
 );
 
+-- What the last sync from the trackers wrote in each of a work's edited details. An edit that still has that value was
+-- not touched by the user since, so the next sync may replace it.
+CREATE TABLE work_synced_detail (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    detail TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY(work_id, detail)
+);
+
 CREATE TABLE category (
     id INTEGER NOT NULL PRIMARY KEY,
     name TEXT NOT NULL CHECK(length(name) > 0),
@@ -305,6 +314,14 @@ WHERE work.source_id = ? AND work.path = ?;
 
 deleteWorkCustomInfo:
 DELETE FROM work_custom_info WHERE work_id = ?;
+
+syncedDetailsByWorkKey:
+SELECT work_synced_detail.detail, work_synced_detail.value FROM work_synced_detail
+JOIN work ON work.id = work_synced_detail.work_id
+WHERE work.source_id = ? AND work.path = ?;
+
+setWorkSyncedDetail:
+INSERT OR REPLACE INTO work_synced_detail(work_id, detail, value) VALUES (?, ?, ?);
 
 updateWorkCustomStatusGenres:
 UPDATE work_custom_info SET status = ?, genres_overridden = ? WHERE work_id = ?;

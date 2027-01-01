@@ -38,16 +38,4 @@ class EntryComparisonTest {
         )
         assertEquals(current, current.filledFrom(EntryLookupFields()))
     }
-
-    @Test
-    fun `filling the empty fields leaves the written ones`() {
-        val offered =
-            EntryLookupFields(title = "Ao no Period", artist = "Someone", status = 2, genres = listOf("Drama"))
-
-        assertEquals(current.copy(artist = "Someone"), current.filledWhereEmpty(offered))
-        assertEquals(
-            WorkEditFields(title = "Ao no Period", artist = "Someone", status = 2, genres = listOf("Drama")),
-            WorkEditFields().filledWhereEmpty(offered),
-        )
-    }
 }

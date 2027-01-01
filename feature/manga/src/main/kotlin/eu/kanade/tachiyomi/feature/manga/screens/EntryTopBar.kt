@@ -132,6 +132,7 @@ private fun RowScope.BarActions(
     if (!state.isMissing && !state.header.isLocal) {
         EntryDownloadMenuButton(
             isEnabled = isLoaded && state.chapters.isNotEmpty(),
+            choices = state.massChoices,
             onAction = onMassAction,
             onSelectionEvent = actions.onSelectionEvent,
         )

@@ -22,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h720dp-xhdpi")
-class EntryCategoryDialogTest {
+class EntryCategorySheetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -33,19 +33,20 @@ class EntryCategoryDialogTest {
     fun `a new category is saved, ticked and picked, as in J2K`() {
         show()
 
-        composeRule.onNodeWithText("New category").performClick()
+        composeRule.onNodeWithText("New").performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("Later")
         composeRule.onNodeWithText("Create").performClick()
 
         composeRule.onNodeWithText("Later").assertIsOn()
-        composeRule.onNodeWithText("OK").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(listOf("Later"), created)
         assertEquals(setOf("Reading", "Later"), picked)
     }
 
     @Test
-    fun entryCategoryDialog() {
+    fun entryCategorySheet() {
         show()
 
         composeRule.onAllNodes(isDialog()).onFirst().captureRoboImage()
@@ -54,7 +55,7 @@ class EntryCategoryDialogTest {
     private fun show() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                EntryCategoryDialog(
+                EntryCategorySheet(
                     pick = EntryCategoryPick(names = listOf("Reading", "Done"), selected = setOf("Reading")),
                     onPick = { names -> picked = names },
                     onDismiss = {},

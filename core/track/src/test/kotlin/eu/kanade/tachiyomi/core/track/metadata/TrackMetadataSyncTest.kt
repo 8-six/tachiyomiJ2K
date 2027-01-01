@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.track.metadata
 
+import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackSearch
@@ -308,6 +309,79 @@ class TrackMetadataSyncTest {
         }
 
     @Test
+    fun `pulling a work follows what an earlier sync wrote, the cover too`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(mangaBaka)
+                server.enqueue(cover())
+                server.enqueue(cover(NEW_COVER))
+                mangaBaka.details =
+                    TrackWorkMetadata(title = "First", coverUrl = server.url("/1.png").toString(), status = 2)
+                sync.sync(key = key, overwrite = true)
+                mangaBaka.details =
+                    TrackWorkMetadata(title = "Second", coverUrl = server.url("/2.png").toString(), status = 2)
+
+                assertEquals(MetadataSyncResult.Synced(setOf(Field.TITLE, Field.COVER)), sync.syncOnPull(key))
+                assertEquals("Second", edits()?.title)
+                assertTrue(NEW_COVER.contentEquals(custom.cover(key)))
+            }
+        }
+
+    @Test
+    fun `pulling a work leaves what the user wrote after the sync`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(mangaBaka)
+                server.enqueue(cover())
+                mangaBaka.details =
+                    TrackWorkMetadata(title = "First", authors = "A", coverUrl = server.url("/1.png").toString())
+                sync.sync(key = key, overwrite = true)
+                custom.edit(
+                    key = key,
+                    info = WorkCustomInfo(title = "Mine", author = "A"),
+                    cover = CoverChange.Replace(NEW_COVER),
+                )
+                mangaBaka.details =
+                    TrackWorkMetadata(title = "Second", authors = "B", coverUrl = server.url("/2.png").toString())
+
+                assertEquals(MetadataSyncResult.Synced(setOf(Field.AUTHORS)), sync.syncOnPull(key))
+                assertEquals("Mine", edits()?.title)
+                assertTrue(NEW_COVER.contentEquals(custom.cover(key)))
+                assertEquals(1, server.requestCount)
+            }
+        }
+
+    @Test
+    fun `pulling a work that was never synced asks no tracker`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(mangaBaka)
+                mangaBaka.details = TrackWorkMetadata(title = "First")
+
+                assertNull(sync.syncOnPull(key))
+                assertTrue(mangaBaka.asked.isEmpty())
+
+                settings = settings.copy(isSyncingOnRefresh = true)
+
+                assertEquals(MetadataSyncResult.Synced(setOf(Field.TITLE)), sync.syncOnPull(key))
+            }
+        }
+
+    @Test
+    fun `syncing the same cover again is no change`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(mangaBaka)
+                server.enqueue(cover())
+                server.enqueue(cover())
+                mangaBaka.details = TrackWorkMetadata(coverUrl = server.url("/1.png").toString())
+                sync.sync(key = key, overwrite = true)
+
+                assertEquals(MetadataSyncResult.Synced(emptySet()), sync.sync(key = key, overwrite = true))
+            }
+        }
+
+    @Test
     fun `an untracked tracker without an account is used on an exact title match`() =
         runTest {
             withMetadataFixture(this) {
@@ -368,11 +442,13 @@ class TrackMetadataSyncTest {
         }
 
     @Suppress("MissingUseCall") // The buffer is the response body, which the server reads and closes.
-    private fun cover(): MockResponse = MockResponse.Builder().body(Buffer().write(COVER)).build()
+    private fun cover(bytes: ByteArray = COVER): MockResponse =
+        MockResponse.Builder().body(Buffer().write(bytes)).build()
 
     private companion object {
         const val HTTP_NOT_FOUND = 404
 
         val COVER = byteArrayOf(1, 2, 3, 4)
+        val NEW_COVER = byteArrayOf(5, 6, 7, 8)
     }
 }

@@ -211,18 +211,35 @@ class EditWorkSheetTest {
     }
 
     @Test
-    fun `filling in keeps what is written and takes the rest from the trackers`() {
-        val lookup = EntryLookup(fields = EntryLookupFields(author = "Found", artist = "Found too"))
+    fun `syncing takes every detail the trackers have and the best cover`() {
+        val lookup =
+            EntryLookup(
+                fields = EntryLookupFields(author = "Found", artist = "Found too"),
+                covers = offered.covers,
+                bestCoverUrl = "cover://2",
+            )
 
         show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
-        composeRule.onNodeWithText("Fill in empty").performClick()
-        composeRule.onNodeWithText("Fill in empty").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Sync details from trackers").performClick()
+
+        assertEquals(EntryEditEvent.CoverChosen("cover://2"), events.last())
+
         composeRule.onNodeWithText("Save").performClick()
 
         val saved = (events.last() as EntryEditEvent.Saved).fields
 
-        assertEquals("Tsubasa Yamaguchi", saved.author)
+        assertEquals("Found", saved.author)
         assertEquals("Found too", saved.artist)
+        assertEquals(edit.current.title, saved.title)
+    }
+
+    @Test
+    fun `syncing has nothing to do once the form says what the trackers do`() {
+        val lookup = EntryLookup(fields = EntryLookupFields(author = "Found"), failures = listOf("AniList"))
+
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
+        composeRule.onNodeWithContentDescription("Sync details from trackers").performClick()
+        composeRule.onNodeWithContentDescription("Sync details from trackers").assertIsNotEnabled()
     }
 
     @Test
@@ -238,7 +255,7 @@ class EditWorkSheetTest {
         state = edit.copy(lookup = EntryLookup())
 
         composeRule.onNodeWithText("No tracker has details for this entry").assertExists()
-        composeRule.onNodeWithText("Fill in empty").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Sync details from trackers").assertDoesNotExist()
         composeRule.onNodeWithText("Compare").assertDoesNotExist()
         assertEquals(before, composeRule.onNodeWithText("Description").fetchSemanticsNode().positionInRoot)
     }

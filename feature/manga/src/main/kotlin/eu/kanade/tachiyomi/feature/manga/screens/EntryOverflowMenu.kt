@@ -27,11 +27,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
-import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -44,12 +42,13 @@ private enum class MenuPage(
 ) {
     ROOT(UiR.string.ui_more_options),
     TRACKING(R.string.entry_tracking),
-    REMOVE_DOWNLOADS(R.string.entry_remove_downloads),
 }
 
 /**
- * J2K's overflow menu, with its icons. Tracking and remove downloads open their entries in place, under their title,
- * as J2K's submenus do. [state] is null until the work loads; only migrate and merge show then.
+ * J2K's overflow menu, with its icons, in groups: the chapters, the work's details, where it comes from and the file it
+ * is. Tracking opens its entries in place, under its title. An entry that would do nothing now is disabled, so the menu
+ * keeps its shape; one this work can never use is left out. [state] is null until the work loads; only migrate and
+ * merge show then.
  */
 @Composable
 internal fun EntryOverflowMenu(
@@ -96,15 +95,10 @@ internal fun EntryOverflowMenu(
                     }
 
                     MenuPage.TRACKING -> {
-                        TrackingEntries(actions = actions, onPick = pick)
-                    }
-
-                    MenuPage.REMOVE_DOWNLOADS -> {
-                        RemoveEntries(
-                            hasBookmarks = state?.run { massChoices.hasBookmarks } == true,
+                        TrackingEntries(
+                            isAsking = state?.isAskingTrackers == true,
+                            actions = actions,
                             onPick = pick,
-                            onMassAction = onMassAction,
-                            onSelectionEvent = actions.onSelectionEvent,
                         )
                     }
                 }
@@ -113,7 +107,7 @@ internal fun EntryOverflowMenu(
     }
 }
 
-@Suppress("LongParameterList", "CyclomaticComplexMethod", "CognitiveComplexMethod") // One flat list of entries.
+@Suppress("LongParameterList") // What the groups under it need.
 @Composable
 private fun ColumnScope.RootEntries(
     state: EntryUiState?,
@@ -123,60 +117,76 @@ private fun ColumnScope.RootEntries(
     onScanlators: () -> Unit,
     onMassAction: (EntryMassAction) -> Unit,
 ) {
-    val loaded = state
-
-    if (loaded != null) {
-        MarkEntries(state = loaded, onPick = onPick, onMassAction = onMassAction)
-
-        if (actions.tracking != null) {
-            Entry(R.string.entry_tracking, painterResource(R.drawable.ic_sync_24dp), hasMore = true) {
-                onPage(MenuPage.TRACKING)
-            }
-        }
-
-        // Without a linked tracker there is nothing to refresh.
-        if (actions.tracking != null && actions.tracking.linkedCount > 0) {
-            Entry(R.string.entry_tracking_refresh, painterResource(R.drawable.ic_history_24dp)) {
-                onPick { actions.onWorkEvent(EntryTrackingEvent.Refreshed) }
-            }
-        }
-
-        if (loaded.massChoices.hasDownloads) {
-            Entry(R.string.entry_remove_downloads, painterResource(R.drawable.ic_download_off_24dp), hasMore = true) {
-                onPage(MenuPage.REMOVE_DOWNLOADS)
-            }
-        }
-
-        Entry(UiR.string.ui_edit, rememberVectorPainter(Icons.Filled.Edit)) {
-            onPick { actions.onEditEvent(EntryEditEvent.Opened) }
-        }
-
+    if (state != null) {
+        MarkEntries(choices = state.massChoices, onPick = onPick, onMassAction = onMassAction)
         TachiDivider()
-        Entry(UiR.string.ui_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
+        DetailEntries(
+            state = state,
+            actions = actions,
+            onPick = onPick,
+            onPage = onPage,
+            onScanlators = onScanlators,
+        )
+        TachiDivider()
+        Entry(UiR.string.ui_refresh, rememberVectorPainter(Icons.Filled.Refresh), isEnabled = !state.isRefreshing) {
             onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) }
-        }
-
-        if (loaded.scanlators.order.size > 1) {
-            Entry(R.string.entry_scanlators, painterResource(R.drawable.ic_person_outline_24dp)) {
-                onPick(onScanlators)
-            }
-        }
-
-        loaded.readAsTarget?.let { kind ->
-            val label = if (kind == MediaKind.NOVEL) R.string.entry_read_as_book else R.string.entry_read_as_comic
-
-            Entry(label, painterResource(UiR.drawable.ic_book_24dp)) {
-                onPick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) }
-            }
-        }
-
-        if (loaded.isEpubExportable) {
-            Entry(R.string.entry_export_epub, painterResource(R.drawable.ic_file_download_24dp)) {
-                onPick { actions.onWorkEvent(EntryEpubEvent.Opened) }
-            }
         }
     }
 
+    SourceEntries(state = state, actions = actions, onPick = onPick)
+
+    if (state != null && (state.readAsTarget != null || state.isEpubExportable)) {
+        TachiDivider()
+        FileEntries(state = state, actions = actions, onPick = onPick)
+    }
+}
+
+@Composable
+private fun ColumnScope.MarkEntries(
+    choices: EntryMassChoices,
+    onPick: (() -> Unit) -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
+) {
+    Entry(R.string.entry_mark_all_read, painterResource(R.drawable.ic_done_all_24dp), isEnabled = choices.hasUnread) {
+        onPick { onMassAction(EntryMassAction.MARK_ALL_READ) }
+    }
+
+    Entry(R.string.entry_mark_all_unread, painterResource(R.drawable.ic_eye_off_24dp), isEnabled = choices.hasRead) {
+        onPick { onMassAction(EntryMassAction.MARK_ALL_UNREAD) }
+    }
+}
+
+@Composable
+private fun ColumnScope.DetailEntries(
+    state: EntryUiState,
+    actions: EntryActions,
+    onPick: (() -> Unit) -> Unit,
+    onPage: (MenuPage) -> Unit,
+    onScanlators: () -> Unit,
+) {
+    Entry(UiR.string.ui_edit, rememberVectorPainter(Icons.Filled.Edit)) {
+        onPick { actions.onEditEvent(EntryEditEvent.Opened) }
+    }
+
+    if (state.scanlators.order.size > 1) {
+        Entry(R.string.entry_scanlators, painterResource(R.drawable.ic_person_outline_24dp)) {
+            onPick(onScanlators)
+        }
+    }
+
+    if (actions.tracking != null) {
+        Entry(R.string.entry_tracking, painterResource(R.drawable.ic_sync_24dp), hasMore = true) {
+            onPage(MenuPage.TRACKING)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.SourceEntries(
+    state: EntryUiState?,
+    actions: EntryActions,
+    onPick: (() -> Unit) -> Unit,
+) {
     actions.merge?.let { merge ->
         Entry(
             label = if (merge.isMerged) R.string.entry_merged_sources else R.string.entry_merge_with,
@@ -195,65 +205,49 @@ private fun ColumnScope.RootEntries(
 }
 
 @Composable
-private fun ColumnScope.MarkEntries(
+private fun ColumnScope.FileEntries(
     state: EntryUiState,
-    onPick: (() -> Unit) -> Unit,
-    onMassAction: (EntryMassAction) -> Unit,
-) {
-    if (state.massChoices.hasUnread) {
-        Entry(R.string.entry_mark_all_read, painterResource(R.drawable.ic_done_all_24dp)) {
-            onPick { onMassAction(EntryMassAction.MARK_ALL_READ) }
-        }
-    }
-
-    if (state.massChoices.hasRead) {
-        Entry(R.string.entry_mark_all_unread, painterResource(R.drawable.ic_eye_off_24dp)) {
-            onPick { onMassAction(EntryMassAction.MARK_ALL_UNREAD) }
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.TrackingEntries(
     actions: EntryActions,
     onPick: (() -> Unit) -> Unit,
 ) {
-    Entry(R.string.entry_tracking_edit_all, rememberVectorPainter(Icons.Filled.Edit)) {
-        onPick { actions.tracking?.run { onClick() } }
-    }
+    state.readAsTarget?.let { kind ->
+        val label = if (kind == MediaKind.NOVEL) R.string.entry_read_as_book else R.string.entry_read_as_comic
 
-    Entry(R.string.entry_tracking_preferred, rememberVectorPainter(Icons.Filled.Star)) {
-        onPick { actions.onWorkEvent(EntryTrackingEvent.PreferredServiceRequested) }
-    }
-
-    Entry(R.string.entry_tracking_sync, painterResource(R.drawable.ic_auto_fix_24dp)) {
-        onPick { actions.onWorkEvent(EntryTrackingEvent.DetailsSyncRequested) }
-    }
-}
-
-@Composable
-private fun ColumnScope.RemoveEntries(
-    hasBookmarks: Boolean,
-    onPick: (() -> Unit) -> Unit,
-    onMassAction: (EntryMassAction) -> Unit,
-    onSelectionEvent: (EntrySelectionEvent) -> Unit,
-) {
-    Entry(R.string.entry_remove_all, painterResource(R.drawable.ic_delete_24dp)) {
-        onPick { onMassAction(EntryMassAction.REMOVE_ALL) }
-    }
-
-    if (hasBookmarks) {
-        Entry(R.string.entry_remove_non_bookmarked, painterResource(R.drawable.ic_bookmark_outline_24dp)) {
-            onPick { onMassAction(EntryMassAction.REMOVE_NON_BOOKMARKED) }
+        Entry(label, painterResource(UiR.drawable.ic_book_24dp)) {
+            onPick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) }
         }
     }
 
-    Entry(R.string.entry_remove_read, painterResource(R.drawable.ic_done_all_24dp)) {
-        onPick { onMassAction(EntryMassAction.REMOVE_READ) }
+    if (state.isEpubExportable) {
+        Entry(R.string.entry_export_epub, painterResource(UiR.drawable.ic_file_download_24dp)) {
+            onPick { actions.onWorkEvent(EntryEpubEvent.Opened) }
+        }
+    }
+}
+
+// The trackers themselves are under the page's own Tracking button, so only what it does not have is here.
+@Composable
+private fun ColumnScope.TrackingEntries(
+    isAsking: Boolean,
+    actions: EntryActions,
+    onPick: (() -> Unit) -> Unit,
+) {
+    val hasLinked = actions.tracking != null && actions.tracking.linkedCount > 0
+
+    Entry(
+        label = R.string.entry_tracking_refresh,
+        icon = painterResource(R.drawable.ic_history_24dp),
+        isEnabled = hasLinked && !isAsking,
+    ) {
+        onPick { actions.onWorkEvent(EntryTrackingEvent.Refreshed) }
     }
 
-    Entry(R.string.entry_download_custom_range, painterResource(UiR.drawable.ic_select_all_24dp)) {
-        onPick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)) }
+    Entry(R.string.entry_tracking_sync, painterResource(R.drawable.ic_auto_fix_24dp), isEnabled = !isAsking) {
+        onPick { actions.onWorkEvent(EntryTrackingEvent.DetailsSyncRequested) }
+    }
+
+    Entry(R.string.entry_tracking_preferred, rememberVectorPainter(Icons.Filled.Star), isEnabled = !isAsking) {
+        onPick { actions.onWorkEvent(EntryTrackingEvent.PreferredServiceRequested) }
     }
 }
 
@@ -262,6 +256,7 @@ private fun Entry(
     label: Int,
     icon: Painter,
     hasMore: Boolean = false,
+    isEnabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     TachiMenuItem(
@@ -273,6 +268,7 @@ private fun Entry(
             } else {
                 null
             },
+        enabled = isEnabled,
         onClick = onClick,
     )
 }

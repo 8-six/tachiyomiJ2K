@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.ui.components.CategoryNameDialog
+import eu.kanade.tachiyomi.core.ui.components.LazyReorder
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
@@ -222,7 +223,7 @@ private fun CategoriesList(
 ) {
     val state = editor.state
     val listState = rememberLazyListState()
-    val reorder = remember(listState) { CategoryReorderState(listState) }
+    val reorder = remember(listState) { LazyReorder(listState) { key -> key is Long } }
     val order = remember(state.categories) { CategoryOrder(state.categories) }
     val drag = remember(order, reorder) { CategoryDrag(order = order, reorder = reorder) }
     var isWhole by rememberSaveable { mutableStateOf(false) }

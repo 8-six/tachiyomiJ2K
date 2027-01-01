@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
@@ -8,26 +7,22 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
+import eu.kanade.tachiyomi.core.ui.components.LazyReorder
+import eu.kanade.tachiyomi.core.ui.components.lazyDraggedRow
+import eu.kanade.tachiyomi.core.ui.components.lazyReorderHandle
 import eu.kanade.tachiyomi.core.ui.components.liftedCardShape
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.core.ui.R as UiR
-
-private val DragElevation = 6.dp
 
 /** Where the pointer drags a category to, and the order that comes of it. */
 @Immutable
 internal data class CategoryDrag(
     val order: CategoryOrder,
-    val reorder: CategoryReorderState,
+    val reorder: LazyReorder,
 )
 
 /**
@@ -48,8 +43,14 @@ internal fun LazyItemScope.ReorderableCategory(
     val currentOrder by rememberUpdatedState(order)
     val currentOnReorder by rememberUpdatedState(onReorder)
     val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnReorder(ids) }
-    val isDragged = reorder.draggedId == row.id
-    val placement = if (isDragged) Modifier.dragged(reorder = reorder, card = liftedCardShape()) else tachiRowMotion()
+    val isDragged = reorder.draggedKey == row.id
+    val placement =
+        if (isDragged) {
+            Modifier.lazyDraggedRow(reorder = reorder, card = liftedCardShape())
+        } else {
+            tachiRowMotion()
+        }
+
     val moveLabels = stringResource(UiR.string.ui_move_up) to stringResource(UiR.string.ui_move_down)
 
     Box(
@@ -61,25 +62,15 @@ internal fun LazyItemScope.ReorderableCategory(
             ) { to -> reordered(order.move(index = index, to = to)) },
     ) {
         content(
-            Modifier.categoryDrag(
-                id = row.id,
+            Modifier.lazyReorderHandle(
+                key = row.id,
                 reorder = reorder,
-                onMove = { from, to -> currentOrder.trade(from = from, to = to) },
+                onMove = { from, to -> currentOrder.trade(from = from as Long, to = to as Long) },
                 onEnd = { isDropped -> if (isDropped) reordered(currentOrder.drop()) else currentOrder.cancel() },
             ),
         )
     }
 }
-
-private fun Modifier.dragged(
-    reorder: CategoryReorderState,
-    card: Shape,
-): Modifier =
-    zIndex(1f).graphicsLayer {
-        translationY = reorder.offset
-        shape = card
-        shadowElevation = DragElevation.toPx()
-    }
 
 // Screen readers move a category past one sibling at a time; a row offers only the ways it can go.
 private fun Modifier.moveActions(
@@ -104,29 +95,4 @@ private fun Modifier.moveActions(
                     }
                 },
             )
-    }
-
-// onEnd tells a drop from a cancelled drag.
-private fun Modifier.categoryDrag(
-    id: Long,
-    reorder: CategoryReorderState,
-    onMove: (from: Long, to: Long) -> Unit,
-    onEnd: (Boolean) -> Unit,
-): Modifier =
-    pointerInput(id) {
-        detectDragGestures(
-            onDragStart = { reorder.start(id) },
-            onDrag = { change, amount ->
-                change.consume()
-                reorder.drag(delta = amount.y, onMove = onMove)
-            },
-            onDragEnd = {
-                reorder.end()
-                onEnd(true)
-            },
-            onDragCancel = {
-                reorder.end()
-                onEnd(false)
-            },
-        )
     }

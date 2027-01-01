@@ -7,12 +7,12 @@
 Branch `next`, sem ancestral comum com a `master`. A reconstrução do J2K está inteira nela. As versões antigas deste
 arquivo e dos planos saíram em `d318ce3bc`; `git show d318ce3bc^:HANDOFF.md` mostra a última, com cada decisão do dono.
 
-| Frente                                        | Estado                                                            |
-| --------------------------------------------- | ----------------------------------------------------------------- |
-| Ambiente na nuvem (`tools/cloud/setup.sh`)    | feito                                                             |
-| Verificação no commit e no push para a `next` | feito, na branch `chore/local-checks`                             |
-| Trocar o CI pela verificação local            | pronto em `ci/manual-only`, espera o sim do dono                  |
-| Correções de interface, dados e leitor        | em curso, uma branch para cada ajudante; só entram com o sim dele |
+| Frente                                        | Estado                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| Ambiente na nuvem (`tools/cloud/setup.sh`)    | feito                                                              |
+| Verificação no commit e no push para a `next` | feito                                                              |
+| Trocar o CI pela verificação local            | pronto em `ci/manual-only`, espera o sim do dono                   |
+| Correções de interface, dados e leitor        | em curso, uma branch para cada ajudante, em lotes de uns 3 commits |
 
 ## Falta provar num celular
 
@@ -22,8 +22,8 @@ arquivo e dos planos saíram em `d318ce3bc`; `git show d318ce3bc^:HANDOFF.md` mo
 
 ## Ajudantes em paralelo
 
-- Cada um trabalha na sua máquina e na sua branch. Quem cuida do fluxo revisa e junta as branches numa só, fora da
-  `next`.
+- Cada um trabalha na sua máquina e na sua branch. Quem cuida do fluxo revisa, junta e leva à `next` em lotes de uns 3
+  commits, com o CI de um lote verde antes do seguinte.
 - **`:core:ui` e `:core:designsystem` têm um dono por vez.** Uma mudança ali redesenha todas as telas e as imagens de
   teste.
 - **Um celular tem um ajudante por vez.** O A54 é de quem cuida da interface. O G53 alterna entre dados e leitor.

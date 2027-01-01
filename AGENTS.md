@@ -89,6 +89,7 @@ Every new string goes in `values` and `values-pt-rBR` together.
 
 ## Commits
 
-Work on a branch of your own. It enters `next` only after the owner says yes. Conventional commit with only a subject,
-unsigned, without trailers; `scripts/hooks/commit-msg` refuses any other. A push to `next` that touches more than
-Markdown publishes the `tachi-nightly` prerelease.
+Work on a branch of your own. Whoever integrates reviews it and puts about three reviewed commits at a time in `next`,
+and waits for its CI before the next batch. A change to the CI, the release or a lint rule needs the owner's yes first.
+Conventional commit with only a subject, unsigned, without trailers; `scripts/hooks/commit-msg` refuses any other. A
+push to `next` that touches more than Markdown publishes the `tachi-nightly` prerelease.

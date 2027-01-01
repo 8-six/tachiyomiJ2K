@@ -11,13 +11,15 @@ import kotlin.math.roundToInt
 
 /**
  * J2K's search-only bar for the small toolbar setting: the whole bar follows the scroll, out of view
- * on the way down and back on the way up, as [scrollBehavior] (an enter-always one) moves it.
+ * on the way down and back on the way up, as [scrollBehavior] (an enter-always one) moves it. [isPinned] brings it
+ * whole into view and holds it there.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryScrollAwayBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    isPinned: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val state = scrollBehavior.state
@@ -30,9 +32,13 @@ internal fun LibraryScrollAwayBar(
 
         // Reading the offset here keeps scrolling to a relayout, with no recomposition.
         val height =
-            (placeable.height + state.heightOffset)
-                .roundToInt()
-                .coerceIn(minimumValue = 0, maximumValue = placeable.height)
+            if (isPinned) {
+                placeable.height
+            } else {
+                (placeable.height + state.heightOffset)
+                    .roundToInt()
+                    .coerceIn(minimumValue = 0, maximumValue = placeable.height)
+            }
 
         layout(constraints.maxWidth, height) { placeable.place(x = 0, y = height - placeable.height) }
     }

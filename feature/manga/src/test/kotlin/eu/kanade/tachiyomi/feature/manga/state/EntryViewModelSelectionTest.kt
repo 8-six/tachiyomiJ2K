@@ -130,7 +130,7 @@ class EntryViewModelSelectionTest {
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/3"))
 
             assertTrue(EntryBulkAction.MARK_UNREAD in viewModel.state.value.bulkActions)
-            assertEquals(emptyList<EntryBulkAction>(), viewModel.state.value.extraBulkActions)
+            assertEquals(listOf(EntryBulkAction.HIDE), viewModel.state.value.extraBulkActions)
             assertEquals(
                 "/3",
                 viewModel.state.value.pickedChapter
@@ -140,7 +140,10 @@ class EntryViewModelSelectionTest {
             viewModel.onEvent(EntrySelectionEvent.Toggled("/2"))
 
             assertTrue(EntryBulkAction.MARK_READ in viewModel.state.value.bulkActions)
-            assertEquals(listOf(EntryBulkAction.MARK_UNREAD), viewModel.state.value.extraBulkActions)
+            assertEquals(
+                listOf(EntryBulkAction.MARK_UNREAD, EntryBulkAction.HIDE),
+                viewModel.state.value.extraBulkActions,
+            )
             assertEquals(null, viewModel.state.value.pickedChapter)
         }
 
@@ -154,7 +157,10 @@ class EntryViewModelSelectionTest {
             viewModel.onEvent(EntrySelectionEvent.LongPressed("/1"))
 
             assertTrue(EntryBulkAction.BOOKMARK in viewModel.state.value.bulkActions)
-            assertEquals(listOf(EntryBulkAction.REMOVE_BOOKMARK), viewModel.state.value.extraBulkActions)
+            assertEquals(
+                listOf(EntryBulkAction.REMOVE_BOOKMARK, EntryBulkAction.HIDE),
+                viewModel.state.value.extraBulkActions,
+            )
 
             viewModel.onBulkAction(EntryBulkAction.BOOKMARK)
             settle()

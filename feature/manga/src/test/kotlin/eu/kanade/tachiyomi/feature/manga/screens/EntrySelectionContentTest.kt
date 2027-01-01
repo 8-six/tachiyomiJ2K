@@ -226,7 +226,8 @@ class EntrySelectionContentTest {
         openMenu()
         composeRule.onNodeWithText("Remove bookmark").performClick()
         composeRule.onNodeWithText("Download").performClick()
-        composeRule.onNodeWithContentDescription("Delete downloads").performClick()
+        openMenu()
+        composeRule.onNodeWithText("Delete downloads").performClick()
         composeRule.onNodeWithText("Delete the download of 1 chapter?").assertExists()
         composeRule.onNodeWithText("Delete").performClick()
 

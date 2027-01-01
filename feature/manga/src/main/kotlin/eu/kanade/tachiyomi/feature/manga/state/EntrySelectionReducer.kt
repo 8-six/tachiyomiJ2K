@@ -41,30 +41,24 @@ internal fun EntrySelection.within(rows: List<EntryChapterRow>): EntrySelection 
     return copy(paths = kept, anchor = anchor?.takeIf { path -> path in kept })
 }
 
-/** The buttons of the selection bar: only actions that would change a picked chapter, one per kind of change. */
+/**
+ * The buttons of the selection bar, always as many and in the same order: read, bookmark and download. Each offers what
+ * is still missing from a pick, and the way back once no pick misses it.
+ */
 val EntryUiState.bulkActions: List<EntryBulkAction>
     get() {
         val picked = pickedRows
-        val statuses = picked.mapNotNull { row -> row.download?.status }.toSet()
 
         if (picked.isEmpty()) return emptyList()
 
-        return buildList {
-            add(if (picked.any { row -> !row.isRead }) EntryBulkAction.MARK_READ else EntryBulkAction.MARK_UNREAD)
-            add(
-                if (picked.any { row -> !row.isBookmarked }) {
-                    EntryBulkAction.BOOKMARK
-                } else {
-                    EntryBulkAction.REMOVE_BOOKMARK
-                },
-            )
-
-            if (ChapterDownloadStatus.NOT_DOWNLOADED in statuses) add(EntryBulkAction.DOWNLOAD)
-            if (ChapterDownloadStatus.DOWNLOADED in statuses) add(EntryBulkAction.DELETE_DOWNLOAD)
-        }
+        return listOf(
+            if (picked.any { row -> !row.isRead }) EntryBulkAction.MARK_READ else EntryBulkAction.MARK_UNREAD,
+            if (picked.any { row -> !row.isBookmarked }) EntryBulkAction.BOOKMARK else EntryBulkAction.REMOVE_BOOKMARK,
+            picked.downloadActions().firstOrNull() ?: EntryBulkAction.DOWNLOAD,
+        )
     }
 
-/** What the bar leaves to its menu: the way back for picks that are read or bookmarked only in part. */
+/** What the bar leaves to its menu: the way back for picks that differ, and hiding them from the list. */
 val EntryUiState.extraBulkActions: List<EntryBulkAction>
     get() {
         val picked = pickedRows
@@ -72,8 +66,34 @@ val EntryUiState.extraBulkActions: List<EntryBulkAction>
         return buildList {
             if (picked.distinctBy { row -> row.isRead }.size > 1) add(EntryBulkAction.MARK_UNREAD)
             if (picked.distinctBy { row -> row.isBookmarked }.size > 1) add(EntryBulkAction.REMOVE_BOOKMARK)
+
+            addAll(picked.downloadActions().drop(1))
+
+            if (picked.any { row -> !row.isHidden }) add(EntryBulkAction.HIDE)
+            if (picked.any { row -> row.isHidden }) add(EntryBulkAction.UNHIDE)
         }
     }
+
+/** False for the chapters of a local work, which are already files on the device. */
+val EntryUiState.arePicksDownloadable: Boolean
+    get() = pickedRows.downloadActions().isNotEmpty()
+
+// What the downloads of the picks allow, the first of them for the bar.
+private fun List<EntryChapterRow>.downloadActions(): List<EntryBulkAction> {
+    val statuses = mapNotNull { row -> row.download?.status }.toSet()
+
+    return buildList {
+        if (statuses.any { status -> status in MissingStatuses }) add(EntryBulkAction.DOWNLOAD)
+        if (ChapterDownloadStatus.DOWNLOADED in statuses) add(EntryBulkAction.DELETE_DOWNLOAD)
+        if (statuses.any { status -> status in WaitingStatuses }) add(EntryBulkAction.CANCEL_DOWNLOAD)
+    }
+}
+
+/** Neither saved nor on the way: "Download" queues these. */
+internal val MissingStatuses = setOf(ChapterDownloadStatus.NOT_DOWNLOADED, ChapterDownloadStatus.ERROR)
+
+/** In the queue, where "Cancel" takes them out. */
+internal val WaitingStatuses = setOf(ChapterDownloadStatus.QUEUED, ChapterDownloadStatus.DOWNLOADING)
 
 /** The one picked chapter, which the bar's menu is then about. */
 val EntryUiState.pickedChapter: EntryChapterRow?

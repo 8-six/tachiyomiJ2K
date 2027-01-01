@@ -27,16 +27,17 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuTitle
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
+import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.icon
 import eu.kanade.tachiyomi.feature.manga.components.label
+import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
-import eu.kanade.tachiyomi.feature.manga.state.actions
 import eu.kanade.tachiyomi.feature.manga.state.extraBulkActions
 import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.pickedChapter
@@ -44,9 +45,6 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // A long chapter title wraps instead of widening the menu.
 private val HeaderMaxWidth = 280.dp
-
-// The selection bar has a button for each.
-private val BarDownloadActions = setOf(ChapterDownloadAction.DOWNLOAD, ChapterDownloadAction.DELETE)
 
 // The colors J2K's bookmark menu offers, by the names the library filter also reads.
 private val BookmarkColorNames =
@@ -60,10 +58,6 @@ private val BookmarkColorNames =
         "pink" to R.string.entry_color_pink,
     )
 
-/** Whether the selection bar's "More" has something to open. */
-internal val EntryUiState.hasSelectionMenu: Boolean
-    get() = pickedChapter != null || extraBulkActions.isNotEmpty() || isSelectionEpubExportable
-
 /**
  * What the selection bar has no button for. One picked chapter gets all of J2K's chapter sheet; several get the bulk
  * actions left over. A novel adds "Export as EPUB" while a pick is downloaded.
@@ -73,6 +67,7 @@ internal fun EntrySelectionMenu(
     state: EntryUiState,
     isOpen: Boolean,
     onDismiss: () -> Unit,
+    onBulkAction: (EntryBulkAction) -> Unit,
     actions: EntryActions,
 ) {
     var isPickingColor by remember { mutableStateOf(false) }
@@ -110,7 +105,7 @@ internal fun EntrySelectionMenu(
                     icon = action.icon,
                     onClick = {
                         close()
-                        actions.onBulkAction(action)
+                        onBulkAction(action)
                     },
                 )
             }
@@ -159,19 +154,15 @@ private fun ColumnScope.ChapterItems(
         onClick = onPickColor,
     )
 
-    (chapter.download?.actions.orEmpty() - BarDownloadActions).forEach { action ->
+    if (chapter.download?.status == ChapterDownloadStatus.QUEUED) {
+        val action = ChapterDownloadAction.START_NOW
+
         MenuItem(
-            label = action.label(),
-            icon = action.icon(),
+            label = R.string.entry_download_start_now,
+            icon = R.drawable.ic_arrow_downward_24dp,
             onClick = { onEvent(EntryChapterEvent.DownloadRequested(path = path, action = action)) },
         )
     }
-
-    MenuItem(
-        label = if (chapter.isHidden) R.string.entry_unhide_chapter else R.string.entry_hide_chapter,
-        icon = R.drawable.ic_block_24dp,
-        onClick = { onEvent(EntryChapterEvent.HiddenToggled(path)) },
-    )
 }
 
 @Composable
@@ -261,11 +252,3 @@ private fun MenuItem(
         onClick = onClick,
     )
 }
-
-private fun ChapterDownloadAction.icon(): Int =
-    when (this) {
-        ChapterDownloadAction.DOWNLOAD, ChapterDownloadAction.RETRY -> R.drawable.ic_file_download_24dp
-        ChapterDownloadAction.START_NOW -> R.drawable.ic_arrow_downward_24dp
-        ChapterDownloadAction.CANCEL -> R.drawable.ic_download_off_24dp
-        ChapterDownloadAction.DELETE -> R.drawable.ic_delete_24dp
-    }

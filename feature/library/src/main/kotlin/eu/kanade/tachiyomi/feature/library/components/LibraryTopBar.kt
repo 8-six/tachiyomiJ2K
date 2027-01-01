@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiBarSwap
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
@@ -137,39 +137,41 @@ internal fun LibraryTopBar(
     }
 
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
-        when {
-            isLargeToolbar -> {
-                TachiCollapsingTitle(
-                    title = title,
-                    scrollBehavior = scrollBehavior,
-                    toolbarRowHeight = ToolbarRowHeight,
-                    modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
-                    actions = {
-                        if (selectionBar == null) {
-                            menu()
-                        } else {
-                            // The menu leaves its height, which is the title's, so the list under it stays still.
-                            Spacer(modifier = Modifier.height(LocalTachiSpacing.current.control))
-                        }
-                    },
-                )
+        if (isLargeToolbar) {
+            TachiCollapsingTitle(
+                title = title,
+                scrollBehavior = scrollBehavior,
+                toolbarRowHeight = ToolbarRowHeight,
+                modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
+                actions = {
+                    TitleMenu(isShown = selectionBar == null, menu = menu)
+                },
+            )
 
-                searchRow()
-            }
-
-            // Picking entries keeps the selection bar on screen whatever the scroll did.
-            selectionBar != null -> {
-                searchRow()
-            }
-
-            else -> {
-                LibraryScrollAwayBar(scrollBehavior = scrollBehavior) { Column { searchRow() } }
+            searchRow()
+        } else {
+            // Picking entries keeps the bar on screen whatever the scroll did.
+            LibraryScrollAwayBar(scrollBehavior = scrollBehavior, isPinned = selectionBar != null) {
+                Column { searchRow() }
             }
         }
     }
 }
 
-// J2K's selection mode takes the search card's place while entries are picked.
+// The menu leaves its height, which is the title's, so the list under it stays still.
+@Composable
+private fun TitleMenu(
+    isShown: Boolean,
+    menu: @Composable () -> Unit,
+) {
+    val fade = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+
+    Box(modifier = Modifier.height(LocalTachiSpacing.current.control)) {
+        AnimatedVisibility(visible = isShown, enter = fadeIn(fade), exit = fadeOut(fade)) { menu() }
+    }
+}
+
+// The selection takes over the search card while entries are picked.
 @Composable
 private fun SearchRow(
     search: LibrarySearchBarState,
@@ -177,31 +179,14 @@ private fun SearchRow(
     elevation: Dp,
     actions: @Composable RowScope.(isSearching: Boolean) -> Unit,
 ) {
-    val isReduced = LocalReduceMotion.current
-    // The picks are gone while the bar fades out, so it leaves with the last ones.
-    var lastSelectionBar by remember { mutableStateOf(selectionBar) }
-
-    if (selectionBar != null) lastSelectionBar = selectionBar
-
-    AnimatedContent(
-        targetState = selectionBar != null,
-        modifier = Modifier.fillMaxWidth(),
-        transitionSpec = { tachiFadeThrough(isReduced) },
-        contentAlignment = Alignment.TopCenter,
-        label = "search or selection",
-    ) { isSelecting ->
-        if (isSelecting) {
-            lastSelectionBar?.invoke()
-        } else {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                LibrarySearchCard(
-                    searchState = search,
-                    elevation = elevation,
-                    modifier = Modifier.widthIn(max = LibrarySurfaceMaxWidth).tachiSearchCardPlace(),
-                    actions = actions,
-                )
-            }
-        }
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        LibrarySearchCard(
+            searchState = search,
+            selectionBar = selectionBar,
+            elevation = elevation,
+            modifier = Modifier.widthIn(max = LibrarySurfaceMaxWidth).tachiSearchCardPlace(),
+            actions = actions,
+        )
     }
 }
 
@@ -248,6 +233,7 @@ private fun closeSearch(
 @Composable
 private fun LibrarySearchCard(
     searchState: LibrarySearchBarState,
+    selectionBar: (@Composable () -> Unit)?,
     elevation: Dp,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.(isSearching: Boolean) -> Unit = {},
@@ -271,7 +257,7 @@ private fun LibrarySearchCard(
     }
 
     TachiSearchCard(modifier = modifier, elevation = elevation) {
-        Column {
+        SelectionSwap(selectionBar = selectionBar) {
             Row(
                 modifier = Modifier.heightIn(min = SearchCardHeight),
                 verticalAlignment = Alignment.CenterVertically,
@@ -306,6 +292,27 @@ private fun LibrarySearchCard(
                 actions(isActive)
             }
         }
+    }
+}
+
+// The picks are gone while the bar fades out, so it leaves with the last ones.
+@Composable
+private fun SelectionSwap(
+    selectionBar: (@Composable () -> Unit)?,
+    search: @Composable () -> Unit,
+) {
+    val isReduced = LocalReduceMotion.current
+    var lastSelectionBar by remember { mutableStateOf(selectionBar) }
+
+    if (selectionBar != null) lastSelectionBar = selectionBar
+
+    AnimatedContent(
+        targetState = selectionBar != null,
+        transitionSpec = { tachiBarSwap(isReduced) },
+        contentAlignment = Alignment.Center,
+        label = "search or selection",
+    ) { isSelecting ->
+        if (isSelecting) lastSelectionBar?.invoke() else search()
     }
 }
 

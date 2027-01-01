@@ -31,11 +31,6 @@ sealed interface EntryChapterEvent {
         val action: ChapterDownloadAction,
     ) : EntryChapterEvent
 
-    /** J2K's "Hide chapter" and "Unhide chapter". */
-    data class HiddenToggled(
-        override val path: String,
-    ) : EntryChapterEvent
-
     data class Shared(
         override val path: String,
     ) : EntryChapterEvent

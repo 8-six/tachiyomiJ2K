@@ -7,8 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -34,15 +32,17 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
+import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryActivity
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_LARGE_TITLE_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_TOP_BAR_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryChange
 import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
@@ -61,9 +61,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 // The library's own menu stays in the tree, folded away over the selection.
-private val picksMenu =
-    hasContentDescription("More options") and !hasAnyAncestor(hasTestTag(LIBRARY_LARGE_TITLE_TAG)) and
-        hasAnyAncestor(hasTestTag(LIBRARY_TOP_BAR_TAG))
 private val actionsMenu =
     hasContentDescription("More options") and !hasAnyAncestor(hasTestTag(LIBRARY_TOP_BAR_TAG))
 
@@ -98,7 +95,12 @@ class LibrarySelectionModeTest {
                 ),
         )
 
-    private val selecting = loaded.copy(selectedKeys = setOf(key("Frieren")), selectionAnchor = key("Frieren"))
+    private val selecting =
+        loaded.copy(
+            content = library(frieren()),
+            selectedKeys = setOf(key("Frieren")),
+            selectionAnchor = key("Frieren"),
+        )
 
     @Test
     fun `a long press on a cover picks the work`() {
@@ -157,16 +159,16 @@ class LibrarySelectionModeTest {
         composeRule.onNodeWithText("1 selected").assertExists()
         composeRule.onRoot().captureRoboImage()
 
-        for (item in listOf("All", "Invert", "Unread", "Novels")) {
-            composeRule.onNode(picksMenu).performClick()
-            composeRule.onNodeWithText(item).performClick()
+        for (item in listOf("Select all", "Invert selection")) {
+            composeRule.onNodeWithContentDescription(item).performClick()
         }
 
-        for (item in listOf("Mark as read", "Mark as unread")) {
+        for (item in listOf("Select unread", "Select novels")) {
             composeRule.onNode(actionsMenu).performClick()
             composeRule.onNodeWithText(item).performClick()
         }
 
+        composeRule.onNodeWithContentDescription("Mark as read").performClick()
         composeRule.onNodeWithText("Download").performClick()
         composeRule.onNodeWithText("Next 5").performClick()
         composeRule.onNodeWithContentDescription("Close selection").performClick()
@@ -178,7 +180,6 @@ class LibrarySelectionModeTest {
                 LibraryEvent.UnreadSelected,
                 LibraryEvent.NovelsSelected,
                 LibraryEvent.SelectionMarkedRead(isRead = true),
-                LibraryEvent.SelectionMarkedRead(isRead = false),
                 LibraryEvent.SelectionDownloaded(LibraryDownloadAmount.NEXT_FIVE),
                 LibraryEvent.SelectionCleared,
             ),
@@ -187,28 +188,41 @@ class LibrarySelectionModeTest {
     }
 
     @Test
+    fun `the same buttons undo what every picked work already has`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(state = selecting.copy(content = library(frieren(read = 2, downloaded = 2))), onEvent = events::add)
+        composeRule.onRoot().captureRoboImage()
+        composeRule.onNodeWithContentDescription("Mark as unread").performClick()
+        composeRule.onNodeWithContentDescription("Delete downloads").performClick()
+        composeRule.onNodeWithText("Delete the downloads of 1 series?").assertExists()
+        composeRule.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
+
+        assertEquals(
+            listOf(
+                LibraryEvent.SelectionMarkedRead(isRead = false),
+                LibraryEvent.SelectionRemoved(isFromLibrary = false),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `picks that differ find the way back in the menu`() {
+        show(state = selecting.copy(content = library(frieren(read = 1, downloaded = 1))))
+
+        composeRule.onNodeWithContentDescription("Mark as read").assertExists()
+        composeRule.onNodeWithText("Download").assertExists()
+        composeRule.onNode(actionsMenu).performClick()
+        composeRule.onNodeWithText("Mark as unread").assertExists()
+        composeRule.onNodeWithText("Delete downloads").assertExists()
+    }
+
+    @Test
     fun `move to categories checks the picked works' categories and sends only the changed rows`() {
         val events = mutableListOf<LibraryEvent>()
-        val content =
-            LibraryContentData(
-                entries =
-                    listOf(
-                        LibraryEntry(
-                            work =
-                                Work(
-                                    key = key("Frieren"),
-                                    title = "Frieren",
-                                    kind = MediaKind.MANGA,
-                                    isFavorite = true,
-                                ),
-                            chapters = emptyList(),
-                            details = LibraryDetails(category = reading),
-                        ),
-                    ),
-                categories = listOf(reading, planned),
-            )
 
-        show(state = selecting.copy(content = content), onEvent = events::add)
+        show(state = selecting, onEvent = events::add)
         // A click without a touch: the ripple would be drawn at a random moment of the capture.
         composeRule.onNodeWithContentDescription("Move to categories").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNode(isDialog()).captureRoboImage()
@@ -232,45 +246,26 @@ class LibrarySelectionModeTest {
     }
 
     @Test
-    fun `remove always clears the downloads and can keep the works in the library`() {
+    fun `remove from library asks first and says the downloads go too`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
-        // A click without a touch: the ripple would be drawn at a random moment of the capture.
-        composeRule.onNodeWithText("Remove").performSemanticsAction(SemanticsActions.OnClick)
-        composeRule.onNodeWithText("Remove ${selecting.selectedKeys.size} series?").assertExists()
+        // Clicks without a touch: the ripple would be drawn at a random moment of the capture.
+        composeRule.onNode(actionsMenu).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Remove from library").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Remove 1 series?").assertExists()
+        composeRule.onNodeWithText("The downloads are deleted too.").assertExists()
         composeRule.onNode(isDialog()).captureRoboImage()
-        composeRule.onNode(hasText("Remove downloads") and isToggleable()).assertIsOn().assertIsNotEnabled()
-        composeRule.onNode(hasText("Remove from library") and isToggleable()).performClick()
-        composeRule
-            .onNode(hasText("Remove") and hasClickAction() and hasAnyAncestor(isDialog()) and !isToggleable())
-            .performClick()
+        composeRule.onNode(hasText("Remove") and hasAnyAncestor(isDialog())).performClick()
 
-        assertEquals(listOf(LibraryEvent.SelectionRemoved(isFromLibrary = false)), events)
+        assertEquals(listOf(LibraryEvent.SelectionRemoved(isFromLibrary = true)), events)
     }
 
     @Test
     fun `migrate sends the one picked online work`() {
         val events = mutableListOf<LibraryEvent>()
-        val content =
-            LibraryContentData(
-                entries =
-                    listOf(
-                        LibraryEntry(
-                            work =
-                                Work(
-                                    key = key("Frieren"),
-                                    title = "Frieren",
-                                    kind = MediaKind.MANGA,
-                                    isFavorite = true,
-                                ),
-                            chapters = emptyList(),
-                            details = LibraryDetails(category = reading),
-                        ),
-                    ),
-            )
 
-        show(state = selecting.copy(content = content), onEvent = events::add)
+        show(state = selecting, onEvent = events::add)
         composeRule.onNode(actionsMenu).performClick()
         composeRule.onNodeWithText("Migrate").performClick()
 
@@ -305,7 +300,7 @@ class LibrarySelectionModeTest {
 
     @Test
     fun `migrate is hidden while no picked work is in an online source`() {
-        show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))))
+        show(state = selecting.copy(content = null))
 
         composeRule.onNode(actionsMenu).performClick()
         composeRule.onNodeWithText("Migrate").assertDoesNotExist()
@@ -408,6 +403,30 @@ class LibrarySelectionModeTest {
             }
         }
     }
+
+    private fun library(vararg entries: LibraryEntry): LibraryContentData =
+        LibraryContentData(entries = entries.toList(), categories = listOf(reading, planned))
+
+    // Two chapters, of which [read] and [downloaded].
+    private fun frieren(
+        read: Int = 0,
+        downloaded: Int = 0,
+    ): LibraryEntry =
+        LibraryEntry(
+            work = Work(key = key("Frieren"), title = "Frieren", kind = MediaKind.MANGA, isFavorite = true),
+            chapters =
+                List(2) { index ->
+                    Chapter(
+                        path = "/$index",
+                        title = "Chapter $index",
+                        sourceOrder = index.toLong(),
+                        position = ReadingPosition.Page(0L),
+                        isRead = index < read,
+                        isBookmarked = false,
+                    )
+                },
+            details = LibraryDetails(category = reading, activity = LibraryActivity(downloadedChapters = downloaded)),
+        )
 
     private fun key(title: String): WorkKey = WorkKey(sourceId = 1L, path = "/$title")
 

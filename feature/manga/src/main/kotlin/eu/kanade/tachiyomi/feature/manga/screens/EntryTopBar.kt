@@ -21,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
-import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiBarSwap
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
@@ -72,7 +72,7 @@ internal fun EntryTopBar(
             Modifier.drawBehind {
                 drawRect(color = surface, alpha = maxOf(a = opacity(), b = selectionOpacity))
             },
-        transitionSpec = { tachiFadeThrough(isReduced) },
+        transitionSpec = { tachiBarSwap(isReduced) },
         contentKey = { it.isActive },
         label = "toolbar",
     ) { selection ->

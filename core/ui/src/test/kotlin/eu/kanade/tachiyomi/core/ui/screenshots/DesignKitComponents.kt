@@ -115,6 +115,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionActions
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionCount
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
+import eu.kanade.tachiyomi.core.ui.components.TachiSelectionPicks
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
@@ -129,6 +130,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSourceIconSize
 import eu.kanade.tachiyomi.core.ui.components.TachiStackedCovers
 import eu.kanade.tachiyomi.core.ui.components.TachiStepperRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSuggestionChip
+import eu.kanade.tachiyomi.core.ui.components.TachiSwap
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
@@ -225,6 +227,8 @@ internal fun ButtonSection() {
         Specimen("TachiSegmentedButtons") {
             TachiSegmentedButtons(options = listOf("Grid", "List", "Compact"), selectedIndex = 0, onSelect = {})
         }
+
+        SpecimenRow("TachiSwap") { TachiSwap(target = "Downloaded") { label -> Text(text = label) } }
 
         SpecimenRow("ChapterDownloadButton: every status") {
             ChapterDownloadStatus.entries.forEach { status ->
@@ -573,6 +577,7 @@ internal fun BarSection() {
             )
         }
 
+        SpecimenRow("TachiSelectionPicks") { TachiSelectionPicks(onSelectAll = {}, onInvert = {}) }
         Specimen("TachiSelectionActions") { TachiSelectionActions(actions = kitActions(), menu = { _, _ -> }) }
 
         Specimen("TachiSheetHeader") { TachiSheetHeader(title = "Sheet title", actions = { RefreshButton() }) }

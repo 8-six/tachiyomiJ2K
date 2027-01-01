@@ -2,12 +2,18 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -52,7 +58,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingChoice
 import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
-import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionTopBar
+import eu.kanade.tachiyomi.feature.library.components.LibrarySelectionRow
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryUpdateBar
 import eu.kanade.tachiyomi.feature.library.components.filterChoices
@@ -227,8 +233,16 @@ fun LibraryContent(
                 LibraryNotices(state = state, host = moves.host, onUpdateStop = { onEvent(LibraryEvent.UpdateStopped) })
             },
             floatingActionButton = {
-                if (button != null && !state.isSelecting) {
-                    LibraryCategoryButton(jumps = button, onPick = jump, modifier = Modifier.bottomBarPadding())
+                val motion = MaterialTheme.motionScheme
+
+                if (button != null) {
+                    AnimatedVisibility(
+                        visible = !state.isSelecting,
+                        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+                        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+                    ) {
+                        LibraryCategoryButton(jumps = button, onPick = jump, modifier = Modifier.bottomBarPadding())
+                    }
                 }
             },
         ) { padding ->
@@ -341,7 +355,7 @@ private fun LibraryScreenTopBar(
         isLargeToolbar = isLargeToolbar,
         selectionBar =
             if (state.isSelecting) {
-                { LibrarySelectionTopBar(count = state.selectedKeys.size, onEvent = onEvent) }
+                { LibrarySelectionRow(count = state.selectedKeys.size, onEvent = onEvent) }
             } else {
                 null
             },

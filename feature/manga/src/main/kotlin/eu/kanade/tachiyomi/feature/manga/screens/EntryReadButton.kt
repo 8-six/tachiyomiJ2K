@@ -1,40 +1,125 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiButton
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
-import eu.kanade.tachiyomi.core.ui.components.horizontalSwipe
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryReread
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.ReadButtonSide
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-/** It floats over the last chapters, with no room kept under them: a sideways drag moves it off what it covers. */
+// Material's own margin for a floating button.
+private val SlotMargin = 16.dp
+private val SideRange = 0f..ReadButtonSide.entries.lastIndex.toFloat()
+
+// How far ahead a flick looks for the side it was aimed at.
+private const val FLING_SECONDS = 0.15f
+
+/**
+ * The bottom of the page, with [button] on its [side]. The button follows the finger along it and comes to rest at the
+ * nearest side, and glides there when the side changes by itself.
+ */
+@Composable
+internal fun ReadButtonSlot(
+    side: ReadButtonSide,
+    onMove: (ReadButtonSide) -> Unit,
+    button: @Composable () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val place = remember { Animatable(side.ordinal.toFloat()) }
+    // The distance between two sides, known once the slot is measured.
+    val step = remember { mutableFloatStateOf(1f) }
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+
+    LaunchedEffect(side) { place.animateTo(targetValue = side.ordinal.toFloat(), animationSpec = spec) }
+
+    Layout(
+        content = {
+            Box(
+                modifier =
+                    Modifier.draggable(
+                        state =
+                            rememberDraggableState { delta ->
+                                val moved = place.value + delta * direction / step.floatValue
+
+                                scope.launch { place.snapTo(moved.coerceIn(SideRange)) }
+                            },
+                        orientation = Orientation.Horizontal,
+                        onDragStopped = { velocity ->
+                            val speed = velocity * direction / step.floatValue
+                            val nearest = ReadButtonSide.nearest(place.value + speed * FLING_SECONDS)
+
+                            onMove(nearest)
+                            place.animateTo(
+                                targetValue = nearest.ordinal.toFloat(),
+                                animationSpec = spec,
+                                initialVelocity = speed,
+                            )
+                        },
+                    ),
+            ) { button() }
+        },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = scaled(SlotMargin)),
+    ) { measurables, constraints ->
+        val placeable = measurables.single().measure(constraints.copy(minWidth = 0))
+        val room = (constraints.maxWidth - placeable.width).coerceAtLeast(0)
+
+        layout(width = constraints.maxWidth, height = placeable.height) {
+            step.floatValue = (room / SideRange.endInclusive).coerceAtLeast(1f)
+            placeable.placeRelative(x = (room * place.value / SideRange.endInclusive).roundToInt(), y = 0)
+        }
+    }
+}
+
+/** It floats over the last chapters, with no room kept under them: [ReadButtonSlot] lets it be dragged off them. */
 @Composable
 internal fun ReadButton(
     target: EntryReadingTarget,
     actions: EntryActions,
-    side: ReadButtonSide,
     isExpanded: Boolean = true,
 ) {
-    val move = { step: Int -> actions.onListEvent(EntryListEvent.ReadButtonMoved(side.moved(step))) }
-
     ReadAction(target = target, actions = actions) { label, onClick ->
         // As J2K, the floating button shows the chapter alone; what a tap does is still read out.
         val number = target.number?.takeIf { target.reread == EntryReread.NONE }
@@ -46,7 +131,7 @@ internal fun ReadButton(
             label = shown,
             description = label,
             icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-            modifier = Modifier.horizontalSwipe(onSwipe = move).testTag(ENTRY_READ_BUTTON_TAG),
+            modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
         )
     }
 }

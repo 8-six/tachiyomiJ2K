@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,16 +34,15 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.ChapterDownloadButton
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
+import eu.kanade.tachiyomi.core.ui.components.TachiSwap
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.domain.chapter.namesNumber
 import eu.kanade.tachiyomi.domain.download.ChapterDownload
-import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
-import eu.kanade.tachiyomi.core.ui.R as UiR
 
 // Material's disabled strength, as J2K's hint color: a read chapter is told apart at a glance.
 private const val READ_ALPHA = 0.38f
@@ -133,17 +133,39 @@ internal fun ChapterItem(
             }
         }
 
-        // The checkbox only shows the pick; the whole row takes the tap.
-        if (isSelecting) {
-            TachiCheckbox(checked = isSelected, modifier = Modifier.padding(horizontal = scaled(14.dp)))
-        } else if (isDownloadable) {
-            // A local chapter is already a file on the device, so J2K shows no download button.
-            ChapterDownloadButton(
-                download = chapter.download ?: ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
-                onAction = { action ->
-                    onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = action))
-                },
-            )
+        RowEnd(
+            chapter = chapter,
+            isSelecting = isSelecting,
+            isSelected = isSelected,
+            isDownloadable = isDownloadable,
+            onEvent = onEvent,
+        )
+    }
+}
+
+// One slot for the checkbox and the download button, so the title keeps its width and the two share their center.
+@Composable
+private fun RowEnd(
+    chapter: EntryChapterRow,
+    isSelecting: Boolean,
+    isSelected: Boolean,
+    isDownloadable: Boolean,
+    onEvent: (EntryChapterEvent) -> Unit,
+) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(LocalTachiSpacing.current.control)) {
+        TachiSwap(target = isSelecting) { isPicking ->
+            // The checkbox only shows the pick; the whole row takes the tap.
+            if (isPicking) {
+                TachiCheckbox(checked = isSelected)
+            } else if (isDownloadable) {
+                // A local chapter is already a file on the device, so J2K shows no download button.
+                ChapterDownloadButton(
+                    download = chapter.download ?: ChapterDownload(ChapterDownloadStatus.NOT_DOWNLOADED),
+                    onAction = { action ->
+                        onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = action))
+                    },
+                )
+            }
         }
     }
 }
@@ -169,15 +191,6 @@ internal fun BookmarkIcon(color: Int) {
         tint = if (color == 0) MaterialTheme.colorScheme.primary else Color(color),
     )
 }
-
-internal fun ChapterDownloadAction.label(): Int =
-    when (this) {
-        ChapterDownloadAction.DOWNLOAD -> UiR.string.ui_download
-        ChapterDownloadAction.START_NOW -> R.string.entry_download_start_now
-        ChapterDownloadAction.CANCEL -> UiR.string.ui_download_cancel
-        ChapterDownloadAction.DELETE -> UiR.string.ui_download_delete
-        ChapterDownloadAction.RETRY -> R.string.entry_download_retry
-    }
 
 /** When the chapter came out, how far it was read and who translated it: what is known of them. */
 @Composable

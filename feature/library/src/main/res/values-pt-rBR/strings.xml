@@ -225,6 +225,12 @@
     <string name="library_search_color_purple">Roxo</string>
     <string name="library_search_color_pink">Rosa</string>
     <string name="library_edit_novel_categories">Editar categorias de novels</string>
+    <string name="library_remove_message">Os downloads também são excluídos.</string>
+    <plurals name="library_remove_downloads_title">
+        <item quantity="one">Excluir os downloads de %d série?</item>
+        <item quantity="many">Excluir os downloads de %d séries?</item>
+        <item quantity="other">Excluir os downloads de %d séries?</item>
+    </plurals>
     <plurals name="library_remove_title">
         <item quantity="one">Remover %d série?</item>
         <item quantity="many">Remover %d séries?</item>
@@ -256,8 +262,10 @@
     <string name="library_search_in_browse">Procurar “%1$s” em Explorar</string>
     <string name="library_search_type">Tipo</string>
     <string name="library_select">Selecionar</string>
-    <string name="library_select_invert">Inverter</string>
-    <string name="library_select_unread">Não lidas</string>
+    <string name="library_read">Lido</string>
+    <string name="library_unread">Não lido</string>
+    <string name="library_select_unread">Selecionar não lidas</string>
+    <string name="library_select_novels">Selecionar novels</string>
     <string name="library_update">Atualizar</string>
     <string name="library_update_stop">Parar</string>
     <plurals name="library_manga_count">

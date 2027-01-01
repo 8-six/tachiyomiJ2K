@@ -518,13 +518,29 @@ class EntryContentTest {
     }
 
     @Test
-    fun draggingTheReadButtonMovesItOnePlace() {
-        val events = mutableListOf<EntryListEvent>()
+    fun theReadButtonFollowsTheFingerToTheNearestPlace() {
+        var state by mutableStateOf(loaded.copy(readButtonSide = ReadButtonSide.END))
+        val button = composeRule.onNodeWithTag(ENTRY_READ_BUTTON_TAG)
+        val actions =
+            EntryActions(
+                onListEvent = { event ->
+                    if (event is EntryListEvent.ReadButtonMoved) state = state.copy(readButtonSide = event.side)
+                },
+            )
 
-        show(loaded, actions = EntryActions(onListEvent = { events += it }))
-        composeRule.onNodeWithTag(ENTRY_READ_BUTTON_TAG).performTouchInput { swipeLeft(endX = -width.toFloat()) }
+        composeRule.setContent { TachiTheme(dynamicColor = false) { EntryContent(state = state, actions = actions) } }
 
-        assertEquals(listOf(EntryListEvent.ReadButtonMoved(ReadButtonSide.CENTER)), events)
+        val end = button.getUnclippedBoundsInRoot().left
+
+        button.performTouchInput { swipeLeft(startX = centerX, endX = centerX - width, durationMillis = 2_000) }
+
+        assertEquals(ReadButtonSide.CENTER, state.readButtonSide)
+        assertTrue(button.getUnclippedBoundsInRoot().left < end)
+
+        button.performTouchInput { swipeLeft(startX = centerX, endX = centerX - width * 3, durationMillis = 2_000) }
+
+        assertEquals(ReadButtonSide.START, state.readButtonSide)
+        assertEquals(16f, button.getUnclippedBoundsInRoot().left.value, 0.5f)
     }
 
     @Test

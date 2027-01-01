@@ -45,7 +45,6 @@
     <string name="entry_bookmark_color">Cor do marcador</string>
     <string name="entry_bookmarked">Com marcador</string>
     <string name="entry_download_start_now">Baixar agora</string>
-    <string name="entry_download_retry">Tentar baixar novamente</string>
     <string name="entry_sort">Ordenar por</string>
     <string name="entry_sort_source">Ordem da fonte</string>
     <string name="entry_sort_number">Número do capítulo</string>

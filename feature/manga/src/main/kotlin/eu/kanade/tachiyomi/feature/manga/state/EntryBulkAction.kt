@@ -8,4 +8,7 @@ enum class EntryBulkAction {
     REMOVE_BOOKMARK,
     DOWNLOAD,
     DELETE_DOWNLOAD,
+    CANCEL_DOWNLOAD,
+    HIDE,
+    UNHIDE,
 }

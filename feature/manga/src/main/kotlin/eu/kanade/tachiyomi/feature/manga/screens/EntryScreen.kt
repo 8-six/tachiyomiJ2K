@@ -77,7 +77,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
-import eu.kanade.tachiyomi.feature.manga.state.ReadButtonSide
 import eu.kanade.tachiyomi.feature.manga.state.isRefreshIndicatorShown
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
 import kotlinx.coroutines.launch
@@ -332,22 +331,27 @@ private fun EntryScaffold(
     ) {
         TachiScaffold(
             snackbarHost = { TachiSnackbarHost(snackbar) },
-            floatingActionButtonPosition = state.readButtonSide.position,
+            // The slot is as wide as the page, and places the button in it.
+            floatingActionButtonPosition = FabPosition.Center,
             floatingActionButton = {
-                val motion = MaterialTheme.motionScheme
-
-                AnimatedVisibility(
-                    visible = isReadButtonShown && !state.selection.isActive,
-                    enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-                    exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+                ReadButtonSlot(
+                    side = state.readButtonSide,
+                    onMove = { side -> actions.onListEvent(EntryListEvent.ReadButtonMoved(side)) },
                 ) {
-                    state.readingTarget?.let { target ->
-                        ReadButton(
-                            target = target,
-                            actions = actions,
-                            side = state.readButtonSide,
-                            isExpanded = isReadButtonExpanded && hasRoomForLabel,
-                        )
+                    val motion = MaterialTheme.motionScheme
+
+                    AnimatedVisibility(
+                        visible = isReadButtonShown && !state.selection.isActive,
+                        enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+                        exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+                    ) {
+                        state.readingTarget?.let { target ->
+                            ReadButton(
+                                target = target,
+                                actions = actions,
+                                isExpanded = isReadButtonExpanded && hasRoomForLabel,
+                            )
+                        }
                     }
                 }
             },
@@ -408,14 +412,6 @@ private fun EntryScaffold(
     }
 }
 
-private val ReadButtonSide.position: FabPosition
-    get() =
-        when (this) {
-            ReadButtonSide.START -> FabPosition.Start
-            ReadButtonSide.CENTER -> FabPosition.Center
-            ReadButtonSide.END -> FabPosition.End
-        }
-
 // The bulk actions within the thumb's reach, sliding in under the list while chapters are picked. A custom range runs
 // its action on the second tap, so it has none.
 @Composable
@@ -429,19 +425,15 @@ private fun SelectionModeBar(
         EntrySelectionBar(
             state = shown,
             onAction = actions.onBulkAction,
-            menu =
-                if (shown.hasSelectionMenu) {
-                    { isOpen, onDismiss ->
-                        EntrySelectionMenu(
-                            state = shown,
-                            isOpen = isOpen,
-                            onDismiss = onDismiss,
-                            actions = actions,
-                        )
-                    }
-                } else {
-                    null
-                },
+            menu = { isOpen, onDismiss, onAction ->
+                EntrySelectionMenu(
+                    state = shown,
+                    isOpen = isOpen,
+                    onDismiss = onDismiss,
+                    onBulkAction = onAction,
+                    actions = actions,
+                )
+            },
         )
     }
 }

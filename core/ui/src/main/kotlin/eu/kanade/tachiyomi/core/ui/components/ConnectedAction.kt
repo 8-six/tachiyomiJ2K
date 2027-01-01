@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.painter.Painter
 
@@ -14,5 +15,7 @@ data class ConnectedAction(
     val isEnabled: Boolean = true,
     /** Shows a spinner in the icon's place. */
     val isLoading: Boolean = false,
+    /** What it opens, over its cell. */
+    val menu: @Composable () -> Unit = {},
     val onClick: () -> Unit,
 )

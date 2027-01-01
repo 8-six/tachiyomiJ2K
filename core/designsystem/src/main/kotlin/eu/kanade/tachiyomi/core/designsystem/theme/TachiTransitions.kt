@@ -6,6 +6,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.snap
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.IntOffset
 private const val FADE_OUT_MILLIS = 90
 private const val FADE_IN_MILLIS = 210
 private const val FADE_THROUGH_START_SCALE = 0.92f
+private const val BAR_SWAP_MILLIS = 150
 private const val COUNT_ROLL_MILLIS = 150
 private const val SHEET_ENTER_MILLIS = 400
 private const val SHEET_EXIT_MILLIS = 200
@@ -50,6 +52,18 @@ fun tachiFadeThrough(isReduced: Boolean): ContentTransform {
     val enter = fadeIn(settle) + scaleIn(animationSpec = settle, initialScale = FADE_THROUGH_START_SCALE)
 
     return enter togetherWith fadeOut(tween(FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
+}
+
+/**
+ * One bar's content for another's with the same places, such as a page's own and its selection's. Both fade at once and
+ * none of them grows, so the bar never goes empty and its buttons stay where they are.
+ */
+fun tachiBarSwap(isReduced: Boolean): ContentTransform {
+    if (isReduced) return EnterTransition.None togetherWith ExitTransition.None
+
+    val fade = tween<Float>(BAR_SWAP_MILLIS, easing = LinearEasing)
+
+    return fadeIn(fade) togetherWith fadeOut(fade)
 }
 
 /** A counter that rolls: the new number slides in from below when [isUp], from above when it goes down. */

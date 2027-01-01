@@ -125,7 +125,7 @@
     <string name="library_kind_manga">Manga</string>
     <string name="library_categories_updated">Categories updated</string>
     <string name="library_migrate">Migrate</string>
-    <string name="library_remove_downloads">Remove downloads</string>
+    <string name="library_remove_downloads">Delete downloads</string>
     <string name="library_remove_from_library">Remove from library</string>
     <string name="library_removed_from_library">Removed from library</string>
     <string name="library_downloads_removed">Downloads removed</string>
@@ -216,6 +216,11 @@
     <string name="library_search_color_purple">Purple</string>
     <string name="library_search_color_pink">Pink</string>
     <string name="library_edit_novel_categories">Edit novel categories</string>
+    <string name="library_remove_message">The downloads are deleted too.</string>
+    <plurals name="library_remove_downloads_title">
+        <item quantity="one">Delete the downloads of %d series?</item>
+        <item quantity="other">Delete the downloads of %d series?</item>
+    </plurals>
     <plurals name="library_remove_title">
         <item quantity="one">Remove %d series?</item>
         <item quantity="other">Remove %d series?</item>
@@ -246,8 +251,10 @@
     <string name="library_search_in_browse">Search “%1$s” in Browse</string>
     <string name="library_search_type">Type</string>
     <string name="library_select">Select</string>
-    <string name="library_select_invert">Invert</string>
-    <string name="library_select_unread">Unread</string>
+    <string name="library_read">Read</string>
+    <string name="library_unread">Unread</string>
+    <string name="library_select_unread">Select unread</string>
+    <string name="library_select_novels">Select novels</string>
     <string name="library_update">Update</string>
     <string name="library_update_stop">Stop</string>
     <plurals name="library_manga_count">

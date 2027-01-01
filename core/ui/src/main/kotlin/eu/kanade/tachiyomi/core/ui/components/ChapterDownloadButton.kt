@@ -1,13 +1,9 @@
 package eu.kanade.tachiyomi.core.ui.components
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.rememberTransition
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
@@ -17,12 +13,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,6 +36,7 @@ import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private const val SAVED_CHECK_MILLIS = 900L
@@ -47,8 +50,9 @@ private val RingWidth = 1.25.dp
 /**
  * J2K's round download button on a chapter row: an outlined arrow to download it, a greyed one or the progress ring
  * while it waits or downloads, a filled arrow once it is saved, with a check for a moment as it finishes, and a warning
- * after a failure. Downloading and retrying happen on tap; the other states open J2K's small menu first, so nothing is
- * cancelled or deleted by a stray tap.
+ * after a failure. Each state moves into the next: the outline gives way to the ring, and the circle fills from within.
+ * Downloading and retrying happen on tap; the other states open J2K's small menu first, so nothing is cancelled or
+ * deleted by a stray tap.
  */
 @Composable
 fun ChapterDownloadButton(
@@ -69,10 +73,7 @@ fun ChapterDownloadButton(
                 },
                 modifier = Modifier.semantics { contentDescription = label },
             ) {
-                FadingGlyph(
-                    shown = download.status to rememberJustSaved(download.status),
-                    progress = download.progress,
-                )
+                DownloadGlyph(download = download, hasCheck = rememberJustSaved(download.status))
             }
         }
 
@@ -123,31 +124,62 @@ private fun ChapterDownloadAction.label(): Int =
         ChapterDownloadAction.DELETE -> R.string.ui_download_delete
     }
 
-// The glyph, fading from one state to the next. Most rows never change while they are on screen, and a crossfade
-// costs a row's composition a transition, so it is made at the first change, starting from what was on screen.
+// The glyph, moving from one state to the next. Most rows never change while they are on screen and its animations cost
+// each a composition, so they start at the first change, from what was on screen.
 @Composable
-private fun FadingGlyph(
-    shown: Pair<ChapterDownloadStatus, Boolean>,
-    progress: Float,
+private fun DownloadGlyph(
+    download: ChapterDownload,
+    hasCheck: Boolean,
 ) {
-    val first = remember { shown }
+    val look = downloadLook(download)
+    val first = remember { look }
     var hasChanged by remember { mutableStateOf(false) }
 
-    if (shown != first) hasChanged = true
+    if (look != first) hasChanged = true
 
-    if (!hasChanged) {
-        DownloadGlyph(status = first.first, progress = progress, hasCheck = first.second)
+    if (hasChanged) {
+        MovingGlyph(from = first, to = look, sign = download.status.sign(hasCheck))
+    } else {
+        GlyphFrame(look = { look }, sign = download.status.sign(hasCheck))
+    }
+}
 
-        return
+@Composable
+private fun MovingGlyph(
+    from: DownloadGlyphLook,
+    to: DownloadGlyphLook,
+    sign: DownloadSign,
+) {
+    val motion = MaterialTheme.motionScheme
+    val outline = remember { Animatable(from.outline) }
+    val tint = remember { Animatable(from.tint) }
+    val fill = remember { Animatable(from.fill) }
+    val ring = remember { Animatable(from.ring) }
+    val progress = remember { Animatable(from.progress) }
+    val color = motion.defaultEffectsSpec<Color>()
+    val amount = motion.defaultEffectsSpec<Float>()
+    val advance = motion.slowEffectsSpec<Float>()
+
+    LaunchedEffect(to) {
+        launch { outline.animateTo(targetValue = to.outline, animationSpec = color) }
+        launch { tint.animateTo(targetValue = to.tint, animationSpec = color) }
+        launch { fill.animateTo(targetValue = to.fill, animationSpec = amount) }
+        launch { ring.animateTo(targetValue = to.ring, animationSpec = amount) }
+        launch { progress.animateTo(targetValue = to.progress, animationSpec = advance) }
     }
 
-    val state = remember { MutableTransitionState(first) }
-
-    state.targetState = shown
-
-    rememberTransition(transitionState = state, label = "download").Crossfade { (status, hasCheck) ->
-        DownloadGlyph(status = status, progress = progress, hasCheck = hasCheck)
-    }
+    GlyphFrame(
+        look = {
+            DownloadGlyphLook(
+                outline = outline.value,
+                tint = tint.value,
+                fill = fill.value,
+                ring = ring.value,
+                progress = progress.value,
+            )
+        },
+        sign = sign,
+    )
 }
 
 // True for a moment after the download ends while the row is on screen; a row that shows up saved says nothing.
@@ -180,66 +212,86 @@ internal fun isDownloadFinished(
     status == ChapterDownloadStatus.DOWNLOADED &&
         (previous == ChapterDownloadStatus.QUEUED || previous == ChapterDownloadStatus.DOWNLOADING)
 
+private enum class DownloadSign { ARROW, CHECK, WARNING }
+
+private fun ChapterDownloadStatus.sign(hasCheck: Boolean): DownloadSign =
+    when {
+        this == ChapterDownloadStatus.ERROR -> DownloadSign.WARNING
+        hasCheck -> DownloadSign.CHECK
+        else -> DownloadSign.ARROW
+    }
+
 @Composable
-private fun DownloadGlyph(
-    status: ChapterDownloadStatus,
-    progress: Float,
-    hasCheck: Boolean,
-) {
+@ReadOnlyComposable
+private fun downloadLook(download: ChapterDownload): DownloadGlyphLook {
     val colors = MaterialTheme.colorScheme
-    val isFilled = status == ChapterDownloadStatus.DOWNLOADED
-    val container =
-        when (status) {
-            ChapterDownloadStatus.DOWNLOADED -> Modifier.background(colors.primary, CircleShape)
-            ChapterDownloadStatus.NOT_DOWNLOADED -> Modifier.border(RingWidth, colors.primary, CircleShape)
-            ChapterDownloadStatus.QUEUED -> Modifier.border(RingWidth, colors.outlineVariant, CircleShape)
-            ChapterDownloadStatus.DOWNLOADING, ChapterDownloadStatus.ERROR -> Modifier
-        }
+    val idle =
+        DownloadGlyphLook(
+            outline = Color.Transparent,
+            tint = colors.primary,
+            fill = 0f,
+            ring = 0f,
+            progress = 0f,
+        )
 
-    val tint =
-        when {
-            isFilled -> colors.onPrimary
-            status == ChapterDownloadStatus.ERROR -> colors.error
-            status == ChapterDownloadStatus.QUEUED -> colors.outline
-            else -> colors.primary
-        }
+    return when (download.status) {
+        ChapterDownloadStatus.NOT_DOWNLOADED -> idle.copy(outline = colors.primary)
 
-    Box(modifier = Modifier.size(CircleSize).then(container), contentAlignment = Alignment.Center) {
-        if (status == ChapterDownloadStatus.DOWNLOADING) {
+        ChapterDownloadStatus.QUEUED -> idle.copy(outline = colors.outlineVariant, tint = colors.outline)
+
+        ChapterDownloadStatus.DOWNLOADING -> idle.copy(ring = 1f, progress = download.progress)
+
+        // The ring closes while the circle fills.
+        ChapterDownloadStatus.DOWNLOADED -> idle.copy(tint = colors.onPrimary, fill = 1f, progress = 1f)
+
+        ChapterDownloadStatus.ERROR -> idle.copy(tint = colors.error)
+    }
+}
+
+@Composable
+private fun GlyphFrame(
+    look: () -> DownloadGlyphLook,
+    sign: DownloadSign,
+) {
+    val filling = MaterialTheme.colorScheme.primary
+    val current by rememberUpdatedState(look)
+    val isRingShown by remember { derivedStateOf { current().ring > 0f } }
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier.size(CircleSize).drawBehind {
+                val width = RingWidth.toPx()
+                val radius = size.minDimension / 2
+
+                drawCircle(
+                    color = look().outline,
+                    radius = radius - width / 2,
+                    style = Stroke(width = width),
+                )
+                drawCircle(color = filling, radius = radius * look().fill)
+            },
+    ) {
+        if (isRingShown) {
             TachiProgressRing(
-                progress = { progress },
-                modifier = Modifier.size(CircleSize),
+                progress = { look().progress },
+                modifier = Modifier.size(CircleSize).graphicsLayer { alpha = look().ring },
                 strokeWidth = 2.dp,
             )
         }
 
-        when (status) {
-            ChapterDownloadStatus.ERROR -> {
-                Icon(
-                    imageVector = Icons.Filled.Warning,
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(WarningSize),
-                )
-            }
-
-            ChapterDownloadStatus.NOT_DOWNLOADED,
-            ChapterDownloadStatus.QUEUED,
-            ChapterDownloadStatus.DOWNLOADING,
-            ChapterDownloadStatus.DOWNLOADED,
-            -> {
-                Icon(
-                    painter =
-                        if (hasCheck) {
-                            rememberVectorPainter(Icons.Filled.Check)
-                        } else {
-                            painterResource(R.drawable.ic_arrow_downward_24dp)
-                        },
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(GlyphSize),
-                )
-            }
+        TachiSwap(target = sign) { shown ->
+            Icon(
+                painter =
+                    when (shown) {
+                        DownloadSign.ARROW -> painterResource(R.drawable.ic_arrow_downward_24dp)
+                        DownloadSign.CHECK -> rememberVectorPainter(Icons.Filled.Check)
+                        DownloadSign.WARNING -> rememberVectorPainter(Icons.Filled.Warning)
+                    },
+                contentDescription = null,
+                tint = { look().tint },
+                modifier = Modifier.size(if (shown == DownloadSign.WARNING) WarningSize else GlyphSize),
+            )
         }
     }
 }

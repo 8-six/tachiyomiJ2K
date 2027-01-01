@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -17,7 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiBarSwap
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -153,22 +156,31 @@ private fun FilteredLibraryTopBar(
     onPanelOpen: () -> Unit,
     onBack: () -> Unit,
 ) {
-    if (state.isSelecting) {
-        LibrarySelectionTopBar(count = state.selectedKeys.size, onEvent = onEvent)
-    } else {
-        TachiTopBar(
-            title = title,
-            navigationIcon = {
-                TachiIconButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(UiR.string.ui_back),
-                    onClick = onBack,
-                )
-            },
-            actions = {
-                LibraryOverflowMenu(grouping = state.groupingChoice(onEvent), onAppearance = onPanelOpen)
-            },
-        )
+    val isReduced = LocalReduceMotion.current
+
+    AnimatedContent(
+        targetState = state.selectedKeys.size,
+        transitionSpec = { tachiBarSwap(isReduced) },
+        contentKey = { count -> count > 0 },
+        label = "toolbar",
+    ) { count ->
+        if (count > 0) {
+            LibrarySelectionTopBar(count = count, onEvent = onEvent)
+        } else {
+            TachiTopBar(
+                title = title,
+                navigationIcon = {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(UiR.string.ui_back),
+                        onClick = onBack,
+                    )
+                },
+                actions = {
+                    LibraryOverflowMenu(grouping = state.groupingChoice(onEvent), onAppearance = onPanelOpen)
+                },
+            )
+        }
     }
 }
 

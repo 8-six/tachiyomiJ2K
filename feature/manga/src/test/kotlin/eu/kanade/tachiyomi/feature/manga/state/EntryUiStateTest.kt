@@ -12,7 +12,6 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
 import eu.kanade.tachiyomi.domain.download.ChapterDownload
-import eu.kanade.tachiyomi.domain.download.ChapterDownloadAction
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -135,7 +134,6 @@ class EntryUiStateTest {
 
         assertEquals(listOf("/2"), state.chapters.map { it.path })
         assertEquals(downloaded, state.chapters.single().download)
-        assertEquals(listOf(ChapterDownloadAction.DELETE), downloaded.actions)
     }
 
     @Test

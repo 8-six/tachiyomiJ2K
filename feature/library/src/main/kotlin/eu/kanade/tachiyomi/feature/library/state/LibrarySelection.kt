@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -58,6 +59,29 @@ internal fun LibraryUiState.reduceBulk(event: LibraryEvent.BulkEvent): LibraryUi
 /** Whether every entry of [section] is picked; the header shows a filled circle then. */
 fun LibraryUiState.isSectionSelected(section: LibrarySection): Boolean =
     section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in selectedKeys }
+
+/** What the picks still allow, which decides what each button of the selection bar does. */
+@Immutable
+data class LibraryPickStatus(
+    val hasUnread: Boolean = false,
+    val hasRead: Boolean = false,
+    /** Chapters of online works that are not on the device. */
+    val hasMissing: Boolean = false,
+    val hasDownloads: Boolean = false,
+)
+
+val LibraryUiState.pickStatus: LibraryPickStatus
+    get() {
+        val picked = selectedEntries()
+        val online = picked.filterNot { entry -> entry.details.source.isLocal }
+
+        return LibraryPickStatus(
+            hasUnread = picked.any { entry -> entry.unreadCount > 0 },
+            hasRead = picked.any { entry -> entry.hasRead },
+            hasMissing = online.any { entry -> entry.details.activity.downloadedChapters < entry.totalChapters },
+            hasDownloads = online.any { entry -> entry.details.activity.downloadedChapters > 0 },
+        )
+    }
 
 /** J2K's selection "Edit": every picked work is online, since a local work keeps its details in its files. */
 val LibraryUiState.isBulkEditable: Boolean

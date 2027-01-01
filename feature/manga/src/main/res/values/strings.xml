@@ -50,7 +50,6 @@
     <string name="entry_bookmark_color">Bookmark color</string>
     <string name="entry_bookmarked">Bookmarked</string>
     <string name="entry_download_start_now">Start downloading now</string>
-    <string name="entry_download_retry">Retry download</string>
     <!-- %1$d: how much of the chapter has downloaded, from 0 to 100. -->
     <string name="entry_sort">Sort by</string>
     <string name="entry_sort_source">Source order</string>

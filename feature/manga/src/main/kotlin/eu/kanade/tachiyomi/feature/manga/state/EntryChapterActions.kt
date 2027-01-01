@@ -67,15 +67,6 @@ internal class EntryChapterActions(
                 null
             }
 
-            is EntryChapterEvent.HiddenToggled -> {
-                services.chapters.setChapterHidden(
-                    key = key,
-                    chapterPath = chapter.path,
-                    isHidden = !chapter.isBlacklisted,
-                )
-                null
-            }
-
             is EntryChapterEvent.Shared -> {
                 link(chapter = chapter, isShare = true)
             }
@@ -115,12 +106,18 @@ internal class EntryChapterActions(
                     }
             }
 
-            EntryBulkAction.DOWNLOAD -> {
-                runDownloads(picked = picked, status = ChapterDownloadStatus.NOT_DOWNLOADED, downloads = downloads)
+            EntryBulkAction.DOWNLOAD, EntryBulkAction.DELETE_DOWNLOAD, EntryBulkAction.CANCEL_DOWNLOAD -> {
+                runDownloads(action = action, picked = picked, downloads = downloads)
             }
 
-            EntryBulkAction.DELETE_DOWNLOAD -> {
-                runDownloads(picked = picked, status = ChapterDownloadStatus.DOWNLOADED, downloads = downloads)
+            EntryBulkAction.HIDE, EntryBulkAction.UNHIDE -> {
+                val isHidden = action == EntryBulkAction.HIDE
+
+                picked
+                    .filter { chapter -> chapter.isBlacklisted != isHidden }
+                    .forEach { chapter ->
+                        services.chapters.setChapterHidden(key = key, chapterPath = chapter.path, isHidden = isHidden)
+                    }
             }
         }
     }
@@ -137,23 +134,42 @@ internal class EntryChapterActions(
         return null
     }
 
-    // Queued, downloading and failed picks keep their state: only the chapter menu cancels or retries them.
+    // Each action takes only the picks in a state it changes; a failed one is tried again.
     private suspend fun runDownloads(
+        action: EntryBulkAction,
         picked: List<Chapter>,
-        status: ChapterDownloadStatus,
         downloads: Map<String, ChapterDownload>,
     ) {
-        val paths = picked.map { chapter -> chapter.path }.filter { path -> downloads[path]?.status == status }
-        val action =
-            if (status ==
-                ChapterDownloadStatus.DOWNLOADED
-            ) {
-                ChapterDownloadAction.DELETE
-            } else {
-                ChapterDownloadAction.DOWNLOAD
+        val steps =
+            when (action) {
+                EntryBulkAction.DELETE_DOWNLOAD -> {
+                    listOf(setOf(ChapterDownloadStatus.DOWNLOADED) to ChapterDownloadAction.DELETE)
+                }
+
+                EntryBulkAction.CANCEL_DOWNLOAD -> {
+                    listOf(WaitingStatuses to ChapterDownloadAction.CANCEL)
+                }
+
+                EntryBulkAction.DOWNLOAD,
+                EntryBulkAction.MARK_READ,
+                EntryBulkAction.MARK_UNREAD,
+                EntryBulkAction.BOOKMARK,
+                EntryBulkAction.REMOVE_BOOKMARK,
+                EntryBulkAction.HIDE,
+                EntryBulkAction.UNHIDE,
+                -> {
+                    listOf(
+                        setOf(ChapterDownloadStatus.NOT_DOWNLOADED) to ChapterDownloadAction.DOWNLOAD,
+                        setOf(ChapterDownloadStatus.ERROR) to ChapterDownloadAction.RETRY,
+                    )
+                }
             }
 
-        if (paths.isNotEmpty()) services.downloads.run(key = key, chapterPaths = paths, action = action)
+        for ((statuses, step) in steps) {
+            val paths = picked.map { chapter -> chapter.path }.filter { path -> downloads[path]?.status in statuses }
+
+            if (paths.isNotEmpty()) services.downloads.run(key = key, chapterPaths = paths, action = step)
+        }
     }
 
     private suspend fun bookmark(

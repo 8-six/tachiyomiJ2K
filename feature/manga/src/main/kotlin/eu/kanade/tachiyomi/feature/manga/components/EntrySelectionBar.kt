@@ -21,23 +21,24 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.arePicksDownloadable
 import eu.kanade.tachiyomi.feature.manga.state.bulkActions
 import eu.kanade.tachiyomi.feature.manga.state.downloadedPickCount
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val ENTRY_SELECTION_TOOLBAR_TAG = "entry_selection_toolbar"
 
-/**
- * The bulk actions that would change the picks, and "More" with the rest while there is some. Deleting downloads asks
- * first, as J2K does.
- */
+/** The bulk actions of the picks and "More" with the rest. Deleting downloads asks first, as J2K does. */
 @Composable
 internal fun EntrySelectionBar(
     state: EntryUiState,
     onAction: (EntryBulkAction) -> Unit,
-    menu: (@Composable (isOpen: Boolean, onDismiss: () -> Unit) -> Unit)?,
+    menu: @Composable (isOpen: Boolean, onDismiss: () -> Unit, onAction: (EntryBulkAction) -> Unit) -> Unit,
 ) {
     var isConfirmingDelete by rememberSaveable { mutableStateOf(false) }
+    val request = { action: EntryBulkAction ->
+        if (action == EntryBulkAction.DELETE_DOWNLOAD) isConfirmingDelete = true else onAction(action)
+    }
 
     TachiSelectionActions(
         actions =
@@ -46,13 +47,12 @@ internal fun EntrySelectionBar(
                     icon = painterResource(action.icon),
                     label = stringResource(action.shortLabel),
                     description = stringResource(action.label),
-                    onClick = {
-                        if (action == EntryBulkAction.DELETE_DOWNLOAD) isConfirmingDelete = true else onAction(action)
-                    },
+                    isEnabled = action != EntryBulkAction.DOWNLOAD || state.arePicksDownloadable,
+                    onClick = { request(action) },
                 )
             },
         modifier = Modifier.testTag(ENTRY_SELECTION_TOOLBAR_TAG),
-        menu = menu,
+        menu = { isOpen, onDismiss -> menu(isOpen, onDismiss, request) },
     )
 
     if (isConfirmingDelete) {
@@ -92,6 +92,9 @@ private val EntryBulkAction.shortLabel: Int
             EntryBulkAction.REMOVE_BOOKMARK -> R.string.entry_action_remove_bookmark
             EntryBulkAction.DOWNLOAD -> UiR.string.ui_download
             EntryBulkAction.DELETE_DOWNLOAD -> UiR.string.ui_delete
+            EntryBulkAction.CANCEL_DOWNLOAD -> UiR.string.ui_cancel
+            EntryBulkAction.HIDE -> R.string.entry_hide_chapter
+            EntryBulkAction.UNHIDE -> R.string.entry_unhide_chapter
         }
 
 internal val EntryBulkAction.label: Int
@@ -103,6 +106,9 @@ internal val EntryBulkAction.label: Int
             EntryBulkAction.REMOVE_BOOKMARK -> R.string.entry_remove_bookmark
             EntryBulkAction.DOWNLOAD -> UiR.string.ui_download
             EntryBulkAction.DELETE_DOWNLOAD -> R.string.entry_delete_downloads
+            EntryBulkAction.CANCEL_DOWNLOAD -> UiR.string.ui_download_cancel
+            EntryBulkAction.HIDE -> R.string.entry_hide_chapter
+            EntryBulkAction.UNHIDE -> R.string.entry_unhide_chapter
         }
 
 internal val EntryBulkAction.icon: Int
@@ -114,4 +120,6 @@ internal val EntryBulkAction.icon: Int
             EntryBulkAction.REMOVE_BOOKMARK -> R.drawable.ic_bookmark_off_24dp
             EntryBulkAction.DOWNLOAD -> R.drawable.ic_file_download_24dp
             EntryBulkAction.DELETE_DOWNLOAD -> R.drawable.ic_delete_24dp
+            EntryBulkAction.CANCEL_DOWNLOAD -> R.drawable.ic_download_off_24dp
+            EntryBulkAction.HIDE, EntryBulkAction.UNHIDE -> R.drawable.ic_block_24dp
         }

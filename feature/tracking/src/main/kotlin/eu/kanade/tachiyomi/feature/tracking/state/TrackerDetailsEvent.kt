@@ -17,15 +17,16 @@ sealed interface TrackerDetailsEvent {
         val keys: Set<String>,
     ) : TrackerDetailsEvent
 
-    /** A tracker of the "Details by tracker" list, to pick what may be taken from it. */
-    data class TrackerFieldsOpened(
+    /** A tracker of the priority list, to pick what may be taken from it. */
+    data class TrackerOpened(
         val syncId: Int,
     ) : TrackerDetailsEvent
 
-    /** The field keys [syncId] may provide; every field and no field are both stored as none, which is all. */
-    data class TrackerFieldsPicked(
+    /** Whether [syncId] is used, and the field keys it may provide; every field is stored as none, which is all. */
+    data class TrackerSaved(
         val syncId: Int,
-        val keys: Set<String>,
+        val isUsed: Boolean,
+        val fields: Set<String>,
     ) : TrackerDetailsEvent
 
     data class CoverSelectionPicked(
@@ -40,7 +41,7 @@ sealed interface TrackerDetailsEvent {
         val value: Int,
     ) : TrackerDetailsEvent
 
-    /** A reordered list saved from its dialog; Reset only changes the dialog until it is saved. */
+    /** A reordered list: saved from its dialog, or the trackers as they are dropped. */
     data class OrderSaved(
         val order: TrackerDetailsOrder,
         val items: List<OrderedSelection.Item>,
@@ -49,6 +50,9 @@ sealed interface TrackerDetailsEvent {
     data class MangaBakaPicked(
         val details: MangaBakaDetails,
     ) : TrackerDetailsEvent
+
+    /** Every setting of the page goes back to its default. */
+    data object Restored : TrackerDetailsEvent
 
     data object DialogDismissed : TrackerDetailsEvent
 }

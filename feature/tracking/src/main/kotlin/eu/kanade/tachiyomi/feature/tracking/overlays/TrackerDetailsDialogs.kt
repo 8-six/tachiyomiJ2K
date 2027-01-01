@@ -28,10 +28,12 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsPreferences
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
+import eu.kanade.tachiyomi.feature.tracking.state.fieldTrackers
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val TRACKER_DETAILS_FIELD_TAG = "tracker_details_field_"
 const val TRACKER_DETAILS_SAVE_TAG = "tracker_details_save"
+const val TRACKER_DETAILS_RESTORE_TAG = "tracker_details_restore"
 
 /** The pickers of the tracker details screen. */
 @Composable
@@ -55,11 +57,16 @@ internal fun TrackerDetailsDialogs(
             )
         }
 
-        TrackerDetailsDialog.TRACKER_FIELDS -> {
-            TrackerFieldsDialog(state = state, onEvent = onEvent)
+        TrackerDetailsDialog.TRACKER -> {
+            state.fieldTrackers().firstOrNull { it.syncId == state.openTracker }?.let { tracker ->
+                TrackerDialog(tracker = tracker, onEvent = onEvent)
+            }
         }
 
-        TrackerDetailsDialog.TRACKER_ORDER,
+        TrackerDetailsDialog.RESTORE -> {
+            RestoreDialog(onEvent = onEvent)
+        }
+
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_COVER_LANGUAGES,
@@ -80,6 +87,30 @@ internal fun TrackerDetailsDialogs(
             MangaBakaDialog(dialog = dialog, mangaBaka = settings.mangaBaka, onEvent = onEvent)
         }
     }
+}
+
+@Composable
+private fun RestoreDialog(onEvent: (TrackerDetailsEvent) -> Unit) {
+    val dismiss = { onEvent(TrackerDetailsEvent.DialogDismissed) }
+
+    TachiAlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(text = stringResource(R.string.tracker_details_restore)) },
+        text = { Text(text = stringResource(R.string.tracker_details_restore_summary)) },
+        confirmButton = {
+            TachiTextButton(
+                onClick = { onEvent(TrackerDetailsEvent.Restored) },
+                modifier = Modifier.testTag(TRACKER_DETAILS_RESTORE_TAG),
+            ) {
+                Text(text = stringResource(R.string.tracker_details_restore_confirm))
+            }
+        },
+        dismissButton = {
+            TachiTextButton(onClick = dismiss) {
+                Text(text = stringResource(UiR.string.ui_cancel))
+            }
+        },
+    )
 }
 
 @Composable
@@ -108,8 +139,8 @@ private fun MangaBakaDialog(
 
         // The other pickers are not MangaBaka's.
         TrackerDetailsDialog.FIELDS,
-        TrackerDetailsDialog.TRACKER_ORDER,
-        TrackerDetailsDialog.TRACKER_FIELDS,
+        TrackerDetailsDialog.TRACKER,
+        TrackerDetailsDialog.RESTORE,
         TrackerDetailsDialog.COVER_SELECTION,
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MIN_TAG_RANK,
@@ -155,8 +186,8 @@ private fun ChoicesDialog(
 
         // The other pickers have dialogs of their own.
         TrackerDetailsDialog.FIELDS,
-        TrackerDetailsDialog.TRACKER_ORDER,
-        TrackerDetailsDialog.TRACKER_FIELDS,
+        TrackerDetailsDialog.TRACKER,
+        TrackerDetailsDialog.RESTORE,
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_COVER_LANGUAGES,

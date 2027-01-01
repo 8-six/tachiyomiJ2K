@@ -118,19 +118,18 @@ class TrackerDetailsViewModelTest {
     }
 
     @Test
-    fun `a tracker's details keep their J2K key and go back to the list`() {
+    fun `a tracker's details keep their J2K key, also while it is turned off`() {
         val key = TrackPreferenceKeys.metadataTrackerFields(TrackerIds.KITSU)
         val viewModel = viewModel()
 
-        viewModel.onEvent(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.TRACKER_FIELDS))
-        viewModel.onEvent(TrackerDetailsEvent.TrackerFieldsOpened(TrackerIds.KITSU))
-        assertEquals(TrackerIds.KITSU, viewModel.state.value.fieldsTracker)
-        viewModel.onEvent(TrackerDetailsEvent.TrackerFieldsPicked(TrackerIds.KITSU, setOf("title")))
+        viewModel.onEvent(TrackerDetailsEvent.TrackerOpened(TrackerIds.KITSU))
+        assertEquals(TrackerIds.KITSU, viewModel.state.value.openTracker)
+        viewModel.onEvent(TrackerDetailsEvent.TrackerSaved(TrackerIds.KITSU, isUsed = true, fields = setOf("title")))
 
         assertEquals("tracker_metadata_fields_3", key)
         assertEquals(setOf("title"), store.raw()[key])
-        assertNull(viewModel.state.value.fieldsTracker)
-        assertEquals(TrackerDetailsDialog.TRACKER_FIELDS, viewModel.state.value.dialog)
+        assertNull(viewModel.state.value.dialog)
+        assertNull(store.raw()[TrackPreferenceKeys.METADATA_TRACKER_ORDER])
         assertEquals(
             setOf(TrackWorkMetadata.Field.TITLE),
             viewModel.state.value.settings
@@ -138,13 +137,36 @@ class TrackerDetailsViewModelTest {
                 .fieldsOf(TrackerIds.KITSU),
         )
 
-        val all = TrackWorkMetadata.Field.entries.map { it.key }
+        viewModel.onEvent(TrackerDetailsEvent.TrackerSaved(TrackerIds.KITSU, isUsed = false, fields = emptySet()))
+        assertEquals(setOf("title"), store.raw()[key])
+        assertEquals(
+            listOf(TrackerIds.KITSU.toString()),
+            viewModel.state.value.settings
+                .items(TrackerDetailsOrder.TRACKERS)
+                .filterNot { it.isEnabled }
+                .map { it.key },
+        )
 
-        viewModel.onEvent(TrackerDetailsEvent.TrackerFieldsPicked(TrackerIds.KITSU, all.toSet()))
+        val all = TrackWorkMetadata.Field.entries.mapTo(mutableSetOf()) { it.key }
+
+        viewModel.onEvent(TrackerDetailsEvent.TrackerSaved(TrackerIds.KITSU, isUsed = true, fields = all))
         assertEquals(emptySet<String>(), store.raw()[key])
+    }
 
-        viewModel.onEvent(TrackerDetailsEvent.DialogDismissed)
-        assertNull(viewModel.state.value.dialog)
+    @Test
+    fun `restoring the defaults forgets every option`() {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(TrackerDetailsEvent.FieldsPicked(setOf("title")))
+        viewModel.onEvent(TrackerDetailsEvent.Toggled(TrackerDetailsSwitch.AUTO_SYNC, isEnabled = true))
+        viewModel.onEvent(TrackerDetailsEvent.TrackerSaved(TrackerIds.KITSU, isUsed = false, fields = emptySet()))
+        viewModel.onEvent(TrackerDetailsEvent.MangaBakaPicked(MangaBakaDetails(coverMode = "default")))
+        assertEquals(true, viewModel.state.value.settings.isModified)
+
+        viewModel.onEvent(TrackerDetailsEvent.Restored)
+
+        assertEquals(emptyMap<String, Any>(), store.raw())
+        assertEquals(false, viewModel.state.value.settings.isModified)
     }
 
     @Test

@@ -9,7 +9,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,13 +31,6 @@ internal fun SettingsCategory(
 ) {
     TachiGroupTitle(title = stringResource(titleRes))
 }
-
-/** How a changed row goes back: what its restore button names as the default, and what it does. */
-@Immutable
-internal data class RowDefault(
-    val label: String?,
-    val onRestore: () -> Unit,
-)
 
 /** A switch, with J2K's mark and restore button while it is off its [default]. */
 @Suppress("LongParameterList") // The row mirrors the M3 Switch, with its texts and its default.
@@ -77,8 +69,7 @@ internal fun SettingsSwitchRow(
     }
 }
 
-/** A row that opens a picker, with the current value as its summary. [default] is null while nothing was changed. */
-@Suppress("LongParameterList") // The texts of the row, its click and its default.
+/** A row that opens a picker, with the current value as its summary. */
 @Composable
 internal fun SettingsValueRow(
     @StringRes titleRes: Int,
@@ -86,7 +77,6 @@ internal fun SettingsValueRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     @StringRes summaryRes: Int? = null,
-    default: RowDefault? = null,
 ) {
     TachiSettingRow(
         supportingContent = {
@@ -96,18 +86,17 @@ internal fun SettingsValueRow(
                 Text(text = value, color = MaterialTheme.colorScheme.primary)
             }
         },
-        trailingContent = restoreContent(default),
         modifier =
             modifier
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onClick),
     ) {
-        TachiSettingTitle(title = stringResource(titleRes), isModified = default != null)
+        Text(text = stringResource(titleRes))
     }
 }
 
 /** A pick among a few short [options], which sit on the card as a connected button group. */
-@Suppress("UnstableCollections", "LongParameterList") // The labels are built once per change of the row's setting.
+@Suppress("UnstableCollections") // The labels are built once per change of the row's setting.
 @Composable
 internal fun SettingsButtonsRow(
     @StringRes titleRes: Int,
@@ -115,20 +104,16 @@ internal fun SettingsButtonsRow(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    default: RowDefault? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth().tachiCard()) {
         // The options are the touch targets; the title over them is none.
-        TachiSettingRow(trailingContent = restoreContent(default), minHeight = 0.dp) {
-            TachiSettingTitle(title = stringResource(titleRes), isModified = default != null)
+        TachiSettingRow(minHeight = 0.dp) {
+            Text(text = stringResource(titleRes))
         }
 
         TachiChoiceButtons(options = options, selected = selected, onSelect = onSelect)
     }
 }
-
-private fun restoreContent(default: RowDefault?): (@Composable () -> Unit)? =
-    default?.let { row -> { TachiRestoreButton(defaultLabel = row.label, onRestore = row.onRestore) } }
 
 @Composable
 internal fun SettingsInfoText(

@@ -27,6 +27,12 @@ data class TrackerDetailsSettings(
     /** The fields that are synced, all of them when none is picked. */
     val syncedFields: Set<TrackWorkMetadata.Field>
         get() = TrackWorkMetadata.Field.fromKeys(fields)
+
+    /** Whether the user changed anything that restoring the defaults would put back. */
+    val isModified: Boolean
+        get() =
+            copy(trackerFields = trackerFields.filterValues { it.isNotEmpty() }) !=
+                TrackerDetailsSettings(orders = orderDefaults, orderDefaults = orderDefaults)
 }
 
 fun TrackerDetailsSettings.isEnabled(option: TrackerDetailsSwitch): Boolean = option in enabled

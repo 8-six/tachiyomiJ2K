@@ -66,13 +66,7 @@ private val TRACKING_ROWS =
         TrackingSearchRow(
             key = "trackers",
             titleRes = TrackingR.string.tracker_details_per_tracker,
-            summaryRes = TrackingR.string.tracker_details_per_tracker_info,
-            categoryRes = TrackingR.string.tracker_details_sources,
-        ),
-        TrackingSearchRow(
-            key = "by_tracker",
-            titleRes = TrackingR.string.tracker_details_by_tracker,
-            summaryRes = null,
+            summaryRes = TrackingR.string.tracker_details_trackers_info,
             categoryRes = TrackingR.string.tracker_details_sources,
         ),
         TrackingSearchRow(

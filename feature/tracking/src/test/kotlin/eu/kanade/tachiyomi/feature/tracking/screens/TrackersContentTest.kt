@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.feature.tracking.components.TrackerLogoSize
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_LOGIN_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_LOGOUT_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_PASSWORD_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_SCORING_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKERS_USERNAME_TAG
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersEvent
@@ -114,6 +115,14 @@ class TrackersContentTest {
         assertEquals(16f, (logo.left - row.left).value, 0.5f)
         assertEquals(16f, (logo.top - row.top).value, 0.5f)
         assertEquals(16f, (row.bottom - logo.bottom).value, 0.5f)
+    }
+
+    @Test
+    fun `AniList reads its scoring type again from its dialog`() {
+        show(trackersState.copy(dialog = TrackersDialog.Logout(TrackerIds.ANILIST)))
+        composeRule.onNodeWithTag(TRACKERS_SCORING_TAG).performClick()
+
+        assertEquals(listOf(TrackersEvent.ScoringUpdateClicked), events)
     }
 
     private fun show(state: TrackersUiState) {

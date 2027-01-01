@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKERS_ADD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_PRIORITY_TAG
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
@@ -89,26 +90,26 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    fun trackerFieldsDialogLight() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS)
+    fun trackerDialogLight() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER)
     }
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun trackerFieldsDialogDark() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS, darkTheme = true)
+    fun trackerDialogDark() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER, darkTheme = true)
     }
 
     @Test
     @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
-    fun trackerFieldsDialogFontScale() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS)
+    fun trackerDialogFontScale() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER)
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
-    fun trackerFieldsDialogPtBr() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_FIELDS)
+    fun trackerDialogPtBr() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER)
     }
 
     @Test
@@ -247,6 +248,12 @@ class TrackingScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun trackersAniListDialogPtBr() {
+        trackersDialog(trackersState.copy(dialog = TrackersDialog.Logout(TrackerIds.ANILIST)))
+    }
+
+    @Test
     fun trackerDetailsLight() {
         trackerDetails(trackerDetailsState)
     }
@@ -311,20 +318,26 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    fun trackerOrderDialogLight() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER)
+    fun trackerDetailsPriorityLight() {
+        trackerDetailsPriority()
     }
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun trackerOrderDialogDark() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER, darkTheme = true)
+    fun trackerDetailsPriorityDark() {
+        trackerDetailsPriority(darkTheme = true)
     }
 
     @Test
     @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
-    fun trackerOrderDialogFontScale() {
-        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER)
+    fun trackerDetailsPriorityFontScale() {
+        trackerDetailsPriority()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun trackerDetailsPriorityPtBr() {
+        trackerDetailsPriority()
     }
 
     @Test
@@ -333,7 +346,21 @@ class TrackingScreenshotTest {
         trackerDetailsDialog(TrackerDetailsDialog.MANGABAKA_TITLE_ORDER)
     }
 
+    private fun trackerDetailsPriority(darkTheme: Boolean = false) {
+        trackerDetailsAt(tag = TRACKER_PRIORITY_TAG + TrackerIds.HIKKA, darkTheme = darkTheme)
+    }
+
     private fun trackerDetailsMangaBaka(darkTheme: Boolean = false) {
+        trackerDetailsAt(
+            tag = TRACKER_DETAILS_ROW_TAG + TrackerDetailsSwitch.MANGABAKA_HIDE_EXPLICIT_TAGS.name,
+            darkTheme = darkTheme,
+        )
+    }
+
+    private fun trackerDetailsAt(
+        tag: String,
+        darkTheme: Boolean,
+    ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                 TrackerDetailsContent(state = trackerDetailsState, onEvent = {}, onBack = {})
@@ -342,9 +369,7 @@ class TrackingScreenshotTest {
 
         composeRule
             .onNode(hasScrollAction())
-            .performScrollToNode(
-                hasTestTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsSwitch.MANGABAKA_HIDE_EXPLICIT_TAGS.name),
-            )
+            .performScrollToNode(hasTestTag(tag))
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -355,7 +380,7 @@ class TrackingScreenshotTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                TrackerDetailsContent(state = trackerDetailsState.copy(dialog = dialog), onEvent = {}, onBack = {})
+                TrackerDetailsContent(state = trackerDetailsState.copy(dialog = dialog, openTracker = TrackerIds.MYANIMELIST), onEvent = {}, onBack = {})
             }
         }
 

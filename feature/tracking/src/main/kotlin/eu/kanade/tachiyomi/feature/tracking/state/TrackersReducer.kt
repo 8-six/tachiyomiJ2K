@@ -19,7 +19,10 @@ fun TrackersUiState.reduce(event: TrackersEvent): TrackersUiState =
             if (account(event.syncId)?.isLogged == true) copy(dialog = TrackersDialog.Logout(event.syncId)) else this
         }
 
-        TrackersEvent.LogoutConfirmed, TrackersEvent.DialogDismissed -> {
+        TrackersEvent.LogoutConfirmed,
+        TrackersEvent.ScoringUpdateClicked,
+        TrackersEvent.DialogDismissed,
+        -> {
             copy(dialog = null)
         }
 
@@ -35,7 +38,6 @@ fun TrackersUiState.reduce(event: TrackersEvent): TrackersUiState =
         is TrackersEvent.LoginClicked,
         is TrackersEvent.CredentialsSubmitted,
         is TrackersEvent.EnhancedToggled,
-        TrackersEvent.ScoringUpdateClicked,
         -> {
             this
         }

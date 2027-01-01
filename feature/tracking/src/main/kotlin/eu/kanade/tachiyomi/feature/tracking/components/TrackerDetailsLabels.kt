@@ -62,13 +62,32 @@ internal val MangaBakaCoverTypes: List<Pair<String, Int>> =
 internal fun fieldsSummary(keys: Set<String>): String {
     val fields = TrackWorkMetadata.Field.fromKeys(keys)
 
-    return if (keys.isEmpty() || fields.size == TrackWorkMetadata.Field.entries.size) {
+    return if (fields.size == TrackWorkMetadata.Field.entries.size) {
         stringResource(R.string.tracker_details_all)
     } else {
-        TrackWorkMetadata.Field.entries
-            .filter { it in fields }
-            .map { stringResource(it.labelRes) }
-            .joinToString()
-            .ifEmpty { stringResource(R.string.tracker_details_none) }
+        fieldNames(fields)
     }
 }
+
+/** What a tracker provides under the field [keys], said in full under its name. */
+@Suppress("UnstableCollections") // Read once for a label; nothing skips on it.
+@Composable
+@ReadOnlyComposable
+internal fun providedSummary(keys: Set<String>): String {
+    val fields = TrackWorkMetadata.Field.fromKeys(keys)
+
+    return if (fields.size == TrackWorkMetadata.Field.entries.size) {
+        stringResource(R.string.tracker_details_every_detail)
+    } else {
+        fieldNames(fields)
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun fieldNames(fields: Set<TrackWorkMetadata.Field>): String =
+    TrackWorkMetadata.Field.entries
+        .filter { it in fields }
+        .map { stringResource(it.labelRes) }
+        .joinToString()
+        .ifEmpty { stringResource(R.string.tracker_details_none) }

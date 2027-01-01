@@ -4,14 +4,14 @@ import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 
 /**
  * The ordered lists of J2K's tracker details, each stored as an `OrderedSelection` under its J2K [key].
- * [minEnabled] is how many entries must stay on: the trackers and cover languages may all be off.
+ * The [dialog] reorders it, unless the page itself does. [minEnabled] is how many entries must stay on: the trackers and cover languages may all be off.
  */
 enum class TrackerDetailsOrder(
     val key: String,
-    val dialog: TrackerDetailsDialog,
+    val dialog: TrackerDetailsDialog?,
     val minEnabled: Int,
 ) {
-    TRACKERS(TrackPreferenceKeys.METADATA_TRACKER_ORDER, TrackerDetailsDialog.TRACKER_ORDER, 0),
+    TRACKERS(TrackPreferenceKeys.METADATA_TRACKER_ORDER, null, 0),
     TITLES(TrackPreferenceKeys.TITLE_ORDER, TrackerDetailsDialog.TITLE_ORDER, 1),
     MANGABAKA_TITLES(TrackPreferenceKeys.MANGABAKA_TITLE_ORDER, TrackerDetailsDialog.MANGABAKA_TITLE_ORDER, 1),
     MANGABAKA_COVER_LANGUAGES(

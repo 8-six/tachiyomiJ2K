@@ -119,6 +119,18 @@ class TrackerDetailsPreferences(
         mangaBakaTagCategories.set(if (isAll) emptySet() else details.tagCategories)
     }
 
+    /** Forgets every option, so each reads as its default again. */
+    fun restoreDefaults() {
+        store.removeAll(
+            setOf(fields, coverSelection, tagsMode, minTagRank)
+                .plus(setOf(mangaBakaCoverMode, mangaBakaCoverType, mangaBakaTagCategories))
+                .mapTo(mutableSetOf()) { it.key() } +
+                TrackerDetailsSwitch.entries.map { it.key } +
+                TrackerDetailsOrder.entries.map { it.key } +
+                TrackMetadataOrders.TRACKER_PRIORITY.map(TrackPreferenceKeys::metadataTrackerFields),
+        )
+    }
+
     // Every field picked is stored as none, which is how J2K stores "all".
     private fun stored(keys: Set<String>): Set<String> =
         if (TrackWorkMetadata.Field.entries.all { it.key in keys }) emptySet() else keys

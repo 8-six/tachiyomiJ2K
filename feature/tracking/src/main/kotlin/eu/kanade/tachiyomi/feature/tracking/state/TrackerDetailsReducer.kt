@@ -13,17 +13,8 @@ fun TrackerDetailsUiState.reduce(event: TrackerDetailsEvent): TrackerDetailsUiSt
             copy(dialog = event.dialog)
         }
 
-        // Closing one tracker's details goes back to the list of trackers.
-        TrackerDetailsEvent.DialogDismissed -> {
-            if (fieldsTracker != null) copy(fieldsTracker = null) else copy(dialog = null)
-        }
-
-        is TrackerDetailsEvent.TrackerFieldsOpened -> {
-            copy(fieldsTracker = event.syncId)
-        }
-
-        is TrackerDetailsEvent.TrackerFieldsPicked -> {
-            copy(fieldsTracker = null)
+        is TrackerDetailsEvent.TrackerOpened -> {
+            copy(dialog = TrackerDetailsDialog.TRACKER, openTracker = event.syncId)
         }
 
         // The view model reads these back from the preferences, which normalize them.
@@ -33,7 +24,10 @@ fun TrackerDetailsUiState.reduce(event: TrackerDetailsEvent): TrackerDetailsUiSt
         is TrackerDetailsEvent.MinTagRankPicked,
         is TrackerDetailsEvent.OrderSaved,
         is TrackerDetailsEvent.MangaBakaPicked,
+        is TrackerDetailsEvent.TrackerSaved,
+        TrackerDetailsEvent.Restored,
+        TrackerDetailsEvent.DialogDismissed,
         -> {
-            copy(dialog = null)
+            copy(dialog = null, openTracker = null)
         }
     }

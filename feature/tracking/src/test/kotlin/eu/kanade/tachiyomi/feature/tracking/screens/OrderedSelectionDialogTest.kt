@@ -153,19 +153,19 @@ class OrderedSelectionDialogTest {
 
     @Test
     fun `order rows summarize what is on and open their dialog`() {
-        show(TrackerDetailsUiState(trackerNames = mapOf("2" to "AniList")))
-        scrollTo(TrackerDetailsDialog.TRACKER_ORDER)
+        show(TrackerDetailsUiState())
+        scrollTo(TrackerDetailsDialog.TITLE_ORDER)
 
-        val row = composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.TRACKER_ORDER.name)
+        val row = composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.TITLE_ORDER.name)
         val text =
             row
                 .fetchSemanticsNode()
                 .config[SemanticsProperties.Text]
                 .joinToString { it.text }
 
-        assertEquals(true, text.contains("AniList"))
+        assertEquals(true, text.contains("English › "))
         row.performClick()
-        assertEquals(listOf(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.TRACKER_ORDER)), events)
+        assertEquals(listOf(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.TITLE_ORDER)), events)
     }
 
     private fun scrollTo(dialog: TrackerDetailsDialog) {

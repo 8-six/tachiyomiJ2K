@@ -31,7 +31,7 @@ class TrackerDetailsViewModel(
 
             is TrackerDetailsEvent.FieldsPicked -> preferences.setFields(event.keys)
 
-            is TrackerDetailsEvent.TrackerFieldsPicked -> preferences.setTrackerFields(event.syncId, event.keys)
+            is TrackerDetailsEvent.TrackerSaved -> save(event)
 
             is TrackerDetailsEvent.CoverSelectionPicked -> preferences.setCoverSelection(event.value)
 
@@ -43,12 +43,27 @@ class TrackerDetailsViewModel(
 
             is TrackerDetailsEvent.MangaBakaPicked -> preferences.setMangaBaka(event.details)
 
+            TrackerDetailsEvent.Restored -> preferences.restoreDefaults()
+
             is TrackerDetailsEvent.DialogOpened,
-            is TrackerDetailsEvent.TrackerFieldsOpened,
+            is TrackerDetailsEvent.TrackerOpened,
             TrackerDetailsEvent.DialogDismissed,
             -> Unit
         }
 
         _state.update { it.copy(settings = preferences.read()) }
+    }
+
+    // A tracker that is turned off keeps its details, for when it is used again.
+    private fun save(event: TrackerDetailsEvent.TrackerSaved) {
+        val order = _state.value.settings.items(TrackerDetailsOrder.TRACKERS)
+        val changed =
+            order.map { item ->
+                if (item.key == event.syncId.toString()) item.copy(isEnabled = event.isUsed) else item
+            }
+
+        if (event.isUsed) preferences.setTrackerFields(event.syncId, event.fields)
+
+        if (changed != order) preferences.setOrder(TrackerDetailsOrder.TRACKERS, changed)
     }
 }

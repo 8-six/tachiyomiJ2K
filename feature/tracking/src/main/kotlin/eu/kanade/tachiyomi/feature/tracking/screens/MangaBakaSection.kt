@@ -7,7 +7,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverModes
 import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverTypes
-import eu.kanade.tachiyomi.feature.tracking.components.RowDefault
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.tracking.state.MangaBakaDetails
@@ -16,8 +15,6 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSwitch
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
-
-private val Defaults = MangaBakaDetails()
 
 @Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
 @Composable
@@ -34,7 +31,6 @@ internal fun MangaBakaItems(
         titleRes = R.string.tracker_details_cover,
         choices = MangaBakaCoverModes,
         value = mangaBaka.coverMode,
-        defaultValue = Defaults.coverMode,
         onPick = { mode -> onEvent(TrackerDetailsEvent.MangaBakaPicked(mangaBaka.copy(coverMode = mode))) },
     )
 
@@ -73,7 +69,6 @@ private fun CoverFilterItems(
         titleRes = R.string.mangabaka_cover_type,
         choices = MangaBakaCoverTypes,
         value = mangaBaka.coverType,
-        defaultValue = Defaults.coverType,
         onPick = { type -> onEvent(TrackerDetailsEvent.MangaBakaPicked(mangaBaka.copy(coverType = type))) },
     )
     SwitchItem(
@@ -92,16 +87,11 @@ private fun TagGroupsItem(
     val groups = MangaBakaMetadataOptions.TAG_CATEGORIES
     val picked = groups.filter { it in mangaBaka.tagCategories }
     val isLimited = picked.isNotEmpty() && picked.size < groups.size
-    val all = stringResource(R.string.tracker_details_all)
 
     ValueItem(
         dialog = TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES,
         titleRes = R.string.mangabaka_tag_categories,
-        value = if (isLimited) picked.joinToString() else all,
+        value = if (isLimited) picked.joinToString() else stringResource(R.string.tracker_details_all),
         onEvent = onEvent,
-        default =
-            RowDefault(all) {
-                onEvent(TrackerDetailsEvent.MangaBakaPicked(mangaBaka.copy(tagCategories = Defaults.tagCategories)))
-            }.takeIf { isLimited },
     )
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -26,12 +25,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
-import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.onlyBottom
@@ -39,7 +36,6 @@ import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsCategory
-import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerAccountRow
 import eu.kanade.tachiyomi.feature.tracking.components.errorText
@@ -55,7 +51,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
-const val TRACKERS_SCORING_TAG = "trackers_scoring"
 const val TRACKERS_DETAILS_TAG = "trackers_details"
 
 /** Settings > Tracking, as J2K's tracking settings. */
@@ -190,17 +185,16 @@ private fun ServiceItems(
     SettingsCategory(R.string.tracking_services)
 
     state.services.forEach { account ->
-        key(account.syncId) {
-            TrackerAccountRow(account = account, onClick = { onEvent(account.clickEvent()) })
-        }
+        // AniList's scoring type is read again from its dialog, which its row shows the progress of.
+        val isUpdating = state.isScoringUpdating && account.syncId == TrackerIds.ANILIST
 
-        // J2K offers to read AniList's scoring type again while logged in to it.
-        if (account.syncId == TrackerIds.ANILIST && account.isLogged) {
-            ScoringRow(name = account.name, isUpdating = state.isScoringUpdating, onEvent = onEvent)
+        key(account.syncId) {
+            TrackerAccountRow(
+                account = account.copy(isBusy = account.isBusy || isUpdating),
+                onClick = { onEvent(account.clickEvent()) },
+            )
         }
     }
-
-    SettingsInfoText(R.string.tracking_info)
 }
 
 @Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
@@ -232,8 +226,6 @@ private fun EnhancedItems(
             TrackerAccountRow(account = account, onClick = { onEvent(TrackersEvent.EnhancedToggled(account.syncId)) })
         }
     }
-
-    SettingsInfoText(R.string.tracking_enhanced_info)
 }
 
 private fun TrackerAccount.clickEvent(): TrackersEvent =
@@ -242,29 +234,6 @@ private fun TrackerAccount.clickEvent(): TrackersEvent =
         isLogged -> TrackersEvent.LogoutClicked(syncId)
         else -> TrackersEvent.LoginClicked(syncId)
     }
-
-@Composable
-private fun ScoringRow(
-    name: String,
-    isUpdating: Boolean,
-    onEvent: (TrackersEvent) -> Unit,
-) {
-    TachiSettingRow(
-        trailingContent =
-            if (isUpdating) {
-                { TachiLoadingIndicator(modifier = Modifier.size(TachiTokens.Icon)) }
-            } else {
-                null
-            },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button, enabled = !isUpdating) { onEvent(TrackersEvent.ScoringUpdateClicked) }
-                .testTag(TRACKERS_SCORING_TAG),
-    ) {
-        Text(text = stringResource(R.string.tracking_update_scoring_type, name))
-    }
-}
 
 @Preview
 @Composable

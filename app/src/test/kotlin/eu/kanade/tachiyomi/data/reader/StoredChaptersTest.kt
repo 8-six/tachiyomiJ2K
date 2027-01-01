@@ -51,15 +51,15 @@ class StoredChaptersTest {
             val first = content()
 
             assertEquals(ChapterContentResult.Ready(listOf("0", "1")), first.pageNames(mangaKey, CHAPTER))
-            first.pageBytes(mangaKey, CHAPTER, "0")
-            first.pageBytes(mangaKey, CHAPTER, "1")
+            first.mangaBytes("0")
+            first.mangaBytes("1")
             manga.isOnline = false
 
             val reopened = content()
 
             assertEquals(ChapterContentResult.Ready(listOf("0", "1")), reopened.pageNames(mangaKey, CHAPTER))
-            assertArrayEquals(png(width = 2), ready(reopened.pageBytes(mangaKey, CHAPTER, "0")))
-            assertArrayEquals(png(width = 3), ready(reopened.pageBytes(mangaKey, CHAPTER, "1")))
+            assertArrayEquals(png(width = 2), ready(reopened.mangaBytes("0")))
+            assertArrayEquals(png(width = 3), ready(reopened.mangaBytes("1")))
         }
 
     @Test
@@ -74,8 +74,8 @@ class StoredChaptersTest {
 
             val reopened = content()
 
-            assertArrayEquals(png(width = 5), ready(reopened.pageBytes(mangaKey, CHAPTER, "0")))
-            assertTrue(reopened.pageBytes(mangaKey, CHAPTER, "1") is ChapterContentResult.Failed)
+            assertArrayEquals(png(width = 5), ready(reopened.mangaBytes("0")))
+            assertTrue(reopened.mangaBytes("1") is ChapterContentResult.Failed)
             assertEquals(2, manga.listCalls)
         }
 
@@ -88,12 +88,12 @@ class StoredChaptersTest {
 
             assertEquals(
                 ChapterContentResult.Failed(ChapterContentFailure.UNREADABLE),
-                content.page(mangaKey, CHAPTER, "0"),
+                content.page(key = mangaKey, chapterPath = CHAPTER, name = "0"),
             )
 
             manga.images["/img/1"] = png(width = 2)
 
-            assertEquals(2, ready(content.page(mangaKey, CHAPTER, "0")).width)
+            assertEquals(2, ready(content.page(key = mangaKey, chapterPath = CHAPTER, name = "0")).width)
         }
 
     @Test
@@ -129,6 +129,9 @@ class StoredChaptersTest {
             novel.isOnline = false
             assertTrue(content(cache).novelChapter(novelKey, CHAPTER) is ChapterContentResult.Failed)
         }
+
+    private suspend fun RemoteReaderContent.mangaBytes(name: String): ChapterContentResult<ByteArray> =
+        pageBytes(key = mangaKey, chapterPath = CHAPTER, name = name)
 
     private fun content(isIncognito: Boolean = false): RemoteReaderContent =
         content(testReaderDiskCache(application, isIncognito = isIncognito))
@@ -175,6 +178,7 @@ class StoredChaptersTest {
             return addresses.map { address -> Page(imageUrl = address) }
         }
 
+        @Suppress("MissingUseCall") // The response owns the body; the reader closes it.
         override suspend fun getImage(page: Page): Response {
             val bytes = images[page.imageUrl].takeIf { isOnline } ?: throw IOException("gone")
 

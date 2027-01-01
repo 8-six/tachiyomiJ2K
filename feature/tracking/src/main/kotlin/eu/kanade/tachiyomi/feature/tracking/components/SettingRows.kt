@@ -2,29 +2,19 @@ package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
-import eu.kanade.tachiyomi.core.ui.components.tachiCard
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 
 /** A settings category title, as J2K's preference categories. */
 @Composable
@@ -42,14 +32,12 @@ internal fun SettingsSwitchRow(
     modifier: Modifier = Modifier,
     @StringRes summaryRes: Int? = null,
 ) {
-    TachiListItem(
-        colors = tachiItemColors(),
-        supportingContent = summaryRes?.let { summary -> { SettingSummary(text = stringResource(summary)) } },
+    TachiSettingRow(
+        supportingContent = summaryRes?.let { summary -> { Text(text = stringResource(summary)) } },
         trailingContent = { TachiSwitch(checked = isChecked) },
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
                 .toggleable(value = isChecked, role = Role.Switch, onValueChange = onChange),
     ) {
         Text(text = stringResource(titleRes))
@@ -63,46 +51,28 @@ internal fun SettingsValueRow(
     value: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    @StringRes summaryRes: Int? = null,
 ) {
-    TachiListItem(
-        colors = tachiItemColors(),
+    TachiSettingRow(
         supportingContent = {
-            Text(text = value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            Column {
+                summaryRes?.let { summary -> Text(text = stringResource(summary)) }
+
+                Text(text = value, color = MaterialTheme.colorScheme.primary)
+            }
         },
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
                 .clickable(role = Role.Button, onClick = onClick),
     ) {
         Text(text = stringResource(titleRes))
     }
 }
 
-// The size of the summaries on the app's other settings pages.
-@Composable
-private fun SettingSummary(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall)
-}
-
 @Composable
 internal fun SettingsInfoText(
     @StringRes textRes: Int,
 ) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(scaled(16.dp)),
-        modifier = Modifier.tachiCard().fillMaxWidth().padding(scaled(16.dp)),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Info,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Text(
-            text = stringResource(textRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    TachiSettingInfo(text = stringResource(textRes))
 }

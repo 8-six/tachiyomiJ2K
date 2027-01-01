@@ -17,6 +17,7 @@ internal fun SettingsScaffold(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
+    isBarTinted: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     TachiLargeScaffold(
@@ -25,6 +26,7 @@ internal fun SettingsScaffold(
         modifier = modifier,
         actions = actions,
         snackbarHost = snackbarHost,
+        isBarTinted = isBarTinted,
         content = content,
     )
 }

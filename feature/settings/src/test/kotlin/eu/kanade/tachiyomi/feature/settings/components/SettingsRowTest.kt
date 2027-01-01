@@ -26,6 +26,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
+import eu.kanade.tachiyomi.core.ui.components.settingRow
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import org.junit.Assert.assertEquals
@@ -39,7 +41,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
-class SettingsListItemTest {
+class SettingsRowTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -68,7 +70,7 @@ class SettingsListItemTest {
             Column {
                 ThemeDensity.entries.forEach { density ->
                     TachiTheme(density = density, dynamicColor = false) {
-                        SettingsListItem(
+                        TachiSettingRow(
                             modifier = Modifier.testTag(density.name).clickable(onClick = {}),
                         ) {
                             Text(text = density.name)
@@ -79,7 +81,7 @@ class SettingsListItemTest {
         }
 
         ThemeDensity.entries.forEach { density ->
-            val height = TachiSpacing.forDensity(density).rowHeight
+            val height = TachiSpacing.forDensity(density).settingRow
             val touchHeight = if (height < TachiTokens.TouchTarget) TachiTokens.TouchTarget else height
 
             composeRule
@@ -195,11 +197,12 @@ class SettingsListItemTest {
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-280dpi", fontScale = 1f)
-    fun `a two-line settings row with its icon is 48 dp and keeps the icon room equal on every side`() {
+    fun `a two-line settings row with its icon is 64 dp and keeps the icon room equal on every side`() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsListItem(
+                TachiSettingRow(
                     modifier = Modifier.testTag("row"),
+                    leadingRoom = 14.dp,
                     leadingContent = { Box(modifier = Modifier.size(36.dp).testTag("icon")) },
                     supportingContent = { Text(text = "Summary", modifier = Modifier.testTag("summary")) },
                 ) {
@@ -213,11 +216,11 @@ class SettingsListItemTest {
         val title = composeRule.onNodeWithTag("title", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val summary = composeRule.onNodeWithTag("summary", useUnmergedTree = true).getUnclippedBoundsInRoot()
 
-        assertTrue(row.height.value >= 48f && title.top >= row.top && summary.bottom <= row.bottom)
-        assertEquals(48f, row.height.value, 0.5f)
-        assertEquals(6f, (icon.left - row.left).value, 1f)
-        assertEquals(6f, (icon.top - row.top).value, 1f)
-        assertEquals(6f, (row.bottom - icon.bottom).value, 1f)
+        assertTrue(row.height.value >= 64f && title.top >= row.top && summary.bottom <= row.bottom)
+        assertEquals(64f, row.height.value, 1f)
+        assertEquals(14f, (icon.left - row.left).value, 1f)
+        assertEquals(14f, (icon.top - row.top).value, 1f)
+        assertEquals(14f, (row.bottom - icon.bottom).value, 1f)
     }
 
     @Test
@@ -225,7 +228,7 @@ class SettingsListItemTest {
     fun `a two-line settings row grows at a large font without cutting its text in the smallest density`() {
         composeRule.setContent {
             TachiTheme(density = ThemeDensity.COMPACT, dynamicColor = false) {
-                SettingsListItem(
+                TachiSettingRow(
                     modifier = Modifier.testTag("row").clickable(onClick = {}),
                     leadingContent = { Box(modifier = Modifier.size(36.dp).testTag("icon")) },
                     supportingContent = { Text(text = "Summary", modifier = Modifier.testTag("summary")) },
@@ -245,15 +248,16 @@ class SettingsListItemTest {
         assertTrue(summary.top >= row.top && summary.bottom <= row.bottom)
     }
 
-    private fun compactHeight(): Dp = TachiSpacing.forDensity(ThemeDensity.COMPACT).rowHeight
+    private fun compactHeight(): Dp = TachiSpacing.forDensity(ThemeDensity.COMPACT).settingRow
 
     @Composable
     private fun Row(
         name: String,
         summary: String?,
     ) {
-        SettingsListItem(
+        TachiSettingRow(
             modifier = Modifier.testTag(name),
+            leadingRoom = 20.dp,
             leadingContent = { Box(modifier = Modifier.size(24.dp).testTag("icon $name")) },
             supportingContent = summary?.let { text -> { Text(text) } },
         ) {

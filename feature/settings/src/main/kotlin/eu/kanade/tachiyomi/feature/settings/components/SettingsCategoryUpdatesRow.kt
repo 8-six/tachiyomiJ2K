@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
@@ -55,7 +56,7 @@ internal fun SettingsCategoryUpdatesRow(
     val excludedNames = updates.names(updates.excluded)
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent = {
                 Column {
                     Text(

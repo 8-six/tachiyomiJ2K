@@ -162,7 +162,7 @@ internal fun ReaderLutRow(
         item = SettingsReaderItems.lut,
         onClick = { context.launchPicker { picker.launch(arrayOf(ANY_FILE)) } },
         marks = marks,
-        summary = reader.lutName.ifBlank { stringResource(R.string.none) },
+        value = reader.lutName.ifBlank { stringResource(R.string.none) },
     )
 
     reader.lutStatus?.let { status ->

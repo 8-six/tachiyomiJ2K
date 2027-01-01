@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 
 private const val HALF_TURN = 180f
 
@@ -43,7 +44,7 @@ internal fun SettingsExpandableHeader(
         label = "expand arrow",
     )
 
-    SettingsListItem(
+    TachiSettingRow(
         supportingContent = { Text(text = stringResource(summaryRes)) },
         trailingContent = {
             Icon(

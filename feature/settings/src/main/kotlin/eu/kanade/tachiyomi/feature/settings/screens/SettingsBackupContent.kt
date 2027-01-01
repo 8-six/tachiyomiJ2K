@@ -6,10 +6,6 @@ import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +21,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.BACKUP_MIME
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -94,10 +91,7 @@ fun SettingsBackupContent(
     ) { padding ->
         TachiCardGroups(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
+                Modifier.tachiPageScroll(padding),
         ) {
             SettingsActionRow(
                 item = SettingsBackupItems.create,
@@ -147,12 +141,8 @@ private fun AutomaticSection(
             item = SettingsBackupItems.location,
             onClick = onPickFolder,
             marks = marks,
-            summary =
-                if (backup.isFileLocation) {
-                    "${backup.folder}\n${stringResource(R.string.backup_location_fallback)}"
-                } else {
-                    backup.folder
-                },
+            summary = if (backup.isFileLocation) stringResource(R.string.backup_location_fallback) else null,
+            value = backup.folder,
         )
         ChoiceRow(
             row = SettingsBackupChoice.SLOTS,

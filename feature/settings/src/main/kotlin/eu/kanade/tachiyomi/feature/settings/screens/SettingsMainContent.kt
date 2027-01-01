@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -36,16 +37,18 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
+import eu.kanade.tachiyomi.core.ui.components.onlyBottom
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.rememberSearchField
 import eu.kanade.tachiyomi.core.ui.components.rememberTypingEnd
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiSearchCardPlace
+import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsLinks
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
-import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_SECTION_GROUPS
@@ -82,9 +85,10 @@ fun SettingsMainContent(
         titleRes = R.string.settings,
         onBack = onBack,
         modifier = modifier,
+        isBarTinted = false,
         actions = { HelpButton(onClick = { uriHandler.openUri(SettingsLinks.HELP) }) },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding.withoutBottom())) {
             TachiSearchBar(
                 field =
                     rememberSearchField(state.searchQuery) { query ->
@@ -100,7 +104,7 @@ fun SettingsMainContent(
                 SettingsSectionList(
                     isIconsVisible = state.isSettingsIconsVisible,
                     onSectionSelect = { section -> onSectionSelect(section, null) },
-                    modifier = Modifier.fillMaxSize().verticalScroll(listScroll),
+                    modifier = Modifier.fillMaxSize().verticalScroll(listScroll).padding(padding.onlyBottom()),
                 )
             } else {
                 SettingsSearchResults(
@@ -108,6 +112,7 @@ fun SettingsMainContent(
                     index = rememberSearchIndex(state = state, advanced = advanced, otherEntries = otherEntries()),
                     onOpen = { entry -> onSectionSelect(entry.section, entry.key) },
                     modifier = Modifier.fillMaxSize(),
+                    bottomRoom = padding.calculateBottomPadding(),
                 )
             }
         }
@@ -150,6 +155,7 @@ private fun SettingsSearchResults(
     query: String,
     index: SettingsSearchEntries,
     onOpen: (SettingsSearchEntry) -> Unit,
+    bottomRoom: Dp,
     modifier: Modifier = Modifier,
 ) {
     val results = remember(index, query) { index.entries.search(query) }
@@ -164,7 +170,10 @@ private fun SettingsSearchResults(
         return
     }
 
-    LazyColumn(modifier = modifier, contentPadding = PaddingValues(vertical = scaled(8.dp))) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(top = scaled(8.dp), bottom = scaled(8.dp) + bottomRoom),
+    ) {
         itemsIndexed(
             items = results,
             key = { _, entry -> "${entry.section}/${entry.key.orEmpty()}" },
@@ -186,7 +195,7 @@ private fun SearchResultRow(
 ) {
     // The row draws its own card color, which the shape around it cuts.
     Box(modifier = modifier) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent = {
                 Column {
                     if (entry.summary.isNotBlank()) {

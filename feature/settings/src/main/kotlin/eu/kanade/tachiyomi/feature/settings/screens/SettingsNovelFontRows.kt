@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.launchPicker
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
@@ -106,7 +107,10 @@ private fun ImportFontRow(
             text = stringResource(shown.messageRes()),
             modifier =
                 Modifier
-                    .padding(horizontal = LocalTachiSpacing.current.large)
+                    .tachiCard()
+                    .fillMaxWidth()
+                    .padding(vertical = LocalTachiSpacing.current.medium)
+                    .padding(horizontal = TachiTokens.ListHorizontalMargin)
                     .semantics { liveRegion = LiveRegionMode.Polite }
                     .testTag(SETTINGS_FONT_STATUS_TAG),
             color =
@@ -134,7 +138,7 @@ private fun ImportedFontsRow(
         item = SettingsNovelItems.importedFonts,
         onClick = { isListOpen = novel.importedFonts.isNotEmpty() },
         marks = marks,
-        summary = novel.importedFontNames.ifEmpty { stringResource(R.string.none) },
+        value = novel.importedFontNames.ifEmpty { stringResource(R.string.none) },
     )
 
     if (asked != null) {

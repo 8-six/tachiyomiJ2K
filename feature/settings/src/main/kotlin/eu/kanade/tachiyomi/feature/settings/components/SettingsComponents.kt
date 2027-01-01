@@ -6,11 +6,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -40,12 +37,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -55,6 +52,9 @@ private const val HIGHLIGHT_FLASHES = 2
 private const val HIGHLIGHT_FLASH_MILLIS = 500
 private val SECTION_ICON_CIRCLE = 36.dp
 private val SECTION_ICON_SIZE = 20.dp
+
+// The 36 dp circle keeps its room inside the 64 dp row at 280 dpi, where whole dp padding rounds over it.
+private val SectionIconRoom = 13.5.dp
 
 @Composable
 internal fun SettingsBackButton(
@@ -91,7 +91,8 @@ internal fun SettingsSectionRow(
     modifier: Modifier = Modifier,
     @DrawableRes iconRes: Int? = null,
 ) {
-    SettingsListItem(
+    TachiSettingRow(
+        leadingRoom = SectionIconRoom,
         leadingContent =
             iconRes?.let { icon ->
                 {
@@ -184,30 +185,7 @@ internal fun SettingsInfoText(
     @StringRes textRes: Int,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = LocalTachiSpacing.current
-
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            modifier
-                .tachiCard()
-                .fillMaxWidth()
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = spacing.small),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_info_outline_24dp),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(SECTION_ICON_SIZE),
-        )
-
-        Text(
-            text = stringResource(textRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    TachiSettingInfo(text = stringResource(textRes), modifier = modifier)
 }
 
 /** Scrolls a row that search opened into view and flashes a layer over it, as J2K does. */

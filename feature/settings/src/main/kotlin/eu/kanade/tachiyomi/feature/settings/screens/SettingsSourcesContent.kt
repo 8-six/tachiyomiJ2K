@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -9,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
@@ -44,7 +44,7 @@ fun SettingsSourcesContent(
             state = state,
             onEvent = onEvent,
             marks = marks,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.tachiPageScroll(padding),
             sourceCategories = sourceCategories,
         )
     }

@@ -44,6 +44,8 @@ fun TachiSelectionActions(
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
 
+    NavigationBarStripEffect()
+
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Box(
             contentAlignment = Alignment.Center,

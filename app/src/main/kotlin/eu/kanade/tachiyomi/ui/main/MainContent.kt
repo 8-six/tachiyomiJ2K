@@ -33,12 +33,12 @@ import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarExit
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarSlideSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSideRailEnter
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSideRailExit
+import eu.kanade.tachiyomi.core.ui.components.NavigationBarStripEffect
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.ui.main.components.BottomBarStyle
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
 import eu.kanade.tachiyomi.ui.main.components.MainSideRail
-import eu.kanade.tachiyomi.ui.main.components.NavigationBarStripEffect
 import eu.kanade.tachiyomi.ui.main.components.SideRailCollapsedWidth
 import eu.kanade.tachiyomi.ui.main.components.SideRailExpandedWidth
 

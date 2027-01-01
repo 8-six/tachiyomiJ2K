@@ -18,10 +18,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTipCard
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.recents.R
-import eu.kanade.tachiyomi.feature.recents.components.RecentsHeading
 import eu.kanade.tachiyomi.feature.recents.components.RecentsItemRow
 import eu.kanade.tachiyomi.feature.recents.components.RecentsRowActions
 import eu.kanade.tachiyomi.feature.recents.components.TomorrowCovers
@@ -109,7 +109,7 @@ private fun LazyListScope.tomorrow(
     val isOpen = TOMORROW_KEY in state.openKeys && state.tomorrow.size > 1
 
     item(key = "$TOMORROW_KEY|title", contentType = "heading") {
-        RecentsHeading(title = stringResource(R.string.recents_tomorrow), modifier = tachiRowMotion())
+        TachiSectionTitle(title = stringResource(R.string.recents_tomorrow), modifier = tachiRowMotion())
     }
 
     item(key = TOMORROW_KEY, contentType = TOMORROW_KEY) {
@@ -134,7 +134,7 @@ private fun LazyListScope.heading(
     date: LocalDate,
     title: @Composable () -> String,
 ) {
-    item(key = "day|$date", contentType = "heading") { RecentsHeading(title = title(), modifier = tachiRowMotion()) }
+    item(key = "day|$date", contentType = "heading") { TachiSectionTitle(title = title(), modifier = tachiRowMotion()) }
 }
 
 private fun LazyListScope.dayRows(

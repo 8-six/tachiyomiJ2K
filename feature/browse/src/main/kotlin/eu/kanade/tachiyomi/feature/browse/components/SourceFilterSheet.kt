@@ -71,7 +71,7 @@ internal fun SourceFilterSheet(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
     ) {
-        TachiSheetHeader(title = stringResource(UiR.string.ui_filter))
+        TachiSheetHeader(title = stringResource(UiR.string.ui_filter), edge = TachiTokens.ListHorizontalMargin)
 
         LazyColumn(modifier = Modifier.weight(weight = 1f, fill = false)) {
             if (state.history.saved.isNotEmpty()) {

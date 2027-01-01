@@ -37,12 +37,12 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsDates
-import eu.kanade.tachiyomi.feature.recents.components.RecentsHeading
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindFilterMenu
 import eu.kanade.tachiyomi.feature.recents.components.UpcomingRow
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsDates
@@ -155,7 +155,7 @@ private fun Agenda(
 
         for ((month, days) in months) {
             item(key = "month|$month", contentType = "month") {
-                RecentsHeading(title = dates.month(month), modifier = tachiRowMotion())
+                TachiSectionTitle(title = dates.month(month), isOverCards = false, modifier = tachiRowMotion())
             }
 
             days.forEachIndexed { index, day ->

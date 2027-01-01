@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -60,7 +62,6 @@ private const val PERCENT = 100f
 private const val FOOTER_KEY = "footer"
 
 private val FooterPadding = 16.dp
-private val GridPadding = 4.dp
 
 /** The results of a source, as a grid or a list, with the next page loading at the end. */
 @Composable
@@ -96,7 +97,7 @@ internal fun SourceResults(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (display.isList) 0.dp else scaled(GridPadding))
+                    .padding(horizontal = if (display.isList) 0.dp else gridMargin())
                     .testTag(SOURCE_RESULTS_TAG),
         ) {
             itemsIndexed(items = state.entries, key = { _, entry -> entry.item.key.path }) { index, entry ->
@@ -132,6 +133,11 @@ internal fun SourceResults(
         }
     }
 }
+
+// The covers, not their tiles, stand at the screen's margin.
+@Composable
+@ReadOnlyComposable
+private fun gridMargin(): Dp = TachiTokens.ListHorizontalMargin - scaled(TilePadding)
 
 @Composable
 private fun NextPageTrigger(

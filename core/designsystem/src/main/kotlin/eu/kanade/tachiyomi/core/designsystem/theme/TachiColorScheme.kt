@@ -1,12 +1,21 @@
 package eu.kanade.tachiyomi.core.designsystem.theme
 
+import android.R.color.system_neutral2_200
+import android.R.color.system_neutral2_700
+import android.content.Context
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+
+private const val HIGHEST_STEP = 0.08f
 
 /** The colors [theme] ships with, or the system's with dynamic color. */
 @Composable
@@ -19,7 +28,7 @@ internal fun themeColorScheme(
 
     return when {
         isDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            systemColorScheme(context = context, isDark = isDark)
         }
 
         isDark -> {
@@ -30,6 +39,38 @@ internal fun themeColorScheme(
             LightThemePalettes.paletteFor(theme)
         }
     }
+}
+
+@RequiresApi(Build.VERSION_CODES.S)
+private fun systemColorScheme(
+    context: Context,
+    isDark: Boolean,
+): ColorScheme {
+    val scheme = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val quietText = context.getColor(if (isDark) system_neutral2_200 else system_neutral2_700)
+
+    return scheme.withDistinctRoles(quietText = Color(quietText))
+}
+
+/**
+ * One UI fills some of Material's roles with its own colors, and there secondary text is as strong as the main one, a
+ * bar stands out from its page and the highest container sits below the high one. This puts those roles back in order.
+ */
+internal fun ColorScheme.withDistinctRoles(quietText: Color): ColorScheme {
+    val isHighestInOrder =
+        (surfaceContainerHighest.luminance() - surfaceContainerHigh.luminance()) *
+            (surfaceContainerHigh.luminance() - background.luminance()) >= 0f
+
+    return copy(
+        surface = background,
+        onSurfaceVariant = if (onSurfaceVariant == onSurface) quietText else onSurfaceVariant,
+        surfaceContainerHighest =
+            if (isHighestInOrder) {
+                surfaceContainerHighest
+            } else {
+                lerp(start = surfaceContainerHigh, stop = onSurface, fraction = HIGHEST_STEP)
+            },
+    )
 }
 
 /** [themed] as it is, or a palette grown from its primary color, with pure black and contrast applied. */

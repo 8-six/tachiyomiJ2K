@@ -59,6 +59,8 @@ internal fun EntryPanes(
     barSpace: PaddingValues,
     cover: EntryCoverActions,
     filter: @Composable () -> Unit,
+    /** What the selection's bar covers. */
+    bottomSpace: PaddingValues = PaddingValues(),
     onTitlePlace: (bottom: Int) -> Unit = {},
     scrollToChapterPath: String? = null,
     onScrollToChapterReady: () -> Unit = {},
@@ -85,6 +87,7 @@ internal fun EntryPanes(
                 actions = actions,
                 suggestions = suggestions.takeIf { stage >= REVEAL_ALL },
                 listState = headerState,
+                bottomSpace = bottomSpace,
                 // J2K widens the divider to a hinge: the header ends where the hinge starts.
                 modifier = fold.sides?.let { Modifier.width(it.first) } ?: Modifier.weight(HEADER_PANE_WEIGHT),
                 header = header,
@@ -99,7 +102,8 @@ internal fun EntryPanes(
                 stage = stage,
                 barSpace = barSpace,
                 modifier = Modifier.weight(1f - HEADER_PANE_WEIGHT),
-                contentPadding = barSpace + PaddingValues(end = ScrollerGutter),
+                contentPadding = barSpace + bottomSpace + PaddingValues(end = ScrollerGutter),
+                bottomSpace = bottomSpace,
                 filter = filter,
                 scrollToChapterPath = scrollToChapterPath,
                 onScrollToChapterReady = onScrollToChapterReady,
@@ -113,6 +117,8 @@ internal fun EntryPanes(
             listState = listState,
             stage = stage,
             barSpace = barSpace,
+            contentPadding = bottomSpace,
+            bottomSpace = bottomSpace,
             header = header,
             filter = filter,
             scrollToChapterPath = scrollToChapterPath,
@@ -129,6 +135,7 @@ private fun HeaderPane(
     actions: EntryActions,
     suggestions: EntrySuggestions?,
     listState: LazyListState,
+    bottomSpace: PaddingValues,
     modifier: Modifier = Modifier,
     header: @Composable () -> Unit,
 ) {
@@ -137,7 +144,7 @@ private fun HeaderPane(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxHeight().testTag(ENTRY_HEADER_PANE_TAG),
-        contentPadding = PaddingValues(bottom = spacing.medium),
+        contentPadding = bottomSpace + PaddingValues(bottom = spacing.medium),
     ) {
         item(key = "header", contentType = "header") { header() }
 

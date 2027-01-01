@@ -36,6 +36,9 @@ private const val SHEET_EXIT_MILLIS = 200
 private const val BAR_ENTER_MILLIS = 200
 private const val BAR_EXIT_MILLIS = 150
 
+// A few frames for one bar to settle over another before that one leaves.
+private const val BAR_SETTLE_MILLIS = 50
+
 // The Material 3 emphasized curves: a sheet decelerates in and accelerates out.
 private val EmphasizedDecelerate = CubicBezierEasing(a = 0.05f, b = 0.7f, c = 0.1f, d = 1f)
 private val EmphasizedAccelerate = CubicBezierEasing(a = 0.3f, b = 0f, c = 0.8f, d = 0.15f)
@@ -111,22 +114,67 @@ fun tachiSheetSlideSpec(
         else -> tween(SHEET_EXIT_MILLIS, easing = EmphasizedAccelerate)
     }
 
-/** The bottom navigation slides up from below, as J2K's does; [isReduced] shows it at once. */
-fun tachiBottomBarEnter(isReduced: Boolean): EnterTransition =
+/**
+ * The bottom navigation slides up from below, as J2K's does; [isReduced] shows it at once. With [isHandOver] it comes
+ * back over the actions that took its place, and stays solid so the page never shows between the two.
+ */
+fun tachiBottomBarEnter(
+    isReduced: Boolean,
+    isHandOver: Boolean = false,
+): EnterTransition {
+    if (isReduced) return EnterTransition.None
+
+    val slide = slideInVertically(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height }
+
+    return if (isHandOver) slide else slide + fadeIn(tween(BAR_ENTER_MILLIS / 2))
+}
+
+/**
+ * The bottom navigation slides down out of the way, gone before its icons reach the system's buttons. With [isHandOver]
+ * it stays solid and uncovers the actions that take its place.
+ */
+fun tachiBottomBarExit(
+    isReduced: Boolean,
+    isHandOver: Boolean = false,
+): ExitTransition {
+    if (isReduced) return ExitTransition.None
+
+    val slide = slideOutVertically(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height }
+
+    return if (isHandOver) slide else slide + fadeOut(tween(BAR_EXIT_MILLIS / 2))
+}
+
+/**
+ * The actions on a selection rise from the bottom, always solid. What another bar already covers of them, [covered]
+ * pixels, needs no rise: they wait behind it until it slides away.
+ */
+fun tachiSelectionBarEnter(
+    isReduced: Boolean,
+    covered: () -> Int,
+): EnterTransition =
     if (isReduced) {
         EnterTransition.None
     } else {
-        slideInVertically(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height } +
-            fadeIn(tween(BAR_ENTER_MILLIS / 2))
+        slideInVertically(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height ->
+            (height - covered()).coerceAtLeast(0)
+        }
     }
 
-/** The bottom navigation slides down out of the way, gone before its icons reach the system's buttons. */
-fun tachiBottomBarExit(isReduced: Boolean): ExitTransition =
+/** The way back of [tachiSelectionBarEnter]: the actions stay solid until the bar that covers them is in its place. */
+fun tachiSelectionBarExit(
+    isReduced: Boolean,
+    covered: () -> Int,
+): ExitTransition =
     if (isReduced) {
-        ExitTransition.None
+        fadeOut(snap(delayMillis = BAR_SETTLE_MILLIS))
     } else {
-        slideOutVertically(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height } +
-            fadeOut(tween(BAR_EXIT_MILLIS / 2))
+        val hold = BAR_ENTER_MILLIS + BAR_SETTLE_MILLIS
+        val slide =
+            slideOutVertically(tween(hold, easing = EmphasizedAccelerate)) { height ->
+                (height - covered()).coerceAtLeast(0)
+            }
+
+        slide + fadeOut(snap(delayMillis = hold))
     }
 
 /** The bottom bar's own timing, for what rests on it and moves with it. */

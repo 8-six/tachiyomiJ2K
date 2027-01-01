@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
-import eu.kanade.tachiyomi.core.designsystem.theme.tachiBarSwap
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
@@ -308,7 +307,7 @@ private fun SelectionSwap(
 
     AnimatedContent(
         targetState = selectionBar != null,
-        transitionSpec = { tachiBarSwap(isReduced) },
+        transitionSpec = { tachiFadeThrough(isReduced) },
         contentAlignment = Alignment.Center,
         label = "search or selection",
     ) { isSelecting ->

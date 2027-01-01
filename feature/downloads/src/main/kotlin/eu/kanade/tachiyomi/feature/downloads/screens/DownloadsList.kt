@@ -85,7 +85,12 @@ internal fun DownloadsList(
 
         state.sections.forEachIndexed { index, section ->
             item(key = "section-${section.kind}", contentType = "section") {
-                DownloadSectionHeader(kind = section.kind, count = section.count, isFirst = index == 0)
+                DownloadSectionHeader(
+                    kind = section.kind,
+                    count = section.count,
+                    modifier = blockMotion(),
+                    isFirst = index == 0,
+                )
             }
 
             if (section.kind == DownloadSectionKind.QUEUED) {
@@ -111,7 +116,7 @@ private fun LazyListScope.sources(
             DownloadSourceHeader(
                 source = source,
                 modifier =
-                    Modifier
+                    blockMotion()
                         .sourceGap(isFirst = source == section.sources.first())
                         .tachiCardRow(isFirst = true, isLast = false),
                 onFolderChoose = onFolderChoose,
@@ -119,7 +124,7 @@ private fun LazyListScope.sources(
         }
 
         items(items = source.items, key = { item -> item.rowKey() }, contentType = { "chapter" }) { item ->
-            val row = Modifier.tachiCardRow(isFirst = false, isLast = item == source.items.last())
+            val row = tachiRowMotion().tachiCardRow(isFirst = false, isLast = item == source.items.last())
             val isErrorShown = source.sharedError == null
 
             if (kind == DownloadSectionKind.COMPLETED) {

@@ -178,6 +178,8 @@ private fun MainBottomScaffold(
     val isReduced = LocalReduceMotion.current
     val isBarShown = bottomBarDestination != null && state.isBottomNavVisible && !isBottomTaken
 
+    val isHandOver = rememberHandOver(isBarShown = isBarShown, isBottomTaken = isBottomTaken)
+
     // The bar's height, kept while it is hidden or gone, and across a restore for a page composed before the bar.
     var barHeight by rememberSaveable { mutableFloatStateOf(0f) }
 
@@ -189,8 +191,8 @@ private fun MainBottomScaffold(
         bottomBar = {
             AnimatedVisibility(
                 visible = isBarShown,
-                enter = tachiBottomBarEnter(isReduced),
-                exit = tachiBottomBarExit(isReduced),
+                enter = tachiBottomBarEnter(isReduced = isReduced, isHandOver = isHandOver),
+                exit = tachiBottomBarExit(isReduced = isReduced, isHandOver = isHandOver),
             ) {
                 if (!state.theme.isFloatingNavBar) NavigationBarStripEffect()
 
@@ -214,11 +216,33 @@ private fun MainBottomScaffold(
 
         // Every page keeps the whole height (`NavigationPage`), so the bar only slides over them.
         Box(modifier = Modifier.fillMaxSize().then(barScroll)) {
-            val space = NavigationSpace(bottom = barHeight.dp, bottomHidden = readBarHidden)
+            val space =
+                NavigationSpace(
+                    bottom = barHeight.dp,
+                    bottomHidden = readBarHidden,
+                    isFloating = state.theme.isFloatingNavBar,
+                )
 
             CompositionLocalProvider(LocalNavigationSpace provides space) { content() }
         }
     }
+}
+
+// Whether the bar gives its place to a page's own actions, or takes it back from them, instead of leaving it empty.
+@Composable
+private fun rememberHandOver(
+    isBarShown: Boolean,
+    isBottomTaken: Boolean,
+): Boolean {
+    val wasTaken = remember { mutableStateOf(isBottomTaken) }
+
+    if (isBottomTaken) {
+        wasTaken.value = true
+    } else if (!isBarShown) {
+        wasTaken.value = false
+    }
+
+    return wasTaken.value
 }
 
 // How far the bar has slid away, following its own slide, for what rests on it.

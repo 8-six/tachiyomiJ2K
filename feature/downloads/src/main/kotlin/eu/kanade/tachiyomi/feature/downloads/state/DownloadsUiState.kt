@@ -31,6 +31,15 @@ data class DownloadsUiState(
     val isEmpty: Boolean
         get() = sections.isEmpty()
 
+    val phase: DownloadsPhase
+        get() =
+            when {
+                isLoading -> DownloadsPhase.LOADING
+                isLoadFailed -> DownloadsPhase.FAILED
+                isEmpty -> DownloadsPhase.EMPTY
+                else -> DownloadsPhase.QUEUE
+            }
+
     val isSwipeTutorialShown: Boolean
         get() = isSwipeTutorialPending && hasPending
 }

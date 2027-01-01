@@ -1,11 +1,18 @@
 package eu.kanade.tachiyomi.feature.downloads.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +34,7 @@ import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.TachiSwap
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.components.DownloadsTopBar
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
@@ -34,6 +42,7 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemKey
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadSectionsBuilder
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsPhase
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsUiState
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsViewModel
 import kotlinx.coroutines.NonCancellable
@@ -91,7 +100,13 @@ fun DownloadsContent(
         },
         snackbarHost = { TachiSnackbarHost(snackbar) },
         floatingActionButton = {
-            if (state.hasPending) {
+            val motion = MaterialTheme.motionScheme
+
+            AnimatedVisibility(
+                visible = state.hasPending,
+                enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+                exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+            ) {
                 PauseButton(
                     isPaused = state.isPaused,
                     onClick = { onEvent(DownloadsEvent.PauseToggled) },
@@ -99,40 +114,58 @@ fun DownloadsContent(
             }
         },
     ) { padding ->
-        when {
-            state.isLoading -> {
-                DelayedLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
-            }
+        // The queue that ends fades out with its last rows, then what follows comes in.
+        TachiSwap(
+            target = state,
+            modifier = Modifier.fillMaxSize(),
+            contentKey = { shown -> shown.phase },
+        ) { shown ->
+            DownloadsBody(state = shown, onEvent = onEvent, onFolderChoose = onFolderChoose, padding = padding)
+        }
+    }
+}
 
-            state.isLoadFailed -> {
-                Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    ErrorState(
-                        title = stringResource(R.string.downloads_load_failed),
-                        message = stringResource(R.string.downloads_load_failed_message),
-                        onRetry = { onEvent(DownloadsEvent.Reloaded) },
-                    )
-                }
-            }
+@Composable
+private fun DownloadsBody(
+    state: DownloadsUiState,
+    onEvent: (DownloadsEvent) -> Unit,
+    onFolderChoose: () -> Unit,
+    padding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    when (state.phase) {
+        DownloadsPhase.LOADING -> {
+            DelayedLoadingState(modifier = modifier.fillMaxSize().padding(padding))
+        }
 
-            state.isEmpty -> {
-                Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    EmptyState(
-                        title = stringResource(R.string.downloads_empty_title),
-                        message = stringResource(R.string.downloads_empty_message),
-                        icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
-                    )
-                }
-            }
-
-            else -> {
-                DownloadsList(
-                    state = state,
-                    onEvent = onEvent,
-                    onFolderChoose = onFolderChoose,
-                    contentPadding = padding,
-                    modifier = Modifier.fillMaxSize(),
+        DownloadsPhase.FAILED -> {
+            Box(modifier = modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                ErrorState(
+                    title = stringResource(R.string.downloads_load_failed),
+                    message = stringResource(R.string.downloads_load_failed_message),
+                    onRetry = { onEvent(DownloadsEvent.Reloaded) },
                 )
             }
+        }
+
+        DownloadsPhase.EMPTY -> {
+            Box(modifier = modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    title = stringResource(R.string.downloads_empty_title),
+                    message = stringResource(R.string.downloads_empty_message),
+                    icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
+                )
+            }
+        }
+
+        DownloadsPhase.QUEUE -> {
+            DownloadsList(
+                state = state,
+                onEvent = onEvent,
+                onFolderChoose = onFolderChoose,
+                contentPadding = padding,
+                modifier = modifier.fillMaxSize(),
+            )
         }
     }
 }

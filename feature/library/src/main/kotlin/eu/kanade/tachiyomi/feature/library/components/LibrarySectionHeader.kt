@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSwap
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
@@ -122,12 +123,21 @@ internal fun LibrarySectionHeader(
             titleMenu()
         }
 
-        if (onSelectClick != null) {
-            SectionSelectButton(isSelected = isSelected, onClick = onSelectClick)
-        } else if (onSortClick != null) {
-            Box {
-                SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
-                sortMenu()
+        if (onSelectClick != null || onSortClick != null) {
+            // The one that leaves has lost its action.
+            TachiSwap(target = onSelectClick != null) { isPicking ->
+                if (isPicking) {
+                    SectionSelectButton(isSelected = isSelected, onClick = { onSelectClick?.invoke() })
+                } else {
+                    Box {
+                        SectionSortButton(
+                            sorting = section.sorting,
+                            isDynamic = section.isDynamic(),
+                            onClick = { onSortClick?.invoke() },
+                        )
+                        sortMenu()
+                    }
+                }
             }
         }
     }

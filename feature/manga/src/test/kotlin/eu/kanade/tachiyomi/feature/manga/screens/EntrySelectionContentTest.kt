@@ -207,7 +207,10 @@ class EntrySelectionContentTest {
             }
 
         show(loaded.copy(chapters = many, selection = EntrySelection(paths = setOf("/1"), anchor = "/1")))
-        repeat(FLINGS) { composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performTouchInput { swipeUp() } }
+        // The bar covers the end of the list, so the finger starts above it.
+        repeat(FLINGS) {
+            composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performTouchInput { swipeUp(startY = centerY) }
+        }
 
         val row = composeRule.onNodeWithText("Chapter 30").getUnclippedBoundsInRoot()
         val bar = composeRule.onNodeWithTag(ENTRY_SELECTION_TOOLBAR_TAG).getUnclippedBoundsInRoot()

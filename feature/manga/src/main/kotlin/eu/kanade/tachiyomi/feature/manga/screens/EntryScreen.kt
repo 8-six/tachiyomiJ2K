@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,6 +58,7 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionReveal
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.rememberSelectionRoom
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
@@ -295,6 +296,8 @@ private fun EntryScaffold(
                 }.takeIf { state.isFavorite },
         )
 
+    val pageInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars)
+
     EntryCoverHost(
         isOpen = isCoverOpen && cover != null,
         onDismiss = { isCoverOpen = false },
@@ -356,8 +359,12 @@ private fun EntryScaffold(
                 }
             },
             bottomBar = { SelectionModeBar(state = state, actions = actions) },
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
+            contentWindowInsets = pageInsets,
         ) { padding ->
+            val isBarShown = state.isSelectionBarShown
+            val room = rememberSelectionRoom(isBarShown, scaffoldBottom = padding.calculateBottomPadding())
+            val bottomSpace = remember(room) { BottomSpace(room) }
+
             EntryDialogs(state = state, actions = actions)
 
             if (isScanlatorDialogOpen) {
@@ -371,7 +378,8 @@ private fun EntryScaffold(
                 )
             }
 
-            Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            // The selection's bar covers the list instead of cutting it, so nothing jumps as the bar comes and goes.
+            Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(pageInsets)) {
                 EntryBody(state = state, actions = actions, barSpace = barSpace) {
                     EntryPanes(
                         state = state,
@@ -381,6 +389,7 @@ private fun EntryScaffold(
                         listState = listState,
                         headerState = headerState,
                         barSpace = barSpace,
+                        bottomSpace = bottomSpace,
                         cover = coverActions,
                         filter = {
                             EntryFilterButton(
@@ -412,6 +421,9 @@ private fun EntryScaffold(
     }
 }
 
+private val EntryUiState.isSelectionBarShown: Boolean
+    get() = selection.paths.isNotEmpty() && selection.rangeAction == null
+
 // The bulk actions within the thumb's reach, sliding in under the list while chapters are picked. A custom range runs
 // its action on the second tap, so it has none.
 @Composable
@@ -419,9 +431,7 @@ private fun SelectionModeBar(
     state: EntryUiState,
     actions: EntryActions,
 ) {
-    val isShown = state.selection.paths.isNotEmpty() && state.selection.rangeAction == null
-
-    TachiSelectionReveal(selection = state.takeIf { isShown }) { shown ->
+    TachiSelectionReveal(selection = state.takeIf { it.isSelectionBarShown }) { shown ->
         EntrySelectionBar(
             state = shown,
             onAction = actions.onBulkAction,

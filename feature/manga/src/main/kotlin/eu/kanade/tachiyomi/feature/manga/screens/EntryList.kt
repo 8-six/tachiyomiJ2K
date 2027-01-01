@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -46,6 +47,8 @@ internal fun ChapterList(
     filter: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    /** What the selection's bar covers, where the scroller's track ends. */
+    bottomSpace: PaddingValues = PaddingValues(),
     /** Null when the header has its own pane. */
     header: (@Composable () -> Unit)? = null,
     scrollToChapterPath: String? = null,
@@ -90,7 +93,12 @@ internal fun ChapterList(
             EntryScrollLabels { scrollBubbles(chapters, scrollMode(state.chapters), leadingItems) }
         }
 
-    ChapterFastScroller(listState = listState, labels = bubbles, topSpace = barSpace, modifier = modifier) {
+    ChapterFastScroller(
+        listState = listState,
+        labels = bubbles,
+        topSpace = barSpace + bottomSpace,
+        modifier = modifier,
+    ) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),

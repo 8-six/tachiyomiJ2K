@@ -275,7 +275,7 @@ private fun LibrarySelectionMenu(
         TachiMenuDivider()
         LibraryMenuItem(
             label = stringResource(R.string.library_remove_from_library),
-            icon = R.drawable.ic_delete_24dp,
+            icon = R.drawable.ic_heart_off_24dp,
             onClick = { open(SelectionDialog.REMOVE) },
         )
     }

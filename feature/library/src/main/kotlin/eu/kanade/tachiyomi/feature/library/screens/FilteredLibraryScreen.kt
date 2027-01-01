@@ -1,12 +1,16 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +32,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionReveal
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTopBar
+import eu.kanade.tachiyomi.core.ui.components.rememberSelectionRoom
 import eu.kanade.tachiyomi.domain.library.LibraryScope
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesEditor
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesViewModel
@@ -116,22 +121,30 @@ internal fun FilteredLibraryContent(
         },
         snackbarHost = { TachiSnackbarHost(moves.host) },
     ) { padding ->
+        // The bar of a selection covers the list, so neither it nor its rows move as the bar comes and goes.
+        val room by rememberSelectionRoom(state.isSelecting, scaffoldBottom = padding.calculateBottomPadding())
+        val sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+        val place =
+            Modifier
+                .padding(top = padding.calculateTopPadding())
+                .windowInsetsPadding(ScaffoldDefaults.contentWindowInsets.only(sides))
+
         // Until the scope arrives the state is the plain library's.
         if (state.scope == null) {
-            DelayedLoadingState(modifier = Modifier.padding(padding).fillMaxSize())
+            DelayedLoadingState(modifier = place.fillMaxSize())
         } else {
             LibraryBody(
                 state = state,
                 model = jumpState.model,
                 scroller = scroller,
-                bottomPadding = GridEdge,
+                bottomPadding = GridEdge + room,
                 actions =
                     LibraryGridActions(
                         onEvent = moves.onEvent,
                         onEntryClick = onEntryClick,
                     ),
                 searchField = rememberTextFieldState(),
-                modifier = Modifier.padding(padding),
+                modifier = place,
             )
         }
     }

@@ -13,6 +13,8 @@ class SystemColorRolesTest {
     // What One UI 8 answers for the system roles of an Android 16 phone.
     private val samsungDark =
         darkColorScheme(
+            primary = Color(0xFF387AFF),
+            onPrimary = Color(0xFFFCFCFF),
             background = Color(0xFF010102),
             surface = Color(0xFF17171A),
             surfaceContainer = Color(0xFF3A3A3D),
@@ -24,6 +26,8 @@ class SystemColorRolesTest {
         )
     private val samsungLight =
         lightColorScheme(
+            primary = Color(0xFF387AFF),
+            onPrimary = Color(0xFFFCFCFF),
             background = Color(0xFFF1F1F3),
             surface = Color(0xFFFCFCFF),
             surfaceContainerHigh = Color(0xFFCCCCCE),
@@ -62,6 +66,17 @@ class SystemColorRolesTest {
     }
 
     @Test
+    fun `the accent of One UI is read on a card, and its own text on the accent`() {
+        listOf(samsungDark, samsungLight).forEach { scheme ->
+            val fixed = scheme.withDistinctRoles(quietText = Color.Gray)
+
+            assertTrue(contrastRatio(first = scheme.primary, second = scheme.surfaceContainerHigh) < 4.5f)
+            assertTrue(contrastRatio(first = fixed.primary, second = fixed.surfaceContainerHigh) >= 4.5f)
+            assertTrue(contrastRatio(first = fixed.onPrimary, second = fixed.primary) >= 4.5f)
+        }
+    }
+
+    @Test
     fun `a system palette with its roles in order stays as it is`() {
         listOf(darkColorScheme(), lightColorScheme()).forEach { scheme ->
             assertEquals(scheme.roles(), scheme.withDistinctRoles(quietText = Color.Gray).roles())
@@ -70,6 +85,8 @@ class SystemColorRolesTest {
 
     private fun ColorScheme.roles(): List<Color> =
         listOf(
+            primary,
+            onPrimary,
             background,
             surface,
             onSurface,

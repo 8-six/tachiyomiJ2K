@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 private const val HIGHEST_STEP = 0.08f
 private const val VISIBLE_LINE = 1.25f
 private const val LINE_STEP = 0.2f
+private const val READABLE_TEXT = 4.5f
+private const val ACCENT_STEPS = 20
 
 /** The colors [theme] ships with, or the system's with dynamic color. */
 @Composable
@@ -56,16 +58,24 @@ private fun systemColorScheme(
 
 /**
  * One UI fills some of Material's roles with its own colors, and there secondary text is as strong as the main one, a
- * bar stands out from its page, the highest container sits below the high one and a thin line is lost on a dialog. This
- * puts those roles back in order.
+ * bar stands out from its page, the highest container sits below the high one, a thin line is lost on a dialog and its
+ * accent is too close to a card to be read on it. This puts those roles back in order.
  */
 internal fun ColorScheme.withDistinctRoles(quietText: Color): ColorScheme {
     val isHighestInOrder =
         (surfaceContainerHighest.luminance() - surfaceContainerHigh.luminance()) *
             (surfaceContainerHigh.luminance() - background.luminance()) >= 0f
     val isLineVisible = contrastRatio(first = outlineVariant, second = surfaceContainerHigh) >= VISIBLE_LINE
+    val accent = accentReadableOn(surfaceContainerHigh)
 
     return copy(
+        primary = accent,
+        onPrimary =
+            if (accent == primary) {
+                onPrimary
+            } else {
+                listOf(onPrimary, background, onSurface).maxBy { text -> contrastRatio(first = text, second = accent) }
+            },
         surface = background,
         onSurfaceVariant = if (onSurfaceVariant == onSurface) quietText else onSurfaceVariant,
         surfaceContainerHighest =
@@ -82,6 +92,13 @@ internal fun ColorScheme.withDistinctRoles(quietText: Color): ColorScheme {
             },
     )
 }
+
+// The accent, taken only as far towards the main text as it has to go to be read on [card].
+private fun ColorScheme.accentReadableOn(card: Color): Color =
+    (0..ACCENT_STEPS)
+        .map { step -> lerp(start = primary, stop = onSurface, fraction = step.toFloat() / ACCENT_STEPS) }
+        .firstOrNull { color -> contrastRatio(first = color, second = card) >= READABLE_TEXT }
+        ?: onSurface
 
 /** [themed] as it is, or a palette grown from its primary color, with pure black and contrast applied. */
 @Composable

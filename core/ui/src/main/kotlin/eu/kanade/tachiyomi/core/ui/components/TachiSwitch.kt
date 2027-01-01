@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
@@ -21,6 +22,8 @@ fun TachiSwitch(
         onCheckedChange = null,
         modifier = modifier,
         enabled = enabled,
+        // Material's check takes a role that One UI fills with nearly the thumb's own color.
+        colors = SwitchDefaults.colors(checkedIconColor = MaterialTheme.colorScheme.primary),
         thumbContent =
             if (checked) {
                 {

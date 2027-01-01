@@ -12,11 +12,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,6 +33,7 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
@@ -44,6 +49,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TA
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGE_NUMBER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_TAP_ZONES_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_VERTICAL_BAR_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -515,6 +521,24 @@ class MangaReaderContentTest {
     fun mangaReaderTapZonesBesideVerticalBar() {
         show(strip.copy(isTapZonesShown = true), onOpenInWebView = {})
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp-xhdpi", fontScale = 1f)
+    fun aZoneBesideTheVerticalBarKeepsItsNameOnOneLine() {
+        show(strip.copy(isTapZonesShown = true), onOpenInWebView = {})
+
+        val layouts = mutableListOf<TextLayoutResult>()
+
+        composeRule
+            .onAllNodes(hasText("Próxima") and hasAnyAncestor(hasTestTag(MANGA_READER_TAP_ZONES_TAG)))
+            .fetchSemanticsNodes()
+            .forEach { node ->
+                assertEquals(true, node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts))
+            }
+
+        assertTrue(layouts.isNotEmpty())
+        assertTrue(layouts.all { it.lineCount == 1 && !it.hasVisualOverflow })
     }
 
     // The page stands beside the cutout, and its number under the middle of the page.

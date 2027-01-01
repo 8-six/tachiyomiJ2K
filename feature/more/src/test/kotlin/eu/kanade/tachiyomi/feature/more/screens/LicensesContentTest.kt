@@ -35,6 +35,7 @@ class LicensesContentTest {
             name = "Apache License 2.0",
             url = "https://www.apache.org/licenses/LICENSE-2.0",
             spdxId = "Apache-2.0",
+            licenseContent = "The text of the Apache license.",
             hash = "apache",
         )
 
@@ -79,6 +80,16 @@ class LicensesContentTest {
         composeRule.onNodeWithText("Open source licenses").assertIsDisplayed()
         composeRule.onNodeWithText("OkHttp").assertIsDisplayed()
         composeRule.onNodeWithText("MIT License").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTapOnALibraryShowsItsLicense() {
+        setContent { LicensesContent(libraries = libraries, onBack = {}) }
+
+        composeRule.onNodeWithText("OkHttp").performClick()
+        composeRule.onNodeWithText("The text of the Apache license.").assertIsDisplayed()
+        composeRule.onNodeWithText("OK").performClick()
+        composeRule.onNodeWithText("The text of the Apache license.").assertDoesNotExist()
     }
 
     @Test

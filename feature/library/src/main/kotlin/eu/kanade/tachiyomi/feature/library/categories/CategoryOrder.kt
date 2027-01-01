@@ -25,6 +25,20 @@ internal class CategoryOrder(
             )
     }
 
+    /**
+     * Whether a drag of [from] over [to] passes a sibling as a whole: going down that is the last row under it, and
+     * going up the sibling itself. Any other row would trade back and forth under a still finger.
+     */
+    fun canTrade(
+        from: Long,
+        to: Long,
+    ): Boolean {
+        val index = rows.indexOfFirst { row -> row.id == from }
+        val end = rows.indexOfFirst { row -> row.id == to }
+
+        return index >= 0 && end >= 0 && rows.isPastSibling(from = index, to = end)
+    }
+
     /** Moves the row at [index] to [to] and returns the ids to save, or null when nothing changed. */
     fun move(
         index: Int,
@@ -54,13 +68,7 @@ internal fun List<CategoryRow>.moving(
     if (from !in indices || to !in indices || from == to) return this
 
     val moved = this[from]
-    var target: CategoryRow? = this[to]
-
-    while (target != null && parentOf(target) != parentOf(moved)) {
-        val parent = parentOf(target)
-
-        target = firstOrNull { row -> row.name == parent }
-    }
+    val target = siblingOver(row = this[to], of = moved)
 
     return if (target == null || target.id == moved.id) {
         this
@@ -70,6 +78,35 @@ internal fun List<CategoryRow>.moving(
         val at = if (to > from) rest.indexOf(subtree(target).last()) + 1 else rest.indexOf(target)
 
         rest.toMutableList().apply { addAll(at, block) }
+    }
+}
+
+// The sibling of [of] that [row] is, or is under; [of] itself when it is under that.
+private fun List<CategoryRow>.siblingOver(
+    row: CategoryRow,
+    of: CategoryRow,
+): CategoryRow? {
+    var found: CategoryRow? = row
+
+    while (found != null && parentOf(found) != parentOf(of)) {
+        val parent = parentOf(found)
+
+        found = firstOrNull { other -> other.name == parent }
+    }
+
+    return found
+}
+
+private fun List<CategoryRow>.isPastSibling(
+    from: Int,
+    to: Int,
+): Boolean {
+    val sibling = siblingOver(row = this[to], of = this[from])
+
+    return when {
+        sibling == null || sibling.id == this[from].id -> false
+        to > from -> subtree(sibling).last().id == this[to].id
+        else -> sibling.id == this[to].id
     }
 }
 

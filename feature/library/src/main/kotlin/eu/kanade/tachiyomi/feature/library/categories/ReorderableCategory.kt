@@ -58,6 +58,7 @@ internal fun LazyItemScope.ReorderableCategory(
                 reorder = reorder,
                 onMove = { from, to -> currentOrder.trade(from = from as Long, to = to as Long) },
                 onEnd = { isDropped -> if (isDropped) reordered(currentOrder.drop()) else currentOrder.cancel() },
+                canTrade = { from, to -> currentOrder.canTrade(from = from as Long, to = to as Long) },
             ),
         )
     }

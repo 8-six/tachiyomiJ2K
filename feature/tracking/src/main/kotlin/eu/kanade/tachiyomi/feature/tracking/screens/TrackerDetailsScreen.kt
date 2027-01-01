@@ -17,12 +17,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.LazyReorder
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiRestoreButton
 import eu.kanade.tachiyomi.core.ui.components.onlyBottom
+import eu.kanade.tachiyomi.core.ui.components.rememberLazyReorder
 import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackerDetailsDialogs
@@ -60,7 +60,7 @@ fun TrackerDetailsContent(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    val reorder = remember(listState) { LazyReorder(listState) { key -> key is String } }
+    val reorder = rememberLazyReorder(listState) { key -> key is String }
     val trackers = state.fieldTrackers()
     val order = remember(trackers) { TrackerOrder(trackers) }
 

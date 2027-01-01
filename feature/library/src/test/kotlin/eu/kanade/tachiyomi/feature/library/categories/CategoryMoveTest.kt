@@ -40,6 +40,19 @@ class CategoryMoveTest {
     }
 
     @Test
+    fun `a drag trades only past a sibling's whole family`() {
+        val order = CategoryOrder(CategoryRows(rows))
+        val tradesOf = { from: Long -> rows.map { row -> row.id }.filter { to -> order.canTrade(from, to) } }
+
+        // Down that is past the family's last row, and up past the sibling itself; never past its own rows.
+        assertEquals(listOf(5L, 6L), tradesOf(0))
+        assertEquals(listOf(0L, 6L), tradesOf(4))
+        assertEquals(listOf(0L, 4L), tradesOf(6))
+        assertEquals(listOf(3L), tradesOf(1))
+        assertEquals(emptyList<Long>(), tradesOf(3))
+    }
+
+    @Test
     fun `a missing parent leaves the category among the top ones`() {
         val orphan = rows("a", "x<gone", "b")
 

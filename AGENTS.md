@@ -33,11 +33,11 @@ The hooks of `scripts/hooks` check what is staged, in a copy in `build/check/cop
 you left out of it. `tools/cloud/setup.sh --accept-licenses` prepares a cloud container and turns them on. Anywhere
 else, `git config core.hooksPath scripts/hooks` does.
 
-| When             | Mode    | What runs                                                                                  |
-| ---------------- | ------- | ------------------------------------------------------------------------------------------ |
-| Commit of text   | `text`  | Docs, formatting, shell scripts, secrets                                                   |
-| Any other commit | `quick` | `text`, then tests, detekt, ktlint and Android Lint of every module that the change hits   |
-| Push to `next`   | `full`  | `quick`, then Compose stability, the release build, the APK size, the names extensions use |
+| When             | Mode    | What runs                                                                                   |
+| ---------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Commit of text   | `text`  | Docs, formatting, shell scripts, secrets                                                    |
+| Any other commit | `quick` | `text`, then tests and linters of every module that the change hits; `:app` only compiles   |
+| Push to `next`   | `full`  | `quick`, tests and linters of `:app`, Compose stability, release, APK size, extension names |
 
 A failure is yours to fix, even in a file you did not touch: a new parameter in `:source-api` breaks the tests of the
 reader. Never go around it with `--no-verify`. `tools/check-commit.sh full` runs the last one by hand.
@@ -90,6 +90,7 @@ Every new string goes in `values` and `values-pt-rBR` together.
 ## Commits
 
 Work on a branch of your own. Whoever integrates reviews it and puts about three reviewed commits at a time in `next`,
-and waits for its CI before the next batch. A change to the CI, the release or a lint rule needs the owner's yes first.
-Conventional commit with only a subject, unsigned, without trailers; `scripts/hooks/commit-msg` refuses any other. A
-push to `next` that touches more than Markdown publishes the `tachi-nightly` prerelease.
+without waiting for the CI of the last batch. A red CI comes before any new batch. A change to the CI, the release or a
+lint rule needs the owner's yes first. Conventional commit with only a subject, unsigned, without trailers;
+`scripts/hooks/commit-msg` refuses any other. A push to `next` that touches more than Markdown publishes the
+`tachi-nightly` prerelease.

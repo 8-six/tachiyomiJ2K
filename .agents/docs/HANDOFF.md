@@ -23,7 +23,7 @@ arquivo e dos planos saíram em `d318ce3bc`; `git show d318ce3bc^:HANDOFF.md` mo
 ## Ajudantes em paralelo
 
 - Cada um trabalha na sua máquina e na sua branch. Quem cuida do fluxo revisa, junta e leva à `next` em lotes de uns 3
-  commits, com o CI de um lote verde antes do seguinte.
+  commits, sem esperar o CI do anterior. CI vermelho vem antes de um lote novo.
 - **`:core:ui` e `:core:designsystem` têm um dono por vez.** Uma mudança ali redesenha todas as telas e as imagens de
   teste.
 - **Um celular tem um ajudante por vez.** O A54 é de quem cuida da interface. O G53 alterna entre dados e leitor.

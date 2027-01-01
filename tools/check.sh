@@ -5,9 +5,10 @@
 # Usage: check.sh :module... | text | quick | full
 #   :feature:library :core:ui   tests, detekt, ktlint and Android Lint of both, then compiles :app
 #   text    docs, formatting, shell scripts, and secrets in the last commit
-#   quick   text, and the tests and linters of every module; Gradle skips what did not change
-#   full    quick, secrets in the whole history, Compose stability, the release and benchmark builds, the APK size
-#           and the names extensions use
+#   quick   text, and the tests and linters of every module but :app, which only compiles; Gradle skips what did not
+#           change
+#   full    quick, the tests and linters of :app, secrets in the whole history, Compose stability, the release and
+#           benchmark builds, the APK size and the names extensions use
 #
 # Each log stays in build/check/log. TIMEOUT is Gradle's limit in seconds: 600 for modules, 3600 for the rest.
 #
@@ -91,7 +92,8 @@ main() {
     text) text "-1 HEAD" ;;
     quick)
         text "-1 HEAD"
-        gradle unitTest quality
+        # Any change to a feature runs all of :app again, half of the time of a commit, so that waits for the push.
+        gradle unitTest quality :app:compileDebugUnitTestKotlin -x :app:unitTest -x :app:quality
         ;;
     full)
         text "--full-history HEAD"

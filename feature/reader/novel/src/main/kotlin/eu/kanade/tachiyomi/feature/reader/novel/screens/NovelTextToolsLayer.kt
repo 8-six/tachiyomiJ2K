@@ -4,9 +4,12 @@ import android.content.ClipData
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,10 +44,14 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextSelection
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
 import eu.kanade.tachiyomi.feature.reader.novel.state.highlightsFileName
 import eu.kanade.tachiyomi.feature.reader.novel.state.highlightsMarkdown
+import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBarEdge
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderChaptersSheet
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarEnter
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarExit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,61 +64,62 @@ internal fun BoxScope.NovelTextToolsLayer(
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
-    val tools = state.tools
-    val spacing = LocalTachiSpacing.current
-    var isNoteOpen by rememberSaveable { mutableStateOf(false) }
-    val copy = rememberCopy()
-
     SearchLayer(state = state, onEvent = onEvent)
-
-    val selection = tools.selection
-    val chapterText =
-        selection?.let { selected ->
-            state.chapters.firstOrNull { it.path == selected.chapterPath }?.text
-        }
-
-    val selectedText =
-        if (selection != null && chapterText != null) {
-            chapterText.substring(startIndex = selection.start, endIndex = selection.end)
-        } else {
-            null
-        }
-
-    if (selectedText != null) {
-        Box(
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(spacing.large),
-        ) {
-            NovelSelectionBar(
-                onCopy = {
-                    copy(selectedText)
-                    onEvent(NovelReaderToolEvent.SelectionCleared)
-                },
-                onHighlight = { color -> onEvent(NovelReaderToolEvent.HighlightRequested(color)) },
-                onNote = { isNoteOpen = true },
-                onDismiss = { onEvent(NovelReaderToolEvent.SelectionCleared) },
-            )
-        }
-    }
-
-    if (isNoteOpen && selectedText != null) {
-        NovelHighlightEditor(
-            draft = NovelHighlightDraft(passage = selectedText),
-            onSave = { color, note ->
-                isNoteOpen = false
-                onEvent(NovelReaderToolEvent.HighlightRequested(color = color, note = note))
-            },
-            onDelete = null,
-            onDismiss = { isNoteOpen = false },
-        )
-    }
-
+    SelectionLayer(state = state, onEvent = onEvent)
     HighlightEditor(state = state, onEvent = onEvent)
     ToolSheet(state = state, onEvent = onEvent)
     PopupSlot(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun BoxScope.SelectionLayer(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+) {
+    val selection = state.tools.selection
+    val selectedText = selection?.let { selected -> state.selectedText(selected) }
+    // Kept with the passage it is for, so a note left open in a closed app never opens over another selection.
+    var notedStart by rememberSaveable { mutableStateOf<Int?>(null) }
+    val copy = rememberCopy()
+    val clear = { onEvent(NovelReaderToolEvent.SelectionCleared) }
+
+    BackHandler(enabled = selectedText != null, onBack = clear)
+
+    AnimatedVisibility(
+        visible = selectedText != null,
+        modifier = Modifier.align(Alignment.BottomCenter),
+        enter = readerBarEnter(ReaderBarEdge.BOTTOM),
+        exit = readerBarExit(ReaderBarEdge.BOTTOM),
+    ) {
+        NovelSelectionBar(
+            onCopy = {
+                selectedText?.let(copy)
+                clear()
+            },
+            onHighlight = { color -> onEvent(NovelReaderToolEvent.HighlightRequested(color)) },
+            onNote = { notedStart = selection?.start },
+            onDismiss = clear,
+            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(LocalTachiSpacing.current.large),
+        )
+    }
+
+    if (selectedText != null && notedStart == selection.start) {
+        NovelHighlightEditor(
+            draft = NovelHighlightDraft(passage = selectedText),
+            onSave = { color, note ->
+                notedStart = null
+                onEvent(NovelReaderToolEvent.HighlightRequested(color = color, note = note))
+            },
+            onDelete = null,
+            onDismiss = { notedStart = null },
+        )
+    }
+}
+
+private fun NovelReaderUiState.selectedText(selection: NovelTextSelection): String? {
+    val chapter = chapters.firstOrNull { chapter -> chapter.path == selection.chapterPath } ?: return null
+
+    return chapter.text.substring(startIndex = selection.start, endIndex = selection.end)
 }
 
 @Composable
@@ -119,19 +127,35 @@ private fun BoxScope.SearchLayer(
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
-    val search = state.tools.search
+    val enter = readerBarEnter(ReaderBarEdge.TOP)
+    val exit = readerBarExit(ReaderBarEdge.TOP)
 
-    if (search.isOpen) {
-        NovelSearchBar(
-            search = search,
-            text =
-                state.chapters
-                    .firstOrNull { it.path == search.chapterPath }
-                    ?.text
-                    .orEmpty(),
-            onEvent = onEvent,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
-        )
+    BackHandler(enabled = state.tools.search.isOpen) {
+        onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false))
+    }
+
+    // The bar that leaves keeps the search it had, which closing clears.
+    AnimatedContent(
+        targetState = state.tools.search,
+        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        transitionSpec = {
+            ContentTransform(targetContentEnter = enter, initialContentExit = exit, sizeTransform = null)
+        },
+        label = "search",
+        contentKey = { search -> search.isOpen },
+    ) { search ->
+        if (search.isOpen) {
+            NovelSearchBar(
+                search = search,
+                text =
+                    state.chapters
+                        .firstOrNull { it.path == search.chapterPath }
+                        ?.text
+                        .orEmpty(),
+                onEvent = onEvent,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

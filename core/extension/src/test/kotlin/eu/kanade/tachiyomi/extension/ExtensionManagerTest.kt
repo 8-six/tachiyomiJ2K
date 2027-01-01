@@ -173,6 +173,23 @@ class ExtensionManagerTest {
         }
 
     @Test
+    fun `trusting a package loads the others of its signer at once`() =
+        runTest {
+            val manager = manager()
+            val other = untrustedPackage("a.three").copy(signers = listOf("cc"))
+
+            packages.install(untrustedPackage("a.one"))
+            packages.install(untrustedPackage("a.two"))
+            packages.install(other)
+            manager.reloadInstalled()
+            manager.trust("a.one")
+
+            assertEquals(listOf("a.three"), manager.untrusted.value.map { it.pkgName })
+            assertEquals(setOf("a.one", "a.two"), manager.installed.value.mapTo(mutableSetOf()) { it.pkgName })
+            assertEquals(2, registry.sources.size)
+        }
+
+    @Test
     fun `trusting a package that is gone does nothing`() =
         runTest {
             val manager = manager()

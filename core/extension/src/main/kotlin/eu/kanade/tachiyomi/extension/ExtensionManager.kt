@@ -57,25 +57,14 @@ class ExtensionManager(
     /** Loads every installed extension again. Extensions that are gone leave the state and the registry. */
     suspend fun reloadInstalled() {
         lock.withLock {
-            val results =
-                withContext(ioDispatcher) {
-                    privateStore.recoverInterruptedRollbacks()
-
-                    loader.loadAll(packages.all(), isInstalledByApp, ioDispatcher).map { result ->
-                        described(if (result is ExtensionLoadResult.Failed) recoverFailedLoad(result) else result)
-                    }
-                }
-
+            val results = loadAll { packages.all() }
             val present = results.mapTo(mutableSetOf()) { (result, _) -> result.pkgName }
 
             for (gone in installedByPackage.keys + untrustedByPackage.keys + failedByPackage.keys - present) {
                 apply(gone, result = null)
             }
 
-            for ((result, failure) in results) {
-                apply(pkgName = result.pkgName, result = result, failed = failure)
-            }
-
+            applyAll(results)
             publish()
         }
     }
@@ -101,7 +90,10 @@ class ExtensionManager(
         return fetched.failures
     }
 
-    /** Trusts the signers of the installed [pkgName] and loads it. Does nothing when the package is gone. */
+    /**
+     * Trusts the signers of the installed [pkgName] and loads it, then the other packages that waited for the same
+     * signers. Does nothing when the package is gone.
+     */
     suspend fun trust(pkgName: String) {
         lock.withLock {
             val extension = withContext(ioDispatcher) { packages.find(pkgName) }
@@ -111,6 +103,13 @@ class ExtensionManager(
             }
 
             reloadLocked(pkgName)
+
+            val waiting = untrustedByPackage.keys.toList()
+
+            if (extension != null && waiting.isNotEmpty()) {
+                applyAll(loadAll { waiting.mapNotNull(packages::find) })
+                publish()
+            }
         }
     }
 
@@ -154,6 +153,17 @@ class ExtensionManager(
         apply(pkgName = pkgName, result = result?.first, failed = result?.second)
         publish()
     }
+
+    private suspend fun loadAll(
+        read: () -> List<ExtensionPackage>,
+    ): List<Pair<ExtensionLoadResult, FailedExtension?>> =
+        withContext(ioDispatcher) {
+            privateStore.recoverInterruptedRollbacks()
+
+            loader.loadAll(read(), isInstalledByApp, ioDispatcher).map { result ->
+                described(if (result is ExtensionLoadResult.Failed) recoverFailedLoad(result) else result)
+            }
+        }
 
     private fun loadWithRecovery(extension: ExtensionPackage): ExtensionLoadResult {
         val result = loader.load(extension, isInstalledByApp = isInstalledByApp(extension))
@@ -202,6 +212,12 @@ class ExtensionManager(
 
     private fun libVersionOf(extension: ExtensionPackage): Double? =
         extension.versionName?.let(ExtensionLoader::libVersionOf)
+
+    private fun applyAll(results: List<Pair<ExtensionLoadResult, FailedExtension?>>) {
+        for ((result, failure) in results) {
+            apply(pkgName = result.pkgName, result = result, failed = failure)
+        }
+    }
 
     // A null result is a package that is gone or is not an extension. A failed load leaves nothing runnable either.
     private fun apply(

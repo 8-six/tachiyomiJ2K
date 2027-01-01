@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.mikepenz.aboutlibraries.Libs
+import com.mikepenz.aboutlibraries.entity.Developer
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.entity.License
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -48,7 +49,13 @@ class LicensesContentTest {
                 listOf(
                     library(id = "io.coil-kt.coil3:coil", name = "Coil", version = "3.6.3", license = apache),
                     library(id = "com.squareup.okhttp3:okhttp", name = "OkHttp", version = "5.3.0", license = apache),
-                    library(id = "org.jsoup:jsoup", name = "jsoup", version = "1.21.2", license = mit),
+                    library(
+                        id = "org.jsoup:jsoup",
+                        name = "jsoup",
+                        version = "1.21.2",
+                        license = mit,
+                        author = "Jonathan Hedley",
+                    ),
                 ),
             licenses = setOf(apache, mit),
         )
@@ -79,7 +86,7 @@ class LicensesContentTest {
 
         composeRule.onNodeWithText("Open source licenses").assertIsDisplayed()
         composeRule.onNodeWithText("OkHttp").assertIsDisplayed()
-        composeRule.onNodeWithText("MIT License").assertIsDisplayed()
+        composeRule.onNodeWithText("Jonathan Hedley • MIT License").assertIsDisplayed()
     }
 
     @Test
@@ -108,6 +115,7 @@ class LicensesContentTest {
         name: String,
         version: String,
         license: License,
+        author: String? = null,
     ): Library =
         Library(
             uniqueId = id,
@@ -115,7 +123,7 @@ class LicensesContentTest {
             name = name,
             description = null,
             website = null,
-            developers = emptyList(),
+            developers = listOfNotNull(author?.let { name -> Developer(name = name, organisationUrl = null) }),
             organization = null,
             scm = null,
             licenses = setOf(license),

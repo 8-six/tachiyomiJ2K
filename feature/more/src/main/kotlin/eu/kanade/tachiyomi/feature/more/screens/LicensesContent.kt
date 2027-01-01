@@ -74,10 +74,7 @@ private fun LibraryList(
                         .tachiCardRow(isFirst = index == 0, isLast = index == libraries.lastIndex)
                         .clickable(role = Role.Button) { onOpen(library.uniqueId) },
                 isOnCard = true,
-                supportingContent =
-                    library.licenses.takeIf { it.isNotEmpty() }?.let { licenses ->
-                        { Text(licenses.joinToString { license -> license.name }) }
-                    },
+                supportingContent = library.credits().ifEmpty { null }?.let { credits -> { Text(credits) } },
                 trailingContent =
                     library.artifactVersion?.let { version ->
                         {
@@ -93,6 +90,14 @@ private fun LibraryList(
             }
         }
     }
+}
+
+// Who made it, then the licenses it comes under.
+private fun Library.credits(): String {
+    val authors = developers.mapNotNull { developer -> developer.name }.filter(String::isNotBlank)
+    val author = authors.joinToString().ifEmpty { organization?.name.orEmpty() }
+
+    return (listOf(author) + licenses.map { license -> license.name }).filter(String::isNotBlank).joinToString(" • ")
 }
 
 @Composable
